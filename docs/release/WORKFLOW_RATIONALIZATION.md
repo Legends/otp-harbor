@@ -142,9 +142,9 @@ source, versions, artifact IDs/hashes, attestation and ancestry checks remain ma
 No downloaded data becomes executable verification code. Inputs cross environment/
 argument boundaries rather than being interpolated into shell programs.
 
-NetSparkle secrets are owned by `release-signing`, not caller declarations/forwarding.
-Pages no longer handles F-Droid key inputs: the existing protected callee environment
-already owns them. Optional SignPath forwarding requires both non-validation mode and
+NetSparkle secrets are owned by `release-signing`. Pages binds the F-Droid secret names
+with empty values so GitHub resolves them in the existing protected callee environment.
+The other reusable environment jobs follow the same pattern. Optional SignPath forwarding requires both non-validation mode and
 explicit production policy; rehearsal is separate and remains deferred by signing policy.
 GH_PAT retains its identity while moving to the master-only public metadata environment;
 callers forward none. Retire its repository copy after verified equivalent behavior,

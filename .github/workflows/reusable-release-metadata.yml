@@ -2,6 +2,11 @@ name: Verify release metadata and signatures
 
 on:
   workflow_call:
+    secrets:
+      NETSPARKLE_PUBLIC_KEY:
+        required: true
+      NETSPARKLE_PRIVATE_KEY:
+        required: true
     inputs:
       family:
         type: string

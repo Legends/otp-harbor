@@ -87,6 +87,9 @@ jobs:
       contents: write
       actions: write
     uses: ./.github/workflows/readme-releases.yml
+    # Bind the names GitHub needs to resolve credentials in the callee environment.
+    secrets:
+      GH_PAT: ''
     with:
       store_confirmation_only: true
       store_package_version: ${{ inputs.version }}

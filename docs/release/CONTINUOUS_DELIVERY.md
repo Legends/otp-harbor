@@ -453,4 +453,7 @@ Production planning and mutating recovery also require the trusted repository po
 Only set it after an authorized administrator verifies environment custody/equivalence
 and removal of legacy repository signing/writer copies. It is an explicit owner
 attestation, not a claim that a normal Actions token can inspect secret administration.
-`public-release-metadata` owns the unchanged writer credential; release callers forward none.
+`public-release-metadata` owns the writer credential. Reusable workflow calls bind each
+environment secret name with an empty value so GitHub can resolve the actual secret in
+the callee's protected environment. Validation jobs have no signing environment.
+[GitHub documents reusable workflow environment secret binding](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-inputs-and-secrets-in-a-reusable-workflow).

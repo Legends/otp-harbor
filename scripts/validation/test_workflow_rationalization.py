@@ -156,9 +156,10 @@ class WorkflowRationalizationTests(unittest.TestCase):
 
     def test_validation_has_no_appcast_or_fdroid_signing_secret_forwarding(self):
         release = read('release.yml')
-        desktop_metadata = jobs(release)['desktop_metadata']
-        self.assertNotIn('secrets:', desktop_metadata)
-        self.assertNotIn('NETSPARKLE_', release)
+        self.assertNotIn('secrets.NETSPARKLE_', release)
+        unsigned = jobs(read('reusable-release-metadata.yml'))['desktop-validation']
+        self.assertNotIn('environment:', unsigned)
+        self.assertNotIn('secrets.', unsigned)
         self.assertIn("inputs.mode != 'validate' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && secrets.SIGNPATH_API_TOKEN || ''", release)
         self.assertIn("inputs.mode == 'validate' && format('otp-validation-{0}', github.ref)", release)
         self.assertIn("|| 'otp-production-release'", release)
@@ -166,6 +167,31 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertNotIn('secrets.FDROID_', read('pages.yml'))
         self.assertIn('environment: fdroid-repository', read('fdroid-repository.yml'))
         self.assertIn('retention-days: 14', read('fdroid-repository.yml'))
+
+    def test_reusable_environment_credentials_are_bound_by_name_without_caller_values(self):
+        slots = {
+            'fdroid-repository.yml': {'FDROID_INDEX_KEYSTORE_BASE64', 'FDROID_INDEX_KEYSTORE_PASSWORD'},
+            'readme-releases.yml': {'GH_PAT'},
+            'reusable-android-package.yml': {'ANDROID_SIGNING_KEYSTORE_BASE64', 'ANDROID_SIGNING_KEY_ALIAS',
+                                             'ANDROID_SIGNING_STORE_PASSWORD', 'ANDROID_SIGNING_KEY_PASSWORD'},
+            'reusable-promote.yml': {'RELEASE_APP_PRIVATE_KEY'},
+            'reusable-release-metadata.yml': {'NETSPARKLE_PUBLIC_KEY', 'NETSPARKLE_PRIVATE_KEY'},
+            'reusable-store-submission.yml': {'STORE_CLIENT_SECRET'},
+        }
+        covered = set()
+        for path in WORKFLOWS.glob('*.yml'):
+            for identifier, job in jobs(read(path.name)).items():
+                call = re.search(r'^    uses: \./\.github/workflows/(\S+)$', job, re.M)
+                if not call or call[1] not in slots:
+                    continue
+                with self.subTest(workflow=path.name, job=identifier):
+                    covered.add(call[1])
+                    self.assertNotIn('secrets: inherit', job)
+                    bindings = dict(re.findall(r'^      ([A-Z0-9_]+): (.+)$', job, re.M))
+                    self.assertEqual({name: "''" for name in slots[call[1]]}, bindings)
+                    for name in slots[call[1]]:
+                        self.assertIn(f'      {name}:\n        required: true', read(call[1]))
+        self.assertEqual(set(slots), covered)
 
     def test_recovery_never_rebuilds_or_allocates_versions(self):
         recovery = read('release-recovery.yml')
