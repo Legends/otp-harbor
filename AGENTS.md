@@ -373,7 +373,7 @@ The repo already treats release engineering seriously. Match that standard.
 ### Delivery principles
 
 - Code, tests, packaging, security, release infrastructure, and recovery are shared product responsibilities. Treat broken integration as actionable engineering feedback and fix it promptly; never bypass gates to restore a green badge.
-- Keep `master` releasable. Prefer small, independently reviewable changes and short-lived branches integrated frequently. Retain maintenance branches only for actively maintained product lines; do not rename `master` or remove `release/1.x` incidentally.
+- Keep `master` releasable. Prefer small, independently reviewable changes and short-lived branches integrated frequently. `release/1.x` is retained as a historical archive by owner decision; do not publish from it or change its history. Do not rename `master`.
 - Validate pull requests automatically with focused, actionable checks. Execute comprehensive shared and selected-platform validation before production promotion; platform selection never exempts shared security requirements.
 - Separate candidate preparation from production promotion. Resolve independent desktop/Android versions against one immutable source commit, build version-specific outputs once, and promote the same verified artifacts. Rerun required tests and integrity checks even when compilation outputs are reused.
 - Continuous delivery is the default: publication is on demand and requires protected authorization. Automatic promotion is optional, disabled by default, and requires trusted repository policy; workflow inputs cannot grant production permission.

@@ -10,6 +10,9 @@ import subprocess
 
 from release_plan import stable_tag
 
+# Preserve historical CI observations across the registration migration.
+CI_WORKFLOW_PATHS = ('.github/workflows/build-and-test.yml', '.github/workflows/ci.yml')
+
 
 def instant(value):
     return datetime.fromisoformat(value.replace('Z', '+00:00'))
@@ -27,7 +30,7 @@ def distribution(values):
 def measure(runs, releases, jobs, incidents=None, store_records=None, changes=None):
     ci = []
     for run in runs:
-        if run['path'] != '.github/workflows/build-and-test.yml' or run['status'] != 'completed':
+        if run['path'] not in CI_WORKFLOW_PATHS or run['status'] != 'completed':
             continue
         actual = [job for job in jobs.get(str(run['id']), []) if job.get('started_at') and job.get('completed_at') and job.get('conclusion') != 'skipped']
         start = min((job['started_at'] for job in actual), default=None)
@@ -119,7 +122,7 @@ def main():
         releases = [item for page in api('releases?per_page=100') for item in page]
         jobs = {}
         for run in runs:
-            if run['path'] in ('.github/workflows/build-and-test.yml', '.github/workflows/release.yml', '.github/workflows/release-recovery.yml') and run['status'] == 'completed':
+            if run['path'] in (*CI_WORKFLOW_PATHS, '.github/workflows/release.yml', '.github/workflows/release-recovery.yml') and run['status'] == 'completed':
                 jobs[str(run['id'])] = [item for page in api(f"actions/runs/{run['id']}/jobs?per_page=100") for item in page['jobs']]
         changes = []
         for family in ('desktop', 'android'):

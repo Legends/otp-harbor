@@ -7,9 +7,9 @@ on:
         type: string
         default: ''
   push:
-    branches: [master, 'release/1.x']
+    branches: [master]
   pull_request:
-    branches: [master, 'release/1.x']
+    branches: [master]
   workflow_dispatch:
     inputs:
       dast_target_url:

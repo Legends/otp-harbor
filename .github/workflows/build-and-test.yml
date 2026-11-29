@@ -1,24 +1,18 @@
-name: OTP Harbor application CI
+name: OTP Harbor pre-merge validation bridge (temporary)
 
+# Retain the registered legacy path only for validation dispatch until ci.yml
+# has passed on master. Disable its historical registration before removing it.
 on:
-  push:
-    branches: [master, 'release/1.x']
-  pull_request:
-    branches: [master, 'release/1.x']
   workflow_dispatch:
     inputs:
       candidate_validation_scope:
         description: Pre-merge validation candidate; never authorizes production
         type: choice
-        options: [none, all, desktop, mobile]
-        default: none
+        options: [all, desktop, mobile]
+        default: all
 
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   validate-candidate:
@@ -37,20 +31,3 @@ jobs:
     # No production secrets are forwarded. Called jobs narrow their permissions;
     # publication and attestation mutation jobs/steps are disabled in validate mode.
 
-  build-test:
-    if: (github.event_name != 'workflow_dispatch' || inputs.candidate_validation_scope == 'none')
-    runs-on: windows-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - name: Validate application and packaging policy
-        uses: ./.github/actions/validate-application
-
-  platform-validation:
-    if: (github.event_name != 'workflow_dispatch' || inputs.candidate_validation_scope == 'none')
-    uses: ./.github/workflows/reusable-validation.yml
-    with:
-      include_unit: false
-      validation_only: false

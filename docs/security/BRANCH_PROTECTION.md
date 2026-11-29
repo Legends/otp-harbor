@@ -1,7 +1,7 @@
 # Branch Protection Setup
 
 ## Goal
-Require security and quality checks before merge to `master` and maintained release branches.
+Require security and quality checks before merge to `master`. `release/1.x` is a historical archive; existing protection is retained.
 
 ## Branching and Merge Policy
 - Trunk-based development: `master` is the single integration branch.
@@ -19,7 +19,7 @@ Require security and quality checks before merge to `master` and maintained rele
 - `Secret Scan (Gitleaks)`
 
 These checks map to:
-- `.github/workflows/build-and-test.yml`
+- `.github/workflows/ci.yml`
 - `.github/workflows/security-audit.yml`
 
 ## One-Step Setup (PowerShell)
@@ -28,7 +28,6 @@ From repository root:
 ```powershell
 .\scripts\security\Set-GitHubTokenForCurrentUser.ps1
 .\scripts\security\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
-.\scripts\security\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "release/1.x" -RequireLastPushApproval:$false
 ```
 
 ## Solo vs Team Mode

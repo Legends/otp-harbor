@@ -166,6 +166,15 @@ class DeliveryContractTests(unittest.TestCase):
         self.assertIsNone(report['channels']['android']['changeFailureRate'])
         self.assertIsNone(report['channels']['android']['changeLeadTimeSeconds'])
 
+    def test_metrics_keep_both_ci_registrations(self):
+        runs = [dict(id=index, path=path, event='pull_request', status='completed',
+                     conclusion='success', created_at='2026-11-28T10:00:00Z')
+                for index, path in enumerate(('.github/workflows/build-and-test.yml',
+                                              '.github/workflows/ci.yml',
+                                              '.github/workflows/release.yml'), start=1)]
+        report = delivery_metrics.measure(runs, [], {})
+        self.assertEqual([1, 2], [run['runId'] for run in report['ci']['runs']])
+
     def test_fallback_archive_rejects_escape_symlink_and_private_material(self):
         for name, mode in [('../escape', 0), ('/absolute', 0), ('C:/drive', 0), ('dir\\escape', 0), ('link', stat.S_IFLNK), ('private.jks', 0)]:
             stream = io.BytesIO()

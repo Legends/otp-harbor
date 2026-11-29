@@ -16,7 +16,7 @@ The implementation and local/mocked verification do not establish live Store int
 Keep protected `master` releasable through small, reviewed changes on short-lived branches.
 Code, security, packaging, release operations and recovery are shared responsibilities.
 Investigate failures without blame and use evidence to improve the whole delivery process.
-Keep `release/1.x` unchanged until its maintenance owner confirms it is obsolete.
+Owner decision (2026-11-29): retain `release/1.x` as an archive; no further maintenance releases. Do not alter its ref or history.
 
 Continuous delivery is the default: prepare a candidate on demand and approve its
 production promotion. Automatic promotion is disabled until repository policy and
@@ -26,7 +26,8 @@ dedicated environments explicitly authorize it. Successful CI does not publish a
 
 | File | Responsibility |
 |---|---|
-| `build-and-test.yml` | Application CI, required `build-test`, shared platform checks and temporary validation-only premerge bridge; no tag publication |
+| `ci.yml` | Application CI, required `build-test`, shared platform checks and validation-only dispatch; no tag publication |
+| `build-and-test.yml` | Temporary validation-only premerge dispatch bridge on the old registration; disable ID 179506090 after verified replacement CI on `master` |
 | `signing-rehearsal.yml` | Deferred manual master-only SignPath rehearsal in a dedicated environment; no publication |
 | `store-msix.yml`, `.github/actions/package-store/action.yml` | Independent diagnostic Store validation and one shared MSIX implementation; approved releases reuse Windows payloads |
 | `.github/actions/validate-application/action.yml` | Shared compilation, policy/localization/vulnerability checks, filtered PR or full tests, actual TRX evidence |
@@ -128,8 +129,7 @@ gh workflow run build-and-test.yml --ref codex/continuous-delivery-evolution \
   -f candidate_validation_scope=all
 ```
 
-This optional pre-merge check prepares non-promotable artifacts. Ordinary PR/push CI and
-the default manual CI interface retain their existing behavior.
+This optional pre-merge check prepares non-promotable artifacts. Ordinary PR/push CI runs through `ci.yml`. After merge, dispatch `release.yml` for full candidate validation or `ci.yml` for application CI. See [CI registration migration](CI_REGISTRATION_MIGRATION.md) for the retirement gate.
 
 Every production candidate records its plan, source, versions, run/attempt, source
 artifact IDs, filenames, byte lengths, SHA-256 hashes, package identities, architectures,

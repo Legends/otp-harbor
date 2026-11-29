@@ -21,7 +21,7 @@ Workflow: `.github/workflows/security-audit.yml`
   - Tool: Gitleaks
   - Evidence: workflow run status and findings in logs
 - Security regression tests:
-  - Tool: targeted `dotnet test` filter in `build-and-test.yml`
+  - Tool: targeted `dotnet test` filter in `ci.yml` (shared application validation action)
   - Evidence: workflow step `Run security regression tests`
 - DAST (optional, manual trigger):
   - Tool: OWASP ZAP baseline
@@ -31,7 +31,7 @@ Workflow: `.github/workflows/security-audit.yml`
     - `dast-zap-evidence/zap-report.json`
 
 ## Required Release Gates
-- `build-and-test` workflow passes
+- `ci.yml` workflow passes
 - `security-audit` workflow passes
 - No High/Critical open CodeQL alerts for touched code
 - No known High/Critical vulnerable dependencies without approved exception

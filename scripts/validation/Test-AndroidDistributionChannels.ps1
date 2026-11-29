@@ -50,7 +50,7 @@ foreach ($listingFile in $listingFiles) {
     }
 }
 
-$workflow = Read-RequiredFile '.github\workflows\build-and-test.yml'
+$workflow = Read-RequiredFile '.github\workflows\ci.yml'
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-desktop-package.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/validate-application/action.yml'))
