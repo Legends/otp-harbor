@@ -235,6 +235,8 @@ jobs:
           path: artifacts/website
 
   deploy:
+    # A verified fallback can produce a successful build after the fresh signer fails.
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/master' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

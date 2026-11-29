@@ -153,6 +153,14 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn('secrets.FDROID_INDEX_KEYSTORE_PASSWORD', callee)
         self.assertIn('retention-days: 14', callee)
 
+    def test_verified_website_build_can_deploy_after_fresh_signer_failure(self):
+        pages = (ROOT / '.github/workflows/pages.yml').read_text(encoding='utf-8')
+        build = pages.split('\n  build:\n', 1)[1].split('\n  deploy:\n', 1)[0]
+        deploy = pages.split('\n  deploy:\n', 1)[1]
+        self.assertIn("if: always() && (needs.fdroid-repository.result == 'success' || needs.fdroid-fallback.result == 'success')", build)
+        self.assertIn('needs: build', deploy)
+        self.assertIn("if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/master' }}", deploy)
+
 
 if __name__ == "__main__":
     unittest.main()
