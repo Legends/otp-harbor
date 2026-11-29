@@ -15,11 +15,6 @@ on:
       mode:
         type: string
         required: true
-    secrets:
-      NETSPARKLE_PUBLIC_KEY:
-        required: false
-      NETSPARKLE_PRIVATE_KEY:
-        required: false
 
 permissions:
   contents: read
@@ -27,7 +22,7 @@ permissions:
 
 jobs:
   desktop:
-    if: inputs.family == 'desktop' && inputs.mode != 'validate'
+    if: github.ref == 'refs/heads/master' && inputs.family == 'desktop' && inputs.mode != 'validate'
     runs-on: ubuntu-24.04
     environment: release-signing
     steps:
@@ -35,6 +30,11 @@ jobs:
         with:
           ref: ${{ inputs.source_sha }}
           persist-credentials: false
+      - name: Recheck the live signing boundary
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name release-signing
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: '10.0.404'
@@ -87,7 +87,7 @@ jobs:
           if-no-files-found: error
 
   android:
-    if: inputs.family == 'android' && inputs.mode != 'validate'
+    if: github.ref == 'refs/heads/master' && inputs.family == 'android' && inputs.mode != 'validate'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

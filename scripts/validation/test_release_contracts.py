@@ -143,14 +143,14 @@ class DeliveryContractTests(unittest.TestCase):
         self.assertIn('uses: ./.github/workflows/readme-releases.yml', release)
         for name in ('release.yml', 'release-recovery.yml'):
             text = (ROOT / '.github/workflows' / name).read_text(encoding='utf-8')
-            self.assertIn('group: otp-production-release', text)
+            self.assertIn('otp-production-release', text)
             self.assertIn('cancel-in-progress: false', text)
         refresh = (ROOT / '.github/workflows/readme-releases.yml').read_text(encoding='utf-8')
         self.assertIn('gh workflow run pages.yml', refresh)
 
     def test_standalone_store_confirmation_queries_retail_before_modifying_public_metadata(self):
-        workflow = (ROOT / '.github/workflows/store-msix.yml').read_text()
-        confirmation = workflow.split('  mark-public-version:', 1)[1]
+        workflow = (ROOT / '.github/workflows/readme-releases.yml').read_text()
+        confirmation = workflow.split('  confirm-store:', 1)[1]
         self.assertLess(confirmation.index('Get-PublicMicrosoftStoreVersion.py'),
                         confirmation.index('Set-PublicMicrosoftStoreVersion.ps1'))
         self.assertIn('$publicVersion -cne $env:STORE_VERSION', confirmation)

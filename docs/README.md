@@ -63,3 +63,5 @@ This index lists maintained documentation. Git history preserves completed migra
 
 Acceptance-record templates are under [`architecture/evidence`](architecture/evidence/).
 Use [`architecture/M6_PHYSICAL_ACCEPTANCE.md`](architecture/M6_PHYSICAL_ACCEPTANCE.md) for target-host checks and [`architecture/evidence/FINAL_RELEASE_ACCEPTANCE_TEMPLATE.md`](architecture/evidence/FINAL_RELEASE_ACCEPTANCE_TEMPLATE.md) for a release decision.
+
+Workflow architecture and the proposed administration contract: [workflow rationalization](release/WORKFLOW_RATIONALIZATION.md).

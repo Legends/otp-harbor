@@ -85,15 +85,18 @@ class ReadmeReleaseTests(unittest.TestCase):
         self.assertNotIn("/download/", result)
 
     def test_every_release_publication_refreshes_readme_even_with_github_token(self):
-        workflow = (ROOT / ".github/workflows/build-and-test.yml").read_text(encoding="utf-8")
-        self.assertIn("needs: [publish-avalonia-release, publish-android-release]", workflow)
+        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertIn("needs: [publish_desktop, publish_android]", workflow)
         self.assertIn("uses: ./.github/workflows/readme-releases.yml", workflow)
-        self.assertIn("GH_PAT: ${{ secrets.GH_PAT }}", workflow)
+        self.assertNotIn("secrets.GH_PAT", workflow)
         updater = (ROOT / ".github/workflows/readme-releases.yml").read_text(encoding="utf-8")
         for trigger in ("workflow_call:", "workflow_dispatch:", "release:", "schedule:"):
             self.assertIn(trigger, updater)
         self.assertIn("--paginate --slurp", updater)
-        self.assertIn("token: ${{ secrets.GH_PAT || github.token }}", updater)
+        self.assertIn("GH_TOKEN: ${{ secrets.GH_PAT || github.token }}", updater)
+        self.assertNotIn('token: ${{ secrets.GH_PAT', updater)
+        self.assertIn('gh auth setup-git', updater)
+        self.assertIn("environment: public-release-metadata", updater)
         self.assertIn("Update-ReadmeReleases.py --website site/index.html", updater)
         self.assertIn('git add -- readme.md site/index.html packaging/windows-store/public-version.json', updater)
         self.assertIn("actions: write", updater)
@@ -101,7 +104,8 @@ class ReadmeReleaseTests(unittest.TestCase):
         pages = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
         self.assertIn("'packaging/windows-store/public-version.json'", pages)
         self.assertIn("Update-ReadmeReleases.py --website artifacts/website/index.html", pages)
-        self.assertNotIn("gh pr create", updater)
+        self.assertNotIn("gh pr create", updater.split("  confirm-store:", 1)[0])
+        self.assertIn("gh pr create", updater.split("  confirm-store:", 1)[1])
 
     def test_version_badges_keep_three_distribution_channels_independent(self):
         readme = (ROOT / "readme.md").read_text(encoding="utf-8")

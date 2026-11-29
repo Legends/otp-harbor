@@ -23,6 +23,8 @@ $manifest = Read-RequiredFile 'packaging/windows-store/AppxManifest.xml.template
 $packager = Read-RequiredFile 'scripts/release/windows/New-MicrosoftStoreMsix.ps1'
 $currentSourcePackager = Read-RequiredFile 'scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1'
 $workflow = Read-RequiredFile '.github/workflows/store-msix.yml'
+$workflow += Read-RequiredFile '.github/workflows/readme-releases.yml'
+$sharedStore = Read-RequiredFile '.github/actions/package-store/action.yml'
 $releaseWorkflow = Read-RequiredFile '.github/workflows/build-and-test.yml'
 $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-desktop-package.yml'))
 $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
@@ -132,17 +134,18 @@ foreach ($control in @(
 if (-not $workflow.Contains("if: `${{ github.event_name == 'workflow_dispatch' }}", [StringComparison]::Ordinal)) {
     throw 'The workflow must not upload PR smoke-test packages as distributable artifacts.'
 }
-foreach ($control in @(
-    'package-microsoft-store-msix:',
-    "if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-rc')",
-    "-IdentityName 'Legends77.OTPHarbor'",
-    "-Publisher 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9'",
-    'retention-days: 90',
-    'needs: [package-avalonia-release, package-microsoft-store-msix]'
-)) {
+foreach ($control in @('package-microsoft-store-msix:', 'uses: ./.github/actions/package-store',
+    'publish_directory: store-publish', 'retention-days: 90')) {
     if (-not $releaseWorkflow.Contains($control, [StringComparison]::Ordinal)) {
-        throw "The release workflow is missing automatic Store-package control: $control"
+        throw "The selected desktop workflow is missing shared Store preparation: $control"
     }
+}
+foreach ($control in @("IdentityName = 'Legends77.OTPHarbor'", "Publisher = 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9'",
+    'Get-MicrosoftStoreVersion.ps1', 'Save-StoreReleaseArtifact.ps1', '-VerifyOnly', 'New-MicrosoftStoreMsix.ps1')) {
+    if (-not $sharedStore.Contains($control, [StringComparison]::Ordinal)) { throw "Shared Store identity/integrity control missing: $control" }
+}
+if (-not $packager.Contains('--locked-mode -p:NuGetLockFilePath=packages.store-win-x64.lock.json', [StringComparison]::Ordinal)) {
+    throw 'Store source preparation must restore against the reviewed Windows lock profile.'
 }
 
 foreach ($control in @(
@@ -161,24 +164,15 @@ foreach ($control in @(
     }
 }
 
-$stablePublication = [regex]::Match($releaseWorkflow,
-    '(?ms)^  publish-avalonia-release:\r?\n.*?(?=^  [a-zA-Z0-9_-]+:|\z)').Value
-if ([string]::IsNullOrWhiteSpace($stablePublication)) {
-    throw 'The stable GitHub publication job is missing.'
+$promoter = Read-RequiredFile 'scripts/release/shared/github_release.py'
+$release = Read-RequiredFile '.github/workflows/release.yml'
+foreach ($control in @('needs: [plan, candidate]', 'uses: ./.github/workflows/reusable-promote.yml')) {
+    if (-not $release.Contains($control, [StringComparison]::Ordinal)) { throw "Candidate-based publication control missing: $control" }
 }
-foreach ($control in @(
-    'name: OTP Harbor ${{ steps.versioning.outputs.release_version }}',
-    'The stable desktop GitHub release must contain exactly the two Linux artifacts.',
-    'No unsigned Windows executable is attached to this stable GitHub release.'
-)) {
-    if (-not $stablePublication.Contains($control, [StringComparison]::Ordinal)) {
-        throw "The stable GitHub publication is missing: $control"
-    }
-}
-if ($stablePublication.Contains(
-    'release-assets/OTP-Harbor-windows-x64-${{ steps.versioning.outputs.release_version }}.zip',
-    [StringComparison]::Ordinal)) {
-    throw 'The stable GitHub publication must not attach a Windows ZIP.'
+if (-not $promoter.Contains('OTP-Harbor-linux-x64-', [StringComparison]::Ordinal) -or
+    -not $promoter.Contains('_amd64.deb', [StringComparison]::Ordinal) -or
+    -not $promoter.Contains('publication_files', [StringComparison]::Ordinal)) {
+    throw 'The authoritative publisher must enforce Linux-only GitHub assets and keep Store packages private.'
 }
 
 $versionCases = @(

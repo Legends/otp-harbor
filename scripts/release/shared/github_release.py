@@ -153,6 +153,17 @@ def publish(github, tag, source, files, body, name):
     return result["html_url"]
 
 
+def publication_files(family, number):
+    if family == 'desktop':
+        stable_tag('v' + number)
+        return [f"OTP-Harbor-linux-x64-{number}.tar.gz", f"otp-harbor_{number}_amd64.deb",
+                "release-artifacts-v2.json", "release-artifacts-v2.json.signature", "appcast-v2.xml", "appcast-v2.xml.signature"]
+    if family == 'android':
+        stable_tag('android-v' + number)
+        return [f"OTP-Harbor-android-universal-{number}.apk", "android-release.json", "release-artifacts-v2.json", "SHA256SUMS"]
+    raise Conflict('Unselected or unsupported publication family.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
@@ -169,8 +180,7 @@ def main():
     if number is None:
         raise Conflict("Unselected release family.")
     tag = ("v" if args.family == "desktop" else "android-v") + number
-    filenames = ([f"OTP-Harbor-linux-x64-{number}.tar.gz", f"otp-harbor_{number}_amd64.deb", "release-artifacts-v2.json", "release-artifacts-v2.json.signature", "appcast-v2.xml", "appcast-v2.xml.signature"]
-                 if args.family == "desktop" else [f"OTP-Harbor-android-universal-{number}.apk", "android-release.json", "release-artifacts-v2.json", "SHA256SUMS"])
+    filenames = publication_files(args.family, number)
     files = [safe_file(args.root, args.family + "/" + name) for name in filenames]
     notes = args.notes.read_text(encoding="utf-8").strip()
     if not notes:

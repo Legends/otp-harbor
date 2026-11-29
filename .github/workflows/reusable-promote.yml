@@ -26,6 +26,7 @@ permissions:
 
 jobs:
   promote:
+    if: github.ref == 'refs/heads/master' && inputs.mode != 'validate' && (inputs.mode == 'approval' || inputs.mode == 'automatic')
     runs-on: ${{ inputs.family == 'android' && 'windows-2025' || 'ubuntu-24.04' }}
     environment: ${{ inputs.mode == 'automatic' && 'release-automatic' || 'release-production' }}
     defaults:
@@ -36,6 +37,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Recheck the live credential and approval boundary
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUIRED_ENVIRONMENT: ${{ inputs.mode == 'automatic' && 'release-automatic' || 'release-production' }}
+          REQUIRE_APPROVAL: "${{ inputs.mode == 'approval' }}"
+        run: '& "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-ReleaseEnvironment.ps1" -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq ''true'')'
+
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13.18'
@@ -55,6 +65,7 @@ jobs:
           CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
           RELEASE_MODE: ${{ inputs.mode }}
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
+          LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: |
           & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json

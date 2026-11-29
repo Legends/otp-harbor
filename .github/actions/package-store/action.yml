@@ -1,0 +1,51 @@
+name: Prepare and verify Microsoft Store MSIX
+description: One unsigned Store packaging implementation for validation and selected release payloads
+inputs:
+  release_tag:
+    description: Canonical desktop version; validation never creates this tag
+    required: true
+  output_directory:
+    description: Clean package output below repository artifacts
+    required: true
+  publish_directory:
+    description: Optional already validated Windows payload; skips compilation
+    default: ''
+outputs:
+  directory:
+    value: ${{ steps.package.outputs.directory }}
+    description: Verified package directory
+  release_version:
+    value: ${{ steps.package.outputs.release_version }}
+    description: Three-part product version
+  store_version:
+    value: ${{ steps.package.outputs.store_version }}
+    description: Existing mapped four-part Store version
+runs:
+  using: composite
+  steps:
+    - name: Prepare and independently verify the unsigned Store package
+      id: package
+      shell: pwsh
+      env:
+        STORE_RELEASE_TAG: ${{ inputs.release_tag }}
+        STORE_OUTPUT_DIRECTORY: ${{ inputs.output_directory }}
+        STORE_PUBLISH_DIRECTORY: ${{ inputs.publish_directory }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        ./scripts/release/shared/Test-ReleaseSource.ps1 -ReleaseTag $env:STORE_RELEASE_TAG -SourceCommit $env:GITHUB_SHA
+        $version = ./scripts/release/windows/Get-MicrosoftStoreVersion.ps1 -ReleaseTag $env:STORE_RELEASE_TAG
+        $parameters = @{
+          IdentityName = 'Legends77.OTPHarbor'
+          Publisher = 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9'
+          PublisherDisplayName = 'Legends77'
+          Version = $version
+          ProductVersion = $env:STORE_RELEASE_TAG.Substring(1)
+          OutputDirectory = $env:STORE_OUTPUT_DIRECTORY
+        }
+        if ($env:STORE_PUBLISH_DIRECTORY) { $parameters.PublishDirectory = $env:STORE_PUBLISH_DIRECTORY }
+        ./scripts/release/windows/New-MicrosoftStoreMsix.ps1 @parameters
+        $directory = [IO.Path]::GetFullPath((Join-Path $PWD $env:STORE_OUTPUT_DIRECTORY))
+        ./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag $env:STORE_RELEASE_TAG -VerifyOnly -ArtifactDirectory $directory
+        "directory=$directory" >> $env:GITHUB_OUTPUT
+        "release_version=$($env:STORE_RELEASE_TAG.Substring(1))" >> $env:GITHUB_OUTPUT
+        "store_version=$version" >> $env:GITHUB_OUTPUT

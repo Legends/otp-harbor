@@ -6,6 +6,9 @@ if ($env:GITHUB_REPOSITORY -cne 'Legends/otp-harbor' -or $env:GITHUB_REF -cne 'r
 if (@(Get-ChildItem -Force | Where-Object { $_.Name -cnotin @('candidate.json', 'candidate-payload') -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) }).Count) {
     throw 'Unexpected candidate archive entries; verification code must remain outside downloaded artifacts.'
 }
+if (-not $ReadOnly -and $env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true') {
+    throw 'Production recovery/promotion requires verified retirement of legacy repository credentials.'
+}
 $manifest = Get-Content candidate.json -Raw | ConvertFrom-Json
 $plan = $manifest.plan
 $run = & gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$RunId" | ConvertFrom-Json

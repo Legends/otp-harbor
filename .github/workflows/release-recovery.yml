@@ -40,6 +40,7 @@ concurrency:
 
 jobs:
   inspect:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -71,6 +72,7 @@ jobs:
           CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
           RECOVERY_TARGET: ${{ inputs.target }}
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
+          LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: |
           & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:RECOVERY_TARGET -eq 'store-status')
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json
@@ -112,5 +114,3 @@ jobs:
       contents: write
       actions: write
     uses: ./.github/workflows/readme-releases.yml
-    secrets:
-      GH_PAT: ${{ secrets.GH_PAT }}

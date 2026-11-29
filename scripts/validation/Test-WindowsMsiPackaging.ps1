@@ -62,19 +62,14 @@ foreach ($control in @(
     }
 }
 
-foreach ($control in @(
-    'dotnet tool install --global wix --version 5.0.2',
-    'wix extension add --global WixToolset.UI.wixext/5.0.2',
-    '-p:PublishReadyToRun=true',
-    'New-WindowsMsi.ps1',
-    'exactly five public Windows/Linux artifacts',
-    'wix extension add --global WixToolset.Util.wixext/5.0.2',
-    'wix extension add --global WixToolset.BootstrapperApplications.wixext/5.0.2',
-    'OTP-Harbor-windows-x64-setup-${{ steps.versioning.outputs.release_version }}.exe'
-)) {
-    if (-not $workflow.Contains($control, [StringComparison]::Ordinal)) {
-        throw "The release workflow is missing MSI control: $control"
-    }
+# Historical installer formats and local probes remain covered below. They are
+# not a supported production distribution path and must not return to CI.
+if ($workflow.Contains('New-WindowsMsi.ps1', [StringComparison]::Ordinal) -or
+    $workflow.Contains('New-WindowsSetup.ps1', [StringComparison]::Ordinal)) {
+    throw 'Routine CI/release preparation must not recreate the retired unsigned Windows preview channel.'
+}
+if (-not $workflow.Contains('-DistributionMode store', [StringComparison]::Ordinal)) {
+    throw 'The selected Windows release payload must retain Store-owned updates.'
 }
 
 $expectedLocalizationKeys = @(

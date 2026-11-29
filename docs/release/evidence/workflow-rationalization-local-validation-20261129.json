@@ -1,0 +1,160 @@
+{
+  "baselineCommit": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+  "scope": "Local source validation before hosted exact-head validation",
+  "checks": [
+    {
+      "name": "test_release*.py",
+      "exitCode": 0,
+      "status": "passed",
+      "tests": 41,
+      "skipped": 0
+    },
+    {
+      "name": "test_partner_center.py",
+      "exitCode": 0,
+      "status": "passed",
+      "tests": 17,
+      "skipped": 0
+    },
+    {
+      "name": "test_fdroid_repository.py",
+      "exitCode": 0,
+      "status": "passed",
+      "tests": 13,
+      "skipped": 0
+    },
+    {
+      "name": "test_readme_releases.py",
+      "exitCode": 0,
+      "status": "passed",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "name": "test_public_store_version.py",
+      "exitCode": 0,
+      "status": "passed",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "name": "test_workflow_rationalization.py",
+      "exitCode": 0,
+      "status": "passed",
+      "tests": 17,
+      "skipped": 0
+    },
+    {
+      "name": "test_*gitleaks*.py",
+      "exitCode": 0,
+      "status": "passed",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "name": "Test-UnsignedPreviewReleasePolicy",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-SignPathFoundationReadiness",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-BrandAssetPolicy",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-RepositoryLicensePolicy",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-MicrosoftStorePackaging",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-StoreReleaseArtifact",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-PublicWebsite",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-AndroidFossBuild",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-AndroidDistributionChannels",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-WindowsMsiPackaging",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-AndroidReleasePackaging",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-FDroidRepositorySigning",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-TestingScriptLayout",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "Test-BuildScriptCoverage",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "crypto-fixtures",
+      "exitCode": 0,
+      "status": "passed",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "name": "inline-syntax-and-input-boundaries",
+      "exitCode": false,
+      "details": {
+        "failures": [],
+        "parsedBlocks": 101
+      },
+      "untrustedInterpolation": []
+    }
+  ],
+  "pythonTestsPassed": 116,
+  "cryptoFixtureTestsPassed": 3,
+  "powerShellValidatorsPassed": 14,
+  "fullHistoryGitleaks": {
+    "version": "8.30.1",
+    "findings": 0,
+    "policyExceptionsUnchanged": 46
+  },
+  "changedContentPrivacy": {
+    "filesReviewed": 53,
+    "nativeFindings": 0,
+    "knownHistoricalValuesCheckedInMemory": 33,
+    "unchangedPublicIndexNowKeyRetained": true
+  },
+  "actionlintVersion": "1.7.12",
+  "actionlint": "passed",
+  "lockedStoreRestore": "passed; isolated Windows profile, existing 52 canonical dependency entries unchanged",
+  "externalValidation": "Partner Center mocked; production signing, submission and publication not executed",
+  "administrativeSettings": "Read only; contract proposed, unapplied"
+}

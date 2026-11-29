@@ -67,18 +67,13 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           $tag = "${env:RELEASE_TAG}"
-          if ($tag -notmatch '^v(?<base>\d+\.\d+\.\d+)(?:-rc(?<rc>\d+))?$') {
-            throw "Release tag has an unsupported format."
+          if ($tag -cnotmatch '^v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$') {
+            throw 'Desktop preparation accepts canonical stable tags only.'
           }
-          $baseVersion = $Matches.base
-          $rcNumber = $Matches.rc
-          if ($rcNumber -and [int]$rcNumber -gt 65534) {
-            throw "Release candidate number must be between 1 and 65534."
-          }
-          $releaseVersion = if ($rcNumber) { "$baseVersion-rc$rcNumber" } else { $baseVersion }
-          $fileVersion = if ($rcNumber) { "$baseVersion.$rcNumber" } else { "$baseVersion.65535" }
-          $assemblyVersion = if ($rcNumber) { "$baseVersion.$rcNumber" } else { "$baseVersion.0" }
-          $channel = if ($rcNumber) { "rc" } else { "stable" }
+          $releaseVersion = $tag.Substring(1)
+          $fileVersion = "$releaseVersion.65535"
+          $assemblyVersion = "$releaseVersion.0"
+          $channel = 'stable'
           "release_version=$releaseVersion" >> $env:GITHUB_OUTPUT
           "file_version=$fileVersion" >> $env:GITHUB_OUTPUT
           "assembly_version=$assemblyVersion" >> $env:GITHUB_OUTPUT
@@ -89,13 +84,15 @@ jobs:
           RELEASE_RUNTIME: ${{ matrix.rid }}
           RELEASE_VALUE_1: ${{ matrix.rid == 'win-x64' }}
         shell: pwsh
-        run: >-
-          dotnet restore OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
-          --runtime ${env:RELEASE_RUNTIME}
-          -p:PublishReadyToRun=${env:RELEASE_VALUE_1}
-          --nologo
-          --verbosity minimal
-          --configfile NuGet.config
+        run: |
+          $restoreArguments = @('restore', 'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj',
+            '--runtime', $env:RELEASE_RUNTIME, "-p:PublishReadyToRun=$env:RELEASE_VALUE_1",
+            '--nologo', '--verbosity', 'minimal', '--configfile', 'NuGet.config')
+          if ($env:RELEASE_RUNTIME -ceq 'win-x64') {
+            $restoreArguments += @('--locked-mode', '-p:NuGetLockFilePath=packages.store-win-x64.lock.json')
+          }
+          & dotnet @restoreArguments
+          if ($LASTEXITCODE -ne 0) { throw 'Release dependency restore failed.' }
 
       - name: Publish self-contained Avalonia host
         env:
@@ -126,7 +123,7 @@ jobs:
           --output release-publish
 
       - name: Publish fast framework-dependent Windows host
-        if: ${{ matrix.rid == 'win-x64' && (contains(inputs.release_tag, '-rc') || vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate') }}
+        if: ${{ matrix.rid == 'win-x64' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
         env:
           RELEASE_VERSION: ${{ steps.versioning.outputs.release_version }}
           RELEASE_FILE_VERSION: ${{ steps.versioning.outputs.file_version }}
@@ -160,17 +157,9 @@ jobs:
             ./scripts/release/shared/Prepare-AvaloniaReleasePayload.ps1 -PublishDirectory release-fast
           }
 
-      - name: Install pinned WiX Toolset
-        if: ${{ matrix.rid == 'win-x64' && contains(inputs.release_tag, '-rc') }}
-        run: |
-          dotnet tool install --global wix --version 5.0.2
-          wix extension add --global WixToolset.UI.wixext/5.0.2
-          wix extension add --global WixToolset.Util.wixext/5.0.2
-          wix extension add --global WixToolset.BootstrapperApplications.wixext/5.0.2
-
       - name: Upload unsigned Windows payload for SignPath
         id: upload-signpath-artifact
-        if: ${{ matrix.rid == 'win-x64' && !contains(inputs.release_tag, '-rc') && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
+        if: ${{ matrix.rid == 'win-x64' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: signpath-unsigned-windows-${{ inputs.source_sha }}
@@ -181,7 +170,7 @@ jobs:
           if-no-files-found: error
 
       - name: Submit Windows payload to SignPath
-        if: ${{ matrix.rid == 'win-x64' && !contains(inputs.release_tag, '-rc') && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
+        if: ${{ matrix.rid == 'win-x64' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
         uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2.3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -196,7 +185,7 @@ jobs:
             version: ${{ toJSON(steps.versioning.outputs.release_version) }}
 
       - name: Validate and apply SignPath result
-        if: ${{ matrix.rid == 'win-x64' && !contains(inputs.release_tag, '-rc') && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
+        if: ${{ matrix.rid == 'win-x64' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.versioning.outputs.release_version }}
@@ -262,54 +251,21 @@ jobs:
           New-Item -ItemType Directory -Path release-assets | Out-Null
           switch ("${env:RELEASE_RUNTIME}") {
             "win-x64" {
-              if ("${env:RELEASE_CHANNEL}" -eq "stable") {
-                ./scripts/release/shared/Set-PackageUpdatePolicy.ps1 `
-                  -PackageDirectory release-publish `
-                  -DistributionMode store `
-                  -Channel stable `
-                  -DisableUpdates
-                Compress-Archive `
-                  -Path release-publish/* `
-                  -DestinationPath "release-assets/OTP-Harbor-windows-x64-${env:RELEASE_VERSION}.zip"
-              }
-              else {
-                $appcastUrl = "https://legends.github.io/otp-harbor/updates/rc/appcast-v2.xml"
-                ./scripts/release/shared/Set-PackageUpdatePolicy.ps1 `
-                  -PackageDirectory release-publish `
-                  -DistributionMode direct `
-                  -Channel rc `
-                  -AppcastUrl $appcastUrl
-                ./scripts/release/shared/Set-PackageUpdatePolicy.ps1 `
-                  -PackageDirectory release-fast `
-                  -DistributionMode direct `
-                  -Channel rc `
-                  -AppcastUrl $appcastUrl
-                Compress-Archive `
-                  -Path release-publish/* `
-                  -DestinationPath "release-assets/OTP-Harbor-windows-x64-${env:RELEASE_VERSION}.zip"
-                Compress-Archive `
-                  -Path release-fast/* `
-                  -DestinationPath "release-assets/OTP-Harbor-windows-x64-fast-${env:RELEASE_VERSION}.zip"
-                $productVersion = "${env:RELEASE_VERSION}".Split('-')[0]
-                ./scripts/release/windows/New-WindowsMsi.ps1 `
-                  -PublishDirectory release-publish `
-                  -OutputDirectory release-assets `
-                  -ReleaseVersion "${env:RELEASE_VERSION}" `
-                  -ProductVersion $productVersion
-              }
+              ./scripts/release/shared/Set-PackageUpdatePolicy.ps1 `
+                -PackageDirectory release-publish `
+                -DistributionMode store `
+                -Channel stable `
+                -DisableUpdates
+              Compress-Archive `
+                -Path release-publish/* `
+                -DestinationPath "release-assets/OTP-Harbor-windows-x64-${env:RELEASE_VERSION}.zip"
             }
             "linux-x64" {
-              $appcastUrl = if ("${env:RELEASE_CHANNEL}" -eq "rc") {
-                "https://legends.github.io/otp-harbor/updates/rc/appcast-v2.xml"
-              }
-              else {
-                "https://github.com/Legends/otp-harbor/releases/latest/download/appcast-v2.xml"
-              }
               ./scripts/release/linux/Package-AvaloniaLinux.ps1 `
                 -PublishDirectory release-publish `
                 -OutputDirectory linux-distribution `
                 -ReleaseVersion "${env:RELEASE_VERSION}" `
-                -AppcastUrl $appcastUrl
+                -AppcastUrl "https://github.com/Legends/otp-harbor/releases/latest/download/appcast-v2.xml"
               Copy-Item linux-distribution/*.tar.gz release-assets/
               Copy-Item linux-distribution/*.deb release-assets/
             }
@@ -377,18 +333,6 @@ jobs:
           RELEASE_SOURCE: ${{ inputs.source_sha }}
         run: ./scripts/release/shared/Test-ReleaseSource.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE
 
-      - name: Compute Store release metadata
-        id: versioning
-        shell: pwsh
-        env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          $tag = "${env:RELEASE_TAG}"
-          $storeVersion = ./scripts/release/windows/Get-MicrosoftStoreVersion.ps1 -ReleaseTag $tag
-          $releaseVersion = $tag.Substring(1)
-          "store_version=$storeVersion" >> $env:GITHUB_OUTPUT
-          "release_version=$releaseVersion" >> $env:GITHUB_OUTPUT
-
       - name: Download validated Windows release payload
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
@@ -398,34 +342,26 @@ jobs:
       - name: Extract self-contained Windows payload
         shell: pwsh
         env:
-          RELEASE_VERSION: ${{ steps.versioning.outputs.release_version }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          $archive = "windows-release/OTP-Harbor-windows-x64-${env:RELEASE_VERSION}.zip"
+          $archive = "windows-release/OTP-Harbor-windows-x64-$($env:RELEASE_TAG.Substring(1)).zip"
           if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
             throw "The validated self-contained Windows release archive is missing."
           }
           Expand-Archive -LiteralPath $archive -DestinationPath store-publish
 
-      - name: Build unsigned Partner Center MSIX
-        shell: pwsh
-        env:
-          RELEASE_VALUE_0: ${{ steps.versioning.outputs.store_version }}
-          RELEASE_VERSION: ${{ steps.versioning.outputs.release_version }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          ./scripts/release/windows/New-MicrosoftStoreMsix.ps1 `
-            -IdentityName 'Legends77.OTPHarbor' `
-            -Publisher 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9' `
-            -PublisherDisplayName 'Legends77' `
-            -Version ('__RELEASE_VALUE_0__'.Replace('__RELEASE_VALUE_0__', $env:RELEASE_VALUE_0)) `
-            -ProductVersion ('__RELEASE_VERSION__'.Replace('__RELEASE_VERSION__', $env:RELEASE_VERSION)) `
-            -OutputDirectory ('artifacts/windows/release/__RELEASE_TAG__'.Replace('__RELEASE_TAG__', $env:RELEASE_TAG)) `
-            -PublishDirectory store-publish
+      - name: Prepare and verify Store output without recompiling the validated payload
+        id: store
+        uses: ./.github/actions/package-store
+        with:
+          release_tag: ${{ inputs.release_tag }}
+          output_directory: artifacts/windows/release/${{ inputs.release_tag }}
+          publish_directory: store-publish
 
       - name: Upload Partner Center submission artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: otp-harbor-microsoft-store-${{ steps.versioning.outputs.release_version }}
+          name: otp-harbor-microsoft-store-${{ steps.store.outputs.release_version }}
           path: |
             artifacts/windows/release/${{ inputs.release_tag }}/*.msix
             artifacts/windows/release/${{ inputs.release_tag }}/SHA256SUMS

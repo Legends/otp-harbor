@@ -1,6 +1,8 @@
 # Continuous delivery operations
 
-`release.yml` is the primary on-demand interface. It extends the existing packaging,
+`release.yml` is the sole supported production release entry point. The
+[workflow rationalization and administration contract](WORKFLOW_RATIONALIZATION.md)
+defines the finalized boundaries, historical-credential migration and remaining owner actions. It extends the existing packaging,
 signing, update-feed and distribution scripts. It does not replace the native application
 architecture or create another release service. Read the platform details in
 [Microsoft Store](MICROSOFT_STORE.md), [Android](ANDROID.md), and
@@ -24,7 +26,9 @@ dedicated environments explicitly authorize it. Successful CI does not publish a
 
 | File | Responsibility |
 |---|---|
-| `build-and-test.yml` | Existing PR/push entry point, required `build-test` check, protected legacy tags and dormant SignPath rehearsal |
+| `build-and-test.yml` | Application CI, required `build-test`, shared platform checks and temporary validation-only premerge bridge; no tag publication |
+| `signing-rehearsal.yml` | Deferred manual master-only SignPath rehearsal in a dedicated environment; no publication |
+| `store-msix.yml`, `.github/actions/package-store/action.yml` | Independent diagnostic Store validation and one shared MSIX implementation; approved releases reuse Windows payloads |
 | `.github/actions/validate-application/action.yml` | Shared compilation, policy/localization/vulnerability checks, filtered PR or full tests, actual TRX evidence |
 | `reusable-validation.yml` | Reusable full validation, Android NativeAOT, Unix security, three-platform UI/native/package probes, explicit aggregate gate |
 | `security-audit.yml` | Existing actionlint, dependency review, CodeQL capability detection, secret and dependency scans; reusable for releases |
@@ -41,7 +45,9 @@ dedicated environments explicitly authorize it. Successful CI does not publish a
 
 The `build-test` and existing security required-check names remain intact. Platform checks
 now appear under the reusable `platform-validation` job; inspect any additional custom
-branch rules before merging. The existing required-check configuration was read on
+branch rules before merging. The existing six required checks are preserved. Tag pushes no longer start production
+publication; only the candidate promotion path creates production tags.
+The existing required-check configuration was read on
 2026-11-28; no live protection settings were changed.
 
 ## Release commands
@@ -303,8 +309,10 @@ Pages/F-Droid synchronization when a confirmed maintainer-token push is not alre
 expected to trigger it. This removes the observed duplicate push-plus-dispatch website
 build without losing the built-in-token fallback. This handles [GitHub's token trigger semantics](https://docs.github.com/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow):
 normal token-created tag/release events do not start another push/release workflow.
-The existing `GH_PAT` fallback remains because protected-branch metadata writes have not
-been replaced by an equivalently authorized GitHub App. No broad new PAT is introduced.
+The existing `GH_PAT` identity remains because protected-branch metadata writes have not
+been replaced by an equivalently authorized GitHub App. Its new custody boundary is
+`public-release-metadata`; migrate it there and retire the repository-level copy before
+production activation. No token configuration is changed by this implementation.
 
 The project F-Droid repository retains its own signing key and pins; this does not imply
 official F-Droid catalog publication. If a fresh refresh fails, Pages can use a retained
@@ -358,12 +366,13 @@ retains only one pending run per group, not an unlimited FIFO; resubmit supersed
 requests. Immutable plan reservations avoid reusing recently prepared versions. Store
 operations serialize by product. No shared mutable checkout is release state.
 
-Legacy tag entry remains during migration and uses the same extracted packagers and
-metadata generators. It now requires verified stable tags, protected master ancestry,
-tag immutability and production review. An existing legacy draft/release is protected
-from replacement and requires explicit investigation rather than blind rerun. Configure
-protections before merging this migration. Remove the legacy path only after hosted
-equivalence is demonstrated; tags created by the new publisher's token do not start it.
+Current application CI has no tag publication entry. `release.yml` is the sole supported
+production interface. Immutable historical workflow definitions and the unchanged
+maintenance branch can still reference repository-level credentials; removing current
+publishers does not revoke that access. Production stays closed until the separately
+authorized custody audit and legacy credential retirement are attested through trusted
+repository policy. Existing drafts and published releases remain protected from blind
+replacement, and recovery always uses the original verified candidate.
 
 Prefer a reviewed forward-fix release. Android/Store monotonic versions usually prevent
 publishing an older package as a rollback. Do not delete releases, move tags or rotate
@@ -421,3 +430,27 @@ Developer ID signing and notarization. Preserve current probes/security tests me
 iOS first needs an app host, compatible macOS/Xcode/.NET workloads, provisioning, signing,
 IPA generation, TestFlight and App Store Connect evidence. No speculative Apple signing
 or submission workflow is installed.
+
+## Finalized administration and legacy retirement
+
+The proposed settings are in [administration-contract.json](administration-contract.json).
+Production preflight requires exact custom master-only environment policies, no tag
+exceptions and no environment administrator bypass. Required owner approvals preserve
+the documented solo-maintainer model; they are not independent two-person review.
+No administrative setting has been applied in this PR. Automatic promotion stays disabled.
+
+Current-source legacy publishers and RC publication are removed. Historical tagged
+workflow definitions and the untouched maintenance branch still exist. Migrate the
+same NetSparkle identity into the protected signing environment and verify equivalence
+before retiring repository-level copies; do not activate production while old definitions
+can still access those keys. Move the existing GH_PAT identity into the metadata
+environment and retire its repository copy before production. A later scoped App
+replacement must prove equivalent protected-branch/PR/dispatch behavior. See the rationalization runbook for
+manual verified-candidate Store handoff, independent recovery and exact operator commands.
+
+Production planning and mutating recovery also require the trusted repository policy
+`LEGACY_RELEASE_CREDENTIALS_RETIRED=true`. It defaults closed and is not a workflow input.
+Only set it after an authorized administrator verifies environment custody/equivalence
+and removal of legacy repository signing/writer copies. It is an explicit owner
+attestation, not a claim that a normal Actions token can inspect secret administration.
+`public-release-metadata` owns the unchanged writer credential; release callers forward none.

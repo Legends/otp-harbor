@@ -1,4 +1,11 @@
-# Delivery implementation evidence — 2026-11-28
+# Delivery implementation evidence â€” 2026-11-28
+
+Workflow-finalization follow-up: [WORKFLOW_RATIONALIZATION.md](WORKFLOW_RATIONALIZATION.md)
+and [administration-contract.json](administration-contract.json) describe the current
+single production entry, retired legacy/RC publishers, shared MSIX implementation,
+separate signing rehearsal and exact future environment/protection settings. The
+original implementation evidence below remains a dated snapshot; current exact-head
+hosted verification is recorded in draft PR #51. Administration/production remain separate.
 
 The implementation is reviewable in [draft PR #51](https://github.com/Legends/otp-harbor/pull/51).
 It is not activated for production. Historical secret-scan findings and administrative
@@ -126,24 +133,24 @@ not executed. None of these labels authorize production activation.
 
 | Task | Status | Evidence or remaining work |
 |---|---|---|
-| T1 — Baseline and original Actions failure | DONE | Read-only baseline; original regression fixed; local and hosted application CI passed |
-| T2 — Durable DevOps principles | DONE | Focused AGENTS.md delivery rules; maintenance branches preserved |
-| T3 — Existing release contracts | DONE | Existing mappings/identities/schemas retained; policy and behavioral tests; hosted packages |
-| T4 — Unified scopes and versions | UNVERIFIED | Planning fixtures and all-scope unsigned hosted preparation passed; production scope executions unauthorized |
-| T5 — CI/candidate/publication responsibilities | UNVERIFIED | Reuse passed hosted CI; protected legacy publication and real App/tag propagation remain unexecuted |
-| T6 — Feedback, shared validation and aggregate gates | DONE | Baseline collected; shared CI preserved; failed security gate actually blocked candidate/publication |
-| T7 — Immutable candidate promotion | UNVERIFIED | Inventory/digest/source tests pass; production attestation and approval/promotion not executed |
-| T8 — Authorization modes | BLOCKED | Validate safety checked; missing protected environments/ref/tag policy must be configured by an authorized administrator |
-| T9 — Partner Center automation | BLOCKED | API adapter and 17 mocks pass; dedicated Entra association/credentials and live read-only verification unavailable |
-| T10 — Discovery/F-Droid/website/Store metadata | UNVERIFIED | Existing contracts/tests and native retained-repository recovery pass; actual publication-driven refresh not performed |
-| T11 — Supply-chain hardening | UNVERIFIED | SHA pins, least privilege, safe inputs, isolated artifacts, real scan-policy regression checked; production provenance/credential setup unverified |
-| T12 — Serialization/idempotency/recovery | UNVERIFIED | Conflict/resume mocks and concurrency contracts pass; live partial-channel and simultaneous production operations not performed |
-| T13 — Visibility and measurement | DONE | Actual baseline, summaries, test evidence and read-only metrics workflow; external classifications remain unknown |
-| T14 — Automated infrastructure coverage | DONE | 89 Python tests and 18 policy checks; hosted lint/application/platform/package/native recovery evidence |
-| T15 — Operating documentation | DONE | Existing platform guides extended; unified operating guide owns setup, commands and recovery |
-| T16 — Final verification and report | DONE | This report reconciles all criteria and distinguishes local, hosted, mocked and unverified operations |
-| T17 — Incremental implementation and production restrictions | DONE | Review branch/coherent commits/draft PR; no protected merge, production publication or protection/key changes |
-| T18 — Later historical shared-secret removal request | BLOCKED | Sanitized separate mirror verified; published-history replacement conflicts with immutable tags/provenance and was not applied |
+| T1 â€” Baseline and original Actions failure | DONE | Read-only baseline; original regression fixed; local and hosted application CI passed |
+| T2 â€” Durable DevOps principles | DONE | Focused AGENTS.md delivery rules; maintenance branches preserved |
+| T3 â€” Existing release contracts | DONE | Existing mappings/identities/schemas retained; policy and behavioral tests; hosted packages |
+| T4 â€” Unified scopes and versions | UNVERIFIED | Planning fixtures and all-scope unsigned hosted preparation passed; production scope executions unauthorized |
+| T5 â€” CI/candidate/publication responsibilities | UNVERIFIED | Reuse passed hosted CI; protected legacy publication and real App/tag propagation remain unexecuted |
+| T6 â€” Feedback, shared validation and aggregate gates | DONE | Baseline collected; shared CI preserved; failed security gate actually blocked candidate/publication |
+| T7 â€” Immutable candidate promotion | UNVERIFIED | Inventory/digest/source tests pass; production attestation and approval/promotion not executed |
+| T8 â€” Authorization modes | BLOCKED | Validate safety checked; missing protected environments/ref/tag policy must be configured by an authorized administrator |
+| T9 â€” Partner Center automation | BLOCKED | API adapter and 17 mocks pass; dedicated Entra association/credentials and live read-only verification unavailable |
+| T10 â€” Discovery/F-Droid/website/Store metadata | UNVERIFIED | Existing contracts/tests and native retained-repository recovery pass; actual publication-driven refresh not performed |
+| T11 â€” Supply-chain hardening | UNVERIFIED | SHA pins, least privilege, safe inputs, isolated artifacts, real scan-policy regression checked; production provenance/credential setup unverified |
+| T12 â€” Serialization/idempotency/recovery | UNVERIFIED | Conflict/resume mocks and concurrency contracts pass; live partial-channel and simultaneous production operations not performed |
+| T13 â€” Visibility and measurement | DONE | Actual baseline, summaries, test evidence and read-only metrics workflow; external classifications remain unknown |
+| T14 â€” Automated infrastructure coverage | DONE | 89 Python tests and 18 policy checks; hosted lint/application/platform/package/native recovery evidence |
+| T15 â€” Operating documentation | DONE | Existing platform guides extended; unified operating guide owns setup, commands and recovery |
+| T16 â€” Final verification and report | DONE | This report reconciles all criteria and distinguishes local, hosted, mocked and unverified operations |
+| T17 â€” Incremental implementation and production restrictions | DONE | Review branch/coherent commits/draft PR; no protected merge, production publication or protection/key changes |
+| T18 â€” Later historical shared-secret removal request | BLOCKED | Sanitized separate mirror verified; published-history replacement conflicts with immutable tags/provenance and was not applied |
 
 ## Acceptance criteria
 

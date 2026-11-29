@@ -24,7 +24,7 @@ function Read-RepositoryFile {
 $developmentGuide = Read-RepositoryFile "docs/DEVELOPMENT.md"
 $policy = Read-RepositoryFile "CODE_SIGNING_POLICY.md"
 $privacy = Read-RepositoryFile "PRIVACY.md"
-$workflow = Read-RepositoryFile ".github/workflows/build-and-test.yml"
+$workflow = Read-RepositoryFile ".github/workflows/signing-rehearsal.yml"
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-desktop-package.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/validate-application/action.yml'))

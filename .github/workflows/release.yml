@@ -19,13 +19,7 @@ on:
         type: string
         default: prepare
     secrets:
-      NETSPARKLE_PUBLIC_KEY:
-        required: false
-      NETSPARKLE_PRIVATE_KEY:
-        required: false
       SIGNPATH_API_TOKEN:
-        required: false
-      GH_PAT:
         required: false
   workflow_dispatch:
     inputs:
@@ -59,7 +53,7 @@ permissions:
 # One active release across both namespaces. GitHub retains only one pending run;
 # superseded pending requests must be resubmitted. Active publication is never cancelled.
 concurrency:
-  group: otp-production-release
+  group: ${{ inputs.mode == 'validate' && format('otp-validation-{0}', github.ref) || 'otp-production-release' }}
   cancel-in-progress: false
 
 jobs:
@@ -91,6 +85,7 @@ jobs:
           RELEASE_MODE: ${{ inputs.mode }}
           STORE_ACTION: ${{ inputs.store_action }}
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
+          LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION
       - name: Reserve candidate versions in immutable workflow evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -157,7 +152,7 @@ jobs:
       source_sha: ${{ github.sha }}
       mode: ${{ inputs.mode }}
     secrets:
-      SIGNPATH_API_TOKEN: ${{ inputs.mode != 'validate' && secrets.SIGNPATH_API_TOKEN || '' }}
+      SIGNPATH_API_TOKEN: ${{ inputs.mode != 'validate' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && secrets.SIGNPATH_API_TOKEN || '' }}
 
   android:
     needs: [plan, validation, security]
@@ -180,9 +175,6 @@ jobs:
       release_tag: ${{ needs.plan.outputs.desktop_tag }}
       source_sha: ${{ github.sha }}
       mode: ${{ inputs.mode }}
-    secrets:
-      NETSPARKLE_PUBLIC_KEY: ${{ inputs.mode != 'validate' && secrets.NETSPARKLE_PUBLIC_KEY || '' }}
-      NETSPARKLE_PRIVATE_KEY: ${{ inputs.mode != 'validate' && secrets.NETSPARKLE_PRIVATE_KEY || '' }}
 
   android_metadata:
     needs: [plan, android]
@@ -328,8 +320,6 @@ jobs:
       contents: write
       actions: write
     uses: ./.github/workflows/readme-releases.yml
-    secrets:
-      GH_PAT: ${{ secrets.GH_PAT }}
 
   summary:
     if: always()

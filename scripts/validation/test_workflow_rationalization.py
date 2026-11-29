@@ -1,0 +1,236 @@
+"""Security contracts for the authoritative release graph and administration handover."""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOWS = ROOT / '.github/workflows'
+
+
+def read(name):
+    return (WORKFLOWS / name).read_text(encoding='utf-8')
+
+
+def jobs(text):
+    body = text.split('jobs:\n', 1)[1]
+    return {match[1]: match[2] for match in re.finditer(r'(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)', body)}
+
+
+class WorkflowRationalizationTests(unittest.TestCase):
+    def test_administration_contract_preserves_checks_and_protects_both_tag_namespaces(self):
+        contract = json.loads((ROOT / 'docs/release/administration-contract.json').read_text())
+        self.assertIn('PROPOSED ONLY', contract['status'])
+        rules = contract['tagRuleset']['body']
+        self.assertEqual('active', rules['enforcement'])
+        self.assertEqual({'refs/tags/v*', 'refs/tags/android-v*'}, set(rules['conditions']['ref_name']['include']))
+        self.assertEqual({'update', 'deletion'}, {rule['type'] for rule in rules['rules']})
+        self.assertEqual([], rules['bypass_actors'])
+        checks = contract['branchProtection']['body']
+        self.assertTrue(checks['strict'])
+        self.assertEqual({'build-test', 'Workflow Lint (actionlint)', 'Dependency Review (PR)',
+                          'SAST (CodeQL C#)', 'Dependency Vulnerability Scan (.NET)', 'Secret Scan (Gitleaks)'},
+                         {row['context'] for row in checks['checks']})
+
+    def test_required_environment_contracts_reject_tags_and_bypass_and_keep_automatic_disabled(self):
+        contract = json.loads((ROOT / 'docs/release/administration-contract.json').read_text())
+        required = {'release-production', 'release-signing', 'android-release', 'store-release',
+                    'store-reconciliation', 'fdroid-repository', 'github-pages', 'public-release-metadata'}
+        self.assertTrue(required <= {row['name'] for row in contract['environments']})
+        for row in contract['environments']:
+            self.assertEqual([dict(name='master', type='branch')], row['deploymentPolicies'])
+            self.assertFalse(row['api']['body']['can_admins_bypass'])
+            self.assertEqual(dict(protected_branches=False, custom_branch_policies=True),
+                             row['api']['body']['deployment_branch_policy'])
+        self.assertEqual('disabled', contract['legacyRetirementGate']['default'])
+        self.assertNotIn('release-automatic', {row['name'] for row in contract['environments']})
+
+    def test_ci_has_no_legacy_production_or_rc_or_signing_entry_point(self):
+        ci = read('build-and-test.yml')
+        self.assertEqual({'build-test', 'platform-validation', 'validate-candidate'}, set(jobs(ci)))
+        self.assertNotIn('tags:', ci)
+        self.assertNotIn('secrets.', ci)
+        self.assertNotIn('environment:', ci)
+        self.assertIn('branches: [master, \'release/1.x\']', ci)
+        self.assertIn('mode: validate', jobs(ci)['validate-candidate'])
+        self.assertIn('store_action: prepare', jobs(ci)['validate-candidate'])
+        for name in ('publish-unsigned-preview', 'legacy-release-policy', 'managed-release-tag', 'signpath_rehearsal'):
+            self.assertNotIn(name, ci)
+        for name in ('reusable-desktop-package.yml',):
+            self.assertNotIn('-rc', read(name))
+        metadata = (ROOT / 'scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1').read_text()
+        self.assertNotIn('rcNumber', metadata)
+        self.assertIn('Test-ReleaseSource.ps1', metadata)
+
+    def test_production_environment_jobs_reject_validation_and_nonmaster_before_starting(self):
+        for filename, identifiers in [('reusable-android-package.yml', ['package-android-release']),
+                                      ('reusable-promote.yml', ['promote']),
+                                      ('reusable-release-metadata.yml', ['desktop', 'android'])]:
+            for identifier in identifiers:
+                condition = re.search(r'^    if: (.+)$', jobs(read(filename))[identifier], re.M)[1]
+                self.assertIn("github.ref == 'refs/heads/master'", condition)
+                self.assertIn("inputs.mode != 'validate'", condition)
+        store = jobs(read('reusable-store-submission.yml'))['store']
+        self.assertIn("github.ref == 'refs/heads/master'", store)
+        self.assertIn("inputs.action == 'reconcile'", store)
+        self.assertIn("inputs.mode != 'validate'", store)
+        self.assertIn("if: github.ref == 'refs/heads/master'", jobs(read('release-recovery.yml'))['inspect'])
+
+    def test_signpath_is_manual_master_only_and_cannot_publish(self):
+        workflow = read('signing-rehearsal.yml')
+        trigger = workflow.split('permissions:', 1)[0]
+        self.assertIn('workflow_dispatch:', trigger)
+        self.assertNotRegex(trigger, r'(?m)^  (push|pull_request|schedule|workflow_call):')
+        self.assertIn("if: github.ref == 'refs/heads/master'", workflow)
+        self.assertIn('environment: signing-rehearsal', workflow)
+        self.assertIn('signing-policy-slug: release-signing', workflow)
+        self.assertIn('artifact-configuration-slug: windows-release-v1', workflow)
+        self.assertIn('Apply-SignPathSignedPayload.ps1', workflow)
+        self.assertNotRegex(workflow, r'gh release|git tag|git push|SIGNPATH_PRODUCTION_ENABLED:')
+
+    def test_shared_store_component_preserves_build_once_and_fixed_identity(self):
+        action = (ROOT / '.github/actions/package-store/action.yml').read_text()
+        for name in ('Get-MicrosoftStoreVersion.ps1', 'New-MicrosoftStoreMsix.ps1', 'Save-StoreReleaseArtifact.ps1', '-VerifyOnly'):
+            self.assertIn(name, action)
+        self.assertIn("IdentityName = 'Legends77.OTPHarbor'", action)
+        self.assertIn("Publisher = 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9'", action)
+        release = jobs(read('reusable-desktop-package.yml'))['package-microsoft-store-msix']
+        standalone = jobs(read('store-msix.yml'))['package']
+        for section in (release, standalone):
+            self.assertIn('uses: ./.github/actions/package-store', section)
+            self.assertNotIn('New-MicrosoftStoreMsix.ps1', section)
+        self.assertIn('publish_directory: store-publish', release)
+        self.assertNotRegex(release, r'dotnet (publish|build|restore)')
+        self.assertIn('store-validation-', standalone)
+        self.assertNotIn('Resolve-ReleasePlan.ps1', read('store-msix.yml'))
+        self.assertNotIn('secrets.', standalone)
+
+    def test_windows_lock_profile_preserves_existing_locked_dependency_entries(self):
+        profiles = list(ROOT.glob('OtpHarbor.*/packages.store-win-x64.lock.json'))
+        self.assertEqual(9, len(profiles))
+        for profile in profiles:
+            current = json.loads(profile.read_text())['dependencies']
+            canonical = profile.with_name('packages.lock.json')
+            if canonical.exists():
+                for target, packages in json.loads(canonical.read_text())['dependencies'].items():
+                    for name, value in packages.items():
+                        self.assertEqual(value, current.get(target, {}).get(name), 'A Windows profile changed an existing dependency.')
+        packager = (ROOT / 'scripts/release/windows/New-MicrosoftStoreMsix.ps1').read_text()
+        self.assertIn('--locked-mode -p:NuGetLockFilePath=packages.store-win-x64.lock.json', packager)
+
+    def test_metadata_writer_is_master_only_and_confirmation_is_not_an_update_fallback(self):
+        metadata = jobs(read('readme-releases.yml'))
+        for identifier in ('update', 'confirm-store'):
+            self.assertIn("github.ref == 'refs/heads/master'", metadata[identifier])
+        self.assertIn('!inputs.store_confirmation_only', metadata['update'])
+        self.assertIn('inputs.store_confirmation_only || inputs.store_package_version', metadata['confirm-store'])
+        confirmation = metadata['confirm-store']
+        self.assertLess(confirmation.index('Get-PublicMicrosoftStoreVersion.py'), confirmation.index('Set-PublicMicrosoftStoreVersion.ps1'))
+        self.assertIn('canonical four-part retail Store version', confirmation)
+        self.assertIn('gh pr create', confirmation)
+        dispatcher = metadata['published-release']
+        self.assertNotIn('secrets.', dispatcher)
+        self.assertIn('gh workflow run readme-releases.yml', dispatcher)
+        self.assertIn('--ref master', dispatcher)
+        delegated = jobs(read('store-msix.yml'))['mark-public-version']
+        self.assertIn('uses: ./.github/workflows/readme-releases.yml', delegated)
+        self.assertIn('store_confirmation_only: true', delegated)
+        self.assertNotIn('Set-PublicMicrosoftStoreVersion.ps1', delegated)
+
+    def test_validation_has_no_appcast_or_fdroid_signing_secret_forwarding(self):
+        release = read('release.yml')
+        desktop_metadata = jobs(release)['desktop_metadata']
+        self.assertNotIn('secrets:', desktop_metadata)
+        self.assertNotIn('NETSPARKLE_', release)
+        self.assertIn("inputs.mode != 'validate' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && secrets.SIGNPATH_API_TOKEN || ''", release)
+        self.assertIn("inputs.mode == 'validate' && format('otp-validation-{0}', github.ref)", release)
+        self.assertIn("|| 'otp-production-release'", release)
+        self.assertIn('group: otp-production-release', read('release-recovery.yml'))
+        self.assertNotIn('secrets.FDROID_', read('pages.yml'))
+        self.assertIn('environment: fdroid-repository', read('fdroid-repository.yml'))
+        self.assertIn('retention-days: 14', read('fdroid-repository.yml'))
+
+    def test_recovery_never_rebuilds_or_allocates_versions(self):
+        recovery = read('release-recovery.yml')
+        self.assertNotRegex(recovery, r'Resolve-ReleasePlan|New-MicrosoftStoreMsix|New-AndroidRelease|dotnet (publish|build)')
+        self.assertIn('Test-CandidateOrigin.ps1', recovery)
+        self.assertIn('Original approved candidate.json SHA-256', recovery)
+
+    def test_legacy_credential_retirement_is_trusted_policy_not_an_operator_bypass(self):
+        release = read('release.yml')
+        dispatch = release.split('  workflow_dispatch:', 1)[1].split('\npermissions:', 1)[0]
+        self.assertNotIn('legacy', dispatch.lower())
+        self.assertIn('LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}', release)
+        resolver = (ROOT / 'scripts/release/shared/Resolve-ReleasePlan.ps1').read_text()
+        self.assertIn("$env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true'", resolver)
+        self.assertLess(resolver.index('LEGACY_RELEASE_CREDENTIALS_RETIRED'), resolver.index('Test-ReleaseTagProtection.ps1'))
+        for filename in ('release-recovery.yml', 'reusable-promote.yml', 'reusable-store-submission.yml'):
+            self.assertIn('LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}', read(filename))
+        origin = (ROOT / 'scripts/release/shared/Test-CandidateOrigin.ps1').read_text()
+        self.assertIn("-not $ReadOnly -and $env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true'", origin)
+
+    def test_public_metadata_credential_is_owned_by_its_master_environment(self):
+        for filename in ('release.yml', 'release-recovery.yml', 'release-reconciliation.yml', 'store-msix.yml'):
+            self.assertNotIn('secrets.GH_PAT', read(filename))
+        workflow = read('readme-releases.yml')
+        for identifier in ('update', 'confirm-store'):
+            section = jobs(workflow)[identifier]
+            self.assertIn('environment: public-release-metadata', section)
+            self.assertIn('Test-ReleaseEnvironment.ps1 -Name public-release-metadata', section)
+            self.assertLess(section.index('Test-ReleaseEnvironment.ps1'), section.index('secrets.GH_PAT'))
+        self.assertNotIn('token: ${{ secrets.GH_PAT', workflow)
+
+    def test_privileged_job_preflight_uses_trusted_working_directory_before_downloads(self):
+        for filename, identifier in [('reusable-promote.yml', 'promote'), ('reusable-store-submission.yml', 'store')]:
+            section = jobs(read(filename))[identifier]
+            self.assertLess(section.index('Test-ReleaseEnvironment.ps1'), section.index('actions/download-artifact@'))
+            preflight = section.split('      - name: Recheck', 1)[1].split('\n      - ', 1)[0]
+            self.assertIn('working-directory: ${{ github.workspace }}', preflight)
+            self.assertIn('$env:GITHUB_WORKSPACE/scripts/release/shared/Test-ReleaseEnvironment.ps1', preflight)
+
+
+@unittest.skipUnless(shutil.which('pwsh'), 'PowerShell policy validation requires pwsh')
+class EnvironmentPolicyTests(unittest.TestCase):
+    def test_production_planning_stops_before_network_without_retirement_attestation(self):
+        source = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        script = str(ROOT / 'scripts/release/shared/Resolve-ReleasePlan.ps1').replace("'", "''")
+        command = f"function global:gh {{ throw 'Unexpected network operation' }}; & '{script}' -Scope desktop -Mode approval"
+        for ref, retired, expected in [('refs/heads/master', 'false', 'LEGACY_RELEASE_CREDENTIALS_RETIRED'),
+                                       ('refs/heads/untrusted', 'true', 'trusted master')]:
+            result = subprocess.run(['pwsh', '-NoProfile', '-Command', command], cwd=ROOT,
+                env=os.environ | {'GITHUB_SHA': source, 'GITHUB_REF': ref, 'LEGACY_RELEASE_CREDENTIALS_RETIRED': retired},
+                capture_output=True, text=True)
+            self.assertNotEqual(0, result.returncode)
+            self.assertTrue(expected in result.stderr, 'Production preflight did not fail at its expected authorization boundary.')
+            self.assertNotIn('Unexpected network operation', result.stderr)
+
+    def check(self, *, policies=None, bypass=False, protected=False, custom=True, reviewers=True, require_approval=True):
+        environment = dict(deployment_branch_policy=dict(protected_branches=protected, custom_branch_policies=custom),
+                           can_admins_bypass=bypass, protection_rules=[dict(type='required_reviewers', reviewers=[dict(type='User', reviewer={'id': 1})])] if reviewers else [])
+        arguments = ['pwsh', '-NoProfile', '-File', str(ROOT / 'scripts/release/shared/Test-ReleaseEnvironment.ps1'),
+                     '-EnvironmentJson', json.dumps(environment), '-DeploymentPoliciesJson', json.dumps(dict(branch_policies=
+                        policies if policies is not None else [dict(type='branch', name='master')]))]
+        if require_approval:
+            arguments.append('-RequireApproval')
+        return subprocess.run(arguments, capture_output=True).returncode
+
+    def test_exact_master_reviewed_no_bypass_policy_passes(self):
+        self.assertEqual(0, self.check())
+
+    def test_legacy_tags_arbitrary_branches_broad_selectors_and_bypass_are_rejected(self):
+        for settings in [dict(policies=[dict(type='branch', name='master'), dict(type='tag', name='v*')]),
+                         dict(policies=[dict(type='branch', name='release/*')]), dict(protected=True),
+                         dict(custom=False), dict(bypass=True), dict(reviewers=False)]:
+            with self.subTest(settings=settings):
+                self.assertNotEqual(0, self.check(**settings))
+
+    def test_signing_without_duplicate_reviewer_boundary_still_requires_ref_and_bypass_protection(self):
+        self.assertEqual(0, self.check(reviewers=False, require_approval=False))
+        self.assertNotEqual(0, self.check(reviewers=False, require_approval=False, bypass=True))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -23,6 +23,9 @@ $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1'))
+$orchestrator = Read-RequiredFile '.github/workflows/release.yml'
+$publisher = Read-RequiredFile 'scripts/release/shared/github_release.py'
+$androidWorkflow = Read-RequiredFile '.github/workflows/reusable-android-package.yml'
 $documentation = Read-RequiredFile "docs\release\ANDROID.md"
 $releasePackager = Read-RequiredFile "scripts/release/android/New-AndroidRelease.ps1"
 $nativeLock = Read-RequiredFile 'OtpHarbor.UI.Avalonia.Android/packages.nativeaot.lock.json' | ConvertFrom-Json
@@ -248,16 +251,11 @@ if (-not $releasePackager.Contains('verify --verbose --print-certs-pem', [String
 foreach ($required in @(
     "android-build-test:",
     "package-android-release:",
-    "publish-android-release:",
-    "- 'android-v*'",
-    "startsWith(github.ref, 'refs/tags/android-v')",
     "java-version: '21'",
     "environment: android-release",
     "ANDROID_SIGNING_KEYSTORE_BASE64",
     "ANDROID_SIGNING_CERTIFICATE_SHA256",
-    'name: android-release-${{ github.sha }}',
-    'name: OTP Harbor Android ${{ steps.versioning.outputs.release_version }}',
-    'make_latest: false',
+    'name: android-release-${{ inputs.source_sha }}',
     "android-release.json",
     "New-AndroidRelease.ps1")) {
     if (-not $workflow.Contains($required, [StringComparison]::Ordinal)) {
@@ -278,25 +276,22 @@ $desktopProbe = [regex]::Match($workflow, '(?ms)^  m3-package-probe:\r?\n(?<body
 if (-not $desktopProbe.Contains("if: `${{ !startsWith(github.ref, 'refs/tags/android-v') }}", [StringComparison]::Ordinal)) {
     throw 'Android release tags must skip desktop packaging probes.'
 }
-foreach ($job in @('package-android-release', 'publish-android-release')) {
-    $jobBody = [regex]::Match($workflow, "(?ms)^  ${job}:\r?\n(?<body>.*?)(?=^  [a-z][a-z0-9-]*:|\z)").Groups['body'].Value
-    $dependencies = [regex]::Match($jobBody, '(?m)^    needs:\s*(?<value>.+)$').Groups['value'].Value
-    if ([string]::IsNullOrWhiteSpace($dependencies) -or $dependencies.Contains('m3-package-probe', [StringComparison]::Ordinal)) {
-        throw 'Android publication must have independent Android validation and packaging dependencies.'
+foreach ($family in @('desktop', 'android')) {
+    $publication = [regex]::Match($orchestrator, "(?ms)^  publish_${family}:\r?\n(?<body>.*?)(?=^  [a-z][a-z0-9_-]*:|\z)").Groups['body'].Value
+    if (-not $publication.Contains('needs: [plan, candidate]', [StringComparison]::Ordinal) -or
+        -not $publication.Contains('uses: ./.github/workflows/reusable-promote.yml', [StringComparison]::Ordinal) -or
+        -not $publication.Contains("family: $family", [StringComparison]::Ordinal) -or
+        -not $publication.Contains("inputs.mode != 'validate'", [StringComparison]::Ordinal)) {
+        throw 'Independent desktop and Android promotion must depend on the mandatory candidate gate.'
     }
 }
-
-$desktopPublicationIndex = $workflow.IndexOf('  publish-avalonia-release:', [StringComparison]::Ordinal)
-$androidPublicationIndex = $workflow.IndexOf('  publish-android-release:', [StringComparison]::Ordinal)
-if ($desktopPublicationIndex -lt 0 -or $androidPublicationIndex -le $desktopPublicationIndex) {
-    throw 'Independent desktop and Android publication jobs are required.'
+if (-not $androidWorkflow.Contains("github.ref == 'refs/heads/master' && inputs.mode != 'validate'", [StringComparison]::Ordinal) -or
+    -not $androidWorkflow.Contains('Test-ReleaseEnvironment.ps1', [StringComparison]::Ordinal)) {
+    throw 'Production Android signing must require trusted source and live environment policy.'
 }
-$desktopPublication = $workflow.Substring(
-    $desktopPublicationIndex,
-    $androidPublicationIndex - $desktopPublicationIndex)
-if ($desktopPublication.Contains('OTP-Harbor-android-universal-', [StringComparison]::Ordinal) -or
-    $desktopPublication.Contains('android-release.json', [StringComparison]::Ordinal)) {
-    throw 'The desktop release still includes Android release assets.'
+if (-not $publisher.Contains('make_latest = "false"', [StringComparison]::Ordinal) -or
+    -not $publisher.Contains('if family == "desktop":', [StringComparison]::Ordinal)) {
+    throw 'Android promotion must preserve independent non-latest release discovery.'
 }
 
 Write-Output "Android identity, versioning, and release packaging controls are valid."

@@ -53,6 +53,17 @@ class FakeGitHub:
 
 
 class PublicationTests(unittest.TestCase):
+    def test_publication_asset_contract_excludes_store_and_unsigned_windows_payloads(self):
+        desktop = publication.publication_files('desktop', '3.2.1')
+        self.assertEqual(6, len(desktop))
+        self.assertTrue(any(name.endswith('.deb') for name in desktop))
+        self.assertTrue(any(name.endswith('.tar.gz') for name in desktop))
+        self.assertFalse(any('windows' in name or name.endswith(('.msix', '.exe', '.zip')) for name in desktop))
+        self.assertEqual(['OTP-Harbor-android-universal-3.2.1.apk', 'android-release.json', 'release-artifacts-v2.json', 'SHA256SUMS'],
+                         publication.publication_files('android', '3.2.1'))
+        with self.assertRaises(publication.Conflict):
+            publication.publication_files('windows', '3.2.1')
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

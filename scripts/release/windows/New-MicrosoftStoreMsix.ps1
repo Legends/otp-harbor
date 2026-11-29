@@ -127,10 +127,10 @@ try {
         }
         $assemblyVersion = "$resolvedProductVersion.0"
         $storePublish = Join-Path $repositoryRoot 'artifacts/build-cache/store-publish'
-        # Restore may update runtime-specific lock entries. Resolve them before the
-        # input fingerprint, then keep compilation from changing those inputs.
+        # The isolated Windows lock profile fixes the runtime graph before the
+        # input fingerprint; compilation cannot change those dependency inputs.
         & dotnet restore (Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj') `
-            --runtime win-x64 --configfile (Join-Path $repositoryRoot 'NuGet.config') `
+            --runtime win-x64 --locked-mode -p:NuGetLockFilePath=packages.store-win-x64.lock.json --configfile (Join-Path $repositoryRoot 'NuGet.config') `
             --nologo --verbosity minimal -p:SelfContained=true
         if ($LASTEXITCODE -ne 0) { throw 'The Windows dependency restore failed.' }
         $storeArguments = @('publish',

@@ -3,14 +3,9 @@ param([Parameter(Mandatory)][string]$ReleaseTag, [Parameter(Mandatory)][string]$
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'Test-ReleaseSource.ps1') -ReleaseTag $ReleaseTag -SourceCommit $SourceCommit
 $tag = "$ReleaseTag"
-if ($tag -notmatch '^v(?<base>\d+\.\d+\.\d+)(?:-rc(?<rc>\d+))?$') {
-  throw "Release tag has an unsupported format."
-}
-$baseVersion = $Matches.base
-$rcNumber = $Matches.rc
-$releaseVersion = if ($rcNumber) { "$baseVersion-rc$rcNumber" } else { $baseVersion }
+$releaseVersion = $tag.Substring(1)
 "release_version=$releaseVersion" >> $env:GITHUB_OUTPUT
-"prerelease=$(if ($rcNumber) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
+"prerelease=false" >> $env:GITHUB_OUTPUT
 
 $artifactPaths = @(Get-ChildItem release-assets -File | Where-Object {
   $_.Name -match '^(OTP-Harbor-linux-x64-.+\.tar\.gz|otp-harbor_.+_amd64\.deb)$'

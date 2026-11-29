@@ -24,32 +24,23 @@ $actualSource = & git rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $actualSource -cne $env:GITHUB_SHA) { throw 'Checked-out source differs from the release request.' }
 
 if ($Mode -ne 'validate') {
+    if ($env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true') {
+        throw 'Production remains disabled until an administrator verifies legacy repository credential retirement and sets LEGACY_RELEASE_CREDENTIALS_RETIRED=true.'
+    }
     & (Join-Path $PSScriptRoot 'Test-ReleaseTagProtection.ps1') -Scope $Scope
     $branch = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/branches/master")[0]
     if (-not $branch.protected) { throw 'Production source branch is not protected.' }
-    $environments = @($(if ($Mode -eq 'automatic') { 'release-automatic' } else { 'release-production' }))
+    $environments = @($(if ($Mode -eq 'automatic') { 'release-automatic' } else { 'release-production' }), 'public-release-metadata')
     if ($Scope -ne 'mobile') { $environments += 'release-signing' }
     if ($Scope -ne 'desktop') { $environments += 'android-release' }
     if ($StoreAction -eq 'submit') { $environments += $(if ($Mode -eq 'automatic') { 'store-automatic' } else { 'store-release' }) }
     foreach ($name in $environments) {
         $environment = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/environments/$name")[0]
-        if ($null -eq $environment.deployment_branch_policy) {
-            throw "Environment $name must restrict deployment to protected master before production can run."
-        }
-        if (-not $environment.deployment_branch_policy.protected_branches) {
-            $policies = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/environments/$name/deployment-branch-policies")
-            $allowed = @($policies | ForEach-Object { $_.branch_policies })
-            $branches = @($allowed | Where-Object { $_.type -ceq 'branch' })
-            $tags = @($allowed | Where-Object { $_.type -ceq 'tag' })
-            $tagPatterns = if ($name -eq 'release-production') { @('v*', 'android-v*') } elseif ($name -eq 'android-release') { @('android-v*') } else { @() }
-            if ($branches.Count -ne 1 -or $branches[0].name -cne 'master' -or
-                @($tags | Where-Object { $_.name -cnotin $tagPatterns }).Count -gt 0 -or $allowed.Count -ne $branches.Count + $tags.Count) {
-                throw "Environment $name must permit master and only documented protected legacy release tags."
-            }
-        }
-        if ($name -in @('release-production', 'store-release') -and @($environment.protection_rules | Where-Object { $_.type -eq 'required_reviewers' }).Count -ne 1) {
-            throw "Approval mode requires a real required-reviewer rule on $name."
-        }
+        $policies = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/environments/$name/deployment-branch-policies")
+        & (Join-Path $PSScriptRoot 'Test-ReleaseEnvironment.ps1') `
+            -EnvironmentJson ($environment | ConvertTo-Json -Depth 30 -Compress) `
+            -DeploymentPoliciesJson (ConvertTo-Json -InputObject $policies -Depth 30 -Compress) `
+            -RequireApproval:($name -in @('release-production', 'store-release'))
     }
 }
 

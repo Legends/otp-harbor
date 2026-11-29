@@ -19,8 +19,8 @@ permissions:
   contents: read
 jobs:
   package-android-release:
+    if: github.ref == 'refs/heads/master' && inputs.mode != 'validate' && (inputs.mode == 'approval' || inputs.mode == 'automatic')
     name: Package signed Android release
-    if: inputs.mode != 'validate'
     runs-on: windows-2025
     environment: android-release
     outputs:
@@ -37,6 +37,14 @@ jobs:
         with:
           ref: ${{ inputs.source_sha }}
           persist-credentials: false
+
+      - name: Recheck the live credential and approval boundary
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUIRED_ENVIRONMENT: android-release
+          REQUIRE_APPROVAL: 'true'
+        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq 'true')
 
       - name: Verify immutable release inputs
         shell: pwsh

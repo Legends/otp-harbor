@@ -97,6 +97,8 @@ runs:
         if ($LASTEXITCODE -ne 0) { throw 'Release infrastructure regression tests failed.' }
         python -m unittest discover -s scripts/validation -p test_partner_center.py
         if ($LASTEXITCODE -ne 0) { throw 'Partner Center regression tests failed.' }
+        python -m unittest discover -s scripts/validation -p test_workflow_rationalization.py
+        if ($LASTEXITCODE -ne 0) { throw 'Workflow trust-boundary regression tests failed.' }
 
     - name: Validate localization resources
       shell: pwsh

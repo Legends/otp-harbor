@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 1,
+  "repository": "Legends/otp-harbor",
+  "baseBranch": "master",
+  "implementationBranch": "codex/continuous-delivery-evolution",
+  "baselineCommit": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+  "status": "PROPOSED ONLY; separate owner authorization required to apply",
+  "authoritativeReleaseWorkflow": ".github/workflows/release.yml",
+  "reviewerGovernance": {
+    "observedCollaborators": [
+      {
+        "login": "Legends",
+        "role": "admin"
+      }
+    ],
+    "environmentReviewers": [
+      {
+        "type": "User",
+        "id": 966368
+      }
+    ],
+    "preventSelfReview": false,
+    "environmentAdministratorBypass": false,
+    "branchAdministratorBypass": "Preserve existing solo-maintainer branch policy; do not claim independent two-person review.",
+    "strongerFuturePolicy": "Add an independent reviewer before separately authorizing enforce_admins=true; never silently drop required checks or review count."
+  },
+  "environments": [
+    {
+      "name": "release-production",
+      "purpose": "Approve exact candidate GitHub promotion",
+      "createByDefault": true,
+      "createOnlyAfter": null,
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/release-production",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [
+            {
+              "type": "User",
+              "id": 966368
+            }
+          ],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [
+        "RELEASE_APP_PRIVATE_KEY"
+      ],
+      "variableNames": [
+        "RELEASE_APP_ID",
+        "RELEASE_APP_BOT_LOGIN"
+      ],
+      "approvalPolicy": "One explicit owner approval; self-review allowed for the confirmed sole maintainer; administrator bypass disabled."
+    },
+    {
+      "name": "release-signing",
+      "purpose": "NetSparkle signing before final candidate approval",
+      "createByDefault": true,
+      "createOnlyAfter": null,
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/release-signing",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [
+        "NETSPARKLE_PRIVATE_KEY",
+        "NETSPARKLE_PUBLIC_KEY"
+      ],
+      "variableNames": [],
+      "approvalPolicy": "Trusted master only; no extra reviewer boundary for scheduled/read-only or preparation work."
+    },
+    {
+      "name": "android-release",
+      "purpose": "Existing production APK identity; retain owner approval and tighten refs/bypass",
+      "createByDefault": true,
+      "createOnlyAfter": null,
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/android-release",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [
+            {
+              "type": "User",
+              "id": 966368
+            }
+          ],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [
+        "ANDROID_SIGNING_KEYSTORE_BASE64",
+        "ANDROID_SIGNING_STORE_PASSWORD",
+        "ANDROID_SIGNING_KEY_ALIAS",
+        "ANDROID_SIGNING_KEY_PASSWORD"
+      ],
+      "variableNames": [
+        "ANDROID_SIGNING_CERTIFICATE_SHA256"
+      ],
+      "approvalPolicy": "One explicit owner approval; self-review allowed for the confirmed sole maintainer; administrator bypass disabled."
+    },
+    {
+      "name": "store-release",
+      "purpose": "Authorize package upload/certification submission",
+      "createByDefault": true,
+      "createOnlyAfter": null,
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/store-release",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [
+            {
+              "type": "User",
+              "id": 966368
+            }
+          ],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [
+        "STORE_CLIENT_SECRET"
+      ],
+      "variableNames": [
+        "STORE_TENANT_ID",
+        "STORE_CLIENT_ID"
+      ],
+      "approvalPolicy": "One explicit owner approval; self-review allowed for the confirmed sole maintainer; administrator bypass disabled."
+    },
+    {
+      "name": "store-reconciliation",
+      "purpose": "Bounded status retrieval only; vendor authorization still requires careful account scoping",
+      "createByDefault": true,
+      "createOnlyAfter": null,
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/store-reconciliation",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [
+        "STORE_CLIENT_SECRET"
+      ],
+      "variableNames": [
+        "STORE_TENANT_ID",
+        "STORE_CLIENT_ID"
+      ],
+      "approvalPolicy": "Trusted master only; no extra reviewer boundary for scheduled/read-only or preparation work."
+    },
+    {
+      "name": "fdroid-repository",
+      "purpose": "Own project repository signing key; callers forward no private inputs",
+      "createByDefault": true,
+      "createOnlyAfter": null,
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/fdroid-repository",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [
+        "FDROID_INDEX_KEYSTORE_BASE64",
+        "FDROID_INDEX_KEYSTORE_PASSWORD"
+      ],
+      "variableNames": [],
+      "approvalPolicy": "Trusted master only; no extra reviewer boundary for scheduled/read-only or preparation work."
+    },
+    {
+      "name": "github-pages",
+      "purpose": "Publish already validated website/public repository",
+      "createByDefault": true,
+      "createOnlyAfter": null,
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/github-pages",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [],
+      "variableNames": [],
+      "approvalPolicy": "Trusted master only; no extra reviewer boundary for scheduled/read-only or preparation work."
+    },
+    {
+      "name": "public-release-metadata",
+      "purpose": "Own the existing metadata writer credential without forwarding it through release/Store callers",
+      "createByDefault": true,
+      "createOnlyAfter": null,
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/public-release-metadata",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [
+        "GH_PAT"
+      ],
+      "variableNames": [],
+      "approvalPolicy": "Trusted master only; no extra reviewer boundary for scheduled/read-only or preparation work."
+    },
+    {
+      "name": "signing-rehearsal",
+      "purpose": "Isolate optional SignPath token from CI and prohibit publication",
+      "createByDefault": false,
+      "createOnlyAfter": "Explicit approval of the deferred SignPath application and rehearsal; do not configure signing credentials now.",
+      "api": {
+        "method": "PUT",
+        "path": "repos/Legends/otp-harbor/environments/signing-rehearsal",
+        "body": {
+          "wait_timer": 0,
+          "prevent_self_review": false,
+          "reviewers": [
+            {
+              "type": "User",
+              "id": 966368
+            }
+          ],
+          "can_admins_bypass": false,
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "deploymentPolicies": [
+        {
+          "name": "master",
+          "type": "branch"
+        }
+      ],
+      "removeUndocumentedDeploymentPolicies": true,
+      "secretNames": [
+        "SIGNPATH_API_TOKEN"
+      ],
+      "variableNames": [
+        "SIGNPATH_ORGANIZATION_ID"
+      ],
+      "approvalPolicy": "One explicit owner approval; self-review allowed for the confirmed sole maintainer; administrator bypass disabled."
+    }
+  ],
+  "unmanagedExistingEnvironments": [
+    {
+      "name": "Common",
+      "action": "Leave unchanged; no current delivery workflow needs it. Owner maintenance audit before retirement."
+    }
+  ],
+  "optionalAutomaticPromotion": {
+    "enabled": false,
+    "repositoryVariable": "RELEASE_AUTOMATIC_PROMOTION_ENABLED",
+    "desiredValue": "false",
+    "doNotCreateByDefault": [
+      "release-automatic",
+      "store-automatic"
+    ],
+    "activationRequires": [
+      "Separate owner policy authorization",
+      "Same master-only/no-admin-bypass environment policies",
+      "Same integrity/provenance and source gates",
+      "Validated Store/environment credentials"
+    ]
+  },
+  "branchProtection": {
+    "method": "PATCH",
+    "path": "repos/Legends/otp-harbor/branches/master/protection/required_status_checks",
+    "body": {
+      "strict": true,
+      "checks": [
+        {
+          "context": "build-test",
+          "app_id": 15368
+        },
+        {
+          "context": "Workflow Lint (actionlint)",
+          "app_id": 15368
+        },
+        {
+          "context": "Dependency Review (PR)",
+          "app_id": 15368
+        },
+        {
+          "context": "SAST (CodeQL C#)",
+          "app_id": 15368
+        },
+        {
+          "context": "Dependency Vulnerability Scan (.NET)",
+          "app_id": 15368
+        },
+        {
+          "context": "Secret Scan (Gitleaks)",
+          "app_id": 15368
+        }
+      ]
+    },
+    "preserveExistingAdditionalRequiredChecks": true,
+    "preserveOtherExistingControls": true,
+    "requiredExistingPolicy": {
+      "requiredApprovingReviewCount": 1,
+      "dismissStaleReviews": true,
+      "enforceAdmins": false,
+      "allowForcePushes": false,
+      "allowDeletions": false
+    },
+    "note": "Reconcile only the required-check subresource; never reset unrelated branch protections through a wholesale PUT. Existing solo-maintainer review governance is unchanged.",
+    "doNotModifyMaintenanceBranch": true
+  },
+  "tagRuleset": {
+    "existingId": 22081477,
+    "method": "PUT",
+    "path": "repos/Legends/otp-harbor/rulesets/22081477",
+    "body": {
+      "name": "Immutable release tags",
+      "target": "tag",
+      "enforcement": "active",
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "include": [
+            "refs/tags/v*",
+            "refs/tags/android-v*"
+          ],
+          "exclude": []
+        }
+      },
+      "rules": [
+        {
+          "type": "update"
+        },
+        {
+          "type": "deletion"
+        }
+      ]
+    },
+    "allowNewCanonicalTagCreation": true,
+    "neverMoveOrDeleteExistingTags": true
+  },
+  "repositorySettings": {
+    "defaultWorkflowPermissions": "read",
+    "canApprovePullRequestReviews": false,
+    "note": "Per-job write permissions and nonproduction reusable-workflow ceilings remain explicit in YAML; no permission setting is changed by this task."
+  },
+  "repositorySecretMigration": [
+    {
+      "name": "NETSPARKLE_PRIVATE_KEY",
+      "targetEnvironment": "release-signing",
+      "temporary": true,
+      "retireBeforeProduction": true,
+      "criteria": "Copy existing identity under separate secure migration authorization, verify signed manifest/appcast against embedded public key in the protected environment, then remove repository-level copy; historical workflows can otherwise still read it."
+    },
+    {
+      "name": "NETSPARKLE_PUBLIC_KEY",
+      "targetEnvironment": "release-signing",
+      "temporary": true,
+      "criteria": "Migrate with matching private identity; preserve embedded client key and historical feed compatibility."
+    },
+    {
+      "name": "GH_PAT",
+      "temporary": true,
+      "criteria": "Copy the unchanged writer credential into its protected master-only environment under separate authorization; demonstrate identical protected metadata/PR/dispatch behavior, then remove repository-level copy before production. A narrower GitHub App remains the preferred later replacement, with separately verified protected-branch writer authorization.",
+      "replacement": {
+        "repositoryScoped": true,
+        "permissions": [
+          "contents:write",
+          "pull_requests:write",
+          "actions:write"
+        ],
+        "noSigningOrPartnerCenterPermissions": true,
+        "avoidPermanentBroadPAT": true
+      },
+      "targetEnvironment": "public-release-metadata",
+      "retireBeforeProduction": true
+    },
+    {
+      "name": "SIGNING_CERT_PASSWORD",
+      "temporary": true,
+      "criteria": "Only legacy definitions reference exportable Windows certificate signing. Owner must confirm release/1.x maintenance needs and archive credentials securely before retirement; never introduce a replacement signing identity.",
+      "retireBeforeProduction": true
+    },
+    {
+      "name": "SYNCFUSION_LICENSE",
+      "temporary": true,
+      "criteria": "Unrelated/maintenance dependency; retain unchanged pending owner maintenance review."
+    }
+  ],
+  "nonsecretRepositoryVariables": [
+    {
+      "name": "LEGACY_RELEASE_CREDENTIALS_RETIRED",
+      "desiredValue": "false",
+      "setTrueOnlyAfter": "Authorized administrator inventory verifies obsolete signing/writer secrets removed from repository scope and unchanged scoped replacements verified. This is an owner policy attestation, not an automatic secret-inventory check."
+    },
+    {
+      "name": "RELEASE_AUTOMATIC_PROMOTION_ENABLED",
+      "desiredValue": "false"
+    },
+    {
+      "name": "SIGNPATH_PRODUCTION_ENABLED",
+      "desiredValue": "false"
+    },
+    {
+      "name": "RELEASE_APP_BOT_LOGIN",
+      "source": "Approved release App bot identity only; configure after the App integration is validated"
+    }
+  ],
+  "secretValueHandling": "Names only. Never place values in this JSON, logs, commits or reports; use supported encrypted GitHub secret APIs or secure stdin in the separately authorized migration task.",
+  "retentionDays": {
+    "productionCandidates": 90,
+    "productionStoreAndAndroid": 90,
+    "validationPackages": 14,
+    "fdroidRepository": 14,
+    "fdroidFallbackMaximumAge": 14,
+    "signingRehearsal": 1,
+    "testEvidence": 30
+  },
+  "trustedArtifactContracts": {
+    "candidateWorkflow": ".github/workflows/release.yml",
+    "candidateBranch": "master",
+    "originalSourceAndVersionsRequired": true,
+    "artifactIdDigestAttestationRequired": true,
+    "recoveryAllocatesVersions": false,
+    "fdroidAllowedProducerWorkflows": [
+      ".github/workflows/pages.yml",
+      ".github/workflows/fdroid-repository.yml"
+    ],
+    "fdroidProducerBranch": "master",
+    "fdroidRequiresDigestAndNativeSignatureChecks": true,
+    "fdroidFallbackIsCurrentInventory": false
+  },
+  "idempotentApplicationOrder": [
+    "Read/compare/save names-only administration snapshot; require separate authorization and never print credentials.",
+    "Create/update enabled environments by exact name with API bodies; reconcile exact deployment-policy name/type, deleting only explicitly reviewed extra policy records.",
+    "Reconcile master required checks without removing current checks; preserve solo-maintainer review/bypass policy unless a stronger policy is separately approved.",
+    "Update the existing immutable-tag ruleset to cover both namespaces with active update/deletion protection and no bypass actors.",
+    "After separately authorized PR merge, verify new master workflow custody/signature/metadata equivalence without production publication; never widen production environments to the PR branch just to perform premerge signing.",
+    "Perform separately authorized signing/Store credential custody and Entra setup; preserve key identities and validate isolated signing equivalence.",
+    "Retire exposed legacy repository-level signing secrets only after equivalent environment operation is verified and before production activation.",
+    "Set LEGACY_RELEASE_CREDENTIALS_RETIRED=true only after all required retirement/equivalence evidence is recorded; keep it false throughout initial administration and migration.",
+    "Read back environment rules/checks/tag rules/names and run read-only preflight. Do not dispatch production, Pages deployment or signing rehearsal as an administration test."
+  ],
+  "requiredOwnerActions": [
+    "Approve the proposed solo-maintainer review policy explicitly; the existing single administrator cannot independently review their own PR. Add a reviewer before choosing strict administrator review enforcement.",
+    "Confirm release/1.x maintenance/release ownership; no source or secret retirement for that line is inferred from inactivity.",
+    "Authorize environment/secret custody migration separately; historical tagged workflow definitions retain repository-secret access until those copies are removed.",
+    "Provision the dedicated Partner Center Entra application with the documented vendor grant; no unsupported OIDC/read-only authorization capability is assumed.",
+    "Keep PR51 draft and production/automatic promotion disabled until separate final review, merge and supervised production authorization.",
+    "Approve the explicit legacy-retirement attestation only after the administrator audit; keep new production requests blocked until then. Metadata/signing equivalence may require merged trusted master before live credential testing."
+  ],
+  "unsupportedAssumptions": [
+    "Current-branch workflow removal does not erase historical workflow definitions.",
+    "GitHub concurrency is not an unlimited FIFO queue.",
+    "An Actions artifact is not trusted merely because a prior run succeeded.",
+    "Store uploaded/submitted/certified/published are distinct states.",
+    "No production equivalence is claimed by mocked or validation-only runs."
+  ],
+  "references": [
+    "https://docs.github.com/en/rest/deployments/environments",
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments",
+    "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow",
+    "https://github.com/integrations/terraform-provider-github/blob/main/github/resource_github_repository_environment.go"
+  ],
+  "legacyRetirementGate": {
+    "name": "LEGACY_RELEASE_CREDENTIALS_RETIRED",
+    "default": "disabled",
+    "enforcedIn": [
+      "production planning",
+      "promotion",
+      "mutating recovery"
+    ],
+    "readOnlyStatusExempt": true,
+    "why": "Ordinary workflow GITHUB_TOKEN does not receive secret-administration permission merely to list custody state; use trusted repository policy after a separate administrator audit.",
+    "inputBypassAllowed": false
+  },
+  "apiReadbackRequirements": [
+    "Verify can_admins_bypass=false on every configured delivery environment; the current REST reference omits this supported-provider field, so never infer success from submission alone.",
+    "If the API cannot enforce the bypass setting, stop automatic application and use the supported GitHub environment settings flow under owner authorization; production preflight must continue to fail closed.",
+    "Confirm exact one master branch policy, no tag/other policies, configured reviewers where required, and no extra bypass actors on immutable tags."
+  ]
+}

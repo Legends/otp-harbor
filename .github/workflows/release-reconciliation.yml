@@ -65,5 +65,3 @@ jobs:
       contents: write
       actions: write
     uses: ./.github/workflows/readme-releases.yml
-    secrets:
-      GH_PAT: ${{ secrets.GH_PAT }}

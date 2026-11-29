@@ -1,5 +1,6 @@
 """Reverify a retained signed repository when a fresh F-Droid refresh fails."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import importlib.util
 import io
@@ -12,6 +13,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
+MAX_FALLBACK_AGE_DAYS = 14
 spec = importlib.util.spec_from_file_location('fdroid_repository', Path(__file__).with_name('Build-FDroidRepository.py'))
 repository = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(repository)
@@ -78,6 +80,21 @@ def verify(repo, settings):
     repository.check_public_files(repo)
 
 
+def trusted_retained_artifact(artifact, run, current_run_id, now=None):
+    """Last-known-good eligibility only; never a current-inventory cache hit."""
+    try:
+        created = datetime.fromisoformat(artifact['created_at'].replace('Z', '+00:00'))
+        age = ((now or datetime.now(timezone.utc)) - created).total_seconds()
+        return (0 <= age <= MAX_FALLBACK_AGE_DAYS * 86400 and not artifact['expired']
+                and artifact['name'] == 'fdroid-repository'
+                and str(artifact['workflow_run']['id']) != str(current_run_id)
+                and artifact['workflow_run']['id'] == run['id']
+                and run['head_branch'] == 'master' and run['conclusion'] == 'success'
+                and run['path'] in ('.github/workflows/pages.yml', '.github/workflows/fdroid-repository.yml'))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
@@ -90,7 +107,7 @@ def main():
         if artifact['expired'] or str(artifact['workflow_run']['id']) == os.environ['GITHUB_RUN_ID']:
             continue
         run = api(f"actions/runs/{artifact['workflow_run']['id']}")
-        if run['head_branch'] == 'master' and run['conclusion'] == 'success' and run['path'] in ('.github/workflows/pages.yml', '.github/workflows/fdroid-repository.yml'):
+        if trusted_retained_artifact(artifact, run, os.environ['GITHUB_RUN_ID']):
             selected = artifact
             break
     if selected is None:

@@ -38,9 +38,6 @@ concurrency:
 jobs:
   fdroid-repository:
     uses: ./.github/workflows/fdroid-repository.yml
-    secrets:
-      FDROID_INDEX_KEYSTORE_BASE64: ${{ secrets.FDROID_INDEX_KEYSTORE_BASE64 }}
-      FDROID_INDEX_KEYSTORE_PASSWORD: ${{ secrets.FDROID_INDEX_KEYSTORE_PASSWORD }}
 
   fdroid-fallback:
     needs: fdroid-repository
@@ -75,7 +72,7 @@ jobs:
         with:
           name: fdroid-fallback
           path: ${{ runner.temp }}/otp-fdroid-fallback
-          retention-days: 7
+          retention-days: 14
           if-no-files-found: error
 
   build:

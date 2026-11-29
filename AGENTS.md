@@ -384,7 +384,10 @@ The repo already treats release engineering seriously. Match that standard.
 
 ### Current CI expectations
 
-GitHub Actions currently builds/tests on push and PR, and publishes on version tags.
+GitHub Actions builds/tests on protected-branch push and PR. `release.yml` is the
+sole supported production entry; CI and diagnostic Store validation never publish.
+Keep signing rehearsal manual and isolated. Recovery reuses original candidate identity.
+Historical workflow definitions require credential migration; source cleanup does not revoke their access.
 
 Observed workflow expectations:
 
@@ -392,7 +395,7 @@ Observed workflow expectations:
 - build in `Release`
 - PR test runs are filtered for speed
 - push/tag runs execute the fuller test set
-- desktop and Android tags run shared validation but publish only their own platform artifacts
+- desktop/mobile/all orchestration runs shared gates and packages only selected production targets; pushing a tag does not authorize publication
 - appcast generation/signing is integrated when secrets are configured
 
 ### Release tag format
@@ -404,8 +407,8 @@ v<major>.<minor>.<patch>
 android-v<major>.<minor>.<patch>
 ```
 
-Desktop tags publish Linux/source assets and create the Partner Center MSIX input. Android tags
-publish only the signed APK and Android integrity metadata. Historical RC tags remain immutable,
+The orchestrator creates desktop tags for Linux/source assets and the Partner Center MSIX input.
+It creates independent Android tags for the signed APK and Android integrity metadata. Historical RC tags remain immutable,
 but new v2 releases are stable-only. Do not change release versioning casually; it affects package
 identity, published assets, and update metadata.
 
