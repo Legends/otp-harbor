@@ -152,7 +152,7 @@ The installer builds **current source** as the isolated
 non-debuggable flag, ARM64 ABI, AOT libraries and signature, then installs with
 `adb install -r` and launches once. Existing Release Test data is retained; Debug
 and production installations have different identities. A failed update never
-falls back to uninstalling or clearing data. The default uses adbâ€™s hardware
+falls back to uninstalling or clearing data. The default uses adb’s hardware
 selector (`-d`) to choose one physical USB phone,
 even while emulators run. If several physical phones are connected, specify
 `-Device <adb-device-serial>`; this also supports an explicit wireless target.

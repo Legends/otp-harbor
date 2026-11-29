@@ -6,7 +6,7 @@ the authoritative `release.yml` promotion path calls the reusable
 preserve this contract. This explicit call
 is required: publishing with `GITHUB_TOKEN` does not trigger another release-event workflow.
 Manually published/edited/deleted releases also trigger a refresh. A daily scheduled run
-reconciles changes or missed runs, and **Actions Ã¢â€ â€™ Refresh README releases Ã¢â€ â€™ Run workflow**
+reconciles changes or missed runs, and **Actions → Synchronize public release metadata → Run workflow**
 allows an immediate refresh.
 
 The workflow checks out the default branch, checks Microsoft's public Store catalog,
