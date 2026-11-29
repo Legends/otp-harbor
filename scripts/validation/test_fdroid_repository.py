@@ -138,13 +138,13 @@ class RepositoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             repository.render_page(template.replace('{{FDROID_REPOSITORY_FINGERPRINT}}', ''), self.settings)
 
-    def test_website_binds_only_empty_signing_slots_and_callee_owns_the_protected_environment(self):
+    def test_website_binds_only_fdroid_signing_secrets_on_master(self):
         caller = (ROOT / '.github/workflows/pages.yml').read_text(encoding='utf-8')
         call = re.search(r'^  fdroid-repository:\n(.*?)^  fdroid-fallback:', caller, re.MULTILINE | re.DOTALL).group(1)
         self.assertIn('secrets:', call)
-        self.assertIn("FDROID_INDEX_KEYSTORE_BASE64: ''", call)
-        self.assertIn("FDROID_INDEX_KEYSTORE_PASSWORD: ''", call)
-        self.assertNotIn('secrets.FDROID_', call)
+        self.assertIn("if: github.ref == 'refs/heads/master'", call)
+        self.assertIn('FDROID_INDEX_KEYSTORE_BASE64: ${{ secrets.FDROID_INDEX_KEYSTORE_BASE64 }}', call)
+        self.assertIn('FDROID_INDEX_KEYSTORE_PASSWORD: ${{ secrets.FDROID_INDEX_KEYSTORE_PASSWORD }}', call)
         self.assertNotIn('secrets: inherit', caller)
         callee = (ROOT / '.github/workflows/fdroid-repository.yml').read_text(encoding='utf-8')
         self.assertIn('environment: fdroid-repository', callee)

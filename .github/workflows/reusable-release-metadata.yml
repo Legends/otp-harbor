@@ -4,9 +4,9 @@ on:
   workflow_call:
     secrets:
       NETSPARKLE_PUBLIC_KEY:
-        required: true
+        required: false
       NETSPARKLE_PRIVATE_KEY:
-        required: true
+        required: false
     inputs:
       family:
         type: string

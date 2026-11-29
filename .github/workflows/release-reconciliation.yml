@@ -50,9 +50,8 @@ jobs:
       max-parallel: 1
       matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
     uses: ./.github/workflows/reusable-store-submission.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      STORE_CLIENT_SECRET: ''
+      STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
     with:
       action: reconcile
       run_id: ${{ matrix.run_id }}
@@ -68,6 +67,5 @@ jobs:
       contents: write
       actions: write
     uses: ./.github/workflows/readme-releases.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      GH_PAT: ''
+      GH_PAT: ${{ secrets.GH_PAT }}
