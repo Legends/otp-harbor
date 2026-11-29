@@ -156,7 +156,10 @@ class WorkflowRationalizationTests(unittest.TestCase):
 
     def test_validation_has_no_appcast_or_fdroid_signing_secret_forwarding(self):
         release = read('release.yml')
-        self.assertNotIn('secrets.NETSPARKLE_', release)
+        desktop = jobs(release)['desktop_metadata']
+        for name in ('NETSPARKLE_PUBLIC_KEY', 'NETSPARKLE_PRIVATE_KEY'):
+            self.assertIn(f"github.ref == 'refs/heads/master' && inputs.mode != 'validate' && secrets.{name}", desktop)
+        self.assertNotIn('secrets.NETSPARKLE_', jobs(release)['android_metadata'])
         unsigned = jobs(read('reusable-release-metadata.yml'))['desktop-validation']
         self.assertNotIn('environment:', unsigned)
         self.assertNotIn('secrets.', unsigned)
@@ -164,11 +167,11 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertIn("inputs.mode == 'validate' && format('otp-validation-{0}', github.ref)", release)
         self.assertIn("|| 'otp-production-release'", release)
         self.assertIn('group: otp-production-release', read('release-recovery.yml'))
-        self.assertNotIn('secrets.FDROID_', read('pages.yml'))
+        self.assertIn("if: github.ref == 'refs/heads/master'", jobs(read('pages.yml'))['fdroid-repository'])
         self.assertIn('environment: fdroid-repository', read('fdroid-repository.yml'))
         self.assertIn('retention-days: 14', read('fdroid-repository.yml'))
 
-    def test_reusable_environment_credentials_are_bound_by_name_without_caller_values(self):
+    def test_reusable_environment_credentials_use_explicit_secret_references(self):
         slots = {
             'fdroid-repository.yml': {'FDROID_INDEX_KEYSTORE_BASE64', 'FDROID_INDEX_KEYSTORE_PASSWORD'},
             'readme-releases.yml': {'GH_PAT'},
@@ -185,12 +188,19 @@ class WorkflowRationalizationTests(unittest.TestCase):
                 if not call or call[1] not in slots:
                     continue
                 with self.subTest(workflow=path.name, job=identifier):
-                    covered.add(call[1])
                     self.assertNotIn('secrets: inherit', job)
                     bindings = dict(re.findall(r'^      ([A-Z0-9_]+): (.+)$', job, re.M))
-                    self.assertEqual({name: "''" for name in slots[call[1]]}, bindings)
+                    if call[1] == 'reusable-release-metadata.yml' and identifier == 'android_metadata':
+                        self.assertFalse(bindings)
+                        continue
+                    covered.add(call[1])
+                    self.assertEqual(slots[call[1]], set(bindings))
                     for name in slots[call[1]]:
-                        self.assertIn(f'      {name}:\n        required: true', read(call[1]))
+                        if call[1] == 'reusable-release-metadata.yml':
+                            self.assertIn(f"inputs.mode != 'validate' && secrets.{name}", bindings[name])
+                        else:
+                            self.assertEqual(f'${{{{ secrets.{name} }}}}', bindings[name])
+                            self.assertIn(f'      {name}:\n        required: true', read(call[1]))
         self.assertEqual(set(slots), covered)
 
     def test_recovery_never_rebuilds_or_allocates_versions(self):
@@ -213,8 +223,10 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertIn("-not $ReadOnly -and $env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true'", origin)
 
     def test_public_metadata_credential_is_owned_by_its_master_environment(self):
-        for filename in ('release.yml', 'release-recovery.yml', 'release-reconciliation.yml', 'store-msix.yml'):
-            self.assertNotIn('secrets.GH_PAT', read(filename))
+        for filename, caller in [('release.yml', 'refresh'), ('release-recovery.yml', 'metadata'),
+                                 ('release-reconciliation.yml', 'refresh_confirmed_publication'),
+                                 ('store-msix.yml', 'mark-public-version')]:
+            self.assertIn('GH_PAT: ${{ secrets.GH_PAT }}', jobs(read(filename))[caller])
         workflow = read('readme-releases.yml')
         for identifier in ('update', 'confirm-store'):
             section = jobs(workflow)[identifier]

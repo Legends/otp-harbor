@@ -37,11 +37,11 @@ concurrency:
 
 jobs:
   fdroid-repository:
+    if: github.ref == 'refs/heads/master'
     uses: ./.github/workflows/fdroid-repository.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      FDROID_INDEX_KEYSTORE_BASE64: ''
-      FDROID_INDEX_KEYSTORE_PASSWORD: ''
+      FDROID_INDEX_KEYSTORE_BASE64: ${{ secrets.FDROID_INDEX_KEYSTORE_BASE64 }}
+      FDROID_INDEX_KEYSTORE_PASSWORD: ${{ secrets.FDROID_INDEX_KEYSTORE_PASSWORD }}
 
   fdroid-fallback:
     needs: fdroid-repository

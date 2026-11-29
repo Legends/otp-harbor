@@ -87,9 +87,8 @@ jobs:
       actions: read
       attestations: read
     uses: ./.github/workflows/reusable-promote.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      RELEASE_APP_PRIVATE_KEY: ''
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
     with:
       family: ${{ inputs.target }}
       mode: ${{ needs.inspect.outputs.mode }}
@@ -101,9 +100,8 @@ jobs:
     needs: inspect
     if: inputs.target == 'store' || inputs.target == 'store-status'
     uses: ./.github/workflows/reusable-store-submission.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      STORE_CLIENT_SECRET: ''
+      STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
     with:
       action: ${{ inputs.target == 'store-status' && 'reconcile' || 'submit' }}
       mode: ${{ needs.inspect.outputs.mode }}
@@ -120,6 +118,5 @@ jobs:
       contents: write
       actions: write
     uses: ./.github/workflows/readme-releases.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      GH_PAT: ''
+      GH_PAT: ${{ secrets.GH_PAT }}

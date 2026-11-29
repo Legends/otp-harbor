@@ -21,6 +21,26 @@ on:
     secrets:
       SIGNPATH_API_TOKEN:
         required: false
+      # Direct master dispatch resolves these names on protected jobs. The
+      # validation bridge does not supply any of them to this workflow.
+      ANDROID_SIGNING_KEYSTORE_BASE64:
+        required: false
+      ANDROID_SIGNING_KEY_ALIAS:
+        required: false
+      ANDROID_SIGNING_STORE_PASSWORD:
+        required: false
+      ANDROID_SIGNING_KEY_PASSWORD:
+        required: false
+      NETSPARKLE_PUBLIC_KEY:
+        required: false
+      NETSPARKLE_PRIVATE_KEY:
+        required: false
+      RELEASE_APP_PRIVATE_KEY:
+        required: false
+      STORE_CLIENT_SECRET:
+        required: false
+      GH_PAT:
+        required: false
   workflow_dispatch:
     inputs:
       scope:
@@ -158,12 +178,11 @@ jobs:
     needs: [plan, validation, security]
     if: inputs.scope != 'desktop' && inputs.mode != 'validate'
     uses: ./.github/workflows/reusable-android-package.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      ANDROID_SIGNING_KEYSTORE_BASE64: ''
-      ANDROID_SIGNING_KEY_ALIAS: ''
-      ANDROID_SIGNING_STORE_PASSWORD: ''
-      ANDROID_SIGNING_KEY_PASSWORD: ''
+      ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+      ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+      ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+      ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
     with:
       release_tag: ${{ needs.plan.outputs.android_tag }}
       source_sha: ${{ github.sha }}
@@ -176,10 +195,9 @@ jobs:
       contents: read
       actions: read
     uses: ./.github/workflows/reusable-release-metadata.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      NETSPARKLE_PUBLIC_KEY: ''
-      NETSPARKLE_PRIVATE_KEY: ''
+      NETSPARKLE_PUBLIC_KEY: ${{ github.ref == 'refs/heads/master' && inputs.mode != 'validate' && secrets.NETSPARKLE_PUBLIC_KEY || '' }}
+      NETSPARKLE_PRIVATE_KEY: ${{ github.ref == 'refs/heads/master' && inputs.mode != 'validate' && secrets.NETSPARKLE_PRIVATE_KEY || '' }}
     with:
       family: desktop
       release_tag: ${{ needs.plan.outputs.desktop_tag }}
@@ -193,10 +211,6 @@ jobs:
       contents: read
       actions: read
     uses: ./.github/workflows/reusable-release-metadata.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
-    secrets:
-      NETSPARKLE_PUBLIC_KEY: ''
-      NETSPARKLE_PRIVATE_KEY: ''
     with:
       family: android
       release_tag: ${{ needs.plan.outputs.android_tag }}
@@ -290,9 +304,8 @@ jobs:
       actions: read
       attestations: read
     uses: ./.github/workflows/reusable-promote.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      RELEASE_APP_PRIVATE_KEY: ''
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
     with:
       family: desktop
       mode: ${{ inputs.mode }}
@@ -308,9 +321,8 @@ jobs:
       actions: read
       attestations: read
     uses: ./.github/workflows/reusable-promote.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      RELEASE_APP_PRIVATE_KEY: ''
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
     with:
       family: android
       mode: ${{ inputs.mode }}
@@ -326,9 +338,8 @@ jobs:
       actions: read
       attestations: read
     uses: ./.github/workflows/reusable-store-submission.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      STORE_CLIENT_SECRET: ''
+      STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
     with:
       action: submit
       mode: ${{ inputs.mode }}
@@ -343,9 +354,8 @@ jobs:
       contents: write
       actions: write
     uses: ./.github/workflows/readme-releases.yml
-    # Bind the names GitHub needs to resolve credentials in the callee environment.
     secrets:
-      GH_PAT: ''
+      GH_PAT: ${{ secrets.GH_PAT }}
 
   summary:
     if: always()

@@ -88,7 +88,7 @@ class ReadmeReleaseTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertIn("needs: [publish_desktop, publish_android]", workflow)
         self.assertIn("uses: ./.github/workflows/readme-releases.yml", workflow)
-        self.assertNotIn("secrets.GH_PAT", workflow)
+        self.assertIn("GH_PAT: ${{ secrets.GH_PAT }}", workflow)
         updater = (ROOT / ".github/workflows/readme-releases.yml").read_text(encoding="utf-8")
         for trigger in ("workflow_call:", "workflow_dispatch:", "release:", "schedule:"):
             self.assertIn(trigger, updater)
