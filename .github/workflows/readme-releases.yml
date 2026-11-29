@@ -2,6 +2,9 @@ name: Synchronize public release metadata
 
 on:
   workflow_call:
+    secrets:
+      GH_PAT:
+        required: true
     inputs:
       store_confirmation_only:
         type: boolean

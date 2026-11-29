@@ -2,6 +2,15 @@ name: Prepare signed Android release package
 
 on:
   workflow_call:
+    secrets:
+      ANDROID_SIGNING_KEYSTORE_BASE64:
+        required: true
+      ANDROID_SIGNING_KEY_ALIAS:
+        required: true
+      ANDROID_SIGNING_STORE_PASSWORD:
+        required: true
+      ANDROID_SIGNING_KEY_PASSWORD:
+        required: true
     outputs:
       certificate_sha256:
         value: ${{ jobs.package-android-release.outputs.certificate_sha256 }}

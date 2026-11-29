@@ -2,6 +2,9 @@ name: Submit or reconcile the approved Microsoft Store package
 
 on:
   workflow_call:
+    secrets:
+      STORE_CLIENT_SECRET:
+        required: true
     outputs:
       state:
         value: ${{ jobs.store.outputs.state }}

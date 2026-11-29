@@ -2,6 +2,9 @@ name: Promote exact verified release artifacts
 
 on:
   workflow_call:
+    secrets:
+      RELEASE_APP_PRIVATE_KEY:
+        required: true
     inputs:
       family:
         type: string

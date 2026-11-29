@@ -3,6 +3,11 @@ name: Build OTP Harbor F-Droid repository
 on:
   workflow_dispatch:
   workflow_call:
+    secrets:
+      FDROID_INDEX_KEYSTORE_BASE64:
+        required: true
+      FDROID_INDEX_KEYSTORE_PASSWORD:
+        required: true
   pull_request:
     paths:
       - 'scripts/release/android/Build-FDroidRepository.py'
