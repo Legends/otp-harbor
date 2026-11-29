@@ -1,5 +1,6 @@
 """Safety boundaries for the binary repository; no private signing inputs required."""
 import copy
+from datetime import datetime, timezone
 import hashlib
 import importlib.util
 import json
@@ -13,9 +14,25 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("fdroid_repository", ROOT / "scripts/release/android/Build-FDroidRepository.py")
 repository = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(repository)
+restore_spec = importlib.util.spec_from_file_location('retained_fdroid', ROOT / 'scripts/release/android/Restore-FDroidRepository.py')
+restore = importlib.util.module_from_spec(restore_spec)
+restore_spec.loader.exec_module(restore)
 
 
 class RepositoryTests(unittest.TestCase):
+    def test_last_known_good_requires_bounded_age_trusted_producer_and_nonrecursive_origin(self):
+        artifact = dict(name='fdroid-repository', expired=False, created_at='2026-11-27T12:00:00Z', workflow_run={'id': 1})
+        run = dict(id=1, head_branch='master', conclusion='success', path='.github/workflows/pages.yml')
+        now = datetime(2026, 11, 29, tzinfo=timezone.utc)
+        self.assertTrue(restore.trusted_retained_artifact(artifact, run, 2, now))
+        for change in ({'created_at': '2026-11-01T12:00:00Z'}, {'created_at': '2026-12-01T12:00:00Z'},
+                       {'expired': True}, {'name': 'fdroid-fallback'}, {'created_at': 'invalid'}):
+            self.assertFalse(restore.trusted_retained_artifact(artifact | change, run, 2, now))
+        for change in ({'id': 3}, {'head_branch': 'untrusted'}, {'conclusion': 'failure'},
+                       {'path': '.github/workflows/untrusted.yml'}):
+            self.assertFalse(restore.trusted_retained_artifact(artifact, run | change, 2, now))
+        self.assertFalse(restore.trusted_retained_artifact(artifact, run, 1, now))
+
     def setUp(self):
         self.settings = json.loads((ROOT / "packaging/fdroid/repository.json").read_text())
 
@@ -121,17 +138,17 @@ class RepositoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             repository.render_page(template.replace('{{FDROID_REPOSITORY_FINGERPRINT}}', ''), self.settings)
 
-    def test_website_forwards_only_index_secrets_to_the_reusable_workflow(self):
+    def test_website_never_forwards_signing_credentials_and_callee_owns_the_protected_environment(self):
         caller = (ROOT / '.github/workflows/pages.yml').read_text(encoding='utf-8')
-        call = re.search(r'^  fdroid-repository:\n(.*?)^  build:', caller, re.MULTILINE | re.DOTALL).group(1)
-        forwarded = re.findall(r'^      (\w+): \$\{\{ secrets\.(\w+) \}\}', call, re.MULTILINE)
-        self.assertEqual({('FDROID_INDEX_KEYSTORE_BASE64', 'FDROID_INDEX_KEYSTORE_BASE64'),
-                          ('FDROID_INDEX_KEYSTORE_PASSWORD', 'FDROID_INDEX_KEYSTORE_PASSWORD')}, set(forwarded))
-        self.assertNotIn('secrets: inherit', call)
+        call = re.search(r'^  fdroid-repository:\n(.*?)^  fdroid-fallback:', caller, re.MULTILINE | re.DOTALL).group(1)
+        self.assertNotIn('secrets:', call)
+        self.assertNotIn('secrets: inherit', caller)
         callee = (ROOT / '.github/workflows/fdroid-repository.yml').read_text(encoding='utf-8')
-        for name, _ in forwarded:
-            self.assertIn(name + ':\n        required: true', callee)
         self.assertIn('environment: fdroid-repository', callee)
+        self.assertIn("if: github.ref == 'refs/heads/master'", callee)
+        self.assertIn('secrets.FDROID_INDEX_KEYSTORE_BASE64', callee)
+        self.assertIn('secrets.FDROID_INDEX_KEYSTORE_PASSWORD', callee)
+        self.assertIn('retention-days: 14', callee)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $packagerPath = Join-Path $repositoryRoot 'scripts/release/windows/New-WindowsMsi.ps1'
 $setupPackagerPath = Join-Path $repositoryRoot 'scripts/release/windows/New-WindowsSetup.ps1'
-$workflowPath = Join-Path $repositoryRoot '.github/workflows/build-and-test.yml'
+$workflowPath = Join-Path $repositoryRoot '.github/workflows/ci.yml'
 $manifestPath = Join-Path $repositoryRoot 'scripts/release/shared/New-ReleaseArtifactManifest.ps1'
 $installerResourceRoot = Join-Path $repositoryRoot 'scripts/release/windows/installer'
 $customInstallerProject = Join-Path $repositoryRoot 'OtpHarbor.Installer/OtpHarbor.Installer.csproj'
@@ -23,6 +23,12 @@ $customInstallerView = Join-Path $repositoryRoot 'OtpHarbor.Installer/Views/Inst
 $packager = Get-Content -LiteralPath $packagerPath -Raw
 $setupPackager = Get-Content -LiteralPath $setupPackagerPath -Raw
 $workflow = Get-Content -LiteralPath $workflowPath -Raw
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-desktop-package.yml'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/validate-application/action.yml'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1'))
 $manifest = Get-Content -LiteralPath $manifestPath -Raw
 
 foreach ($control in @(
@@ -56,19 +62,14 @@ foreach ($control in @(
     }
 }
 
-foreach ($control in @(
-    'dotnet tool install --global wix --version 5.0.2',
-    'wix extension add --global WixToolset.UI.wixext/5.0.2',
-    '-p:PublishReadyToRun=true',
-    'New-WindowsMsi.ps1',
-    'exactly five public Windows/Linux artifacts',
-    'wix extension add --global WixToolset.Util.wixext/5.0.2',
-    'wix extension add --global WixToolset.BootstrapperApplications.wixext/5.0.2',
-    'OTP-Harbor-windows-x64-setup-${{ steps.versioning.outputs.release_version }}.exe'
-)) {
-    if (-not $workflow.Contains($control, [StringComparison]::Ordinal)) {
-        throw "The release workflow is missing MSI control: $control"
-    }
+# Historical installer formats and local probes remain covered below. They are
+# not a supported production distribution path and must not return to CI.
+if ($workflow.Contains('New-WindowsMsi.ps1', [StringComparison]::Ordinal) -or
+    $workflow.Contains('New-WindowsSetup.ps1', [StringComparison]::Ordinal)) {
+    throw 'Routine CI/release preparation must not recreate the retired unsigned Windows preview channel.'
+}
+if (-not $workflow.Contains('-DistributionMode store', [StringComparison]::Ordinal)) {
+    throw 'The selected Windows release payload must retain Store-owned updates.'
 }
 
 $expectedLocalizationKeys = @(

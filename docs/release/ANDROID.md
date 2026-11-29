@@ -1,7 +1,9 @@
 # Android release and signing
 
-OTP Harbor ships Android through independent GitHub Releases triggered by `android-v<major>.<minor>.<patch>`
-tags. Desktop releases continue to use `v<major>.<minor>.<patch>`, so either application can ship
+Use the [unified release workflow](CONTINUOUS_DELIVERY.md) with `scope=mobile` for on-demand
+candidate preparation and authorized publication. The legacy tag publication entry is retired; the unchanged tag namespace remains
+available during migration. OTP Harbor ships Android through independent `android-v<major>.<minor>.<patch>`
+GitHub Releases. Desktop releases continue to use `v<major>.<minor>.<patch>`, so either application can ship
 without incrementing or republishing the other. The APK is not embedded in a desktop installer or archive. A Google
 Play Android App Bundle will be produced by a separate submission workflow when Play distribution
 is enabled; an AAB is not directly installable and is therefore not a GitHub download for users.
@@ -107,14 +109,15 @@ version code is enforced by the script.
 
 ## First-public-release checklist
 
-1. Create and back up the production app-signing key.
+1. Verify custody and backups of the existing production signing key; do not generate a replacement identity.
 2. Register the package name and signing certificate through Android developer verification.
 3. Configure and protect the `android-release` GitHub environment.
 4. Run the Android CI build and install its signed candidate on a clean device.
 5. Verify account creation, QR import, encrypted export/import, biometric unlock, background lock,
    and an in-place upgrade from the previous signed APK.
-6. Push the independent `android-v<major>.<minor>.<patch>` tag. Download and independently verify
-   the APK fingerprint and SHA-256 from the Android-specific GitHub Release.
+6. Run `release.yml` from master with `scope=mobile` and `mode=approval`; authorize
+   exact-candidate promotion. The orchestrator creates the independent Android tag. Download
+   and independently verify the APK fingerprint and SHA-256 from the Android-specific release.
 
 Development builds previously installed under `io.github.legends.otpharbor` used a development key
 and cannot be upgraded to the production-signed package. Export any needed test vault first, then
@@ -225,8 +228,23 @@ storage format, signing identity, or backup/restore semantics.
   separation changes release scheduling only; package identity, certificate, vault, and backup
   compatibility remain unchanged.
 - **Verification evidence:** CI continues to validate shared Core and Infrastructure code for both
-  applications, then compiles the dedicated Android solution for `android-v` tags. Release packaging verifies
+  applications, then compiles the dedicated Android solution for the selected mobile candidate. Release packaging verifies
   the APK signature, application ID, visible version, version code, certificate fingerprint, file
   hash, and inclusion in the Android release manifest. Deterministic validation covers
   the certificate emitted as PEM, derives its SHA-256 fingerprint from the certificate bytes,
   and rejects malformed, missing, or multiple signing certificates.
+
+## Finalized workflow boundaries
+
+Only `release.yml` prepares production mobile candidates; CI retains its development
+and universal NativeAOT test-signed probes. Production package jobs reject non-master
+and validation contexts before requesting `android-release`. Application ID, ABIs,
+production certificate pin, NativeAOT configuration and versionCode mapping are unchanged.
+Recovery uses the original candidate identity and never allocates another Android version.
+
+The self-hosted F-Droid repository remains separate from the official catalog. Its signer
+owns the existing environment credentials; Pages no longer forwards them. Public artifacts
+and last-known-good fallback are bounded to 14 days with native certificate/digest/package
+verification. Reusing a retained repository as current based on a release/configuration
+cache key is deferred, because that provenance is not yet present; fallback remains
+explicitly last-known-good. See [workflow rationalization](WORKFLOW_RATIONALIZATION.md).

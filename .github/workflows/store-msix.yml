@@ -1,13 +1,13 @@
-name: Build Microsoft Store MSIX
+name: Validate Microsoft Store MSIX
 
 on:
   pull_request:
     branches: [master]
     paths:
       - '.github/workflows/store-msix.yml'
+      - '.github/actions/package-store/**'
       - 'packaging/windows-store/**'
-      - 'scripts/release/windows/New-MicrosoftStoreMsix.ps1'
-      - 'scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1'
+      - 'scripts/release/windows/**'
       - 'scripts/validation/Test-MicrosoftStorePackaging.ps1'
       - 'OtpHarbor.Platform.Windows/**'
       - 'OtpHarbor.UI.Avalonia.Desktop/**'
@@ -15,147 +15,79 @@ on:
       - 'Directory.Build.props'
   workflow_dispatch:
     inputs:
-      identity_name:
-        description: 'Partner Center package identity Name (case-sensitive)'
-        required: true
-        default: 'Legends77.OTPHarbor'
+      release_version:
+        description: Diagnostic three-part version; no production tag or reservation is created
         type: string
-      publisher:
-        description: 'Partner Center Publisher ID, for example CN=...'
-        required: true
-        default: 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9'
-        type: string
-      publisher_display_name:
-        description: 'Publisher display name from Partner Center'
-        required: true
-        default: 'Legends77'
-        type: string
+        default: '2.0.0'
       version:
-        description: 'Four-part Store version; fourth component must be 0'
-        required: true
+        description: Retail-confirmed four-part version, required only with mark_as_published
         type: string
+        default: ''
       display_version:
-        description: 'Optional customer-facing README version override; stable package versions are inferred'
-        required: false
+        description: Optional customer-facing version for the confirmed Store package
         type: string
+        default: ''
       mark_as_published:
-        description: 'After Partner Center confirms publication, open a PR that updates the public Store version instead of building'
-        required: true
-        default: false
+        description: Delegate independent retail verification and a metadata PR; never submits to Store
         type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   package:
-    if: ${{ github.event_name == 'pull_request' || inputs.mark_as_published != true }}
+    if: github.event_name == 'pull_request' || inputs.mark_as_published != true
     runs-on: windows-latest
-    env:
-      STORE_IDENTITY_NAME: ${{ inputs.identity_name || 'Legends77.OTPHarbor' }}
-      STORE_PUBLISHER: ${{ inputs.publisher || 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9' }}
-      STORE_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'Legends77' }}
-      STORE_VERSION: ${{ inputs.version || '2.0.0.0' }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: '10.0.404'
           cache: true
           cache-dependency-path: |
             **/*.csproj
-            **/*.sln
+            **/packages*.lock.json
             NuGet.config
-
+      - name: Reject the retired independently versioned production packaging interface
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          LEGACY_STORE_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:LEGACY_STORE_VERSION) {
+            throw 'Use release_version for diagnostic builds, release.yml for production candidates, or mark_as_published for confirmed catalog metadata.'
+          }
       - name: Validate Store packaging controls
         shell: pwsh
         run: ./scripts/validation/Test-MicrosoftStorePackaging.ps1
-
-      - name: Build unsigned Partner Center MSIX
-        shell: pwsh
-        run: |
-          ./scripts/release/windows/New-MicrosoftStoreMsix.ps1 `
-            -IdentityName $env:STORE_IDENTITY_NAME `
-            -Publisher $env:STORE_PUBLISHER `
-            -PublisherDisplayName $env:STORE_PUBLISHER_DISPLAY_NAME `
-            -Version $env:STORE_VERSION `
-            -OutputDirectory 'artifacts/windows/release/msix-${{ inputs.version }}'
-
-      - name: Upload Partner Center submission artifact
+      - name: Prepare diagnostic MSIX using the shared implementation
+        id: package
+        uses: ./.github/actions/package-store
+        with:
+          release_tag: v${{ inputs.release_version || '2.0.0' }}
+          output_directory: artifacts/windows/release/store-validation-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Retain explicitly non-production validation output
         if: ${{ github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: otp-harbor-microsoft-store-${{ inputs.version }}
+          name: store-validation-${{ github.sha }}-${{ github.run_id }}
           path: |
-            artifacts/windows/release/msix-${{ inputs.version }}/*.msix
-            artifacts/windows/release/msix-${{ inputs.version }}/SHA256SUMS
-            artifacts/windows/release/msix-${{ inputs.version }}/store-package.json
-          if-no-files-found: error
+            ${{ steps.package.outputs.directory }}/*.msix
+            ${{ steps.package.outputs.directory }}/SHA256SUMS
+            ${{ steps.package.outputs.directory }}/store-package.json
           retention-days: 14
+          if-no-files-found: error
 
   mark-public-version:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mark_as_published == true }}
-    runs-on: windows-latest
-    env:
-      STORE_VERSION: ${{ inputs.version }}
-      STORE_DISPLAY_VERSION: ${{ inputs.display_version }}
-    steps:
-      - name: Checkout master
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: master
-          persist-credentials: false
-
-      - name: Update confirmed public Store version
-        shell: pwsh
-        run: |
-          $parameters = @{ PackageVersion = $env:STORE_VERSION }
-          if (-not [string]::IsNullOrWhiteSpace($env:STORE_DISPLAY_VERSION)) {
-            $parameters.DisplayVersion = $env:STORE_DISPLAY_VERSION
-          }
-          ./scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1 @parameters
-
-      - name: Validate public release metadata
-        shell: pwsh
-        run: |
-          ./scripts/validation/Test-MicrosoftStorePackaging.ps1
-          ./scripts/validation/Test-PublicWebsite.ps1
-
-      - name: Open version update pull request
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:GH_TOKEN)) {
-            throw 'The GH_PAT Actions secret is required to create the Store-version pull request.'
-          }
-
-          $metadata = Get-Content -LiteralPath packaging/windows-store/public-version.json -Raw | ConvertFrom-Json
-          $displayVersion = $metadata.displayVersion
-          $branch = "automation/store-version-$($displayVersion.Replace('.', '-'))-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
-
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          gh auth setup-git
-          git switch -c $branch
-          git add -- readme.md site/index.html packaging/windows-store/STORE_LISTING.md packaging/windows-store/public-version.json
-
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) {
-            Write-Output "Public Store metadata already reports $displayVersion; no pull request is needed."
-            exit 0
-          }
-          if ($LASTEXITCODE -ne 1) {
-            throw "Unable to determine whether Store-version metadata changed (git exit code $LASTEXITCODE)."
-          }
-
-          git commit -m "Report Microsoft Store $displayVersion"
-          git push --set-upstream origin $branch
-          gh pr create `
-            --base master `
-            --head $branch `
-            --title "Report Microsoft Store $displayVersion" `
-            --body "Partner Center publication of Microsoft Store package **$($metadata.packageVersion)** was confirmed when this workflow was dispatched. This PR synchronizes the README, website Store package version, and Store listing release heading from the canonical Store version metadata."
+    if: github.event_name == 'workflow_dispatch' && inputs.mark_as_published && github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/readme-releases.yml
+    with:
+      store_confirmation_only: true
+      store_package_version: ${{ inputs.version }}
+      store_display_version: ${{ inputs.display_version }}

@@ -1,0 +1,4788 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-28",
+  "branches": {
+    "master": {
+      "commit": "f4361d9ac707c7ff3cad0c2cc2edc59084107396",
+      "commitDate": "2026-11-27T19:26:07Z",
+      "workflowCount": 8,
+      "yamlLines": 2731,
+      "workflows": [
+        {
+          "path": ".github/workflows/build-and-test.yml",
+          "displayName": "Build, Test and Publish OTP Harbor App",
+          "lines": 1730,
+          "triggers": {
+            "push": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ],
+              "tags": [
+                "v*",
+                "android-v*"
+              ]
+            },
+            "pull_request": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            },
+            "workflow_dispatch": {
+              "inputs": {
+                "signpath_rehearsal": {
+                  "description": "Build, submit, and verify a non-published Windows signing rehearsal",
+                  "required": "true",
+                  "default": "false",
+                  "type": "boolean"
+                },
+                "rehearsal_version": {
+                  "description": "Three-part product version used for the signing rehearsal",
+                  "required": "true",
+                  "default": "2.0.1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "permissions": null,
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "build-test",
+              "name": "build-test",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "android-build-test",
+              "name": "Android build",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "unix-file-security",
+              "name": "Unix file security (${{ matrix.name }})",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "avalonia-ui-smoke",
+              "name": "Avalonia UI smoke (${{ matrix.name }})",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "m3-package-probe",
+              "name": "M3 package probe (${{ matrix.name }})",
+              "condition": "${{ !startsWith(github.ref, 'refs/tags/android-v') }}",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "signpath-windows-rehearsal",
+              "name": "SignPath Windows rehearsal (no release)",
+              "condition": "${{ github.event_name == 'workflow_dispatch' && inputs.signpath_rehearsal }}",
+              "needs": [
+                "build-test",
+                "unix-file-security",
+                "avalonia-ui-smoke",
+                "m3-package-probe"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "read",
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "package-avalonia-release",
+              "name": "Package Avalonia release (${{ matrix.rid }})",
+              "condition": "startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-rc')",
+              "needs": [
+                "build-test",
+                "unix-file-security",
+                "avalonia-ui-smoke",
+                "m3-package-probe"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "read",
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "package-android-release",
+              "name": "Package signed Android release",
+              "condition": "startsWith(github.ref, 'refs/tags/android-v')",
+              "needs": [
+                "build-test",
+                "android-build-test"
+              ],
+              "calls": null,
+              "permissions": {
+                "contents": "read"
+              },
+              "environment": "android-release",
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "package-microsoft-store-msix",
+              "name": "Package Microsoft Store MSIX",
+              "condition": "startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-rc')",
+              "needs": [
+                "package-avalonia-release"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "read",
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "publish-unsigned-preview",
+              "name": "Publish Windows and Linux preview",
+              "condition": "startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-rc')",
+              "needs": [
+                "package-avalonia-release",
+                "package-microsoft-store-msix"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "write",
+                "contents": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "publish-avalonia-release",
+              "name": "Publish OTP Harbor stable release",
+              "condition": "startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-rc')",
+              "needs": [
+                "package-avalonia-release",
+                "package-microsoft-store-msix"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "write",
+                "contents": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "refresh-release-readme",
+              "name": "Refresh README after publishing a release",
+              "condition": "always() && (needs.publish-avalonia-release.result == 'success' || needs.publish-android-release.result == 'success')",
+              "needs": [
+                "publish-avalonia-release",
+                "publish-android-release"
+              ],
+              "calls": "./.github/workflows/readme-releases.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "GH_PAT"
+              ],
+              "compositeCalls": []
+            },
+            {
+              "id": "publish-android-release",
+              "name": "Publish OTP Harbor Android release",
+              "condition": "startsWith(github.ref, 'refs/tags/android-v')",
+              "needs": [
+                "package-android-release"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "write",
+                "contents": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "build-test",
+              "direction": "produce",
+              "name": "nuget-vulnerability-audit-${{ github.sha }}",
+              "path": "TestResults/nuget-vulnerability-audit.json",
+              "retentionDays": "30"
+            },
+            {
+              "job": "build-test",
+              "direction": "produce",
+              "name": "test-diagnostics-${{ github.run_id }}",
+              "path": "TestResults",
+              "retentionDays": null
+            },
+            {
+              "job": "m3-package-probe",
+              "direction": "produce",
+              "name": "m7-artifact-manifest-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "m7-release/release-artifacts-${{ matrix.rid }}.json",
+              "retentionDays": "30"
+            },
+            {
+              "job": "m3-package-probe",
+              "direction": "produce",
+              "name": "m7-release-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "m7-release/*\n!m7-release/release-artifacts-${{ matrix.rid }}.json\n",
+              "retentionDays": "7"
+            },
+            {
+              "job": "m3-package-probe",
+              "direction": "produce",
+              "name": "m3-measurement-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "m3-measurement-${{ matrix.rid }}.json",
+              "retentionDays": "30"
+            },
+            {
+              "job": "m3-package-probe",
+              "direction": "produce",
+              "name": "m3-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "m3-package",
+              "retentionDays": "7"
+            },
+            {
+              "job": "signpath-windows-rehearsal",
+              "direction": "produce",
+              "name": "signpath-rehearsal-unsigned-${{ github.sha }}-${{ github.run_attempt }}",
+              "path": "release-publish\nrelease-fast\n",
+              "retentionDays": "1"
+            },
+            {
+              "job": "signpath-windows-rehearsal",
+              "direction": "produce",
+              "name": "signpath-rehearsal-signed-${{ github.sha }}-${{ github.run_attempt }}",
+              "path": "release-publish\nrelease-fast\n",
+              "retentionDays": "1"
+            },
+            {
+              "job": "package-avalonia-release",
+              "direction": "produce",
+              "name": "signpath-unsigned-windows-${{ github.sha }}",
+              "path": "release-publish\nrelease-fast\n",
+              "retentionDays": "1"
+            },
+            {
+              "job": "package-avalonia-release",
+              "direction": "produce",
+              "name": "avalonia-release-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "release-assets/*",
+              "retentionDays": "7"
+            },
+            {
+              "job": "package-android-release",
+              "direction": "produce",
+              "name": "android-release-${{ github.sha }}",
+              "path": "android-release-assets/*.apk\nandroid-release-assets/android-release.json\n",
+              "retentionDays": "90"
+            },
+            {
+              "job": "package-microsoft-store-msix",
+              "direction": "consume",
+              "name": "avalonia-release-win-x64-${{ github.sha }}",
+              "path": "windows-release",
+              "retentionDays": null
+            },
+            {
+              "job": "package-microsoft-store-msix",
+              "direction": "produce",
+              "name": "otp-harbor-microsoft-store-${{ steps.versioning.outputs.release_version }}",
+              "path": "artifacts/windows/release/${{ github.ref_name }}/*.msix\nartifacts/windows/release/${{ github.ref_name }}/SHA256SUMS\nartifacts/windows/release/${{ github.ref_name }}/store-package.json\n",
+              "retentionDays": "90"
+            },
+            {
+              "job": "publish-unsigned-preview",
+              "direction": "consume",
+              "name": "avalonia-release-*-${{ github.sha }}",
+              "path": "preview-assets",
+              "retentionDays": null
+            },
+            {
+              "job": "publish-avalonia-release",
+              "direction": "consume",
+              "name": "avalonia-release-linux-x64-${{ github.sha }}",
+              "path": "release-assets",
+              "retentionDays": null
+            },
+            {
+              "job": "publish-android-release",
+              "direction": "consume",
+              "name": "android-release-${{ github.sha }}",
+              "path": "android-release-assets",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "ANDROID_SIGNING_KEYSTORE_BASE64",
+            "ANDROID_SIGNING_KEY_ALIAS",
+            "ANDROID_SIGNING_KEY_PASSWORD",
+            "ANDROID_SIGNING_STORE_PASSWORD",
+            "GH_PAT",
+            "MACOS_NOTARY_ISSUER_ID",
+            "MACOS_NOTARY_KEY_BASE64",
+            "MACOS_NOTARY_KEY_ID",
+            "MACOS_SIGNING_CERTIFICATE_BASE64",
+            "MACOS_SIGNING_CERTIFICATE_PASSWORD",
+            "MACOS_SIGNING_IDENTITY",
+            "NETSPARKLE_PRIVATE_KEY",
+            "NETSPARKLE_PUBLIC_KEY",
+            "SIGNPATH_API_TOKEN"
+          ],
+          "variableNames": [
+            "ANDROID_SIGNING_CERTIFICATE_SHA256",
+            "SIGNPATH_ORGANIZATION_ID",
+            "SIGNPATH_PRODUCTION_ENABLED"
+          ],
+          "scriptReferences": [
+            "scripts/release/android/New-AndroidRelease.ps1",
+            "scripts/release/linux/Package-AvaloniaLinux.ps1",
+            "scripts/release/macos/Package-AvaloniaMacOS.ps1",
+            "scripts/release/shared/Generate-AvaloniaAppcast.ps1",
+            "scripts/release/shared/New-ReleaseArtifactManifest.ps1",
+            "scripts/release/shared/Prepare-AvaloniaReleasePayload.ps1",
+            "scripts/release/shared/Set-PackageUpdatePolicy.ps1",
+            "scripts/release/shared/Test-AvaloniaAppcast.ps1",
+            "scripts/release/shared/Test-ReleaseArtifactManifest.ps1",
+            "scripts/release/windows/Apply-SignPathSignedPayload.ps1",
+            "scripts/release/windows/Get-MicrosoftStoreVersion.ps1",
+            "scripts/release/windows/New-MicrosoftStoreMsix.ps1",
+            "scripts/release/windows/New-WindowsMsi.ps1",
+            "scripts/testing/android/Build-AndroidAotExperiment.ps1",
+            "scripts/testing/android/Install-AndroidNativeAotToolchain.ps1",
+            "scripts/validation/Measure-M3Target.ps1",
+            "scripts/validation/Package-M3Target.ps1",
+            "scripts/validation/Test-AndroidApkPayloadComparison.ps1",
+            "scripts/validation/Test-AndroidDependencyLicenses.ps1",
+            "scripts/validation/Test-AndroidDistributionChannels.ps1",
+            "scripts/validation/Test-AndroidFossBuild.ps1",
+            "scripts/validation/Test-AndroidMarketingAssets.ps1",
+            "scripts/validation/Test-AndroidReleasePackaging.ps1",
+            "scripts/validation/Test-AndroidRuntimePayload.ps1",
+            "scripts/validation/Test-AndroidToolchain.ps1",
+            "scripts/validation/Test-BrandAssetPolicy.ps1",
+            "scripts/validation/Test-BuildReuse.ps1",
+            "scripts/validation/Test-BuildScriptCoverage.ps1",
+            "scripts/validation/Test-LocalizationResources.ps1",
+            "scripts/validation/Test-M3MeasurementBudget.ps1",
+            "scripts/validation/Test-MicrosoftStorePackaging.ps1",
+            "scripts/validation/Test-NativePackageDependencies.ps1",
+            "scripts/validation/Test-NuGetVulnerabilities.ps1",
+            "scripts/validation/Test-PublicWebsite.ps1",
+            "scripts/validation/Test-RepositoryLicensePolicy.ps1",
+            "scripts/validation/Test-SignPathFoundationReadiness.ps1",
+            "scripts/validation/Test-SourceLauncher.ps1",
+            "scripts/validation/Test-StoreReleaseArtifact.ps1",
+            "scripts/validation/Test-TestingScriptLayout.ps1",
+            "scripts/validation/Test-UnsignedPreviewReleasePolicy.ps1",
+            "scripts/validation/Test-WindowsMsiPackaging.ps1"
+          ],
+          "externalEffectIndicators": [
+            "release-publication",
+            "signing-service",
+            "workflow-dispatch"
+          ]
+        },
+        {
+          "path": ".github/workflows/fdroid-repository.yml",
+          "displayName": "Build OTP Harbor F-Droid repository",
+          "lines": 95,
+          "triggers": {
+            "workflow_dispatch": "",
+            "workflow_call": {
+              "secrets": {
+                "FDROID_INDEX_KEYSTORE_BASE64": {
+                  "required": "true"
+                },
+                "FDROID_INDEX_KEYSTORE_PASSWORD": {
+                  "required": "true"
+                }
+              }
+            },
+            "pull_request": {
+              "paths": [
+                "scripts/release/android/Build-FDroidRepository.py",
+                "scripts/validation/test_fdroid_repository.py",
+                "packaging/fdroid/**",
+                "site/fdroid/**",
+                ".github/workflows/fdroid-repository.yml"
+              ]
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "validate",
+              "name": "validate",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "build",
+              "name": "build",
+              "condition": "github.ref == 'refs/heads/master'",
+              "needs": "validate",
+              "calls": null,
+              "permissions": null,
+              "environment": "fdroid-repository",
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "build",
+              "direction": "produce",
+              "name": "fdroid-repository",
+              "path": "${{ runner.temp }}/otp-fdroid-private/repo",
+              "retentionDays": "7"
+            }
+          ],
+          "secretNames": [
+            "FDROID_INDEX_KEYSTORE_BASE64",
+            "FDROID_INDEX_KEYSTORE_PASSWORD"
+          ],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/android/Build-FDroidRepository.py",
+            "scripts/validation/test_fdroid_repository.py"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/icon-pack-compatibility.yml",
+          "displayName": "Icon Pack Compatibility",
+          "lines": 102,
+          "triggers": {
+            "schedule": [
+              {
+                "cron": "37 5 * * 0"
+              }
+            ],
+            "workflow_dispatch": ""
+          },
+          "permissions": {
+            "contents": "read",
+            "issues": "write"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "upstream-contracts",
+              "name": "Latest upstream icon packs",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [],
+          "secretNames": [],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/testing/windows/Get-LatestIconPackCompatibilityAssets.ps1"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/marketing-assets.yml",
+          "displayName": "Validate marketing assets",
+          "lines": 38,
+          "triggers": {
+            "pull_request": {
+              "paths": [
+                "artifacts/marketing/**",
+                "scripts/marketing/**",
+                ".github/workflows/marketing-assets.yml"
+              ]
+            },
+            "push": {
+              "branches": [
+                "master"
+              ],
+              "paths": [
+                "artifacts/marketing/**",
+                "scripts/marketing/**",
+                ".github/workflows/marketing-assets.yml"
+              ]
+            },
+            "workflow_dispatch": ""
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "validate",
+              "name": "validate",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [],
+          "secretNames": [],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/marketing/Validate-MarketingAssets.py"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/pages.yml",
+          "displayName": "Publish project website",
+          "lines": 292,
+          "triggers": {
+            "push": {
+              "branches": [
+                "master"
+              ],
+              "paths": [
+                "site/**",
+                "artifacts/marketing/website/**",
+                "artifacts/marketing/manifest.json",
+                "scripts/marketing/**",
+                "scripts/validation/Test-PublicWebsite.ps1",
+                "scripts/validation/test_gallery_browser.py",
+                "scripts/validation/gallery-browser-requirements.txt",
+                "packaging/windows-store/screenshots/**",
+                "packaging/windows-store/public-version.json",
+                "packaging/android/marketing/en-US/**",
+                "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png",
+                "OtpHarbor.UI.Avalonia.Desktop/appsettings.json",
+                "scripts/release/shared/Select-PublishedUpdateFeed.ps1",
+                "scripts/release/shared/Update-ReadmeReleases.py",
+                "scripts/release/android/Build-FDroidRepository.py",
+                "scripts/validation/test_fdroid_repository.py",
+                "packaging/fdroid/**",
+                "fastlane/metadata/android/**",
+                ".github/workflows/fdroid-repository.yml",
+                ".github/workflows/pages.yml"
+              ]
+            },
+            "workflow_dispatch": "",
+            "schedule": [
+              {
+                "cron": "41 4 * * 1"
+              }
+            ]
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": {
+            "group": "pages",
+            "cancel-in-progress": "false"
+          },
+          "jobs": [
+            {
+              "id": "fdroid-repository",
+              "name": "fdroid-repository",
+              "condition": null,
+              "needs": null,
+              "calls": "./.github/workflows/fdroid-repository.yml",
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "FDROID_INDEX_KEYSTORE_BASE64",
+                "FDROID_INDEX_KEYSTORE_PASSWORD"
+              ],
+              "compositeCalls": []
+            },
+            {
+              "id": "build",
+              "name": "build",
+              "condition": null,
+              "needs": "fdroid-repository",
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "deploy",
+              "name": "deploy",
+              "condition": null,
+              "needs": "build",
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "pages": "write",
+                "id-token": "write"
+              },
+              "environment": {
+                "name": "github-pages",
+                "url": "${{ steps.deployment.outputs.page_url }}"
+              },
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "build",
+              "direction": "consume",
+              "name": "fdroid-repository",
+              "path": "artifacts/website/fdroid/repo",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "FDROID_INDEX_KEYSTORE_BASE64",
+            "FDROID_INDEX_KEYSTORE_PASSWORD"
+          ],
+          "variableNames": [
+            "GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT",
+            "GOOGLE_WORKLOAD_IDENTITY_PROVIDER"
+          ],
+          "scriptReferences": [
+            "scripts/marketing/Prepare-PublicGallery.py",
+            "scripts/marketing/Validate-MarketingAssets.py",
+            "scripts/release/android/Build-FDroidRepository.py",
+            "scripts/release/shared/Select-PublishedUpdateFeed.ps1",
+            "scripts/release/shared/Update-ReadmeReleases.py",
+            "scripts/validation/Test-AndroidMarketingAssets.ps1",
+            "scripts/validation/Test-PublicWebsite.ps1",
+            "scripts/validation/test_fdroid_repository.py",
+            "scripts/validation/test_gallery_browser.py"
+          ],
+          "externalEffectIndicators": [
+            "pages-deploy",
+            "release-publication"
+          ]
+        },
+        {
+          "path": ".github/workflows/readme-releases.yml",
+          "displayName": "Refresh README releases",
+          "lines": 84,
+          "triggers": {
+            "workflow_call": {
+              "secrets": {
+                "GH_PAT": {
+                  "description": "Optional maintainer token authorized to update the protected default branch",
+                  "required": "false"
+                }
+              }
+            },
+            "workflow_dispatch": "",
+            "release": {
+              "types": [
+                "published",
+                "edited",
+                "deleted",
+                "unpublished",
+                "released"
+              ]
+            },
+            "schedule": [
+              {
+                "cron": "23 5 * * *"
+              }
+            ]
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": {
+            "group": "readme-release-metadata",
+            "cancel-in-progress": "false"
+          },
+          "jobs": [
+            {
+              "id": "update",
+              "name": "update",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "write",
+                "actions": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [],
+          "secretNames": [
+            "GH_PAT"
+          ],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/shared/Update-ReadmeReleases.py",
+            "scripts/release/windows/Sync-PublicMicrosoftStoreVersion.py"
+          ],
+          "externalEffectIndicators": [
+            "git-push",
+            "workflow-dispatch"
+          ]
+        },
+        {
+          "path": ".github/workflows/security-audit.yml",
+          "displayName": "Security Audit and Verification",
+          "lines": 229,
+          "triggers": {
+            "push": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            },
+            "pull_request": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            },
+            "workflow_dispatch": {
+              "inputs": {
+                "dast_target_url": {
+                  "description": "Optional URL target for OWASP ZAP baseline scan (https://...)",
+                  "required": "false",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read",
+            "actions": "read",
+            "security-events": "write"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "workflow-lint",
+              "name": "Workflow Lint (actionlint)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "dependency-review",
+              "name": "Dependency Review (PR)",
+              "condition": "github.event_name == 'pull_request'",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "sast-codeql",
+              "name": "SAST (CodeQL C#)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "actions": "read",
+                "security-events": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "sca-dotnet",
+              "name": "Dependency Vulnerability Scan (.NET)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "secrets-scan",
+              "name": "Secret Scan (Gitleaks)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "dast-zap",
+              "name": "DAST (OWASP ZAP Baseline)",
+              "condition": "github.event_name == 'workflow_dispatch' && inputs.dast_target_url != ''",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "sca-dotnet",
+              "direction": "produce",
+              "name": "sca-evidence",
+              "path": "artifacts/*.json",
+              "retentionDays": null
+            },
+            {
+              "job": "dast-zap",
+              "direction": "produce",
+              "name": "dast-zap-evidence",
+              "path": "artifacts/zap-report.*",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "GITHUB_TOKEN"
+          ],
+          "variableNames": [],
+          "scriptReferences": [],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/store-msix.yml",
+          "displayName": "Build Microsoft Store MSIX",
+          "lines": 161,
+          "triggers": {
+            "pull_request": {
+              "branches": [
+                "master"
+              ],
+              "paths": [
+                ".github/workflows/store-msix.yml",
+                "packaging/windows-store/**",
+                "scripts/release/windows/New-MicrosoftStoreMsix.ps1",
+                "scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1",
+                "scripts/validation/Test-MicrosoftStorePackaging.ps1",
+                "OtpHarbor.Platform.Windows/**",
+                "OtpHarbor.UI.Avalonia.Desktop/**",
+                "OtpHarbor.Updater/**",
+                "Directory.Build.props"
+              ]
+            },
+            "workflow_dispatch": {
+              "inputs": {
+                "identity_name": {
+                  "description": "Partner Center package identity Name (case-sensitive)",
+                  "required": "true",
+                  "default": "Legends77.OTPHarbor",
+                  "type": "string"
+                },
+                "publisher": {
+                  "description": "Partner Center Publisher ID, for example CN=...",
+                  "required": "true",
+                  "default": "CN=84095A7C-6458-436E-ABF2-DC02311E25F9",
+                  "type": "string"
+                },
+                "publisher_display_name": {
+                  "description": "Publisher display name from Partner Center",
+                  "required": "true",
+                  "default": "Legends77",
+                  "type": "string"
+                },
+                "version": {
+                  "description": "Four-part Store version; fourth component must be 0",
+                  "required": "true",
+                  "type": "string"
+                },
+                "display_version": {
+                  "description": "Optional customer-facing README version override; stable package versions are inferred",
+                  "required": "false",
+                  "type": "string"
+                },
+                "mark_as_published": {
+                  "description": "After Partner Center confirms publication, open a PR that updates the public Store version instead of building",
+                  "required": "true",
+                  "default": "false",
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "package",
+              "name": "package",
+              "condition": "${{ github.event_name == 'pull_request' || inputs.mark_as_published != true }}",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "mark-public-version",
+              "name": "mark-public-version",
+              "condition": "${{ github.event_name == 'workflow_dispatch' && inputs.mark_as_published == true }}",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "package",
+              "direction": "produce",
+              "name": "otp-harbor-microsoft-store-${{ inputs.version }}",
+              "path": "artifacts/windows/release/msix-${{ inputs.version }}/*.msix\nartifacts/windows/release/msix-${{ inputs.version }}/SHA256SUMS\nartifacts/windows/release/msix-${{ inputs.version }}/store-package.json\n",
+              "retentionDays": "14"
+            }
+          ],
+          "secretNames": [
+            "GH_PAT"
+          ],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/windows/New-MicrosoftStoreMsix.ps1",
+            "scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1",
+            "scripts/validation/Test-MicrosoftStorePackaging.ps1",
+            "scripts/validation/Test-PublicWebsite.ps1"
+          ],
+          "externalEffectIndicators": [
+            "git-push"
+          ]
+        }
+      ]
+    },
+    "implementation": {
+      "commit": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+      "commitDate": "2026-11-28T19:39:14+01:00",
+      "workflowCount": 18,
+      "yamlLines": 3890,
+      "workflows": [
+        {
+          "path": ".github/workflows/build-and-test.yml",
+          "displayName": "Build, Test and Publish OTP Harbor App",
+          "lines": 849,
+          "triggers": {
+            "push": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ],
+              "tags": [
+                "v*",
+                "android-v*"
+              ]
+            },
+            "pull_request": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            },
+            "workflow_dispatch": {
+              "inputs": {
+                "candidate_validation_scope": {
+                  "description": "Pre-merge validation candidate; never authorizes production",
+                  "type": "choice",
+                  "options": [
+                    "none",
+                    "all",
+                    "desktop",
+                    "mobile"
+                  ],
+                  "default": "none"
+                },
+                "signpath_rehearsal": {
+                  "description": "Build, submit, and verify a non-published Windows signing rehearsal",
+                  "required": "true",
+                  "default": "false",
+                  "type": "boolean"
+                },
+                "rehearsal_version": {
+                  "description": "Three-part product version used for the signing rehearsal",
+                  "required": "true",
+                  "default": "2.0.1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": {
+            "group": "${{ startsWith(github.ref, 'refs/tags/') && 'otp-production-release' || format('ci-{0}-{1}', github.workflow, github.ref) }}",
+            "cancel-in-progress": "false"
+          },
+          "jobs": [
+            {
+              "id": "managed-release-tag",
+              "name": "managed-release-tag",
+              "condition": "startsWith(github.ref, 'refs/tags/') && vars.RELEASE_APP_BOT_LOGIN != '' && github.actor == vars.RELEASE_APP_BOT_LOGIN",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "validate-candidate",
+              "name": "validate-candidate",
+              "condition": "github.event_name == 'workflow_dispatch' && inputs.candidate_validation_scope != 'none'",
+              "needs": null,
+              "calls": "./.github/workflows/release.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "write",
+                "security-events": "write",
+                "id-token": "write",
+                "attestations": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "legacy-release-policy",
+              "name": "legacy-release-policy",
+              "condition": "startsWith(github.ref, 'refs/tags/') && (vars.RELEASE_APP_BOT_LOGIN == '' || github.actor != vars.RELEASE_APP_BOT_LOGIN)",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "build-test",
+              "name": "build-test",
+              "condition": "(github.event_name != 'workflow_dispatch' || inputs.candidate_validation_scope == 'none') && !(startsWith(github.ref, 'refs/tags/') && vars.RELEASE_APP_BOT_LOGIN != '' && github.actor == vars.RELEASE_APP_BOT_LOGIN)",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": [
+                "./.github/actions/validate-application"
+              ]
+            },
+            {
+              "id": "platform-validation",
+              "name": "platform-validation",
+              "condition": "(github.event_name != 'workflow_dispatch' || inputs.candidate_validation_scope == 'none') && !(startsWith(github.ref, 'refs/tags/') && vars.RELEASE_APP_BOT_LOGIN != '' && github.actor == vars.RELEASE_APP_BOT_LOGIN)",
+              "needs": null,
+              "calls": "./.github/workflows/reusable-validation.yml",
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "signpath-windows-rehearsal",
+              "name": "SignPath Windows rehearsal (no release)",
+              "condition": "${{ github.event_name == 'workflow_dispatch' && inputs.signpath_rehearsal }}",
+              "needs": [
+                "build-test",
+                "platform-validation"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "read",
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "package-avalonia-release",
+              "name": "Prepare desktop packages",
+              "condition": "startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-rc')",
+              "needs": [
+                "build-test",
+                "platform-validation",
+                "legacy-release-policy"
+              ],
+              "calls": "./.github/workflows/reusable-desktop-package.yml",
+              "permissions": {
+                "contents": "read",
+                "actions": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "SIGNPATH_API_TOKEN"
+              ],
+              "compositeCalls": []
+            },
+            {
+              "id": "package-microsoft-store-msix",
+              "name": "Package Microsoft Store MSIX",
+              "condition": "startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-rc')",
+              "needs": "package-avalonia-release",
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "package-android-release",
+              "name": "Prepare Android package",
+              "condition": "startsWith(github.ref, 'refs/tags/android-v')",
+              "needs": [
+                "build-test",
+                "platform-validation",
+                "legacy-release-policy"
+              ],
+              "calls": "./.github/workflows/reusable-android-package.yml",
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "publish-unsigned-preview",
+              "name": "Publish Windows and Linux preview",
+              "condition": "startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-rc')",
+              "needs": [
+                "package-avalonia-release",
+                "package-microsoft-store-msix"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "write",
+                "contents": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "publish-avalonia-release",
+              "name": "Publish OTP Harbor stable release",
+              "condition": "startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-rc')",
+              "needs": [
+                "package-avalonia-release",
+                "package-microsoft-store-msix"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "write",
+                "contents": "write"
+              },
+              "environment": "release-production",
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "refresh-release-readme",
+              "name": "Refresh README after publishing a release",
+              "condition": "always() && (needs.publish-avalonia-release.result == 'success' || needs.publish-android-release.result == 'success')",
+              "needs": [
+                "publish-avalonia-release",
+                "publish-android-release"
+              ],
+              "calls": "./.github/workflows/readme-releases.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "GH_PAT"
+              ],
+              "compositeCalls": []
+            },
+            {
+              "id": "publish-android-release",
+              "name": "Publish OTP Harbor Android release",
+              "condition": "startsWith(github.ref, 'refs/tags/android-v')",
+              "needs": [
+                "package-android-release"
+              ],
+              "calls": null,
+              "permissions": {
+                "actions": "write",
+                "contents": "write"
+              },
+              "environment": "release-production",
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "signpath-windows-rehearsal",
+              "direction": "produce",
+              "name": "signpath-rehearsal-unsigned-${{ github.sha }}-${{ github.run_attempt }}",
+              "path": "release-publish\nrelease-fast\n",
+              "retentionDays": "1"
+            },
+            {
+              "job": "signpath-windows-rehearsal",
+              "direction": "produce",
+              "name": "signpath-rehearsal-signed-${{ github.sha }}-${{ github.run_attempt }}",
+              "path": "release-publish\nrelease-fast\n",
+              "retentionDays": "1"
+            },
+            {
+              "job": "publish-unsigned-preview",
+              "direction": "consume",
+              "name": "avalonia-release-*-${{ github.sha }}",
+              "path": "preview-assets",
+              "retentionDays": null
+            },
+            {
+              "job": "publish-avalonia-release",
+              "direction": "consume",
+              "name": "avalonia-release-linux-x64-${{ github.sha }}",
+              "path": "release-assets",
+              "retentionDays": null
+            },
+            {
+              "job": "publish-android-release",
+              "direction": "consume",
+              "name": "android-release-${{ github.sha }}",
+              "path": "android-release-assets",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "GH_PAT",
+            "NETSPARKLE_PRIVATE_KEY",
+            "NETSPARKLE_PUBLIC_KEY",
+            "SIGNPATH_API_TOKEN"
+          ],
+          "variableNames": [
+            "RELEASE_APP_BOT_LOGIN",
+            "SIGNPATH_ORGANIZATION_ID"
+          ],
+          "scriptReferences": [
+            "scripts/release/shared/Generate-AvaloniaAppcast.ps1",
+            "scripts/release/shared/New-ReleaseArtifactManifest.ps1",
+            "scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1",
+            "scripts/release/shared/Prepare-AvaloniaReleasePayload.ps1",
+            "scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1",
+            "scripts/release/shared/Test-AvaloniaAppcast.ps1",
+            "scripts/release/shared/Test-LegacyReleasePolicy.ps1",
+            "scripts/release/shared/Test-ReleaseArtifactManifest.ps1",
+            "scripts/release/shared/verify_legacy_assets.py",
+            "scripts/release/windows/Apply-SignPathSignedPayload.ps1"
+          ],
+          "externalEffectIndicators": [
+            "release-publication",
+            "signing-service",
+            "workflow-dispatch"
+          ]
+        },
+        {
+          "path": ".github/workflows/delivery-metrics.yml",
+          "displayName": "Measure delivery feedback",
+          "lines": 38,
+          "triggers": {
+            "workflow_dispatch": "",
+            "schedule": [
+              {
+                "cron": "37 6 * * 1"
+              }
+            ]
+          },
+          "permissions": {
+            "contents": "read",
+            "actions": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "measure",
+              "name": "measure",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "measure",
+              "direction": "produce",
+              "name": "delivery-metrics",
+              "path": "delivery-metrics.json",
+              "retentionDays": "90"
+            }
+          ],
+          "secretNames": [],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/shared/delivery_metrics.py"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/fdroid-repository.yml",
+          "displayName": "Build OTP Harbor F-Droid repository",
+          "lines": 95,
+          "triggers": {
+            "workflow_dispatch": "",
+            "workflow_call": {
+              "secrets": {
+                "FDROID_INDEX_KEYSTORE_BASE64": {
+                  "required": "true"
+                },
+                "FDROID_INDEX_KEYSTORE_PASSWORD": {
+                  "required": "true"
+                }
+              }
+            },
+            "pull_request": {
+              "paths": [
+                "scripts/release/android/Build-FDroidRepository.py",
+                "scripts/validation/test_fdroid_repository.py",
+                "packaging/fdroid/**",
+                "site/fdroid/**",
+                ".github/workflows/fdroid-repository.yml"
+              ]
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "validate",
+              "name": "validate",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "build",
+              "name": "build",
+              "condition": "github.ref == 'refs/heads/master'",
+              "needs": "validate",
+              "calls": null,
+              "permissions": null,
+              "environment": "fdroid-repository",
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "build",
+              "direction": "produce",
+              "name": "fdroid-repository",
+              "path": "${{ runner.temp }}/otp-fdroid-private/repo",
+              "retentionDays": "7"
+            }
+          ],
+          "secretNames": [
+            "FDROID_INDEX_KEYSTORE_BASE64",
+            "FDROID_INDEX_KEYSTORE_PASSWORD"
+          ],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/android/Build-FDroidRepository.py",
+            "scripts/validation/test_fdroid_repository.py"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/icon-pack-compatibility.yml",
+          "displayName": "Icon Pack Compatibility",
+          "lines": 103,
+          "triggers": {
+            "schedule": [
+              {
+                "cron": "37 5 * * 0"
+              }
+            ],
+            "workflow_dispatch": ""
+          },
+          "permissions": {
+            "contents": "read",
+            "issues": "write"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "upstream-contracts",
+              "name": "Latest upstream icon packs",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [],
+          "secretNames": [],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/testing/windows/Get-LatestIconPackCompatibilityAssets.ps1"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/marketing-assets.yml",
+          "displayName": "Validate marketing assets",
+          "lines": 38,
+          "triggers": {
+            "pull_request": {
+              "paths": [
+                "artifacts/marketing/**",
+                "scripts/marketing/**",
+                ".github/workflows/marketing-assets.yml"
+              ]
+            },
+            "push": {
+              "branches": [
+                "master"
+              ],
+              "paths": [
+                "artifacts/marketing/**",
+                "scripts/marketing/**",
+                ".github/workflows/marketing-assets.yml"
+              ]
+            },
+            "workflow_dispatch": ""
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "validate",
+              "name": "validate",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [],
+          "secretNames": [],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/marketing/Validate-MarketingAssets.py"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/pages.yml",
+          "displayName": "Publish project website",
+          "lines": 330,
+          "triggers": {
+            "push": {
+              "branches": [
+                "master"
+              ],
+              "paths": [
+                "site/**",
+                "artifacts/marketing/website/**",
+                "artifacts/marketing/manifest.json",
+                "scripts/marketing/**",
+                "scripts/validation/Test-PublicWebsite.ps1",
+                "scripts/validation/test_gallery_browser.py",
+                "scripts/validation/gallery-browser-requirements.txt",
+                "packaging/windows-store/screenshots/**",
+                "packaging/windows-store/public-version.json",
+                "packaging/android/marketing/en-US/**",
+                "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png",
+                "OtpHarbor.UI.Avalonia.Desktop/appsettings.json",
+                "scripts/release/shared/Select-PublishedUpdateFeed.ps1",
+                "scripts/release/shared/Update-ReadmeReleases.py",
+                "scripts/release/android/Build-FDroidRepository.py",
+                "scripts/validation/test_fdroid_repository.py",
+                "packaging/fdroid/**",
+                "fastlane/metadata/android/**",
+                ".github/workflows/fdroid-repository.yml",
+                ".github/workflows/pages.yml"
+              ]
+            },
+            "workflow_dispatch": "",
+            "schedule": [
+              {
+                "cron": "41 4 * * 1"
+              }
+            ]
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": {
+            "group": "pages",
+            "cancel-in-progress": "false"
+          },
+          "jobs": [
+            {
+              "id": "fdroid-repository",
+              "name": "fdroid-repository",
+              "condition": null,
+              "needs": null,
+              "calls": "./.github/workflows/fdroid-repository.yml",
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "FDROID_INDEX_KEYSTORE_BASE64",
+                "FDROID_INDEX_KEYSTORE_PASSWORD"
+              ],
+              "compositeCalls": []
+            },
+            {
+              "id": "fdroid-fallback",
+              "name": "fdroid-fallback",
+              "condition": "always() && needs.fdroid-repository.result == 'failure' && github.ref == 'refs/heads/master'",
+              "needs": "fdroid-repository",
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "actions": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "build",
+              "name": "build",
+              "condition": "always() && (needs.fdroid-repository.result == 'success' || needs.fdroid-fallback.result == 'success')",
+              "needs": [
+                "fdroid-repository",
+                "fdroid-fallback"
+              ],
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "deploy",
+              "name": "deploy",
+              "condition": null,
+              "needs": "build",
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "pages": "write",
+                "id-token": "write"
+              },
+              "environment": {
+                "name": "github-pages",
+                "url": "${{ steps.deployment.outputs.page_url }}"
+              },
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "fdroid-fallback",
+              "direction": "produce",
+              "name": "fdroid-fallback",
+              "path": "${{ runner.temp }}/otp-fdroid-fallback",
+              "retentionDays": "7"
+            },
+            {
+              "job": "build",
+              "direction": "consume",
+              "name": "${{ needs.fdroid-repository.result == 'success' && 'fdroid-repository' || 'fdroid-fallback' }}",
+              "path": "artifacts/website/fdroid/repo",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "FDROID_INDEX_KEYSTORE_BASE64",
+            "FDROID_INDEX_KEYSTORE_PASSWORD"
+          ],
+          "variableNames": [
+            "GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT",
+            "GOOGLE_WORKLOAD_IDENTITY_PROVIDER"
+          ],
+          "scriptReferences": [
+            "scripts/marketing/Prepare-PublicGallery.py",
+            "scripts/marketing/Validate-MarketingAssets.py",
+            "scripts/release/android/Build-FDroidRepository.py",
+            "scripts/release/android/Restore-FDroidRepository.py",
+            "scripts/release/shared/Select-PublishedUpdateFeed.ps1",
+            "scripts/release/shared/Update-ReadmeReleases.py",
+            "scripts/validation/Test-AndroidMarketingAssets.ps1",
+            "scripts/validation/Test-PublicWebsite.ps1",
+            "scripts/validation/test_fdroid_repository.py",
+            "scripts/validation/test_gallery_browser.py"
+          ],
+          "externalEffectIndicators": [
+            "pages-deploy",
+            "release-publication"
+          ]
+        },
+        {
+          "path": ".github/workflows/readme-releases.yml",
+          "displayName": "Refresh README releases",
+          "lines": 91,
+          "triggers": {
+            "workflow_call": {
+              "secrets": {
+                "GH_PAT": {
+                  "description": "Optional maintainer token authorized to update the protected default branch",
+                  "required": "false"
+                }
+              }
+            },
+            "workflow_dispatch": "",
+            "release": {
+              "types": [
+                "published",
+                "edited",
+                "deleted",
+                "unpublished",
+                "released"
+              ]
+            },
+            "schedule": [
+              {
+                "cron": "23 5 * * *"
+              }
+            ]
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": {
+            "group": "readme-release-metadata",
+            "cancel-in-progress": "false"
+          },
+          "jobs": [
+            {
+              "id": "update",
+              "name": "update",
+              "condition": "github.event_name != 'release' || vars.RELEASE_APP_BOT_LOGIN == '' || github.actor != vars.RELEASE_APP_BOT_LOGIN",
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "write",
+                "actions": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [],
+          "secretNames": [
+            "GH_PAT"
+          ],
+          "variableNames": [
+            "RELEASE_APP_BOT_LOGIN"
+          ],
+          "scriptReferences": [
+            "scripts/release/shared/Update-ReadmeReleases.py",
+            "scripts/release/windows/Sync-PublicMicrosoftStoreVersion.py"
+          ],
+          "externalEffectIndicators": [
+            "git-push",
+            "workflow-dispatch"
+          ]
+        },
+        {
+          "path": ".github/workflows/release-reconciliation.yml",
+          "displayName": "Reconcile Microsoft Store certification",
+          "lines": 69,
+          "triggers": {
+            "workflow_dispatch": "",
+            "schedule": [
+              {
+                "cron": "17 */4 * * *"
+              }
+            ]
+          },
+          "permissions": {
+            "contents": "read",
+            "actions": "read",
+            "attestations": "read"
+          },
+          "concurrency": {
+            "group": "store-reconciliation-discovery",
+            "cancel-in-progress": "false"
+          },
+          "jobs": [
+            {
+              "id": "discover",
+              "name": "discover",
+              "condition": "github.ref == 'refs/heads/master'",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "reconcile",
+              "name": "reconcile",
+              "condition": "needs.discover.outputs.pending == 'true'",
+              "needs": "discover",
+              "calls": "./.github/workflows/reusable-store-submission.yml",
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "refresh_confirmed_publication",
+              "name": "refresh_confirmed_publication",
+              "condition": "always() && needs.discover.outputs.pending == 'true' && needs.reconcile.result == 'success' && needs.reconcile.outputs.state == 'published'",
+              "needs": [
+                "discover",
+                "reconcile"
+              ],
+              "calls": "./.github/workflows/readme-releases.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "GH_PAT"
+              ],
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [],
+          "secretNames": [
+            "GH_PAT"
+          ],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/windows/store_monitor.py"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/release-recovery.yml",
+          "displayName": "Recover retained OTP Harbor release",
+          "lines": 116,
+          "triggers": {
+            "workflow_dispatch": {
+              "inputs": {
+                "target": {
+                  "description": "Retry only the unsuccessful operation",
+                  "type": "choice",
+                  "options": [
+                    "desktop",
+                    "android",
+                    "store",
+                    "store-status",
+                    "metadata"
+                  ],
+                  "required": "true"
+                },
+                "original_run_id": {
+                  "description": "Original Release OTP Harbor run ID",
+                  "type": "string",
+                  "required": "true"
+                },
+                "candidate_artifact_id": {
+                  "description": "Original immutable candidate artifact ID",
+                  "type": "string",
+                  "required": "true"
+                },
+                "candidate_sha256": {
+                  "description": "Original approved candidate.json SHA-256",
+                  "type": "string",
+                  "required": "true"
+                },
+                "store_state_artifact_id": {
+                  "description": "Latest Store state artifact ID for a Store retry",
+                  "type": "string",
+                  "default": ""
+                },
+                "store_state_run_id": {
+                  "description": "Run which owns that Store state artifact",
+                  "type": "string",
+                  "default": ""
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read",
+            "actions": "read",
+            "attestations": "read"
+          },
+          "concurrency": {
+            "group": "otp-production-release",
+            "cancel-in-progress": "false"
+          },
+          "jobs": [
+            {
+              "id": "inspect",
+              "name": "inspect",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "github",
+              "name": "github",
+              "condition": "inputs.target == 'desktop' || inputs.target == 'android'",
+              "needs": "inspect",
+              "calls": "./.github/workflows/reusable-promote.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "read",
+                "attestations": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "store",
+              "name": "store",
+              "condition": "inputs.target == 'store' || inputs.target == 'store-status'",
+              "needs": "inspect",
+              "calls": "./.github/workflows/reusable-store-submission.yml",
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "metadata",
+              "name": "metadata",
+              "condition": "always() && needs.inspect.result == 'success' && (inputs.target == 'metadata' || needs.github.result == 'success' || needs.store.outputs.state == 'published')",
+              "needs": [
+                "inspect",
+                "github",
+                "store"
+              ],
+              "calls": "./.github/workflows/readme-releases.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "GH_PAT"
+              ],
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "inspect",
+              "direction": "consume",
+              "name": null,
+              "path": "release-input",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "GH_PAT"
+          ],
+          "variableNames": [
+            "RELEASE_AUTOMATIC_PROMOTION_ENABLED"
+          ],
+          "scriptReferences": [
+            "scripts/release/shared/Test-CandidateOrigin.ps1"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "displayName": "Release OTP Harbor",
+          "lines": 368,
+          "triggers": {
+            "workflow_call": {
+              "inputs": {
+                "scope": {
+                  "type": "string",
+                  "default": "all"
+                },
+                "desktop_version": {
+                  "type": "string",
+                  "default": "auto"
+                },
+                "android_version": {
+                  "type": "string",
+                  "default": "auto"
+                },
+                "mode": {
+                  "type": "string",
+                  "default": "validate"
+                },
+                "store_action": {
+                  "type": "string",
+                  "default": "prepare"
+                }
+              },
+              "secrets": {
+                "NETSPARKLE_PUBLIC_KEY": {
+                  "required": "false"
+                },
+                "NETSPARKLE_PRIVATE_KEY": {
+                  "required": "false"
+                },
+                "SIGNPATH_API_TOKEN": {
+                  "required": "false"
+                },
+                "GH_PAT": {
+                  "required": "false"
+                }
+              }
+            },
+            "workflow_dispatch": {
+              "inputs": {
+                "scope": {
+                  "type": "choice",
+                  "options": [
+                    "all",
+                    "desktop",
+                    "mobile"
+                  ],
+                  "default": "all",
+                  "description": "Production platform group"
+                },
+                "desktop_version": {
+                  "type": "string",
+                  "default": "auto",
+                  "description": "Next desktop patch or explicit X.Y.Z"
+                },
+                "android_version": {
+                  "type": "string",
+                  "default": "auto",
+                  "description": "Next Android patch or explicit X.Y.Z"
+                },
+                "mode": {
+                  "type": "choice",
+                  "options": [
+                    "approval",
+                    "validate",
+                    "automatic"
+                  ],
+                  "default": "approval",
+                  "description": "Preparation and production authorization policy"
+                },
+                "store_action": {
+                  "type": "choice",
+                  "options": [
+                    "prepare",
+                    "submit"
+                  ],
+                  "default": "prepare",
+                  "description": "Retain Store MSIX or submit after authorization"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": {
+            "group": "otp-production-release",
+            "cancel-in-progress": "false"
+          },
+          "jobs": [
+            {
+              "id": "plan",
+              "name": "plan",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "actions": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "validation",
+              "name": "validation",
+              "condition": null,
+              "needs": "plan",
+              "calls": "./.github/workflows/reusable-validation.yml",
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "security",
+              "name": "security",
+              "condition": null,
+              "needs": "plan",
+              "calls": "./.github/workflows/security-audit.yml",
+              "permissions": {
+                "contents": "read",
+                "actions": "read",
+                "security-events": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "distribution_diagnostics",
+              "name": "distribution_diagnostics",
+              "condition": "inputs.mode == 'validate' && inputs.scope != 'desktop'",
+              "needs": "plan",
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "actions": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "desktop",
+              "name": "desktop",
+              "condition": "always() && inputs.scope != 'mobile' && needs.plan.result == 'success' && needs.validation.result == 'success' && (inputs.mode == 'validate' || needs.security.result == 'success')",
+              "needs": [
+                "plan",
+                "validation",
+                "security"
+              ],
+              "calls": "./.github/workflows/reusable-desktop-package.yml",
+              "permissions": {
+                "contents": "read",
+                "actions": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "SIGNPATH_API_TOKEN"
+              ],
+              "compositeCalls": []
+            },
+            {
+              "id": "android",
+              "name": "android",
+              "condition": "inputs.scope != 'desktop' && inputs.mode != 'validate'",
+              "needs": [
+                "plan",
+                "validation",
+                "security"
+              ],
+              "calls": "./.github/workflows/reusable-android-package.yml",
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "desktop_metadata",
+              "name": "desktop_metadata",
+              "condition": "always() && inputs.scope != 'mobile' && needs.plan.result == 'success' && needs.desktop.result == 'success'",
+              "needs": [
+                "plan",
+                "desktop"
+              ],
+              "calls": "./.github/workflows/reusable-release-metadata.yml",
+              "permissions": {
+                "contents": "read",
+                "actions": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "NETSPARKLE_PUBLIC_KEY",
+                "NETSPARKLE_PRIVATE_KEY"
+              ],
+              "compositeCalls": []
+            },
+            {
+              "id": "android_metadata",
+              "name": "android_metadata",
+              "condition": "inputs.scope != 'desktop' && inputs.mode != 'validate'",
+              "needs": [
+                "plan",
+                "android"
+              ],
+              "calls": "./.github/workflows/reusable-release-metadata.yml",
+              "permissions": {
+                "contents": "read",
+                "actions": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "candidate",
+              "name": "candidate",
+              "condition": "always()",
+              "needs": [
+                "plan",
+                "validation",
+                "security",
+                "desktop",
+                "android",
+                "desktop_metadata",
+                "android_metadata"
+              ],
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "actions": "read",
+                "id-token": "write",
+                "attestations": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "publish_desktop",
+              "name": "publish_desktop",
+              "condition": "inputs.scope != 'mobile' && inputs.mode != 'validate'",
+              "needs": [
+                "plan",
+                "candidate"
+              ],
+              "calls": "./.github/workflows/reusable-promote.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "read",
+                "attestations": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "publish_android",
+              "name": "publish_android",
+              "condition": "inputs.scope != 'desktop' && inputs.mode != 'validate'",
+              "needs": [
+                "plan",
+                "candidate"
+              ],
+              "calls": "./.github/workflows/reusable-promote.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "read",
+                "attestations": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "store",
+              "name": "store",
+              "condition": "inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile'",
+              "needs": [
+                "plan",
+                "candidate"
+              ],
+              "calls": "./.github/workflows/reusable-store-submission.yml",
+              "permissions": {
+                "contents": "read",
+                "actions": "read",
+                "attestations": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "refresh",
+              "name": "refresh",
+              "condition": "always() && (needs.publish_desktop.result == 'success' || needs.publish_android.result == 'success')",
+              "needs": [
+                "publish_desktop",
+                "publish_android"
+              ],
+              "calls": "./.github/workflows/readme-releases.yml",
+              "permissions": {
+                "contents": "write",
+                "actions": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": [
+                "GH_PAT"
+              ],
+              "compositeCalls": []
+            },
+            {
+              "id": "summary",
+              "name": "summary",
+              "condition": "always()",
+              "needs": [
+                "plan",
+                "validation",
+                "security",
+                "distribution_diagnostics",
+                "desktop",
+                "android",
+                "desktop_metadata",
+                "android_metadata",
+                "candidate",
+                "publish_desktop",
+                "publish_android",
+                "store",
+                "refresh"
+              ],
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "plan",
+              "direction": "produce",
+              "name": "${{ steps.resolve.outputs.artifact_name }}",
+              "path": "release-plan.json",
+              "retentionDays": "90"
+            },
+            {
+              "job": "candidate",
+              "direction": "consume",
+              "name": "${{ needs.plan.outputs.artifact_name }}",
+              "path": ".",
+              "retentionDays": null
+            },
+            {
+              "job": "candidate",
+              "direction": "consume",
+              "name": "desktop-ready-${{ github.sha }}",
+              "path": "candidate-payload/desktop",
+              "retentionDays": null
+            },
+            {
+              "job": "candidate",
+              "direction": "consume",
+              "name": "otp-harbor-microsoft-store-${{ fromJSON(needs.plan.outputs.plan).desktopVersion }}",
+              "path": "candidate-payload/store",
+              "retentionDays": null
+            },
+            {
+              "job": "candidate",
+              "direction": "consume",
+              "name": "${{ inputs.mode == 'validate' && 'android-validation' || 'android-ready' }}-${{ github.sha }}",
+              "path": "candidate-payload/android",
+              "retentionDays": null
+            },
+            {
+              "job": "candidate",
+              "direction": "consume",
+              "name": "test-evidence-${{ github.sha }}",
+              "path": "test-evidence",
+              "retentionDays": null
+            },
+            {
+              "job": "candidate",
+              "direction": "produce",
+              "name": "release-candidate-${{ github.run_id }}-${{ github.run_attempt }}",
+              "path": "candidate.json\ncandidate-payload/\n",
+              "retentionDays": "90"
+            }
+          ],
+          "secretNames": [
+            "GH_PAT",
+            "NETSPARKLE_PRIVATE_KEY",
+            "NETSPARKLE_PUBLIC_KEY",
+            "SIGNPATH_API_TOKEN"
+          ],
+          "variableNames": [
+            "RELEASE_AUTOMATIC_PROMOTION_ENABLED"
+          ],
+          "scriptReferences": [
+            "scripts/release/android/Restore-FDroidRepository.py",
+            "scripts/release/shared/New-ReleaseCandidate.ps1",
+            "scripts/release/shared/Resolve-ReleasePlan.ps1",
+            "scripts/release/shared/Test-ReleaseGate.ps1"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/reusable-android-package.yml",
+          "displayName": "Prepare signed Android release package",
+          "lines": 162,
+          "triggers": {
+            "workflow_call": {
+              "outputs": {
+                "certificate_sha256": {
+                  "value": "${{ jobs.package-android-release.outputs.certificate_sha256 }}"
+                }
+              },
+              "inputs": {
+                "release_tag": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "source_sha": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "mode": {
+                  "type": "string",
+                  "default": "approval"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "package-android-release",
+              "name": "Package signed Android release",
+              "condition": "inputs.mode != 'validate'",
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "read"
+              },
+              "environment": "android-release",
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "package-android-release",
+              "direction": "produce",
+              "name": "android-release-${{ inputs.source_sha }}",
+              "path": "android-release-assets/*.apk\nandroid-release-assets/android-release.json\n",
+              "retentionDays": "90"
+            }
+          ],
+          "secretNames": [
+            "ANDROID_SIGNING_KEYSTORE_BASE64",
+            "ANDROID_SIGNING_KEY_ALIAS",
+            "ANDROID_SIGNING_KEY_PASSWORD",
+            "ANDROID_SIGNING_STORE_PASSWORD"
+          ],
+          "variableNames": [
+            "ANDROID_SIGNING_CERTIFICATE_SHA256"
+          ],
+          "scriptReferences": [
+            "scripts/release/android/New-AndroidRelease.ps1",
+            "scripts/release/shared/Test-ReleaseSource.ps1",
+            "scripts/testing/android/Install-AndroidNativeAotToolchain.ps1",
+            "scripts/validation/Test-AndroidToolchain.ps1"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/reusable-desktop-package.yml",
+          "displayName": "Prepare desktop release packages",
+          "lines": 434,
+          "triggers": {
+            "workflow_call": {
+              "inputs": {
+                "release_tag": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "source_sha": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "mode": {
+                  "type": "string",
+                  "default": "approval"
+                }
+              },
+              "secrets": {
+                "SIGNPATH_API_TOKEN": {
+                  "required": "false"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "package-avalonia-release",
+              "name": "Package Avalonia release (${{ matrix.rid }})",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "actions": "read",
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "package-microsoft-store-msix",
+              "name": "Package Microsoft Store MSIX",
+              "condition": null,
+              "needs": "package-avalonia-release",
+              "calls": null,
+              "permissions": {
+                "actions": "read",
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "package-avalonia-release",
+              "direction": "produce",
+              "name": "signpath-unsigned-windows-${{ inputs.source_sha }}",
+              "path": "release-publish\nrelease-fast\n",
+              "retentionDays": "1"
+            },
+            {
+              "job": "package-avalonia-release",
+              "direction": "produce",
+              "name": "avalonia-release-${{ matrix.rid }}-${{ inputs.source_sha }}",
+              "path": "release-assets/*",
+              "retentionDays": "90"
+            },
+            {
+              "job": "package-microsoft-store-msix",
+              "direction": "consume",
+              "name": "avalonia-release-win-x64-${{ inputs.source_sha }}",
+              "path": "windows-release",
+              "retentionDays": null
+            },
+            {
+              "job": "package-microsoft-store-msix",
+              "direction": "produce",
+              "name": "otp-harbor-microsoft-store-${{ steps.versioning.outputs.release_version }}",
+              "path": "artifacts/windows/release/${{ inputs.release_tag }}/*.msix\nartifacts/windows/release/${{ inputs.release_tag }}/SHA256SUMS\nartifacts/windows/release/${{ inputs.release_tag }}/store-package.json\n",
+              "retentionDays": "90"
+            }
+          ],
+          "secretNames": [
+            "SIGNPATH_API_TOKEN"
+          ],
+          "variableNames": [
+            "SIGNPATH_ORGANIZATION_ID",
+            "SIGNPATH_PRODUCTION_ENABLED"
+          ],
+          "scriptReferences": [
+            "scripts/release/linux/Package-AvaloniaLinux.ps1",
+            "scripts/release/macos/Package-AvaloniaMacOS.ps1",
+            "scripts/release/shared/Prepare-AvaloniaReleasePayload.ps1",
+            "scripts/release/shared/Set-PackageUpdatePolicy.ps1",
+            "scripts/release/shared/Test-ReleaseSource.ps1",
+            "scripts/release/windows/Apply-SignPathSignedPayload.ps1",
+            "scripts/release/windows/Get-MicrosoftStoreVersion.ps1",
+            "scripts/release/windows/New-MicrosoftStoreMsix.ps1",
+            "scripts/release/windows/New-WindowsMsi.ps1",
+            "scripts/validation/Test-NativePackageDependencies.ps1"
+          ],
+          "externalEffectIndicators": [
+            "signing-service"
+          ]
+        },
+        {
+          "path": ".github/workflows/reusable-promote.yml",
+          "displayName": "Promote exact verified release artifacts",
+          "lines": 117,
+          "triggers": {
+            "workflow_call": {
+              "inputs": {
+                "family": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "mode": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "run_id": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "artifact_id": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "candidate_sha256": {
+                  "type": "string",
+                  "required": "true"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "write",
+            "actions": "read",
+            "attestations": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "promote",
+              "name": "promote",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": "${{ inputs.mode == 'automatic' && 'release-automatic' || 'release-production' }}",
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "promote",
+              "direction": "consume",
+              "name": null,
+              "path": "release-input",
+              "retentionDays": null
+            },
+            {
+              "job": "promote",
+              "direction": "produce",
+              "name": "distribution-${{ inputs.family }}-${{ github.run_id }}-${{ github.run_attempt }}",
+              "path": "release-input/distribution-status.json",
+              "retentionDays": "90"
+            }
+          ],
+          "secretNames": [
+            "RELEASE_APP_PRIVATE_KEY"
+          ],
+          "variableNames": [
+            "RELEASE_APP_BOT_LOGIN",
+            "RELEASE_APP_ID",
+            "RELEASE_AUTOMATIC_PROMOTION_ENABLED"
+          ],
+          "scriptReferences": [
+            "scripts/release/shared/Test-CandidateOrigin.ps1",
+            "scripts/release/shared/Test-ProductionCandidate.ps1",
+            "scripts/release/shared/github_release.py"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/reusable-release-metadata.yml",
+          "displayName": "Verify release metadata and signatures",
+          "lines": 112,
+          "triggers": {
+            "workflow_call": {
+              "inputs": {
+                "family": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "release_tag": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "source_sha": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "mode": {
+                  "type": "string",
+                  "required": "true"
+                }
+              },
+              "secrets": {
+                "NETSPARKLE_PUBLIC_KEY": {
+                  "required": "false"
+                },
+                "NETSPARKLE_PRIVATE_KEY": {
+                  "required": "false"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read",
+            "actions": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "desktop",
+              "name": "desktop",
+              "condition": "inputs.family == 'desktop' && inputs.mode != 'validate'",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": "release-signing",
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "desktop-validation",
+              "name": "desktop-validation",
+              "condition": "inputs.family == 'desktop' && inputs.mode == 'validate'",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "android",
+              "name": "android",
+              "condition": "inputs.family == 'android' && inputs.mode != 'validate'",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "desktop",
+              "direction": "consume",
+              "name": "avalonia-release-linux-x64-${{ inputs.source_sha }}",
+              "path": "release-assets",
+              "retentionDays": null
+            },
+            {
+              "job": "desktop",
+              "direction": "produce",
+              "name": "desktop-ready-${{ inputs.source_sha }}",
+              "path": "release-assets/*",
+              "retentionDays": "90"
+            },
+            {
+              "job": "desktop-validation",
+              "direction": "consume",
+              "name": "avalonia-release-linux-x64-${{ inputs.source_sha }}",
+              "path": "release-assets",
+              "retentionDays": null
+            },
+            {
+              "job": "desktop-validation",
+              "direction": "produce",
+              "name": "desktop-ready-${{ inputs.source_sha }}",
+              "path": "release-assets/*",
+              "retentionDays": "14"
+            },
+            {
+              "job": "android",
+              "direction": "consume",
+              "name": "android-release-${{ inputs.source_sha }}",
+              "path": "android-release-assets",
+              "retentionDays": null
+            },
+            {
+              "job": "android",
+              "direction": "produce",
+              "name": "android-ready-${{ inputs.source_sha }}",
+              "path": "android-release-assets/*",
+              "retentionDays": "90"
+            }
+          ],
+          "secretNames": [
+            "NETSPARKLE_PRIVATE_KEY",
+            "NETSPARKLE_PUBLIC_KEY"
+          ],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1",
+            "scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/reusable-store-submission.yml",
+          "displayName": "Submit or reconcile the approved Microsoft Store package",
+          "lines": 125,
+          "triggers": {
+            "workflow_call": {
+              "outputs": {
+                "state": {
+                  "value": "${{ jobs.store.outputs.state }}"
+                },
+                "submission_id": {
+                  "value": "${{ jobs.store.outputs.submission_id }}"
+                }
+              },
+              "inputs": {
+                "action": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "mode": {
+                  "type": "string",
+                  "default": "approval"
+                },
+                "run_id": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "artifact_id": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "candidate_sha256": {
+                  "type": "string",
+                  "required": "true"
+                },
+                "state_artifact_id": {
+                  "type": "string",
+                  "default": ""
+                },
+                "state_run_id": {
+                  "type": "string",
+                  "default": ""
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read",
+            "actions": "read",
+            "attestations": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "store",
+              "name": "store",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": "${{ inputs.action == 'reconcile' && 'store-reconciliation' || inputs.mode == 'automatic' && 'store-automatic' || 'store-release' }}",
+              "concurrency": {
+                "group": "partner-center-9P31KH5L924P",
+                "cancel-in-progress": "false"
+              },
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "store",
+              "direction": "consume",
+              "name": null,
+              "path": "release-input",
+              "retentionDays": null
+            },
+            {
+              "job": "store",
+              "direction": "consume",
+              "name": null,
+              "path": "store-state-input",
+              "retentionDays": null
+            },
+            {
+              "job": "store",
+              "direction": "produce",
+              "name": "store-state",
+              "path": "release-input/store-state.json",
+              "retentionDays": "90"
+            }
+          ],
+          "secretNames": [
+            "STORE_CLIENT_SECRET"
+          ],
+          "variableNames": [
+            "RELEASE_AUTOMATIC_PROMOTION_ENABLED",
+            "STORE_CLIENT_ID",
+            "STORE_TENANT_ID"
+          ],
+          "scriptReferences": [
+            "scripts/release/shared/Test-CandidateOrigin.ps1",
+            "scripts/release/windows/Restore-StoreSubmissionState.ps1",
+            "scripts/release/windows/partner_center.py"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/reusable-validation.yml",
+          "displayName": "Shared integration validation",
+          "lines": 424,
+          "triggers": {
+            "workflow_call": {
+              "inputs": {
+                "include_unit": {
+                  "type": "boolean",
+                  "default": "true"
+                },
+                "validation_only": {
+                  "type": "boolean",
+                  "default": "true"
+                },
+                "release_scope": {
+                  "type": "string",
+                  "default": "all"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "build-test",
+              "name": "build-test",
+              "condition": "inputs.include_unit",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": [
+                "./.github/actions/validate-application"
+              ]
+            },
+            {
+              "id": "android-build-test",
+              "name": "Android build",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "unix-file-security",
+              "name": "Unix file security (${{ matrix.name }})",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "avalonia-ui-smoke",
+              "name": "Avalonia UI smoke (${{ matrix.name }})",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "m3-package-probe",
+              "name": "M3 package probe (${{ matrix.name }})",
+              "condition": "${{ !startsWith(github.ref, 'refs/tags/android-v') }}",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "integration-gate",
+              "name": "integration-gate",
+              "condition": "always()",
+              "needs": [
+                "build-test",
+                "android-build-test",
+                "unix-file-security",
+                "avalonia-ui-smoke",
+                "m3-package-probe"
+              ],
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "android-build-test",
+              "direction": "produce",
+              "name": "android-validation-${{ github.sha }}",
+              "path": "artifacts/android/testing/aot/NativeAOT/universal/OTP-Harbor-AOT-Test-NativeAOT.apk",
+              "retentionDays": "14"
+            },
+            {
+              "job": "m3-package-probe",
+              "direction": "produce",
+              "name": "m7-artifact-manifest-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "m7-release/release-artifacts-${{ matrix.rid }}.json",
+              "retentionDays": "30"
+            },
+            {
+              "job": "m3-package-probe",
+              "direction": "produce",
+              "name": "m7-release-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "m7-release/*\n!m7-release/release-artifacts-${{ matrix.rid }}.json\n",
+              "retentionDays": "7"
+            },
+            {
+              "job": "m3-package-probe",
+              "direction": "produce",
+              "name": "m3-measurement-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "m3-measurement-${{ matrix.rid }}.json",
+              "retentionDays": "30"
+            },
+            {
+              "job": "m3-package-probe",
+              "direction": "produce",
+              "name": "m3-${{ matrix.rid }}-${{ github.sha }}",
+              "path": "m3-package",
+              "retentionDays": "7"
+            }
+          ],
+          "secretNames": [],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/linux/Package-AvaloniaLinux.ps1",
+            "scripts/release/macos/Package-AvaloniaMacOS.ps1",
+            "scripts/release/shared/New-ReleaseArtifactManifest.ps1",
+            "scripts/release/shared/Test-ReleaseArtifactManifest.ps1",
+            "scripts/release/shared/Test-ReleaseGate.ps1",
+            "scripts/testing/android/Build-AndroidAotExperiment.ps1",
+            "scripts/testing/android/Install-AndroidNativeAotToolchain.ps1",
+            "scripts/validation/Measure-M3Target.ps1",
+            "scripts/validation/Package-M3Target.ps1",
+            "scripts/validation/Test-AndroidDependencyLicenses.ps1",
+            "scripts/validation/Test-AndroidRuntimePayload.ps1",
+            "scripts/validation/Test-AndroidToolchain.ps1",
+            "scripts/validation/Test-M3MeasurementBudget.ps1",
+            "scripts/validation/Test-NativePackageDependencies.ps1"
+          ],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/security-audit.yml",
+          "displayName": "Security Audit and Verification",
+          "lines": 243,
+          "triggers": {
+            "workflow_call": {
+              "inputs": {
+                "dast_target_url": {
+                  "type": "string",
+                  "default": ""
+                }
+              }
+            },
+            "push": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            },
+            "pull_request": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            },
+            "workflow_dispatch": {
+              "inputs": {
+                "dast_target_url": {
+                  "description": "Optional URL target for OWASP ZAP baseline scan (https://...)",
+                  "required": "false",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read",
+            "actions": "read",
+            "security-events": "write"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "workflow-lint",
+              "name": "Workflow Lint (actionlint)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "dependency-review",
+              "name": "Dependency Review (PR)",
+              "condition": "github.event_name == 'pull_request'",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "sast-codeql",
+              "name": "SAST (CodeQL C#)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "actions": "read",
+                "security-events": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "sca-dotnet",
+              "name": "Dependency Vulnerability Scan (.NET)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "secrets-scan",
+              "name": "Secret Scan (Gitleaks)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "dast-zap",
+              "name": "DAST (OWASP ZAP Baseline)",
+              "condition": "github.event_name == 'workflow_dispatch' && inputs.dast_target_url != ''",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "sca-dotnet",
+              "direction": "produce",
+              "name": "sca-evidence",
+              "path": "artifacts/*.json",
+              "retentionDays": null
+            },
+            {
+              "job": "dast-zap",
+              "direction": "produce",
+              "name": "dast-zap-evidence",
+              "path": "artifacts/zap-report.*",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "GITHUB_TOKEN"
+          ],
+          "variableNames": [],
+          "scriptReferences": [],
+          "externalEffectIndicators": []
+        },
+        {
+          "path": ".github/workflows/store-msix.yml",
+          "displayName": "Build Microsoft Store MSIX",
+          "lines": 176,
+          "triggers": {
+            "pull_request": {
+              "branches": [
+                "master"
+              ],
+              "paths": [
+                ".github/workflows/store-msix.yml",
+                "packaging/windows-store/**",
+                "scripts/release/windows/New-MicrosoftStoreMsix.ps1",
+                "scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1",
+                "scripts/validation/Test-MicrosoftStorePackaging.ps1",
+                "OtpHarbor.Platform.Windows/**",
+                "OtpHarbor.UI.Avalonia.Desktop/**",
+                "OtpHarbor.Updater/**",
+                "Directory.Build.props"
+              ]
+            },
+            "workflow_dispatch": {
+              "inputs": {
+                "identity_name": {
+                  "description": "Partner Center package identity Name (case-sensitive)",
+                  "required": "true",
+                  "default": "Legends77.OTPHarbor",
+                  "type": "string"
+                },
+                "publisher": {
+                  "description": "Partner Center Publisher ID, for example CN=...",
+                  "required": "true",
+                  "default": "CN=84095A7C-6458-436E-ABF2-DC02311E25F9",
+                  "type": "string"
+                },
+                "publisher_display_name": {
+                  "description": "Publisher display name from Partner Center",
+                  "required": "true",
+                  "default": "Legends77",
+                  "type": "string"
+                },
+                "version": {
+                  "description": "Four-part Store version; fourth component must be 0",
+                  "required": "true",
+                  "type": "string"
+                },
+                "display_version": {
+                  "description": "Optional customer-facing README version override; stable package versions are inferred",
+                  "required": "false",
+                  "type": "string"
+                },
+                "mark_as_published": {
+                  "description": "After Partner Center confirms publication, open a PR that updates the public Store version instead of building",
+                  "required": "true",
+                  "default": "false",
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "package",
+              "name": "package",
+              "condition": "${{ github.event_name == 'pull_request' || inputs.mark_as_published != true }}",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "mark-public-version",
+              "name": "mark-public-version",
+              "condition": "${{ github.event_name == 'workflow_dispatch' && inputs.mark_as_published == true }}",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "package",
+              "direction": "produce",
+              "name": "otp-harbor-microsoft-store-${{ inputs.version }}",
+              "path": "artifacts/windows/release/msix-${{ inputs.version }}/*.msix\nartifacts/windows/release/msix-${{ inputs.version }}/SHA256SUMS\nartifacts/windows/release/msix-${{ inputs.version }}/store-package.json\n",
+              "retentionDays": "14"
+            }
+          ],
+          "secretNames": [
+            "GH_PAT"
+          ],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/windows/Get-PublicMicrosoftStoreVersion.py",
+            "scripts/release/windows/New-MicrosoftStoreMsix.ps1",
+            "scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1",
+            "scripts/validation/Test-MicrosoftStorePackaging.ps1",
+            "scripts/validation/Test-PublicWebsite.ps1"
+          ],
+          "externalEffectIndicators": [
+            "git-push"
+          ]
+        }
+      ]
+    },
+    "release/1.x": {
+      "commit": "ead1b7676c77d1cb752f15d8f8eecdb46e27985b",
+      "commitDate": "2026-07-16T13:23:54+02:00",
+      "workflowCount": 2,
+      "yamlLines": 553,
+      "workflows": [
+        {
+          "path": ".github/workflows/build-and-test.yml",
+          "displayName": "Build, Test and Publish TOTP Manager App",
+          "lines": 324,
+          "triggers": {
+            "push": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ],
+              "tags": [
+                "v*"
+              ]
+            },
+            "pull_request": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            }
+          },
+          "permissions": null,
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "build-test",
+              "name": "build-test",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "publish",
+              "name": "publish",
+              "condition": "startsWith(github.ref, 'refs/tags/v')",
+              "needs": "build-test",
+              "calls": null,
+              "permissions": {
+                "contents": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "build-test",
+              "direction": "produce",
+              "name": "test-diagnostics-${{ github.run_id }}",
+              "path": "TestResults",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "NETSPARKLE_PRIVATE_KEY",
+            "NETSPARKLE_PUBLIC_KEY",
+            "SIGNING_CERT_BASE64",
+            "SIGNING_CERT_PASSWORD",
+            "SYNCFUSION_LICENSE"
+          ],
+          "variableNames": [],
+          "scriptReferences": [
+            "scripts/release/Generate-Appcast.ps1"
+          ],
+          "externalEffectIndicators": [
+            "release-publication"
+          ]
+        },
+        {
+          "path": ".github/workflows/security-audit.yml",
+          "displayName": "Security Audit and Verification",
+          "lines": 229,
+          "triggers": {
+            "push": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            },
+            "pull_request": {
+              "branches": [
+                "master",
+                "release/1.x"
+              ]
+            },
+            "workflow_dispatch": {
+              "inputs": {
+                "dast_target_url": {
+                  "description": "Optional URL target for OWASP ZAP baseline scan (https://...)",
+                  "required": "false",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "contents": "read",
+            "actions": "read",
+            "security-events": "write"
+          },
+          "concurrency": null,
+          "jobs": [
+            {
+              "id": "workflow-lint",
+              "name": "Workflow Lint (actionlint)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "read"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "dependency-review",
+              "name": "Dependency Review (PR)",
+              "condition": "github.event_name == 'pull_request'",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "sast-codeql",
+              "name": "SAST (CodeQL C#)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": {
+                "contents": "read",
+                "actions": "read",
+                "security-events": "write"
+              },
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "sca-dotnet",
+              "name": "Dependency Vulnerability Scan (.NET)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "secrets-scan",
+              "name": "Secret Scan (Gitleaks)",
+              "condition": null,
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            },
+            {
+              "id": "dast-zap",
+              "name": "DAST (OWASP ZAP Baseline)",
+              "condition": "github.event_name == 'workflow_dispatch' && inputs.dast_target_url != ''",
+              "needs": null,
+              "calls": null,
+              "permissions": null,
+              "environment": null,
+              "concurrency": null,
+              "forwardedSecretNames": null,
+              "compositeCalls": []
+            }
+          ],
+          "artifacts": [
+            {
+              "job": "sca-dotnet",
+              "direction": "produce",
+              "name": "sca-evidence",
+              "path": "artifacts/*.json",
+              "retentionDays": null
+            },
+            {
+              "job": "dast-zap",
+              "direction": "produce",
+              "name": "dast-zap-evidence",
+              "path": "artifacts/zap-report.*",
+              "retentionDays": null
+            }
+          ],
+          "secretNames": [
+            "GITHUB_TOKEN"
+          ],
+          "variableNames": [],
+          "scriptReferences": [],
+          "externalEffectIndicators": []
+        }
+      ]
+    }
+  },
+  "administration": {
+    "requiredChecks": {
+      "strict": true,
+      "contexts": [
+        "build-test",
+        "Workflow Lint (actionlint)",
+        "Dependency Review (PR)",
+        "SAST (CodeQL C#)",
+        "Dependency Vulnerability Scan (.NET)",
+        "Secret Scan (Gitleaks)"
+      ],
+      "checks": [
+        {
+          "context": "build-test",
+          "app_id": 15368
+        },
+        {
+          "context": "Workflow Lint (actionlint)",
+          "app_id": 15368
+        },
+        {
+          "context": "Dependency Review (PR)",
+          "app_id": 15368
+        },
+        {
+          "context": "SAST (CodeQL C#)",
+          "app_id": 15368
+        },
+        {
+          "context": "Dependency Vulnerability Scan (.NET)",
+          "app_id": 15368
+        },
+        {
+          "context": "Secret Scan (Gitleaks)",
+          "app_id": 15368
+        }
+      ]
+    },
+    "registeredWorkflows": [
+      {
+        "id": 179506090,
+        "name": "Build, Test and Publish OTP Harbor App",
+        "path": ".github/workflows/build-and-test.yml",
+        "state": "active"
+      },
+      {
+        "id": 410151978,
+        "name": "Build OTP Harbor F-Droid repository",
+        "path": ".github/workflows/fdroid-repository.yml",
+        "state": "active"
+      },
+      {
+        "id": 378308322,
+        "name": "Icon Pack Compatibility",
+        "path": ".github/workflows/icon-pack-compatibility.yml",
+        "state": "active"
+      },
+      {
+        "id": 406588045,
+        "name": "Validate marketing assets",
+        "path": ".github/workflows/marketing-assets.yml",
+        "state": "active"
+      },
+      {
+        "id": 349913659,
+        "name": "Publish project website",
+        "path": ".github/workflows/pages.yml",
+        "state": "active"
+      },
+      {
+        "id": 413377976,
+        "name": "Refresh README releases",
+        "path": ".github/workflows/readme-releases.yml",
+        "state": "active"
+      },
+      {
+        "id": 242557121,
+        "name": "Security Audit and Verification",
+        "path": ".github/workflows/security-audit.yml",
+        "state": "active"
+      },
+      {
+        "id": 349910314,
+        "name": "Build Microsoft Store MSIX",
+        "path": ".github/workflows/store-msix.yml",
+        "state": "active"
+      },
+      {
+        "id": 406588084,
+        "name": "Dependency Graph",
+        "path": "dynamic/dependabot/update-graph",
+        "state": "active"
+      }
+    ],
+    "repositorySecretNames": [
+      "GH_PAT",
+      "NETSPARKLE_PRIVATE_KEY",
+      "NETSPARKLE_PUBLIC_KEY",
+      "SIGNING_CERT_PASSWORD",
+      "SYNCFUSION_LICENSE"
+    ],
+    "repositoryVariableNames": [],
+    "rulesets": [
+      {
+        "id": 22081477,
+        "name": "Immutable release tags",
+        "target": "tag",
+        "source_type": "Repository",
+        "source": "Legends/otp-harbor",
+        "enforcement": "active",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "refs/tags/v*"
+            ]
+          }
+        },
+        "rules": [
+          {
+            "type": "update"
+          },
+          {
+            "type": "deletion"
+          }
+        ],
+        "node_id": "RRS_lACqUmVwb3NpdG9yec4pl0bnzgFQ78U",
+        "created_at": "2026-09-02T09:51:36.352+02:00",
+        "updated_at": "2026-11-05T22:22:54.167+01:00",
+        "bypass_actors": [],
+        "current_user_can_bypass": "never",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/Legends/otp-harbor/rulesets/22081477"
+          },
+          "html": {
+            "href": "https://github.com/Legends/otp-harbor/rules/22081477"
+          }
+        }
+      }
+    ],
+    "environments": [
+      {
+        "name": "android-release",
+        "canAdminsBypass": true,
+        "deploymentBranchPolicy": null,
+        "permittedRefs": [],
+        "protectionRules": [
+          {
+            "type": "required_reviewers",
+            "preventSelfReview": false,
+            "reviewers": [
+              {
+                "type": "User",
+                "id": 966368,
+                "login": "Legends"
+              }
+            ]
+          }
+        ],
+        "secretNames": [
+          "ANDROID_SIGNING_KEYSTORE_BASE64",
+          "ANDROID_SIGNING_KEY_ALIAS",
+          "ANDROID_SIGNING_KEY_PASSWORD",
+          "ANDROID_SIGNING_STORE_PASSWORD"
+        ],
+        "variableNames": [
+          "ANDROID_SIGNING_CERTIFICATE_SHA256"
+        ]
+      },
+      {
+        "name": "Common",
+        "canAdminsBypass": true,
+        "deploymentBranchPolicy": null,
+        "permittedRefs": [],
+        "protectionRules": [],
+        "secretNames": [],
+        "variableNames": []
+      },
+      {
+        "name": "fdroid-repository",
+        "canAdminsBypass": true,
+        "deploymentBranchPolicy": {
+          "protected_branches": false,
+          "custom_branch_policies": true
+        },
+        "permittedRefs": [
+          {
+            "name": "master",
+            "type": "branch"
+          }
+        ],
+        "protectionRules": [
+          {
+            "type": "branch_policy",
+            "preventSelfReview": null,
+            "reviewers": []
+          }
+        ],
+        "secretNames": [
+          "FDROID_INDEX_KEYSTORE_BASE64",
+          "FDROID_INDEX_KEYSTORE_PASSWORD"
+        ],
+        "variableNames": []
+      },
+      {
+        "name": "github-pages",
+        "canAdminsBypass": true,
+        "deploymentBranchPolicy": {
+          "protected_branches": false,
+          "custom_branch_policies": true
+        },
+        "permittedRefs": [
+          {
+            "name": "master",
+            "type": "branch"
+          }
+        ],
+        "protectionRules": [
+          {
+            "type": "branch_policy",
+            "preventSelfReview": null,
+            "reviewers": []
+          }
+        ],
+        "secretNames": [],
+        "variableNames": []
+      }
+    ]
+  },
+  "recentRuns": [
+    {
+      "id": 46177132553,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "workflow_dispatch",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T18:40:30Z",
+      "run_started_at": "2026-11-28T18:40:30Z",
+      "updated_at": "2026-11-28T18:58:16Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46177132553"
+    },
+    {
+      "id": 46177087840,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T18:40:03Z",
+      "run_started_at": "2026-11-28T18:40:03Z",
+      "updated_at": "2026-11-28T18:47:31Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46177087840"
+    },
+    {
+      "id": 46177087600,
+      "name": "Build Microsoft Store MSIX",
+      "path": ".github/workflows/store-msix.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T18:40:03Z",
+      "run_started_at": "2026-11-28T18:40:03Z",
+      "updated_at": "2026-11-28T18:41:38Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46177087600"
+    },
+    {
+      "id": 46177087552,
+      "name": "Security Audit and Verification",
+      "path": ".github/workflows/security-audit.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T18:40:03Z",
+      "run_started_at": "2026-11-28T18:40:03Z",
+      "updated_at": "2026-11-28T18:47:52Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46177087552"
+    },
+    {
+      "id": 46158612273,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "f91112a1785ae8025d0752897803d5fe5ed05178",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T15:12:13Z",
+      "run_started_at": "2026-11-28T15:12:13Z",
+      "updated_at": "2026-11-28T15:24:32Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46158612273"
+    },
+    {
+      "id": 46158611994,
+      "name": "Build Microsoft Store MSIX",
+      "path": ".github/workflows/store-msix.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "f91112a1785ae8025d0752897803d5fe5ed05178",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T15:12:13Z",
+      "run_started_at": "2026-11-28T15:12:13Z",
+      "updated_at": "2026-11-28T15:13:48Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46158611994"
+    },
+    {
+      "id": 46158611902,
+      "name": "Security Audit and Verification",
+      "path": ".github/workflows/security-audit.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "f91112a1785ae8025d0752897803d5fe5ed05178",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T15:12:13Z",
+      "run_started_at": "2026-11-28T15:12:13Z",
+      "updated_at": "2026-11-28T15:20:50Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46158611902"
+    },
+    {
+      "id": 46158305702,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "aa1258f700b2ff89deff389e15a0bf6a6259065a",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-28T15:08:50Z",
+      "run_started_at": "2026-11-28T15:08:50Z",
+      "updated_at": "2026-11-28T15:13:09Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46158305702"
+    },
+    {
+      "id": 46158305605,
+      "name": "Build Microsoft Store MSIX",
+      "path": ".github/workflows/store-msix.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "aa1258f700b2ff89deff389e15a0bf6a6259065a",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T15:08:50Z",
+      "run_started_at": "2026-11-28T15:08:50Z",
+      "updated_at": "2026-11-28T15:10:29Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46158305605"
+    },
+    {
+      "id": 46158305596,
+      "name": "Security Audit and Verification",
+      "path": ".github/workflows/security-audit.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "aa1258f700b2ff89deff389e15a0bf6a6259065a",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-28T15:08:50Z",
+      "run_started_at": "2026-11-28T15:08:50Z",
+      "updated_at": "2026-11-28T15:12:49Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46158305596"
+    },
+    {
+      "id": 46154208148,
+      "name": "Refresh README releases",
+      "path": ".github/workflows/readme-releases.yml",
+      "event": "schedule",
+      "head_branch": "master",
+      "head_sha": "f4361d9ac707c7ff3cad0c2cc2edc59084107396",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T14:21:04Z",
+      "run_started_at": "2026-11-28T14:21:04Z",
+      "updated_at": "2026-11-28T14:21:24Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46154208148"
+    },
+    {
+      "id": 46140620724,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "c2537b979ee105f6a9477d1447bc44b4dc3406b2",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:35:39Z",
+      "run_started_at": "2026-11-28T11:35:39Z",
+      "updated_at": "2026-11-28T11:50:58Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46140620724"
+    },
+    {
+      "id": 46140620665,
+      "name": "Build Microsoft Store MSIX",
+      "path": ".github/workflows/store-msix.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "c2537b979ee105f6a9477d1447bc44b4dc3406b2",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:35:39Z",
+      "run_started_at": "2026-11-28T11:35:39Z",
+      "updated_at": "2026-11-28T11:37:38Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46140620665"
+    },
+    {
+      "id": 46140620635,
+      "name": "Security Audit and Verification",
+      "path": ".github/workflows/security-audit.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "c2537b979ee105f6a9477d1447bc44b4dc3406b2",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:35:39Z",
+      "run_started_at": "2026-11-28T11:35:39Z",
+      "updated_at": "2026-11-28T11:43:43Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46140620635"
+    },
+    {
+      "id": 46140617530,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "workflow_dispatch",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "c2537b979ee105f6a9477d1447bc44b4dc3406b2",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-28T11:35:37Z",
+      "run_started_at": "2026-11-28T11:35:37Z",
+      "updated_at": "2026-11-28T11:48:01Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46140617530"
+    },
+    {
+      "id": 46139757629,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "3e5ac298aea120162344ec6871559f9ab1b6eef9",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:24:42Z",
+      "run_started_at": "2026-11-28T11:24:42Z",
+      "updated_at": "2026-11-28T11:40:45Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46139757629"
+    },
+    {
+      "id": 46139757502,
+      "name": "Security Audit and Verification",
+      "path": ".github/workflows/security-audit.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "3e5ac298aea120162344ec6871559f9ab1b6eef9",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:24:42Z",
+      "run_started_at": "2026-11-28T11:24:42Z",
+      "updated_at": "2026-11-28T11:33:09Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46139757502"
+    },
+    {
+      "id": 46139757494,
+      "name": "Build Microsoft Store MSIX",
+      "path": ".github/workflows/store-msix.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "3e5ac298aea120162344ec6871559f9ab1b6eef9",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:24:42Z",
+      "run_started_at": "2026-11-28T11:24:42Z",
+      "updated_at": "2026-11-28T11:26:39Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46139757494"
+    },
+    {
+      "id": 46139434524,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "be1c09b2f06241182b4c7a852edd90501f85d8ea",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:20:40Z",
+      "run_started_at": "2026-11-28T11:20:40Z",
+      "updated_at": "2026-11-28T11:32:19Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46139434524"
+    },
+    {
+      "id": 46139434488,
+      "name": "Build Microsoft Store MSIX",
+      "path": ".github/workflows/store-msix.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "be1c09b2f06241182b4c7a852edd90501f85d8ea",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:20:40Z",
+      "run_started_at": "2026-11-28T11:20:40Z",
+      "updated_at": "2026-11-28T11:22:29Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46139434488"
+    },
+    {
+      "id": 46139434469,
+      "name": "Security Audit and Verification",
+      "path": ".github/workflows/security-audit.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "be1c09b2f06241182b4c7a852edd90501f85d8ea",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:20:40Z",
+      "run_started_at": "2026-11-28T11:20:40Z",
+      "updated_at": "2026-11-28T11:28:20Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46139434469"
+    },
+    {
+      "id": 46139429560,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "workflow_dispatch",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "be1c09b2f06241182b4c7a852edd90501f85d8ea",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-28T11:20:37Z",
+      "run_started_at": "2026-11-28T11:20:37Z",
+      "updated_at": "2026-11-28T11:33:35Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46139429560"
+    },
+    {
+      "id": 46138338144,
+      "name": "Security Audit and Verification",
+      "path": ".github/workflows/security-audit.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "0200478b98e4a7e24f0f0a33e8a53f83c83df28a",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:07:01Z",
+      "run_started_at": "2026-11-28T11:07:01Z",
+      "updated_at": "2026-11-28T11:14:20Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46138338144"
+    },
+    {
+      "id": 46138338068,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "0200478b98e4a7e24f0f0a33e8a53f83c83df28a",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T11:07:00Z",
+      "run_started_at": "2026-11-28T11:07:00Z",
+      "updated_at": "2026-11-28T11:16:48Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46138338068"
+    },
+    {
+      "id": 46138338029,
+      "name": "Build Microsoft Store MSIX",
+      "path": ".github/workflows/store-msix.yml",
+      "event": "pull_request",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "0200478b98e4a7e24f0f0a33e8a53f83c83df28a",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-28T11:07:00Z",
+      "run_started_at": "2026-11-28T11:07:00Z",
+      "updated_at": "2026-11-28T11:08:43Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46138338029"
+    },
+    {
+      "id": 46138261979,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "workflow_dispatch",
+      "head_branch": "codex/continuous-delivery-evolution",
+      "head_sha": "0200478b98e4a7e24f0f0a33e8a53f83c83df28a",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-28T11:06:03Z",
+      "run_started_at": "2026-11-28T11:06:03Z",
+      "updated_at": "2026-11-28T11:20:39Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46138261979"
+    },
+    {
+      "id": 46056677743,
+      "name": "Publish project website",
+      "path": ".github/workflows/pages.yml",
+      "event": "workflow_dispatch",
+      "head_branch": "master",
+      "head_sha": "f4361d9ac707c7ff3cad0c2cc2edc59084107396",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T19:26:10Z",
+      "run_started_at": "2026-11-27T19:26:10Z",
+      "updated_at": "2026-11-27T19:35:27Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46056677743"
+    },
+    {
+      "id": 46056677664,
+      "name": "Publish project website",
+      "path": ".github/workflows/pages.yml",
+      "event": "push",
+      "head_branch": "master",
+      "head_sha": "f4361d9ac707c7ff3cad0c2cc2edc59084107396",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T19:26:10Z",
+      "run_started_at": "2026-11-27T19:26:10Z",
+      "updated_at": "2026-11-27T19:30:54Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46056677664"
+    },
+    {
+      "id": 46056677651,
+      "name": "Build, Test and Publish OTP Harbor App",
+      "path": ".github/workflows/build-and-test.yml",
+      "event": "push",
+      "head_branch": "master",
+      "head_sha": "f4361d9ac707c7ff3cad0c2cc2edc59084107396",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T19:26:10Z",
+      "run_started_at": "2026-11-27T19:26:10Z",
+      "updated_at": "2026-11-27T19:38:17Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46056677651"
+    },
+    {
+      "id": 46056677639,
+      "name": "Security Audit and Verification",
+      "path": ".github/workflows/security-audit.yml",
+      "event": "push",
+      "head_branch": "master",
+      "head_sha": "f4361d9ac707c7ff3cad0c2cc2edc59084107396",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-27T19:26:10Z",
+      "run_started_at": "2026-11-27T19:26:10Z",
+      "updated_at": "2026-11-27T19:33:42Z",
+      "html_url": "https://github.com/Legends/otp-harbor/actions/runs/46056677639"
+    }
+  ],
+  "knownGoodRun": {
+    "id": 46177132553,
+    "headSha": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+    "conclusion": "success",
+    "url": "https://github.com/Legends/otp-harbor/actions/runs/46177132553",
+    "createdAt": "2026-11-28T18:40:30Z",
+    "updatedAt": "2026-11-28T18:58:16Z",
+    "jobs": [
+      {
+        "id": 141078271820,
+        "name": "validate-candidate / plan",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:40:34Z",
+        "completed_at": "2026-11-28T18:41:02Z"
+      },
+      {
+        "id": 141078272579,
+        "name": "build-test",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:32Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078272827,
+        "name": "SignPath Windows rehearsal (no release)",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:33Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078273013,
+        "name": "Publish OTP Harbor stable release",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:33Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078273138,
+        "name": "Publish OTP Harbor Android release",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:33Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078273187,
+        "name": "Publish Windows and Linux preview",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:33Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078273420,
+        "name": "Package Microsoft Store MSIX",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:33Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078273757,
+        "name": "Refresh README after publishing a release",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:33Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078298412,
+        "name": "managed-release-tag",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:38Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078301248,
+        "name": "Prepare Android package",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:39Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078302451,
+        "name": "legacy-release-policy",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:39Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078303014,
+        "name": "platform-validation",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:39Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078304435,
+        "name": "Prepare desktop packages",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:40:39Z",
+        "completed_at": "2026-11-28T18:40:32Z"
+      },
+      {
+        "id": 141078408169,
+        "name": "validate-candidate / distribution_diagnostics",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:04Z",
+        "completed_at": "2026-11-28T18:42:13Z"
+      },
+      {
+        "id": 141078408287,
+        "name": "validate-candidate / security / SAST (CodeQL C#)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:04Z",
+        "completed_at": "2026-11-28T18:49:16Z"
+      },
+      {
+        "id": 141078408293,
+        "name": "validate-candidate / validation / M3 package probe (macOS ARM64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:05Z",
+        "completed_at": "2026-11-28T18:42:29Z"
+      },
+      {
+        "id": 141078408300,
+        "name": "validate-candidate / validation / Android build",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:04Z",
+        "completed_at": "2026-11-28T18:52:27Z"
+      },
+      {
+        "id": 141078408308,
+        "name": "validate-candidate / security / Secret Scan (Gitleaks)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:04Z",
+        "completed_at": "2026-11-28T18:41:25Z"
+      },
+      {
+        "id": 141078408316,
+        "name": "validate-candidate / validation / Avalonia UI smoke (macOS ARM64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:05Z",
+        "completed_at": "2026-11-28T18:44:58Z"
+      },
+      {
+        "id": 141078408325,
+        "name": "validate-candidate / validation / build-test",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:04Z",
+        "completed_at": "2026-11-28T18:45:50Z"
+      },
+      {
+        "id": 141078408327,
+        "name": "validate-candidate / validation / Avalonia UI smoke (Windows x64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:05Z",
+        "completed_at": "2026-11-28T18:45:10Z"
+      },
+      {
+        "id": 141078408331,
+        "name": "validate-candidate / security / Workflow Lint (actionlint)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:26Z",
+        "completed_at": "2026-11-28T18:41:34Z"
+      },
+      {
+        "id": 141078408340,
+        "name": "validate-candidate / security / Dependency Vulnerability Scan (.NET)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:23Z",
+        "completed_at": "2026-11-28T18:42:30Z"
+      },
+      {
+        "id": 141078408349,
+        "name": "validate-candidate / validation / M3 package probe (Windows x64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:07Z",
+        "completed_at": "2026-11-28T18:42:55Z"
+      },
+      {
+        "id": 141078408354,
+        "name": "validate-candidate / validation / M3 package probe (Ubuntu 24.04 x64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:49Z",
+        "completed_at": "2026-11-28T18:44:05Z"
+      },
+      {
+        "id": 141078408362,
+        "name": "validate-candidate / validation / Unix file security (Ubuntu 24.04 x64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:40Z",
+        "completed_at": "2026-11-28T18:42:36Z"
+      },
+      {
+        "id": 141078408371,
+        "name": "validate-candidate / validation / Avalonia UI smoke (Ubuntu 24.04 x64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:36Z",
+        "completed_at": "2026-11-28T18:44:58Z"
+      },
+      {
+        "id": 141078408398,
+        "name": "validate-candidate / validation / Unix file security (macOS ARM64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:41:32Z",
+        "completed_at": "2026-11-28T18:42:36Z"
+      },
+      {
+        "id": 141078409945,
+        "name": "validate-candidate / security / Dependency Review (PR)",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:41:03Z",
+        "completed_at": "2026-11-28T18:41:03Z"
+      },
+      {
+        "id": 141078409999,
+        "name": "validate-candidate / security / DAST (OWASP ZAP Baseline)",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:41:03Z",
+        "completed_at": "2026-11-28T18:41:03Z"
+      },
+      {
+        "id": 141081549416,
+        "name": "validate-candidate / validation / integration-gate",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:52:29Z",
+        "completed_at": "2026-11-28T18:52:46Z"
+      },
+      {
+        "id": 141081634785,
+        "name": "validate-candidate / desktop / Package Avalonia release (linux-x64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:52:48Z",
+        "completed_at": "2026-11-28T18:54:40Z"
+      },
+      {
+        "id": 141081634789,
+        "name": "validate-candidate / desktop / Package Avalonia release (win-x64)",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:52:48Z",
+        "completed_at": "2026-11-28T18:55:18Z"
+      },
+      {
+        "id": 141081635991,
+        "name": "validate-candidate / android_metadata",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:52:46Z",
+        "completed_at": "2026-11-28T18:52:46Z"
+      },
+      {
+        "id": 141081636084,
+        "name": "validate-candidate / android",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:52:46Z",
+        "completed_at": "2026-11-28T18:52:46Z"
+      },
+      {
+        "id": 141082304724,
+        "name": "validate-candidate / desktop / Package Microsoft Store MSIX",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:55:20Z",
+        "completed_at": "2026-11-28T18:56:06Z"
+      },
+      {
+        "id": 141082516504,
+        "name": "validate-candidate / desktop_metadata / desktop-validation",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:56:08Z",
+        "completed_at": "2026-11-28T18:56:49Z"
+      },
+      {
+        "id": 141082517353,
+        "name": "validate-candidate / desktop_metadata / desktop",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:56:06Z",
+        "completed_at": "2026-11-28T18:56:06Z"
+      },
+      {
+        "id": 141082517963,
+        "name": "validate-candidate / desktop_metadata / android",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:56:06Z",
+        "completed_at": "2026-11-28T18:56:06Z"
+      },
+      {
+        "id": 141082703973,
+        "name": "validate-candidate / candidate",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:56:51Z",
+        "completed_at": "2026-11-28T18:58:10Z"
+      },
+      {
+        "id": 141083054634,
+        "name": "validate-candidate / summary",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:58:12Z",
+        "completed_at": "2026-11-28T18:58:15Z"
+      },
+      {
+        "id": 141083055105,
+        "name": "validate-candidate / publish_desktop",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:58:10Z",
+        "completed_at": "2026-11-28T18:58:10Z"
+      },
+      {
+        "id": 141083055518,
+        "name": "validate-candidate / publish_android",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:58:10Z",
+        "completed_at": "2026-11-28T18:58:10Z"
+      },
+      {
+        "id": 141083055699,
+        "name": "validate-candidate / store",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:58:10Z",
+        "completed_at": "2026-11-28T18:58:10Z"
+      },
+      {
+        "id": 141083055758,
+        "name": "validate-candidate / refresh",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:58:10Z",
+        "completed_at": "2026-11-28T18:58:10Z"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15276890768,
+        "name": "avalonia-release-linux-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 226581462,
+        "created_at": "2026-11-28T18:54:37Z",
+        "expires_at": "2027-02-26T18:40:32Z",
+        "expired": false
+      },
+      {
+        "id": 15276755234,
+        "name": "m7-release-linux-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 163961031,
+        "created_at": "2026-11-28T18:43:48Z",
+        "expires_at": "2026-12-05T18:43:42Z",
+        "expired": false
+      },
+      {
+        "id": 15276736621,
+        "name": "android-validation-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 113877373,
+        "created_at": "2026-11-28T18:51:50Z",
+        "expires_at": "2026-12-12T18:51:46Z",
+        "expired": false
+      },
+      {
+        "id": 15276655249,
+        "name": "validation-plan-v3.0.6-android-v3.0.7-46177132553-1",
+        "size_in_bytes": 445,
+        "created_at": "2026-11-28T18:41:00Z",
+        "expires_at": "2027-02-26T18:40:32Z",
+        "expired": false
+      },
+      {
+        "id": 15276575849,
+        "name": "m3-measurement-linux-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 638,
+        "created_at": "2026-11-28T18:43:54Z",
+        "expires_at": "2026-12-28T18:43:53Z",
+        "expired": false
+      },
+      {
+        "id": 15276555775,
+        "name": "nuget-vulnerability-audit-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 521,
+        "created_at": "2026-11-28T18:43:20Z",
+        "expires_at": "2026-12-28T18:43:19Z",
+        "expired": false
+      },
+      {
+        "id": 15276486410,
+        "name": "test-evidence-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 873375,
+        "created_at": "2026-11-28T18:45:46Z",
+        "expires_at": "2026-12-28T18:45:44Z",
+        "expired": false
+      },
+      {
+        "id": 15276478288,
+        "name": "desktop-ready-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 226582032,
+        "created_at": "2026-11-28T18:56:46Z",
+        "expires_at": "2026-12-12T18:56:38Z",
+        "expired": false
+      },
+      {
+        "id": 15276340852,
+        "name": "m7-artifact-manifest-osx-arm64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 488,
+        "created_at": "2026-11-28T18:42:06Z",
+        "expires_at": "2026-12-28T18:42:05Z",
+        "expired": false
+      },
+      {
+        "id": 15276329256,
+        "name": "release-candidate-46177132553-1",
+        "size_in_bytes": 485790964,
+        "created_at": "2026-11-28T18:58:06Z",
+        "expires_at": "2027-02-26T18:40:32Z",
+        "expired": false
+      },
+      {
+        "id": 15276191516,
+        "name": "m7-release-osx-arm64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 77686219,
+        "created_at": "2026-11-28T18:42:10Z",
+        "expires_at": "2026-12-05T18:42:06Z",
+        "expired": false
+      },
+      {
+        "id": 15276178106,
+        "name": "avalonia-release-win-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 146981110,
+        "created_at": "2026-11-28T18:55:14Z",
+        "expires_at": "2027-02-26T18:40:32Z",
+        "expired": false
+      },
+      {
+        "id": 15276133152,
+        "name": "m3-linux-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 90620490,
+        "created_at": "2026-11-28T18:44:02Z",
+        "expires_at": "2026-12-05T18:43:55Z",
+        "expired": false
+      },
+      {
+        "id": 15276043546,
+        "name": "otp-harbor-microsoft-store-3.0.6",
+        "size_in_bytes": 145328179,
+        "created_at": "2026-11-28T18:56:02Z",
+        "expires_at": "2027-02-26T18:40:32Z",
+        "expired": false
+      },
+      {
+        "id": 15275917339,
+        "name": "m7-release-win-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 124245818,
+        "created_at": "2026-11-28T18:42:38Z",
+        "expires_at": "2026-12-05T18:42:33Z",
+        "expired": false
+      },
+      {
+        "id": 15275852442,
+        "name": "m3-measurement-win-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 642,
+        "created_at": "2026-11-28T18:42:43Z",
+        "expires_at": "2026-12-28T18:42:42Z",
+        "expired": false
+      },
+      {
+        "id": 15275722671,
+        "name": "m3-win-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 124311576,
+        "created_at": "2026-11-28T18:42:52Z",
+        "expires_at": "2026-12-05T18:42:43Z",
+        "expired": false
+      },
+      {
+        "id": 15275714385,
+        "name": "m7-artifact-manifest-linux-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 592,
+        "created_at": "2026-11-28T18:43:42Z",
+        "expires_at": "2026-12-28T18:43:40Z",
+        "expired": false
+      },
+      {
+        "id": 15275702729,
+        "name": "m3-osx-arm64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 75273745,
+        "created_at": "2026-11-28T18:42:26Z",
+        "expires_at": "2026-12-05T18:42:21Z",
+        "expired": false
+      },
+      {
+        "id": 15275682777,
+        "name": "sca-evidence",
+        "size_in_bytes": 1219,
+        "created_at": "2026-11-28T18:42:25Z",
+        "expires_at": "2027-02-26T18:40:32Z",
+        "expired": false
+      },
+      {
+        "id": 15275593046,
+        "name": "m3-measurement-osx-arm64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 636,
+        "created_at": "2026-11-28T18:42:20Z",
+        "expires_at": "2026-12-28T18:42:20Z",
+        "expired": false
+      },
+      {
+        "id": 15275553424,
+        "name": "m7-artifact-manifest-win-x64-89da09a5dac79e620f9619c11e166bd7b0fe99fe",
+        "size_in_bytes": 487,
+        "created_at": "2026-11-28T18:42:33Z",
+        "expires_at": "2026-12-28T18:42:32Z",
+        "expired": false
+      },
+      {
+        "id": 15275534893,
+        "name": "gitleaks-results.sarif",
+        "size_in_bytes": 7115,
+        "created_at": "2026-11-28T18:41:18Z",
+        "expires_at": "2027-02-26T18:40:32Z",
+        "expired": false
+      }
+    ]
+  },
+  "limitations": [
+    "Secret and variable values were never exported/read for policy decisions.",
+    "Maintenance ownership cannot be inferred from last commit date."
+  ]
+}

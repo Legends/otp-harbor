@@ -13,6 +13,12 @@ so the Partner Center submission does not require a CA-trusted project certifica
 make an unsigned MSIX safe for sideloading: the package created by this repository is a submission
 input and must not be attached to a GitHub Release or distributed directly.
 
+The [continuous delivery operating guide](CONTINUOUS_DELIVERY.md) documents the new
+`scope=desktop`, `store_action=prepare|submit` workflow, protected Entra credentials,
+non-destructive submission API, bounded certification reconciliation and Store-only recovery.
+It reuses the existing packager and identities below. Administrative setup and live
+Partner Center validation remain separate prerequisites; mocked tests do not prove publication.
+
 ## Partner Center prerequisites
 
 The maintainer must complete these account-owned steps before the first submission package can be
@@ -33,8 +39,8 @@ match the reserved product.
 
 ## Build the submission package
 
-Every stable release tag (`v<major>.<minor>.<patch>`) automatically builds a Partner Center MSIX
-from the same validated self-contained Windows payload used by that release. The GitHub release is published
+The authoritative `release.yml` desktop candidate builds a Partner Center MSIX
+from its already validated self-contained Windows payload. Pushing a tag does not start publication. The GitHub release is published
 only after this package succeeds. Download the 90-day Actions artifact named
 `otp-harbor-microsoft-store-<release-version>` from the release workflow run. The unsigned Store
 input remains intentionally separate from the public GitHub Release assets.
@@ -46,7 +52,7 @@ release; and the fourth is `0`. For example, `v2.0.0-rc14` becomes `2.0.14.0`, `
 `2.0.65535.0`, and the next patch preview `v2.0.1-rc1` becomes `2.1.1.0`. This keeps previews below
 their matching stable release and later patch releases above it.
 
-For a local rebuild of the current clean, tagged source on Windows with the Windows SDK installed,
+For a diagnostic local rebuild of the current clean, tagged source on Windows with the Windows SDK installed,
 run:
 
 ```powershell
@@ -64,7 +70,8 @@ from the current source tree, and verifies the resulting hash. For an intentiona
 uncommitted changes, add `-AllowDirtySource`; do not submit that package as a reproducible release
 artifact.
 
-The lower-level packager remains available when explicit identity values are required:
+The lower-level packager remains a developer/test seam when explicit identity values are required.
+It is not an independently approved production preparation path:
 
 ```powershell
 .\scripts/release/windows/New-MicrosoftStoreMsix.ps1 `
@@ -88,6 +95,10 @@ tiles from the reviewed app icon, validates the manifest with MakeAppx, and then
 files. Store-managed updates are the only update mechanism for this package.
 
 ## Certification and release
+
+The following manual procedure remains applicable to initial publication and physical
+acceptance. Subsequent authorized updates can use the automated submission/reconciliation
+path in the operating guide. An upload or committed submission is never proof of public availability.
 
 1. Verify the workflow commit and downloaded artifact hash against `store-package.json`.
 2. Upload only the MSIX to the reserved Partner Center product.
@@ -152,3 +163,26 @@ explain this first-release migration path before public availability.
 - [Reserve an app name and obtain package identity](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/reserve-your-apps-name)
 - [Create a Store submission](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/create-app-submission)
 - [MSIX package requirements](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-package-requirements)
+
+## Shared packaging, diagnostics and manual fallback
+
+The shared `.github/actions/package-store` action owns fixed identity, existing Store
+version mapping and independent MSIX manifest/hash verification. Release preparation
+passes the validated Windows payload and never recompiles it. `store-msix.yml` retains
+path-filtered PR smoke coverage and manually retained unsigned diagnostic packages;
+these use a diagnostic three-part `release_version`, not an independently allocated
+production four-part version. They create no tags, candidates or version reservations.
+Windows source preparation uses isolated `packages.store-win-x64.lock.json` profiles
+with locked restore; normal project/Android locks and existing dependency versions are unchanged.
+
+All local/current-source and standalone diagnostic builds are ineligible for promotion.
+If automation is unavailable, use the [verified-candidate manual handoff](WORKFLOW_RATIONALIZATION.md#verified-artifact-manual-store-fallback):
+retain the original approved candidate, verify source/attestation/digest and Store identity,
+then upload the exact MSIX only under separate authorization. Do not rebuild it or select
+a similarly named artifact from another workflow. Historical artifact retrieval helpers
+remain read-only compatibility tools, not new production entry points.
+
+The existing `mark_as_published=true` manual interface now delegates to the public
+metadata workflow's single retail-confirmed PR path. It does not submit to Partner Center.
+The API submission/reconciliation and public catalog checks remain separate; see
+[the rationalization report](WORKFLOW_RATIONALIZATION.md) and its structured admin contract.

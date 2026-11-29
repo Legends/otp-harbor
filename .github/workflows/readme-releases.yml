@@ -1,12 +1,27 @@
-name: Refresh README releases
+name: Synchronize public release metadata
 
 on:
   workflow_call:
-    secrets:
-      GH_PAT:
-        description: Optional maintainer token authorized to update the protected default branch
-        required: false
+    inputs:
+      store_confirmation_only:
+        type: boolean
+        default: false
+      store_package_version:
+        type: string
+        default: ''
+      store_display_version:
+        type: string
+        default: ''
   workflow_dispatch:
+    inputs:
+      store_package_version:
+        description: Optional retail-confirmed four-part version; opens a metadata PR instead of direct synchronization
+        type: string
+        default: ''
+      store_display_version:
+        description: Optional customer-facing version for the confirmed Store package
+        type: string
+        default: ''
   release:
     types: [published, edited, deleted, unpublished, released]
   schedule:
@@ -21,7 +36,9 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/master' && !inputs.store_confirmation_only && inputs.store_package_version == '' && (github.event_name != 'release' || vars.RELEASE_APP_BOT_LOGIN == '' || github.actor != vars.RELEASE_APP_BOT_LOGIN)
     runs-on: ubuntu-latest
+    environment: public-release-metadata
     permissions:
       contents: write
       actions: write
@@ -29,9 +46,14 @@ jobs:
       - name: Checkout default branch
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: ${{ github.event.repository.default_branch }}
-          token: ${{ secrets.GH_PAT || github.token }}
+          ref: master
+          persist-credentials: false
 
+      - name: Recheck the live metadata credential boundary
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -47,11 +69,13 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: master
+          MAINTAINER_PUSH_TOKEN: ${{ secrets.GH_PAT != '' }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
           for attempt in 1 2 3; do
             echo "README refresh push attempt $attempt of 3."
             git pull --rebase origin "$DEFAULT_BRANCH"
@@ -63,9 +87,14 @@ jobs:
               exit 0
             fi
             git add -- readme.md site/index.html packaging/windows-store/public-version.json packaging/windows-store/STORE_LISTING.md
+            push_triggers_pages=false
+            if [ "$MAINTAINER_PUSH_TOKEN" = true ] && git diff --cached --name-only | grep -Eq '^(site/|packaging/windows-store/public-version\.json$)'; then
+              push_triggers_pages=true
+            fi
             git commit -m 'docs: refresh published release information'
             if git push origin "HEAD:$DEFAULT_BRANCH"; then
               echo 'changed=true' >> "$GITHUB_OUTPUT"
+              echo "push_triggers_pages=$push_triggers_pages" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             # Drop only this job's unpublished generated commit before retrying against the current branch.
@@ -77,8 +106,108 @@ jobs:
 
       # A push made with GITHUB_TOKEN does not trigger the Pages push workflow.
       - name: Deploy refreshed release information
-        if: github.event_name != 'schedule' || steps.refresh.outputs.changed == 'true'
+        if: (github.event_name != 'schedule' || steps.refresh.outputs.changed == 'true') && steps.refresh.outputs.push_triggers_pages != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: master
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH"
+
+  confirm-store:
+    if: github.ref == 'refs/heads/master' && (inputs.store_confirmation_only || inputs.store_package_version != '')
+    runs-on: windows-latest
+    environment: public-release-metadata
+    permissions:
+      contents: read
+    env:
+      STORE_VERSION: ${{ inputs.store_package_version }}
+      STORE_DISPLAY_VERSION: ${{ inputs.store_display_version }}
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: master
+          persist-credentials: false
+
+      - name: Recheck the live metadata credential boundary
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
+      - name: Set up Python for independent retail publication verification
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13.18'
+
+      - name: Require the requested version to be publicly available
+        shell: pwsh
+        run: |
+          if ($env:STORE_VERSION -cnotmatch '^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.0$') {
+            throw 'A canonical four-part retail Store version is required before any metadata change.'
+          }
+          $publicVersion = & python scripts/release/windows/Get-PublicMicrosoftStoreVersion.py
+          if ($LASTEXITCODE -ne 0 -or $publicVersion -cne $env:STORE_VERSION) {
+            throw 'The requested Store package version is not independently confirmed in the public retail catalog. Public metadata was not changed.'
+          }
+
+      - name: Update confirmed public Store version
+        shell: pwsh
+        run: |
+          $parameters = @{ PackageVersion = $env:STORE_VERSION }
+          if (-not [string]::IsNullOrWhiteSpace($env:STORE_DISPLAY_VERSION)) {
+            $parameters.DisplayVersion = $env:STORE_DISPLAY_VERSION
+          }
+          ./scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1 @parameters
+
+      - name: Validate public release metadata
+        shell: pwsh
+        run: |
+          ./scripts/validation/Test-MicrosoftStorePackaging.ps1
+          ./scripts/validation/Test-PublicWebsite.ps1
+
+      - name: Open version update pull request
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:GH_TOKEN)) {
+            throw 'The GH_PAT Actions secret is required to create the Store-version pull request.'
+          }
+
+          $metadata = Get-Content -LiteralPath packaging/windows-store/public-version.json -Raw | ConvertFrom-Json
+          $displayVersion = $metadata.displayVersion
+          $branch = "automation/store-version-$($displayVersion.Replace('.', '-'))-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          git switch -c $branch
+          git add -- readme.md site/index.html packaging/windows-store/STORE_LISTING.md packaging/windows-store/public-version.json
+
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Output "Public Store metadata already reports $displayVersion; no pull request is needed."
+            exit 0
+          }
+          if ($LASTEXITCODE -ne 1) {
+            throw "Unable to determine whether Store-version metadata changed (git exit code $LASTEXITCODE)."
+          }
+
+          git commit -m "Report Microsoft Store $displayVersion"
+          git push --set-upstream origin $branch
+          gh pr create `
+            --base master `
+            --head $branch `
+            --title "Report Microsoft Store $displayVersion" `
+            --body "Partner Center publication of Microsoft Store package **$($metadata.packageVersion)** was confirmed when this workflow was dispatched. This PR synchronizes the README, website Store package version, and Store listing release heading from the canonical Store version metadata."
+
+  published-release:
+    if: github.event_name == 'release' && (vars.RELEASE_APP_BOT_LOGIN == '' || github.actor != vars.RELEASE_APP_BOT_LOGIN)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Synchronize the published catalog through trusted master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run readme-releases.yml --repo "$GITHUB_REPOSITORY" --ref master

@@ -1,10 +1,12 @@
-# README release information
+# Public release metadata synchronization
 
 Every successful stable Desktop (`vX.Y.Z`) or Android (`android-vX.Y.Z`) publication in
-`build-and-test.yml` calls the reusable `readme-releases.yml` workflow. This explicit call
+the authoritative `release.yml` promotion path calls the reusable
+`readme-releases.yml` workflow. [Unified release operations and targeted recovery](CONTINUOUS_DELIVERY.md)
+preserve this contract. This explicit call
 is required: publishing with `GITHUB_TOKEN` does not trigger another release-event workflow.
 Manually published/edited/deleted releases also trigger a refresh. A daily scheduled run
-reconciles changes or missed runs, and **Actions → Refresh README releases → Run workflow**
+reconciles changes or missed runs, and **Actions → Synchronize public release metadata → Run workflow**
 allows an immediate refresh.
 
 The workflow checks out the default branch, checks Microsoft's public Store catalog,
@@ -17,10 +19,11 @@ and unrelated tags are excluded. Generated commits are idempotent and serialized
 concurrent default-branch push is retried against fresh metadata.
 
 The job commits the generated README change directly, without creating a PR. It uses
-the repository's existing `GH_PAT` secret for checkout/push and GitHub API reads, falling
-back to the built-in token (`contents: write`) when that secret is unavailable. The
-release pipeline explicitly forwards only `GH_PAT` to the reusable workflow; signing
-secrets are not forwarded. The token identity must be authorized to push these README
+the existing `GH_PAT` identity for push and GitHub API reads, falling
+back to the built-in token (`contents: write`) when that secret is unavailable. Checkout
+uses the ordinary token without persistent credentials. The metadata workflow owns
+`GH_PAT` in `public-release-metadata`; callers forward no
+writer or signing credentials. The token identity must be authorized to push these README
 maintenance commits to the default branch under the repository's protection rules.
 The workflow does not alter those rules. If the identity cannot push, the job fails
 explicitly instead of leaving a stale README unnoticed. A failed README refresh is a
@@ -67,3 +70,23 @@ python -m unittest discover -s scripts/validation -p test_readme_releases.py
 python -m unittest discover -s scripts/validation -p test_public_store_version.py
 python scripts/release/windows/Sync-PublicMicrosoftStoreVersion.py --check
 ```
+
+## Finalized responsibility and manual confirmation
+
+The filename remains `readme-releases.yml`: its call, registration, operator and
+provenance contracts outweigh a cosmetic rename. Writers run only from trusted master.
+Release-tag events use an unprivileged dispatcher to that same master workflow;
+explicit calls and scheduled reconciliation still cover suppressed GITHUB_TOKEN events.
+
+The former Store-only metadata PR implementation is consolidated here. To request
+the same independently retail-confirmed PR, provide `store_package_version` (and optional
+`store_display_version`) when dispatching this workflow. The existing Store workflow's
+`mark_as_published=true` interface delegates to this path. A missing/malformed version
+in explicit confirmation mode fails before mutation; it cannot become direct catalog
+synchronization. No pending/certification-only version is advertised.
+
+The GH_PAT identity is unchanged; its protected environment is the target custody location and no live secret has been moved. The [administration contract](administration-contract.json)
+documents its least-privilege GitHub App replacement and exact equivalence requirements.
+Do not revoke it before protected-branch metadata writes, PR creation and explicit Pages
+dispatch are demonstrated under the replacement. No website deployment is authorized
+by validation of this refactor.
