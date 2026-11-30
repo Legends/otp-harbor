@@ -50,15 +50,16 @@ class WorkflowRationalizationTests(unittest.TestCase):
 
     def test_ci_has_no_legacy_production_or_rc_or_signing_entry_point(self):
         ci = read('ci.yml')
-        self.assertEqual({'build-test', 'platform-validation', 'validate-candidate'}, set(jobs(ci)))
+        self.assertEqual({'build-test', 'platform-validation'}, set(jobs(ci)))
         self.assertNotIn('tags:', ci)
         self.assertNotIn('secrets.', ci)
         self.assertNotIn('environment:', ci)
         self.assertEqual(2, ci.count('branches: [master]'))
         self.assertNotIn('release/1.x', ci)
         self.assertNotIn('release/1.x', read('security-audit.yml'))
-        self.assertIn('mode: validate', jobs(ci)['validate-candidate'])
-        self.assertIn('store_action: prepare', jobs(ci)['validate-candidate'])
+        self.assertIn('workflow_dispatch:', ci)
+        self.assertNotIn('candidate_validation_scope', ci)
+        self.assertNotRegex(ci, r'(?m)^\s+\w[\w-]*: write\s*$')
         for name in ('publish-unsigned-preview', 'legacy-release-policy', 'managed-release-tag', 'signpath_rehearsal'):
             self.assertNotIn(name, ci)
         for name in ('reusable-desktop-package.yml',):
@@ -67,17 +68,13 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertNotIn('rcNumber', metadata)
         self.assertIn('Test-ReleaseSource.ps1', metadata)
 
-    def test_temporary_legacy_dispatch_cannot_publish_or_duplicate_required_ci(self):
-        bridge = read('build-and-test.yml')
-        trigger = bridge.split('permissions:', 1)[0]
+    def test_candidate_orchestration_has_only_the_direct_release_entry_point(self):
+        self.assertFalse((WORKFLOWS / 'build-and-test.yml').exists())
+        trigger = read('release.yml').split('\npermissions:', 1)[0]
         self.assertIn('workflow_dispatch:', trigger)
         self.assertNotRegex(trigger, r'(?m)^  (push|pull_request|schedule|workflow_call):')
-        self.assertEqual({'validate-candidate'}, set(jobs(bridge)))
-        self.assertIn('mode: validate', jobs(bridge)['validate-candidate'])
-        self.assertIn('store_action: prepare', jobs(bridge)['validate-candidate'])
-        self.assertNotIn('environment:', bridge)
-        self.assertNotIn('secrets:', bridge)
-        self.assertNotIn('secrets.', bridge)
+        for path in WORKFLOWS.glob('*.yml'):
+            self.assertNotRegex(read(path.name), r'(?m)^\s*uses: .*\.github/workflows/(?:build-and-test|release)\.yml')
 
     def test_production_environment_jobs_reject_validation_and_nonmaster_before_starting(self):
         for filename, identifiers in [('reusable-android-package.yml', ['package-android-release']),

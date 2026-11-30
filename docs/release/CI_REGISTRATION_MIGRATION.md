@@ -4,7 +4,7 @@ Owner decisions (2026-11-29): archive `release/1.x` without changing its ref; en
 
 ## Design
 
-The old registered workflow ID **179506090** (`build-and-test.yml`) has historical tag-push runs that can execute old publication code. Editing the current file alone does not close reruns. Keep a temporary dispatch-only, hardcoded validate-mode bridge at that path for the existing review branch because the new workflow may not yet be manually dispatchable until it exists on the default branch. The new `ci.yml` owns PR/push CI, with unchanged required check name `build-test`, and does not trigger on tags. Neither workflow forwards production secrets. Historical Store artifact lookup retains the old path deliberately; metrics accept both paths. Preserve existing historical reports verbatim.
+The old workflow ID **179506090** (`build-and-test.yml`) has historical tag-push runs. GitHub reported it as `disabled_manually` after replacement CI and candidate validation passed on `master`. The temporary dispatch bridge can therefore be removed from the current source. `ci.yml` (ID **434810794**) owns PR, push, and manual application CI. It retains the `build-test` required check. `release.yml` is the direct entry point for candidate validation and production release. Historical Store artifact lookup uses the numeric registration ID and verifies the original tag, workflow path, and source. Metrics retain both historical paths.
 
 ## Ordered retirement gate
 
@@ -17,4 +17,6 @@ The old registered workflow ID **179506090** (`build-and-test.yml`) has historic
 
 ## Evidence and limits
 
-This commit proposes the workflow migration, not proof of a hosted pass or administrative operation. The archive is a maintenance policy, not a claim that the historical branch has been made technically read-only. Retain its current protection. Existing released assets are not retroactively made immutable. New release immutability is separate from tag update/deletion restrictions. See GitHub's [workflow disable behavior](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) and [release immutability](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes).
+On `377c0f332904df445e61b1d903db1c156aab15fa`, both [master CI](https://github.com/Legends/otp-harbor/actions/runs/46304081011) and [direct candidate validation](https://github.com/Legends/otp-harbor/actions/runs/46304099207) passed. The latter passed 23 jobs, including the integration and candidate gates. The historical registration had zero active or queued runs at retirement. [PR #51 records the cutover](https://github.com/Legends/otp-harbor/pull/51).
+
+Retain the existing `release/1.x` protection and its archive status. GitHub applies release immutability to future releases. Tag update and deletion rules are a separate protection. See GitHub's [workflow disable behavior](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) and [release immutability](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes).

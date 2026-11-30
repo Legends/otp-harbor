@@ -28,12 +28,14 @@ if ((Test-Path -LiteralPath $ArtifactDirectory) -and
 }
 
 if (-not $VerifyOnly -and -not (Test-Path -LiteralPath (Join-Path $ArtifactDirectory 'store-package.json'))) {
+    # The registration is disabled and its source file no longer exists on master.
+    $historicalWorkflowId = 179506090
     $expectedCommit = (& git -C $repositoryRoot rev-parse "$ReleaseTag^{commit}" 2>$null)
     if ($LASTEXITCODE -ne 0 -or $expectedCommit -notmatch '^[0-9a-f]{40}$') {
         throw 'Fetch the desktop release tag before retrieving its Store artifact.'
     }
     if ($RunId -eq 0) {
-        $runs = @(gh run list --repo Legends/otp-harbor --workflow build-and-test.yml --branch $ReleaseTag --status success --limit 10 --json databaseId,headSha | ConvertFrom-Json)
+        $runs = @(gh run list --repo Legends/otp-harbor --workflow $historicalWorkflowId --branch $ReleaseTag --status success --limit 10 --json databaseId,headSha | ConvertFrom-Json)
         if ($LASTEXITCODE -ne 0) { throw 'Could not find the successful release workflow.' }
         $matching = @($runs | Where-Object headSha -EQ $expectedCommit)
         if ($matching.Count -eq 0) { throw 'No successful release build matches the immutable tag.' }
@@ -41,7 +43,8 @@ if (-not $VerifyOnly -and -not (Test-Path -LiteralPath (Join-Path $ArtifactDirec
     }
     $run = gh api "repos/Legends/otp-harbor/actions/runs/$RunId" | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $run.conclusion -cne 'success' -or $run.head_sha -cne $expectedCommit -or
-        $run.head_branch -cne $ReleaseTag -or $run.path -cne '.github/workflows/build-and-test.yml') {
+        $run.head_branch -cne $ReleaseTag -or $run.workflow_id -ne $historicalWorkflowId -or
+        $run.path -cne '.github/workflows/build-and-test.yml') {
         throw 'The workflow is not a successful build of this desktop release tag.'
     }
     New-Item -ItemType Directory -Path $ArtifactDirectory -Force | Out-Null
