@@ -26,8 +26,7 @@ dedicated environments explicitly authorize it. Successful CI does not publish a
 
 | File | Responsibility |
 |---|---|
-| `ci.yml` | Application CI, required `build-test`, shared platform checks and validation-only dispatch; no tag publication |
-| `build-and-test.yml` | Temporary validation-only premerge dispatch bridge on the old registration; disable ID 179506090 after verified replacement CI on `master` |
+| `ci.yml` | Application CI, required `build-test`, shared platform checks, and manual application validation |
 | `signing-rehearsal.yml` | Deferred manual master-only SignPath rehearsal in a dedicated environment; no publication |
 | `store-msix.yml`, `.github/actions/package-store/action.yml` | Independent diagnostic Store validation and one shared MSIX implementation; approved releases reuse Windows payloads |
 | `.github/actions/validate-application/action.yml` | Shared compilation, policy/localization/vulnerability checks, filtered PR or full tests, actual TRX evidence |
@@ -120,16 +119,15 @@ source through a workflow input. All selected platforms use it. Shared validatio
 once, and an explicit gate rejects failed, cancelled, missing or unexpectedly skipped
 required jobs. Only unrelated preparation jobs may be intentionally skipped.
 
-Production requires `master`. Before merging the new dispatch workflow, the existing
-manual CI entry can run the same orchestrator on a review branch with mode hardcoded to
-validation and no production secrets forwarded:
+Production requires `master`. To prepare a non-promotable candidate from a review
+branch, dispatch `release.yml` with explicit validation mode:
 
 ```bash
-gh workflow run build-and-test.yml --ref codex/continuous-delivery-evolution \
-  -f candidate_validation_scope=all
+gh workflow run release.yml --ref BRANCH -f scope=all -f mode=validate -f store_action=prepare
 ```
 
-This optional pre-merge check prepares non-promotable artifacts. Ordinary PR/push CI runs through `ci.yml`. After merge, dispatch `release.yml` for full candidate validation or `ci.yml` for application CI. See [CI registration migration](CI_REGISTRATION_MIGRATION.md) for the retirement gate.
+Ordinary PR or push CI and manual application validation run through `ci.yml`.
+See [CI registration migration](CI_REGISTRATION_MIGRATION.md) for the disabled historical registration.
 
 Every production candidate records its plan, source, versions, run/attempt, source
 artifact IDs, filenames, byte lengths, SHA-256 hashes, package identities, architectures,

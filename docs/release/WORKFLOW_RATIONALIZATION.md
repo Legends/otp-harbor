@@ -244,11 +244,11 @@ gh workflow run release.yml --ref master -f scope=mobile -f android_version=auto
 gh workflow run release.yml --ref master -f scope=all -f desktop_version=auto -f android_version=auto -f mode=approval -f store_action=submit
 ```
 
-Safe premerge validation uses the existing registered entry:
+For current premerge candidate validation, dispatch the release workflow directly:
 
 ```bash
-gh workflow run build-and-test.yml --ref codex/continuous-delivery-evolution -f candidate_validation_scope=all
-gh workflow run store-msix.yml --ref codex/continuous-delivery-evolution -f release_version=2.0.0
+gh workflow run release.yml --ref BRANCH -f scope=all -f mode=validate -f store_action=prepare
+gh workflow run store-msix.yml --ref BRANCH -f release_version=2.0.0
 ```
 
 The latter retains only a diagnostic unsigned package and never creates a version

@@ -6,12 +6,6 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      candidate_validation_scope:
-        description: Pre-merge validation candidate; never authorizes production
-        type: choice
-        options: [none, all, desktop, mobile]
-        default: none
 
 permissions:
   contents: read
@@ -21,24 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-candidate:
-    if: github.event_name == 'workflow_dispatch' && inputs.candidate_validation_scope != 'none'
-    permissions:
-      contents: write
-      actions: write
-      security-events: write
-      id-token: write
-      attestations: write
-    uses: ./.github/workflows/release.yml
-    with:
-      scope: ${{ inputs.candidate_validation_scope }}
-      mode: validate
-      store_action: prepare
-    # No production secrets are forwarded. Called jobs narrow their permissions;
-    # publication and attestation mutation jobs/steps are disabled in validate mode.
-
   build-test:
-    if: (github.event_name != 'workflow_dispatch' || inputs.candidate_validation_scope == 'none')
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -49,7 +26,6 @@ jobs:
         uses: ./.github/actions/validate-application
 
   platform-validation:
-    if: (github.event_name != 'workflow_dispatch' || inputs.candidate_validation_scope == 'none')
     uses: ./.github/workflows/reusable-validation.yml
     with:
       include_unit: false

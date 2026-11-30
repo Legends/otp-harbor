@@ -1,46 +1,6 @@
 name: Release OTP Harbor
 
 on:
-  workflow_call:
-    inputs:
-      scope:
-        type: string
-        default: all
-      desktop_version:
-        type: string
-        default: auto
-      android_version:
-        type: string
-        default: auto
-      mode:
-        type: string
-        default: validate
-      store_action:
-        type: string
-        default: prepare
-    secrets:
-      SIGNPATH_API_TOKEN:
-        required: false
-      # Direct master dispatch resolves these names on protected jobs. The
-      # validation bridge does not supply any of them to this workflow.
-      ANDROID_SIGNING_KEYSTORE_BASE64:
-        required: false
-      ANDROID_SIGNING_KEY_ALIAS:
-        required: false
-      ANDROID_SIGNING_STORE_PASSWORD:
-        required: false
-      ANDROID_SIGNING_KEY_PASSWORD:
-        required: false
-      NETSPARKLE_PUBLIC_KEY:
-        required: false
-      NETSPARKLE_PRIVATE_KEY:
-        required: false
-      RELEASE_APP_PRIVATE_KEY:
-        required: false
-      STORE_CLIENT_SECRET:
-        required: false
-      GH_PAT:
-        required: false
   workflow_dispatch:
     inputs:
       scope:
