@@ -1,0 +1,46 @@
+name: Rehearse NetSparkle signing custody
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: otp-netsparkle-custody
+  cancel-in-progress: false
+
+jobs:
+  custody:
+    if: github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Recheck protected signing boundary
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name release-signing
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.404'
+      - name: Install pinned signing tool
+        run: dotnet tool install --global NetSparkleUpdater.Tools.AppCastGenerator --version 2.9.0
+      - name: Verify original signing identity without releasing a package
+        shell: pwsh
+        env:
+          OTP_CUSTODY_PUBLIC_KEY: ${{ secrets.NETSPARKLE_PUBLIC_KEY }}
+          OTP_CUSTODY_PRIVATE_KEY: ${{ secrets.NETSPARKLE_PRIVATE_KEY }}
+        run: ./scripts/release/shared/Test-NetSparkleCustody.ps1 -Identity original
+      - name: Verify replacement signing identity without releasing a package
+        shell: pwsh
+        env:
+          OTP_CUSTODY_PUBLIC_KEY: ${{ secrets.NETSPARKLE_NEXT_PUBLIC_KEY }}
+          OTP_CUSTODY_PRIVATE_KEY: ${{ secrets.NETSPARKLE_NEXT_PRIVATE_KEY }}
+        run: ./scripts/release/shared/Test-NetSparkleCustody.ps1 -Identity replacement
+      - name: Record non-publication evidence
+        run: echo 'Both pinned Ed25519 identities verified on disposable challenges. No release, tag, artifact, or credential migration was performed.' >> "$GITHUB_STEP_SUMMARY"
