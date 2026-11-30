@@ -78,25 +78,47 @@ internal sealed class UpdateInstallerViewModel : INotifyPropertyChanged
 
     public async Task RunInstallAsync()
     {
+        var progressGate = new object();
+        var finished = false;
         try
         {
-            var progress = new Progress<InstallerProgressState>(ApplyState);
+            var progress = new Progress<InstallerProgressState>(state =>
+            {
+                lock (progressGate)
+                {
+                    if (!finished)
+                    {
+                        ApplyState(state);
+                    }
+                }
+            });
             await _installerService.RunAsync(progress);
+
+            lock (progressGate)
+            {
+                finished = true;
+            }
+
             RequestClose?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
             _installerService.LogFailure(ex);
-            ApplyState(new InstallerProgressState
+            // A queued progress report must never overwrite the terminal error.
+            lock (progressGate)
             {
-                Title = UpdaterText.UpdateFailedTitle,
-                Status = UpdaterText.UpdateFailedStatus,
-                Detail = UpdaterText.UpdateFailedDetail,
-                ProgressText = string.Empty,
-                IsIndeterminate = false,
-                ProgressValue = 0,
-                IsCloseEnabled = true
-            });
+                finished = true;
+                ApplyState(new InstallerProgressState
+                {
+                    Title = UpdaterText.UpdateFailedTitle,
+                    Status = UpdaterText.UpdateFailedStatus,
+                    Detail = UpdaterText.UpdateFailedDetail,
+                    ProgressText = string.Empty,
+                    IsIndeterminate = false,
+                    ProgressValue = 0,
+                    IsCloseEnabled = true
+                });
+            }
         }
     }
 

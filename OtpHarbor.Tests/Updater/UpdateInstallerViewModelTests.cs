@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using TOTP.Tests.Common;
 
@@ -29,7 +30,21 @@ public sealed class UpdateInstallerViewModelTests
             var viewModel = new TOTP.Updater.UpdateInstallerViewModel(
                 new TOTP.Updater.UpdateInstallerService(arguments));
 
-            await viewModel.RunInstallAsync();
+            var context = new DeferredInstallerProgressContext();
+            var previousContext = SynchronizationContext.Current;
+            Task install;
+            SynchronizationContext.SetSynchronizationContext(context);
+            try
+            {
+                install = viewModel.RunInstallAsync();
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(previousContext);
+            }
+
+            await install;
+            Assert.True(context.ApplyPendingProgress() > 0);
 
             Assert.Equal(TOTP.Updater.UpdaterText.UpdateFailedDetail, viewModel.DetailText);
             Assert.DoesNotContain(sensitiveMarker, viewModel.DetailText, StringComparison.Ordinal);
@@ -44,6 +59,35 @@ public sealed class UpdateInstallerViewModelTests
             CultureInfo.CurrentCulture = previousCulture;
             CultureInfo.CurrentUICulture = previousUiCulture;
             directory.Delete(recursive: true);
+        }
+    }
+
+    private sealed class DeferredInstallerProgressContext : SynchronizationContext
+    {
+        private readonly ConcurrentQueue<(SendOrPostCallback Callback, object State)> _pending = new();
+
+        public override void Post(SendOrPostCallback callback, object? state)
+        {
+            if (state is TOTP.Updater.InstallerProgressState progress)
+            {
+                _pending.Enqueue((callback, progress));
+            }
+            else
+            {
+                base.Post(callback, state);
+            }
+        }
+
+        public int ApplyPendingProgress()
+        {
+            var completed = 0;
+            while (_pending.TryDequeue(out var item))
+            {
+                item.Callback(item.State);
+                completed++;
+            }
+
+            return completed;
         }
     }
 }
