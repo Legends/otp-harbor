@@ -12,9 +12,9 @@ protected `release-signing` environment. Presence and usability are not yet veri
 
 After review and merge to master, manually dispatch **Rehearse NetSparkle signing
 custody** on master. This workflow checks the existing environment boundary,
-uses the pinned NetSparkle tool, and signs fresh non-release challenges with
-each identity independently. Verification uses only the reviewed public key;
-wrong-key and modified-challenge verification must fail. No credential,
+uses the pinned NetSparkle tool to sign fresh non-release challenges with
+each identity independently. OpenSSL verifies the challenge with the reviewed
+public key and must reject the wrong key and modified challenge. No credential,
 challenge, signature, or package is uploaded. No tag, release, or production
 candidate is created. The workflow retains only its pass/fail logs and summary.
 

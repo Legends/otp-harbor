@@ -40,7 +40,12 @@ class NetSparkleCustodyTests(unittest.TestCase):
         self.assertIn("RandomNumberGenerator]::GetBytes(32)", script)
         self.assertIn("Remove-Item Env:OTP_CUSTODY_PRIVATE_KEY", script)
         self.assertLess(script.index("Remove-Item -LiteralPath $privatePath"),
-                        script.index("--verify"))
+                        script.index("if (-not (Test-ChallengeSignature $expected))"))
+        self.assertIn("openssl pkeyutl -verify -pubin", script)
+        self.assertIn("$status -eq 0 -and 'Signature Verified Successfully'", script)
+        self.assertIn("$status -eq 1 -and 'Signature Verification Failure'", script)
+        self.assertIn("OpenSSL did not return a definitive Ed25519 verification result.", script)
+        self.assertNotIn("netsparkle-generate-appcast --verify", script)
         self.assertIn("Cross-key verification unexpectedly succeeded.", script)
         self.assertIn("Modified challenge verification unexpectedly succeeded.", script)
         self.assertIn("finally {", script)

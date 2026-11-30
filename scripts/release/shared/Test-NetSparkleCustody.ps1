@@ -33,6 +33,26 @@ $directory = Join-Path $env:RUNNER_TEMP ('otp-custody-' + [Guid]::NewGuid().ToSt
 $privatePath = Join-Path $directory 'NetSparkle_Ed25519.priv'
 $publicPath = Join-Path $directory 'NetSparkle_Ed25519.pub'
 $challengePath = Join-Path $directory 'non-release-challenge.txt'
+$verificationKeyPath = Join-Path $directory 'verification-key.der'
+$signaturePath = Join-Path $directory 'challenge-signature.bin'
+
+function Test-ChallengeSignature([string]$PublicKey) {
+    # RFC 8410 SubjectPublicKeyInfo header for a 32-byte Ed25519 public key.
+    $header = [Convert]::FromHexString('302A300506032B6570032100')
+    $keyBytes = [Convert]::FromBase64String($PublicKey)
+    [IO.File]::WriteAllBytes($verificationKeyPath, [byte[]]($header + $keyBytes))
+
+    # OpenSSL gives meaningful verification status. NetSparkle CLI 2.9.0 can
+    # exit zero even when it reports an invalid signature.
+    $PSNativeCommandUseErrorActionPreference = $false
+    $output = @(& openssl pkeyutl -verify -pubin -keyform DER -inkey $verificationKeyPath `
+        -rawin -in $challengePath -sigfile $signaturePath 2>&1 | ForEach-Object { "$_".Trim() })
+    $status = $LASTEXITCODE
+    if ($status -eq 0 -and 'Signature Verified Successfully' -cin $output) { return $true }
+    if ($status -eq 1 -and 'Signature Verification Failure' -cin $output) { return $false }
+    throw 'OpenSSL did not return a definitive Ed25519 verification result.'
+}
+
 try {
     New-Item -ItemType Directory -Path $directory | Out-Null
     & chmod 700 $directory
@@ -50,19 +70,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Challenge signing failed.' }
     $matches = @($output | Select-String -Pattern '^Signature:\s*(?<value>.+)$')
     if ($matches.Count -ne 1) { throw 'Challenge signer did not return one signature.' }
-    $signature = $matches[0].Matches[0].Groups['value'].Value.Trim()
-    if ([Convert]::FromBase64String($signature).Length -ne 64) { throw 'Invalid challenge signature.' }
+    $signature = [Convert]::FromBase64String($matches[0].Matches[0].Groups['value'].Value.Trim())
+    if ($signature.Length -ne 64) { throw 'Invalid challenge signature.' }
     Remove-Item -LiteralPath $privatePath -Force
+    [IO.File]::WriteAllBytes($signaturePath, $signature)
     # Public-only verification proves the configured private key corresponds to the reviewed pin.
-    & netsparkle-generate-appcast --verify $challengePath --signature $signature --key-path $directory 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Challenge failed verification against its pinned public key.' }
-    [IO.File]::WriteAllText($publicPath, $other, [Text.Encoding]::ASCII)
-    & netsparkle-generate-appcast --verify $challengePath --signature $signature --key-path $directory 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) { throw 'Cross-key verification unexpectedly succeeded.' }
-    [IO.File]::WriteAllText($publicPath, $expected, [Text.Encoding]::ASCII)
+    if (-not (Test-ChallengeSignature $expected)) { throw 'Challenge failed verification against its pinned public key.' }
+    if (Test-ChallengeSignature $other) { throw 'Cross-key verification unexpectedly succeeded.' }
     [IO.File]::WriteAllText($challengePath, "$challenge`nmodified", [Text.Encoding]::ASCII)
-    & netsparkle-generate-appcast --verify $challengePath --signature $signature --key-path $directory 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) { throw 'Modified challenge verification unexpectedly succeeded.' }
+    if (Test-ChallengeSignature $expected) { throw 'Modified challenge verification unexpectedly succeeded.' }
     Write-Output "Verified $Identity signing identity; wrong-key and tampered-challenge checks rejected."
 }
 finally {
