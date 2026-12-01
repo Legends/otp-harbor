@@ -1,0 +1,37 @@
+name: Rehearse scoped release metadata writes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-metadata-writer-rehearsal
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    environment: public-release-metadata
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Recheck protected metadata boundary
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
+
+      - name: Test scratch branch and draft cleanup
+        run: python3 -m unittest discover -s scripts/validation -p test_metadata_writer_rehearsal.py
+
+      - name: Create and clean up a draft probe PR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: bash scripts/release/shared/Test-MetadataWriter.sh
