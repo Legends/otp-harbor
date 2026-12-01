@@ -460,8 +460,10 @@ and exact operator commands.
 [Metadata writer rehearsal 46626993479](https://github.com/Legends/otp-harbor/actions/runs/46626993479)
 
 Production planning and mutating recovery also require the trusted repository policy
-`LEGACY_RELEASE_CREDENTIALS_RETIRED=true`. The current value is false and the
-workflow takes this authorization from repository policy.
+`LEGACY_RELEASE_CREDENTIALS_RETIRED=true`. The workflow takes this
+authorization from repository policy. The desktop bridge established the
+verified retirement checkpoint, and its metadata refresh used the scoped
+writer to update protected master. [Bridge promotion and metadata refresh](https://github.com/Legends/otp-harbor/actions/runs/46706242825)
 Only set it after an authorized administrator verifies environment custody/equivalence
 and removal of legacy repository signing/writer copies. It is an explicit owner
 attestation, not a claim that a normal Actions token can inspect secret administration.

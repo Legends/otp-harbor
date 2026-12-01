@@ -1,6 +1,6 @@
 # Automatic Update Setup
 
-OTP Harbor's portable Linux package uses an Ed25519-signed, target-qualified `appcast-v2.xml`. Windows is distributed through Microsoft Store, where Store certification supplies the package signature; Ed25519 package signatures do not replace operating-system trust.
+OTP Harbor's portable Linux package uses an Ed25519-signed, target-qualified appcast. Portable v3.0.6 and later clients use `appcast-v3.xml` with the replacement signing pin. Earlier clients use the original signed `appcast-v2.xml`, which offers the verified bridge package. Windows is distributed through Microsoft Store, which signs accepted packages.
 
 Linux DEB and Microsoft Store builds are stamped as externally managed and do not use application-owned updates. Microsoft Store is the primary Windows distribution channel; Store certification supplies the package signature and the Store owns update delivery.
 
@@ -12,7 +12,7 @@ The OTP Harbor rebrand changes the GitHub repository URL, product metadata, pack
 
 ## Trust model
 
-- The client accepts only `appcast-v2.xml` entries whose OS, architecture, channel, and package policy match the running package.
+- The client verifies the feed for its configured update endpoint and accepts entries whose OS, architecture, channel, and package policy match the running package.
 - Every direct payload, the release manifest, and the appcast are signed with the configured NetSparkle Ed25519 key.
 - Microsoft Store Windows packages require successful Store certification and a Store signature. Any future stable direct-download Windows executable requires independently verified Authenticode signing.
 - macOS distribution remains withheld until Developer ID signing, notarization, and physical acceptance are available.
@@ -88,7 +88,7 @@ For a stable GitHub release, CI:
 1. Builds and tests all supported projects.
 2. Produces the internal Windows payload for the Partner Center MSIX plus public Linux packages.
 3. Signs eligible Linux update metadata and the desktop release manifest.
-4. Generates and verifies `appcast-v2.xml`.
+4. Verifies the immutable bridge feed and signs and verifies the current feed.
 5. Uploads the complete desktop asset set to a draft and publishes it only after validation succeeds.
 
 For an independent `android-v` release, CI validates the shared code and Android graph, builds and
