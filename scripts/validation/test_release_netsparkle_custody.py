@@ -50,6 +50,7 @@ class NetSparkleCustodyTests(unittest.TestCase):
         self.assertIn("Modified challenge verification unexpectedly succeeded.", script)
         self.assertIn("finally {", script)
         self.assertIn("Remove-Item -LiteralPath $directory -Recurse -Force", script)
+        self.assertTrue(script.rstrip().endswith("exit 0"))
 
 
 if __name__ == "__main__":
