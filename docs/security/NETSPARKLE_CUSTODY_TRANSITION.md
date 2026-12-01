@@ -39,12 +39,37 @@ The preparation-only path and promotion handoff are NOT implemented in this phas
 Do not repurpose the rehearsal, existing validation-only candidates, or historical
 workflows for publication.
 
-Existing clients use the latest-release appcast URL. Once subsequent releases
-are signed only with the replacement key, clients that missed the transition
-release must update manually using a reviewed distribution path; no unsigned
-fallback or signature bypass is permitted. Pages also verifies the selected
-published feed and must be adapted to a version-bound transition policy before
-cutover. The original embedded public key remains unchanged in phase 1.
+## Compatibility plan for phase 2
+
+The existing stable Linux client reads `appcast-v2.xml` from the latest GitHub
+Release and accepts only the original key. Historical RC clients accept that
+key at the Pages RC endpoint. Retain the old-key bridge appcast and its detached
+signature as byte-identical assets at those endpoints. The signed enclosure
+continues to point to the immutable bridge release and package.
+
+The bridge package will use the replacement pin and a separate latest-release
+asset name, `appcast-v3.xml`. This name identifies the update endpoint. The
+appcast format and package signature checks stay the same. The bridge release
+needs both feeds so switching to the new endpoint succeeds immediately.
+Subsequent releases advance the new feed and carry the exact old-key bridge
+pair. Both endpoint pairs publish with the release. Pages must check the
+legacy pair against the original pin and the exact bridge tag before copying
+it to the RC endpoint. Future releases can advance without calling the original
+signer or requiring clients to have installed the bridge by a deadline.
+
+Before any real preparation, bind the plan to a reviewed bridge version and
+protected source. Reuse shared validation and candidate attestation. Test
+both manifest signatures as applicable, the configured key and URL inside the
+archive, the exact versioned enclosure, and both payload signatures. Retain
+and reverify the signed candidate and its digest before retiring the sole
+repository copy. Promotion still requires verified retirement and the existing
+deployment approval. Normal release processing must reject a missing or changed
+legacy bridge pair. Version selection remains with the release planner.
+
+The compatibility tests use synthetic keys and the shipped verifier for both
+legacy channels. The two-endpoint publication, Pages selection and candidate
+handoff require implementation and an end-to-end validation rehearsal. The
+embedded client key and every public endpoint remain as provisioned for phase 1.
 
 Store/DEB packages disable application-owned updates. Android signing remains
 independent. The owner has deferred Store API provisioning in favor of manual
