@@ -468,3 +468,10 @@ attestation, not a claim that a normal Actions token can inspect secret administ
 protected environment. An empty literal does not establish this binding. Validation
 jobs have no signing environment and the validation bridge forwards no credentials.
 [GitHub documents reusable workflow environment secret binding](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-inputs-and-secrets-in-a-reusable-workflow).
+
+Run `gh workflow run metadata-writer-rehearsal.yml --ref master` to exercise the
+scoped writer before retirement. The rehearsal pushes a temporary scratch branch,
+opens a draft PR, then closes it and removes the branch. It leaves the protected
+branch and public metadata untouched. A successful rehearsal proves scratch
+branch and PR writes. A later real metadata refresh verifies the protected
+branch write and website dispatch.
