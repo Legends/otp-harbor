@@ -17,6 +17,8 @@ api="repos/$GITHUB_REPOSITORY"
 marker="docs/release/metadata-writer-probe.txt"
 
 gh auth setup-git
+admin_role="$(gh api "$api" --jq '.permissions.admin == true')"
+[[ "$admin_role" == true || "$admin_role" == false ]]
 remote_ref="$(git ls-remote origin "$ref")"
 if [[ -n "$remote_ref" || -e "$marker" ]]; then
     echo 'Probe branch or marker already exists.' >&2
@@ -56,7 +58,10 @@ cleanup() {
         exit 1
     fi
     if (( original_status == 0 )); then
-        echo 'Scoped writer pushed a scratch branch, opened and closed its draft PR, and cleaned up the ref.' >> "$GITHUB_STEP_SUMMARY"
+        {
+            echo 'Scoped writer pushed a scratch branch, opened and closed its draft PR, and cleaned up the ref.'
+            echo "GitHub reports repository administrator role for the credential: $admin_role."
+        } >> "$GITHUB_STEP_SUMMARY"
     fi
     exit "$original_status"
 }

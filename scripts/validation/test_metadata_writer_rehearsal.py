@@ -11,6 +11,7 @@ MOCK_GH = """#!/usr/bin/env bash
 set -eu
 case "$*" in
     'auth setup-git') ;;
+    'api repos/Legends/otp-harbor '*) echo true ;;
     'api --method POST repos/Legends/otp-harbor/pulls '*)
         git --git-dir="$PROBE_REMOTE" show-ref --verify --quiet \
             refs/heads/automation/metadata-writer-probe-123-1
@@ -62,6 +63,8 @@ class MetadataWriterRehearsalTests(unittest.TestCase):
                 self.assertFalse(state.exists())
                 self.assertEqual(before, git("--git-dir", str(remote), "show-ref"))
                 self.assertEqual(code == 0, summary.exists())
+                if code == 0:
+                    self.assertIn("repository administrator role for the credential: true", summary.read_text())
 
 
 if __name__ == "__main__":
