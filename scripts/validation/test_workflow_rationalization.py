@@ -23,7 +23,8 @@ def jobs(text):
 class WorkflowRationalizationTests(unittest.TestCase):
     def test_administration_contract_preserves_checks_and_protects_both_tag_namespaces(self):
         contract = json.loads((ROOT / 'docs/release/administration-contract.json').read_text())
-        self.assertIn('PROPOSED ONLY', contract['status'])
+        self.assertIn('Credential retirement and production activation require separate owner authorization.',
+                      contract['status'])
         rules = contract['tagRuleset']['body']
         self.assertEqual('active', rules['enforcement'])
         self.assertEqual({'refs/tags/v*', 'refs/tags/android-v*'}, set(rules['conditions']['ref_name']['include']))
