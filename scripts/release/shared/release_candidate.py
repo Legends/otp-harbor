@@ -74,8 +74,10 @@ def check_android(root: Path, release_version: str, expected_code: int, certific
 
 
 def inventory(root: Path) -> list[dict]:
+    # Keep the original POSIX component order on Windows as well.
+    paths = sorted(root.rglob("*"), key=lambda path: path.relative_to(root).parts)
     return [{"fileName": p.relative_to(root).as_posix(), "bytes": p.stat().st_size, "sha256": sha256(p)}
-            for p in sorted(root.rglob("*")) if p.is_file() and safe_file(root, p.relative_to(root).as_posix())]
+            for p in paths if p.is_file() and safe_file(root, p.relative_to(root).as_posix())]
 
 
 def validate_test_results(results: dict, source: str) -> None:

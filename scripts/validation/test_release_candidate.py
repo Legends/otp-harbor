@@ -39,6 +39,13 @@ class CandidateTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 candidate.safe_file(self.root, name)
 
+    def test_inventory_preserves_ordinal_path_order_on_every_platform(self):
+        names = ["android/OTP-Harbor.apk", "android/SHA256SUMS", "android/android-release.json",
+                 "android/checks/details.json", "android/checks-extra.json"]
+        for name in reversed(names):
+            self.write(name)
+        self.assertEqual(names, [entry["fileName"] for entry in candidate.inventory(self.root)])
+
     def test_immutable_digest_and_file_set(self):
         self.write("android/validation.apk")
         plan = make_plan(scope="mobile", desktop="auto", android="1.0.0", mode="validate", store_action="prepare",
