@@ -4,7 +4,7 @@
   "baseBranch": "master",
   "implementationBranch": "codex/continuous-delivery-evolution",
   "baselineCommit": "89da09a5dac79e620f9619c11e166bd7b0fe99fe",
-  "status": "PROPOSED ONLY; separate owner authorization required to apply",
+  "status": "Branch, tag, environment and workflow-token policies verified on 2026-12-01. Credential retirement and production activation require separate owner authorization.",
   "authoritativeReleaseWorkflow": ".github/workflows/release.yml",
   "reviewerGovernance": {
     "observedCollaborators": [
@@ -92,8 +92,8 @@
       ],
       "removeUndocumentedDeploymentPolicies": true,
       "secretNames": [
-        "NETSPARKLE_PRIVATE_KEY",
-        "NETSPARKLE_PUBLIC_KEY"
+        "NETSPARKLE_NEXT_PRIVATE_KEY",
+        "NETSPARKLE_NEXT_PUBLIC_KEY"
       ],
       "variableNames": [],
       "approvalPolicy": "Trusted master only; no extra reviewer boundary for scheduled/read-only or preparation work."
@@ -456,13 +456,13 @@
       "targetEnvironment": "release-signing",
       "temporary": true,
       "retireBeforeProduction": true,
-      "criteria": "Copy existing identity under separate secure migration authorization, verify signed manifest/appcast against embedded public key in the protected environment, then remove repository-level copy; historical workflows can otherwise still read it."
+      "criteria": "Protected custody rehearsal verified the original and staged replacement identities. Preserve the sole repository copy until a separately approved bridge candidate has been signed and independently verified and its exact bytes can be recovered. Retire the repository copy before production promotion."
     },
     {
       "name": "NETSPARKLE_PUBLIC_KEY",
       "targetEnvironment": "release-signing",
       "temporary": true,
-      "criteria": "Migrate with matching private identity; preserve embedded client key and historical feed compatibility."
+      "criteria": "Keep the original pinned public key for verifying historical and bridge feed bytes. Retire the repository secret copy with the original private key after verified handoff."
     },
     {
       "name": "GH_PAT",
@@ -484,7 +484,7 @@
     {
       "name": "SIGNING_CERT_PASSWORD",
       "temporary": true,
-      "criteria": "Only legacy definitions reference exportable Windows certificate signing. Owner must confirm release/1.x maintenance needs and archive credentials securely before retirement; never introduce a replacement signing identity.",
+      "criteria": "Owner confirmed this legacy password is obsolete because desktop Store packages are signed by the Store. Only historical definitions of the deleted build-and-test registration reference it. Remove the repository copy with explicit approval.",
       "retireBeforeProduction": true
     },
     {
@@ -548,12 +548,11 @@
     "Read back environment rules/checks/tag rules/names and run read-only preflight. Do not dispatch production, Pages deployment or signing rehearsal as an administration test."
   ],
   "requiredOwnerActions": [
-    "Approve the proposed solo-maintainer review policy explicitly; the existing single administrator cannot independently review their own PR. Add a reviewer before choosing strict administrator review enforcement.",
-    "Confirm release/1.x maintenance/release ownership; no source or secret retirement for that line is inferred from inactivity.",
-    "Authorize environment/secret custody migration separately; historical tagged workflow definitions retain repository-secret access until those copies are removed.",
-    "Provision the dedicated Partner Center Entra application with the documented vendor grant; no unsupported OIDC/read-only authorization capability is assumed.",
-    "Keep PR51 draft and production/automatic promotion disabled until separate final review, merge and supervised production authorization.",
-    "Approve the explicit legacy-retirement attestation only after the administrator audit; keep new production requests blocked until then. Metadata/signing equivalence may require merged trusted master before live credential testing."
+    "Approve the NetSparkle bridge contract and review the exact candidate before retiring the original repository signing copies.",
+    "Authorize removal of the obsolete Windows signing password, and authorize release credential retirement after scoped writer and update continuity verification.",
+    "Approve the explicit legacy-retirement attestation only after the administrator audit. Keep automatic promotion disabled.",
+    "Use the verified MSIX for manual Store submission. Provision the dedicated Partner Center Entra application only if choosing API submission.",
+    "Authorize supervised production releases separately and approve their protected deployment checkpoints."
   ],
   "unsupportedAssumptions": [
     "Current-branch workflow removal does not erase historical workflow definitions.",

@@ -161,17 +161,20 @@ jobs:
             --releases-json "$RUNNER_TEMP/website-releases.json" \
             --store-metadata packaging/windows-store/public-version.json
 
-      - name: Publish the newest signed GitHub feed for RC subscribers
+      - name: Publish the original-key GitHub feed for RC subscribers
         shell: pwsh
         env:
           RELEASE_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
           $releasesPath = Join-Path $env:RUNNER_TEMP 'published-releases.json'
-          $releasesJson = gh api "repos/${env:RELEASE_REPOSITORY}/releases?per_page=100"
+          $releases = gh api --paginate --slurp "repos/${env:RELEASE_REPOSITORY}/releases?per_page=100" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read published release inventory.' }
+          $releasesJson = ConvertTo-Json -InputObject @($releases | ForEach-Object { $_ }) -Depth 30
           [IO.File]::WriteAllText($releasesPath, $releasesJson, [Text.UTF8Encoding]::new($false))
+          $policy = ./scripts/release/shared/Get-NetSparkleReleasePolicy.ps1
           $selectedTag = ./scripts/release/shared/Select-PublishedUpdateFeed.ps1 `
-            -ReleasesJsonPath $releasesPath
+            -ReleasesJsonPath $releasesPath -BridgeTag $policy.bridgeTag
           if ([string]::IsNullOrWhiteSpace($selectedTag)) {
             Write-Host "No published signed GitHub appcast is available yet."
             exit 0
@@ -179,17 +182,21 @@ jobs:
 
           $feedDirectory = Join-Path $PWD 'artifacts/website/updates/rc'
           New-Item -ItemType Directory -Path $feedDirectory -Force | Out-Null
-          gh release download $selectedTag `
-            --repo "${env:RELEASE_REPOSITORY}" `
-            --pattern 'appcast-v2.xml' `
-            --pattern 'appcast-v2.xml.signature' `
-            --dir $feedDirectory
-
-          $settings = Get-Content OtpHarbor.UI.Avalonia.Desktop/appsettings.json -Raw | ConvertFrom-Json
-          ./scripts/release/shared/Test-Ed25519Signature.ps1 `
-            -FilePath (Join-Path $feedDirectory 'appcast-v2.xml') `
-            -SignaturePath (Join-Path $feedDirectory 'appcast-v2.xml.signature') `
-            -PublicKey $settings.AutoUpdate.PublicKey
+          if ($selectedTag -ceq $policy.bridgeTag) {
+            ./scripts/release/shared/Get-NetSparkleBridgeFeed.ps1 -Directory $feedDirectory
+          }
+          else {
+            gh release download $selectedTag `
+              --repo "${env:RELEASE_REPOSITORY}" `
+              --pattern 'appcast-v2.xml' `
+              --pattern 'appcast-v2.xml.signature' `
+              --dir $feedDirectory
+            if ($LASTEXITCODE -ne 0) { throw 'Could not download the selected legacy update feed.' }
+            ./scripts/release/shared/Test-Ed25519Signature.ps1 `
+              -FilePath (Join-Path $feedDirectory 'appcast-v2.xml') `
+              -SignaturePath (Join-Path $feedDirectory 'appcast-v2.xml.signature') `
+              -PublicKey $policy.originalPublicKey
+          }
 
           [xml]$appcast = Get-Content (Join-Path $feedDirectory 'appcast-v2.xml') -Raw
           $enclosures = @($appcast.SelectNodes('//enclosure'))

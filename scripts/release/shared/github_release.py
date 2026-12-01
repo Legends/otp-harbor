@@ -157,7 +157,8 @@ def publication_files(family, number):
     if family == 'desktop':
         stable_tag('v' + number)
         return [f"OTP-Harbor-linux-x64-{number}.tar.gz", f"otp-harbor_{number}_amd64.deb",
-                "release-artifacts-v2.json", "release-artifacts-v2.json.signature", "appcast-v2.xml", "appcast-v2.xml.signature"]
+                "release-artifacts-v2.json", "release-artifacts-v2.json.signature", "appcast-v2.xml", "appcast-v2.xml.signature",
+                "appcast-v3.xml", "appcast-v3.xml.signature"]
     if family == 'android':
         stable_tag('android-v' + number)
         return [f"OTP-Harbor-android-universal-{number}.apk", "android-release.json", "release-artifacts-v2.json", "SHA256SUMS"]

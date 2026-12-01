@@ -7,7 +7,10 @@ Reads GitHub release JSON, ignores drafts and invalid tags, requires both appcas
 #>
 param(
     [Parameter(Mandatory = $true)]
-    [string]$ReleasesJsonPath
+    [string]$ReleasesJsonPath,
+
+    [ValidatePattern('^v\d+\.\d+\.\d+$')]
+    [string]$BridgeTag
 )
 
 $ErrorActionPreference = "Stop"
@@ -42,5 +45,16 @@ $candidates = foreach ($release in $releases) {
 
 $selected = $candidates | Sort-Object Version -Descending | Select-Object -First 1
 if ($null -ne $selected) {
+    if ($BridgeTag) {
+        $number = [version]$BridgeTag.Substring(1)
+        $bridge = [version]::new($number.Major, $number.Minor, $number.Build, 65535)
+        if ($selected.Version -ge $bridge) {
+            if (-not ($candidates | Where-Object Tag -CEQ $BridgeTag)) {
+                throw 'No original feed is available for the reviewed bridge tag.'
+            }
+            Write-Output $BridgeTag
+            return
+        }
+    }
     Write-Output $selected.Tag
 }

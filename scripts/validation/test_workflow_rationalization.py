@@ -23,7 +23,8 @@ def jobs(text):
 class WorkflowRationalizationTests(unittest.TestCase):
     def test_administration_contract_preserves_checks_and_protects_both_tag_namespaces(self):
         contract = json.loads((ROOT / 'docs/release/administration-contract.json').read_text())
-        self.assertIn('PROPOSED ONLY', contract['status'])
+        self.assertIn('Credential retirement and production activation require separate owner authorization.',
+                      contract['status'])
         rules = contract['tagRuleset']['body']
         self.assertEqual('active', rules['enforcement'])
         self.assertEqual({'refs/tags/v*', 'refs/tags/android-v*'}, set(rules['conditions']['ref_name']['include']))
@@ -155,6 +156,8 @@ class WorkflowRationalizationTests(unittest.TestCase):
         release = read('release.yml')
         desktop = jobs(release)['desktop_metadata']
         for name in ('NETSPARKLE_PUBLIC_KEY', 'NETSPARKLE_PRIVATE_KEY'):
+            self.assertIn(f"github.ref == 'refs/heads/master' && inputs.prepare_bridge && inputs.mode == 'approval' && secrets.{name}", desktop)
+        for name in ('NETSPARKLE_NEXT_PUBLIC_KEY', 'NETSPARKLE_NEXT_PRIVATE_KEY'):
             self.assertIn(f"github.ref == 'refs/heads/master' && inputs.mode != 'validate' && secrets.{name}", desktop)
         self.assertNotIn('secrets.NETSPARKLE_', jobs(release)['android_metadata'])
         unsigned = jobs(read('reusable-release-metadata.yml'))['desktop-validation']
@@ -175,7 +178,8 @@ class WorkflowRationalizationTests(unittest.TestCase):
             'reusable-android-package.yml': {'ANDROID_SIGNING_KEYSTORE_BASE64', 'ANDROID_SIGNING_KEY_ALIAS',
                                              'ANDROID_SIGNING_STORE_PASSWORD', 'ANDROID_SIGNING_KEY_PASSWORD'},
             'reusable-promote.yml': {'RELEASE_APP_PRIVATE_KEY'},
-            'reusable-release-metadata.yml': {'NETSPARKLE_PUBLIC_KEY', 'NETSPARKLE_PRIVATE_KEY'},
+            'reusable-release-metadata.yml': {'NETSPARKLE_PUBLIC_KEY', 'NETSPARKLE_PRIVATE_KEY',
+                                              'NETSPARKLE_NEXT_PUBLIC_KEY', 'NETSPARKLE_NEXT_PRIVATE_KEY'},
             'reusable-store-submission.yml': {'STORE_CLIENT_SECRET'},
         }
         covered = set()
@@ -194,7 +198,9 @@ class WorkflowRationalizationTests(unittest.TestCase):
                     self.assertEqual(slots[call[1]], set(bindings))
                     for name in slots[call[1]]:
                         if call[1] == 'reusable-release-metadata.yml':
-                            self.assertIn(f"inputs.mode != 'validate' && secrets.{name}", bindings[name])
+                            boundary = ("inputs.mode != 'validate'" if '_NEXT_' in name
+                                        else "inputs.prepare_bridge && inputs.mode == 'approval'")
+                            self.assertIn(f"{boundary} && secrets.{name}", bindings[name])
                         else:
                             self.assertEqual(f'${{{{ secrets.{name} }}}}', bindings[name])
                             self.assertIn(f'      {name}:\n        required: true', read(call[1]))
@@ -205,6 +211,19 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertNotRegex(recovery, r'Resolve-ReleasePlan|New-MicrosoftStoreMsix|New-AndroidRelease|dotnet (publish|build)')
         self.assertIn('Test-CandidateOrigin.ps1', recovery)
         self.assertIn('Original approved candidate.json SHA-256', recovery)
+
+    def test_bridge_retains_attested_candidate_without_publication(self):
+        release = jobs(read('release.yml'))
+        self.assertIn("environment: release-production", release['bridge_approval'])
+        self.assertIn("needs.bridge_approval.result == 'success'", release['desktop_metadata'])
+        self.assertIn("$required += 'bridge_approval'", release['candidate'])
+        self.assertIn("actions/attest-build-provenance@", release['candidate'])
+        for name in ('publish_desktop', 'publish_android', 'store'):
+            self.assertIn('!inputs.prepare_bridge', release[name])
+        recovery = jobs(read('release-recovery.yml'))
+        self.assertIn("'store-status','inspect-desktop'", recovery['inspect'])
+        for name in ('github', 'store', 'metadata'):
+            self.assertNotIn('inspect-desktop', recovery[name])
 
     def test_legacy_credential_retirement_is_trusted_policy_not_an_operator_bypass(self):
         release = read('release.yml')

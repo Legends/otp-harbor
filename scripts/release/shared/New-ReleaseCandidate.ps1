@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 $plan = Get-Content -LiteralPath $PlanPath -Raw | ConvertFrom-Json
 $required = @('plan', 'validation', 'security')
 $optional = @()
+if ($plan.prepareBridge) { $required += 'bridge_approval' } else { $optional += 'bridge_approval' }
 if ($plan.desktopVersion) { $required += @('desktop', 'desktop_metadata') } else { $optional += @('desktop', 'desktop_metadata') }
 if ($plan.androidVersion -and $plan.productionEligible) { $required += @('android', 'android_metadata') } else { $optional += @('android', 'android_metadata') }
 & (Join-Path $PSScriptRoot 'Test-ReleaseGate.ps1') -NeedsJson $NeedsJson -Required $required -Optional $optional

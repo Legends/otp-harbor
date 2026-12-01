@@ -431,23 +431,37 @@ or submission workflow is installed.
 
 ## Finalized administration and legacy retirement
 
-The proposed settings are in [administration-contract.json](administration-contract.json).
+The applied GitHub configuration is in [administration-contract.json](administration-contract.json).
 Production preflight requires exact custom master-only environment policies, no tag
-exceptions and no environment administrator bypass. Required owner approvals preserve
-the documented solo-maintainer model; they are not independent two-person review.
-No administrative setting has been applied in this PR. Automatic promotion stays disabled.
+exceptions and no environment administrator bypass. GitHub readback on 2026-12-01
+confirmed the policies for all eight delivery environments, strict master checks,
+active update and deletion rules for both release tag namespaces, and immutability
+for future releases. The sole designated reviewer can approve environment runs they
+dispatch. Automatic promotion stays disabled.
 
 Current-source legacy publishers and RC publication are removed. Historical tagged
-workflow definitions and the untouched maintenance branch still exist. Migrate the
-same NetSparkle identity into the protected signing environment and verify equivalence
-before retiring repository-level copies; do not activate production while old definitions
-can still access those keys. Move the existing GH_PAT identity into the metadata
-environment and retire its repository copy before production. A later scoped App
-replacement must prove equivalent protected-branch/PR/dispatch behavior. See the rationalization runbook for
-manual verified-candidate Store handoff, independent recovery and exact operator commands.
+workflow definitions and the archived maintenance branch remain available for provenance.
+The historical application CI/release workflow registration was deleted.
+[Protected NetSparkle custody rehearsal 46622741930](https://github.com/Legends/otp-harbor/actions/runs/46622741930)
+verified the original and staged replacement keys with disposable challenges.
+The original repository private key must remain until the
+[signing transition](../security/NETSPARKLE_CUSTODY_TRANSITION.md) can retain a
+verified, recoverable bridge candidate. The owner confirmed the historical Windows
+certificate password is obsolete in the Store-signed distribution. Retire each
+repository copy only with its approved scope and evidence.
+
+The scoped metadata writer passed the disposable draft and branch rehearsal.
+The next real metadata update verifies the protected-branch push and website
+dispatch. A later scoped App replacement must prove equivalent protected-branch,
+pull request and dispatch behavior. The Store
+handoff uses the verified MSIX and manual Partner Center submission unless the
+owner opts in to API provisioning. See the rationalization runbook for recovery
+and exact operator commands.
+[Metadata writer rehearsal 46626993479](https://github.com/Legends/otp-harbor/actions/runs/46626993479)
 
 Production planning and mutating recovery also require the trusted repository policy
-`LEGACY_RELEASE_CREDENTIALS_RETIRED=true`. It defaults closed and is not a workflow input.
+`LEGACY_RELEASE_CREDENTIALS_RETIRED=true`. The current value is false and the
+workflow takes this authorization from repository policy.
 Only set it after an authorized administrator verifies environment custody/equivalence
 and removal of legacy repository signing/writer copies. It is an explicit owner
 attestation, not a claim that a normal Actions token can inspect secret administration.

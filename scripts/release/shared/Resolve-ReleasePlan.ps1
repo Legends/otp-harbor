@@ -6,6 +6,7 @@ param(
     [string]$AndroidVersion = 'auto',
     [ValidateSet('validate', 'approval', 'automatic')][string]$Mode = 'approval',
     [ValidateSet('prepare', 'submit')][string]$StoreAction = 'prepare',
+    [switch]$PrepareBridge,
     [string]$OutputPath = 'release-plan.json'
 )
 Set-StrictMode -Version Latest
@@ -23,8 +24,16 @@ if ($env:GITHUB_SHA -cnotmatch '^[0-9a-f]{40}$' -or ($Mode -ne 'validate' -and $
 $actualSource = & git rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $actualSource -cne $env:GITHUB_SHA) { throw 'Checked-out source differs from the release request.' }
 
+if ($PrepareBridge) {
+    $policy = & (Join-Path $PSScriptRoot 'Get-NetSparkleReleasePolicy.ps1')
+    if ($Scope -cne 'desktop' -or $Mode -cne 'approval' -or $StoreAction -cne 'prepare' -or
+        $env:GITHUB_REPOSITORY -cne 'Legends/otp-harbor' -or "v$DesktopVersion" -cne $policy.bridgeTag -or
+        $env:LEGACY_RELEASE_CREDENTIALS_RETIRED -ceq 'true') {
+        throw 'Bridge preparation requires the reviewed desktop tag on trusted master before retirement.'
+    }
+}
 if ($Mode -ne 'validate') {
-    if ($env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true') {
+    if (-not $PrepareBridge -and $env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true') {
         throw 'Production remains disabled until an administrator verifies legacy repository credential retirement and sets LEGACY_RELEASE_CREDENTIALS_RETIRED=true.'
     }
     & (Join-Path $PSScriptRoot 'Test-ReleaseTagProtection.ps1') -Scope $Scope
@@ -44,9 +53,10 @@ if ($Mode -ne 'validate') {
     }
 }
 
+$githubReleases = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ForEach-Object { $_ })
 $state = @{
     tags = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/git/matching-refs/tags" | ForEach-Object { $_ })
-    releases = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ForEach-Object { $_ })
+    releases = $githubReleases
     artifacts = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/actions/artifacts?per_page=100" | ForEach-Object { $_.artifacts })
 }
 if ($Scope -ne 'mobile') {
@@ -65,12 +75,21 @@ try {
     & python (Join-Path $PSScriptRoot 'release_plan.py') --state $statePath --output $OutputPath `
         --scope $Scope --desktop $DesktopVersion --android $AndroidVersion --mode $Mode --store-action $StoreAction `
         --source $env:GITHUB_SHA --ref $env:GITHUB_REF --run-id $env:GITHUB_RUN_ID --attempt $env:GITHUB_RUN_ATTEMPT `
-        --automatic-enabled $(if ($env:RELEASE_AUTOMATIC_PROMOTION_ENABLED -ceq 'true') { 'true' } else { 'false' })
+        --automatic-enabled $(if ($env:RELEASE_AUTOMATIC_PROMOTION_ENABLED -ceq 'true') { 'true' } else { 'false' }) `
+        --prepare-bridge $(if ($PrepareBridge) { 'true' } else { 'false' })
     if ($LASTEXITCODE -ne 0) { throw 'Release plan rejected.' }
 }
 finally { if (Test-Path -LiteralPath $statePath) { Remove-Item -LiteralPath $statePath -Force } }
 $plan = Get-Content -LiteralPath $OutputPath -Raw | ConvertFrom-Json
 if ($plan.desktopVersion) {
+    if ($Mode -ne 'validate' -and -not $PrepareBridge) {
+        $policy = & (Join-Path $PSScriptRoot 'Get-NetSparkleReleasePolicy.ps1')
+        $bridge = @($githubReleases | Where-Object { $_.tag_name -ceq $policy.bridgeTag -and $_.draft -eq $false -and $_.prerelease -eq $false })
+        if ($bridge.Count -ne 1 -or -not $bridge[0].immutable -or
+            [version]$plan.desktopVersion -le [version]$policy.bridgeTag.Substring(1)) {
+            throw 'Normal desktop releases require the published immutable bridge release.'
+        }
+    }
     $storeVersion = & (Join-Path $PSScriptRoot '../windows/Get-MicrosoftStoreVersion.ps1') -ReleaseTag "v$($plan.desktopVersion)"
     "store_version=$storeVersion" >> $env:GITHUB_OUTPUT
 }

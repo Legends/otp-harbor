@@ -1,20 +1,26 @@
 #requires -Version 7.0
+[CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$FilePath,
-    [Parameter(Mandatory)][string]$SignaturePath,
+    [Parameter(Mandatory, ParameterSetName = 'File')][string]$SignaturePath,
+    [Parameter(Mandatory, ParameterSetName = 'Text')][string]$SignatureText,
     [Parameter(Mandatory)][string]$PublicKey
 )
 
 $ErrorActionPreference = 'Stop'
 $file = Get-Item -LiteralPath $FilePath
 if ($file -isnot [IO.FileInfo]) { throw 'Signature verification requires a file.' }
-$signatureFile = Get-Item -LiteralPath $SignaturePath
-if ($signatureFile -isnot [IO.FileInfo] -or $signatureFile.Length -gt 256) {
-    throw 'Invalid Ed25519 signature file.'
+if ($PSCmdlet.ParameterSetName -eq 'File') {
+    $signatureFile = Get-Item -LiteralPath $SignaturePath
+    if ($signatureFile -isnot [IO.FileInfo] -or $signatureFile.Length -gt 256) {
+        throw 'Invalid Ed25519 signature file.'
+    }
+    $SignatureText = [IO.File]::ReadAllText($signatureFile.FullName)
 }
+if ($SignatureText.Length -gt 256) { throw 'Invalid Ed25519 signature length.' }
 try {
     $key = [Convert]::FromBase64String($PublicKey.Trim())
-    $signature = [Convert]::FromBase64String([IO.File]::ReadAllText($signatureFile.FullName).Trim())
+    $signature = [Convert]::FromBase64String($SignatureText.Trim())
 }
 catch [FormatException] {
     throw 'Invalid Ed25519 public key or signature encoding.'

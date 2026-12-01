@@ -6,7 +6,7 @@ on:
       target:
         description: Retry only the unsuccessful operation
         type: choice
-        options: [desktop, android, store, store-status, metadata]
+        options: [desktop, android, store, store-status, metadata, inspect-desktop]
         required: true
       original_run_id:
         description: Original Release OTP Harbor run ID
@@ -74,8 +74,12 @@ jobs:
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: |
-          & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:RECOVERY_TARGET -eq 'store-status')
+          & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:RECOVERY_TARGET -in @('store-status','inspect-desktop'))
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json
+          if ($env:RECOVERY_TARGET -ceq 'inspect-desktop') {
+            & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-ProductionCandidate.ps1" -Family desktop
+            'Immutable desktop candidate, portable trust settings, manifest and feed signatures verified.' >> $env:GITHUB_STEP_SUMMARY
+          }
           "mode=$($candidate.plan.mode)" >> $env:GITHUB_OUTPUT
           "Recovering candidate $($candidate.plan.candidateId) from source $($candidate.plan.sourceCommit). No rebuilding or version allocation." >> $env:GITHUB_STEP_SUMMARY
 

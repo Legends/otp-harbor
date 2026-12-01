@@ -17,6 +17,8 @@ param(
 
     [string]$AppcastUrl,
 
+    [string]$UpdatePublicKey,
+
     [switch]$FrameworkDependent,
 
     [switch]$DisableUpdates
@@ -64,6 +66,7 @@ Copy-Item -Path (Join-Path $resolvedPublish "*") -Destination $portableRoot -Rec
     -DistributionMode direct `
     -Channel $releaseChannel `
     -AppcastUrl $AppcastUrl `
+    -UpdatePublicKey $UpdatePublicKey `
     -DisableUpdates:$DisableUpdates
 $portableExecutable = Join-Path $portableRoot "TOTP.UI.Avalonia.Desktop"
 & chmod "+x" $portableExecutable

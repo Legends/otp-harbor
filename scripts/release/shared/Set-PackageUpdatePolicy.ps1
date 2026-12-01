@@ -19,6 +19,8 @@ param(
 
     [string]$AppcastUrl,
 
+    [string]$UpdatePublicKey,
+
     [switch]$DisableUpdates
 )
 
@@ -44,6 +46,13 @@ if (-not [string]::IsNullOrWhiteSpace($AppcastUrl)) {
         throw "AppcastUrl must be an absolute HTTPS URL."
     }
     $settings.AutoUpdate.AppcastUrl = $parsedAppcastUri.AbsoluteUri
+}
+if ($PSBoundParameters.ContainsKey('UpdatePublicKey') -and $UpdatePublicKey) {
+    if ($DistributionMode -cne 'direct' -or $Channel -cne 'stable' -or -not $AppcastUrl -or
+        [Convert]::FromBase64String($UpdatePublicKey).Length -ne 32) {
+        throw 'A replacement update pin requires a stable direct package and configured feed.'
+    }
+    $settings.AutoUpdate.PublicKey = $UpdatePublicKey
 }
 
 $settings.AutoUpdate.DistributionMode = $DistributionMode

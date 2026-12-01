@@ -7,6 +7,10 @@ on:
         required: false
       NETSPARKLE_PRIVATE_KEY:
         required: false
+      NETSPARKLE_NEXT_PUBLIC_KEY:
+        required: false
+      NETSPARKLE_NEXT_PRIVATE_KEY:
+        required: false
     inputs:
       family:
         type: string
@@ -20,6 +24,9 @@ on:
       mode:
         type: string
         required: true
+      prepare_bridge:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,10 +62,13 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_SOURCE: ${{ inputs.source_sha }}
-          RELEASE_MODE: ${{ inputs.mode }}
-          NETSPARKLE_PUBLIC_KEY: ${{ inputs.mode != 'validate' && secrets.NETSPARKLE_PUBLIC_KEY || '' }}
-          NETSPARKLE_PRIVATE_KEY: ${{ inputs.mode != 'validate' && secrets.NETSPARKLE_PRIVATE_KEY || '' }}
-        run: ./scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE -ValidateOnly:($env:RELEASE_MODE -eq 'validate')
+          PREPARE_BRIDGE: ${{ inputs.prepare_bridge }}
+          GH_TOKEN: ${{ github.token }}
+          NETSPARKLE_PUBLIC_KEY: ${{ inputs.prepare_bridge && secrets.NETSPARKLE_PUBLIC_KEY || '' }}
+          NETSPARKLE_PRIVATE_KEY: ${{ inputs.prepare_bridge && secrets.NETSPARKLE_PRIVATE_KEY || '' }}
+          NETSPARKLE_NEXT_PUBLIC_KEY: ${{ secrets.NETSPARKLE_NEXT_PUBLIC_KEY }}
+          NETSPARKLE_NEXT_PRIVATE_KEY: ${{ secrets.NETSPARKLE_NEXT_PRIVATE_KEY }}
+        run: ./scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: desktop-ready-${{ inputs.source_sha }}

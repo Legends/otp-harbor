@@ -36,7 +36,8 @@ def validate_plan(plan: dict) -> None:
                          android=plan["androidVersion"] or "auto", mode=plan["mode"],
                          store_action=plan["storeAction"], source=plan["sourceCommit"], ref=plan["sourceRef"],
                          occupied=[], run_id=plan["workflowRunId"], attempt=plan["workflowRunAttempt"],
-                         automatic_enabled=plan["mode"] == "automatic")
+                         automatic_enabled=plan["mode"] == "automatic",
+                         prepare_bridge=plan.get("prepareBridge") is True)
     if expected != plan:
         raise ValueError("Candidate release plan is inconsistent.")
 
@@ -103,7 +104,8 @@ def create_candidate(plan: dict, root: Path, artifacts: list[dict], evidence: di
                       "signing": "ed25519-manifest" if plan["productionEligible"] else "unsigned-validation", "channel": "github"}]
         safe_file(root, "desktop/release-artifacts-v2.json")
         if plan["productionEligible"]:
-            for name in ("release-artifacts-v2.json.signature", "appcast-v2.xml", "appcast-v2.xml.signature"):
+            for name in ("release-artifacts-v2.json.signature", "appcast-v2.xml", "appcast-v2.xml.signature",
+                         "appcast-v3.xml", "appcast-v3.xml.signature"):
                 safe_file(root, "desktop/" + name)
     if plan["androidVersion"]:
         if plan["productionEligible"]:
