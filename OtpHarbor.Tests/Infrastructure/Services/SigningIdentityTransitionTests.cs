@@ -16,9 +16,9 @@ public sealed class SigningIdentityTransitionTests
         using var replacement = Key.Create(SignatureAlgorithm.Ed25519);
         var oldPin = Convert.ToBase64String(original.PublicKey.Export(KeyBlobFormat.RawPublicKey));
         var newPin = Convert.ToBase64String(replacement.PublicKey.Export(KeyBlobFormat.RawPublicKey));
-        var legacyVersion = new Version(3, 0, 5);
-        var bridgeVersion = new Version(3, 0, 6);
-        var nextVersion = new Version(3, 0, 7);
+        var legacyVersion = new Version(3, 0, 5, legacyChannel == "rc" ? 1 : 65535);
+        var bridgeVersion = new Version(3, 0, 6, 65535);
+        var nextVersion = new Version(3, 0, 7, 65535);
         var bridgePayload = "synthetic bridge package"u8.ToArray();
         var nextPayload = "synthetic later package"u8.ToArray();
         var originalFeed = CreateSignedFeed(original, bridgeVersion, bridgePayload);
@@ -76,7 +76,7 @@ public sealed class SigningIdentityTransitionTests
             (replacement, replacementPublic, originalPublic)
         })
         {
-            var (feed, signature) = CreateSignedFeed(key, new Version(99, 0, 0), payload);
+            var (feed, signature) = CreateSignedFeed(key, new Version(99, 0, 0, 65535), payload);
             var request = new SignedAppcastCheckRequest(feed, signature, pin, new Version(1, 0, 0), "linux", "x64", true);
             Assert.Equal(SignedAppcastCheckStatus.UpdateAvailable, appcastVerifier.Verify(request).Status);
             Assert.Equal(SignedAppcastCheckStatus.InvalidSignature, appcastVerifier.Verify(request with { PublicKey = otherPin }).Status);
@@ -87,12 +87,13 @@ public sealed class SigningIdentityTransitionTests
     private static (byte[] Bytes, string Signature) CreateSignedFeed(Key key, Version version, byte[] payload)
     {
         var payloadSignature = Convert.ToBase64String(SignatureAlgorithm.Ed25519.Sign(key, payload));
+        var release = version.ToString(3);
         var bytes = Encoding.UTF8.GetBytes($"""
             <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
-              <channel><item><sparkle:version>{version}</sparkle:version>
-                <sparkle:os>linux</sparkle:os><sparkle:architecture>x64</sparkle:architecture>
-                <enclosure url="https://example.invalid/releases/download/v{version}/OTP-Harbor-linux-x64-{version}.tar.gz"
-                    sparkle:channel="stable" sparkle:edSignature="{payloadSignature}" />
+              <channel><item>
+                <enclosure url="https://example.invalid/releases/download/v{release}/OTP-Harbor-linux-x64-{release}.tar.gz"
+                    sparkle:version="{version}" sparkle:shortVersionString="{release}" sparkle:channel="stable"
+                    sparkle:os="linux" sparkle:architecture="x64" sparkle:edSignature="{payloadSignature}" />
               </item></channel>
             </rss>
             """);
