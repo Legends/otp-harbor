@@ -1,12 +1,15 @@
 # NetSparkle signing custody transition (phase 1)
 
-Status: rehearsal only. No signing identity has been activated by this change.
+Phase 1 verified both signing identities. The original key remains the
+production client trust pin.
 
 The owner reports that the original private key is unavailable locally, while the
 original GitHub repository signing secrets remain configured. The replacement key
 pair has been generated and backed up, and the owner reports provisioning
 `NETSPARKLE_NEXT_PUBLIC_KEY` and `NETSPARKLE_NEXT_PRIVATE_KEY` in the
-protected `release-signing` environment. Presence and usability are not yet verified.
+protected `release-signing` environment. The hosted rehearsal verified both
+identities and rejected the wrong key and modified challenge. GitHub recorded
+zero uploaded artifacts. [Protected rehearsal 46622741930](https://github.com/Legends/otp-harbor/actions/runs/46622741930)
 
 ## Rehearsal
 

@@ -450,12 +450,14 @@ verified, recoverable bridge candidate. The owner confirmed the historical Windo
 certificate password is obsolete in the Store-signed distribution. Retire each
 repository copy only with its approved scope and evidence.
 
-The metadata writer's environment credential is present. Verify its operations
-before retiring the repository copy. A later scoped App replacement must prove
-equivalent protected-branch, pull request and dispatch behavior. The Store
+The scoped metadata writer passed the disposable draft and branch rehearsal.
+The next real metadata update verifies the protected-branch push and website
+dispatch. A later scoped App replacement must prove equivalent protected-branch,
+pull request and dispatch behavior. The Store
 handoff uses the verified MSIX and manual Partner Center submission unless the
 owner opts in to API provisioning. See the rationalization runbook for recovery
 and exact operator commands.
+[Metadata writer rehearsal 46626993479](https://github.com/Legends/otp-harbor/actions/runs/46626993479)
 
 Production planning and mutating recovery also require the trusted repository policy
 `LEGACY_RELEASE_CREDENTIALS_RETIRED=true`. The current value is false and the
