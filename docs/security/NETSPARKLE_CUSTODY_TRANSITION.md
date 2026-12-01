@@ -1,7 +1,8 @@
 # NetSparkle signing custody transition (phase 1)
 
-Phase 1 verified both signing identities. The original key remains the
-production client trust pin.
+Both signing identities passed rehearsal. Desktop v3.0.6 is the immutable
+bridge release. Earlier clients use the original pin and the bridge and later
+portable clients use the replacement pin. [Desktop bridge release](https://github.com/Legends/otp-harbor/releases/tag/v3.0.6)
 
 The owner reports that the original private key is unavailable locally, while the
 original GitHub repository signing secrets remain configured. The replacement key
@@ -42,6 +43,11 @@ Do not repurpose the rehearsal, existing validation-only candidates, or historic
 workflows for publication.
 
 ## Bridge release
+
+The preparation, read-only inspection, and protected promotion have completed.
+The original repository signing credentials were retired after the approved
+candidate was independently verified and backed up. The following commands
+record the completed procedure for the pinned bridge version.
 
 The existing stable Linux client reads `appcast-v2.xml` from the latest GitHub
 Release and accepts only the original key. Historical RC clients accept that
