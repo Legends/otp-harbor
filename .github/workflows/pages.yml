@@ -109,11 +109,6 @@ jobs:
             "$RUNNER_TEMP/otp-marketing-venv/bin/python" scripts/marketing/Validate-MarketingAssets.py --require-captures
           fi
 
-      - name: Setup .NET SDK for signed-feed verification
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
-        with:
-          dotnet-version: "10.0.404"
-
       - name: Test preview switching and full-size dialogs in Chromium
         shell: bash
         run: |
@@ -190,22 +185,11 @@ jobs:
             --pattern 'appcast-v2.xml.signature' `
             --dir $feedDirectory
 
-          dotnet tool install --global NetSparkleUpdater.Tools.AppCastGenerator --version 2.9.0
           $settings = Get-Content OtpHarbor.UI.Avalonia.Desktop/appsettings.json -Raw | ConvertFrom-Json
-          $keyDirectory = Join-Path $env:RUNNER_TEMP 'netsparkle-public-key'
-          New-Item -ItemType Directory -Path $keyDirectory | Out-Null
-          [IO.File]::WriteAllText(
-            (Join-Path $keyDirectory 'NetSparkle_Ed25519.pub'),
-            $settings.AutoUpdate.PublicKey.Trim(),
-            [Text.Encoding]::ASCII)
-          $signature = (Get-Content (Join-Path $feedDirectory 'appcast-v2.xml.signature') -Raw).Trim()
-          netsparkle-generate-appcast `
-            --verify (Join-Path $feedDirectory 'appcast-v2.xml') `
-            --signature $signature `
-            --key-path $keyDirectory
-          if ($LASTEXITCODE -ne 0) {
-            throw "The selected public update feed has an invalid Ed25519 signature."
-          }
+          ./scripts/release/shared/Test-Ed25519Signature.ps1 `
+            -FilePath (Join-Path $feedDirectory 'appcast-v2.xml') `
+            -SignaturePath (Join-Path $feedDirectory 'appcast-v2.xml.signature') `
+            -PublicKey $settings.AutoUpdate.PublicKey
 
           [xml]$appcast = Get-Content (Join-Path $feedDirectory 'appcast-v2.xml') -Raw
           $enclosures = @($appcast.SelectNodes('//enclosure'))
