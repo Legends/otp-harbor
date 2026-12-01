@@ -85,3 +85,6 @@ finally {
     $private = $null
     if (Test-Path -LiteralPath $directory) { Remove-Item -LiteralPath $directory -Recurse -Force }
 }
+
+# The Actions PowerShell wrapper otherwise inherits the expected negative OpenSSL status.
+exit 0
