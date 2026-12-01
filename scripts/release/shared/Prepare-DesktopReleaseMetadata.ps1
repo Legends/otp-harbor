@@ -58,19 +58,12 @@ try {
       -ManifestPath release-assets/release-artifacts-v2.json `
       -BaseDownloadUrl $baseUrl
 
-    $feedSignature = (Get-Content release-feed/appcast-v2.xml.signature -Raw).Trim()
-    netsparkle-generate-appcast `
-      --verify release-feed/appcast-v2.xml `
-      --signature $feedSignature `
-      --key-path $keyDirectory
-    if ($LASTEXITCODE -ne 0) { throw "Avalonia appcast signature verification failed." }
-
-    $manifestSignature = (Get-Content release-assets/release-artifacts-v2.json.signature -Raw).Trim()
-    netsparkle-generate-appcast `
-      --verify release-assets/release-artifacts-v2.json `
-      --signature $manifestSignature `
-      --key-path $keyDirectory
-    if ($LASTEXITCODE -ne 0) { throw "Artifact manifest signature verification failed." }
+    & (Join-Path $PSScriptRoot 'Test-Ed25519Signature.ps1') `
+      -FilePath release-feed/appcast-v2.xml -SignaturePath release-feed/appcast-v2.xml.signature `
+      -PublicKey $expectedPublicKey
+    & (Join-Path $PSScriptRoot 'Test-Ed25519Signature.ps1') `
+      -FilePath release-assets/release-artifacts-v2.json -SignaturePath release-assets/release-artifacts-v2.json.signature `
+      -PublicKey $expectedPublicKey
 
     Copy-Item release-feed/appcast-v2.xml release-assets/
     Copy-Item release-feed/appcast-v2.xml.signature release-assets/

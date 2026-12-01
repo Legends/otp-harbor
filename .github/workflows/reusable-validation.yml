@@ -134,6 +134,10 @@ jobs:
         if: runner.os == 'Linux'
         run: bash scripts/validation/Test-BuildReuse.sh
 
+      - name: Validate release signature verification
+        if: runner.os == 'Linux'
+        run: python3 -m unittest discover -s scripts/validation -p test_release_ed25519.py
+
       - name: Restore Avalonia desktop host
         run: dotnet restore OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --nologo --verbosity minimal --configfile NuGet.config
 

@@ -9,14 +9,10 @@ $manifest = Get-Content "$directory/release-artifacts-v2.json" -Raw | ConvertFro
 $number = if ($Family -eq 'desktop') { $plan.desktopVersion } else { $plan.androidVersion }
 if ($manifest.sourceCommit -cne $plan.sourceCommit -or $manifest.releaseVersion -cne $number) { throw 'Release manifest identity mismatch.' }
 if ($Family -eq 'desktop') {
-    $keyDirectory = Join-Path $env:RUNNER_TEMP 'otp-release-verification-key'
-    New-Item -ItemType Directory -Path $keyDirectory -Force | Out-Null
     $settings = Get-Content (Join-Path $PSScriptRoot '../../../OtpHarbor.UI.Avalonia.Desktop/appsettings.json') -Raw | ConvertFrom-Json
-    [IO.File]::WriteAllText((Join-Path $keyDirectory 'NetSparkle_Ed25519.pub'), $settings.AutoUpdate.PublicKey.Trim(), [Text.Encoding]::ASCII)
     foreach ($name in @('release-artifacts-v2.json', 'appcast-v2.xml')) {
-        $signature = (Get-Content "$directory/$name.signature" -Raw).Trim()
-        & netsparkle-generate-appcast --verify "$directory/$name" --signature $signature --key-path $keyDirectory
-        if ($LASTEXITCODE -ne 0) { throw 'Production update metadata signature verification failed.' }
+        & (Join-Path $PSScriptRoot 'Test-Ed25519Signature.ps1') `
+            -FilePath "$directory/$name" -SignaturePath "$directory/$name.signature" -PublicKey $settings.AutoUpdate.PublicKey
     }
     & (Join-Path $PSScriptRoot 'Test-AvaloniaAppcast.ps1') -AppcastPath "$directory/appcast-v2.xml" `
         -ManifestPath "$directory/release-artifacts-v2.json" -BaseDownloadUrl "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$number/"
