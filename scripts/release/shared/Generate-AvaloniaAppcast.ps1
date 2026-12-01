@@ -88,7 +88,7 @@ foreach ($artifact in $directArtifacts | Sort-Object operatingSystem, architectu
     $artifactPath = Join-Path $resolvedArtifacts $artifact.fileName
     $signatureOutput = & netsparkle-generate-appcast `
         --generate-signature $artifactPath `
-        --key-path $keyDirectory
+        --key-path $keyDirectory 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "Could not sign release artifact $($artifact.fileName)."
     }
@@ -153,7 +153,7 @@ try { $xml.Save($writer) } finally { $writer.Dispose() }
 
 $appcastSignatureOutput = & netsparkle-generate-appcast `
     --generate-signature $appcastPath `
-    --key-path $keyDirectory
+    --key-path $keyDirectory 2>&1
 if ($LASTEXITCODE -ne 0) {
     throw "Could not sign the Avalonia appcast."
 }
@@ -177,7 +177,7 @@ $signaturePath = "$appcastPath.signature"
 
 $manifestSignatureOutput = & netsparkle-generate-appcast `
     --generate-signature $resolvedManifest `
-    --key-path $keyDirectory
+    --key-path $keyDirectory 2>&1
 if ($LASTEXITCODE -ne 0) {
     throw "Could not sign the release artifact manifest."
 }

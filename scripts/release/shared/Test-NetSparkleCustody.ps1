@@ -10,7 +10,7 @@ if ($env:GITHUB_REPOSITORY -cne 'Legends/otp-harbor' -or
 $root = Join-Path $PSScriptRoot '../../..'
 $policy = Get-Content (Join-Path $root 'docs/release/netsparkle-transition.json') -Raw | ConvertFrom-Json
 $settings = Get-Content (Join-Path $root 'OtpHarbor.UI.Avalonia.Desktop/appsettings.json') -Raw | ConvertFrom-Json
-if ($policy.schemaVersion -ne 1 -or $policy.state -cne 'rehearsal-only' -or
+if ($policy.schemaVersion -ne 1 -or $policy.state -cne 'bridge' -or
     $policy.originalPublicKey -cne $settings.AutoUpdate.PublicKey -or
     $policy.originalPublicKey -ceq $policy.replacementPublicKey) {
     throw 'Unexpected signing transition policy or embedded trust identity.'

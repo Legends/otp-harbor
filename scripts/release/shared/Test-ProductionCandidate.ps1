@@ -9,13 +9,7 @@ $manifest = Get-Content "$directory/release-artifacts-v2.json" -Raw | ConvertFro
 $number = if ($Family -eq 'desktop') { $plan.desktopVersion } else { $plan.androidVersion }
 if ($manifest.sourceCommit -cne $plan.sourceCommit -or $manifest.releaseVersion -cne $number) { throw 'Release manifest identity mismatch.' }
 if ($Family -eq 'desktop') {
-    $settings = Get-Content (Join-Path $PSScriptRoot '../../../OtpHarbor.UI.Avalonia.Desktop/appsettings.json') -Raw | ConvertFrom-Json
-    foreach ($name in @('release-artifacts-v2.json', 'appcast-v2.xml')) {
-        & (Join-Path $PSScriptRoot 'Test-Ed25519Signature.ps1') `
-            -FilePath "$directory/$name" -SignaturePath "$directory/$name.signature" -PublicKey $settings.AutoUpdate.PublicKey
-    }
-    & (Join-Path $PSScriptRoot 'Test-AvaloniaAppcast.ps1') -AppcastPath "$directory/appcast-v2.xml" `
-        -ManifestPath "$directory/release-artifacts-v2.json" -BaseDownloadUrl "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$number/"
+    & (Join-Path $PSScriptRoot 'Test-NetSparkleDesktopBundle.ps1') -Directory $directory -ReleaseTag "v$number" -PrepareBridge:($plan.prepareBridge -eq $true)
 }
 else {
     $metadata = Get-Content "$directory/android-release.json" -Raw | ConvertFrom-Json

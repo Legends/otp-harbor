@@ -13,10 +13,10 @@ zero uploaded artifacts. [Protected rehearsal 46622741930](https://github.com/Le
 
 ## Rehearsal
 
-After review and merge to master, manually dispatch **Rehearse NetSparkle signing
-custody** on master. This workflow checks the existing environment boundary,
-uses the pinned NetSparkle tool to sign fresh non-release challenges with
-each identity independently. OpenSSL verifies the challenge with the reviewed
+Before retiring the original repository keys, **Rehearse NetSparkle signing
+custody** on master can verify both configured identities. This workflow checks
+the signing environment and uses the pinned NetSparkle tool to sign fresh
+non-release challenges with each identity. OpenSSL verifies the challenge with the reviewed
 public key and must reject the wrong key and modified challenge. No credential,
 challenge, signature, or package is uploaded. No tag, release, or production
 candidate is created. The workflow retains only its pass/fail logs and summary.
@@ -38,11 +38,10 @@ path that signs an exact immutable transition payload with the original identity
 before retirement, independently verifies the payload and candidate provenance,
 and enables promotion only after the existing retirement and manual approval
 conditions are satisfied. Its package must embed the replacement public key.
-The preparation-only path and promotion handoff are NOT implemented in this phase.
 Do not repurpose the rehearsal, existing validation-only candidates, or historical
 workflows for publication.
 
-## Compatibility plan for phase 2
+## Bridge release
 
 The existing stable Linux client reads `appcast-v2.xml` from the latest GitHub
 Release and accepts only the original key. Historical RC clients accept that
@@ -70,13 +69,36 @@ deployment approval. Normal release processing must reject a missing or changed
 legacy bridge pair. Version selection remains with the release planner.
 
 The compatibility tests use synthetic keys and the shipped verifier for both
-legacy channels. The two-endpoint publication, Pages selection and candidate
-handoff require implementation and an end-to-end validation rehearsal. The
-embedded client key and every public endpoint remain as provisioned for phase 1.
+legacy channels. The Linux workflow also rehearses the signing and verification
+scripts with disposable keys and an immutable-release fixture.
+
+1. Prepare the version pinned in `netsparkle-transition.json` on protected master.
+   The `release-production` environment approves preparation before signing.
+   This run retains and attests a candidate without publishing it.
+
+   ```powershell
+   gh workflow run release.yml --ref master -f scope=desktop -f desktop_version=3.0.6 -f mode=approval -f store_action=prepare -f prepare_bridge=true
+   ```
+
+2. Record the original run ID, candidate artifact ID and manifest SHA-256 from
+   the run. Use the read-only `inspect-desktop` recovery target to verify
+   provenance, the packaged update pin and URL, the manifest, and both feed and
+   payload signatures. Retain a verified backup of the exact candidate before
+   retiring the original key.
+
+   ```powershell
+   gh workflow run release-recovery.yml --ref master -f target=inspect-desktop -f original_run_id=RUN -f candidate_artifact_id=ARTIFACT -f candidate_sha256=DIGEST
+   ```
+
+3. Retire the approved repository credentials and read back their absence.
+   Set the retirement attestation only after the verification succeeds. Use
+   the same recovery inputs with `target=desktop` and the separate deployment
+   approval to publish the retained candidate. Normal desktop preparation
+   requires the immutable bridge release to be publicly available first.
 
 Store/DEB packages disable application-owned updates. Android signing remains
 independent. The owner has deferred Store API provisioning in favor of manual
 MSIX submission; this rehearsal does not require Store credentials.
 
-Keep all production activation flags disabled. No credential retirement or
-production release is authorized by rehearsal success.
+Automatic promotion stays disabled. Preparation and promotion have independent
+authorization checkpoints.

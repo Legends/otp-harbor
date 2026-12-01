@@ -16,6 +16,15 @@ class ReleasePlanTests(unittest.TestCase):
                     run_id="123", attempt="1")
         return plan.make_plan(**(args | changes))
 
+    def test_bridge_requires_explicit_desktop_approval_and_never_store_submission(self):
+        explicit = dict(scope="desktop", desktop="3.10.1", prepare_bridge=True)
+        self.assertTrue(self.make(**explicit)["prepareBridge"])
+        self.assertNotIn("prepareBridge", self.make())
+        for invalid in ({"mode": "validate"}, {"mode": "automatic", "automatic_enabled": True},
+                        {"scope": "all"}, {"store_action": "submit"}, {"desktop": "auto"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.make(**(explicit | invalid))
+
     def test_scopes_and_independent_versions(self):
         for scope, platforms, desktop, android in (
             ("all", ["windows", "linux", "android"], "3.10.1", "3.0.7"),

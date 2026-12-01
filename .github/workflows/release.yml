@@ -26,6 +26,10 @@ on:
         options: [prepare, submit]
         default: prepare
         description: Retain Store MSIX or submit after authorization
+      prepare_bridge:
+        type: boolean
+        default: false
+        description: Prepare the reviewed desktop signing bridge without publication
 
 permissions:
   contents: read
@@ -64,9 +68,10 @@ jobs:
           ANDROID_VERSION: ${{ inputs.android_version }}
           RELEASE_MODE: ${{ inputs.mode }}
           STORE_ACTION: ${{ inputs.store_action }}
+          PREPARE_BRIDGE: ${{ inputs.prepare_bridge }}
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
-        run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION
+        run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
       - name: Reserve candidate versions in immutable workflow evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -148,21 +153,41 @@ jobs:
       source_sha: ${{ github.sha }}
       mode: ${{ inputs.mode }}
 
-  desktop_metadata:
+  bridge_approval:
+    name: Authorize preparation of the signing bridge
     needs: [plan, desktop]
-    if: always() && inputs.scope != 'mobile' && needs.plan.result == 'success' && needs.desktop.result == 'success'
+    if: github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master' && inputs.prepare_bridge
+    runs-on: ubuntu-24.04
+    environment: release-production
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Recheck the protected approval policy
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name release-production -RequireApproval
+      - run: echo 'Authorized preparation of the reviewed desktop signing bridge. Publication is disabled for this run.'
+
+  desktop_metadata:
+    needs: [plan, desktop, bridge_approval]
+    if: always() && inputs.scope != 'mobile' && needs.plan.result == 'success' && needs.desktop.result == 'success' && (!inputs.prepare_bridge || needs.bridge_approval.result == 'success')
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/reusable-release-metadata.yml
     secrets:
-      NETSPARKLE_PUBLIC_KEY: ${{ github.ref == 'refs/heads/master' && inputs.mode != 'validate' && secrets.NETSPARKLE_PUBLIC_KEY || '' }}
-      NETSPARKLE_PRIVATE_KEY: ${{ github.ref == 'refs/heads/master' && inputs.mode != 'validate' && secrets.NETSPARKLE_PRIVATE_KEY || '' }}
+      NETSPARKLE_PUBLIC_KEY: ${{ github.ref == 'refs/heads/master' && inputs.prepare_bridge && inputs.mode == 'approval' && secrets.NETSPARKLE_PUBLIC_KEY || '' }}
+      NETSPARKLE_PRIVATE_KEY: ${{ github.ref == 'refs/heads/master' && inputs.prepare_bridge && inputs.mode == 'approval' && secrets.NETSPARKLE_PRIVATE_KEY || '' }}
+      NETSPARKLE_NEXT_PUBLIC_KEY: ${{ github.ref == 'refs/heads/master' && inputs.mode != 'validate' && secrets.NETSPARKLE_NEXT_PUBLIC_KEY || '' }}
+      NETSPARKLE_NEXT_PRIVATE_KEY: ${{ github.ref == 'refs/heads/master' && inputs.mode != 'validate' && secrets.NETSPARKLE_NEXT_PRIVATE_KEY || '' }}
     with:
       family: desktop
       release_tag: ${{ needs.plan.outputs.desktop_tag }}
       source_sha: ${{ github.sha }}
       mode: ${{ inputs.mode }}
+      prepare_bridge: ${{ inputs.prepare_bridge }}
 
   android_metadata:
     needs: [plan, android]
@@ -179,7 +204,7 @@ jobs:
 
   candidate:
     if: always()
-    needs: [plan, validation, security, desktop, android, desktop_metadata, android_metadata]
+    needs: [plan, validation, security, desktop, android, desktop_metadata, android_metadata, bridge_approval]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -203,9 +228,11 @@ jobs:
           GATE_RESULTS: ${{ toJSON(needs) }}
           RELEASE_SCOPE: ${{ inputs.scope }}
           RELEASE_MODE: ${{ inputs.mode }}
+          PREPARE_BRIDGE: ${{ inputs.prepare_bridge }}
         run: |
           $required = @('plan', 'validation', 'security')
           $optional = @()
+          if ($env:PREPARE_BRIDGE -ceq 'true') { $required += 'bridge_approval' } else { $optional += 'bridge_approval' }
           if ($env:RELEASE_SCOPE -ne 'mobile') { $required += @('desktop', 'desktop_metadata') } else { $optional += @('desktop', 'desktop_metadata') }
           if ($env:RELEASE_SCOPE -ne 'desktop' -and $env:RELEASE_MODE -ne 'validate') { $required += @('android', 'android_metadata') } else { $optional += @('android', 'android_metadata') }
           ./scripts/release/shared/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional
@@ -249,7 +276,7 @@ jobs:
         id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: release-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          name: release-candidate-${{ github.run_id }}-${{ fromJSON(needs.plan.outputs.plan).workflowRunAttempt }}
           path: |
             candidate.json
             candidate-payload/
@@ -258,7 +285,7 @@ jobs:
 
   publish_desktop:
     needs: [plan, candidate]
-    if: inputs.scope != 'mobile' && inputs.mode != 'validate'
+    if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
     permissions:
       contents: write
       actions: read
@@ -275,7 +302,7 @@ jobs:
 
   publish_android:
     needs: [plan, candidate]
-    if: inputs.scope != 'desktop' && inputs.mode != 'validate'
+    if: inputs.scope != 'desktop' && inputs.mode != 'validate' && !inputs.prepare_bridge
     permissions:
       contents: write
       actions: read
@@ -292,7 +319,7 @@ jobs:
 
   store:
     needs: [plan, candidate]
-    if: inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile'
+    if: inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile' && !inputs.prepare_bridge
     permissions:
       contents: read
       actions: read
@@ -319,7 +346,7 @@ jobs:
 
   summary:
     if: always()
-    needs: [plan, validation, security, distribution_diagnostics, desktop, android, desktop_metadata, android_metadata, candidate, publish_desktop, publish_android, store, refresh]
+    needs: [plan, validation, security, distribution_diagnostics, desktop, android, desktop_metadata, android_metadata, bridge_approval, candidate, publish_desktop, publish_android, store, refresh]
     runs-on: ubuntu-24.04
     steps:
       - name: Report independent channel outcomes and recovery

@@ -1,5 +1,5 @@
 #requires -Version 7.0
-param([Parameter(Mandatory)][string]$ReleaseTag, [Parameter(Mandatory)][string]$SourceCommit, [switch]$ValidateOnly)
+param([Parameter(Mandatory)][string]$ReleaseTag, [Parameter(Mandatory)][string]$SourceCommit, [switch]$ValidateOnly, [switch]$PrepareBridge)
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'Test-ReleaseSource.ps1') -ReleaseTag $ReleaseTag -SourceCommit $SourceCommit
 $tag = "$ReleaseTag"
@@ -25,53 +25,52 @@ if ($artifactPaths.Count -ne 2) {
   -ArtifactDirectory release-assets
 
 if ($ValidateOnly) { return }
+if ($env:GITHUB_REPOSITORY -cne 'Legends/otp-harbor' -or $env:GITHUB_REF -cne 'refs/heads/master' -or -not $IsLinux) {
+    throw 'Desktop signing requires trusted master on the Linux runner.'
+}
+$policy = & (Join-Path $PSScriptRoot 'Get-NetSparkleReleasePolicy.ps1')
+if (($PrepareBridge -and $ReleaseTag -cne $policy.bridgeTag) -or
+    (-not $PrepareBridge -and [version]$releaseVersion -le [version]$policy.bridgeTag.Substring(1))) {
+    throw 'Desktop signing requires the reviewed bridge or a later stable release.'
+}
+
+function Write-SignedFeed([string]$Public, [string]$Private, [string]$Pin, [string]$FeedName) {
+    if ($null -eq $Public -or $Public.Trim() -cne $Pin -or [string]::IsNullOrWhiteSpace($Private)) {
+        throw 'Missing desktop signing credentials or incorrect public pin.'
+    }
+    $folder = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP "otp-signing-$([Guid]::NewGuid().ToString('N'))")
+    try {
+        & chmod 700 $folder.FullName
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot restrict the signing directory.' }
+        $publicPath = Join-Path $folder.FullName 'NetSparkle_Ed25519.pub'
+        $privatePath = Join-Path $folder.FullName 'NetSparkle_Ed25519.priv'
+        [IO.File]::WriteAllText($publicPath, $Pin, [Text.Encoding]::ASCII)
+        [IO.File]::WriteAllText($privatePath, $Private.Trim(), [Text.Encoding]::ASCII)
+        & chmod 600 $privatePath
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot restrict the signing file.' }
+        & (Join-Path $PSScriptRoot 'Generate-AvaloniaAppcast.ps1') `
+            -ManifestPath release-assets/release-artifacts-v2.json -ArtifactDirectory release-assets `
+            -BaseDownloadUrl "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$ReleaseTag/" `
+            -PrivateKeyPath $privatePath -PublicKeyPath $publicPath -ExpectedPublicKey $Pin `
+            -OutputDirectory $folder.FullName | Out-Null
+        Copy-Item -LiteralPath (Join-Path $folder.FullName 'appcast-v2.xml') -Destination "release-assets/$FeedName"
+        Copy-Item -LiteralPath (Join-Path $folder.FullName 'appcast-v2.xml.signature') -Destination "release-assets/$FeedName.signature"
+    }
+    finally { Remove-Item -LiteralPath $folder.FullName -Recurse -Force }
+}
+
+$originalPublic = $env:NETSPARKLE_PUBLIC_KEY
+$originalPrivate = $env:NETSPARKLE_PRIVATE_KEY
+$nextPublic = $env:NETSPARKLE_NEXT_PUBLIC_KEY
+$nextPrivate = $env:NETSPARKLE_NEXT_PRIVATE_KEY
+Remove-Item Env:NETSPARKLE_PUBLIC_KEY, Env:NETSPARKLE_PRIVATE_KEY, Env:NETSPARKLE_NEXT_PUBLIC_KEY, Env:NETSPARKLE_NEXT_PRIVATE_KEY -ErrorAction SilentlyContinue
 try {
-    if ([string]::IsNullOrWhiteSpace($env:NETSPARKLE_PUBLIC_KEY) -or
-        [string]::IsNullOrWhiteSpace($env:NETSPARKLE_PRIVATE_KEY)) {
-      throw "Ed25519 release signing credentials are required."
-    }
-    $clientSettings = Get-Content OtpHarbor.UI.Avalonia.Desktop/appsettings.json -Raw | ConvertFrom-Json
-    $expectedPublicKey = $clientSettings.AutoUpdate.PublicKey
-    if ($expectedPublicKey -cne $env:NETSPARKLE_PUBLIC_KEY.Trim()) {
-      throw "The CI public key does not match the key embedded in the Avalonia client."
-    }
-
-    $keyDirectory = Join-Path $env:RUNNER_TEMP "netsparkle-keys"
-    New-Item -ItemType Directory -Path $keyDirectory | Out-Null
-    $publicKeyPath = Join-Path $keyDirectory "NetSparkle_Ed25519.pub"
-    $privateKeyPath = Join-Path $keyDirectory "NetSparkle_Ed25519.priv"
-    [IO.File]::WriteAllText($publicKeyPath, $env:NETSPARKLE_PUBLIC_KEY.Trim(), [Text.Encoding]::ASCII)
-    [IO.File]::WriteAllText($privateKeyPath, $env:NETSPARKLE_PRIVATE_KEY.Trim(), [Text.Encoding]::ASCII)
-    & chmod 600 $privateKeyPath
-
-    $baseUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$ReleaseTag/"
-    ./scripts/release/shared/Generate-AvaloniaAppcast.ps1 `
-      -ManifestPath release-assets/release-artifacts-v2.json `
-      -ArtifactDirectory release-assets `
-      -BaseDownloadUrl $baseUrl `
-      -PrivateKeyPath $privateKeyPath `
-      -PublicKeyPath $publicKeyPath `
-      -ExpectedPublicKey $expectedPublicKey `
-      -OutputDirectory release-feed
-    ./scripts/release/shared/Test-AvaloniaAppcast.ps1 `
-      -AppcastPath release-feed/appcast-v2.xml `
-      -ManifestPath release-assets/release-artifacts-v2.json `
-      -BaseDownloadUrl $baseUrl
-
-    & (Join-Path $PSScriptRoot 'Test-Ed25519Signature.ps1') `
-      -FilePath release-feed/appcast-v2.xml -SignaturePath release-feed/appcast-v2.xml.signature `
-      -PublicKey $expectedPublicKey
-    & (Join-Path $PSScriptRoot 'Test-Ed25519Signature.ps1') `
-      -FilePath release-assets/release-artifacts-v2.json -SignaturePath release-assets/release-artifacts-v2.json.signature `
-      -PublicKey $expectedPublicKey
-
-    Copy-Item release-feed/appcast-v2.xml release-assets/
-    Copy-Item release-feed/appcast-v2.xml.signature release-assets/
+    if ($PrepareBridge) { Write-SignedFeed $originalPublic $originalPrivate $policy.originalPublicKey 'appcast-v2.xml' }
+    else { & (Join-Path $PSScriptRoot 'Get-NetSparkleBridgeFeed.ps1') -Directory release-assets }
+    Write-SignedFeed $nextPublic $nextPrivate $policy.replacementPublicKey 'appcast-v3.xml'
 }
-
 finally {
-    $cleanup = [IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP 'netsparkle-keys'))
-    $expectedRoot = [IO.Path]::GetFullPath($env:RUNNER_TEMP) + [IO.Path]::DirectorySeparatorChar
-    if (-not $cleanup.StartsWith($expectedRoot, [StringComparison]::OrdinalIgnoreCase)) { throw 'Signing cleanup escaped the runner temporary directory.' }
-    if (Test-Path -LiteralPath $cleanup) { Remove-Item -LiteralPath $cleanup -Recurse -Force }
+    $originalPrivate = $null
+    $nextPrivate = $null
 }
+& (Join-Path $PSScriptRoot 'Test-NetSparkleDesktopBundle.ps1') -Directory release-assets -ReleaseTag $ReleaseTag -PrepareBridge:$PrepareBridge

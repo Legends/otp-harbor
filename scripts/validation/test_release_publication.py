@@ -55,7 +55,8 @@ class FakeGitHub:
 class PublicationTests(unittest.TestCase):
     def test_publication_asset_contract_excludes_store_and_unsigned_windows_payloads(self):
         desktop = publication.publication_files('desktop', '3.2.1')
-        self.assertEqual(6, len(desktop))
+        self.assertEqual(8, len(desktop))
+        self.assertTrue({'appcast-v2.xml', 'appcast-v2.xml.signature', 'appcast-v3.xml', 'appcast-v3.xml.signature'} <= set(desktop))
         self.assertTrue(any(name.endswith('.deb') for name in desktop))
         self.assertTrue(any(name.endswith('.tar.gz') for name in desktop))
         self.assertFalse(any('windows' in name or name.endswith(('.msix', '.exe', '.zip')) for name in desktop))

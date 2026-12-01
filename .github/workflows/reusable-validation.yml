@@ -138,6 +138,12 @@ jobs:
         if: runner.os == 'Linux'
         run: python3 -m unittest discover -s scripts/validation -p test_release_ed25519.py
 
+      - name: Rehearse the bridge with disposable signing keys
+        if: runner.os == 'Linux'
+        run: |
+          dotnet tool install --tool-path "$RUNNER_TEMP/bridge-test-tools" NetSparkleUpdater.Tools.AppCastGenerator --version 2.9.0
+          PATH="$RUNNER_TEMP/bridge-test-tools:$PATH" python3 -m unittest discover -s scripts/validation -p test_release_bridge.py -v
+
       - name: Restore Avalonia desktop host
         run: dotnet restore OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --nologo --verbosity minimal --configfile NuGet.config
 

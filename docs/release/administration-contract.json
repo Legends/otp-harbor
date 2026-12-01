@@ -92,8 +92,8 @@
       ],
       "removeUndocumentedDeploymentPolicies": true,
       "secretNames": [
-        "NETSPARKLE_PRIVATE_KEY",
-        "NETSPARKLE_PUBLIC_KEY"
+        "NETSPARKLE_NEXT_PRIVATE_KEY",
+        "NETSPARKLE_NEXT_PUBLIC_KEY"
       ],
       "variableNames": [],
       "approvalPolicy": "Trusted master only; no extra reviewer boundary for scheduled/read-only or preparation work."

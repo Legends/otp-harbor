@@ -47,7 +47,7 @@ def resolve_version(requested: str, family: str, occupied: list[str]) -> str:
 
 def make_plan(*, scope: str, desktop: str, android: str, mode: str, store_action: str,
               source: str, ref: str, occupied: list[str], run_id: str, attempt: str,
-              automatic_enabled: bool = False) -> dict:
+              automatic_enabled: bool = False, prepare_bridge: bool = False) -> dict:
     if scope not in ("desktop", "mobile", "all") or mode not in ("validate", "approval", "automatic"):
         raise ValueError("Invalid release scope or mode.")
     if store_action not in ("prepare", "submit"):
@@ -66,6 +66,8 @@ def make_plan(*, scope: str, desktop: str, android: str, mode: str, store_action
         raise ValueError("Mobile scope cannot request Windows submission or a desktop version.")
     if scope == "desktop" and android != "auto":
         raise ValueError("Desktop scope cannot request an Android version.")
+    if prepare_bridge and (scope != "desktop" or mode != "approval" or store_action != "prepare" or desktop == "auto"):
+        raise ValueError("Bridge preparation requires an explicit desktop version and approval mode, with Store preparation only.")
     platforms = [name for name, item in PLATFORMS.items()
                  if item["production"] and (scope == "all" or item["group"] == scope)]
     return {
@@ -76,6 +78,7 @@ def make_plan(*, scope: str, desktop: str, android: str, mode: str, store_action
         "androidVersion": resolve_version(android, "android", occupied) if "android" in platforms else None,
         "platforms": platforms, "disabledPlatforms": [p for p, v in PLATFORMS.items() if not v["production"]],
         "productionEligible": mode != "validate",
+        **({"prepareBridge": True} if prepare_bridge else {}),
     }
 
 
@@ -113,12 +116,14 @@ def main() -> None:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--attempt", required=True)
     parser.add_argument("--automatic-enabled", choices=["true", "false"], default="false")
+    parser.add_argument("--prepare-bridge", choices=["true", "false"], default="false")
     args = parser.parse_args()
     state = json.loads(args.state.read_text(encoding="utf-8"))
     plan = make_plan(scope=args.scope, desktop=args.desktop, android=args.android, mode=args.mode,
                      store_action=args.store_action, source=args.source, ref=args.ref,
                      run_id=args.run_id, attempt=args.attempt,
                      automatic_enabled=args.automatic_enabled == "true",
+                     prepare_bridge=args.prepare_bridge == "true",
                      occupied=occupied_versions(state["tags"], state["releases"], state["artifacts"]))
     args.output.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
 
