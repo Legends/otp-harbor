@@ -51,10 +51,10 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
       - name: Install the existing F-Droid verification toolchain
@@ -72,7 +72,7 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           python scripts/release/android/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-fallback"
           echo 'Fresh F-Droid refresh failed. The website will retain a cryptographically reverified previous repository; retry the failed F-Droid operation.' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fdroid-fallback
           path: ${{ runner.temp }}/otp-fdroid-fallback
@@ -85,10 +85,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
 
@@ -136,7 +136,7 @@ jobs:
           python3 scripts/marketing/Prepare-PublicGallery.py --output artifacts/website
 
       - name: Add verified F-Droid repository and setup page
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.fdroid-repository.result == 'success' && 'fdroid-repository' || 'fdroid-fallback' }}
           path: artifacts/website/fdroid/repo
@@ -242,7 +242,7 @@ jobs:
       GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT: ${{ vars.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Deploy to GitHub Pages
         id: deployment

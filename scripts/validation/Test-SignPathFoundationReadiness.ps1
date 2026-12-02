@@ -24,8 +24,16 @@ function Read-RepositoryFile {
 $developmentGuide = Read-RepositoryFile "docs/DEVELOPMENT.md"
 $policy = Read-RepositoryFile "CODE_SIGNING_POLICY.md"
 $privacy = Read-RepositoryFile "PRIVACY.md"
-$workflow = Read-RepositoryFile ".github/workflows/signing-rehearsal.yml"
-$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-desktop-package.yml'))
+$signPathWorkflows = @(".github/workflows/signing-rehearsal.yml", ".github/workflows/reusable-desktop-package.yml")
+$signPathAction = "signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b"
+$workflow = ""
+foreach ($workflowPath in $signPathWorkflows) {
+    $content = Read-RepositoryFile $workflowPath
+    if (-not $content.Contains($signPathAction, [StringComparison]::Ordinal)) {
+        throw "The workflow $workflowPath is missing the reviewed SignPath action pin."
+    }
+    $workflow += $content
+}
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/validate-application/action.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
@@ -96,7 +104,6 @@ foreach ($entry in $reviewedAssets.GetEnumerator()) {
 }
 
 $requiredWorkflowText = @(
-    "signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627",
     "signing-policy-slug: release-signing",
     "artifact-configuration-slug: windows-release-v1",
     "SignPath Windows rehearsal (no release)",
