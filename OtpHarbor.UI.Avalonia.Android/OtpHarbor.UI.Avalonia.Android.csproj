@@ -81,8 +81,8 @@
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia.Android" Version="12.1.1" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.11" />
+    <PackageReference Include="Avalonia.Android" Version="12.2.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.11" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.11" />
     <PackageReference Include="Xamarin.AndroidX.Camera.Camera2" Version="1.6.1.1" />
