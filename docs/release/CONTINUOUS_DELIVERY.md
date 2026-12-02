@@ -89,8 +89,9 @@ new production releases are stable only. Android continues to use `make_latest=f
 
 Validation runs use unsigned desktop metadata and the existing test-signed Android
 NativeAOT probe identity. They record intended versions but are explicitly ineligible
-for promotion. Shared Android validation can still run for desktop scope; an unselected
-platform's production package is never prepared.
+for promotion. Android-only runs keep shared application and security checks
+and Android validation. Desktop Unix security, Avalonia headless UI and package
+probes run in ordinary CI and in desktop and combined release runs.
 
 Unsigned validation packaging may continue after a security scan fails so that
 independent packaging diagnostics are available. Candidate creation still fails on
