@@ -1,19 +1,25 @@
 # F-Droid dependency audit
 
-The Android graph currently contains **140 locked package ID/version pairs** across seven projects,
+The Android graph currently contains **141 locked package ID/version pairs** across seven projects,
 including the separate Mono and NativeAOT application lock files.
 After a locked restore, `Test-AndroidDependencyLicenses.ps1` matches every cache metadata content
 hash to the committed lock file, verifies the downloaded package archive against its cached SHA-512
 record, requires the canonical NuGet source, and reads the package's NuGet license declaration.
 
-The review updated on 2026-11-23 found:
+The review updated on 2026-12-02 found:
 
-- 87 `MIT AND Apache-2.0` declarations
+- 88 `MIT AND Apache-2.0` declarations
 - 38 `MIT` declarations
 - 12 `Apache-2.0` declarations (including the reviewed Guava third-party notice)
 - 1 `MIT AND Apache-2.0 AND BSD-3-Clause` declaration
 - 1 `ISC` declaration (`libsodium`)
 - 1 reviewed MIT license file (`Otp.NET` 1.4.1)
+
+Avalonia.Android 12.2.0 adds `Xamarin.AndroidX.DocumentFile` 1.1.0.3 to both Android
+lock graphs. Microsoft's binding package bundles the upstream Android archive and
+includes the MIT license for the binding and Apache-2.0 notices for the
+[AndroidX DocumentFile library](https://developer.android.com/jetpack/androidx/releases/documentfile).
+The other upgraded Android packages retain their prior license declarations.
 
 All of those licenses are free-software licenses compatible with this repository's GPL-3.0-only
 distribution. The validation allowlist is intentionally exact; a new package, version, expression,
