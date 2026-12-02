@@ -3,11 +3,13 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 import zipfile
 
@@ -48,6 +50,30 @@ class ScriptContractTests(unittest.TestCase):
             with self.subTest(value=value):
                 result = self.run_script('scripts/release/shared/Test-ReleaseGate.ps1', '-NeedsJson',
                     json.dumps({'shared': {'result': value}, 'unrelated': {'result': 'skipped'}}), '-Required', 'shared', '-Optional', 'unrelated')
+                self.assertEqual(expected, result.returncode, result.stderr)
+
+    def test_integration_gate_requires_the_checks_for_the_selected_scope(self):
+        workflow = (ROOT / '.github/workflows/reusable-validation.yml').read_text(encoding='utf-8')
+        gate = workflow.split('\n  integration-gate:\n', 1)[1]
+        command = textwrap.dedent(re.search(r'^        run: \|\n((?: {10}[^\n]*\n)+)', gate, re.M)[1])
+        passed = dict.fromkeys(('build-test', 'android-build-test', 'unix-file-security',
+                                'avalonia-ui-smoke', 'm3-package-probe'), 'success')
+        mobile = passed | dict.fromkeys(('unix-file-security', 'avalonia-ui-smoke', 'm3-package-probe'), 'skipped')
+        for scope, include_unit, results, expected in (
+            ('mobile', True, mobile, 0),
+            ('mobile', True, mobile | {'build-test': 'skipped'}, 1),
+            ('mobile', True, mobile | {'android-build-test': 'skipped'}, 1),
+            ('desktop', True, mobile, 1),
+            ('desktop', True, passed, 0),
+            ('all', False, passed | {'build-test': 'skipped'}, 0),
+            ('all', False, passed | {'build-test': 'skipped', 'm3-package-probe': 'skipped'}, 1),
+        ):
+            with self.subTest(scope=scope, include_unit=include_unit, results=results):
+                env = os.environ | {'RELEASE_SCOPE': scope, 'INCLUDE_UNIT': str(include_unit).lower(),
+                                    'GITHUB_REF': 'refs/heads/master',
+                                    'GATE_RESULTS': json.dumps({job: {'result': state} for job, state in results.items()})}
+                result = subprocess.run(['pwsh', '-NoProfile', '-Command', command], cwd=ROOT, env=env,
+                                        capture_output=True, text=True, timeout=30)
                 self.assertEqual(expected, result.returncode, result.stderr)
 
     def test_existing_store_mapping_and_read_only_inverse_do_not_change_metadata(self):

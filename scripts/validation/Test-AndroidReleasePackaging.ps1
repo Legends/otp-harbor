@@ -272,9 +272,11 @@ foreach ($required in @(
     }
 }
 
-$desktopProbe = [regex]::Match($workflow, '(?ms)^  m3-package-probe:\r?\n(?<body>.*?)(?=^  [a-z][a-z0-9-]*:|\z)').Groups['body'].Value
-if (-not $desktopProbe.Contains("if: `${{ !startsWith(github.ref, 'refs/tags/android-v') }}", [StringComparison]::Ordinal)) {
-    throw 'Android release tags must skip desktop packaging probes.'
+foreach ($job in @('unix-file-security', 'avalonia-ui-smoke', 'm3-package-probe')) {
+    $body = [regex]::Match($workflow, "(?ms)^  ${job}:\r?\n(?<body>.*?)(?=^  [a-z][a-z0-9-]*:|\z)").Groups['body'].Value
+    if (-not ($body -match "(?m)^    if: .*inputs\.release_scope != 'mobile'")) {
+        throw "Android-only releases must skip desktop validation job $job."
+    }
 }
 foreach ($family in @('desktop', 'android')) {
     $publication = [regex]::Match($orchestrator, "(?ms)^  publish_${family}:\r?\n(?<body>.*?)(?=^  [a-z][a-z0-9_-]*:|\z)").Groups['body'].Value
