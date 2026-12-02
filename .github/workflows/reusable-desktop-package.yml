@@ -39,7 +39,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source_sha }}
           persist-credentials: false
@@ -52,7 +52,7 @@ jobs:
         run: ./scripts/release/shared/Test-ReleaseSource.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "10.0.404"
           cache: true
@@ -160,7 +160,7 @@ jobs:
       - name: Upload unsigned Windows payload for SignPath
         id: upload-signpath-artifact
         if: ${{ matrix.rid == 'win-x64' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signpath-unsigned-windows-${{ inputs.source_sha }}
           path: |
@@ -171,7 +171,7 @@ jobs:
 
       - name: Submit Windows payload to SignPath
         if: ${{ matrix.rid == 'win-x64' && vars.SIGNPATH_PRODUCTION_ENABLED == 'true' && inputs.mode != 'validate' }}
-        uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2.3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -306,7 +306,7 @@ jobs:
           }
 
       - name: Upload retained native release artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: avalonia-release-${{ matrix.rid }}-${{ inputs.source_sha }}
           path: release-assets/*
@@ -323,7 +323,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source_sha }}
           persist-credentials: false
@@ -361,7 +361,7 @@ jobs:
           publish_directory: store-publish
 
       - name: Upload Partner Center submission artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: otp-harbor-microsoft-store-${{ steps.store.outputs.release_version }}
           path: |

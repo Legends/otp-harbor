@@ -52,10 +52,10 @@ jobs:
       android_tag: ${{ steps.resolve.outputs.android_tag }}
       artifact_name: ${{ steps.resolve.outputs.artifact_name }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13.18'
       - name: Resolve one immutable source and independent versions
@@ -73,7 +73,7 @@ jobs:
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
       - name: Reserve candidate versions in immutable workflow evidence
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.resolve.outputs.artifact_name }}
           path: release-plan.json
@@ -103,10 +103,10 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
       - name: Install the existing F-Droid verification toolchain
@@ -160,7 +160,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: release-production
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Recheck the protected approval policy
@@ -216,10 +216,10 @@ jobs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
       evidence: ${{ steps.inventory.outputs.evidence }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13.18'
       - name: Require successful gates before retrieving candidate files
@@ -274,7 +274,7 @@ jobs:
           subject-path: candidate.json
       - name: Retain immutable candidate separately from distribution state
         id: upload
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-candidate-${{ github.run_id }}-${{ fromJSON(needs.plan.outputs.plan).workflowRunAttempt }}
           path: |
