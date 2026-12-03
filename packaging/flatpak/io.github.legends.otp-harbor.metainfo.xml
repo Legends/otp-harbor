@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.legends.otp-harbor</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>OTP Harbor</name>
+  <summary>Local-first two-factor authenticator for desktop</summary>
+  <description>
+    <p>OTP Harbor is an open-source authenticator for time-based one-time passwords (TOTP). Keep your accounts in an encrypted local vault without requiring a cloud account.</p>
+    <p>Add accounts manually or using QR codes, organize accounts, and move between devices with encrypted backups and supported authenticator imports.</p>
+  </description>
+  <launchable type="desktop-id">io.github.legends.otp-harbor.desktop</launchable>
+  <url type="homepage">https://legends.github.io/otp-harbor/</url>
+  <url type="bugtracker">https://github.com/Legends/otp-harbor/issues</url>
+  <url type="vcs-browser">https://github.com/Legends/otp-harbor</url>
+  <url type="help">https://github.com/Legends/otp-harbor/blob/master/docs/RECOVERY.md</url>
+  <developer id="io.github.legends">
+    <name>OTP Harbor contributors</name>
+  </developer>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <releases>
+    <release version="3.0.6" date="2026-12-01"/>
+  </releases>
+</component>
