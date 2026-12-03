@@ -85,6 +85,7 @@ jobs:
     uses: ./.github/workflows/reusable-validation.yml
     with:
       release_scope: ${{ inputs.scope }}
+      include_macos: false
 
   security:
     needs: plan

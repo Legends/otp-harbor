@@ -69,6 +69,36 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertNotIn('rcNumber', metadata)
         self.assertIn('Test-ReleaseSource.ps1', metadata)
 
+    def test_macos_runner_is_selected_only_for_opt_in_application_ci(self):
+        ci = read('ci.yml')
+        validation = read('reusable-validation.yml')
+        self.assertRegex(ci, r'workflow_dispatch:\n    inputs:\n      include_macos:\n')
+        self.assertIn("include_macos: ${{ github.event_name == 'workflow_dispatch' && inputs.include_macos }}",
+                      jobs(ci)['platform-validation'])
+        self.assertIn('include_macos:\n        type: boolean\n        default: false', validation)
+        self.assertIn('include_macos: false', jobs(read('release.yml'))['validation'])
+
+        checks = jobs(validation)
+        for job, runners in {
+            'unix-file-security': {'ubuntu-24.04'},
+            'avalonia-ui-smoke': {'windows-2025', 'ubuntu-24.04'},
+            'm3-package-probe': {'windows-2025', 'ubuntu-24.04'},
+        }.items():
+            with self.subTest(job=job):
+                expression = re.search(r"fromJSON\(format\('([^']+)',(.*?)inputs\.include_macos && '([^']+)' \|\| ''\)\)",
+                                       checks[job], re.DOTALL)
+                self.assertIsNotNone(expression)
+                layout, base, optional = expression.groups()
+                base_rows = re.findall(r"'([^']+)'", base)
+                routine = json.loads(layout.format(*base_rows, ''))
+                manual = json.loads(layout.format(*base_rows, optional))
+                self.assertEqual(len(runners), len(routine))
+                self.assertEqual(runners, {row['runner'] for row in routine})
+                self.assertEqual(routine, manual[:-1])
+                self.assertEqual('macos-15', manual[-1]['runner'])
+                if job == 'm3-package-probe':
+                    self.assertEqual('osx-arm64', manual[-1]['rid'])
+
     def test_candidate_orchestration_has_only_the_direct_release_entry_point(self):
         self.assertFalse((WORKFLOWS / 'build-and-test.yml').exists())
         trigger = read('release.yml').split('\npermissions:', 1)[0]

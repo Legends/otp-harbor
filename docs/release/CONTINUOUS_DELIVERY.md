@@ -90,8 +90,10 @@ new production releases are stable only. Android continues to use `make_latest=f
 Validation runs use unsigned desktop metadata and the existing test-signed Android
 NativeAOT probe identity. They record intended versions but are explicitly ineligible
 for promotion. Android-only runs keep shared application and security checks
-and Android validation. Desktop Unix security, Avalonia headless UI and package
-probes run in ordinary CI and in desktop and combined release runs.
+and Android validation. Linux Unix security and the Windows and Linux Avalonia
+headless UI and package probes run in ordinary CI and in desktop and combined
+release runs. macOS ARM64 has no production distribution and its Unix security,
+Avalonia UI and package probes are available through manual application CI.
 
 Unsigned validation packaging may continue after a security scan fails so that
 independent packaging diagnostics are available. Candidate creation still fails on
@@ -128,6 +130,13 @@ gh workflow run release.yml --ref BRANCH -f scope=all -f mode=validate -f store_
 ```
 
 Ordinary PR or push CI and manual application validation run through `ci.yml`.
+To include the macOS ARM64 checks in a manual application CI run, dispatch it with
+`include_macos` enabled.
+
+```bash
+gh workflow run ci.yml --ref master -f include_macos=true
+```
+
 See [CI registration migration](CI_REGISTRATION_MIGRATION.md) for the disabled historical registration.
 
 Every production candidate records its plan, source, versions, run/attempt, source
