@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -30,11 +31,21 @@ class GitHub:
                 request = Path(directory) / "request.json"
                 request.write_text(json.dumps(body), encoding="utf-8")
                 args += ["--input", str(request)]
-            result = subprocess.run(args, capture_output=True, text=True)
+            # gh emits UTF-8 JSON, including release notes, on every runner.
+            result = subprocess.run(args, capture_output=True)
         if result.returncode:
-            if missing and "HTTP 404" in result.stderr:
+            match = re.search(rb"\(HTTP ([1-5][0-9]{2})\)\s*\Z", result.stderr)
+            status = match[1].decode("ascii") if match else None
+            if missing and status == "404":
                 return None
-            raise Conflict("GitHub request failed; reconcile the tag, release, and assets before retrying.")
+            detail = f" (HTTP {status})" if status else ""
+            if method == "POST" and path == "git/refs":
+                raise Conflict(
+                    f"GitHub could not create the release tag{detail}. Check for an existing tag before retrying. "
+                    "If the candidate changes workflow files relative to the default branch, "
+                    "check the protected release App's Contents and Workflows write permissions."
+                )
+            raise Conflict(f"GitHub request failed{detail}. Reconcile the tag, release, and assets before retrying.")
         return json.loads(result.stdout) if result.stdout else None
 
     def tagsource(self, tag):
@@ -51,7 +62,7 @@ class GitHub:
         raise Conflict("Unresolvable release tag.")
 
     def upload(self, release_id, path):
-        result = subprocess.run(["gh", "release", "upload", str(self.tag), str(path), "--repo", self.repository], capture_output=True, text=True)
+        result = subprocess.run(["gh", "release", "upload", str(self.tag), str(path), "--repo", self.repository], capture_output=True)
         # No --clobber. An interrupted successful upload is discovered on retry.
         if result.returncode:
             raise Conflict("Asset upload did not confirm success; retry with the original candidate.")
