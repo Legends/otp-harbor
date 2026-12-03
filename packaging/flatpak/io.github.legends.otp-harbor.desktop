@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OTP Harbor
+Comment=Local-first TOTP and two-factor authentication
+Exec=otp-harbor
+Icon=io.github.legends.otp-harbor
+Terminal=false
+Categories=Utility;Security;
+StartupNotify=true
+StartupWMClass=OTP Harbor
