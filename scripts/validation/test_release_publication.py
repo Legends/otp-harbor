@@ -52,6 +52,30 @@ class GitHubApiTests(unittest.TestCase):
             with self.assertRaisesRegex(publication.Conflict, r'HTTP 403'):
                 github.api('GET', path, missing=True)
 
+    def test_asset_upload_posts_the_file_to_the_verified_release_id(self):
+        github = publication.GitHub('Legends/otp-harbor')
+        content = b'approved binary bytes\xff'
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'OTP Harbor.apk'
+            path.write_bytes(content)
+            with patch.dict(publication.os.environ, {'GH_TOKEN': 'synthetic-token'}), \
+                    patch.object(publication, 'HTTPSConnection') as connect:
+                connection = connect.return_value
+                connection.getresponse.return_value.status = 201
+
+                def verify_request(method, endpoint, body, headers):
+                    self.assertEqual('POST', method)
+                    self.assertEqual('/repos/Legends/otp-harbor/releases/467711987/assets?name=OTP+Harbor.apk', endpoint)
+                    self.assertEqual(content, body.read())
+                    self.assertEqual(str(len(content)), headers['Content-Length'])
+                    self.assertEqual('Bearer synthetic-token', headers['Authorization'])
+
+                connection.request.side_effect = verify_request
+                github.upload(467711987, path)
+                connect.assert_called_once_with('uploads.github.com', timeout=120)
+                connection.request.assert_called_once()
+                connection.close.assert_called_once()
+
 
 class FakeGitHub:
     def __init__(self):
@@ -60,6 +84,7 @@ class FakeGitHub:
         self.assets = []
         self.calls = []
         self.published_releases = []
+        self.other_drafts = []
 
     def tagsource(self, tag):
         return self.source
@@ -72,18 +97,21 @@ class FakeGitHub:
             self.release = body | {'id': 1, 'html_url': 'https://github.com/example/release'}
             return self.release
         elif method == 'GET' and path.startswith('releases/tags/'):
-            return self.release
+            return self.release if self.release and not self.release['draft'] else None
         elif method == 'GET' and path.startswith('releases?'):
-            return self.published_releases
+            return self.published_releases + self.other_drafts + ([self.release] if self.release else [])
         elif method == 'GET' and '/assets?' in path:
-            return self.assets
-        elif method == 'PATCH':
+            return self.assets if path.startswith('releases/1/assets?') else []
+        elif method == 'PATCH' and path == 'releases/1':
             self.release |= body
             return self.release
         else:
             raise AssertionError((method, path))
 
     def upload(self, identifier, path):
+        self.calls.append(('UPLOAD', identifier))
+        if identifier != 1:
+            raise AssertionError('Asset upload targeted a different release')
         self.assets.append(dict(name=path.name, size=path.stat().st_size, digest=publication.sha256(path)))
 
     def digest(self, asset):
@@ -138,6 +166,31 @@ class PublicationTests(unittest.TestCase):
                                    body='Approved notes and immutable candidate fingerprint', html_url='https://example.com')
         self.publish()
         self.assertEqual(1, len(self.github.assets))
+        self.assertNotIn(('POST', 'releases'), self.github.calls)
+
+    def test_recovery_selects_the_populated_draft_over_an_identical_empty_copy(self):
+        self.github.source = 'a' * 40
+        self.github.release = dict(id=1, tag_name='android-v3.0.7', draft=True, prerelease=False,
+                                   target_commitish=self.github.source, body='Approved notes and immutable candidate fingerprint',
+                                   html_url='https://example.com')
+        self.github.other_drafts.append(self.github.release | {'id': 2})
+        self.github.upload(1, self.file)
+        self.github.calls.clear()
+
+        self.publish()
+
+        self.assertEqual([('PATCH', 'releases/1')], [call for call in self.github.calls if call[0] != 'GET'])
+        self.assertTrue(self.github.other_drafts[0]['draft'])
+
+    def test_recovery_rejects_conflicting_drafts_before_upload_or_publication(self):
+        self.github.source = 'a' * 40
+        self.github.release = dict(id=1, tag_name='android-v3.0.7', draft=True, prerelease=False,
+                                   target_commitish=self.github.source, body='Approved notes and immutable candidate fingerprint')
+        self.github.other_drafts.append(self.github.release | {'id': 2, 'body': 'Another candidate'})
+
+        with self.assertRaisesRegex(publication.Conflict, 'conflicting identities'):
+            self.publish()
+        self.assertTrue(all(method == 'GET' for method, _ in self.github.calls))
 
     def test_changed_candidate_or_existing_assets_fail_without_replacement(self):
         self.publish()
@@ -175,7 +228,7 @@ class PublicationTests(unittest.TestCase):
         directory = Path(self.temp.name)
         names = ['OTP-Harbor-android-universal-3.0.7.apk', 'android-release.json', 'release-artifacts-v2.json', 'SHA256SUMS']
         self.github.source = 'a' * 40
-        self.github.release = dict(id=1, draft=True, prerelease=False)
+        self.github.release = dict(id=1, tag_name='android-v3.0.7', draft=True, prerelease=False)
         for name in names:
             path = directory / name
             path.write_bytes(b'synthetic release data')

@@ -12,6 +12,9 @@ on:
       release_scope:
         type: string
         default: all
+      include_macos:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -100,11 +103,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Ubuntu 24.04 x64
-            runner: ubuntu-24.04
-          - name: macOS ARM64
-            runner: macos-15
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"name":"Ubuntu 24.04 x64","runner":"ubuntu-24.04"}',
+            inputs.include_macos && ',{"name":"macOS ARM64","runner":"macos-15"}' || '')) }}
 
     steps:
       - name: Checkout repository
@@ -158,13 +160,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Windows x64
-            runner: windows-2025
-          - name: Ubuntu 24.04 x64
-            runner: ubuntu-24.04
-          - name: macOS ARM64
-            runner: macos-15
+        include: >-
+          ${{ fromJSON(format('[{0},{1}{2}]',
+            '{"name":"Windows x64","runner":"windows-2025"}',
+            '{"name":"Ubuntu 24.04 x64","runner":"ubuntu-24.04"}',
+            inputs.include_macos && ',{"name":"macOS ARM64","runner":"macos-15"}' || '')) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -192,19 +192,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Windows x64
-            runner: windows-2025
-            rid: win-x64
-            executable: TOTP.UI.Avalonia.Desktop.exe
-          - name: Ubuntu 24.04 x64
-            runner: ubuntu-24.04
-            rid: linux-x64
-            executable: TOTP.UI.Avalonia.Desktop
-          - name: macOS ARM64
-            runner: macos-15
-            rid: osx-arm64
-            executable: OTP Harbor.app/Contents/MacOS/TOTP.UI.Avalonia.Desktop
+        include: >-
+          ${{ fromJSON(format('[{0},{1}{2}]',
+            '{"name":"Windows x64","runner":"windows-2025","rid":"win-x64","executable":"TOTP.UI.Avalonia.Desktop.exe"}',
+            '{"name":"Ubuntu 24.04 x64","runner":"ubuntu-24.04","rid":"linux-x64","executable":"TOTP.UI.Avalonia.Desktop"}',
+            inputs.include_macos && ',{"name":"macOS ARM64","runner":"macos-15","rid":"osx-arm64","executable":"OTP Harbor.app/Contents/MacOS/TOTP.UI.Avalonia.Desktop"}' || '')) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

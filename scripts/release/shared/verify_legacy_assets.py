@@ -3,7 +3,7 @@ import argparse
 import os
 from pathlib import Path
 
-from github_release import Conflict, GitHub
+from github_release import Conflict, GitHub, paginated
 from release_candidate import sha256
 from release_plan import stable_tag
 
@@ -16,10 +16,10 @@ def verify(github, tag, source, directory):
                                             'android-release.json', 'release-artifacts-v2.json', 'SHA256SUMS'])
     if github.tagsource(tag) != source:
         raise Conflict('Legacy tag no longer identifies the validated source.')
-    release = github.api('GET', 'releases/tags/' + tag)
-    if not release['draft'] or release['prerelease']:
+    matches = [item for item in paginated(github, 'releases') if item['tag_name'] == tag]
+    if len(matches) != 1 or not matches[0]['draft'] or matches[0]['prerelease']:
         raise Conflict('Legacy release must still be the expected stable draft.')
-    assets = github.api('GET', f"releases/{release['id']}/assets?per_page=100")
+    assets = list(paginated(github, f"releases/{matches[0]['id']}/assets"))
     if len(assets) != len(expected) or {item['name'] for item in assets} != set(expected):
         raise Conflict('Legacy draft asset set differs from the distribution contract.')
     for item in assets:

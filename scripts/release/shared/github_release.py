@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from http.client import HTTPException, HTTPSConnection
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+from urllib.parse import urlencode
 
 from release_candidate import safe_file, sha256, verify_candidate
 from release_plan import stable_tag
@@ -62,10 +64,29 @@ class GitHub:
         raise Conflict("Unresolvable release tag.")
 
     def upload(self, release_id, path):
-        result = subprocess.run(["gh", "release", "upload", str(self.tag), str(path), "--repo", self.repository], capture_output=True)
-        # No --clobber. An interrupted successful upload is discovered on retry.
-        if result.returncode:
-            raise Conflict("Asset upload did not confirm success; retry with the original candidate.")
+        if type(release_id) is not int or release_id < 1:
+            raise Conflict("Invalid release identifier for asset upload.")
+        query = urlencode({"name": path.name})
+        endpoint = f"/repos/{self.repository}/releases/{release_id}/assets?{query}"
+        headers = {
+            "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/octet-stream",
+            "Content-Length": str(path.stat().st_size),
+            "User-Agent": "OTP-Harbor release promotion",
+        }
+        # Upload to the verified draft ID, without following redirects or replacing an asset.
+        connection = HTTPSConnection("uploads.github.com", timeout=120)
+        try:
+            with path.open("rb") as payload:
+                connection.request("POST", endpoint, body=payload, headers=headers)
+                status = connection.getresponse().status
+            if status != 201:
+                raise Conflict(f"Asset upload returned HTTP {status}; retry with the original candidate.")
+        except (OSError, HTTPException):
+            raise Conflict("Asset upload did not confirm success; retry with the original candidate.") from None
+        finally:
+            connection.close()
 
     def digest(self, asset):
         digest = asset.get("digest")
@@ -77,9 +98,36 @@ class GitHub:
         return hashlib.sha256(result.stdout).hexdigest()
 
 
+def paginated(github, collection):
+    page = 1
+    while True:
+        batch = github.api("GET", f"{collection}?per_page=100&page={page}")
+        yield from batch
+        if len(batch) < 100:
+            return
+        page += 1
+
+
+def find_release(github, tag, source, body):
+    release = github.api("GET", "releases/tags/" + tag, missing=True)
+    if release is not None:
+        return release
+    # GitHub's release-by-tag endpoint returns only published releases.
+    drafts = [item for item in paginated(github, "releases") if item["tag_name"] == tag]
+    if len(drafts) <= 1:
+        return drafts[0] if drafts else None
+    if any(not item["draft"] or item["prerelease"] or item.get("target_commitish") != source
+           or item.get("body") != body for item in drafts):
+        raise Conflict("Multiple releases claim this tag with conflicting identities.")
+    # A previous retry may have left empty copies of the exact same draft.
+    populated = [item for item in drafts if github.api("GET", f"releases/{item['id']}/assets?per_page=1")]
+    if len(populated) != 1:
+        raise Conflict("Multiple matching drafts exist without a unique draft containing assets.")
+    return populated[0]
+
+
 def publish(github, tag, source, files, body, name):
     family, number = stable_tag(tag)
-    github.tag = tag
     existing_source = github.tagsource(tag)
     if existing_source is None:
         try:
@@ -90,13 +138,13 @@ def publish(github, tag, source, files, body, name):
                 raise
     if github.tagsource(tag) != source:
         raise Conflict("Existing tag points to another source; it will never be moved.")
-    release = github.api("GET", "releases/tags/" + tag, missing=True)
+    release = find_release(github, tag, source, body)
     if release is None:
         try:
             release = github.api("POST", "releases", {"tag_name": tag, "target_commitish": source,
                                  "name": name, "body": body, "draft": True, "prerelease": False, "make_latest": "false"})
         except Conflict:
-            release = github.api("GET", "releases/tags/" + tag, missing=True)
+            release = find_release(github, tag, source, body)
             if release is None:
                 raise
     if release.get("prerelease") or release.get("tag_name") != tag:
@@ -121,15 +169,8 @@ def publish(github, tag, source, files, body, name):
         return seen
 
     # GET asset collection explicitly: the embedded release asset array is bounded.
-    assets = []
-    page = 1
-    while True:
-        batch = github.api("GET", f"releases/{release['id']}/assets?per_page=100&page={page}")
-        assets.extend(batch)
-        if len(batch) < 100:
-            break
-        page += 1
-    present = inspect(assets)
+    asset_collection = f"releases/{release['id']}/assets"
+    present = inspect(paginated(github, asset_collection))
     if not release["draft"]:
         if present != set(expected):
             raise Conflict("Published release has missing or unexpected assets; no mutation allowed.")
@@ -137,27 +178,20 @@ def publish(github, tag, source, files, body, name):
     for filename, path in expected.items():
         if filename not in present:
             github.upload(release["id"], path)
-    actual = github.api("GET", f"releases/{release['id']}/assets?per_page=100")
-    if inspect(actual) != set(expected):
+    if inspect(paginated(github, asset_collection)) != set(expected):
         raise Conflict("Draft asset verification incomplete.")
     make_latest = "false"
     if family == "desktop":
         published_versions = []
-        page = 1
-        while True:
-            batch = github.api('GET', f'releases?per_page=100&page={page}')
-            for item in batch:
-                if item['draft'] or item['prerelease']:
-                    continue
-                try:
-                    item_family, item_version = stable_tag(item['tag_name'])
-                except ValueError:
-                    continue
-                if item_family == 'desktop':
-                    published_versions.append(item_version)
-            if len(batch) < 100:
-                break
-            page += 1
+        for item in paginated(github, 'releases'):
+            if item['draft'] or item['prerelease']:
+                continue
+            try:
+                item_family, item_version = stable_tag(item['tag_name'])
+            except ValueError:
+                continue
+            if item_family == 'desktop':
+                published_versions.append(item_version)
         if number >= max(published_versions, default=number):
             make_latest = 'true'
     result = github.api("PATCH", f"releases/{release['id']}", {"draft": False, "prerelease": False, "make_latest": make_latest})

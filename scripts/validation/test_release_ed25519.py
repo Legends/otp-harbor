@@ -1,5 +1,7 @@
 """Exercise the release verifier with disposable Ed25519 keys and signatures."""
 import base64
+import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -7,6 +9,23 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 VERIFIER = ROOT / "scripts/release/shared/Test-Ed25519Signature.ps1"
+VERIFY_CASES = """
+$ErrorActionPreference = 'Stop'
+$passed = 0
+foreach ($case in (ConvertFrom-Json -InputObject $env:OTP_ED25519_FIXTURES)) {
+    $failure = $null
+    try {
+        $null = & $env:OTP_ED25519_VERIFIER -FilePath $case.file -SignaturePath $case.signature -PublicKey $case.key
+    } catch {
+        $failure = $_.Exception.Message
+    }
+    if ($case.expectedError -cne $failure) {
+        throw "Unexpected signature verification result for $($case.name). Expected '$($case.expectedError)', got '$failure'."
+    }
+    $passed += 1
+}
+Write-Output $passed
+"""
 
 
 class ReleaseEd25519Tests(unittest.TestCase):
@@ -33,26 +52,31 @@ class ReleaseEd25519Tests(unittest.TestCase):
             wrong_key = public_key()
             private.unlink()
 
-            def verify(key):
-                return subprocess.run(["pwsh", "-NoProfile", "-File", str(VERIFIER),
-                                       "-FilePath", str(data), "-SignaturePath", str(signature),
-                                       "-PublicKey", key], capture_output=True, timeout=15)
+            modified = root / "modified feed.xml"
+            modified.write_bytes(original + b"\n")
+            malformed = root / "malformed.signature"
+            malformed.write_text("invalid-signature", encoding="ascii")
+            bad_signature = "Ed25519 signature verification failed."
+            cases = [
+                ("valid signature", data, signature, correct_key, None),
+                ("different key", data, signature, wrong_key, bad_signature),
+                ("modified file", modified, signature, correct_key, bad_signature),
+                ("malformed signature", data, malformed, correct_key,
+                 "Invalid Ed25519 public key or signature encoding."),
+            ]
+            fixtures = [dict(name=name, file=str(file), signature=str(sig), key=key, expectedError=error)
+                        for name, file, sig, key, error in cases]
+            environment = os.environ | {"OTP_ED25519_VERIFIER": str(VERIFIER),
+                                        "OTP_ED25519_FIXTURES": json.dumps(fixtures)}
 
-            result = verify(correct_key)
+            # Share one PowerShell startup and give the four checks one overall deadline.
+            try:
+                result = subprocess.run(["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", VERIFY_CASES],
+                                        env=environment, capture_output=True, timeout=60)
+            except subprocess.TimeoutExpired:
+                self.fail("The Ed25519 verification fixture exceeded its 60-second deadline.")
             self.assertEqual(0, result.returncode, result.stderr.decode(errors="replace"))
-            for case, key, payload in (("different key", wrong_key, original),
-                                       ("modified file", correct_key, original + b"\n")):
-                with self.subTest(case=case):
-                    data.write_bytes(payload)
-                    result = verify(key)
-                    self.assertNotEqual(0, result.returncode)
-                    self.assertIn(b"Ed25519 signature verification failed.", result.stderr)
-
-            data.write_bytes(original)
-            signature.write_text("invalid-signature", encoding="ascii")
-            result = verify(correct_key)
-            self.assertNotEqual(0, result.returncode)
-            self.assertIn(b"Invalid Ed25519 public key or signature encoding.", result.stderr)
+            self.assertEqual(str(len(cases)).encode("ascii"), result.stdout.strip())
 
 
 if __name__ == "__main__":

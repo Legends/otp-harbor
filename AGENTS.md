@@ -145,7 +145,7 @@ Releases, auto-update metadata, signatures, and CI behavior are part of the prod
 - Windows, macOS, and Linux desktop targets
 - .NET 10
 - Avalonia desktop UI
-- CI runs platform-specific jobs on Windows, macOS, and Linux
+- routine CI validates Windows, Linux, and Android. Use manual CI dispatch for macOS checks.
 
 ### Key libraries already in play
 
