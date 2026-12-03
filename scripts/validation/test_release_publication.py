@@ -1,9 +1,11 @@
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,6 +15,29 @@ import github_release as publication
 import release_notes
 import verify_legacy_assets
 import store_monitor
+
+
+class GitHubDiagnosticsTests(unittest.TestCase):
+    def test_ref_creation_reports_status_without_echoing_response_details(self):
+        response = subprocess.CompletedProcess([], 1, 'private response body', 'gh: private error detail (HTTP 403)\n')
+        with patch.object(publication.subprocess, 'run', return_value=response):
+            github = publication.GitHub('Legends/otp-harbor')
+            with self.assertRaises(publication.Conflict) as failure:
+                github.api('POST', 'git/refs', {'ref': 'refs/tags/android-v3.0.7', 'sha': 'a' * 40})
+        self.assertIn('could not create the release tag (HTTP 403)', str(failure.exception))
+        self.assertIn('Contents and Workflows write permissions', str(failure.exception))
+        self.assertNotIn('private', str(failure.exception))
+
+    def test_only_http_404_can_be_treated_as_an_absent_ref(self):
+        github = publication.GitHub('Legends/otp-harbor')
+        path = 'git/ref/tags/android-v3.0.7'
+        not_found = subprocess.CompletedProcess([], 1, '', 'gh: Not Found (HTTP 404)\n')
+        denied = subprocess.CompletedProcess([], 1, '', 'gh: HTTP 404 in response message (HTTP 403)\n')
+        with patch.object(publication.subprocess, 'run', return_value=not_found):
+            self.assertIsNone(github.api('GET', path, missing=True))
+        with patch.object(publication.subprocess, 'run', return_value=denied):
+            with self.assertRaisesRegex(publication.Conflict, r'HTTP 403'):
+                github.api('GET', path, missing=True)
 
 
 class FakeGitHub:
