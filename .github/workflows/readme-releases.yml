@@ -139,7 +139,8 @@ jobs:
       - name: Set up Python for independent retail publication verification
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13.18'
+          # Python 3.13 security releases no longer provide Windows installers.
+          python-version: '3.14.10'
 
       - name: Require the requested version to be publicly available
         shell: pwsh
