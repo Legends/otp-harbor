@@ -2,7 +2,7 @@
 
 **The local-first authenticator for desktop and Android.**
 
-<a href="https://apps.microsoft.com/detail/9P31KH5L924P?hl=de-de"><img src="https://get.microsoft.com/images/de%20dark.svg" alt="OTP Harbor im Microsoft Store herunterladen" width="183"></a>
+<a href="https://apps.microsoft.com/detail/9P31KH5L924P"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get OTP Harbor from the Microsoft Store" width="183"></a>
 
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Android-5C6BC0)](https://github.com/Legends/otp-harbor)
 [![Microsoft Store version](https://img.shields.io/badge/Microsoft%20Store-3.6.65535.0-0078D4?logo=microsoft)](https://apps.microsoft.com/detail/9P31KH5L924P)
