@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 OTP Harbor contributors -->
 <component type="desktop-application">
   <id>io.github.legends.otp-harbor</id>
   <metadata_license>CC0-1.0</metadata_license>
@@ -20,7 +21,16 @@
   <categories>
     <category>Utility</category>
   </categories>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Account list in dark theme</caption>
+      <image>https://legends.github.io/otp-harbor/assets/marketing/zoom/desktop/dark/account-list.png</image>
+    </screenshot>
+  </screenshots>
   <releases>
-    <release version="3.0.6" date="2026-12-01"/>
+    <release version="3.0.6" date="2026-12-01">
+      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.6</url>
+    </release>
   </releases>
 </component>
