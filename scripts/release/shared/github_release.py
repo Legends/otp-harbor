@@ -31,10 +31,11 @@ class GitHub:
                 request = Path(directory) / "request.json"
                 request.write_text(json.dumps(body), encoding="utf-8")
                 args += ["--input", str(request)]
-            result = subprocess.run(args, capture_output=True, text=True)
+            # gh emits UTF-8 JSON, including release notes, on every runner.
+            result = subprocess.run(args, capture_output=True)
         if result.returncode:
-            match = re.search(r"\(HTTP ([1-5][0-9]{2})\)\s*\Z", result.stderr)
-            status = match[1] if match else None
+            match = re.search(rb"\(HTTP ([1-5][0-9]{2})\)\s*\Z", result.stderr)
+            status = match[1].decode("ascii") if match else None
             if missing and status == "404":
                 return None
             detail = f" (HTTP {status})" if status else ""
@@ -61,7 +62,7 @@ class GitHub:
         raise Conflict("Unresolvable release tag.")
 
     def upload(self, release_id, path):
-        result = subprocess.run(["gh", "release", "upload", str(self.tag), str(path), "--repo", self.repository], capture_output=True, text=True)
+        result = subprocess.run(["gh", "release", "upload", str(self.tag), str(path), "--repo", self.repository], capture_output=True)
         # No --clobber. An interrupted successful upload is discovered on retry.
         if result.returncode:
             raise Conflict("Asset upload did not confirm success; retry with the original candidate.")

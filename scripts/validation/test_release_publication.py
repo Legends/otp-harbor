@@ -17,9 +17,22 @@ import verify_legacy_assets
 import store_monitor
 
 
-class GitHubDiagnosticsTests(unittest.TestCase):
+class GitHubApiTests(unittest.TestCase):
+    def test_release_body_round_trips_under_a_windows_legacy_code_page(self):
+        body = 'Importación mejorada\n\nCandidate `123-1` · source `abc` · SHA-256 `def`\n'
+        response = json.dumps({'body': body}, ensure_ascii=False).encode('utf-8')
+
+        def gh_reply(args, *, text=False, encoding=None, **_):
+            output = response.decode(encoding or 'cp1252') if text or encoding else response
+            return subprocess.CompletedProcess(args, 0, output)
+
+        with patch.object(publication.subprocess, 'run', side_effect=gh_reply):
+            github = publication.GitHub('Legends/otp-harbor')
+            release = github.api('GET', 'releases/tags/android-v3.0.7')
+        self.assertEqual(body, release['body'])
+
     def test_ref_creation_reports_status_without_echoing_response_details(self):
-        response = subprocess.CompletedProcess([], 1, 'private response body', 'gh: private error detail (HTTP 403)\n')
+        response = subprocess.CompletedProcess([], 1, b'private response body', b'gh: private error detail (HTTP 403)\n')
         with patch.object(publication.subprocess, 'run', return_value=response):
             github = publication.GitHub('Legends/otp-harbor')
             with self.assertRaises(publication.Conflict) as failure:
@@ -31,8 +44,8 @@ class GitHubDiagnosticsTests(unittest.TestCase):
     def test_only_http_404_can_be_treated_as_an_absent_ref(self):
         github = publication.GitHub('Legends/otp-harbor')
         path = 'git/ref/tags/android-v3.0.7'
-        not_found = subprocess.CompletedProcess([], 1, '', 'gh: Not Found (HTTP 404)\n')
-        denied = subprocess.CompletedProcess([], 1, '', 'gh: HTTP 404 in response message (HTTP 403)\n')
+        not_found = subprocess.CompletedProcess([], 1, b'', b'gh: Not Found (HTTP 404)\n')
+        denied = subprocess.CompletedProcess([], 1, b'', b'gh: HTTP 404 in response message (HTTP 403)\n')
         with patch.object(publication.subprocess, 'run', return_value=not_found):
             self.assertIsNone(github.api('GET', path, missing=True))
         with patch.object(publication.subprocess, 'run', return_value=denied):
