@@ -29,6 +29,12 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.0.7" date="2026-12-05">
+      <description>
+        <p>Request camera access through the desktop portal when scanning QR codes in a Flatpak.</p>
+      </description>
+      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.7</url>
+    </release>
     <release version="3.0.6" date="2026-12-01">
       <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.6</url>
     </release>

@@ -125,8 +125,11 @@ public static class AvaloniaCompositionRoot
         services.AddSingleton<IPlatformQuickUnlock>(provider => provider.GetRequiredService<IPlatformUnattendedUnlock>());
         services.AddSingleton<ILinuxSessionMonitorRuntime, LinuxSessionMonitorRuntime>();
         services.AddSingleton<IPlatformSessionEventSource, LinuxSessionEventSource>();
-        services.AddSingleton<ILinuxCameraDeviceAccess, LinuxCameraDeviceAccess>();
-        services.AddSingleton<ICameraAccessProbe, LinuxCameraAccessProbe>();
+        if (!File.Exists("/.flatpak-info"))
+        {
+            services.AddSingleton<ILinuxCameraDeviceAccess, LinuxCameraDeviceAccess>();
+            services.AddSingleton<ICameraAccessProbe, LinuxCameraAccessProbe>();
+        }
         services.AddSingleton<ILinuxSecretServiceRuntime, LinuxSecretServiceRuntime>();
         services.AddSingleton<LinuxSecretServiceStore>();
         services.AddSingleton<IPlatformSecretStore>(provider =>
@@ -208,7 +211,10 @@ public static class AvaloniaCompositionRoot
         services.AddSingleton<IActivityHeartbeat>(provider =>
             provider.GetRequiredService<IdleMonitoringBackgroundService>());
         services.AddSingleton<AvaloniaActivityMonitor>();
-        services.AddSingleton<ICameraSessionFactory, OpenCvCameraSessionFactory>();
+        if (OperatingSystem.IsLinux() && File.Exists("/.flatpak-info"))
+            services.AddSingleton<ICameraSessionFactory, FlatpakCameraSessionFactory>();
+        else
+            services.AddSingleton<ICameraSessionFactory, OpenCvCameraSessionFactory>();
         services.AddSingleton<IQrScannerRunner, OpenCvQrScannerRunner>();
         services.AddSingleton<IQrImageDecoder, OpenCvQrImageDecoder>();
         services.AddSingleton<PasswordUnlockViewModel>();

@@ -33,6 +33,8 @@ public readonly record struct CameraFrame(
 public interface ICameraSessionFactory
 {
     CameraSessionOpenResult OpenDefault();
+
+    CameraSessionOpenResult OpenDefault(CancellationToken cancellationToken) => OpenDefault();
 }
 
 public enum CameraAccessStatus

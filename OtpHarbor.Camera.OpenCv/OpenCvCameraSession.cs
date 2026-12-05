@@ -31,12 +31,21 @@ internal sealed class OpenCvCameraSession(
             return false;
         }
 
-        var fingerprint = ComputeFingerprint(encoded);
-        var decoded = decodeQr ? OpenCvQrDecoder.Decode(mat, _detector) : null;
-        if (decodeQr && string.IsNullOrWhiteSpace(decoded))
-            decoded = ZxingQrImageDecoder.Decode(mat);
-        frame = new CameraFrame(encoded, fingerprint, decoded);
+        frame = CreateFrame(encoded, mat, decodeQr ? _detector : null);
         return true;
+    }
+
+    internal static CameraFrame CreateFrame(byte[] encoded, Mat? mat, QRCodeDetector? detector)
+    {
+        string? decoded = null;
+        if (mat != null && detector != null && !mat.Empty())
+        {
+            decoded = OpenCvQrDecoder.Decode(mat, detector);
+            if (string.IsNullOrWhiteSpace(decoded))
+                decoded = ZxingQrImageDecoder.Decode(mat);
+        }
+
+        return new CameraFrame(encoded, ComputeFingerprint(encoded), decoded);
     }
 
     public void Dispose()
