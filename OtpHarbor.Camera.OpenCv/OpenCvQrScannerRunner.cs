@@ -53,7 +53,7 @@ public sealed class OpenCvQrScannerRunner : IQrScannerRunner
         ArgumentNullException.ThrowIfNull(onFirstFrame);
         token.ThrowIfCancellationRequested();
 
-        var open = await Task.Run(_sessionFactory.OpenDefault, token).ConfigureAwait(false);
+        var open = await Task.Run(() => _sessionFactory.OpenDefault(token), token).ConfigureAwait(false);
         if (open.Session is null)
             return QrScannerRunResult.Failed(Map(open.Failure));
 

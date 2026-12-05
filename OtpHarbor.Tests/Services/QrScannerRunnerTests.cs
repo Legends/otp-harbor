@@ -6,6 +6,34 @@ namespace TOTP.Tests.Services;
 
 public sealed class QrScannerRunnerTests
 {
+    [Fact]
+    public async Task RunAsync_CancelsPendingCameraPermission()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var factory = new PendingCameraFactory();
+        var scanner = new OpenCvQrScannerRunner(factory);
+        var result = scanner.RunAsync(cancellation.Token, _ => { }, () => { });
+
+        await factory.Started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        await cancellation.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => result);
+    }
+
+    private sealed class PendingCameraFactory : ICameraSessionFactory
+    {
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public CameraSessionOpenResult OpenDefault() => throw new InvalidOperationException("A permission request requires cancellation.");
+
+        public CameraSessionOpenResult OpenDefault(CancellationToken cancellationToken)
+        {
+            Started.SetResult();
+            Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).GetAwaiter().GetResult();
+            throw new InvalidOperationException("Camera permission unexpectedly completed.");
+        }
+    }
+
     [Theory]
     [InlineData(CameraOpenFailure.PermissionDenied, QrScannerFailureKind.PermissionDenied)]
     [InlineData(CameraOpenFailure.NoCamera, QrScannerFailureKind.NoCamera)]
