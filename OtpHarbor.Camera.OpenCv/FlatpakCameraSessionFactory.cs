@@ -55,7 +55,9 @@ public sealed class FlatpakCameraSessionFactory : ICameraSessionFactory
         {
             throw new OperationCanceledException(cancellationToken);
         }
-        catch (Exception exception) when (exception is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        catch (Exception exception) when (exception is IOException or InvalidOperationException
+            or System.ComponentModel.Win32Exception or DllNotFoundException or BadImageFormatException
+            or TypeInitializationException)
         {
             return CameraSessionOpenResult.Failed(CameraOpenFailure.NativeRuntimeUnavailable);
         }

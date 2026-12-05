@@ -127,27 +127,8 @@ static gboolean send_frame(GstSample *sample)
     return sent;
 }
 
-static void capture_frames(int fd)
+static void stream_frames(GstElement *source)
 {
-    g_autoptr(GstDeviceProvider) provider = gst_device_provider_factory_get_by_name("pipewiredeviceprovider");
-    if (!provider) {
-        send_status(UNAVAILABLE);
-        return;
-    }
-    g_object_set(provider, "fd", fd, NULL);
-    GList *devices = gst_device_provider_get_devices(provider);
-    GstElement *source = NULL;
-    for (GList *item = devices; item && !source; item = item->next) {
-        GstDevice *device = GST_DEVICE(item->data);
-        if (gst_device_has_classes(device, "Video/Source"))
-            source = gst_device_create_element(device, NULL);
-    }
-    g_list_free_full(devices, gst_object_unref);
-    if (!source) {
-        send_status(NO_CAMERA);
-        return;
-    }
-
     g_autoptr(GstElement) pipeline = gst_pipeline_new(NULL);
     gst_bin_add(GST_BIN(pipeline), source);
     GstElement *conversion = gst_parse_bin_from_description(
@@ -178,6 +159,34 @@ static void capture_frames(int fd)
         send_status(NO_CAMERA);
     }
     gst_element_set_state(pipeline, GST_STATE_NULL);
+}
+
+static void capture_frames(int fd)
+{
+    g_autoptr(GstDeviceProvider) provider = gst_device_provider_factory_get_by_name("pipewiredeviceprovider");
+    if (!provider) {
+        send_status(UNAVAILABLE);
+        return;
+    }
+    g_object_set(provider, "fd", fd, NULL);
+    /* Keep a single PipeWire core alive while the source uses the portal socket. */
+    if (!gst_device_provider_start(provider)) {
+        send_status(UNAVAILABLE);
+        return;
+    }
+    GList *devices = gst_device_provider_get_devices(provider);
+    GstElement *source = NULL;
+    for (GList *item = devices; item && !source; item = item->next) {
+        GstDevice *device = GST_DEVICE(item->data);
+        if (gst_device_has_classes(device, "Video/Source"))
+            source = gst_device_create_element(device, NULL);
+    }
+    g_list_free_full(devices, gst_object_unref);
+    if (source)
+        stream_frames(source);
+    else
+        send_status(NO_CAMERA);
+    gst_device_provider_stop(provider);
 }
 
 int main(void)
