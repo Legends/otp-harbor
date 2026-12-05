@@ -129,18 +129,19 @@ static gboolean send_frame(GstSample *sample)
 
 static void stream_frames(GstElement *source)
 {
-    g_autoptr(GstElement) pipeline = gst_pipeline_new(NULL);
-    gst_bin_add(GST_BIN(pipeline), source);
-    GstElement *conversion = gst_parse_bin_from_description(
-        "decodebin ! videoconvert ! videoscale ! video/x-raw,format=RGB,width=640,height=480 "
-        "! pngenc ! appsink name=frames max-buffers=1 drop=true sync=false", TRUE, NULL);
-    if (!conversion) {
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GstElement) pipeline = gst_parse_launch(
+        "decodebin name=decoder ! videoconvert ! videoscale ! video/x-raw,format=RGB,width=640,height=480 "
+        "! pngenc ! appsink name=frames max-buffers=1 drop=true sync=false", &error);
+    if (!pipeline || error) {
+        gst_object_unref(source);
         send_status(UNAVAILABLE);
         return;
     }
-    gst_bin_add(GST_BIN(pipeline), conversion);
-    g_autoptr(GstElement) sink = gst_bin_get_by_name(GST_BIN(conversion), "frames");
-    if (!sink || !gst_element_link(source, conversion) ||
+    gst_bin_add(GST_BIN(pipeline), source);
+    g_autoptr(GstElement) decoder = gst_bin_get_by_name(GST_BIN(pipeline), "decoder");
+    g_autoptr(GstElement) sink = gst_bin_get_by_name(GST_BIN(pipeline), "frames");
+    if (!sink || !decoder || !gst_element_link(source, decoder) ||
         gst_element_set_state(pipeline, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
         send_status(UNAVAILABLE);
         gst_element_set_state(pipeline, GST_STATE_NULL);
@@ -182,10 +183,17 @@ static void capture_frames(int fd)
             source = gst_device_create_element(device, NULL);
     }
     g_list_free_full(devices, gst_object_unref);
-    if (source)
+    if (source) {
+        /* WirePlumber uses the media properties to find an authorized video target. */
+        g_autoptr(GstStructure) properties = gst_structure_new("props",
+            "media.type", G_TYPE_STRING, "Video",
+            "media.category", G_TYPE_STRING, "Capture",
+            "media.role", G_TYPE_STRING, "Camera", NULL);
+        g_object_set(source, "stream-properties", properties, NULL);
         stream_frames(source);
-    else
+    } else {
         send_status(NO_CAMERA);
+    }
     gst_device_provider_stop(provider);
 }
 
