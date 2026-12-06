@@ -1,6 +1,7 @@
 using FluentResults;
 using System.Collections.Specialized;
 using System.Diagnostics;
+using System.Windows.Input;
 using Moq;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -714,30 +715,34 @@ public sealed class AccountListViewModelTests
     }
 
     [Theory]
-    [InlineData("en", "All accounts")]
-    [InlineData("de", "Alle Konten")]
-    [InlineData("fr", "Tous les comptes")]
-    [InlineData("es", "Todas las cuentas")]
-    public async Task AccountNavigationBackLabel_AlwaysReturnsToAllAccounts(
-        string cultureName,
-        string expected)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SelectingActiveNavigationCardAgain_ReturnsToAllAccounts(bool favorites)
     {
+        var group = new AccountGroup(Guid.NewGuid(), "Work", "#4F6BED");
         var manager = new Mock<IAccountManager>();
         manager.Setup(value => value.GetAllOtpEntriesSortedAsync())
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(
             [
-                new(Guid.NewGuid(), "GitHub", ValidSecret, "alice", isFavorite: true),
+                new(Guid.NewGuid(), "GitHub", ValidSecret, "alice", group: group, isFavorite: true),
                 new(Guid.NewGuid(), "Microsoft", ValidSecret, "bob")
             ]));
-        using var sut = CreateSut(manager.Object, localization: Localization(cultureName));
+        using var sut = CreateSut(manager.Object);
         await sut.LoadAsync();
-        sut.ToggleFavoritesFilterCommand.Execute(null);
 
-        Assert.Equal(expected, sut.AccountNavigationBackLabel);
+        ICommand NavigationCommand() => favorites
+            ? sut.ToggleFavoritesFilterCommand
+            : Assert.Single(sut.Groups).SelectCommand;
 
-        sut.SearchText = "git";
+        NavigationCommand().Execute(null);
 
-        Assert.Equal(expected, sut.AccountNavigationBackLabel);
+        Assert.True(sut.HasSelectedAccountNavigationCard);
+        Assert.Equal("GitHub", Assert.Single(sut.Accounts).Issuer);
+
+        NavigationCommand().Execute(null);
+
+        Assert.False(sut.HasSelectedAccountNavigationCard);
+        Assert.Equal(2, sut.Accounts.Count);
     }
 
     [Fact]

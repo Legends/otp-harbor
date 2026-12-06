@@ -3028,6 +3028,37 @@ public sealed partial class MainWindowSmokeTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData(320)]
+    [InlineData(640)]
+    public void AccountNavigationCards_AlignWithAccountRows(int width)
+    {
+        var mainWindow = new MainWindow();
+        var templateHost = new Window { Width = width, Height = 540 };
+
+        try
+        {
+            mainWindow.Show();
+            var accountPage = mainWindow.FindControl<ContentControl>("AccountListPage");
+            templateHost.Content = accountPage!.ContentTemplate!.Build(null);
+            templateHost.Show();
+            var list = Named<ListBox>(templateHost, "AccountsListBox");
+            list.ItemsSource = new[] { new AccountListItemViewModel(Guid.NewGuid(), "Issuer", "Account") };
+            templateHost.UpdateLayout();
+
+            var row = Assert.Single(list.GetVisualDescendants().OfType<Border>(),
+                border => border.Classes.Contains("account-row-container"));
+            var favorites = Named<Border>(templateHost, "FavoritesGroupCard");
+            var rowLeft = row.TranslatePoint(default, templateHost)!.Value.X;
+            Assert.Equal(rowLeft, favorites.TranslatePoint(default, templateHost)!.Value.X, 1);
+        }
+        finally
+        {
+            templateHost.Close();
+            mainWindow.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void GroupEditorFlyout_ProvidesBoundedNameColorAndAccountSelection()
     {
@@ -3096,22 +3127,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(2, groupStrip.Children.Count);
             Assert.DoesNotContain(
                 templateHost.GetLogicalDescendants().OfType<Control>(),
-                control => control.Name is "AllAccountsGroupCard" or "UngroupedGroupCard");
-            var groupBackButton = Assert.Single(
-                templateHost.GetLogicalDescendants().OfType<Button>(),
-                button => button.Name == "GroupBackButton");
-            Assert.Same(groupScroller.Parent, groupBackButton.Parent);
-            Assert.Equal(0, Grid.GetColumn(groupBackButton));
-            Assert.Equal(1, Grid.GetColumn(groupScroller));
-            var groupNavigationGrid = Assert.IsType<Grid>(groupScroller.Parent);
-            Assert.Equal(new GridLength(10), groupNavigationGrid.ColumnDefinitions[0].Width);
-            Assert.Equal(new Thickness(-7, 2, 1, 2), groupBackButton.Margin);
-            Assert.Equal(42, groupBackButton.Height);
-            Assert.Equal(16, groupBackButton.Width);
-            Assert.Empty(groupBackButton.GetLogicalDescendants().OfType<TextBlock>());
-            Assert.Equal(
-                12,
-                Assert.Single(groupBackButton.GetLogicalDescendants().OfType<SymbolIcon>()).IconSize);
+                control => control.Name is "AllAccountsGroupCard" or "UngroupedGroupCard" or "GroupBackButton");
             var accountSort = mainWindow.FindControl<Button>("AccountSortButton");
             Assert.NotNull(accountSort);
             Assert.Equal(

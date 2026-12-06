@@ -442,7 +442,8 @@
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
         <Style Selector="TabControl#SettingsCategories /template/ Border#SettingsNavigationRail">
-            <Setter Property="Width" Value="172" />
+            <Setter Property="MinWidth" Value="172" />
+            <Setter Property="MaxWidth" Value="204" />
             <Setter Property="Padding" Value="0,8,12,0" />
         </Style>
         <Style Selector="Button#BrandIconsResetButton"><Setter Property="Grid.Column" Value="1" /></Style>
@@ -545,7 +546,8 @@
         </Style>
         <ContainerQuery Name="settings-shell" Query="max-width:720">
             <Style Selector="TabControl#SettingsCategories /template/ Border#SettingsNavigationRail">
-                <Setter Property="Width" Value="144" />
+                <Setter Property="MinWidth" Value="144" />
+                <Setter Property="MaxWidth" Value="184" />
                 <Setter Property="Padding" Value="0,8,8,0" />
             </Style>
             <Style Selector="TabControl#SettingsCategories TabItem">
