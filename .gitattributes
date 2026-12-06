@@ -3,6 +3,7 @@
 ###############################################################################
 * text=auto
 /scripts/testing/*.sh text eol=lf
+/scripts/testing/linux/New-OtpHarborLocalFlatpak.sh text eol=lf
 /scripts/release/shared/Test-MetadataWriter.sh text eol=lf
 /packaging/flatpak/*.desktop text eol=lf
 /packaging/flatpak/*.metainfo.xml text eol=lf

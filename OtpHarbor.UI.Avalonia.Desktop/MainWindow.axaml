@@ -434,60 +434,106 @@
                                             Margin="10,8,10,12"
                                             VerticalAlignment="Top"
                                             Spacing="4">
-                                            <StackPanel IsVisible="{Binding ShouldShowAccountNavigationCards}" Spacing="6">
-                                                <Grid ColumnDefinitions="10,*">
-                                                    <Button
-                                                        x:Name="GroupBackButton"
-                                                        Grid.Column="0"
-                                                        Height="42"
-                                                        HorizontalAlignment="Left"
-                                                        Margin="-7,2,1,2"
-                                                        Padding="2"
-                                                        VerticalAlignment="Center"
-                                                        Width="16"
-                                                        automation:AutomationProperties.Name="{Binding AccountNavigationBackLabel}"
-                                                        Classes="icon"
-                                                        Command="{Binding ClearGroupFilterCommand}"
-                                                        IsVisible="{Binding HasSelectedAccountNavigationCard}"
-                                                        ToolTip.Tip="{Binding AccountNavigationBackLabel}">
-                                                        <shared:SymbolIcon IconSize="12" Kind="ArrowLeft" />
-                                                    </Button>
-                                                    <ScrollViewer
-                                                        x:Name="GroupCardsScrollViewer"
-                                                        Grid.Column="1"
-                                                        MaxHeight="52"
-                                                        HorizontalScrollBarVisibility="Hidden"
-                                                        PointerWheelChanged="ScrollGroupsHorizontally"
-                                                        VerticalScrollBarVisibility="Disabled">
-                                                        <StackPanel Orientation="Horizontal">
+                                            <ScrollViewer
+                                                x:Name="GroupCardsScrollViewer"
+                                                IsVisible="{Binding ShouldShowAccountNavigationCards}"
+                                                MaxHeight="52"
+                                                HorizontalScrollBarVisibility="Hidden"
+                                                PointerWheelChanged="ScrollGroupsHorizontally"
+                                                VerticalScrollBarVisibility="Disabled">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border
+                                                        x:Name="FavoritesGroupCard"
+                                                        Width="150"
+                                                        MinHeight="42"
+                                                        Margin="4,2,2,2"
+                                                        Background="{Binding FavoriteGroupBackground}"
+                                                        Classes="group-card"
+                                                        Classes.selected="{Binding IsFavoritesFilterSelected}"
+                                                        CornerRadius="7">
+                                                        <Border.ContextMenu>
+                                                            <ContextMenu Classes="account-context-menu">
+                                                                <MenuItem Command="{Binding BeginEditFavoritesCommand}" Header="{DynamicResource EditFavorites}">
+                                                                    <MenuItem.Icon>
+                                                                        <shared:SymbolIcon IconSize="15" Kind="Edit" />
+                                                                    </MenuItem.Icon>
+                                                                </MenuItem>
+                                                            </ContextMenu>
+                                                        </Border.ContextMenu>
+                                                        <Button
+                                                            automation:AutomationProperties.Name="{DynamicResource FavoriteAccounts}"
+                                                            Classes="group-card-hit-target"
+                                                            Command="{Binding ToggleFavoritesFilterCommand}"
+                                                            Foreground="{DynamicResource BrushTextPrimary}"
+                                                            ToolTip.Tip="{DynamicResource FavoriteAccounts}">
+                                                            <Grid ColumnDefinitions="20,*" ColumnSpacing="7">
+                                                                <shared:SymbolIcon Grid.Column="0" Foreground="{Binding FavoriteGroupForeground}" IconSize="20" Kind="Favorite" />
+                                                                <Grid
+                                                                    x:Name="FavoritesGroupLabelRow"
+                                                                    Grid.Column="1"
+                                                                    ColumnDefinitions="*,Auto"
+                                                                    ColumnSpacing="6"
+                                                                    VerticalAlignment="Center">
+                                                                    <TextBlock
+                                                                        Grid.Column="0"
+                                                                        FontWeight="SemiBold"
+                                                                        Text="{DynamicResource FavoriteAccounts}"
+                                                                        TextTrimming="CharacterEllipsis"
+                                                                        TextWrapping="NoWrap" />
+                                                                    <TextBlock
+                                                                        Grid.Column="1"
+                                                                        FontSize="11"
+                                                                        HorizontalAlignment="Right"
+                                                                        Text="{Binding FavoriteCount}"
+                                                                        VerticalAlignment="Center" />
+                                                                </Grid>
+                                                            </Grid>
+                                                        </Button>
+                                                    </Border>
+                                                    <ItemsControl ItemsSource="{Binding Groups}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="presentation:AccountGroupListItemViewModel">
                                                             <Border
-                                                                x:Name="FavoritesGroupCard"
                                                                 Width="150"
                                                                 MinHeight="42"
                                                                 Margin="2"
-                                                                Background="{Binding FavoriteGroupBackground}"
+                                                                Background="{Binding Background}"
                                                                 Classes="group-card"
-                                                                Classes.selected="{Binding IsFavoritesFilterSelected}"
+                                                                Classes.selected="{Binding IsSelected}"
                                                                 CornerRadius="7">
                                                                 <Border.ContextMenu>
                                                                     <ContextMenu Classes="account-context-menu">
-                                                                        <MenuItem Command="{Binding BeginEditFavoritesCommand}" Header="{DynamicResource EditFavorites}">
+                                                                        <MenuItem Command="{Binding EditCommand}" Header="{DynamicResource EditGroup}">
                                                                             <MenuItem.Icon>
                                                                                 <shared:SymbolIcon IconSize="15" Kind="Edit" />
+                                                                            </MenuItem.Icon>
+                                                                        </MenuItem>
+                                                                        <MenuItem
+                                                                            Classes="danger-context-item"
+                                                                            Command="{Binding DeleteCommand}"
+                                                                            Header="{DynamicResource DeleteGroup}">
+                                                                            <MenuItem.Icon>
+                                                                                <shared:SymbolIcon IconSize="15" Kind="Delete" />
                                                                             </MenuItem.Icon>
                                                                         </MenuItem>
                                                                     </ContextMenu>
                                                                 </Border.ContextMenu>
                                                                 <Button
-                                                                    automation:AutomationProperties.Name="{DynamicResource FavoriteAccounts}"
                                                                     Classes="group-card-hit-target"
-                                                                    Command="{Binding ToggleFavoritesFilterCommand}"
-                                                                    Foreground="{DynamicResource BrushTextPrimary}"
-                                                                    ToolTip.Tip="{DynamicResource FavoriteAccounts}">
+                                                                    Command="{Binding SelectCommand}">
                                                                     <Grid ColumnDefinitions="20,*" ColumnSpacing="7">
-                                                                        <shared:SymbolIcon Grid.Column="0" Foreground="{Binding FavoriteGroupForeground}" IconSize="20" Kind="Favorite" />
+                                                                        <shared:SymbolIcon
+                                                                            Grid.Column="0"
+                                                                            Foreground="{Binding Foreground}"
+                                                                            IconSize="20"
+                                                                            Kind="Folder" />
                                                                         <Grid
-                                                                            x:Name="FavoritesGroupLabelRow"
+                                                                            x:Name="GroupCardLabelRow"
                                                                             Grid.Column="1"
                                                                             ColumnDefinitions="*,Auto"
                                                                             ColumnSpacing="6"
@@ -495,90 +541,24 @@
                                                                             <TextBlock
                                                                                 Grid.Column="0"
                                                                                 FontWeight="SemiBold"
-                                                                                Text="{DynamicResource FavoriteAccounts}"
+                                                                                Text="{Binding Name}"
                                                                                 TextTrimming="CharacterEllipsis"
                                                                                 TextWrapping="NoWrap" />
                                                                             <TextBlock
                                                                                 Grid.Column="1"
                                                                                 FontSize="11"
                                                                                 HorizontalAlignment="Right"
-                                                                                Text="{Binding FavoriteCount}"
+                                                                                Text="{Binding AccountCount}"
                                                                                 VerticalAlignment="Center" />
                                                                         </Grid>
                                                                     </Grid>
                                                                 </Button>
                                                             </Border>
-                                                            <ItemsControl ItemsSource="{Binding Groups}">
-                                                            <ItemsControl.ItemsPanel>
-                                                                <ItemsPanelTemplate>
-                                                                    <StackPanel Orientation="Horizontal" />
-                                                                </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate x:DataType="presentation:AccountGroupListItemViewModel">
-                                                                    <Border
-                                                                        Width="150"
-                                                                        MinHeight="42"
-                                                                        Margin="2"
-                                                                        Background="{Binding Background}"
-                                                                        Classes="group-card"
-                                                                        Classes.selected="{Binding IsSelected}"
-                                                                        CornerRadius="7">
-                                                                        <Border.ContextMenu>
-                                                                            <ContextMenu Classes="account-context-menu">
-                                                                                <MenuItem Command="{Binding EditCommand}" Header="{DynamicResource EditGroup}">
-                                                                                    <MenuItem.Icon>
-                                                                                        <shared:SymbolIcon IconSize="15" Kind="Edit" />
-                                                                                    </MenuItem.Icon>
-                                                                                </MenuItem>
-                                                                                <MenuItem
-                                                                                    Classes="danger-context-item"
-                                                                                    Command="{Binding DeleteCommand}"
-                                                                                    Header="{DynamicResource DeleteGroup}">
-                                                                                    <MenuItem.Icon>
-                                                                                        <shared:SymbolIcon IconSize="15" Kind="Delete" />
-                                                                                    </MenuItem.Icon>
-                                                                                </MenuItem>
-                                                                            </ContextMenu>
-                                                                        </Border.ContextMenu>
-                                                                        <Button
-                                                                            Classes="group-card-hit-target"
-                                                                            Command="{Binding SelectCommand}">
-                                                                            <Grid ColumnDefinitions="20,*" ColumnSpacing="7">
-                                                                                <shared:SymbolIcon
-                                                                                    Grid.Column="0"
-                                                                                    Foreground="{Binding Foreground}"
-                                                                                    IconSize="20"
-                                                                                    Kind="Folder" />
-                                                                                <Grid
-                                                                                    x:Name="GroupCardLabelRow"
-                                                                                    Grid.Column="1"
-                                                                                    ColumnDefinitions="*,Auto"
-                                                                                    ColumnSpacing="6"
-                                                                                    VerticalAlignment="Center">
-                                                                                    <TextBlock
-                                                                                        Grid.Column="0"
-                                                                                        FontWeight="SemiBold"
-                                                                                        Text="{Binding Name}"
-                                                                                        TextTrimming="CharacterEllipsis"
-                                                                                        TextWrapping="NoWrap" />
-                                                                                    <TextBlock
-                                                                                        Grid.Column="1"
-                                                                                        FontSize="11"
-                                                                                        HorizontalAlignment="Right"
-                                                                                        Text="{Binding AccountCount}"
-                                                                                        VerticalAlignment="Center" />
-                                                                                </Grid>
-                                                                            </Grid>
-                                                                        </Button>
-                                                                    </Border>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                            </ItemsControl>
-                                                        </StackPanel>
-                                                    </ScrollViewer>
-                                                </Grid>
-                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </ScrollViewer>
                                             <Grid x:Name="AccountListRegion">
                                                 <controls:ContextPreservingAccountListBox
                                                     x:Name="AccountsListBox"

@@ -6,17 +6,29 @@
         <Style Selector="Border.storage-settings-path"><Setter Property="Grid.Column" Value="1" /></Style>
         <Style Selector="StackPanel.storage-settings-actions"><Setter Property="Grid.Column" Value="2" /></Style>
         <ContainerQuery Name="support-storage" Query="max-width:600">
-            <Style Selector="TextBlock.storage-settings-label"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
+            <Style Selector="TextBlock.storage-settings-label">
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Margin" Value="0,0,0,10" />
+            </Style>
             <Style Selector="Border.storage-settings-path"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="Grid.Row" Value="1" /></Style>
             <Style Selector="StackPanel.storage-settings-actions"><Setter Property="Grid.Row" Value="1" /></Style>
-            <Style Selector="Grid.storage-settings-row"><Setter Property="RowSpacing" Value="10" /></Style>
+        </ContainerQuery>
+        <ContainerQuery Name="support-storage" Query="max-width:270">
+            <Style Selector="Border.storage-settings-path"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
+            <Style Selector="StackPanel.storage-settings-actions">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Grid.Row" Value="2" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Margin" Value="0,10,0,0" />
+            </Style>
         </ContainerQuery>
     </UserControl.Styles>
     <ItemsControl Container.Name="support-storage" Container.Sizing="Width" ItemsSource="{Binding Locations}">
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="storage:StorageLocationsViewModel+StorageLocationViewModel">
                 <StackPanel Spacing="8">
-                    <Grid Classes="storage-settings-row" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
                         <TextBlock Classes="storage-settings-label" MaxWidth="160" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Left" />
                         <Border Classes="storage-settings-path" MinHeight="40" Padding="12,8" VerticalAlignment="Center" CornerRadius="8"
                                 Background="{DynamicResource BrushSurfaceAlternate}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1">
