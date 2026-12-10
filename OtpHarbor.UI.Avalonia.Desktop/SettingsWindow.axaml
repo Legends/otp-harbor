@@ -354,8 +354,6 @@
             <Style Selector="Button#AutomaticBackupNowButton"><Setter Property="Grid.Row" Value="2" /><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="Grid.RowSpan" Value="1" /><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
         </ContainerQuery>
         <Style Selector="StackPanel#AutomaticBackupLocationSection:disabled"><Setter Property="Opacity" Value="0.6" /></Style>
-        <Style Selector="ItemsControl#AboutSecondaryDetails"><Setter Property="Grid.Column" Value="2" /></Style>
-        <Style Selector="Border#AboutRowDivider"><Setter Property="IsVisible" Value="False" /></Style>
         <Style Selector="Button#AboutViewCreditsButton"><Setter Property="Grid.Column" Value="2" /><Setter Property="HorizontalAlignment" Value="Right" /></Style>
         <Style Selector="Grid#AboutUpdateStatus"><Setter Property="Grid.Column" Value="2" /></Style>
         <ContainerQuery Name="about-content" Query="max-width:600">
@@ -364,12 +362,6 @@
             <Style Selector="Border#AboutUpdateDivider"><Setter Property="IsVisible" Value="False" /></Style>
             <Style Selector="Grid#AboutUpdateStatus"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
             <Style Selector="Button#AboutViewCreditsButton"><Setter Property="Grid.Column" Value="1" /><Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
-        </ContainerQuery>
-        <ContainerQuery Name="about-diagnostics-summary" Query="max-width:600">
-            <Style Selector="ItemsControl#AboutPrimaryDetails"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
-            <Style Selector="ItemsControl#AboutSecondaryDetails"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="2" /><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
-            <Style Selector="Border#AboutColumnDivider"><Setter Property="IsVisible" Value="False" /></Style>
-            <Style Selector="Border#AboutRowDivider"><Setter Property="IsVisible" Value="True" /></Style>
         </ContainerQuery>
 
         <Style Selector="StackPanel#SupportSettingsPanel Border.settings-card"><Setter Property="Padding" Value="16,14" /></Style>
@@ -1875,29 +1867,6 @@
                                                     </Grid>
                                                 </Grid>
                                                 <TextBlock IsVisible="{Binding HasReleaseNotes}" Text="{Binding ReleaseNotes}" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ContentControl.ContentTemplate>
-                            </ContentControl>
-                            <ContentControl x:Name="AboutDiagnosticsHost" Content="{Binding Diagnostics}">
-                                <ContentControl.ContentTemplate>
-                                    <DataTemplate x:DataType="presentation:DiagnosticsViewModel">
-                                        <Border x:Name="AboutAppDetailsCard" Classes="settings-card" Padding="16">
-                                            <StackPanel Spacing="12">
-                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                                    <shared:SymbolIcon Kind="Information" IconSize="24" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="1" Classes="settings-card-title" Text="{DynamicResource AboutDetailsTitle}" VerticalAlignment="Center" />
-                                                </Grid>
-                                                <Border x:Name="AboutDiagnosticsSummary" Container.Name="about-diagnostics-summary" Container.Sizing="Width" Background="{DynamicResource BrushSurfaceAlternate}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" CornerRadius="8" Padding="12">
-                                                    <Grid ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto,Auto" Grid.IsSharedSizeScope="True">
-                                                        <ItemsControl x:Name="AboutPrimaryDetails" ItemsSource="{Binding PrimaryDetails}" ItemTemplate="{StaticResource DiagnosticSummaryItemTemplate}" />
-                                                        <Border x:Name="AboutColumnDivider" Grid.Column="1" Width="1" Margin="14,0" Background="{DynamicResource BrushControlBorder}" />
-                                                        <Border x:Name="AboutRowDivider" Grid.Row="1" Grid.ColumnSpan="3" Height="1" Margin="0,8" Background="{DynamicResource BrushControlBorder}" />
-                                                        <ItemsControl x:Name="AboutSecondaryDetails" ItemsSource="{Binding SecondaryDetails}" ItemTemplate="{StaticResource DiagnosticSummaryItemTemplate}" />
-                                                    </Grid>
-                                                </Border>
-                                                <shared:NotificationBanner Text="{Binding Notification.Text}" Severity="{Binding Notification.Severity}" IsVisible="{Binding Notification.HasMessage}" />
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>

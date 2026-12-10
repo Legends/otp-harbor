@@ -1742,14 +1742,16 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
         {
             confirmed = await _dialogs.ConfirmAsync(new ConfirmationDialogRequest(
                 _localization.GetString(AvaloniaStringKeys.DeleteAccount),
-                string.Format(
-                    _localization.GetString(AvaloniaStringKeys.DeleteAccountPrompt),
-                    selected.Issuer,
-                    selected.AccountName),
+                _localization.GetString(AvaloniaStringKeys.DeleteAccountPrompt),
                 NotificationSeverity.Warning,
                 _localization.GetString(AvaloniaStringKeys.Delete),
                 _localization.GetString(AvaloniaStringKeys.Cancel),
-                IsDestructive: true));
+                IsDestructive: true)
+            {
+                AccountIssuer = selected.Issuer,
+                AccountName = selected.AccountName,
+                MessageDetail = _localization.GetString(AvaloniaStringKeys.DeleteAccountIrreversible)
+            });
         }
         catch (Exception)
         {

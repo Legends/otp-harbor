@@ -135,8 +135,8 @@ public sealed class SettingsRecoveryFaqPresentationTests
         Assert.Equal("{Binding UpdateCheck.IsSoftwareUpdatesVisible}", (string?)updates.Attribute("IsVisible"));
         Assert.Equal("{Binding IsSoftwareUpdatesVisible}", (string?)updates.Descendants(ui + "Border")
             .Single(control => (string?)control.Attribute(xaml + "Name") == "AboutSoftwareUpdatesCard").Attribute("IsVisible"));
-        Assert.Equal("{Binding Diagnostics}", (string?)about.Descendants(ui + "ContentControl")
-            .Single(control => (string?)control.Attribute(xaml + "Name") == "AboutDiagnosticsHost").Attribute("Content"));
+        Assert.DoesNotContain(about.Descendants(ui + "ContentControl"),
+            control => (string?)control.Attribute("Content") == "{Binding Diagnostics}");
     }
 
     [Fact]

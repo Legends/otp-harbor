@@ -86,7 +86,8 @@ public sealed class CommonLocalizationTests
         var mobile = new LocalizationCatalog(LocalizationScope.Mobile);
         Assert.Equal("Manual backup", desktop.Get(AvaloniaStringKeys.BackupSection, LocalizationCulture.English));
         Assert.Equal("Backup", mobile.Get(MobileStringKeys.BackupSection, LocalizationCulture.English));
-        Assert.Equal(2, CompositeFormat.Parse(desktop.Get(AvaloniaStringKeys.DeleteAccountPrompt, LocalizationCulture.English)).MinimumArgumentCount);
+        foreach (var culture in LocalizationCulture.Supported)
+            Assert.Equal(0, CompositeFormat.Parse(desktop.Get(AvaloniaStringKeys.DeleteAccountPrompt, culture)).MinimumArgumentCount);
         Assert.Equal(1, CompositeFormat.Parse(mobile.Get(MobileStringKeys.DeleteAccountPrompt, LocalizationCulture.English)).MinimumArgumentCount);
         Assert.Equal(AvaloniaStringKeys.BackupSection, new LocalizationCatalog().Get(AvaloniaStringKeys.BackupSection, LocalizationCulture.English));
         var german = CultureInfo.GetCultureInfo("de");

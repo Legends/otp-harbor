@@ -46,9 +46,10 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.404"
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
+            global.json
             OtpHarbor.Android.sln
             **/*.csproj
             **/packages.lock.json
@@ -56,7 +57,7 @@ jobs:
             NuGet.config
 
       - name: Install Android workload
-        run: dotnet workload install android --version 10.0.403
+        run: dotnet workload install android --version 10.0.405
 
       - name: Restore Android solution
         # The SDK pin alone does not pin Android workload manifests on hosted runners.
@@ -82,6 +83,10 @@ jobs:
       - name: Build universal NativeAOT Release test package
         shell: pwsh
         run: ./scripts/testing/android/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT -Architecture universal -NdkDirectory $env:ANDROID_NDK_HOME
+
+      - name: Audit the runtime used by the NativeAOT validation APK
+        shell: pwsh
+        run: python scripts/validation/dotnet_runtime_policy.py --android-assets artifacts/android/testing/aot/NativeAOT/universal/build/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
 
       - name: Retain explicitly test-signed validation package
         if: inputs.validation_only && inputs.release_scope != 'desktop'
@@ -115,9 +120,10 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.404"
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
+            global.json
             OtpHarbor.Core/OtpHarbor.Core.csproj
             OtpHarbor.Platform.Linux/OtpHarbor.Platform.Linux.csproj
             OtpHarbor.Platform.MacOS/OtpHarbor.Platform.MacOS.csproj
@@ -172,9 +178,10 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.404"
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
+            global.json
             OtpHarbor.Tests.Avalonia.Headless/OtpHarbor.Tests.Avalonia.Headless.csproj
             OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
             NuGet.config
@@ -204,9 +211,10 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.404"
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
+            global.json
             OtpHarbor.Camera.OpenCv/OtpHarbor.Camera.OpenCv.csproj
             OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
             NuGet.config

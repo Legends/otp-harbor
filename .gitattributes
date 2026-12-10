@@ -7,6 +7,7 @@
 /scripts/release/shared/Test-MetadataWriter.sh text eol=lf
 /packaging/flatpak/*.desktop text eol=lf
 /packaging/flatpak/*.metainfo.xml text eol=lf
+/packaging/flatpak/appstream-release.patch text eol=lf
 
 ###############################################################################
 # Set default behavior for command prompt diff.

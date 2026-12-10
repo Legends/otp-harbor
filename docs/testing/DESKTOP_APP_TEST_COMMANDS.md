@@ -21,10 +21,11 @@ Run in **Windows PowerShell** from the repository root while the Ubuntu VM is ru
 .\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1
 ```
 
-This packages the current Windows working tree, transfers it over SSH to the
-VM-local repository, restores the Avalonia project, and starts it in the Ubuntu
-desktop session. Build output, IDE state, Git metadata, and `artifacts` are
-excluded from the transfer. The temporary archive is removed after
+This packages tracked and unignored files from the current Windows working
+tree, transfers them over SSH to the VM-local repository, restores the Avalonia
+project, and starts it in the Ubuntu desktop session. Build outputs, IDE and
+Codex state, Git metadata, Flatpak builder caches, and `artifacts` are excluded.
+The temporary archive is removed after
 synchronization. The runner discovers the active GNOME/Wayland, Xwayland, or
 XFCE session and forwards its display, authorization, D-Bus, and runtime
 environment to the application. It derives the product version from the latest
@@ -34,8 +35,8 @@ that the working-tree build is a published package. Git is discovered from
 `PATH`, a standalone per-user or machine installation, or a Visual Studio
 installation. Use `-GitExecutable` only when Git is installed elsewhere.
 
-The default VM-local repository is `~/source/otp-harbor`. A pre-existing
-shared mount can still be used explicitly when needed:
+The default VM-local repository is `~/source/OTP-Harbor`. A pre-existing
+shared mount can be used as the input to the sync:
 
 ```powershell
 .\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
@@ -60,10 +61,7 @@ depending on the changing Hyper-V Default Switch address.
 
 ## Ubuntu WSL2/WSLg — fast Linux development test
 
-Run in the **Ubuntu WSL shell**:
-
-```bash
-./scripts/testing/linux/run-avalonia-wsl.sh
-```
+See the [WSL script guide](../../scripts/README.md#wsl) for the checkout path,
+the Flatpak build and install commands, and the launcher for the current source.
 
 Use WSL/WSLg for quick development checks. Use the full Hyper-V VM for Linux desktop and end-user acceptance testing.

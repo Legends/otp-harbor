@@ -11,7 +11,8 @@ This index lists maintained documentation. Git history preserves completed migra
 
 ## Development and contribution
 
-- [Developer guide and complete PowerShell script catalog](DEVELOPMENT.md)
+- [Developer guide](DEVELOPMENT.md)
+- [PowerShell script catalog by platform](POWERSHELL_SCRIPTS.md)
 - [Contribution guide](../CONTRIBUTING.md)
 - [Desktop test commands](testing/DESKTOP_APP_TEST_COMMANDS.md)
 - [Executable Store v2-to-v3 upgrade test kit](testing/STORE_V2_V3_UPGRADE.md)
@@ -20,6 +21,8 @@ This index lists maintained documentation. Git history preserves completed migra
 - [F-Droid dependency audit](android/FDROID_DEPENDENCY_AUDIT.md)
 - [F-Droid signing and update channels](android/FDROID_SIGNING_AND_UPDATES.md)
 - [Microsoft Store release](release/MICROSOFT_STORE.md)
+- [Release commands for Windows, Linux, and Android](release/CONTINUOUS_DELIVERY.md#release-commands)
+- [GitHub Actions workflows and inputs](GITHUB_ACTIONS_WORKFLOWS.md)
 - [Continuous delivery, unified release and recovery](release/CONTINUOUS_DELIVERY.md)
 - [Delivery implementation evidence and remaining prerequisites](release/DELIVERY_IMPLEMENTATION_REPORT.md)
 - [Android release and signing](release/ANDROID.md)

@@ -127,9 +127,10 @@ def create_candidate(plan: dict, root: Path, artifacts: list[dict], evidence: di
         raise ValueError('A selected platform lacks a reviewed package handler and verification result.')
     if not artifacts or any(not isinstance(a.get("id"), int) or a["id"] <= 0 for a in artifacts):
         raise ValueError("Missing GitHub artifact identifiers.")
+    sdk_policy = json.loads((Path(__file__).resolve().parents[3] / "global.json").read_text(encoding="utf-8-sig"))
     return {"schemaVersion": 1, "plan": plan, "files": files, "packages": packages,
             "artifacts": artifacts, "validation": evidence, "testResults": test_results,
-            "toolchain": {"sdk": "10.0.404", "androidWorkload": "10.0.403"}}
+            "toolchain": {"sdk": sdk_policy["sdk"]["version"], "androidWorkload": "10.0.405"}}
 
 
 def verify_candidate(candidate: dict, root: Path, digest: str, manifest: Path, production: bool = True) -> None:

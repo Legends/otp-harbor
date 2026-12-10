@@ -36,7 +36,7 @@ toolchain gate.
 
 The NativeAOT graph adds `Microsoft.DotNet.ILCompiler`,
 `runtime.linux-arm64.Microsoft.DotNet.ILCompiler`, and
-`runtime.linux-x64.Microsoft.DotNet.ILCompiler`, all at 10.0.15. Their cached,
+`runtime.linux-x64.Microsoft.DotNet.ILCompiler`, all at 10.0.16. Their cached,
 hash-verified NuGet metadata declares MIT and points to the
 [.NET source repository](https://github.com/dotnet/dotnet). These are compiler
 toolchain packages; the compiler executables are not Android app payloads. This
