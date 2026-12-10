@@ -24,6 +24,8 @@ dedicated environments explicitly authorize it. Successful CI does not publish a
 
 ## Workflow responsibilities
 
+See the [GitHub Actions workflow reference](../GITHUB_ACTIONS_WORKFLOWS.md) for all triggers, inputs, and defaults.
+
 | File | Responsibility |
 |---|---|
 | `ci.yml` | Application CI, required `build-test`, shared platform checks, and manual application validation |

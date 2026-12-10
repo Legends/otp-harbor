@@ -46,6 +46,10 @@ runs:
         ./scripts/release/windows/New-MicrosoftStoreMsix.ps1 @parameters
         $directory = [IO.Path]::GetFullPath((Join-Path $PWD $env:STORE_OUTPUT_DIRECTORY))
         ./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag $env:STORE_RELEASE_TAG -VerifyOnly -ArtifactDirectory $directory
+        $msix = @(Get-ChildItem -LiteralPath $directory -Filter '*.msix' -File)
+        if ($msix.Count -ne 1) { throw 'Expected one verified Store MSIX.' }
+        python scripts/validation/dotnet_runtime_policy.py --rid win-x64 --packages $msix[0].FullName
+        if ($LASTEXITCODE -ne 0) { throw 'Store runtime security check failed.' }
         "directory=$directory" >> $env:GITHUB_OUTPUT
         "release_version=$($env:STORE_RELEASE_TAG.Substring(1))" >> $env:GITHUB_OUTPUT
         "store_version=$version" >> $env:GITHUB_OUTPUT

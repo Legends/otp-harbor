@@ -10,7 +10,7 @@ OTP Harbor is security-sensitive. Never use real OTP seeds, passwords, vaults, b
 | --- | --- |
 | Git | Source control, safe source-launcher updates, version metadata, release-tag validation, and tracked-asset policy checks. |
 | PowerShell | Runs the repository's development, test, validation, asset, security, and release automation. PowerShell 7 is recommended for cross-platform work; some Windows-only scripts require Windows APIs or an elevated session. |
-| .NET SDK `10.0.404` | Builds and tests all projects. The exact SDK is pinned by [`global.json`](../global.json); roll-forward is disabled. |
+| Pinned .NET SDK | Builds and tests all projects. The exact SDK is pinned by [`global.json`](../global.json). |
 | NuGet and [`NuGet.config`](../NuGet.config) | Restores the locked dependency graph through the `dotnet` CLI. Android and release validation expect locked restores. |
 | An editor or IDE | Visual Studio, JetBrains Rider, VS Code, or another C# editor may be used. The command-line workflows remain authoritative. |
 
@@ -104,7 +104,7 @@ dotnet build OtpHarbor.sln -c Debug
 dotnet test OtpHarbor.sln -c Debug
 ```
 
-`dotnet --version` must report `10.0.404`. Restore Android independently when Android work is required:
+`dotnet --version` must match `sdk.version` in `global.json`. Restore Android independently when Android work is required:
 
 ```powershell
 dotnet workload install android --skip-manifest-update
