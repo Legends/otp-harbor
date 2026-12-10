@@ -42,6 +42,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     private readonly AsyncCommand _deleteAccountCommand;
     private readonly AsyncCommand _scanQrCommand;
     private readonly AsyncCommand _quickUnlockCommand;
+    private readonly AsyncCommand _showPasswordUnlockCommand;
+    private readonly AsyncCommand _returnToQuickUnlockCommand;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly IReadOnlyList<NotificationState> _settingsNotificationSources;
     private bool _isBusy;
@@ -188,7 +190,25 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
             () => _isShellVisible && !_isSettingsVisible);
         _quickUnlockCommand = new AsyncCommand(
             TryQuickUnlockAsync,
-            () => _isQuickUnlockVisible && _isQuickUnlockAvailable && !_isQuickUnlockBusy);
+            () => IsBiometricUnlockVisible && !IsQuickUnlockBusy);
+        _showPasswordUnlockCommand = new AsyncCommand(
+            () =>
+            {
+                IsPasswordUnlockVisible = true;
+                return Task.CompletedTask;
+            },
+            () => IsPasswordUnlockLinkVisible && !IsQuickUnlockBusy);
+        _returnToQuickUnlockCommand = new AsyncCommand(
+            () =>
+            {
+                if (!PasswordUnlock.IsBusy)
+                {
+                    PasswordUnlock.Clear();
+                    IsPasswordUnlockVisible = false;
+                }
+                return Task.CompletedTask;
+            },
+            () => IsReturnToBiometricUnlockVisible);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -268,6 +288,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     public ICommand ScanQrCommand => _scanQrCommand;
 
     public ICommand QuickUnlockCommand => _quickUnlockCommand;
+    public ICommand ShowPasswordUnlockCommand => _showPasswordUnlockCommand;
+    public ICommand ReturnToQuickUnlockCommand => _returnToQuickUnlockCommand;
 
     public PasswordUnlockViewModel PasswordUnlock { get; }
 
@@ -294,11 +316,15 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         {
             if (!SetField(ref _isPasswordUnlockVisible, value)) return;
             OnPropertyChanged(nameof(IsUnlockVisible));
-            NotifyQuickUnlockCommands();
+            NotifyUnlockMethodVisibility();
         }
     }
 
     public bool IsUnlockVisible => IsQuickUnlockVisible || IsPasswordUnlockVisible;
+
+    public bool IsBiometricUnlockVisible => IsQuickUnlockVisible && IsQuickUnlockAvailable && !IsPasswordUnlockVisible;
+    public bool IsPasswordUnlockLinkVisible => IsQuickUnlockVisible && !IsPasswordUnlockVisible;
+    public bool IsReturnToBiometricUnlockVisible => IsQuickUnlockVisible && IsQuickUnlockAvailable && IsPasswordUnlockVisible;
 
     public bool IsQuickUnlockVisible
     {
@@ -307,7 +333,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         {
             if (!SetField(ref _isQuickUnlockVisible, value)) return;
             OnPropertyChanged(nameof(IsUnlockVisible));
-            NotifyQuickUnlockCommands();
+            NotifyUnlockMethodVisibility();
         }
     }
 
@@ -317,7 +343,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         private set
         {
             if (!SetField(ref _isQuickUnlockAvailable, value)) return;
-            NotifyQuickUnlockCommands();
+            NotifyUnlockMethodVisibility();
         }
     }
 
@@ -780,7 +806,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     public async Task TryQuickUnlockAsync()
     {
-        if (!IsQuickUnlockVisible || !IsQuickUnlockAvailable || IsQuickUnlockBusy) return;
+        if (!IsBiometricUnlockVisible || IsQuickUnlockBusy) return;
 
         IsQuickUnlockBusy = true;
         QuickUnlockMessage = string.Empty;
@@ -813,6 +839,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
                 or AuthorizationResult.DisabledByPolicy)
             {
                 InvalidateQuickUnlockAvailability();
+                IsPasswordUnlockVisible = true;
             }
 
             QuickUnlockMessage = _localization.GetString(AvaloniaStringKeys.QuickUnlockFailed);
@@ -1081,6 +1108,16 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     private void NotifyQuickUnlockCommands()
     {
         _quickUnlockCommand?.NotifyCanExecuteChanged();
+        _showPasswordUnlockCommand?.NotifyCanExecuteChanged();
+        _returnToQuickUnlockCommand?.NotifyCanExecuteChanged();
+    }
+
+    private void NotifyUnlockMethodVisibility()
+    {
+        OnPropertyChanged(nameof(IsBiometricUnlockVisible));
+        OnPropertyChanged(nameof(IsPasswordUnlockLinkVisible));
+        OnPropertyChanged(nameof(IsReturnToBiometricUnlockVisible));
+        NotifyQuickUnlockCommands();
     }
 
     private int InvalidateQuickUnlockAvailability()
@@ -1111,6 +1148,11 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         }
 
         IsQuickUnlockAvailable = isAvailable;
+        if (!isAvailable)
+        {
+            IsPasswordUnlockVisible = true;
+            StatusText = _localization.GetString(AvaloniaStringKeys.VaultLockedPassword);
+        }
     }
 
     private void NotifyOnboardingCommands()

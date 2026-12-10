@@ -1,0 +1,242 @@
+{
+  "Start-OTP-Harbor.ps1": {
+    "notes": "Requires a clean Git checkout for a fast-forward update. It restores or builds when needed before starting the desktop app.",
+    "examples": [
+      "./Start-OTP-Harbor.ps1",
+      "./Start-OTP-Harbor.ps1 -Configuration Debug"
+    ]
+  },
+  "scripts/Get-PowerShellScriptCatalog.ps1": {
+    "examples": [
+      "./scripts/Get-PowerShellScriptCatalog.ps1 -Platform Android",
+      "./scripts/Get-PowerShellScriptCatalog.ps1 -Name '*Flatpak*'",
+      "./scripts/Get-PowerShellScriptCatalog.ps1 -Check"
+    ]
+  },
+  "scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1": {
+    "parameters": {
+      "OutputPath": "Defaults to a configuration-specific folder under artifacts/windows/testing."
+    },
+    "examples": [
+      "./scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained",
+      "./scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1 -StopRunningInstance:$false"
+    ]
+  },
+  "scripts/marketing/Capture-Android.ps1": {
+    "purpose": "Captures a reviewed OTP Harbor screen from an Android development device after synthetic-data confirmation."
+  },
+  "scripts/marketing/Capture-Desktop.ps1": {
+    "platform": "Windows",
+    "purpose": "Captures a reviewed OTP Harbor desktop screen on Windows after synthetic-data confirmation."
+  },
+  "scripts/marketing/Create-RequestedComposites.ps1": {
+    "purpose": "Creates the requested marketing image composites from the existing capture assets."
+  },
+  "scripts/marketing/Generate-MarketingAssets.ps1": {
+    "purpose": "Generates the website and store campaign assets from reviewed synthetic captures."
+  },
+  "scripts/marketing/Import-MarketingCapture.ps1": {
+    "purpose": "Imports a reviewed screenshot into the marketing capture set for the selected platform, theme, and screen."
+  },
+  "scripts/marketing/Prepare-DemoData.ps1": {
+    "purpose": "Generates synthetic marketing data and verifies that the application can import the generated icon pack."
+  },
+  "scripts/marketing/Publish-LocalPreview.ps1": {
+    "purpose": "Stages the marketing website preview and optionally serves it locally."
+  },
+  "scripts/marketing/Refresh-DesktopMarketing.ps1": {
+    "platform": "Windows"
+  },
+  "scripts/marketing/Validate-MarketingAssets.ps1": {
+    "purpose": "Validates marketing assets and optionally requires the capture set to be present."
+  },
+  "scripts/release/shared/Get-NetSparkleBridgeFeed.ps1": {
+    "purpose": "Downloads the immutable NetSparkle bridge feed and manifest from GitHub and verifies their asset identity and integrity."
+  },
+  "scripts/release/shared/Get-NetSparkleReleasePolicy.ps1": {
+    "purpose": "Loads and validates the repository's NetSparkle transition policy for release jobs."
+  },
+  "scripts/release/shared/New-ReleaseCandidate.ps1": {
+    "purpose": "Assembles verified release candidate metadata and payload inventory from the resolved plan and preparation job results."
+  },
+  "scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1": {
+    "purpose": "Creates and verifies the Android release artifact manifest and prepares the publication metadata from the packaged APK."
+  },
+  "scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1": {
+    "purpose": "Creates and verifies the desktop release inventory and prepares publication metadata and update feeds for the authorized release mode."
+  },
+  "scripts/release/shared/Resolve-ReleasePlan.ps1": {
+    "purpose": "Resolves release scope, versions, immutable source, and execution policy into the release plan used by GitHub Actions.",
+    "notes": "Use the release workflow for normal release dispatch. The resolver expects the workflow's repository and ref context."
+  },
+  "scripts/release/shared/Test-CandidateOrigin.ps1": {
+    "purpose": "Verifies the retained release candidate's trusted GitHub Actions origin and artifact digest."
+  },
+  "scripts/release/shared/Test-Ed25519Signature.ps1": {
+    "purpose": "Verifies a detached Ed25519 signature against the supplied file and public key."
+  },
+  "scripts/release/shared/Test-NetSparkleCustody.ps1": {
+    "purpose": "Verifies that a protected signing environment controls the expected NetSparkle key using a challenge signature.",
+    "notes": "Runs in the trusted Linux custody workflow on master. It uses protected signing credentials."
+  },
+  "scripts/release/shared/Test-NetSparkleDesktopBundle.ps1": {
+    "purpose": "Verifies a desktop candidate's signed NetSparkle feed, manifest, and packaged payload against release policy."
+  },
+  "scripts/release/shared/Test-ProductionCandidate.ps1": {
+    "purpose": "Validates the final platform candidate metadata, package identities, and applicable signing or update-feed evidence.",
+    "notes": "Expects candidate.json and the candidate-payload directory in the working directory."
+  },
+  "scripts/release/shared/Test-ReleaseEnvironment.ps1": {
+    "purpose": "Checks that a GitHub deployment environment satisfies the expected ref and approval rules."
+  },
+  "scripts/release/shared/Test-ReleaseGate.ps1": {
+    "purpose": "Evaluates preparation job results and rejects a mandatory release job that did not succeed."
+  },
+  "scripts/release/shared/Test-ReleaseSource.ps1": {
+    "purpose": "Checks the stable release identifier and trusted source commit before release packaging or publication."
+  },
+  "scripts/release/shared/Test-ReleaseTagProtection.ps1": {
+    "purpose": "Checks whether the selected release tag namespaces have active repository ruleset protection."
+  },
+  "scripts/release/shared/Write-TestEvidence.ps1": {
+    "purpose": "Collects test result counts from runner evidence and writes the workflow test summary."
+  },
+  "scripts/release/windows/Restore-StoreSubmissionState.ps1": {
+    "purpose": "Restores and validates retained Store submission evidence for a retry without creating another submission.",
+    "parameters": {
+      "ArtifactId": "When omitted, searches the current workflow run for prior Store state."
+    }
+  },
+  "scripts/shared/Build.Common.ps1": {
+    "purpose": "Defines shared helpers for content-verified build reuse and output validation.",
+    "helper": true
+  },
+  "scripts/testing/android/Clear-AndroidDevelopmentAccounts.ps1": {
+    "purpose": "Backs up and clears accounts from the selected Android development package using the guarded test-data workflow."
+  },
+  "scripts/testing/android/Copy-MixedAccountConflictScenarioToAndroid.ps1": {
+    "purpose": "Copies the synthetic mixed-account conflict scenario to Android for import testing."
+  },
+  "scripts/testing/android/Copy-V3ReleasePhysicalTestKitToAndroid.ps1": {
+    "purpose": "Copies the OTP Harbor v3 physical-device release test kit to the selected Android device."
+  },
+  "scripts/testing/android/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1": {
+    "purpose": "Transfers a development desktop account snapshot to the selected Android development app after preserving its current test data."
+  },
+  "scripts/testing/android/Get-AndroidRuntimeIdentifier.ps1": {
+    "purpose": "Maps a supported Android ABI to its .NET runtime identifier.",
+    "examples": [
+      "./scripts/testing/android/Get-AndroidRuntimeIdentifier.ps1 -Abi 'arm64-v8a'",
+      "./scripts/testing/android/Get-AndroidRuntimeIdentifier.ps1 -Abi 'x86_64'"
+    ]
+  },
+  "scripts/testing/android/Install-AndroidDevelopmentBuild.ps1": {
+    "notes": "Runs from a Windows build host and targets the selected Android device. It preserves app data and launches the debug app after installation.",
+    "parameters": {
+      "Device": "Uses the previously used physical device when discoverable. Choose an ADB serial explicitly to use a different device."
+    },
+    "examples": [
+      "./scripts/testing/android/Install-AndroidDevelopmentBuild.ps1",
+      "./scripts/testing/android/Install-AndroidDevelopmentBuild.ps1 -Device emulator-5554 -ForceBuild"
+    ]
+  },
+  "scripts/testing/android/Install-AndroidReleasePhone.ps1": {
+    "notes": "Use BuildOnly to build and verify without connecting to a device. A normal run installs the isolated Release Test app and launches it once.",
+    "parameters": {
+      "Device": "Defaults to the single physical USB phone when one is connected. Emulators are skipped during automatic selection."
+    },
+    "examples": [
+      "./scripts/testing/android/Install-AndroidReleasePhone.ps1 -BuildOnly",
+      "./scripts/testing/android/Install-AndroidReleasePhone.ps1 -TestStartup"
+    ]
+  },
+  "scripts/testing/android/Move-EmulatorToScreenCenter.ps1": {
+    "purpose": "Positions the Android emulator window on the Windows host, optionally waiting for its AVD to become ready."
+  },
+  "scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1": {
+    "platform": "Windows → Linux"
+  },
+  "scripts/testing/linux/CopyFileToUbuntu.ps1": {
+    "platform": "Windows → Linux",
+    "parameters": {
+      "SshIdentityFile": "When omitted, uses normal OpenSSH identity selection."
+    },
+    "examples": [
+      "./scripts/testing/linux/CopyFileToUbuntu.ps1 -SourceFile './sample.txt' -VmHost 'ubuntu-vm' -VmUser 'tester'"
+    ]
+  },
+  "scripts/testing/linux/Ensure-UbuntuHyperVNetwork.ps1": {
+    "platform": "Windows → Linux"
+  },
+  "scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1": {
+    "platform": "Windows → Linux",
+    "notes": "Targets an Ubuntu VM over SSH. The host can also run PowerShell on Linux. On Windows, the default local build runs through WSL.",
+    "parameters": {
+      "BundlePath": "When omitted, builds or reuses the tracked working tree bundle under artifacts/flatpak.",
+      "ExpectedSha256": "Uses the checksum reported by the local builder when building automatically.",
+      "ExpectedCommit": "Uses the commit reported by the local builder when building automatically.",
+      "SshIdentityFile": "Uses the existing profile SSH identity when present, otherwise falls back to normal OpenSSH identity selection."
+    },
+    "examples": [
+      "./scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1",
+      "./scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1 -BundlePath './artifacts/flatpak/otp-harbor-validation.flatpak' -VmHost 'ubuntu-vm' -VmUser 'tester'"
+    ]
+  },
+  "scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1": {
+    "platform": "Windows → Linux",
+    "notes": "**Run the synced checkout in the Ubuntu VM.** Open a terminal in the VM's desktop session. If the repo's pinned SDK was installed in the user-local location shown below, export its path in each new terminal.\n\n```bash\ncd ~/source/OTP-Harbor\nexport DOTNET_ROOT=\"$HOME/.local/share/otp-harbor/dotnet/10.0.404\"\nexport PATH=\"$DOTNET_ROOT:$PATH\"\n\ndotnet run \\\n  --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \\\n  --configuration Release \\\n  --artifacts-path \"$HOME/.cache/otp-harbor/vm-build\" \\\n  --no-restore\n```\n\n`--no-restore` reuses dependencies already restored for this checkout and artifact path. Run a fresh restore if the dependencies change. Check `global.json` for the expected SDK version if the path no longer matches.\n\n**Run from a mounted Windows checkout.** To run directly from a Windows checkout mounted at `/mnt/otp-harbor`, use the pinned .NET SDK in the Ubuntu VM's desktop terminal. The artifact path keeps Linux build outputs on the VM's disk.\n\n```bash\ncd /mnt/otp-harbor &&\n  dotnet run --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \\\n    --configuration Release \\\n    --artifacts-path \"$HOME/.cache/otp-harbor/vm-build\"\n```\n\nThe PowerShell sync script's `-MountedRepository` option copies the mounted checkout into `-VmRepository` before building and launching it.",
+    "examples": [
+      "./scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1",
+      "./scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1 -MountedRepository /mnt/otp-harbor"
+    ]
+  },
+  "scripts/testing/shared/Testing.Common.ps1": {
+    "purpose": "Defines shared helpers for locating the checkout, resolving testing-script paths, and creating filtered Linux VM source archives.",
+    "helper": true
+  },
+  "scripts/testing/windows/Clear-DesktopDevelopmentAccounts.ps1": {
+    "purpose": "Preserves a development account snapshot before clearing the Windows desktop development account store."
+  },
+  "scripts/testing/windows/DevelopmentAccountSnapshot.Common.ps1": {
+    "purpose": "Defines shared routines for encrypted test-account snapshots and guarded desktop and Android transfers.",
+    "helper": true
+  },
+  "scripts/testing/windows/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1": {
+    "purpose": "Restores a development account snapshot into the Windows desktop test app after preserving current data."
+  },
+  "scripts/testing/windows/Generate-BrandAccountFixture.ps1": {
+    "purpose": "Generates synthetic test accounts whose issuer names match the supplied icon pack."
+  },
+  "scripts/testing/windows/Generate-ProminentPlatformAccountFixture.ps1": {
+    "purpose": "Generates a deterministic synthetic account fixture from a pinned Tranco domain ranking."
+  },
+  "scripts/testing/windows/Get-LatestIconPackCompatibilityAssets.ps1": {
+    "purpose": "Downloads bounded icon-pack compatibility fixtures and records their versions and SHA-256 hashes."
+  },
+  "scripts/testing/windows/StoreUpgrade.Preflight.ps1": {
+    "purpose": "Defines prerequisite checks for the Windows Store migration test scripts.",
+    "helper": true
+  },
+  "scripts/testing/windows/StoreUpgrade.Testing.ps1": {
+    "purpose": "Defines Windows Store migration test helpers for staging, vault paths, account evidence, and file safety.",
+    "helper": true
+  },
+  "scripts/validation/Test-AndroidRuntimePayload.ps1": {
+    "purpose": "Exercises Android runtime payload validation with synthetic DEX and package fixtures."
+  },
+  "scripts/validation/Test-BuildReuse.ps1": {
+    "purpose": "Tests the shared PowerShell build cache's input, output, failure, and reuse behavior with fixtures."
+  },
+  "scripts/validation/Test-BuildScriptCoverage.ps1": {
+    "purpose": "Checks that build-capable scripts use the shared build reuse helpers or a documented exception."
+  },
+  "scripts/validation/Test-StoreReleaseArtifact.ps1": {
+    "purpose": "Tests the Windows Store release artifact saving and verification contract with fixtures."
+  },
+  "scripts/validation/Test-TestingScriptLayout.ps1": {
+    "purpose": "Checks PowerShell syntax, script-relative references, and repository root discovery without running the inventoried scripts."
+  },
+  "scripts/validation/Test-LinuxVmSourceArchive.ps1": {
+    "platform": "Windows → Linux"
+  }
+}

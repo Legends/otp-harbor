@@ -10,4 +10,9 @@ public sealed record ConfirmationDialogRequest(
     string CancelText,
     bool ShowCancel = true,
     bool IsDestructive = false,
-    bool StackActions = false);
+    bool StackActions = false)
+{
+    public string? AccountIssuer { get; init; }
+    public string? AccountName { get; init; }
+    public string? MessageDetail { get; init; }
+}

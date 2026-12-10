@@ -93,6 +93,11 @@ if len(git_sources) != 1:
 sources[git_sources[0]] = {
     "type": "archive", "path": "source.tar", "sha256": source_hash, "strip-components": 0,
 }
+# The working-tree snapshot already contains the updated upstream AppStream file.
+module["sources"] = [
+    source for source in sources
+    if not (source["type"] == "patch" and source.get("path") == "appstream-release.patch")
+]
 # Compose AppStream offline for local testing, without fetching public screenshots.
 manifest["appstream-compose"] = False
 Path(destination).write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")

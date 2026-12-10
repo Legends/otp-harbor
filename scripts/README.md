@@ -4,6 +4,12 @@ Run scripts from any working directory using their full paths, or use the paths
 below from the repository root. Relative dependencies are resolved from the script
 location; repository discovery also supports source archives without `.git`.
 
+The [PowerShell catalog](../docs/POWERSHELL_SCRIPTS.md) lists each script by
+platform with its purpose, parameter sets, defaults, and invocation syntax.
+Use `./scripts/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'` to see both
+Linux scripts and Windows-to-Linux VM scripts. Use `-Write` to refresh the
+catalog after adding or changing scripts and `-Check` to verify it is current.
+
 ```text
 scripts/
   assets/                 app-owned artwork and screenshot tooling
@@ -18,17 +24,17 @@ scripts/
   security/               security validation entry points
   testing/
     android/              device installation and synthetic installer tests
-    linux/                Linux VM setup/sync helpers
+    linux/                WSL launch, local Flatpak builds, Linux VM setup and sync
     windows/              Store migration, desktop fixtures and previews
     shared/               repository/path discovery helpers
     fixtures/             reviewed synthetic fixtures and generators
   validation/             deterministic repository/packaging/localization checks
 ```
 
-Add platform-specific scripts to the relevant task/platform folder when needed;
-do not add empty implementations for a platform. iOS has no current host.
+Add platform-specific scripts to the relevant task or platform folder. iOS has no
+current host.
 
-Common commands:
+## Common commands
 
 ```powershell
 ./scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1
@@ -46,3 +52,63 @@ See [local output locations](../artifacts/README.md) for artifact rules.
 Scripts that install, launch, clear development accounts, contact signing services
 or publish releases retain their own explicit opt-in parameters. Layout validation
 does not execute those operations or access a live vault.
+
+## WSL
+
+Open the Ubuntu WSL terminal and change to your Git checkout. If your checkout
+is at `E:\Repos\OTP-Harbor`, use this path. This directory contains
+`OtpHarbor.sln` and `scripts/`.
+
+```bash
+cd /mnt/e/Repos/OTP-Harbor
+```
+
+### 1. Build, install, and run the local Flatpak
+
+The [Flatpak builder](testing/linux/New-OtpHarborLocalFlatpak.sh) builds or
+reuses the bundle from the current tracked working tree. It saves the bundle
+under `artifacts/flatpak`. Set up the SDK and runtime from the
+[Flatpak manifest](../packaging/flatpak/io.github.legends.otp-harbor.yml) first.
+The install uses the existing runtime and launches the `local-validation`
+branch after the install succeeds.
+
+```bash
+metadata=$(bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh) &&
+  bundle=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$metadata") &&
+  flatpak install --user --or-update --no-deps --no-related --bundle "artifacts/flatpak/$bundle" &&
+  flatpak run --branch=local-validation io.github.legends.otp-harbor
+```
+
+To launch the installed Flatpak again, run this from any directory in WSL.
+
+```bash
+flatpak run --branch=local-validation io.github.legends.otp-harbor
+```
+
+### 2. Run the current source
+
+The [WSL launcher](testing/linux/run-avalonia-wsl.sh) builds or reuses a
+desktop Debug build and opens it through WSLg. It uses the SDK pinned by
+`global.json` and checks `DOTNET_ROOT`, `~/.dotnet`, and the local OTP Harbor
+Flatpak SDK setup when the SDK on `PATH` cannot satisfy the pin.
+
+To start or reopen the app from the current source, run this from the checkout.
+
+```bash
+bash scripts/testing/linux/run-avalonia-wsl.sh
+```
+
+To run at 100% scale with offline restore, use a local feed with the required
+`.nupkg` files and run this from the checkout.
+
+```bash
+AVALONIA_GLOBAL_SCALE_FACTOR=1 bash scripts/testing/linux/run-avalonia-wsl.sh --offline
+```
+
+The default offline feed is `${XDG_CACHE_HOME:-$HOME/.cache}/otp-harbor/wsl-nuget-feed`.
+Set `OTP_HARBOR_WSL_NUGET_FEED` to use a different local feed.
+Offline restore uses cached certificate revocation data and skips the live
+vulnerability audit for this local run. [NuGet revocation checks](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3028).
+
+Use the [Ubuntu VM installer](testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1)
+for an Ubuntu VM reached over SSH.

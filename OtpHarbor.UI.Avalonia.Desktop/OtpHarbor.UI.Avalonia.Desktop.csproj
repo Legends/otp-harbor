@@ -75,7 +75,8 @@
     <ProjectReference Include="..\OtpHarbor.Platform.Windows\OtpHarbor.Platform.Windows.csproj" />
     <ProjectReference Include="..\OtpHarbor.Updater\OtpHarbor.Updater.csproj"
                       ReferenceOutputAssembly="false"
-                      Private="false" />
+                      Private="false"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishSingleFile;PublishTrimmed" />
   </ItemGroup>
 
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">

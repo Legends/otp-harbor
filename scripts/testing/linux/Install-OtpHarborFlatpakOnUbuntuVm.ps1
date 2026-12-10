@@ -121,3 +121,4 @@ $remoteScript | & ssh @sshOptions $destination "tr -d '\r' | bash -s -- '$encode
 if ($LASTEXITCODE -ne 0) {
     throw "Flatpak installation or verification failed on $destination with exit code $LASTEXITCODE."
 }
+Write-Host 'run this command inside ubuntu vm: flatpak run --branch=local-validation io.github.legends.otp-harbor'

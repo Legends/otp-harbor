@@ -96,7 +96,8 @@
   <data name="CurrentPasswordPrompt" xml:space="preserve"><value>Saisissez votre mot de passe principal actuel pour autoriser son remplacement.</value></data>
   <data name="CustomIconFiles" xml:space="preserve"><value>Fichiers d’icônes SVG et PNG</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Supprimer le compte</value></data>
-  <data name="DeleteAccountPrompt" xml:space="preserve"><value>{0} ({1})&#xA;L’entrée de compte chiffrée sera supprimée définitivement.&#xA;Cette action est irréversible.</value></data>
+  <data name="DeleteAccountPrompt" xml:space="preserve"><value>L’entrée de compte chiffrée sera supprimée définitivement.</value></data>
+  <data name="DeleteAccountIrreversible" xml:space="preserve"><value>Cette action est irréversible.</value></data>
   <data name="DeleteAccountShortcut" xml:space="preserve"><value>Supprimer le compte (Ctrl+D ou Suppr)</value></data>
   <data name="DeleteGroupPrompt" xml:space="preserve"><value>Supprimer le groupe « {0} » ? Ses comptes resteront dans le coffre.</value></data>
   <data name="DeviceScreenLock" xml:space="preserve"><value>Verrouillage de l’appareil (code PIN, schéma ou mot de passe)</value></data>
@@ -373,6 +374,7 @@
   <data name="UpdateReadyToInstall" xml:space="preserve"><value>Le paquet de mise à jour signé est vérifié et prêt à être installé.</value></data>
   <data name="UpdateResponseIncomplete" xml:space="preserve"><value>La réponse de mise à jour était incomplète. Aucun téléchargement n’a démarré.</value></data>
   <data name="UseMasterPassword" xml:space="preserve"><value>Déverrouiller avec le mot de passe principal</value></data>
+  <data name="ReturnToQuickUnlock" xml:space="preserve"><value>Revenir au déverrouillage biométrique</value></data>
   <data name="UsePasswordAtStartup" xml:space="preserve"><value>Utiliser le mot de passe au démarrage</value></data>
   <data name="ValidatingSecurely" xml:space="preserve"><value>Validation sécurisée…</value></data>
   <data name="VaultConfigured" xml:space="preserve"><value>Votre coffre-fort protégé est prêt.</value></data>
@@ -475,7 +477,6 @@
   <data name="AboutUpdatesHelp" xml:space="preserve"><value>Rechercher une nouvelle version d’OTP Harbor.</value></data>
   <data name="AboutUpdatesCurrentTitle" xml:space="preserve"><value>Vous êtes à jour</value></data>
   <data name="AboutUpdatesCurrentVersion" xml:space="preserve"><value>La version {0} est la plus récente.</value></data>
-  <data name="AboutDetailsTitle" xml:space="preserve"><value>Détails de l’application</value></data>
   <data name="AboutCreditsTitle" xml:space="preserve"><value>Crédits</value></data>
   <data name="AboutCreditsHelp" xml:space="preserve"><value>Bibliothèques et ressources tierces utilisées par OTP Harbor.</value></data>
   <data name="AboutViewCredits" xml:space="preserve"><value>Voir les crédits</value></data>
