@@ -96,7 +96,8 @@
   <data name="CurrentPasswordPrompt" xml:space="preserve"><value>Gib dein aktuelles Master-Passwort ein, um die Passwortänderung zu autorisieren.</value></data>
   <data name="CustomIconFiles" xml:space="preserve"><value>SVG- und PNG-Symboldateien</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Konto löschen</value></data>
-  <data name="DeleteAccountPrompt" xml:space="preserve"><value>{0} ({1})&#xA;Der verschlüsselte Kontoeintrag wird dauerhaft entfernt.&#xA;Dies kann nicht rückgängig gemacht werden.</value></data>
+  <data name="DeleteAccountPrompt" xml:space="preserve"><value>Der verschlüsselte Kontoeintrag wird dauerhaft entfernt.</value></data>
+  <data name="DeleteAccountIrreversible" xml:space="preserve"><value>Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="DeleteAccountShortcut" xml:space="preserve"><value>Konto löschen (Strg+D oder Entf)</value></data>
   <data name="DeleteGroupPrompt" xml:space="preserve"><value>Gruppe „{0}“ löschen? Die Konten bleiben im Tresor erhalten.</value></data>
   <data name="DeviceScreenLock" xml:space="preserve"><value>Gerätebildschirmsperre (PIN, Muster oder Passwort)</value></data>
@@ -373,6 +374,7 @@
   <data name="UpdateReadyToInstall" xml:space="preserve"><value>Das signierte Update-Paket wurde verifiziert und kann installiert werden.</value></data>
   <data name="UpdateResponseIncomplete" xml:space="preserve"><value>Die Update-Antwort war unvollständig. Es wurde kein Download gestartet.</value></data>
   <data name="UseMasterPassword" xml:space="preserve"><value>Mit Master-Passwort entsperren</value></data>
+  <data name="ReturnToQuickUnlock" xml:space="preserve"><value>Zurück zur biometrischen Anmeldung</value></data>
   <data name="UsePasswordAtStartup" xml:space="preserve"><value>Passwort beim Start verwenden</value></data>
   <data name="ValidatingSecurely" xml:space="preserve"><value>Wird sicher geprüft…</value></data>
   <data name="VaultConfigured" xml:space="preserve"><value>Ihr geschützter Tresor ist bereit.</value></data>
@@ -475,7 +477,6 @@
   <data name="AboutUpdatesHelp" xml:space="preserve"><value>Nach einer neuen Version von OTP Harbor suchen.</value></data>
   <data name="AboutUpdatesCurrentTitle" xml:space="preserve"><value>Sie sind auf dem neuesten Stand</value></data>
   <data name="AboutUpdatesCurrentVersion" xml:space="preserve"><value>Version {0} ist die aktuelle Version.</value></data>
-  <data name="AboutDetailsTitle" xml:space="preserve"><value>App-Details</value></data>
   <data name="AboutCreditsTitle" xml:space="preserve"><value>Danksagungen</value></data>
   <data name="AboutCreditsHelp" xml:space="preserve"><value>Von OTP Harbor verwendete Bibliotheken und Assets von Drittanbietern.</value></data>
   <data name="AboutViewCredits" xml:space="preserve"><value>Danksagungen ansehen</value></data>

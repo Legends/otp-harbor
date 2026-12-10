@@ -37,26 +37,54 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed partial class MainWindowSmokeTests
 {
-    [AvaloniaFact]
-    public void QuickUnlockGate_FitsStandardWindowWithoutScrolling()
+    [AvaloniaTheory]
+    [InlineData(360, 540, true, false, false)]
+    [InlineData(360, 540, true, true, true)]
+    [InlineData(360, 540, false, true, false)]
+    [InlineData(520, 620, true, true, true)]
+    public void LockScreen_FitsWindowWithAvailableUnlockMethods(
+        int width, int height, bool biometricAvailable, bool showPassword, bool darkTheme)
     {
-        var window = new MainWindow { Width = 380, Height = 540 };
+        var window = new MainWindow
+        {
+            Width = width,
+            Height = height,
+            RequestedThemeVariant = darkTheme ? ThemeVariant.Dark : ThemeVariant.Light
+        };
 
         try
         {
             window.Show();
             var scroller = Assert.IsType<ScrollViewer>(window.FindControl<ScrollViewer>("AuthorizationScroller"));
             var unlockCard = Assert.IsType<Border>(window.FindControl<Border>("UnlockCard"));
-            var notification = Assert.IsType<NotificationBanner>(window.FindControl<NotificationBanner>("QuickUnlockStatusBanner"));
+            var header = Named<StackPanel>(window, "VaultLockHeader");
+            var biometricHint = Named<TextBlock>(window, "BiometricUnlockHint");
+            var passwordHint = Named<TextBlock>(window, "PasswordUnlockHint");
+            var biometricButton = Named<Button>(window, "BiometricUnlockButton");
+            var biometricLabel = Assert.IsType<TextBlock>(biometricButton.Content);
+            var fingerprint = Named<FingerprintIcon>(window, "LockScreenFingerprint");
+            var passwordForm = Named<StackPanel>(window, "PasswordUnlockForm");
+            var passwordLink = Named<Button>(window, "ShowPasswordUnlockLink");
+            var passwordLinkLabel = Assert.IsType<TextBlock>(passwordLink.Content);
+            var returnLink = Named<Button>(window, "ReturnToBiometricUnlockLink");
+            var returnLinkLabel = Assert.IsType<SymbolIconLabel>(returnLink.Content);
             var passwordInput = Assert.IsType<RevealableSecretInput>(window.FindControl<RevealableSecretInput>("PasswordUnlockInput"));
             var passwordMessage = Assert.IsType<ValidationMessage>(window.FindControl<ValidationMessage>("PasswordUnlockValidationMessage"));
             var masterPasswordButton = Assert.IsType<Button>(window.FindControl<Button>("MasterPasswordUnlockButton"));
-            var separator = Assert.IsType<TextBlock>(window.FindControl<TextBlock>("UnlockMethodSeparatorText"));
+            var biometricVisible = biometricAvailable && !showPassword;
 
             scroller.IsVisible = true;
-            unlockCard.IsVisible = true;
-            Assert.IsType<Border>(notification.Parent).IsVisible = true;
-            Assert.Equal(ScrollBarVisibility.Disabled, scroller.VerticalScrollBarVisibility);
+            foreach (var panel in Assert.IsType<StackPanel>(scroller.Content).Children)
+                panel.IsVisible = ReferenceEquals(panel, unlockCard) || ReferenceEquals(panel, header);
+            Assert.Single(unlockCard.GetVisualDescendants().OfType<ProgressBar>()).IsVisible = false;
+            biometricButton.IsVisible = biometricVisible;
+            biometricHint.IsVisible = biometricVisible;
+            fingerprint.IsVisible = biometricVisible;
+            passwordHint.IsVisible = !biometricVisible;
+            passwordForm.IsVisible = showPassword;
+            passwordLink.IsVisible = biometricVisible;
+            returnLink.IsVisible = biometricAvailable && showPassword;
+            Assert.Equal(ScrollBarVisibility.Auto, scroller.VerticalScrollBarVisibility);
             passwordMessage.ApplyTemplate();
             var passwordMessageText = Assert.Single(
                 passwordMessage.GetVisualDescendants().OfType<TextBlock>());
@@ -67,11 +95,15 @@ public sealed partial class MainWindowSmokeTests
             foreach (var cultureName in new[] { "en", "de", "es", "fr" })
             {
                 var culture = CultureInfo.GetCultureInfo(cultureName);
-                notification.Title = catalog.Get(AvaloniaStringKeys.VaultLockedTitle, culture);
-                notification.Text = catalog.Get(AvaloniaStringKeys.VaultLockedQuickUnlock, culture);
-                separator.Text = catalog.Get(AvaloniaStringKeys.UnlockMethodSeparator, culture);
+                var heading = Assert.Single(header.Children.OfType<TextBlock>(), text => text.Classes.Contains("title"));
+                heading.Text = catalog.Get(AvaloniaStringKeys.VaultLockedTitle, culture);
+                biometricHint.Text = catalog.Get(AvaloniaStringKeys.UnlockWithQuickUnlock, culture);
+                passwordHint.Text = catalog.Get(AvaloniaStringKeys.StartupEnterMasterPassword, culture);
+                biometricLabel.Text = catalog.Get(AvaloniaStringKeys.UnlockWithQuickUnlock, culture);
+                passwordLinkLabel.Text = catalog.Get(AvaloniaStringKeys.UseMasterPassword, culture);
+                returnLinkLabel.Text = catalog.Get(AvaloniaStringKeys.ReturnToQuickUnlock, culture);
                 passwordInput.PlaceholderText = catalog.Get(AvaloniaStringKeys.MasterPassword, culture);
-                masterPasswordButton.Content = catalog.Get(AvaloniaStringKeys.Unlock, culture);
+                Assert.IsType<SymbolIconLabel>(masterPasswordButton.Content).Text = catalog.Get(AvaloniaStringKeys.Unlock, culture);
                 passwordMessage.Text = string.Empty;
                 window.UpdateLayout();
                 var heightWithoutError = unlockCard.Bounds.Height;
@@ -83,8 +115,10 @@ public sealed partial class MainWindowSmokeTests
                     Math.Abs(heightWithoutError - unlockCard.Bounds.Height) < 0.01,
                     $"Unlock error changed the '{cultureName}' card height from {heightWithoutError} to {unlockCard.Bounds.Height}; message bounds are {passwordMessageText.Bounds.Width} x {passwordMessageText.Bounds.Height}.");
 
-                var buttonBottom = masterPasswordButton.TranslatePoint(
-                    new Point(0, masterPasswordButton.Bounds.Height),
+                var lastAction = returnLink.IsEffectivelyVisible ? returnLink
+                    : showPassword ? masterPasswordButton : passwordLink;
+                var buttonBottom = lastAction.TranslatePoint(
+                    new Point(0, lastAction.Bounds.Height),
                     scroller);
 
                 Assert.NotNull(buttonBottom);
@@ -93,7 +127,20 @@ public sealed partial class MainWindowSmokeTests
                     $"Combined unlock card for '{cultureName}' ends at {buttonBottom.Value.Y} within a {scroller.Bounds.Height}-pixel viewport (extent {scroller.Extent.Height}, viewport {scroller.Viewport.Height}).");
                 Assert.True(
                     scroller.Extent.Height <= scroller.Viewport.Height,
-                    $"Quick unlock content for '{cultureName}' exceeds the supported minimum window height.");
+                    $"Lock screen content for '{cultureName}' exceeds the viewport ({scroller.Extent.Height} > {scroller.Viewport.Height}).");
+                Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
+                Assert.Equal(showPassword, passwordInput.IsEffectivelyVisible);
+                Assert.Equal(showPassword, masterPasswordButton.IsEffectivelyVisible);
+                Assert.Equal(biometricVisible, passwordLink.IsEffectivelyVisible);
+                Assert.Equal(biometricVisible, biometricButton.IsEffectivelyVisible);
+                Assert.Equal(biometricVisible, fingerprint.IsEffectivelyVisible);
+                Assert.Equal(biometricVisible, biometricHint.IsEffectivelyVisible);
+                Assert.Equal(!biometricVisible, passwordHint.IsEffectivelyVisible);
+                Assert.Equal(biometricAvailable && showPassword, returnLink.IsEffectivelyVisible);
+                if (biometricVisible)
+                    Assert.True(biometricLabel.TextLayout.Width <= biometricLabel.Bounds.Width + 1);
+                if (passwordLink.IsEffectivelyVisible)
+                    Assert.True(passwordLinkLabel.TextLayout.Width <= passwordLinkLabel.Bounds.Width + 1);
             }
         }
         finally
@@ -2080,12 +2127,153 @@ public sealed partial class MainWindowSmokeTests
             Assert.True(messageText.TextLayout.TextLines.Count >= 3);
             Assert.True(window.Bounds.Width <= 520);
             Assert.All(
-                window.GetVisualDescendants().OfType<Button>(),
+                window.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible),
                 button => Assert.True(button.MinWidth >= 112));
         }
         finally
         {
             window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(320, 360, "de", "demo-account-with-a-long-label@example.test")]
+    [InlineData(410, 640, "de", "demo@example.test")]
+    [InlineData(520, 640, "fr", null)]
+    public void ConfirmationDialog_ShowsAccountIdentityAndWarningWithVisibleActions(int width, int ownerHeight, string locale, string? accountName)
+    {
+        var owner = new Window { Width = width + 32, Height = ownerHeight };
+        var window = new ConfirmationDialogWindow();
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        localization.ApplyCulture(locale);
+        var warning = localization.GetString(AvaloniaStringKeys.DeleteAccountPrompt);
+        var detail = localization.GetString(AvaloniaStringKeys.DeleteAccountIrreversible);
+        var model = new ConfirmationDialogViewModel(new ConfirmationDialogRequest(
+            localization.GetString(AvaloniaStringKeys.DeleteAccount),
+            warning,
+            NotificationSeverity.Warning,
+            localization.GetString(AvaloniaStringKeys.Delete),
+            localization.GetString(AvaloniaStringKeys.Cancel),
+            IsDestructive: true)
+        {
+            AccountIssuer = "Example service",
+            AccountName = accountName,
+            MessageDetail = detail
+        });
+        var results = new List<bool>();
+        model.CloseRequested += results.Add;
+        window.DataContext = model;
+
+        try
+        {
+            owner.Show();
+            owner.UpdateLayout();
+            typeof(ConfirmationDialogWindow).GetMethod("ConfigureForOwner", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .Invoke(window, [owner, true]);
+            _ = window.ShowDialog<bool>(owner);
+            Assert.Equal(width, window.Width);
+            var scroll = Named<ScrollViewer>(window, "DialogContentScroll");
+            var badge = Named<Border>(window, "DeleteAccountHeaderBadge");
+            var header = Assert.IsType<Grid>(badge.Parent);
+            var headerIcon = Assert.IsType<SymbolIcon>(badge.Child);
+            var trash = Assert.Single(badge.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>());
+            var title = Assert.Single(header.GetVisualDescendants().OfType<TextBlock>());
+            var issuer = Named<TextBlock>(window, "DeleteAccountIssuer");
+            var name = Named<TextBlock>(window, "DeleteAccountName");
+            var warningText = Named<TextBlock>(window, "DeleteAccountWarningMessage");
+            var detailText = Named<TextBlock>(window, "DeleteAccountWarningDetail");
+            var close = Named<Button>(window, "CloseAccountDeleteButton");
+            var cancel = Named<Button>(window, "CancelAccountDeleteButton");
+            var confirm = Named<Button>(window, "ConfirmAccountDeleteButton");
+            foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+            {
+                window.RequestedThemeVariant = theme;
+                window.UpdateLayout();
+                var glyph = Assert.IsAssignableFrom<Geometry>(trash.RenderedGeometry);
+                var glyphCenter = trash.TranslatePoint(glyph.Bounds.Center, badge);
+                Assert.NotNull(glyphCenter);
+                Assert.InRange(Math.Abs(glyphCenter.Value.X - badge.Bounds.Width / 2), 0, 0.5);
+                Assert.InRange(Math.Abs(glyphCenter.Value.Y - badge.Bounds.Height / 2), 0, 0.5);
+                Assert.Equal(model.AccountIssuer, issuer.Text);
+                Assert.Equal(!string.IsNullOrEmpty(accountName), name.IsEffectivelyVisible);
+                Assert.Equal(accountName, name.Text);
+                Assert.Equal(model.Title, title.Text);
+                Assert.Equal(warning, warningText.Text);
+                Assert.Equal(detail, detailText.Text);
+                Assert.True(window.TryFindResource("FontSizeHeading", theme, out var headingSize));
+                Assert.Equal(Assert.IsType<double>(headingSize), title.FontSize);
+                Assert.Equal(title.FontSize, headerIcon.IconSize);
+                Assert.InRange(Math.Abs(title.Bounds.Center.Y - badge.Bounds.Center.Y), 0, 0.5);
+                Assert.Equal(32, close.Bounds.Height);
+                Assert.Equal(window.FontSize, Assert.IsType<SymbolIcon>(close.Content).IconSize);
+                foreach (var text in new[] { issuer, name, warningText, detailText }.Where(text => text.IsEffectivelyVisible))
+                {
+                    Assert.Equal(window.FontSize, text.FontSize);
+                    Assert.Equal(FontWeight.Normal, text.FontWeight);
+                    Assert.True(text.TextLayout.Width <= text.Bounds.Width + 1);
+                }
+                Assert.Equal(0, scroll.ScrollBarMaximum.X);
+                Assert.False(window.FindControl<Border>("DialogMessageCard")!.IsEffectivelyVisible);
+                Assert.Equal(cancel.Bounds.Width, confirm.Bounds.Width, 1);
+                foreach (var button in new[] { cancel, confirm })
+                {
+                    Assert.True(button.IsEffectivelyVisible);
+                    Assert.True(button.Bounds.Height >= 42);
+                    var label = Assert.IsType<SymbolIconLabel>(button.Content);
+                    var text = Assert.Single(label.GetVisualDescendants().OfType<TextBlock>());
+                    Assert.Equal(window.FontSize, text.FontSize);
+                    Assert.Equal(text.FontSize, label.IconSize);
+                    Assert.Equal(FontWeight.Normal, text.FontWeight);
+                    var center = new Point(button.Bounds.Width / 2, button.Bounds.Height / 2);
+                    var windowCenter = button.TranslatePoint(center, window)!.Value;
+                    Assert.InRange(windowCenter.Y + center.Y, 0, window.ClientSize.Height);
+                    AssertCenteredContent(button);
+                    window.MouseMove(windowCenter);
+                    window.UpdateLayout();
+                    Assert.True(button.IsPointerOver);
+                    AssertCenteredContent(button);
+                    window.MouseMove(new Point(-1, -1));
+                    button.Focus(NavigationMethod.Tab);
+                    window.UpdateLayout();
+                    Assert.True(button.IsFocused);
+                    AssertCenteredContent(button);
+                    button.IsEnabled = false;
+                    window.UpdateLayout();
+                    AssertCenteredContent(button);
+                    button.IsEnabled = true;
+                }
+            }
+
+            if (ownerHeight == 360)
+            {
+                Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
+                scroll.Offset = new Vector(0, scroll.Extent.Height - scroll.Viewport.Height);
+                window.UpdateLayout();
+                var detailBottom = detailText.TranslatePoint(new Point(0, detailText.Bounds.Height), scroll)!.Value.Y;
+                Assert.InRange(detailBottom, 0, scroll.Bounds.Height + 1);
+                scroll.Offset = default;
+                window.UpdateLayout();
+            }
+
+            window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            Assert.Equal([false], results);
+            ClickControl(window, close);
+            Assert.Equal([false, false], results);
+            ClickControl(window, confirm);
+            Assert.Equal([false, false, true], results);
+        }
+        finally
+        {
+            window.Close();
+            owner.Close();
+        }
+
+        static void AssertCenteredContent(Button button)
+        {
+            var label = Assert.IsType<SymbolIconLabel>(button.Content);
+            var center = label.TranslatePoint(new Point(label.Bounds.Width / 2, label.Bounds.Height / 2), button)!.Value;
+            Assert.InRange(Math.Abs(center.Y - button.Bounds.Height / 2), 0, 1);
+            Assert.InRange(Math.Abs(center.X - button.Bounds.Width / 2), 0, 1);
         }
     }
 

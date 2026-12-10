@@ -1,6 +1,6 @@
 id: io.github.legends.otp-harbor
 runtime: org.freedesktop.Platform
-runtime-version: "25.08"
+runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
 command: otp-harbor
 
@@ -48,7 +48,7 @@ modules:
       - >-
         dotnet publish OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
         -c Release -r linux-x64 --self-contained true --no-restore
-        -p:Version=3.0.7 -o /app/lib/otp-harbor
+        -p:Version=3.0.8 -o /app/lib/otp-harbor
       - test -x /app/lib/otp-harbor/TOTP.UI.Avalonia.Desktop
       - |
         python3 - <<'PY'
@@ -78,9 +78,11 @@ modules:
     sources:
       - type: git
         url: https://github.com/Legends/otp-harbor.git
-        tag: v3.0.7
-        commit: eae8389e33c0ccad4edfe96f05d6f296be6272e0
+        tag: v3.0.8
+        commit: d759b49c1df27390319c179e666a9c619fabca09
         disable-submodules: true
+      - type: patch
+        path: appstream-release.patch
       - type: archive
         url: https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz
         sha256: c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d

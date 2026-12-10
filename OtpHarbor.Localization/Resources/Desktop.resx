@@ -96,7 +96,8 @@
   <data name="CurrentPasswordPrompt" xml:space="preserve"><value>Enter your current master password to authorize password rotation.</value></data>
   <data name="CustomIconFiles" xml:space="preserve"><value>SVG and PNG icon files</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Delete account</value></data>
-  <data name="DeleteAccountPrompt" xml:space="preserve"><value>{0} ({1})&#xA;The encrypted account entry will be permanently removed.&#xA;This cannot be undone.</value></data>
+  <data name="DeleteAccountPrompt" xml:space="preserve"><value>The encrypted account entry will be permanently removed.</value></data>
+  <data name="DeleteAccountIrreversible" xml:space="preserve"><value>This cannot be undone.</value></data>
   <data name="DeleteAccountShortcut" xml:space="preserve"><value>Delete account (Ctrl+D or Delete)</value></data>
   <data name="DeleteGroupPrompt" xml:space="preserve"><value>Delete the group “{0}”? Its accounts will remain in the vault.</value></data>
   <data name="DeviceScreenLock" xml:space="preserve"><value>Device screen lock (PIN, pattern, or password)</value></data>
@@ -373,6 +374,7 @@
   <data name="UpdateReadyToInstall" xml:space="preserve"><value>The signed update package is verified and ready to install.</value></data>
   <data name="UpdateResponseIncomplete" xml:space="preserve"><value>The update response was incomplete. No download was started.</value></data>
   <data name="UseMasterPassword" xml:space="preserve"><value>Unlock with master password</value></data>
+  <data name="ReturnToQuickUnlock" xml:space="preserve"><value>Back to biometric unlock</value></data>
   <data name="UsePasswordAtStartup" xml:space="preserve"><value>Use password at startup</value></data>
   <data name="ValidatingSecurely" xml:space="preserve"><value>Validating securely…</value></data>
   <data name="VaultConfigured" xml:space="preserve"><value>Your protected vault is ready.</value></data>
@@ -475,7 +477,6 @@
   <data name="AboutUpdatesHelp" xml:space="preserve"><value>Check for a new version of OTP Harbor.</value></data>
   <data name="AboutUpdatesCurrentTitle" xml:space="preserve"><value>You’re up to date</value></data>
   <data name="AboutUpdatesCurrentVersion" xml:space="preserve"><value>Version {0} is the latest version.</value></data>
-  <data name="AboutDetailsTitle" xml:space="preserve"><value>App details</value></data>
   <data name="AboutCreditsTitle" xml:space="preserve"><value>Credits</value></data>
   <data name="AboutCreditsHelp" xml:space="preserve"><value>Third-party libraries and assets used by OTP Harbor.</value></data>
   <data name="AboutViewCredits" xml:space="preserve"><value>View credits</value></data>

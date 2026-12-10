@@ -78,12 +78,12 @@ source_hash=$(sha256sum "$workspace/source.tar" | cut -d' ' -f1)
 # Use the existing packaging recipe, including its expanded and pinned dependencies.
 flatpak-builder --show-manifest "$manifest" > "$workspace/upstream.json"
 local_manifest="$workspace/$app.json"
-python3 - "$workspace/upstream.json" "$local_manifest" "$source_hash" <<'PY'
+python3 - "$workspace/upstream.json" "$local_manifest" "$source_hash" "$repo/global.json" <<'PY'
 import json
 import sys
 from pathlib import Path
 
-original, destination, source_hash = sys.argv[1:]
+original, destination, source_hash, sdk_policy = sys.argv[1:]
 manifest = json.loads(Path(original).read_text(encoding="utf-8"))
 module = next(module for module in manifest["modules"] if module["name"] == "otp-harbor")
 sources = module["sources"]
@@ -93,6 +93,28 @@ if len(git_sources) != 1:
 sources[git_sources[0]] = {
     "type": "archive", "path": "source.tar", "sha256": source_hash, "strip-components": 0,
 }
+# The working tree uses its own pinned SDK and the base recipe uses the tagged source's SDK.
+sdk_version = json.loads(Path(sdk_policy).read_text(encoding="utf-8"))["sdk"]["version"]
+if sdk_version != "10.0.405":
+    raise SystemExit("Update the local Flatpak SDK archive checksum to match global.json.")
+sdk_sources = [i for i, source in enumerate(sources) if source.get("dest") == ".dotnet"]
+sdk_check_prefix = 'test "$(dotnet --version)" = '
+sdk_checks = [i for i, command in enumerate(module["build-commands"]) if command.startswith(sdk_check_prefix)]
+if len(sdk_sources) != 1 or len(sdk_checks) != 1:
+    raise SystemExit("Expected one SDK archive and one SDK version check in the OTP Harbor Flatpak module.")
+sources[sdk_sources[0]] = {
+    "type": "archive",
+    "url": f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{sdk_version}/dotnet-sdk-{sdk_version}-linux-x64.tar.gz",
+    "sha512": "04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5",
+    "strip-components": 0,
+    "dest": ".dotnet",
+}
+module["build-commands"][sdk_checks[0]] = sdk_check_prefix + sdk_version
+# The working-tree snapshot already contains the updated upstream AppStream file.
+module["sources"] = [
+    source for source in sources
+    if not (source["type"] == "patch" and source.get("path") == "appstream-release.patch")
+]
 # Compose AppStream offline for local testing, without fetching public screenshots.
 manifest["appstream-compose"] = False
 Path(destination).write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")

@@ -18,13 +18,6 @@
     Icon="avares://TOTP.UI.Avalonia.Desktop/Assets/Icons/app.ico">
 
     <Window.Styles>
-        <Style Selector="Border.unlock-card.biometric-card">
-            <Setter Property="Background" Value="{DynamicResource BrushBiometricCardBackground}" />
-            <Setter Property="Padding" Value="12" />
-        </Style>
-        <Style Selector="Button.biometric-unlock:disabled">
-            <Setter Property="Opacity" Value="0.42" />
-        </Style>
         <Style Selector="shared|ValidationMessage.quick-unlock-message /template/ TextBlock#PART_Message">
             <Setter Property="MaxLines" Value="1" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -106,15 +99,19 @@
                 </Transitions>
             </Grid.Transitions>
 
-            <Border
-                x:Name="DesktopLockScreenArtwork"
-                Background="{DynamicResource BrushBiometricLockScreenArtwork}"
-                IsHitTestVisible="False"
-                IsVisible="{Binding IsQuickUnlockVisible}" />
-            <Border
-                Background="{DynamicResource BrushBiometricLockScreenOverlay}"
-                IsHitTestVisible="False"
-                IsVisible="{Binding IsQuickUnlockVisible}" />
+            <Grid x:Name="DesktopLockScreenArtwork" RowDefinitions="2*,*" ClipToBounds="True"
+                  IsHitTestVisible="False" IsVisible="{Binding IsUnlockVisible}">
+                <Grid ColumnDefinitions="*,2*">
+                    <Path Grid.Column="1" Stretch="Fill" Fill="{DynamicResource BrushBiometricIconPrimary}" Opacity="0.09"
+                          Data="M0,0 H360 V190 C319,97 219,87 127,49 C74,28 32,14 0,0 Z" />
+                    <Path Grid.Column="1" Stretch="Fill" Fill="{DynamicResource BrushAccent}" Opacity="0.14"
+                          Data="M0,0 C81,38 162,36 243,91 C293,124 329,153 360,190 V168 C312,117 281,82 225,61 C150,34 68,19 0,0 Z" />
+                </Grid>
+                <Path Grid.Row="1" Stretch="Fill" Fill="{DynamicResource BrushAccent}" Opacity="0.09"
+                      Data="M0,70 C115,24 169,123 269,108 C326,100 361,67 400,21 V140 H0 Z" />
+                <Path Grid.Row="1" Stretch="Fill" Fill="{DynamicResource BrushBiometricIconPrimary}" Opacity="0.13"
+                      Data="M0,83 C103,47 163,127 255,125 C319,123 361,80 400,40 C354,94 328,128 264,136 C171,144 114,72 0,93 Z" />
+            </Grid>
 
             <!-- Locked and first-run presentation uses the compact authorization gate. -->
             <ScrollViewer
@@ -122,20 +119,31 @@
                 Margin="20,12"
                 HorizontalScrollBarVisibility="Disabled"
                 IsVisible="{Binding !IsShellVisible}"
-                VerticalScrollBarVisibility="Disabled">
+                VerticalScrollBarVisibility="Auto">
                 <StackPanel
-                    Width="280"
-                    HorizontalAlignment="Center"
+                    MaxWidth="340"
                     VerticalAlignment="Center"
-                    Spacing="8">
-                    <Border IsVisible="{Binding IsQuickUnlockVisible}">
-                        <shared:NotificationBanner
-                            x:Name="QuickUnlockStatusBanner"
-                            Severity="{Binding Notification.Severity}"
-                            Text="{Binding Notification.Text}"
-                            Title="{DynamicResource VaultLockedTitle}" />
-                    </Border>
-                    <Border IsVisible="{Binding !IsQuickUnlockVisible}">
+                    Spacing="12">
+                    <StackPanel x:Name="VaultLockHeader" IsVisible="{Binding IsUnlockVisible}"
+                                Spacing="6" Margin="4,0,4,2">
+                        <Grid Width="66" Height="66" HorizontalAlignment="Center" IsHitTestVisible="False">
+                            <Ellipse Fill="{DynamicResource BrushBiometricIconHalo}" />
+                            <Ellipse Margin="7" Fill="{DynamicResource BrushBiometricIconSurface}" />
+                            <Path Width="35" Height="40" Stretch="Uniform" StrokeThickness="1.8"
+                                  Stroke="{DynamicResource BrushBiometricIconPrimary}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Data="M18,2 L34,8 V18 C34,27 28,34 18,39 C8,34 2,27 2,18 V8 Z" />
+                            <shared:SymbolIcon Kind="Lock" IconSize="20" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Foreground="{DynamicResource BrushTextPrimary}" />
+                        </Grid>
+                        <TextBlock Classes="title" TextAlignment="Center" TextWrapping="Wrap"
+                                   Text="{DynamicResource VaultLockedTitle}" />
+                        <TextBlock x:Name="BiometricUnlockHint" Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
+                                   IsVisible="{Binding IsBiometricUnlockVisible}" Text="{DynamicResource UnlockWithQuickUnlock}" />
+                        <TextBlock x:Name="PasswordUnlockHint" Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
+                                   IsVisible="{Binding !IsBiometricUnlockVisible}" Text="{DynamicResource StartupEnterMasterPassword}" />
+                    </StackPanel>
+                    <Border IsVisible="{Binding !IsUnlockVisible}">
                         <shared:NotificationBanner
                             x:Name="LockScreenNotification"
                             Severity="{Binding Notification.Severity}"
@@ -149,61 +157,43 @@
 
                     <Border
                         x:Name="UnlockCard"
-                        Classes="unlock-card biometric-card"
+                        Padding="6,8"
                         IsVisible="{Binding IsUnlockVisible}">
-                        <StackPanel Spacing="8">
-                            <Grid
-                                Height="18"
-                                ClipToBounds="True"
-                                IsVisible="{Binding IsQuickUnlockVisible}">
-                                <shared:ValidationMessage
-                                    VerticalAlignment="Center"
-                                    Classes="quick-unlock-message"
-                                    Severity="Error"
-                                    Text="{Binding QuickUnlockMessage}" />
-                                <ProgressBar
-                                    Height="4"
-                                    VerticalAlignment="Center"
-                                    IsIndeterminate="{Binding IsQuickUnlockBusy}"
-                                    IsVisible="{Binding IsQuickUnlockBusy}" />
-                            </Grid>
+                        <StackPanel Spacing="12">
+                            <shared:FingerprintIcon x:Name="LockScreenFingerprint" IconSize="66"
+                                                    HorizontalAlignment="Center"
+                                                    IsVisible="{Binding IsBiometricUnlockVisible}" />
                             <Button
                                 x:Name="BiometricUnlockButton"
-                                Width="64"
-                                Height="64"
-                                MinHeight="64"
-                                HorizontalAlignment="Center"
-                                Padding="8"
+                                MinHeight="40"
+                                CornerRadius="20"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Center"
+                                Padding="10,8"
                                 automation:AutomationProperties.Name="{DynamicResource UnlockWithQuickUnlock}"
                                 Classes="primary biometric-unlock"
                                 Command="{Binding QuickUnlockCommand}"
                                 IsEnabled="{Binding IsQuickUnlockAvailable}"
-                                IsVisible="{Binding IsQuickUnlockVisible}"
+                                IsVisible="{Binding IsBiometricUnlockVisible}"
                                 ToolTip.Tip="{DynamicResource UnlockWithQuickUnlock}">
-                                <shared:FingerprintIcon IconSize="48" />
+                                <TextBlock Text="{DynamicResource UnlockWithQuickUnlock}"
+                                           Foreground="{DynamicResource BrushTextPrimary}"
+                                           FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
                             </Button>
-                            <StackPanel Spacing="3">
-                                <Grid
-                                    x:Name="UnlockMethodDivider"
-                                    ColumnDefinitions="*,Auto,*"
-                                    IsVisible="{Binding IsQuickUnlockVisible}">
-                                    <Border
-                                        Height="1"
-                                        VerticalAlignment="Center"
-                                        Background="{DynamicResource BrushBorder}" />
-                                    <TextBlock
-                                        x:Name="UnlockMethodSeparatorText"
-                                        Grid.Column="1"
-                                        Margin="10,0"
-                                        Classes="secondary"
-                                        FontSize="11"
-                                        Text="{DynamicResource UnlockMethodSeparator}" />
-                                    <Border
-                                        Grid.Column="2"
-                                        Height="1"
-                                        VerticalAlignment="Center"
-                                        Background="{DynamicResource BrushBorder}" />
-                                </Grid>
+                            <ProgressBar Height="4" IsIndeterminate="{Binding IsQuickUnlockBusy}"
+                                         IsVisible="{Binding IsQuickUnlockBusy}" />
+                            <shared:ValidationMessage Classes="quick-unlock-message"
+                                                      Severity="Error" Text="{Binding QuickUnlockMessage}" />
+                            <Button x:Name="ShowPasswordUnlockLink" Classes="link" MinHeight="30"
+                                    HorizontalAlignment="Center" VerticalContentAlignment="Center"
+                                    Command="{Binding ShowPasswordUnlockCommand}"
+                                    IsVisible="{Binding IsPasswordUnlockLinkVisible}"
+                                    automation:AutomationProperties.Name="{DynamicResource UseMasterPassword}">
+                                <TextBlock Text="{DynamicResource UseMasterPassword}" TextWrapping="Wrap" />
+                            </Button>
+                            <StackPanel x:Name="PasswordUnlockForm" Spacing="6"
+                                        IsVisible="{Binding IsPasswordUnlockVisible}">
                                 <Border
                                     x:Name="PasswordUnlockMessageSlot"
                                     MinHeight="32">
@@ -222,14 +212,29 @@
                                     IsRequired="True"
                                     PlaceholderText="{DynamicResource MasterPassword}"
                                     Text="{Binding PasswordUnlock.Password, Mode=TwoWay}" />
+                                <Button
+                                    x:Name="MasterPasswordUnlockButton"
+                                    Classes="primary wide"
+                                    MinHeight="38"
+                                    CornerRadius="8"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Command="{Binding PasswordUnlock.UnlockCommand}"
+                                    automation:AutomationProperties.Name="{DynamicResource Unlock}"
+                                    IsDefault="True"
+                                    IsEnabled="{Binding !IsQuickUnlockBusy}">
+                                    <shared:SymbolIconLabel Kind="Lock" IconSize="16" Text="{DynamicResource Unlock}" />
+                                </Button>
                             </StackPanel>
-                            <Button
-                                x:Name="MasterPasswordUnlockButton"
-                                Classes="primary wide"
-                                Command="{Binding PasswordUnlock.UnlockCommand}"
-                                Content="{DynamicResource Unlock}"
-                                IsDefault="True"
-                                IsEnabled="{Binding !IsQuickUnlockBusy}" />
+                            <Button x:Name="ReturnToBiometricUnlockLink" Classes="link" MinHeight="30"
+                                    HorizontalAlignment="Center" VerticalContentAlignment="Center"
+                                    Command="{Binding ReturnToQuickUnlockCommand}"
+                                    IsEnabled="{Binding !PasswordUnlock.IsBusy}"
+                                    IsVisible="{Binding IsReturnToBiometricUnlockVisible}"
+                                    automation:AutomationProperties.Name="{DynamicResource ReturnToQuickUnlock}">
+                                <shared:SymbolIconLabel Kind="ArrowLeft" IconSize="12"
+                                                        Text="{DynamicResource ReturnToQuickUnlock}" />
+                            </Button>
                         </StackPanel>
                     </Border>
 

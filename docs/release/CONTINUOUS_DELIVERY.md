@@ -24,6 +24,8 @@ dedicated environments explicitly authorize it. Successful CI does not publish a
 
 ## Workflow responsibilities
 
+See the [GitHub Actions workflow reference](../GITHUB_ACTIONS_WORKFLOWS.md) for all triggers, inputs, and defaults.
+
 | File | Responsibility |
 |---|---|
 | `ci.yml` | Application CI, required `build-test`, shared platform checks, and manual application validation |
@@ -52,29 +54,53 @@ The existing required-check configuration was read on
 
 ## Release commands
 
-Run these after the reviewed workflow is present on `master` and the production
-prerequisites below are configured. They are operational commands, not evidence that
-publication has already been tested.
+Start production releases by manually running **Release OTP Harbor** from `master`
+after configuring the production prerequisites below. In GitHub Actions, select
+**Run workflow** and use the inputs from the matching command. Keep `mode=approval`
+and `prepare_bridge=false` for an ordinary release. Approve the protected promotion
+jobs after testing and candidate preparation complete. [Release OTP Harbor](https://github.com/Legends/otp-harbor/actions/workflows/release.yml)
 
-```bash
-# Windows Store input and Linux release; submit MSIX after authorization.
-gh workflow run release.yml --ref master \
-  -f scope=desktop -f desktop_version=auto -f mode=approval -f store_action=submit
+### Windows and Linux
 
-# Android only, including subsequent public metadata/F-Droid reconciliation.
-gh workflow run release.yml --ref master \
-  -f scope=mobile -f android_version=auto -f mode=approval
-
-# Both independent versions from the same immutable source.
-gh workflow run release.yml --ref master \
-  -f scope=all -f desktop_version=auto -f android_version=auto \
-  -f mode=approval -f store_action=submit
-
-# No production credentials, tags, releases, Store submission, or repository reservation.
-gh workflow run release.yml --ref master -f scope=all -f mode=validate -f store_action=prepare
+```powershell
+gh workflow run release.yml --repo Legends/otp-harbor --ref master -f scope=desktop -f desktop_version=auto -f mode=approval -f store_action=prepare
 ```
 
-Supply explicit stable versions for a deliberate minor/major release. Canonical `X.Y.Z`
+After approval, the workflow publishes the Linux release on GitHub. Download the
+`otp-harbor-microsoft-store-<release-version>` artifact from the run for manual
+Windows submission in Partner Center. If the Store API is provisioned, use
+`store_action=submit` to submit the MSIX after Store approval.
+Store certification can continue after the release workflow finishes.
+[Microsoft Store submission](MICROSOFT_STORE.md)
+
+### Android only
+
+```powershell
+gh workflow run release.yml --repo Legends/otp-harbor --ref master -f scope=mobile -f android_version=auto -f mode=approval
+```
+
+After approval, the workflow publishes the signed Android APK on GitHub. Production
+runs share one queue with one pending slot. When releasing desktop and Android
+separately, wait for the desktop workflow to finish before dispatching Android.
+[Android release and signing](ANDROID.md)
+
+### Windows, Linux, and Android together
+
+```powershell
+gh workflow run release.yml --repo Legends/otp-harbor --ref master -f scope=all -f desktop_version=auto -f android_version=auto -f mode=approval -f store_action=prepare
+```
+
+`scope=all` builds both release families from the same commit, with independent
+desktop and Android versions.
+
+### Validation only
+
+```powershell
+gh workflow run release.yml --repo Legends/otp-harbor --ref master -f scope=all -f mode=validate -f store_action=prepare
+```
+
+`auto` selects the next patch independently for desktop and Android. Supply explicit
+stable versions for a deliberate minor or major release. Canonical `X.Y.Z`
 is required; leading zeros, suffixes and extra components are rejected. Desktop and
 Android resolve numerically and independently, using occupied tags, published/draft
 releases and retained non-validation plan reservations. Desktop planning additionally

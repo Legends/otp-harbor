@@ -6,7 +6,7 @@ Rejects a stale runner Android workload before restoring or publishing release a
 $ErrorActionPreference = 'Stop'
 $toolchainRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $toolchainPolicy = (Get-Content (Join-Path $toolchainRoot 'global.json') -Raw | ConvertFrom-Json).sdk
-$toolchainWorkloadVersion = '10.0.403'
+$toolchainWorkloadVersion = '10.0.405'
 Push-Location $toolchainRoot
 try {
     $toolchainSdk = (& dotnet --version).Trim()

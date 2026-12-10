@@ -231,10 +231,30 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.app.runtime.linux-x64/10.0.16/microsoft.aspnetcore.app.runtime.linux-x64.10.0.16.nupkg",
+        "sha512": "69842046694fb565f8bb2633844a95acf1d8020eea4c032985e7eb46d7c1f3b702d927a4ca44a1e0b63f82a8971e2ff2512933162294c5b83371347a9bc3945c",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.aspnetcore.app.runtime.linux-x64.10.0.16.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration/11.0.0/microsoft.extensions.configuration.11.0.0.nupkg",
         "sha512": "b73e35e08dc0365c0db0563665957c68c4eee80aa9d8689d79e529899991783686439fa48e1f6060aa47a0a089a60fbb3c9aac75b7bf3eced978d303e2033334",
         "dest": "nuget-sources",
         "dest-filename": "microsoft.extensions.configuration.11.0.0.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration/11.0.1/microsoft.extensions.configuration.11.0.1.nupkg",
+        "sha512": "105cc246c05857fe93511bf2a4bbde950cdf0f5fe1e1bd97c863239f94c25af3f93839d4607e1c0523ca7627faf33b171719bacea21d86ad4ee8422c786f722b",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.extensions.configuration.11.0.1.nupkg",
         "only-arches": [
             "x86_64"
         ]
@@ -255,6 +275,16 @@
         "sha512": "6fbc21e121a358d25dc7539f52644fa8cc3a6bc8daedcf44d0bbe678c66149a23dda69d621ac45cd651213880af9d03a77ebbf77c4733dda554885bc826cd3af",
         "dest": "nuget-sources",
         "dest-filename": "microsoft.extensions.configuration.abstractions.11.0.0.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.abstractions/11.0.1/microsoft.extensions.configuration.abstractions.11.0.1.nupkg",
+        "sha512": "098a96e4813c8f169173c751eb3c5df75021473c37b4fb944cf100ed89d96f49d65d538c08309a5f405fc8085704f08183e3f6abd2215be8430508233d9cbd7f",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.extensions.configuration.abstractions.11.0.1.nupkg",
         "only-arches": [
             "x86_64"
         ]
@@ -291,10 +321,30 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.fileextensions/11.0.1/microsoft.extensions.configuration.fileextensions.11.0.1.nupkg",
+        "sha512": "9d4088e5d3525e6c98d2bc0a7ddea2a9d15ae3695ad81bcb86061e6d7de221633e711e2b1d3399bda91e3a987d8c9dbb28eea46989ffe030c73ce12a07769659",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.extensions.configuration.fileextensions.11.0.1.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.json/11.0.0/microsoft.extensions.configuration.json.11.0.0.nupkg",
         "sha512": "a235615d4087cb28caf416ace32e54ad039b550c41acde0f23bb6eec8c8e243cf103f8c11f1ff2adc9ca01f1d4c6244359ab18bb9af15a52c247d6cde1b6f418",
         "dest": "nuget-sources",
         "dest-filename": "microsoft.extensions.configuration.json.11.0.0.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.json/11.0.1/microsoft.extensions.configuration.json.11.0.1.nupkg",
+        "sha512": "11bc06f42fd05d9d0670444cd7f71a55c365aecc94810a35bb40cd49c7ab18970c7e68a74ca582d84fec16b18da3b9b2c083f868e1dfec7e7613e0a9b88663c0",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.extensions.configuration.json.11.0.1.nupkg",
         "only-arches": [
             "x86_64"
         ]
@@ -381,6 +431,16 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.fileproviders.abstractions/11.0.1/microsoft.extensions.fileproviders.abstractions.11.0.1.nupkg",
+        "sha512": "7b93e9cb2fa965c10608a04b56d7c1ad4fd19f9c4fe593e99447ec227ac653d835196295e58ae7cfc3b3e861111468ff0390523054e4fd5cba128a8ca4bb0037",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.extensions.fileproviders.abstractions.11.0.1.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.fileproviders.physical/11.0.0/microsoft.extensions.fileproviders.physical.11.0.0.nupkg",
         "sha512": "610aebf45cf1659d5cf12b0e19527b7f208f3702af64bafb9df1303676cdfc5be2cd0e741b37cf449dfa98e95aa201dc3fea409fdc675ed577a116f9998d4c8d",
         "dest": "nuget-sources",
@@ -391,10 +451,30 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.fileproviders.physical/11.0.1/microsoft.extensions.fileproviders.physical.11.0.1.nupkg",
+        "sha512": "fc706a79990adb5de41198dd2db14c6a71b623c34da66855288fe9e8a7aea43c5d45b9f9c15192c27d1d98a2a146e727dcd0e768f63a6a2d7194e33e92806cfa",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.extensions.fileproviders.physical.11.0.1.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.filesystemglobbing/11.0.0/microsoft.extensions.filesystemglobbing.11.0.0.nupkg",
         "sha512": "35e85b43dcdeb6f27203f8f8e49602f9f2b17d1100d2ba3c118a2bff9e62126ef2e114b94990704c1c11d23c0190e2a0dddcf8f61a87995095ac15fa7804b234",
         "dest": "nuget-sources",
         "dest-filename": "microsoft.extensions.filesystemglobbing.11.0.0.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.filesystemglobbing/11.0.1/microsoft.extensions.filesystemglobbing.11.0.1.nupkg",
+        "sha512": "7b36afe0ee47e4df4c9cbce53999576cdeee8d66a16f6ce1625289ab302883f7bf3c803a7a544f0069247a58c7dfb621bbc19d13f124ca22bc997599f7ccee37",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.extensions.filesystemglobbing.11.0.1.nupkg",
         "only-arches": [
             "x86_64"
         ]
@@ -521,6 +601,16 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.primitives/11.0.1/microsoft.extensions.primitives.11.0.1.nupkg",
+        "sha512": "7ebecbcc375b181f85c121141938568123d12e3d468f06a209bac4f64c6f6fc0d6dcd9b1989ab3de2a3761dbd8d6f74f8fe0931b97fff1b0ac03c5c874e2ee9b",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.extensions.primitives.11.0.1.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/microsoft.io.recyclablememorystream/3.0.1/microsoft.io.recyclablememorystream.3.0.1.nupkg",
         "sha512": "c5794ea27c908b5fb2442faa441e9f3f81ffa3dc29d41a313b542643923ae61070905b1c15c2ecad98092c6b9b2a3b423aca979e71ed979728bd572b69f20a46",
         "dest": "nuget-sources",
@@ -535,6 +625,16 @@
         "sha512": "024eb2dc412ac0d4ff64be56100a066e3c63bbc322b17a67471611ca74627e8b5a28469d8615a4e7fcf6293bcd6e747202f32aadb376d534a7258e0dc594a1c5",
         "dest": "nuget-sources",
         "dest-filename": "microsoft.netcore.app.runtime.linux-x64.10.0.15.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.linux-x64/10.0.16/microsoft.netcore.app.runtime.linux-x64.10.0.16.nupkg",
+        "sha512": "b4581ec53b743884f3505b4fd80cb8b3a00cc50e41536e4ce29ee23f965577778fa3ba91c7921b3824857962a1dfb890696b259950401bffb160ea7d7aa7d130",
+        "dest": "nuget-sources",
+        "dest-filename": "microsoft.netcore.app.runtime.linux-x64.10.0.16.nupkg",
         "only-arches": [
             "x86_64"
         ]
@@ -751,6 +851,16 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/system.io.pipelines/11.0.1/system.io.pipelines.11.0.1.nupkg",
+        "sha512": "fcaaa4cc2407e819bf220b67e7ef9b88dc769f6aec01a7a5fb44d837ba8e26639875c7f4673dadd54ddbd1c427a2bd6cf023519fccd809ecb8c86829fbe84a2c",
+        "dest": "nuget-sources",
+        "dest-filename": "system.io.pipelines.11.0.1.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/system.text.encodings.web/11.0.0/system.text.encodings.web.11.0.0.nupkg",
         "sha512": "9003f22088e5f8e1ed7eb2bd8cc3a9fa7534f03b902f168722d0bf3dda889052b0bf5c22515e5304b33e1e0d902f91c42a0e0e86d3937e244b797582ddb74b83",
         "dest": "nuget-sources",
@@ -761,10 +871,30 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/system.text.encodings.web/11.0.1/system.text.encodings.web.11.0.1.nupkg",
+        "sha512": "bea0bceae2a7a78398fe2b138640b37c590f4acaa764a88efb7f73c3ec8efa7519e34911964a87ca2e96ec6570e158e32ebca21b86ec0db53809d0f684dc62fd",
+        "dest": "nuget-sources",
+        "dest-filename": "system.text.encodings.web.11.0.1.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/system.text.json/11.0.0/system.text.json.11.0.0.nupkg",
         "sha512": "434137446a8c0edc6dd46dcebbf4ef36e81be6ad989ac38a5b07b1c711d40eff0903dc6ac3a28fd0daa3d908fdf8a87f775b276b8d56fd679654da2c7b6a0074",
         "dest": "nuget-sources",
         "dest-filename": "system.text.json.11.0.0.nupkg",
+        "only-arches": [
+            "x86_64"
+        ]
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/system.text.json/11.0.1/system.text.json.11.0.1.nupkg",
+        "sha512": "1b5b4bf8ad48e0e7e3f72cea5b26fc9e56f15c09dd8099dc98f060bdd03041cc0fc00d161c6e8ab63bdf5ad67d62b9e4988580139fb5e7474a51c770f949ec46",
+        "dest": "nuget-sources",
+        "dest-filename": "system.text.json.11.0.1.nupkg",
         "only-arches": [
             "x86_64"
         ]

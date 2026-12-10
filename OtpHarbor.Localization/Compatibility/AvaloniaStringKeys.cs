@@ -9,7 +9,6 @@ public static class AvaloniaStringKeys
     public const string AboutUpdatesHelp = nameof(AboutUpdatesHelp);
     public const string AboutUpdatesCurrentTitle = nameof(AboutUpdatesCurrentTitle);
     public const string AboutUpdatesCurrentVersion = nameof(AboutUpdatesCurrentVersion);
-    public const string AboutDetailsTitle = nameof(AboutDetailsTitle);
     public const string AboutCreditsTitle = nameof(AboutCreditsTitle);
     public const string AboutCreditsHelp = nameof(AboutCreditsHelp);
     public const string AboutViewCredits = nameof(AboutViewCredits);
@@ -413,6 +412,7 @@ public static class AvaloniaStringKeys
     public const string ChooseUnlockMethod = nameof(ChooseUnlockMethod);
     public const string UnlockWithQuickUnlock = nameof(UnlockWithQuickUnlock);
     public const string UseMasterPassword = nameof(UseMasterPassword);
+    public const string ReturnToQuickUnlock = nameof(ReturnToQuickUnlock);
     public const string UnlockMethodSeparator = nameof(UnlockMethodSeparator);
     public const string VaultLockedTitle = nameof(VaultLockedTitle);
     public const string VaultLockedQuickUnlock = nameof(VaultLockedQuickUnlock);
@@ -451,6 +451,7 @@ public static class AvaloniaStringKeys
     public const string DeleteAccount = nameof(DeleteAccount);
     public const string DeleteAccountShortcut = nameof(DeleteAccountShortcut);
     public const string DeleteAccountPrompt = nameof(DeleteAccountPrompt);
+    public const string DeleteAccountIrreversible = nameof(DeleteAccountIrreversible);
     public const string Delete = global::TOTP.Localization.CommonStringKeys.Delete;
     public const string Issuer = global::TOTP.Localization.CommonStringKeys.Issuer;
     public const string IssuerPlaceholder = global::TOTP.Localization.CommonStringKeys.IssuerPlaceholder;
@@ -697,7 +698,6 @@ public static class AvaloniaStringKeys
         AboutUpdatesHelp,
         AboutUpdatesCurrentTitle,
         AboutUpdatesCurrentVersion,
-        AboutDetailsTitle,
         AboutCreditsTitle,
         AboutCreditsHelp,
         AboutViewCredits,
@@ -976,6 +976,7 @@ public static class AvaloniaStringKeys
         "Delete",
         "DeleteAccount",
         "DeleteAccountPrompt",
+        "DeleteAccountIrreversible",
         "DeleteAccountShortcut",
         "DeleteAnyway",
         "DeleteGroup",
@@ -1549,6 +1550,7 @@ public static class AvaloniaStringKeys
         "UpdateReadyToInstall",
         "UpdateResponseIncomplete",
         "UseMasterPassword",
+        "ReturnToQuickUnlock",
         "UsePasswordAtStartup",
         "ValidatingSecurely",
         "VaultConfigured",
