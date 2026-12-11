@@ -1893,7 +1893,7 @@ public sealed class MobileAccountInteractionTests
         Assert.Equal("AccountListFooter", accountListFooter.Attribute(xaml + "Name")?.Value);
         Assert.Equal("2", accountListFooter.Attribute("Grid.Row")?.Value);
         Assert.Equal("38", accountListFooter.Attribute("Height")?.Value);
-        Assert.Equal("12,4", accountCountFooter.Attribute("Padding")?.Value);
+        Assert.Equal("10,4", accountCountFooter.Attribute("Padding")?.Value);
         Assert.Equal("{Binding IsAccountListVisible}", accountListFooter.Attribute("IsVisible")?.Value);
         var accountListNotification = accountListFooter
             .Elements()
@@ -1901,7 +1901,12 @@ public sealed class MobileAccountInteractionTests
         Assert.Equal("{Binding NotificationText}", accountListNotification.Attribute("Text")?.Value);
         Assert.Equal("Stretch", accountListNotification.Attribute("VerticalAlignment")?.Value);
         Assert.Equal("Center", accountCountSummary.Attribute("VerticalAlignment")?.Value);
-        Assert.Equal("10", accountCountSummary.Attribute("FontSize")?.Value);
+        Assert.Equal("12", accountCountSummary.Attribute("FontSize")?.Value);
+        Assert.Contains(
+            accountCountFooter.Descendants(),
+            element => element.Name.LocalName == "SymbolIcon"
+                && element.Attribute("Kind")?.Value == "Layers"
+                && element.Attribute("IconSize")?.Value == "18");
         Assert.Contains(
             accountCountFooter.Descendants(),
             element => element.Name.LocalName == "SymbolIcon"
