@@ -680,7 +680,7 @@
                                                                                     <shared:SymbolIcon IconSize="10" Kind="Copy" />
                                                                                     <TextBlock
                                                                                         FontFamily="Consolas"
-                                                                                        FontSize="20"
+                                                                                        FontSize="18"
                                                                                         FontWeight="Bold"
                                                                                         Text="{Binding DisplayCode}"
                                                                                         TextWrapping="NoWrap" />
@@ -695,7 +695,7 @@
                                                                                     <shared:SymbolIcon IconSize="10" Kind="Copy" />
                                                                                     <TextBlock
                                                                                         FontFamily="Consolas"
-                                                                                        FontSize="20"
+                                                                                        FontSize="18"
                                                                                         FontWeight="Bold"
                                                                                         Text="{Binding DisplayCode}"
                                                                                         TextWrapping="NoWrap" />

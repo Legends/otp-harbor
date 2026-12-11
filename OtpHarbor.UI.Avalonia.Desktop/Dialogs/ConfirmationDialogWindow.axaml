@@ -22,10 +22,11 @@
             <Setter Property="TransparencyLevelHint" Value="Transparent" />
         </Style>
         <Style Selector="Border.dialog-frame.account-delete">
-            <Setter Property="Background" Value="{DynamicResource BrushWindowBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource BrushDialogSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushDialogBorder}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BoxShadow" Value="{DynamicResource ElevationCard}" />
+            <Setter Property="CornerRadius" Value="28" />
         </Style>
         <Style Selector="Grid.dialog-content">
             <Setter Property="RowSpacing" Value="16" />
@@ -65,7 +66,7 @@
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
     </Window.Styles>
-    <Border Classes="dialog-frame" Classes.account-delete="{Binding HasAccount}" Padding="22">
+    <Border x:Name="DeleteAccountDialogFrame" Classes="dialog-frame" Classes.account-delete="{Binding HasAccount}" Padding="22">
         <Grid Classes="dialog-content" RowDefinitions="Auto,Auto">
             <ScrollViewer x:Name="DialogContentScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <Panel>
