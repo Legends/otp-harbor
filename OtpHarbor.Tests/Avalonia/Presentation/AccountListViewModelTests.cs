@@ -2742,11 +2742,11 @@ public sealed class AccountListViewModelTests
     }
 
     [Fact]
-    public void AccountRow_ShowsNextTokenOnlyDuringFinalFiveSecondsWithoutChangingCurrentCode()
+    public void AccountRow_ShowsNextTokenOnlyDuringFinalTenSecondsWithoutChangingCurrentCode()
     {
         var sut = new AccountListItemViewModel(Guid.NewGuid(), "Issuer", "account");
         sut.UpdateNextTokenPreference(true);
-        sut.UpdateCode("123456", 6, 30, "654321");
+        sut.UpdateCode("123456", 11, 30, "654321");
 
         Assert.False(sut.HasVisibleNextCode);
         Assert.Equal("123 456", sut.DisplayCode);
@@ -2765,6 +2765,23 @@ public sealed class AccountListViewModelTests
 
         Assert.False(sut.HasVisibleNextCode);
         Assert.Equal("654 321", sut.DisplayCode);
+    }
+
+    [Fact]
+    public void AccountRow_ProvidesPlaceholderSlotUntilNextTokenBecomesVisible()
+    {
+        var sut = new AccountListItemViewModel(Guid.NewGuid(), "Issuer", "account");
+        sut.UpdateNextTokenPreference(true);
+        sut.UpdateCode("12345678", 20, 30, "87654321");
+
+        Assert.True(sut.ShowNextTokenSlot);
+        Assert.True(sut.ShowNextTokenPlaceholder);
+        Assert.False(sut.HasVisibleNextCode);
+
+        sut.UpdateNextTokenPreference(false);
+
+        Assert.False(sut.ShowNextTokenSlot);
+        Assert.False(sut.ShowNextTokenPlaceholder);
     }
 
     [Fact]

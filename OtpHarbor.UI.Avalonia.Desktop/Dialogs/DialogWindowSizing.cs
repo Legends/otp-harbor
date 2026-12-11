@@ -1,11 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using TOTP.Avalonia.Desktop.Presentation.Dialogs;
 
 namespace TOTP.Avalonia.Desktop.Dialogs;
 
 internal static class DialogWindowSizing
 {
     private const double PreferredWidth = 520;
+    private const double AccountDeleteWidthRatio = 0.8;
     private const double MinimumWidth = 320;
     private const double OwnerMargin = 16;
 
@@ -17,7 +19,11 @@ internal static class DialogWindowSizing
         var availableWidth = Math.Max(0, owner.ClientSize.Width - (OwnerMargin * 2));
         if (availableWidth <= 0) return;
 
-        var width = Math.Min(PreferredWidth, availableWidth);
+        var isAccountDelete = dialog.DataContext is ConfirmationDialogViewModel { HasAccount: true };
+        var preferredWidth = isAccountDelete
+            ? owner.ClientSize.Width * AccountDeleteWidthRatio
+            : PreferredWidth;
+        var width = Math.Min(preferredWidth, availableWidth);
         dialog.MinWidth = Math.Min(MinimumWidth, width);
         dialog.Width = width;
         dialog.MaxWidth = availableWidth;
@@ -26,7 +32,7 @@ internal static class DialogWindowSizing
             dialog.MaxHeight = Math.Max(280, owner.ClientSize.Height - (OwnerMargin * 2));
             var contentScroll = dialog.FindControl<ScrollViewer>("DialogContentScroll");
             if (contentScroll is not null)
-                contentScroll.MaxHeight = Math.Min(460,
+                contentScroll.MaxHeight = Math.Min(isAccountDelete ? 380 : 460,
                     Math.Max(120, owner.ClientSize.Height - 200));
         }
         foreach (var messageCard in dialog.GetLogicalDescendants().OfType<Border>())

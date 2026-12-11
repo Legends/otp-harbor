@@ -22,6 +22,7 @@ using System.Windows.Input;
 using FluentResults;
 using TOTP.Avalonia.Desktop;
 using TOTP.Avalonia.Shared.Controls;
+using TOTP.Avalonia.Shared.Branding;
 using TOTP.Avalonia.Shared.Styles;
 using TOTP.Avalonia.Desktop.Dialogs;
 using TOTP.Avalonia.Desktop.Localization;
@@ -2136,10 +2137,51 @@ public sealed partial class MainWindowSmokeTests
         }
     }
 
+    [AvaloniaFact]
+    public void ConfirmationDialog_ShowsIssuerBrandWhenAvailable()
+    {
+        var brand = new BrandInfo(
+            "bitwarden",
+            "Bitwarden",
+            "BW",
+            "#246BCE",
+            new SolidColorBrush(Color.Parse("#246BCE")),
+            "M0,0 L1,0 L1,1 Z");
+        var window = new ConfirmationDialogWindow
+        {
+            DataContext = new ConfirmationDialogViewModel(new ConfirmationDialogRequest(
+                "Delete account",
+                "Delete this account?",
+                NotificationSeverity.Warning,
+                "Delete",
+                "Cancel",
+                IsDestructive: true)
+            {
+                AccountIssuer = "Bitwarden",
+                AccountName = "peggy@example.test",
+                AccountBrand = brand
+            })
+        };
+
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+
+            Assert.True(window.FindControl<BrandTile>("DeleteAccountBrandTile")!.IsEffectivelyVisible);
+            Assert.False(window.FindControl<Grid>("DeleteAccountFallbackBadge")!.IsEffectivelyVisible);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(320, 360, "de", "demo-account-with-a-long-label@example.test")]
     [InlineData(410, 640, "de", "demo@example.test")]
     [InlineData(520, 640, "fr", null)]
+    [InlineData(640, 800, "en", "demo@example.test")]
     public void ConfirmationDialog_ShowsAccountIdentityAndWarningWithVisibleActions(int width, int ownerHeight, string locale, string? accountName)
     {
         var owner = new Window { Width = width + 32, Height = ownerHeight };
@@ -2147,7 +2189,6 @@ public sealed partial class MainWindowSmokeTests
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
         localization.ApplyCulture(locale);
         var warning = localization.GetString(AvaloniaStringKeys.DeleteAccountPrompt);
-        var detail = localization.GetString(AvaloniaStringKeys.DeleteAccountIrreversible);
         var model = new ConfirmationDialogViewModel(new ConfirmationDialogRequest(
             localization.GetString(AvaloniaStringKeys.DeleteAccount),
             warning,
@@ -2157,8 +2198,7 @@ public sealed partial class MainWindowSmokeTests
             IsDestructive: true)
         {
             AccountIssuer = "Example service",
-            AccountName = accountName,
-            MessageDetail = detail
+            AccountName = accountName
         });
         var results = new List<bool>();
         model.CloseRequested += results.Add;
@@ -2171,7 +2211,10 @@ public sealed partial class MainWindowSmokeTests
             typeof(ConfirmationDialogWindow).GetMethod("ConfigureForOwner", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
                 .Invoke(window, [owner, true]);
             _ = window.ShowDialog<bool>(owner);
-            Assert.Equal(width, window.Width);
+            Assert.Equal(
+                Math.Min(width, (width + 32) * 0.8),
+                window.Width,
+                precision: 2);
             var scroll = Named<ScrollViewer>(window, "DialogContentScroll");
             var badge = Named<Border>(window, "DeleteAccountHeaderBadge");
             var header = Assert.IsType<Grid>(badge.Parent);
@@ -2182,6 +2225,7 @@ public sealed partial class MainWindowSmokeTests
             var name = Named<TextBlock>(window, "DeleteAccountName");
             var warningText = Named<TextBlock>(window, "DeleteAccountWarningMessage");
             var detailText = Named<TextBlock>(window, "DeleteAccountWarningDetail");
+            var frame = Named<Border>(window, "DeleteAccountDialogFrame");
             var close = Named<Button>(window, "CloseAccountDeleteButton");
             var cancel = Named<Button>(window, "CancelAccountDeleteButton");
             var confirm = Named<Button>(window, "ConfirmAccountDeleteButton");
@@ -2189,6 +2233,16 @@ public sealed partial class MainWindowSmokeTests
             {
                 window.RequestedThemeVariant = theme;
                 window.UpdateLayout();
+                Assert.Equal(
+                    Colors.Transparent,
+                    Assert.IsAssignableFrom<ISolidColorBrush>(window.BorderBrush).Color);
+                Assert.Equal(new Thickness(0), window.BorderThickness);
+                Assert.Equal(new CornerRadius(16), window.CornerRadius);
+                Assert.Equal(new Thickness(2), frame.BorderThickness);
+                Assert.Equal(window.CornerRadius, frame.CornerRadius);
+                Assert.Equal(
+                    theme == ThemeVariant.Dark ? Color.Parse("#4D6C9A") : Color.Parse("#A9C3DE"),
+                    Assert.IsType<SolidColorBrush>(frame.BorderBrush).Color);
                 var glyph = Assert.IsAssignableFrom<Geometry>(trash.RenderedGeometry);
                 var glyphCenter = trash.TranslatePoint(glyph.Bounds.Center, badge);
                 Assert.NotNull(glyphCenter);
@@ -2199,7 +2253,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(accountName, name.Text);
                 Assert.Equal(model.Title, title.Text);
                 Assert.Equal(warning, warningText.Text);
-                Assert.Equal(detail, detailText.Text);
+                Assert.False(detailText.IsEffectivelyVisible);
                 Assert.True(window.TryFindResource("FontSizeHeading", theme, out var headingSize));
                 Assert.Equal(Assert.IsType<double>(headingSize), title.FontSize);
                 Assert.Equal(title.FontSize, headerIcon.IconSize);
@@ -2249,8 +2303,8 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
                 scroll.Offset = new Vector(0, scroll.Extent.Height - scroll.Viewport.Height);
                 window.UpdateLayout();
-                var detailBottom = detailText.TranslatePoint(new Point(0, detailText.Bounds.Height), scroll)!.Value.Y;
-                Assert.InRange(detailBottom, 0, scroll.Bounds.Height + 1);
+                var warningBottom = warningText.TranslatePoint(new Point(0, warningText.Bounds.Height), scroll)!.Value.Y;
+                Assert.InRange(warningBottom, 0, scroll.Bounds.Height + 1);
                 scroll.Offset = default;
                 window.UpdateLayout();
             }
@@ -3180,20 +3234,25 @@ public sealed partial class MainWindowSmokeTests
             var codeButton = Assert.Single(
                 row.GetLogicalDescendants().OfType<Button>(),
                 button => button.Classes.Contains("row-code"));
-            var codeStack = Assert.IsType<StackPanel>(codeButton.Content);
-            Assert.Equal(Orientation.Vertical, codeStack.Orientation);
+            var codeLayout = Assert.IsType<Grid>(codeButton.Content);
+            var countdownRing = Assert.Single(
+                codeLayout.GetLogicalDescendants().OfType<CountdownRing>());
+            Assert.Equal(34, countdownRing.Bounds.Width, precision: 2);
+            Assert.Equal(34, countdownRing.Bounds.Height, precision: 2);
             Assert.InRange(codeButton.Bounds.Right, 0, row.Bounds.Width);
-            Assert.Equal(2, codeStack.Children.Count);
-            Assert.Equal(
-                Orientation.Horizontal,
-                Assert.IsType<StackPanel>(codeStack.Children[0]).Orientation);
-            var secondaryCodeLine = Assert.IsType<Grid>(codeStack.Children[1]);
+            Assert.True(codeButton.Bounds.Width >= 166);
+            var secondaryCodeLine = Assert.Single(
+                codeLayout.GetLogicalDescendants().OfType<Grid>(),
+                grid => grid.Height == 16);
             var confirmation = Assert.Single(
                 secondaryCodeLine.Children.OfType<TextBlock>(),
                 textBlock => textBlock.Text == "Copied");
             Assert.Equal("Copied", confirmation.Text);
             Assert.Equal(16, secondaryCodeLine.Height);
-            Assert.Equal(2, secondaryCodeLine.Children.OfType<TextBlock>().Count());
+            Assert.Equal(3, secondaryCodeLine.Children.OfType<TextBlock>().Count());
+            Assert.Contains(
+                secondaryCodeLine.Children.OfType<TextBlock>(),
+                textBlock => textBlock.Text == "•••• ••••");
             Assert.Equal(initialHeight, nextTokenHeight, precision: 2);
             Assert.Equal(initialHeight, confirmationHeight, precision: 2);
             var periodLabel = Assert.Single(

@@ -90,6 +90,7 @@
   <data name="CurrentPasswordRequired" xml:space="preserve"><value>Saisissez votre mot de passe principal actuel.</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Supprimer</value></data>
   <data name="DeleteAccountPrompt" xml:space="preserve"><value>Supprimer {0} ? Cette action est irréversible.</value></data>
+  <data name="DeleteAccountWarning" xml:space="preserve"><value>L’entrée de compte chiffrée sera supprimée définitivement.</value></data>
   <data name="DeleteConfirmTitle" xml:space="preserve"><value>Confirmer la suppression</value></data>
   <data name="DeleteGroupPrompt" xml:space="preserve"><value>Supprimer le groupe « {0} » ? Ses comptes resteront dans le coffre.</value></data>
   <data name="DeviceAuthenticationPrompt" xml:space="preserve"><value>Votre appareil vous demandera de confirmer votre identité.</value></data>

@@ -63,11 +63,15 @@ public sealed class MobileAccountItem(
     public int RemainingSeconds => _remainingSeconds;
     public int PeriodSeconds => _periodSeconds;
     public bool IsExpiring => Code.Length > 0 && RemainingSeconds is > 0 and <= 10;
+    public bool HasCode => Code.Length > 0;
     public bool IsCodeLoading => _isCodeLoading;
     public bool HasVisibleNextCode => _showNextToken
         && !HasCopyConfirmation
         && _nextCode.Length > 0
-        && RemainingSeconds is > 0 and <= 5;
+        && RemainingSeconds is > 0 and <= 10;
+    public bool ShowNextTokenSlot => HasCode && (_showNextToken || HasCopyConfirmation);
+    public bool ShowNextTokenPlaceholder =>
+        _showNextToken && !HasCopyConfirmation && HasCode && !HasVisibleNextCode;
 
     public string DisplayName => HasAccountName
         ? $"{Issuer} · {AccountName}"
@@ -153,6 +157,8 @@ public sealed class MobileAccountItem(
             OnPropertyChanged(nameof(IsExpiring));
         if (wasShowingNextCode != HasVisibleNextCode)
             OnPropertyChanged(nameof(HasVisibleNextCode));
+        OnPropertyChanged(nameof(ShowNextTokenSlot));
+        OnPropertyChanged(nameof(ShowNextTokenPlaceholder));
     }
 
     internal void UpdateNextTokenPreference(bool show)
@@ -160,6 +166,8 @@ public sealed class MobileAccountItem(
         if (_showNextToken == show) return;
         _showNextToken = show;
         OnPropertyChanged(nameof(HasVisibleNextCode));
+        OnPropertyChanged(nameof(ShowNextTokenSlot));
+        OnPropertyChanged(nameof(ShowNextTokenPlaceholder));
     }
 
     internal void BeginCodeRefresh(bool notifyBindings = true)
@@ -259,6 +267,8 @@ public sealed class MobileAccountItem(
         OnPropertyChanged(nameof(CopyConfirmation));
         OnPropertyChanged(nameof(HasCopyConfirmation));
         OnPropertyChanged(nameof(HasVisibleNextCode));
+        OnPropertyChanged(nameof(ShowNextTokenSlot));
+        OnPropertyChanged(nameof(ShowNextTokenPlaceholder));
     }
 
     internal void ClearCopyConfirmation() => ShowCopyConfirmation(string.Empty);
@@ -319,10 +329,13 @@ public sealed class MobileAccountItem(
         OnPropertyChanged(nameof(Code));
         OnPropertyChanged(nameof(DisplayCode));
         OnPropertyChanged(nameof(DisplayNextCode));
+        OnPropertyChanged(nameof(HasCode));
         OnPropertyChanged(nameof(RemainingSeconds));
         OnPropertyChanged(nameof(PeriodSeconds));
         OnPropertyChanged(nameof(IsExpiring));
         OnPropertyChanged(nameof(HasVisibleNextCode));
+        OnPropertyChanged(nameof(ShowNextTokenSlot));
+        OnPropertyChanged(nameof(ShowNextTokenPlaceholder));
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>

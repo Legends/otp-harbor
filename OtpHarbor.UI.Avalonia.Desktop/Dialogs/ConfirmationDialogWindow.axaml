@@ -13,19 +13,25 @@
     ShowInTaskbar="False"
     SizeToContent="Height"
     Width="520"
+    BorderBrush="Transparent"
+    BorderThickness="0"
+    CornerRadius="{DynamicResource RadiusDialog}"
     WindowDecorations="None"
     WindowStartupLocation="CenterOwner"
     Title="{DynamicResource AppTitle}">
     <Window.Styles>
         <Style Selector="Window.account-delete">
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="TransparencyLevelHint" Value="Transparent" />
         </Style>
         <Style Selector="Border.dialog-frame.account-delete">
-            <Setter Property="Background" Value="{DynamicResource BrushWindowBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource BrushDialogSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushDialogBorder}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BoxShadow" Value="{DynamicResource ElevationCard}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusDialog}" />
         </Style>
         <Style Selector="Grid.dialog-content">
             <Setter Property="RowSpacing" Value="16" />
@@ -65,7 +71,7 @@
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
     </Window.Styles>
-    <Border Classes="dialog-frame" Classes.account-delete="{Binding HasAccount}" Padding="22">
+    <Border x:Name="DeleteAccountDialogFrame" Classes="dialog-frame" Classes.account-delete="{Binding HasAccount}" Padding="22">
         <Grid Classes="dialog-content" RowDefinitions="Auto,Auto">
             <ScrollViewer x:Name="DialogContentScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <Panel>
@@ -106,11 +112,24 @@
                                 <shared:SymbolIcon Kind="Close" IconSize="12" />
                             </Button>
                         </Grid>
-                        <Border x:Name="DeleteAccountIdentityCard" Padding="16"
+                        <Border x:Name="DeleteAccountIdentityCard" Padding="12"
                                 Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}"
                                 BorderThickness="1" CornerRadius="12">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                <Grid Width="32" Height="32" VerticalAlignment="Center">
+                                <shared:BrandTile
+                                    x:Name="DeleteAccountBrandTile"
+                                    Width="40"
+                                    Height="40"
+                                    IsVisible="{Binding HasAccountBrand}"
+                                    IconData="{Binding AccountBrand.IconData}"
+                                    IconImage="{Binding AccountBrand.IconImage}"
+                                    RuntimeIcon="{Binding AccountBrand.RuntimeIcon}"
+                                    RuntimeAppearances="{Binding AccountBrand.RuntimeAppearances}"
+                                    IconTransform="{Binding AccountBrand.IconTransform}"
+                                    IsCustomIcon="{Binding AccountBrand.IsCustomIcon}"
+                                    Initials="{Binding AccountBrand.Initials}"
+                                    TileBackground="{Binding AccountBrand.BackgroundBrush}" />
+                                <Grid x:Name="DeleteAccountFallbackBadge" Width="32" Height="32" IsVisible="{Binding !HasAccountBrand}" VerticalAlignment="Center">
                                     <Border CornerRadius="16" Background="{DynamicResource BrushAccent}" Opacity="0.22" />
                                     <shared:SymbolIcon Kind="People" IconSize="16" Foreground="{DynamicResource BrushAccent}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -123,19 +142,19 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border x:Name="DeleteAccountWarning" Padding="16"
+                        <Border x:Name="DeleteAccountWarning" Padding="12,10"
                                 Background="{DynamicResource BrushSurfaceAlternate}" BorderBrush="{DynamicResource BrushControlBorder}"
-                                BorderThickness="1" CornerRadius="12">
-                            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12">
-                                <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                                BorderThickness="1" CornerRadius="10">
+                            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                                <Path Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"
                                       Data="M12,2 A10,10 0 1 1 12,22 A10,10 0 1 1 12,2 Z M12,11 L12,17 M12,7 L12,7.5"
                                       Stroke="{DynamicResource BrushToolbarSearchIcon}" StrokeThickness="1.4" StrokeLineCap="Round" />
                                 <Border Grid.Column="1" Width="1" Background="{DynamicResource BrushControlBorder}" />
-                                <StackPanel Grid.Column="2" Spacing="5" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
                                     <TextBlock x:Name="DeleteAccountWarningMessage"
-                                               Text="{Binding Message}" TextWrapping="Wrap" />
+                                               Text="{Binding Message}" TextWrapping="Wrap" LineHeight="18" />
                                     <TextBlock x:Name="DeleteAccountWarningDetail" Classes="secondary"
-                                               Text="{Binding MessageDetail}" TextWrapping="Wrap" IsVisible="{Binding HasMessageDetail}" />
+                                               Text="{Binding MessageDetail}" TextWrapping="Wrap" LineHeight="16" IsVisible="{Binding HasMessageDetail}" />
                                 </StackPanel>
                             </Grid>
                         </Border>

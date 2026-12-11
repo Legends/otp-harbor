@@ -67,7 +67,7 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
 
         _viewModel.Accounts.CollectionChanged += AccountsChanged;
         _viewModel.PropertyChanged += ViewModelPropertyChanged;
-        _deleteConfirmationDialog = new NativeDeleteConfirmationDialog(this, viewModel);
+        _deleteConfirmationDialog = new NativeDeleteConfirmationDialog(this, viewModel, _brandIcons);
         _adapter.ReplaceAll(CaptureRows());
         RefreshIconPrewarmProfile();
         SetAdapter(_adapter);

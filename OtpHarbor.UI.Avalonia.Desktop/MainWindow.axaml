@@ -638,27 +638,94 @@
                                                                         CommandParameter="{Binding}"
                                                                         IsVisible="{Binding HasCode}"
                                                                         ToolTip.Tip="{DynamicResource CopyTimedClearShortcut}">
-                                                                        <StackPanel HorizontalAlignment="Right" Spacing="1">
-                                                                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="4">
-                                                                                <shared:SymbolIcon IconSize="10" Kind="Copy" />
-                                                                                <TextBlock Text="{Binding DisplayCode}" />
-                                                                            </StackPanel>
-                                                                            <Grid Height="16">
+                                                                        <Grid
+                                                                            MinWidth="166"
+                                                                            MinHeight="42"
+                                                                            ColumnDefinitions="34,*"
+                                                                            ColumnSpacing="8">
+                                                                            <Grid
+                                                                                Grid.Column="0"
+                                                                                Width="34"
+                                                                                Height="34"
+                                                                                HorizontalAlignment="Center"
+                                                                                VerticalAlignment="Center">
+                                                                                <shared:CountdownRing
+                                                                                    Maximum="{Binding PeriodSeconds}"
+                                                                                    Value="{Binding RemainingSeconds}"
+                                                                                    IsExpiring="{Binding IsExpiring}"
+                                                                                    TrackBrush="{DynamicResource BrushCountdownTrack}"
+                                                                                    IndicatorBrush="{DynamicResource BrushCountdownIndicator}"
+                                                                                    ExpiringBrush="{DynamicResource BrushCountdownExpiring}"
+                                                                                    StrokeThickness="3" />
                                                                                 <TextBlock
-                                                                                    HorizontalAlignment="Right"
-                                                                                    FontFamily="Consolas"
-                                                                                    FontSize="12"
-                                                                                    Foreground="{DynamicResource BrushTextSecondary}"
-                                                                                    IsVisible="{Binding HasVisibleNextCode}"
-                                                                                    Text="{Binding DisplayNextCode}" />
-                                                                                <TextBlock
-                                                                                    HorizontalAlignment="Right"
-                                                                                    FontSize="9"
+                                                                                    HorizontalAlignment="Center"
+                                                                                    VerticalAlignment="Center"
+                                                                                    FontSize="11"
                                                                                     FontWeight="SemiBold"
-                                                                                    Foreground="{DynamicResource BrushCopyConfirmation}"
-                                                                                    Text="{Binding CopyConfirmation}" />
+                                                                                    Foreground="{DynamicResource BrushTextPrimary}"
+                                                                                    LineHeight="34"
+                                                                                    Text="{Binding RemainingSeconds}"
+                                                                                    TextAlignment="Center">
+                                                                                    <TextBlock.RenderTransform>
+                                                                                        <TranslateTransform Y="1" />
+                                                                                    </TextBlock.RenderTransform>
+                                                                                </TextBlock>
                                                                             </Grid>
-                                                                        </StackPanel>
+                                                                            <StackPanel
+                                                                                Grid.Column="1"
+                                                                                IsVisible="{Binding !ShowNextTokenSlot}"
+                                                                                VerticalAlignment="Center"
+                                                                                Spacing="1">
+                                                                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="4">
+                                                                                    <shared:SymbolIcon IconSize="10" Kind="Copy" />
+                                                                                    <TextBlock
+                                                                                        FontFamily="Consolas"
+                                                                                        FontSize="18"
+                                                                                        FontWeight="Bold"
+                                                                                        Text="{Binding DisplayCode}"
+                                                                                        TextWrapping="NoWrap" />
+                                                                                </StackPanel>
+                                                                            </StackPanel>
+                                                                            <StackPanel
+                                                                                Grid.Column="1"
+                                                                                IsVisible="{Binding ShowNextTokenSlot}"
+                                                                                VerticalAlignment="Center"
+                                                                                Spacing="1">
+                                                                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="4">
+                                                                                    <shared:SymbolIcon IconSize="10" Kind="Copy" />
+                                                                                    <TextBlock
+                                                                                        FontFamily="Consolas"
+                                                                                        FontSize="18"
+                                                                                        FontWeight="Bold"
+                                                                                        Text="{Binding DisplayCode}"
+                                                                                        TextWrapping="NoWrap" />
+                                                                                </StackPanel>
+                                                                                <Grid Height="16">
+                                                                                    <TextBlock
+                                                                                        HorizontalAlignment="Right"
+                                                                                        FontFamily="Consolas"
+                                                                                        FontSize="14"
+                                                                                        Foreground="{DynamicResource BrushTextSecondary}"
+                                                                                        IsVisible="{Binding HasVisibleNextCode}"
+                                                                                        Text="{Binding DisplayNextCode}"
+                                                                                        TextWrapping="NoWrap" />
+                                                                                    <TextBlock
+                                                                                        HorizontalAlignment="Right"
+                                                                                        FontFamily="Consolas"
+                                                                                        FontSize="14"
+                                                                                        Foreground="{DynamicResource BrushTextSecondary}"
+                                                                                        IsVisible="{Binding ShowNextTokenPlaceholder}"
+                                                                                        Text="•••• ••••"
+                                                                                        TextWrapping="NoWrap" />
+                                                                                    <TextBlock
+                                                                                        HorizontalAlignment="Right"
+                                                                                        FontSize="9"
+                                                                                        FontWeight="SemiBold"
+                                                                                        Foreground="{DynamicResource BrushCopyConfirmation}"
+                                                                                        Text="{Binding CopyConfirmation}" />
+                                                                                </Grid>
+                                                                            </StackPanel>
+                                                                        </Grid>
                                                                     </Button>
                                                                     <TextBlock
                                                                         Grid.Row="0"
@@ -711,18 +778,6 @@
                                                                         ToolTip.Tip="{DynamicResource AddToFavorites}">
                                                                         <shared:SymbolIcon IconSize="15" Kind="Favorite" />
                                                                     </Button>
-                                                                    <ProgressBar
-                                                                        Grid.Row="1"
-                                                                        Grid.Column="1"
-                                                                        Grid.ColumnSpan="4"
-                                                                        Classes="account-countdown"
-                                                                        Classes.expiring="{Binding IsExpiring}"
-                                                                        IsHitTestVisible="False"
-                                                                        IsVisible="{Binding HasCode}"
-                                                                        Margin="0,3,0,0"
-                                                                        Maximum="{Binding PeriodSeconds}"
-                                                                        Minimum="0"
-                                                                        Value="{Binding RemainingSeconds}" />
                                                                 </Grid>
                                                             </Border>
                                                         </DataTemplate>
@@ -799,20 +854,45 @@
                                     <Border
                                         x:Name="AccountCountFooter"
                                         Grid.Row="1"
-                                        Height="22"
+                                        Height="30"
+                                        Classes="account-count-footer"
+                                        Padding="12,0"
                                         Background="{DynamicResource BrushWindowBackground}"
                                         BorderBrush="{DynamicResource BrushBorder}"
                                         BorderThickness="0,1,0,0"
                                         IsVisible="{Binding HasAnyAccounts}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Classes="secondary"
-                                            FontSize="10"
-                                            Text="{Binding SearchResultSummary}"
-                                            TextAlignment="Center"
-                                            TextTrimming="CharacterEllipsis"
-                                            TextWrapping="NoWrap" />
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                            <shared:SymbolIcon
+                                                IconSize="14"
+                                                Kind="Layers"
+                                                Foreground="{DynamicResource BrushTextPrimary}"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="10"
+                                                FontWeight="SemiBold"
+                                                Foreground="{DynamicResource BrushTextPrimary}"
+                                                Text="{Binding SearchResultSummary}"
+                                                TextAlignment="Center"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap" />
+                                            <Border
+                                                Grid.Column="2"
+                                                Width="18"
+                                                Height="18"
+                                                CornerRadius="9"
+                                                Background="{DynamicResource BrushSuccess}"
+                                                VerticalAlignment="Center">
+                                                <shared:SymbolIcon
+                                                    IconSize="10"
+                                                    Kind="Check"
+                                                    Foreground="{DynamicResource BrushOnAccent}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center" />
+                                            </Border>
+                                        </Grid>
                                     </Border>
 
                                     <shared:NotificationBanner

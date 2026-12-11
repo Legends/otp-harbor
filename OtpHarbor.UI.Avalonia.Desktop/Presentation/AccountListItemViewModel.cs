@@ -59,6 +59,8 @@ public sealed class AccountListItemViewModel(
             OnPropertyChanged(nameof(CopyConfirmation));
             OnPropertyChanged(nameof(HasCopyConfirmation));
             OnPropertyChanged(nameof(HasVisibleNextCode));
+            OnPropertyChanged(nameof(ShowNextTokenSlot));
+            OnPropertyChanged(nameof(ShowNextTokenPlaceholder));
         }
     }
 
@@ -77,7 +79,12 @@ public sealed class AccountListItemViewModel(
     public bool HasVisibleNextCode => _showNextToken
         && !HasCopyConfirmation
         && _nextCode.Length > 0
-        && RemainingSeconds is > 0 and <= 5;
+        && RemainingSeconds is > 0 and <= 10;
+
+    public bool ShowNextTokenSlot => HasCode && (_showNextToken || HasCopyConfirmation);
+
+    public bool ShowNextTokenPlaceholder =>
+        _showNextToken && !HasCopyConfirmation && HasCode && !HasVisibleNextCode;
 
     public bool HasCode => Code.Length > 0;
     public bool IsExpiring => HasCode && RemainingSeconds is > 0 and <= 10;
@@ -194,6 +201,8 @@ public sealed class AccountListItemViewModel(
             OnPropertyChanged(nameof(IsExpiring));
         if (wasShowingNextCode != HasVisibleNextCode)
             OnPropertyChanged(nameof(HasVisibleNextCode));
+        OnPropertyChanged(nameof(ShowNextTokenSlot));
+        OnPropertyChanged(nameof(ShowNextTokenPlaceholder));
     }
 
     public void UpdateNextTokenPreference(bool show)
@@ -201,6 +210,8 @@ public sealed class AccountListItemViewModel(
         if (_showNextToken == show) return;
         _showNextToken = show;
         OnPropertyChanged(nameof(HasVisibleNextCode));
+        OnPropertyChanged(nameof(ShowNextTokenSlot));
+        OnPropertyChanged(nameof(ShowNextTokenPlaceholder));
     }
 
     public void ClearCode(bool notifyBindings = true)
@@ -250,6 +261,8 @@ public sealed class AccountListItemViewModel(
         OnPropertyChanged(nameof(PeriodSeconds));
         OnPropertyChanged(nameof(IsExpiring));
         OnPropertyChanged(nameof(HasVisibleNextCode));
+        OnPropertyChanged(nameof(ShowNextTokenSlot));
+        OnPropertyChanged(nameof(ShowNextTokenPlaceholder));
     }
 
     private void OnPropertyChanged(string propertyName) =>

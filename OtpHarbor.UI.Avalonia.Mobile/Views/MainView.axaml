@@ -920,17 +920,27 @@
                                                             HorizontalAlignment="Right"
                                                             Foreground="{DynamicResource BrushTextSelection}"
                                                             FontFamily="Consolas"
-                                                            FontSize="25"
+                                                            FontSize="22"
                                                             FontWeight="Bold"
                                                             Text="{Binding DisplayCode}" />
-                                                        <Grid MinHeight="16">
+                                                        <Grid
+                                                            IsVisible="{Binding ShowNextTokenSlot}"
+                                                            MinHeight="16">
                                                             <TextBlock
                                                                 HorizontalAlignment="Right"
                                                                 Foreground="{DynamicResource BrushTextSecondary}"
                                                                 FontFamily="Consolas"
-                                                                FontSize="16"
+                                                                FontSize="15"
                                                                 IsVisible="{Binding HasVisibleNextCode}"
                                                                 Text="{Binding DisplayNextCode}"
+                                                                TextWrapping="NoWrap" />
+                                                            <TextBlock
+                                                                HorizontalAlignment="Right"
+                                                                Foreground="{DynamicResource BrushTextSecondary}"
+                                                                FontFamily="Consolas"
+                                                                FontSize="15"
+                                                                IsVisible="{Binding ShowNextTokenPlaceholder}"
+                                                                Text="•••• ••••"
                                                                 TextWrapping="NoWrap" />
                                                             <TextBlock
                                                                 HorizontalAlignment="Right"
@@ -2549,25 +2559,50 @@
         <Grid
             x:Name="AccountListFooter"
             Grid.Row="2"
-            Height="36"
+            Height="38"
             IsVisible="{Binding IsAccountListVisible}">
             <Border
                 x:Name="AccountCountFooter"
                 Background="{DynamicResource BrushSurface}"
                 BorderBrush="{DynamicResource BrushBorder}"
-                BorderThickness="0,1,0,0">
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    FontSize="13"
-                    Foreground="{DynamicResource BrushTextSecondary}"
-                    IsHitTestVisible="False"
-                    Text="{Binding SearchResultSummary}"
-                    TextTrimming="CharacterEllipsis"
-                    TextWrapping="NoWrap" />
+                BorderThickness="0,1,0,0"
+                Padding="10,4">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <controls:SymbolIcon
+                        IconSize="18"
+                        Kind="Layers"
+                        Foreground="{DynamicResource BrushTextPrimary}"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        Grid.Column="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource BrushTextPrimary}"
+                        IsHitTestVisible="False"
+                        Text="{Binding SearchResultSummary}"
+                        TextAlignment="Center"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap" />
+                    <Border
+                        Grid.Column="2"
+                        Width="22"
+                        Height="22"
+                        CornerRadius="11"
+                        Background="{DynamicResource BrushSuccess}"
+                        VerticalAlignment="Center">
+                        <controls:SymbolIcon
+                            IconSize="12"
+                            Kind="Check"
+                            Foreground="{DynamicResource BrushOnAccent}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
             </Border>
             <controls:NotificationBanner
-                Margin="12,3"
+                Margin="12,4"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
                 IsHitTestVisible="False"
