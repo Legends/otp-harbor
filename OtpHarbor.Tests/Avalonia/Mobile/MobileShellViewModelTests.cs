@@ -610,6 +610,40 @@ public sealed partial class MobileShellViewModelTests
     }
 
     [Fact]
+    public void MobileAccountItem_ReservesNextTokenSlotAndRevealsItDuringFinalTenSeconds()
+    {
+        var account = new MobileAccountItem(
+            Guid.NewGuid(),
+            "Example",
+            "account@example.invalid");
+        var updateCode = typeof(MobileAccountItem).GetMethod(
+            "UpdateCode",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        var updatePreference = typeof(MobileAccountItem).GetMethod(
+            "UpdateNextTokenPreference",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        var tick = typeof(MobileAccountItem).GetMethod(
+            "Tick",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.NotNull(updateCode);
+        Assert.NotNull(updatePreference);
+        Assert.NotNull(tick);
+
+        updateCode.Invoke(account, ["12345678", 11, 30, "87654321", true]);
+        updatePreference.Invoke(account, [true]);
+
+        Assert.True(account.ShowNextTokenSlot);
+        Assert.True(account.ShowNextTokenPlaceholder);
+        Assert.False(account.HasVisibleNextCode);
+
+        tick.Invoke(account, [true]);
+
+        Assert.False(account.ShowNextTokenPlaceholder);
+        Assert.True(account.HasVisibleNextCode);
+        Assert.Equal("8765 4321", account.DisplayNextCode);
+    }
+
+    [Fact]
     public async Task InitializeAsync_QuickUnlock_QueriesOnlyRequiredPlatformMethod()
     {
         var context = CreateContext(

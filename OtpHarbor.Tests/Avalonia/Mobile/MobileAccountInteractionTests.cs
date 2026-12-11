@@ -331,6 +331,9 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("Bind(_items[position], _isListScrolling)", recyclerSource);
         Assert.Contains("if (_animating || _row is null || _isListScrolling) return;", rowSource);
         Assert.Contains("if (_brandIcon is null) PrepareBrandIcon();", rowSource);
+        Assert.Contains("if (account.ShowNextTokenSlot)", rowSource);
+        Assert.Contains("PlaceholderForDigits(_rawCode.Length)", rowSource);
+        Assert.Contains("SetFittedTextSize(_displayCode, 22, 16, CodeAvailableWidth);", rowSource);
         Assert.Contains("FullIconPrewarmAccountLimit = 640", recyclerSource);
         Assert.Contains("FullIconPrewarmBrandLimit = 40", recyclerSource);
         Assert.Contains("InitialIconPrewarmAccountCount = 640", recyclerSource);
@@ -1791,7 +1794,12 @@ public sealed class MobileAccountInteractionTests
             copyConfirmation.Parent!.Elements(avalonia + "TextBlock"),
             text => text.Attribute("Text")?.Value == "{Binding DisplayNextCode}"
                 && text.Attribute("IsVisible")?.Value == "{Binding HasVisibleNextCode}"
-                && text.Attribute("FontSize")?.Value == "16");
+                && text.Attribute("FontSize")?.Value == "15");
+        Assert.Contains(
+            copyConfirmation.Parent.Elements(avalonia + "TextBlock"),
+            text => text.Attribute("Text")?.Value == "•••• ••••"
+                && text.Attribute("IsVisible")?.Value == "{Binding ShowNextTokenPlaceholder}"
+                && text.Attribute("FontSize")?.Value == "15");
 
         var countdown = document
             .Descendants(avalonia + "ProgressBar")
@@ -1868,14 +1876,16 @@ public sealed class MobileAccountInteractionTests
         var accountCountSummary = document
             .Descendants(avalonia + "TextBlock")
             .Single(element => element.Attribute("Text")?.Value == "{Binding SearchResultSummary}");
-        var accountCountFooter = accountCountSummary.Parent;
+        var accountCountFooter = accountCountSummary
+            .Ancestors(avalonia + "Border")
+            .Single(element => element.Attribute(xaml + "Name")?.Value == "AccountCountFooter");
         Assert.NotNull(accountCountFooter);
         Assert.Equal("AccountCountFooter", accountCountFooter.Attribute(xaml + "Name")?.Value);
         var accountListFooter = accountCountFooter.Parent;
         Assert.NotNull(accountListFooter);
         Assert.Equal("AccountListFooter", accountListFooter.Attribute(xaml + "Name")?.Value);
         Assert.Equal("2", accountListFooter.Attribute("Grid.Row")?.Value);
-        Assert.Equal("36", accountListFooter.Attribute("Height")?.Value);
+        Assert.Equal("30", accountListFooter.Attribute("Height")?.Value);
         Assert.Equal("{Binding IsAccountListVisible}", accountListFooter.Attribute("IsVisible")?.Value);
         var accountListNotification = accountListFooter
             .Elements()
@@ -1883,7 +1893,15 @@ public sealed class MobileAccountInteractionTests
         Assert.Equal("{Binding NotificationText}", accountListNotification.Attribute("Text")?.Value);
         Assert.Equal("Stretch", accountListNotification.Attribute("VerticalAlignment")?.Value);
         Assert.Equal("Center", accountCountSummary.Attribute("VerticalAlignment")?.Value);
-        Assert.Equal("13", accountCountSummary.Attribute("FontSize")?.Value);
+        Assert.Equal("10", accountCountSummary.Attribute("FontSize")?.Value);
+        Assert.Contains(
+            accountCountFooter.Descendants(),
+            element => element.Name.LocalName == "SymbolIcon"
+                && element.Attribute("Kind")?.Value == "Layers");
+        Assert.Contains(
+            accountCountFooter.Descendants(),
+            element => element.Name.LocalName == "SymbolIcon"
+                && element.Attribute("Kind")?.Value == "Check");
         Assert.DoesNotContain(
             document.Descendants(avalonia + "TextBlock"),
             element => element.Attribute("Text")?.Value == "{Binding AccountSwipeHintText}");

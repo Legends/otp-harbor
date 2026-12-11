@@ -4,13 +4,13 @@
     "net10.0-android36.0": {
       "Avalonia.Android": {
         "type": "Direct",
-        "requested": "[12.2.0, )",
-        "resolved": "12.2.0",
-        "contentHash": "K4BUFue5zXB0+3f27tum4GFEo9M04LtLev8hCvoHeRG4p1mqluJyGKNAOvx0OCK2Dg0l3p8cGdOs5Ms3QKfn7Q==",
+        "requested": "[12.2.1, )",
+        "resolved": "12.2.1",
+        "contentHash": "BiPETywIQtYvHK+h8wQ7rl54iCUe4n5Ogg7CCO3j1fnL/sdEwiu2WjNqVhwZ0p4cEE2EsdxfwOEjptNQU0rECg==",
         "dependencies": {
-          "Avalonia": "12.2.0",
-          "Avalonia.HarfBuzz": "12.2.0",
-          "Avalonia.Skia": "12.2.0",
+          "Avalonia": "12.2.1",
+          "Avalonia.HarfBuzz": "12.2.1",
+          "Avalonia.Skia": "12.2.1",
           "Xamarin.AndroidX.AppCompat": "1.7.1.3",
           "Xamarin.AndroidX.DocumentFile": "1.1.0.3",
           "Xamarin.AndroidX.Window": "1.5.1.2"
@@ -190,10 +190,10 @@
       },
       "Avalonia.HarfBuzz": {
         "type": "Transitive",
-        "resolved": "12.2.0",
-        "contentHash": "jbOrU/o03TWgl8Xrw0Bes/VXAcIZ0dhUKUvrsKUm1CafS6kaBZssWE1dbeBxyJDai7a693MrkgsCRVrKlpVSmg==",
+        "resolved": "12.2.1",
+        "contentHash": "jcM+jd/Qi2Iz1dpCKbc8nLvN081UUIyORsU5TBxcURroRV2g9EWgUeJ95iPZJ8HHXuZPNuNxnD+hixGQTmFcLw==",
         "dependencies": {
-          "Avalonia": "12.2.0",
+          "Avalonia": "12.2.1",
           "HarfBuzzSharp": "8.3.1.3",
           "HarfBuzzSharp.NativeAssets.Linux": "8.3.1.3",
           "HarfBuzzSharp.NativeAssets.WebAssembly": "8.3.1.3"
@@ -206,10 +206,10 @@
       },
       "Avalonia.Skia": {
         "type": "Transitive",
-        "resolved": "12.2.0",
-        "contentHash": "+8byGyZ+FT8gvdOLli/Si+NfbhhFNHj3oRhvnZjyXygPXlh3liRZ5VgDKm85kXZ6Njq0HbR9NNGQPRLt6sAcYg==",
+        "resolved": "12.2.1",
+        "contentHash": "Nc7Ur/r4ILIT1/r4lRcV6kxDxBuv+sByM1Q1JK7buEZYk6C+9QaBPNjGXMvmX1ENgucfWU67F1ab/AYiE78JaA==",
         "dependencies": {
-          "Avalonia": "12.2.0",
+          "Avalonia": "12.2.1",
           "SkiaSharp": "3.119.4",
           "SkiaSharp.NativeAssets.Linux": "3.119.4",
           "SkiaSharp.NativeAssets.WebAssembly": "3.119.4"

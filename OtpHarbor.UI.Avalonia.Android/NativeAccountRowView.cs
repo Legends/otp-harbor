@@ -449,23 +449,43 @@ internal sealed class NativeAccountRowView : View
 
         _text.SetTypeface(Typeface.Monospace);
         _text.TextAlign = Paint.Align.Right;
-        SetFittedTextSize(_displayCode, 24, 18, CodeAvailableWidth);
+        SetFittedTextSize(_displayCode, 22, 16, CodeAvailableWidth);
         _text.Color = palette.Code;
-        canvas.DrawText(_displayCode, codeRight, card.Top + Dp(35), _text);
-
-        if (account.HasVisibleNextCode)
+        if (account.ShowNextTokenSlot)
         {
-            _text.SetTypeface(Typeface.Monospace);
-            SetFittedTextSize(_displayNextCode, 16, 12, CodeAvailableWidth);
-            _text.Color = palette.Secondary;
-            canvas.DrawText(_displayNextCode, codeRight, card.Top + Dp(55), _text);
+            canvas.DrawText(_displayCode, codeRight, card.Top + Dp(32), _text);
+
+            _text.SetTypeface(account.HasCopyConfirmation
+                ? Typeface.DefaultBold
+                : Typeface.Monospace);
+            var secondary = account.HasCopyConfirmation
+                ? account.CopyConfirmation
+                : account.HasVisibleNextCode
+                    ? _displayNextCode
+                    : account.ShowNextTokenPlaceholder
+                        ? PlaceholderForDigits(_rawCode.Length)
+                        : string.Empty;
+            if (secondary.Length > 0)
+            {
+                SetFittedTextSize(
+                    secondary,
+                    account.HasCopyConfirmation ? 10 : 15,
+                    account.HasCopyConfirmation ? 8 : 11,
+                    CodeAvailableWidth);
+                _text.Color = account.HasCopyConfirmation
+                    ? palette.CopyConfirmation
+                    : account.ShowNextTokenPlaceholder
+                        ? palette.Secondary
+                        : palette.Secondary;
+                if (account.ShowNextTokenPlaceholder) _text.Alpha = 150;
+                canvas.DrawText(secondary, codeRight, card.Top + Dp(55), _text);
+                _text.Alpha = 255;
+            }
         }
         else
         {
-            _text.SetTypeface(Typeface.DefaultBold);
-            SetFittedTextSize(account.CopyConfirmation, 10, 8, CodeAvailableWidth);
-            _text.Color = palette.CopyConfirmation;
-            canvas.DrawText(account.CopyConfirmation, codeRight, card.Top + Dp(54), _text);
+            var baseline = card.CenterY() - (_text.Ascent() + _text.Descent()) / 2f;
+            canvas.DrawText(_displayCode, codeRight, baseline, _text);
         }
         _text.TextAlign = Paint.Align.Left;
 
@@ -661,7 +681,11 @@ internal sealed class NativeAccountRowView : View
         if (args.PropertyName is nameof(MobileAccountItem.Code)
             or nameof(MobileAccountItem.DisplayCode)
             or nameof(MobileAccountItem.DisplayNextCode)
-            or nameof(MobileAccountItem.HasVisibleNextCode))
+            or nameof(MobileAccountItem.HasVisibleNextCode)
+            or nameof(MobileAccountItem.ShowNextTokenSlot)
+            or nameof(MobileAccountItem.ShowNextTokenPlaceholder)
+            or nameof(MobileAccountItem.CopyConfirmation)
+            or nameof(MobileAccountItem.HasCopyConfirmation))
         {
             var previousDigits = _rawCode.Length;
             _rawCode = _row?.Account.Code ?? string.Empty;
@@ -904,6 +928,13 @@ internal sealed class NativeAccountRowView : View
     {
         var codeWidth = Dp(NativeTextSizing.CodeColumnWidthDp(Width / _density, _rawCode.Length));
         return _cardBounds.Right - Dp(10) - codeWidth - Dp(46);
+    }
+
+    private static string PlaceholderForDigits(int digits)
+    {
+        if (digits <= 0) return string.Empty;
+        var midpoint = Math.Max(1, digits / 2);
+        return new string('•', midpoint) + " " + new string('•', digits - midpoint);
     }
 
     private void PrepareEditPath()
