@@ -128,8 +128,8 @@ internal sealed class NativeAccountRowView : View
         _isSelected = _viewModel.SelectedAccount?.Id == row.Id;
         _swipeOffset = 0;
         _rawCode = row.Account.Code;
-        _displayCode = row.Account.DisplayCode;
-        _displayNextCode = row.Account.DisplayNextCode;
+        _displayCode = CompactCode(row.Account.DisplayCode);
+        _displayNextCode = CompactCode(row.Account.DisplayNextCode);
         _preparedRuntimeCacheKey = null;
         UpdateBrandAppearance(row.Account.Brand);
         PrepareBrandIcon();
@@ -689,8 +689,8 @@ internal sealed class NativeAccountRowView : View
         {
             var previousDigits = _rawCode.Length;
             _rawCode = _row?.Account.Code ?? string.Empty;
-            _displayCode = _row?.Account.DisplayCode ?? string.Empty;
-            _displayNextCode = _row?.Account.DisplayNextCode ?? string.Empty;
+            _displayCode = CompactCode(_row?.Account.DisplayCode);
+            _displayNextCode = CompactCode(_row?.Account.DisplayNextCode);
             if (previousDigits != _rawCode.Length)
             {
                 UpdateTextLayout();
@@ -742,8 +742,8 @@ internal sealed class NativeAccountRowView : View
         if (!string.Equals(_rawCode, account.Code, StringComparison.Ordinal))
         {
             _rawCode = account.Code;
-            _displayCode = account.DisplayCode;
-            _displayNextCode = account.DisplayNextCode;
+            _displayCode = CompactCode(account.DisplayCode);
+            _displayNextCode = CompactCode(account.DisplayNextCode);
         }
     }
 
@@ -927,8 +927,12 @@ internal sealed class NativeAccountRowView : View
     private float GetStarLeft()
     {
         var codeWidth = Dp(NativeTextSizing.CodeColumnWidthDp(Width / _density, _rawCode.Length));
-        return _cardBounds.Right - Dp(10) - codeWidth - Dp(46);
+        // Keep the favorite control's left and right breathing room equal.
+        return _cardBounds.Right - Dp(10) - codeWidth - Dp(46) - Dp(8);
     }
+
+    private static string CompactCode(string? code) =>
+        string.IsNullOrEmpty(code) ? string.Empty : code.Replace(" ", "\u2009", StringComparison.Ordinal);
 
     private static string PlaceholderForDigits(int digits)
     {

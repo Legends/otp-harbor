@@ -334,6 +334,8 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("if (account.ShowNextTokenSlot)", rowSource);
         Assert.Contains("PlaceholderForDigits(_rawCode.Length)", rowSource);
         Assert.Contains("SetFittedTextSize(_displayCode, 22, 16, CodeAvailableWidth);", rowSource);
+        Assert.Contains("Keep the favorite control's left and right breathing room equal.", rowSource);
+        Assert.Contains("CompactCode(row.Account.DisplayCode)", rowSource);
         Assert.Contains("FullIconPrewarmAccountLimit = 640", recyclerSource);
         Assert.Contains("FullIconPrewarmBrandLimit = 40", recyclerSource);
         Assert.Contains("InitialIconPrewarmAccountCount = 640", recyclerSource);
@@ -599,6 +601,9 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("new AlertDialog.Builder", dialogSource);
         Assert.Contains("builder.SetView(CreateContent())", dialogSource);
         Assert.Contains("CreateRoundedBackground", dialogSource);
+        Assert.Contains("BrandLogoView", dialogSource);
+        Assert.Contains("MaterializeBrand(account.Brand)", dialogSource);
+        Assert.Contains("DeleteWarningText", dialogSource);
         Assert.Contains("window.SetLayout(width", dialogSource);
         Assert.Contains("content.SetPadding(Dp(22)", dialogSource);
         Assert.Contains("Color.ParseColor(\"#B42318\")", dialogSource);
@@ -1885,7 +1890,8 @@ public sealed class MobileAccountInteractionTests
         Assert.NotNull(accountListFooter);
         Assert.Equal("AccountListFooter", accountListFooter.Attribute(xaml + "Name")?.Value);
         Assert.Equal("2", accountListFooter.Attribute("Grid.Row")?.Value);
-        Assert.Equal("30", accountListFooter.Attribute("Height")?.Value);
+        Assert.Equal("34", accountListFooter.Attribute("Height")?.Value);
+        Assert.Equal("12,3", accountCountFooter.Attribute("Padding")?.Value);
         Assert.Equal("{Binding IsAccountListVisible}", accountListFooter.Attribute("IsVisible")?.Value);
         var accountListNotification = accountListFooter
             .Elements()

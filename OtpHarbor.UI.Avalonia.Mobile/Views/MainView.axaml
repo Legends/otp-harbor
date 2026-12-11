@@ -2559,14 +2559,14 @@
         <Grid
             x:Name="AccountListFooter"
             Grid.Row="2"
-            Height="30"
+            Height="34"
             IsVisible="{Binding IsAccountListVisible}">
             <Border
                 x:Name="AccountCountFooter"
                 Background="{DynamicResource BrushSurface}"
                 BorderBrush="{DynamicResource BrushBorder}"
                 BorderThickness="0,1,0,0"
-                Padding="12,0">
+                Padding="12,3">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
                     <controls:SymbolIcon
                         IconSize="14"

@@ -1,12 +1,14 @@
 using System.ComponentModel;
 using Android.App;
 using Android.Content;
+using ColorStateList = Android.Content.Res.ColorStateList;
 using Android.Graphics;
 using Android.Graphics.Drawables;
 using Android.Util;
 using Android.Views;
 using Android.Widget;
 using Avalonia.Styling;
+using TOTP.Avalonia.Shared.Branding;
 using TOTP.Avalonia.Mobile.Presentation;
 using TOTP.Avalonia.Shared.Styles;
 
@@ -16,20 +18,27 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
 {
     private readonly View _owner;
     private readonly MobileShellViewModel _viewModel;
+    private readonly NativeBrandIconCache _brandIcons;
     private readonly ActionClickListener _confirmClick;
     private readonly ActionClickListener _cancelClick;
     private readonly DialogCancelListener _dialogCancel;
     private AlertDialog? _dialog;
     private TextView? _title;
-    private TextView? _message;
+    private TextView? _warningMessage;
+    private TextView? _closeButton;
+    private BrandLogoView? _accountLogo;
     private Button? _confirmButton;
     private Button? _cancelButton;
     private bool _disposed;
 
-    public NativeDeleteConfirmationDialog(View owner, MobileShellViewModel viewModel)
+    public NativeDeleteConfirmationDialog(
+        View owner,
+        MobileShellViewModel viewModel,
+        NativeBrandIconCache brandIcons)
     {
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        _brandIcons = brandIcons ?? throw new ArgumentNullException(nameof(brandIcons));
         _confirmClick = new ActionClickListener(() => _ = ConfirmAsync());
         _cancelClick = new ActionClickListener(Cancel);
         _dialogCancel = new DialogCancelListener(Cancel);
@@ -53,6 +62,7 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
         if (args.PropertyName is nameof(MobileShellViewModel.IsDeleteConfirmationVisible)
             or nameof(MobileShellViewModel.DeleteConfirmTitle)
             or nameof(MobileShellViewModel.DeletePrompt)
+            or nameof(MobileShellViewModel.DeleteWarningText)
             or nameof(MobileShellViewModel.DeleteConfirmationActionText)
             or nameof(MobileShellViewModel.CancelText))
         {
@@ -95,7 +105,8 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
 
     private View CreateContent()
     {
-        var context = _owner.Context;
+        var context = _owner.Context
+            ?? throw new InvalidOperationException("The Android delete dialog owner has no context.");
         var palette = DeleteDialogPalette.Current;
         var content = new LinearLayout(context)
         {
@@ -109,10 +120,25 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
         };
         content.SetPadding(Dp(22), Dp(22), Dp(22), Dp(22));
 
+        var header = new LinearLayout(context)
+        {
+            Orientation = Orientation.Horizontal
+        };
+        header.SetGravity(GravityFlags.CenterVertical);
+        var deleteIcon = new ImageView(context)
+        {
+            Background = CreateRoundedBackground(palette.DangerIconSurface, palette.DangerIconSurface, 12, 0)
+        };
+        deleteIcon.SetScaleType(ImageView.ScaleType.Center);
+        deleteIcon.SetImageResource(global::Android.Resource.Drawable.IcMenuDelete);
+        deleteIcon.ImageTintList = ColorStateList.ValueOf(palette.Danger);
+        deleteIcon.SetPadding(Dp(14), Dp(14), Dp(14), Dp(14));
+        header.AddView(deleteIcon, new LinearLayout.LayoutParams(Dp(52), Dp(52)));
+
         _title = new TextView(context)
         {
             Text = _viewModel.DeleteConfirmTitle,
-            Gravity = GravityFlags.Start
+            Gravity = GravityFlags.CenterVertical
         };
         _title.SetTextColor(palette.Primary);
         _title.SetTextSize(ComplexUnitType.Sp, 20);
@@ -120,17 +146,96 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
             Typeface.Create("sans-serif-medium", TypefaceStyle.Normal)
                 ?? Typeface.DefaultBold,
             TypefaceStyle.Normal);
-        content.AddView(_title, WithBottomMargin(16));
+        var titleLayout = new LinearLayout.LayoutParams(0, Dp(52), 1);
+        titleLayout.SetMargins(Dp(14), 0, Dp(8), 0);
+        header.AddView(_title, titleLayout);
 
-        _message = new TextView(context)
+        _closeButton = new TextView(context)
         {
-            Text = _viewModel.DeletePrompt,
+            Text = "×",
+            Gravity = GravityFlags.Center,
+            Clickable = true,
+            Focusable = true,
+            ContentDescription = _viewModel.CancelText
+        };
+        _closeButton.SetTextColor(palette.Primary);
+        _closeButton.SetTextSize(ComplexUnitType.Sp, 32);
+        _closeButton.SetOnClickListener(_cancelClick);
+        header.AddView(_closeButton, new LinearLayout.LayoutParams(Dp(48), Dp(52)));
+        content.AddView(header, WithBottomMargin(16));
+
+        var account = _viewModel.SelectedAccount;
+        var brand = account is null
+            ? BrandInfo.Generic(string.Empty)
+            : _viewModel.MaterializeBrand(account.Brand);
+        var accountCard = new LinearLayout(context)
+        {
+            Orientation = Orientation.Horizontal,
+            Background = CreateRoundedBackground(palette.AccountSurface, palette.Border, 14, 1)
+        };
+        accountCard.SetGravity(GravityFlags.CenterVertical);
+        accountCard.SetPadding(Dp(12), Dp(10), Dp(12), Dp(10));
+        _accountLogo = new BrandLogoView(context, brand, _brandIcons, palette);
+        accountCard.AddView(_accountLogo, new LinearLayout.LayoutParams(Dp(56), Dp(56)));
+
+        var identity = new LinearLayout(context)
+        {
+            Orientation = Orientation.Vertical
+        };
+        identity.SetGravity(GravityFlags.CenterVertical);
+        var issuer = new TextView(context)
+        {
+            Text = account?.Issuer ?? string.Empty,
             Gravity = GravityFlags.Start
         };
-        _message.SetTextColor(palette.Primary);
-        _message.SetTextSize(ComplexUnitType.Sp, 16);
-        _message.SetLineSpacing(0, 1.12f);
-        content.AddView(_message, WithBottomMargin(16));
+        issuer.SetTextColor(palette.Primary);
+        issuer.SetTextSize(ComplexUnitType.Sp, 17);
+        issuer.SetTypeface(Typeface.Default, TypefaceStyle.Bold);
+        identity.AddView(issuer);
+        if (account?.HasAccountName == true)
+        {
+            var accountName = new TextView(context)
+            {
+                Text = account.AccountName,
+                Gravity = GravityFlags.Start
+            };
+            accountName.SetTextColor(palette.Secondary);
+            accountName.SetTextSize(ComplexUnitType.Sp, 15);
+            identity.AddView(accountName);
+        }
+        var identityLayout = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1);
+        identityLayout.SetMargins(Dp(14), 0, 0, 0);
+        accountCard.AddView(identity, identityLayout);
+        content.AddView(accountCard, WithBottomMargin(14));
+
+        var warning = new LinearLayout(context)
+        {
+            Orientation = Orientation.Horizontal,
+            Background = CreateRoundedBackground(palette.WarningSurface, palette.WarningBorder, 14, 1)
+        };
+        warning.SetGravity(GravityFlags.CenterVertical);
+        var warningIcon = new ImageView(context);
+        warningIcon.SetScaleType(ImageView.ScaleType.Center);
+        warningIcon.SetImageResource(global::Android.Resource.Drawable.IcDialogInfo);
+        warningIcon.ImageTintList = ColorStateList.ValueOf(palette.Danger);
+        warning.AddView(warningIcon, new LinearLayout.LayoutParams(Dp(42), Dp(48)));
+        var warningLine = new View(context)
+        {
+            Background = new ColorDrawable(palette.WarningBorder)
+        };
+        warning.AddView(warningLine, new LinearLayout.LayoutParams(Dp(2), Dp(48)));
+        _warningMessage = new TextView(context)
+        {
+            Text = _viewModel.DeleteWarningText,
+            Gravity = GravityFlags.CenterVertical
+        };
+        _warningMessage.SetTextColor(palette.Primary);
+        _warningMessage.SetTextSize(ComplexUnitType.Sp, 15);
+        _warningMessage.SetLineSpacing(0, 1.08f);
+        var warningTextLayout = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1);
+        warningTextLayout.SetMargins(Dp(12), Dp(10), Dp(12), Dp(10));
+        warning.AddView(_warningMessage, warningTextLayout);
+        content.AddView(warning, WithBottomMargin(16));
 
         var actions = new LinearLayout(context)
         {
@@ -251,8 +356,10 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
         if (_dialog is null) return;
         if (_title is not null)
             _title.Text = _viewModel.DeleteConfirmTitle;
-        if (_message is not null)
-            _message.Text = _viewModel.DeletePrompt;
+        if (_warningMessage is not null)
+            _warningMessage.Text = _viewModel.DeleteWarningText;
+        if (_closeButton is not null)
+            _closeButton.ContentDescription = _viewModel.CancelText;
         if (_cancelButton is not null)
         {
             _cancelButton.Text = _viewModel.CancelText;
@@ -299,7 +406,10 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
     private void Dismiss()
     {
         _title = null;
-        _message = null;
+        _warningMessage = null;
+        _closeButton = null;
+        _accountLogo?.Dispose();
+        _accountLogo = null;
         _confirmButton = null;
         _cancelButton = null;
         if (_dialog is null) return;
@@ -320,11 +430,96 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
         public void OnCancel(IDialogInterface? dialog) => action();
     }
 
+    private sealed class BrandLogoView : View
+    {
+        private readonly BrandInfo _brand;
+        private readonly NativeBrandIconCache _cache;
+        private readonly DeleteDialogPalette _palette;
+        private readonly Paint _fill = new(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
+        private readonly Paint _text = new(PaintFlags.AntiAlias);
+        private NativeBrandIcon? _icon;
+
+        public BrandLogoView(
+            Context context,
+            BrandInfo brand,
+            NativeBrandIconCache cache,
+            DeleteDialogPalette palette)
+            : base(context)
+        {
+            _brand = brand;
+            _cache = cache;
+            _palette = palette;
+        }
+
+        protected override void OnSizeChanged(int width, int height, int oldWidth, int oldHeight)
+        {
+            base.OnSizeChanged(width, height, oldWidth, oldHeight);
+            _icon?.Dispose();
+            _icon = null;
+            if (width <= 0 || height <= 0 || !_brand.HasIcon) return;
+
+            using var target = new RectF(Dp(7), Dp(7), width - Dp(7), height - Dp(7));
+            _icon = _cache.TryCreate(_brand, target, Color.White, allowTemplateCreation: true);
+        }
+
+        protected override void OnDraw(Canvas canvas)
+        {
+            base.OnDraw(canvas);
+            _fill.Color = ParseColor(_brand.BackgroundColor, _palette.Border);
+            canvas.DrawRoundRect(new RectF(0, 0, Width, Height), Dp(11), Dp(11), _fill);
+            if (_icon is not null)
+            {
+                _icon.Draw(canvas, _fill, _fill);
+                return;
+            }
+
+            _text.Color = Color.White;
+            _text.TextAlign = Paint.Align.Center;
+            _text.SetTypeface(Typeface.DefaultBold);
+            _text.TextSize = Dp(18);
+            var baseline = Height / 2f - (_text.Ascent() + _text.Descent()) / 2f;
+            canvas.DrawText(_brand.Initials, Width / 2f, baseline, _text);
+            _text.TextAlign = Paint.Align.Left;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _icon?.Dispose();
+                _icon = null;
+                _fill.Dispose();
+                _text.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        private int Dp(int value) => (int)Math.Round(
+            value * (Resources?.DisplayMetrics?.Density ?? 1));
+
+        private static Color ParseColor(string value, Color fallback)
+        {
+            try
+            {
+                return Color.ParseColor(value);
+            }
+            catch (ArgumentException)
+            {
+                return fallback;
+            }
+        }
+    }
+
     private sealed record DeleteDialogPalette(
         Color Surface,
         Color SurfacePressed,
         Color Border,
         Color Primary,
+        Color Secondary,
+        Color AccountSurface,
+        Color WarningSurface,
+        Color WarningBorder,
+        Color DangerIconSurface,
         Color Danger,
         Color DangerPressed,
         Color OnDanger)
@@ -334,6 +529,11 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
             Color.ParseColor("#CFDFEC"),
             Color.ParseColor("#D7E1EB"),
             Color.ParseColor("#172033"),
+            Color.ParseColor("#526078"),
+            Color.ParseColor("#F4F5FA"),
+            Color.ParseColor("#FDEBEC"),
+            Color.ParseColor("#E8AAB0"),
+            Color.ParseColor("#FBE1E5"),
             Color.ParseColor("#B42318"),
             Color.ParseColor("#8F1C13"),
             Color.White);
@@ -343,6 +543,11 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
             Color.ParseColor("#152744"),
             Color.ParseColor("#1D3366"),
             Color.White,
+            Color.ParseColor("#B8C7E2"),
+            Color.ParseColor("#162A49"),
+            Color.ParseColor("#3A2334"),
+            Color.ParseColor("#8E4352"),
+            Color.ParseColor("#3A2334"),
             Color.ParseColor("#EF5350"),
             Color.ParseColor("#D84340"),
             Color.White);
@@ -352,6 +557,11 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
             Color.Black,
             Color.White,
             Color.White,
+            Color.White,
+            Color.Black,
+            Color.Black,
+            Color.White,
+            Color.Black,
             Color.ParseColor("#FF8080"),
             Color.ParseColor("#FF8080"),
             Color.Black);
