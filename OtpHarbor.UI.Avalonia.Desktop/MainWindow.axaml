@@ -854,20 +854,45 @@
                                     <Border
                                         x:Name="AccountCountFooter"
                                         Grid.Row="1"
-                                        Height="22"
+                                        Height="58"
+                                        Classes="account-count-footer"
+                                        Padding="24,0"
                                         Background="{DynamicResource BrushWindowBackground}"
                                         BorderBrush="{DynamicResource BrushBorder}"
                                         BorderThickness="0,1,0,0"
                                         IsVisible="{Binding HasAnyAccounts}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Classes="secondary"
-                                            FontSize="10"
-                                            Text="{Binding SearchResultSummary}"
-                                            TextAlignment="Center"
-                                            TextTrimming="CharacterEllipsis"
-                                            TextWrapping="NoWrap" />
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <shared:SymbolIcon
+                                                IconSize="26"
+                                                Kind="Layers"
+                                                Foreground="{DynamicResource BrushTextPrimary}"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Foreground="{DynamicResource BrushTextPrimary}"
+                                                Text="{Binding SearchResultSummary}"
+                                                TextAlignment="Center"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap" />
+                                            <Border
+                                                Grid.Column="2"
+                                                Width="32"
+                                                Height="32"
+                                                CornerRadius="16"
+                                                Background="{DynamicResource BrushSuccess}"
+                                                VerticalAlignment="Center">
+                                                <shared:SymbolIcon
+                                                    IconSize="18"
+                                                    Kind="Check"
+                                                    Foreground="{DynamicResource BrushOnAccent}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center" />
+                                            </Border>
+                                        </Grid>
                                     </Border>
 
                                     <shared:NotificationBanner

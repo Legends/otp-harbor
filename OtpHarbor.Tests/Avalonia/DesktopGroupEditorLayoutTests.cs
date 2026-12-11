@@ -26,15 +26,20 @@ public sealed class DesktopGroupEditorLayoutTests
             .Single(element => element.Attribute(xaml + "Name")?.Value
                 == "AccountCountFooter");
         Assert.Equal("1", footer.Attribute("Grid.Row")?.Value);
-        Assert.Equal("22", footer.Attribute("Height")?.Value);
+        Assert.Equal("58", footer.Attribute("Height")?.Value);
         Assert.Equal("{Binding HasAnyAccounts}", footer.Attribute("IsVisible")?.Value);
 
-        var summary = footer.Elements(avalonia + "TextBlock").Single();
-        Assert.Null(summary.Attribute("Margin"));
+        var footerGrid = footer.Elements(avalonia + "Grid").Single();
+        Assert.Equal("Auto,*,Auto", footerGrid.Attribute("ColumnDefinitions")?.Value);
+        var summary = footerGrid.Elements(avalonia + "TextBlock").Single();
         Assert.Equal("Center", summary.Attribute("HorizontalAlignment")?.Value);
         Assert.Equal("Center", summary.Attribute("TextAlignment")?.Value);
-        Assert.Equal("10", summary.Attribute("FontSize")?.Value);
+        Assert.Equal("16", summary.Attribute("FontSize")?.Value);
         Assert.Equal("NoWrap", summary.Attribute("TextWrapping")?.Value);
+        var success = footerGrid.Elements(avalonia + "Border").Single();
+        Assert.Equal("32", success.Attribute("Width")?.Value);
+        Assert.Equal("32", success.Attribute("Height")?.Value);
+        Assert.Equal("{DynamicResource BrushSuccess}", success.Attribute("Background")?.Value);
     }
 
     [Fact]

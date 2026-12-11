@@ -1750,8 +1750,7 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
             {
                 AccountIssuer = selected.Issuer,
                 AccountName = selected.AccountName,
-                AccountBrand = selected.Brand,
-                MessageDetail = _localization.GetString(AvaloniaStringKeys.DeleteAccountIrreversible)
+                AccountBrand = selected.Brand
             });
         }
         catch (Exception)

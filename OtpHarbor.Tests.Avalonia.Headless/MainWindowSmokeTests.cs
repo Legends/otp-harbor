@@ -2159,8 +2159,7 @@ public sealed partial class MainWindowSmokeTests
             {
                 AccountIssuer = "Bitwarden",
                 AccountName = "peggy@example.test",
-                AccountBrand = brand,
-                MessageDetail = "This cannot be undone."
+                AccountBrand = brand
             })
         };
 
@@ -2190,7 +2189,6 @@ public sealed partial class MainWindowSmokeTests
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
         localization.ApplyCulture(locale);
         var warning = localization.GetString(AvaloniaStringKeys.DeleteAccountPrompt);
-        var detail = localization.GetString(AvaloniaStringKeys.DeleteAccountIrreversible);
         var model = new ConfirmationDialogViewModel(new ConfirmationDialogRequest(
             localization.GetString(AvaloniaStringKeys.DeleteAccount),
             warning,
@@ -2200,8 +2198,7 @@ public sealed partial class MainWindowSmokeTests
             IsDestructive: true)
         {
             AccountIssuer = "Example service",
-            AccountName = accountName,
-            MessageDetail = detail
+            AccountName = accountName
         });
         var results = new List<bool>();
         model.CloseRequested += results.Add;
@@ -2256,7 +2253,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(accountName, name.Text);
                 Assert.Equal(model.Title, title.Text);
                 Assert.Equal(warning, warningText.Text);
-                Assert.Equal(detail, detailText.Text);
+                Assert.False(detailText.IsEffectivelyVisible);
                 Assert.True(window.TryFindResource("FontSizeHeading", theme, out var headingSize));
                 Assert.Equal(Assert.IsType<double>(headingSize), title.FontSize);
                 Assert.Equal(title.FontSize, headerIcon.IconSize);
@@ -2306,8 +2303,8 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
                 scroll.Offset = new Vector(0, scroll.Extent.Height - scroll.Viewport.Height);
                 window.UpdateLayout();
-                var detailBottom = detailText.TranslatePoint(new Point(0, detailText.Bounds.Height), scroll)!.Value.Y;
-                Assert.InRange(detailBottom, 0, scroll.Bounds.Height + 1);
+                var warningBottom = warningText.TranslatePoint(new Point(0, warningText.Bounds.Height), scroll)!.Value.Y;
+                Assert.InRange(warningBottom, 0, scroll.Bounds.Height + 1);
                 scroll.Offset = default;
                 window.UpdateLayout();
             }
