@@ -7,7 +7,7 @@ namespace TOTP.Avalonia.Desktop.Dialogs;
 internal static class DialogWindowSizing
 {
     private const double PreferredWidth = 520;
-    private const double AccountDeletePreferredWidth = 590;
+    private const double AccountDeletePreferredWidth = 520;
     private const double MinimumWidth = 320;
     private const double OwnerMargin = 16;
 
@@ -29,7 +29,7 @@ internal static class DialogWindowSizing
             dialog.MaxHeight = Math.Max(280, owner.ClientSize.Height - (OwnerMargin * 2));
             var contentScroll = dialog.FindControl<ScrollViewer>("DialogContentScroll");
             if (contentScroll is not null)
-                contentScroll.MaxHeight = Math.Min(isAccountDelete ? 420 : 460,
+                contentScroll.MaxHeight = Math.Min(isAccountDelete ? 380 : 460,
                     Math.Max(120, owner.ClientSize.Height - 200));
         }
         foreach (var messageCard in dialog.GetLogicalDescendants().OfType<Border>())

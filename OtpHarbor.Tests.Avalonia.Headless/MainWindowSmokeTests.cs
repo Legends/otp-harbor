@@ -22,6 +22,7 @@ using System.Windows.Input;
 using FluentResults;
 using TOTP.Avalonia.Desktop;
 using TOTP.Avalonia.Shared.Controls;
+using TOTP.Avalonia.Shared.Branding;
 using TOTP.Avalonia.Shared.Styles;
 using TOTP.Avalonia.Desktop.Dialogs;
 using TOTP.Avalonia.Desktop.Localization;
@@ -2136,6 +2137,47 @@ public sealed partial class MainWindowSmokeTests
         }
     }
 
+    [AvaloniaFact]
+    public void ConfirmationDialog_ShowsIssuerBrandWhenAvailable()
+    {
+        var brand = new BrandInfo(
+            "bitwarden",
+            "Bitwarden",
+            "BW",
+            "#246BCE",
+            new SolidColorBrush(Color.Parse("#246BCE")),
+            "M0,0 L1,0 L1,1 Z");
+        var window = new ConfirmationDialogWindow
+        {
+            DataContext = new ConfirmationDialogViewModel(new ConfirmationDialogRequest(
+                "Delete account",
+                "Delete this account?",
+                NotificationSeverity.Warning,
+                "Delete",
+                "Cancel",
+                IsDestructive: true)
+            {
+                AccountIssuer = "Bitwarden",
+                AccountName = "peggy@example.test",
+                AccountBrand = brand,
+                MessageDetail = "This cannot be undone."
+            })
+        };
+
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+
+            Assert.True(window.FindControl<BrandTile>("DeleteAccountBrandTile")!.IsEffectivelyVisible);
+            Assert.False(window.FindControl<Grid>("DeleteAccountFallbackBadge")!.IsEffectivelyVisible);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(320, 360, "de", "demo-account-with-a-long-label@example.test")]
     [InlineData(410, 640, "de", "demo@example.test")]
@@ -2172,7 +2214,7 @@ public sealed partial class MainWindowSmokeTests
             typeof(ConfirmationDialogWindow).GetMethod("ConfigureForOwner", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
                 .Invoke(window, [owner, true]);
             _ = window.ShowDialog<bool>(owner);
-            Assert.Equal(Math.Min(width, 590), window.Width);
+            Assert.Equal(Math.Min(width, 520), window.Width);
             var scroll = Named<ScrollViewer>(window, "DialogContentScroll");
             var badge = Named<Border>(window, "DeleteAccountHeaderBadge");
             var header = Assert.IsType<Grid>(badge.Parent);
@@ -2192,7 +2234,7 @@ public sealed partial class MainWindowSmokeTests
                 window.RequestedThemeVariant = theme;
                 window.UpdateLayout();
                 Assert.Equal(new Thickness(0), window.BorderThickness);
-                Assert.Equal(new CornerRadius(28), window.CornerRadius);
+                Assert.Equal(new CornerRadius(16), window.CornerRadius);
                 Assert.Equal(new Thickness(2), frame.BorderThickness);
                 Assert.Equal(window.CornerRadius, frame.CornerRadius);
                 Assert.Equal(

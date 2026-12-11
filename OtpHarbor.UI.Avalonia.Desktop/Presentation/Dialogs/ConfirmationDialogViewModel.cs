@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using TOTP.Avalonia.Shared.Branding;
 using TOTP.Core.Services.Interfaces;
 
 namespace TOTP.Avalonia.Desktop.Presentation.Dialogs;
@@ -27,6 +28,7 @@ public sealed class ConfirmationDialogViewModel
         StackActions = request.StackActions;
         AccountIssuer = request.AccountIssuer;
         AccountName = request.AccountName;
+        AccountBrand = request.AccountBrand;
         MessageDetail = request.MessageDetail;
         ConfirmCommand = new AsyncCommand(ConfirmAsync, static () => true);
         CancelCommand = new AsyncCommand(CancelAsync, static () => true);
@@ -44,9 +46,11 @@ public sealed class ConfirmationDialogViewModel
     public bool StackActions { get; }
     public string? AccountIssuer { get; }
     public string? AccountName { get; }
+    public BrandInfo? AccountBrand { get; }
     public string? MessageDetail { get; }
     public bool HasAccount => !string.IsNullOrWhiteSpace(AccountIssuer);
     public bool HasAccountName => !string.IsNullOrWhiteSpace(AccountName);
+    public bool HasAccountBrand => AccountBrand?.HasIcon == true;
     public bool HasMessageDetail => !string.IsNullOrWhiteSpace(MessageDetail);
     public ICommand ConfirmCommand { get; }
     public ICommand CancelCommand { get; }
