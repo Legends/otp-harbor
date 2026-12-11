@@ -2214,7 +2214,10 @@ public sealed partial class MainWindowSmokeTests
             typeof(ConfirmationDialogWindow).GetMethod("ConfigureForOwner", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
                 .Invoke(window, [owner, true]);
             _ = window.ShowDialog<bool>(owner);
-            Assert.Equal(Math.Min(width, 520), window.Width);
+            Assert.Equal(
+                Math.Min(width, (width + 32) * 0.8),
+                window.Width,
+                precision: 2);
             var scroll = Named<ScrollViewer>(window, "DialogContentScroll");
             var badge = Named<Border>(window, "DeleteAccountHeaderBadge");
             var header = Assert.IsType<Grid>(badge.Parent);
@@ -2233,6 +2236,9 @@ public sealed partial class MainWindowSmokeTests
             {
                 window.RequestedThemeVariant = theme;
                 window.UpdateLayout();
+                Assert.Equal(
+                    Colors.Transparent,
+                    Assert.IsAssignableFrom<ISolidColorBrush>(window.BorderBrush).Color);
                 Assert.Equal(new Thickness(0), window.BorderThickness);
                 Assert.Equal(new CornerRadius(16), window.CornerRadius);
                 Assert.Equal(new Thickness(2), frame.BorderThickness);

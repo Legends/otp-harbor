@@ -7,7 +7,7 @@ namespace TOTP.Avalonia.Desktop.Dialogs;
 internal static class DialogWindowSizing
 {
     private const double PreferredWidth = 520;
-    private const double AccountDeletePreferredWidth = 520;
+    private const double AccountDeleteWidthRatio = 0.8;
     private const double MinimumWidth = 320;
     private const double OwnerMargin = 16;
 
@@ -20,7 +20,10 @@ internal static class DialogWindowSizing
         if (availableWidth <= 0) return;
 
         var isAccountDelete = dialog.DataContext is ConfirmationDialogViewModel { HasAccount: true };
-        var width = Math.Min(isAccountDelete ? AccountDeletePreferredWidth : PreferredWidth, availableWidth);
+        var preferredWidth = isAccountDelete
+            ? owner.ClientSize.Width * AccountDeleteWidthRatio
+            : PreferredWidth;
+        var width = Math.Min(preferredWidth, availableWidth);
         dialog.MinWidth = Math.Min(MinimumWidth, width);
         dialog.Width = width;
         dialog.MaxWidth = availableWidth;

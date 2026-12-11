@@ -13,6 +13,7 @@
     ShowInTaskbar="False"
     SizeToContent="Height"
     Width="520"
+    BorderBrush="Transparent"
     BorderThickness="0"
     CornerRadius="{DynamicResource RadiusDialog}"
     WindowDecorations="None"
@@ -21,6 +22,8 @@
     <Window.Styles>
         <Style Selector="Window.account-delete">
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="TransparencyLevelHint" Value="Transparent" />
         </Style>
         <Style Selector="Border.dialog-frame.account-delete">
