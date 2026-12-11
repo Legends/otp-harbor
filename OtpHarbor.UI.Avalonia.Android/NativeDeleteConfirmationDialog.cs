@@ -11,6 +11,7 @@ using Avalonia.Styling;
 using TOTP.Avalonia.Shared.Branding;
 using TOTP.Avalonia.Mobile.Presentation;
 using TOTP.Avalonia.Shared.Styles;
+using TOTP.Core.Services.Models;
 
 namespace TOTP.Avalonia.Android;
 
@@ -175,7 +176,7 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
         };
         accountCard.SetGravity(GravityFlags.CenterVertical);
         accountCard.SetPadding(Dp(12), Dp(10), Dp(12), Dp(10));
-        _accountLogo = new BrandLogoView(context, brand, _brandIcons, palette);
+        _accountLogo = new BrandLogoView(context, brand, _brandIcons);
         accountCard.AddView(_accountLogo, new LinearLayout.LayoutParams(Dp(56), Dp(56)));
 
         var identity = new LinearLayout(context)
@@ -215,15 +216,16 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
         };
         warning.SetGravity(GravityFlags.CenterVertical);
         var warningIcon = new ImageView(context);
-        warningIcon.SetScaleType(ImageView.ScaleType.Center);
+        warningIcon.SetScaleType(ImageView.ScaleType.CenterInside);
+        warningIcon.SetPadding(Dp(7), Dp(7), Dp(7), Dp(7));
         warningIcon.SetImageResource(global::Android.Resource.Drawable.IcDialogInfo);
         warningIcon.ImageTintList = ColorStateList.ValueOf(palette.Secondary);
-        warning.AddView(warningIcon, new LinearLayout.LayoutParams(Dp(34), Dp(40)));
+        warning.AddView(warningIcon, new LinearLayout.LayoutParams(Dp(30), Dp(36)));
         var warningLine = new View(context)
         {
             Background = new ColorDrawable(palette.WarningBorder)
         };
-        warning.AddView(warningLine, new LinearLayout.LayoutParams(Dp(1), Dp(40)));
+        warning.AddView(warningLine, new LinearLayout.LayoutParams(Dp(1), Dp(36)));
         _warningMessage = new TextView(context)
         {
             Text = _viewModel.DeleteWarningText,
@@ -434,21 +436,27 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
     {
         private readonly BrandInfo _brand;
         private readonly NativeBrandIconCache _cache;
-        private readonly DeleteDialogPalette _palette;
         private readonly Paint _fill = new(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
         private readonly Paint _text = new(PaintFlags.AntiAlias);
+        private readonly bool _drawBrandBackground;
+        private readonly Color _brandColor;
         private NativeBrandIcon? _icon;
 
         public BrandLogoView(
             Context context,
             BrandInfo brand,
-            NativeBrandIconCache cache,
-            DeleteDialogPalette palette)
+            NativeBrandIconCache cache)
             : base(context)
         {
             _brand = brand;
             _cache = cache;
-            _palette = palette;
+            var appearance = brand.RuntimeAppearanceFor(
+                global::Avalonia.Application.Current?.ActualThemeVariant);
+            _drawBrandBackground = appearance?.BackgroundMode != BrandIconBackgroundMode.Embedded;
+            _brandColor = appearance is { BackgroundMode: BrandIconBackgroundMode.Solid,
+                                          BackgroundColor: { } color }
+                ? ParseColor(color, NativeAccountPalette.Current.GenericBrand)
+                : ParseColor(brand.BackgroundColor, NativeAccountPalette.Current.GenericBrand);
         }
 
         protected override void OnSizeChanged(int width, int height, int oldWidth, int oldHeight)
@@ -458,15 +466,21 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
             _icon = null;
             if (width <= 0 || height <= 0 || !_brand.HasIcon) return;
 
-            using var target = new RectF(Dp(7), Dp(7), width - Dp(7), height - Dp(7));
+            var appearance = _brand.RuntimeAppearanceFor(
+                global::Avalonia.Application.Current?.ActualThemeVariant);
+            var inset = appearance is null ? Dp(9) : 0;
+            using var target = new RectF(inset, inset, width - inset, height - inset);
             _icon = _cache.TryCreate(_brand, target, Color.White, allowTemplateCreation: true);
         }
 
         protected override void OnDraw(Canvas canvas)
         {
             base.OnDraw(canvas);
-            _fill.Color = ParseColor(_brand.BackgroundColor, _palette.Border);
-            canvas.DrawRoundRect(new RectF(0, 0, Width, Height), Dp(11), Dp(11), _fill);
+            _fill.Color = _drawBrandBackground
+                ? _brandColor
+                : NativeAccountPalette.Current.GenericBrand;
+            if (_drawBrandBackground || _icon is null)
+                canvas.DrawRoundRect(new RectF(0, 0, Width, Height), Dp(11), Dp(11), _fill);
             if (_icon is not null)
             {
                 _icon.Draw(canvas, _fill, _fill);

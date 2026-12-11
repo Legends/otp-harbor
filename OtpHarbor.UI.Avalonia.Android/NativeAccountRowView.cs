@@ -823,7 +823,7 @@ internal sealed class NativeAccountRowView : View
 
         var left = _cardBounds.Left + Dp(10)
             + (account.ShowIssuerLogo ? Dp(54) : 0);
-        var availableWidth = Math.Max(0, GetStarLeft() - Dp(8) - left);
+        var availableWidth = Math.Max(0, GetStarLeft() - Dp(4) - left);
 
         _text.SetTypeface(Typeface.DefaultBold);
         _text.TextSize = ResponsiveSp(17);
@@ -929,8 +929,9 @@ internal sealed class NativeAccountRowView : View
         // Reserve the widest supported token column for every row so six- and
         // eight-digit accounts share one stable favorite-star column.
         var codeWidth = Dp(NativeTextSizing.CodeColumnWidthDp(Width / _density, 8));
-        // Keep the favorite control's left and right breathing room equal.
-        return _cardBounds.Right - Dp(10) - codeWidth - Dp(46) - Dp(8);
+        // Keep the favorite control's left and right breathing room equal while
+        // using the narrowest practical gap to give the identity more room.
+        return _cardBounds.Right - Dp(10) - codeWidth - Dp(46) - Dp(4);
     }
 
     private static string CompactCode(string? code) =>

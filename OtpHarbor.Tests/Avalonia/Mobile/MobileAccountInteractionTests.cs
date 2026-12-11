@@ -334,7 +334,6 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("if (account.ShowNextTokenSlot)", rowSource);
         Assert.Contains("PlaceholderForDigits(_rawCode.Length)", rowSource);
         Assert.Contains("SetFittedTextSize(_displayCode, 22, 16, CodeAvailableWidth);", rowSource);
-        Assert.Contains("Keep the favorite control's left and right breathing room equal.", rowSource);
         Assert.Contains("CompactCode(row.Account.DisplayCode)", rowSource);
         Assert.Contains("CodeColumnWidthDp(Width / _density, 8)", rowSource);
         Assert.Contains("FullIconPrewarmAccountLimit = 640", recyclerSource);
@@ -1893,8 +1892,8 @@ public sealed class MobileAccountInteractionTests
         Assert.NotNull(accountListFooter);
         Assert.Equal("AccountListFooter", accountListFooter.Attribute(xaml + "Name")?.Value);
         Assert.Equal("2", accountListFooter.Attribute("Grid.Row")?.Value);
-        Assert.Equal("34", accountListFooter.Attribute("Height")?.Value);
-        Assert.Equal("12,3", accountCountFooter.Attribute("Padding")?.Value);
+        Assert.Equal("38", accountListFooter.Attribute("Height")?.Value);
+        Assert.Equal("12,4", accountCountFooter.Attribute("Padding")?.Value);
         Assert.Equal("{Binding IsAccountListVisible}", accountListFooter.Attribute("IsVisible")?.Value);
         var accountListNotification = accountListFooter
             .Elements()
