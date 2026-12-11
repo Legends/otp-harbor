@@ -13,6 +13,8 @@
     ShowInTaskbar="False"
     SizeToContent="Height"
     Width="520"
+    BorderThickness="0"
+    CornerRadius="{DynamicResource RadiusDialog}"
     WindowDecorations="None"
     WindowStartupLocation="CenterOwner"
     Title="{DynamicResource AppTitle}">
@@ -26,7 +28,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BrushDialogBorder}" />
             <Setter Property="BorderThickness" Value="2" />
             <Setter Property="BoxShadow" Value="{DynamicResource ElevationCard}" />
-            <Setter Property="CornerRadius" Value="28" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusDialog}" />
         </Style>
         <Style Selector="Grid.dialog-content">
             <Setter Property="RowSpacing" Value="16" />

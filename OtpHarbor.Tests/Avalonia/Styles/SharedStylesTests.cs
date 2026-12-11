@@ -1132,6 +1132,40 @@ public sealed class SharedStylesTests
     }
 
     [Fact]
+    public void AccountCodeHoverUsesThemeAwareForegroundWithoutButtonOverlay()
+    {
+        var document = XDocument.Load(Path.Combine(
+            AppContext.BaseDirectory,
+            "Fixtures",
+            "Avalonia",
+            "SharedStyles.axaml"));
+        XNamespace avalonia = "https://github.com/avaloniaui";
+
+        var hoverStyle = document
+            .Descendants(avalonia + "Style")
+            .Single(element => element.Attribute("Selector")?.Value
+                == "Button.row-code:pointerover");
+        Assert.Contains(
+            hoverStyle.Elements(avalonia + "Setter"),
+            setter => setter.Attribute("Property")?.Value == "Foreground"
+                && setter.Attribute("Value")?.Value
+                    == "{DynamicResource BrushAccountItemTokenHover}");
+
+        var presenterStyle = document
+            .Descendants(avalonia + "Style")
+            .Single(element => element.Attribute("Selector")?.Value
+                == "Button.row-code:pointerover /template/ ContentPresenter#PART_ContentPresenter");
+        Assert.Contains(
+            presenterStyle.Elements(avalonia + "Setter"),
+            setter => setter.Attribute("Property")?.Value == "Background"
+                && setter.Attribute("Value")?.Value == "Transparent");
+        Assert.Contains(
+            presenterStyle.Elements(avalonia + "Setter"),
+            setter => setter.Attribute("Property")?.Value == "BorderBrush"
+                && setter.Attribute("Value")?.Value == "Transparent");
+    }
+
+    [Fact]
     public void PeriodEditors_UseFiveSecondStepAndClearAffordance()
     {
         XNamespace avalonia = "https://github.com/avaloniaui";

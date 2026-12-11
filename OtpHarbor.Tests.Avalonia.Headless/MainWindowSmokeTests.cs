@@ -2190,8 +2190,10 @@ public sealed partial class MainWindowSmokeTests
             {
                 window.RequestedThemeVariant = theme;
                 window.UpdateLayout();
+                Assert.Equal(new Thickness(0), window.BorderThickness);
+                Assert.Equal(new CornerRadius(28), window.CornerRadius);
                 Assert.Equal(new Thickness(2), frame.BorderThickness);
-                Assert.Equal(new CornerRadius(28), frame.CornerRadius);
+                Assert.Equal(window.CornerRadius, frame.CornerRadius);
                 Assert.Equal(
                     theme == ThemeVariant.Dark ? Color.Parse("#4D6C9A") : Color.Parse("#A9C3DE"),
                     Assert.IsType<SolidColorBrush>(frame.BorderBrush).Color);
