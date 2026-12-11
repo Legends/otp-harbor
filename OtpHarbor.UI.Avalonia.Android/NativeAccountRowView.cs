@@ -926,7 +926,9 @@ internal sealed class NativeAccountRowView : View
 
     private float GetStarLeft()
     {
-        var codeWidth = Dp(NativeTextSizing.CodeColumnWidthDp(Width / _density, _rawCode.Length));
+        // Reserve the widest supported token column for every row so six- and
+        // eight-digit accounts share one stable favorite-star column.
+        var codeWidth = Dp(NativeTextSizing.CodeColumnWidthDp(Width / _density, 8));
         // Keep the favorite control's left and right breathing room equal.
         return _cardBounds.Right - Dp(10) - codeWidth - Dp(46) - Dp(8);
     }

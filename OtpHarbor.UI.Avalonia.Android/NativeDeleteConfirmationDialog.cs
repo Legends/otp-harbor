@@ -217,23 +217,23 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
         var warningIcon = new ImageView(context);
         warningIcon.SetScaleType(ImageView.ScaleType.Center);
         warningIcon.SetImageResource(global::Android.Resource.Drawable.IcDialogInfo);
-        warningIcon.ImageTintList = ColorStateList.ValueOf(palette.Danger);
-        warning.AddView(warningIcon, new LinearLayout.LayoutParams(Dp(42), Dp(48)));
+        warningIcon.ImageTintList = ColorStateList.ValueOf(palette.Secondary);
+        warning.AddView(warningIcon, new LinearLayout.LayoutParams(Dp(34), Dp(40)));
         var warningLine = new View(context)
         {
             Background = new ColorDrawable(palette.WarningBorder)
         };
-        warning.AddView(warningLine, new LinearLayout.LayoutParams(Dp(2), Dp(48)));
+        warning.AddView(warningLine, new LinearLayout.LayoutParams(Dp(1), Dp(40)));
         _warningMessage = new TextView(context)
         {
             Text = _viewModel.DeleteWarningText,
             Gravity = GravityFlags.CenterVertical
         };
-        _warningMessage.SetTextColor(palette.Primary);
-        _warningMessage.SetTextSize(ComplexUnitType.Sp, 15);
-        _warningMessage.SetLineSpacing(0, 1.08f);
+        _warningMessage.SetTextColor(palette.Secondary);
+        _warningMessage.SetTextSize(ComplexUnitType.Sp, 13);
+        _warningMessage.SetLineSpacing(0, 1.04f);
         var warningTextLayout = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1);
-        warningTextLayout.SetMargins(Dp(12), Dp(10), Dp(12), Dp(10));
+        warningTextLayout.SetMargins(Dp(10), Dp(7), Dp(10), Dp(7));
         warning.AddView(_warningMessage, warningTextLayout);
         content.AddView(warning, WithBottomMargin(16));
 
@@ -531,9 +531,9 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
             Color.ParseColor("#172033"),
             Color.ParseColor("#526078"),
             Color.ParseColor("#F4F5FA"),
-            Color.ParseColor("#FDEBEC"),
-            Color.ParseColor("#E8AAB0"),
-            Color.ParseColor("#FBE1E5"),
+            Color.ParseColor("#F5F7FB"),
+            Color.ParseColor("#D9E2EE"),
+            Color.ParseColor("#EEF3F8"),
             Color.ParseColor("#B42318"),
             Color.ParseColor("#8F1C13"),
             Color.White);
@@ -545,9 +545,9 @@ internal sealed class NativeDeleteConfirmationDialog : IDisposable
             Color.White,
             Color.ParseColor("#B8C7E2"),
             Color.ParseColor("#162A49"),
-            Color.ParseColor("#3A2334"),
-            Color.ParseColor("#8E4352"),
-            Color.ParseColor("#3A2334"),
+            Color.ParseColor("#1D2D47"),
+            Color.ParseColor("#344C6B"),
+            Color.ParseColor("#263A58"),
             Color.ParseColor("#EF5350"),
             Color.ParseColor("#D84340"),
             Color.White);

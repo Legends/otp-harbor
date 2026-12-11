@@ -336,6 +336,7 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("SetFittedTextSize(_displayCode, 22, 16, CodeAvailableWidth);", rowSource);
         Assert.Contains("Keep the favorite control's left and right breathing room equal.", rowSource);
         Assert.Contains("CompactCode(row.Account.DisplayCode)", rowSource);
+        Assert.Contains("CodeColumnWidthDp(Width / _density, 8)", rowSource);
         Assert.Contains("FullIconPrewarmAccountLimit = 640", recyclerSource);
         Assert.Contains("FullIconPrewarmBrandLimit = 40", recyclerSource);
         Assert.Contains("InitialIconPrewarmAccountCount = 640", recyclerSource);
@@ -604,6 +605,8 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("BrandLogoView", dialogSource);
         Assert.Contains("MaterializeBrand(account.Brand)", dialogSource);
         Assert.Contains("DeleteWarningText", dialogSource);
+        Assert.Contains("warningIcon.SetScaleType", dialogSource);
+        Assert.Contains("SetTextSize(ComplexUnitType.Sp, 13)", dialogSource);
         Assert.Contains("window.SetLayout(width", dialogSource);
         Assert.Contains("content.SetPadding(Dp(22)", dialogSource);
         Assert.Contains("Color.ParseColor(\"#B42318\")", dialogSource);
