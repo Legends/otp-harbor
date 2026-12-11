@@ -854,16 +854,16 @@
                                     <Border
                                         x:Name="AccountCountFooter"
                                         Grid.Row="1"
-                                        Height="58"
+                                        Height="30"
                                         Classes="account-count-footer"
-                                        Padding="24,0"
+                                        Padding="12,0"
                                         Background="{DynamicResource BrushWindowBackground}"
                                         BorderBrush="{DynamicResource BrushBorder}"
                                         BorderThickness="0,1,0,0"
                                         IsVisible="{Binding HasAnyAccounts}">
-                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
                                             <shared:SymbolIcon
-                                                IconSize="26"
+                                                IconSize="14"
                                                 Kind="Layers"
                                                 Foreground="{DynamicResource BrushTextPrimary}"
                                                 VerticalAlignment="Center" />
@@ -871,7 +871,7 @@
                                                 Grid.Column="1"
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                FontSize="16"
+                                                FontSize="10"
                                                 FontWeight="SemiBold"
                                                 Foreground="{DynamicResource BrushTextPrimary}"
                                                 Text="{Binding SearchResultSummary}"
@@ -880,13 +880,13 @@
                                                 TextWrapping="NoWrap" />
                                             <Border
                                                 Grid.Column="2"
-                                                Width="32"
-                                                Height="32"
-                                                CornerRadius="16"
+                                                Width="18"
+                                                Height="18"
+                                                CornerRadius="9"
                                                 Background="{DynamicResource BrushSuccess}"
                                                 VerticalAlignment="Center">
                                                 <shared:SymbolIcon
-                                                    IconSize="18"
+                                                    IconSize="10"
                                                     Kind="Check"
                                                     Foreground="{DynamicResource BrushOnAccent}"
                                                     HorizontalAlignment="Center"
