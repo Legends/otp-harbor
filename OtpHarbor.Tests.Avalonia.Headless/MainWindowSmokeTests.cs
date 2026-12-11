@@ -3180,20 +3180,25 @@ public sealed partial class MainWindowSmokeTests
             var codeButton = Assert.Single(
                 row.GetLogicalDescendants().OfType<Button>(),
                 button => button.Classes.Contains("row-code"));
-            var codeStack = Assert.IsType<StackPanel>(codeButton.Content);
-            Assert.Equal(Orientation.Vertical, codeStack.Orientation);
+            var codeLayout = Assert.IsType<Grid>(codeButton.Content);
+            var countdownRing = Assert.Single(
+                codeLayout.GetLogicalDescendants().OfType<CountdownRing>());
+            Assert.Equal(34, countdownRing.Bounds.Width, precision: 2);
+            Assert.Equal(34, countdownRing.Bounds.Height, precision: 2);
             Assert.InRange(codeButton.Bounds.Right, 0, row.Bounds.Width);
-            Assert.Equal(2, codeStack.Children.Count);
-            Assert.Equal(
-                Orientation.Horizontal,
-                Assert.IsType<StackPanel>(codeStack.Children[0]).Orientation);
-            var secondaryCodeLine = Assert.IsType<Grid>(codeStack.Children[1]);
+            Assert.True(codeButton.Bounds.Width >= 166);
+            var secondaryCodeLine = Assert.Single(
+                codeLayout.GetLogicalDescendants().OfType<Grid>(),
+                grid => grid.Height == 16);
             var confirmation = Assert.Single(
                 secondaryCodeLine.Children.OfType<TextBlock>(),
                 textBlock => textBlock.Text == "Copied");
             Assert.Equal("Copied", confirmation.Text);
             Assert.Equal(16, secondaryCodeLine.Height);
-            Assert.Equal(2, secondaryCodeLine.Children.OfType<TextBlock>().Count());
+            Assert.Equal(3, secondaryCodeLine.Children.OfType<TextBlock>().Count());
+            Assert.Contains(
+                secondaryCodeLine.Children.OfType<TextBlock>(),
+                textBlock => textBlock.Text == "•••• ••••");
             Assert.Equal(initialHeight, nextTokenHeight, precision: 2);
             Assert.Equal(initialHeight, confirmationHeight, precision: 2);
             var periodLabel = Assert.Single(
