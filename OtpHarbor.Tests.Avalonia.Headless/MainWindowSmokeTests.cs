@@ -2140,6 +2140,7 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(320, 360, "de", "demo-account-with-a-long-label@example.test")]
     [InlineData(410, 640, "de", "demo@example.test")]
     [InlineData(520, 640, "fr", null)]
+    [InlineData(640, 800, "en", "demo@example.test")]
     public void ConfirmationDialog_ShowsAccountIdentityAndWarningWithVisibleActions(int width, int ownerHeight, string locale, string? accountName)
     {
         var owner = new Window { Width = width + 32, Height = ownerHeight };
@@ -2171,7 +2172,7 @@ public sealed partial class MainWindowSmokeTests
             typeof(ConfirmationDialogWindow).GetMethod("ConfigureForOwner", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
                 .Invoke(window, [owner, true]);
             _ = window.ShowDialog<bool>(owner);
-            Assert.Equal(width, window.Width);
+            Assert.Equal(Math.Min(width, 590), window.Width);
             var scroll = Named<ScrollViewer>(window, "DialogContentScroll");
             var badge = Named<Border>(window, "DeleteAccountHeaderBadge");
             var header = Assert.IsType<Grid>(badge.Parent);
