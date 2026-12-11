@@ -2577,7 +2577,7 @@
                         Grid.Column="1"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        FontSize="12"
+                        FontSize="15"
                         FontWeight="SemiBold"
                         Foreground="{DynamicResource BrushTextPrimary}"
                         IsHitTestVisible="False"
