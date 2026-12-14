@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>$(OtpHarborTargetFramework)</TargetFramework>
     <AssemblyName>TOTP.UI.Avalonia.Mobile</AssemblyName>
     <RootNamespace>TOTP.Avalonia.Mobile</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -12,8 +12,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
   </ItemGroup>
 
   <ItemGroup>

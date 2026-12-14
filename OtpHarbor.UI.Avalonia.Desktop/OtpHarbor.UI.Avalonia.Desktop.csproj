@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>$(OtpHarborTargetFramework)</TargetFramework>
     <AssemblyName>TOTP.UI.Avalonia.Desktop</AssemblyName>
     <RootNamespace>TOTP.Avalonia.Desktop</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -13,7 +13,7 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>$(OtpHarborWindowsTargetFramework)</TargetFramework>
     <DefineConstants>$(DefineConstants);TOTP_PLATFORM_WINDOWS</DefineConstants>
     <ApplicationIcon>Assets\Icons\app.ico</ApplicationIcon>
   </PropertyGroup>
@@ -27,16 +27,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
-    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" PrivateAssets="all" ExcludeAssets="all" GeneratePathProperty="true" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.11" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.11" />
-    <PackageReference Include="Microsoft.IO.RecyclableMemoryStream" Version="3.0.1" PrivateAssets="all" ExcludeAssets="all" GeneratePathProperty="true" />
-    <PackageReference Include="Serilog" Version="4.4.0" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" PrivateAssets="all" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.IO.RecyclableMemoryStream" PrivateAssets="all" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Serilog" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
@@ -71,7 +71,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" />
     <ProjectReference Include="..\OtpHarbor.Platform.Windows\OtpHarbor.Platform.Windows.csproj" />
     <ProjectReference Include="..\OtpHarbor.Updater\OtpHarbor.Updater.csproj"
                       ReferenceOutputAssembly="false"
@@ -80,13 +80,14 @@
   </ItemGroup>
 
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-    <PackageReference Include="OpenCvSharp4.runtime.osx.arm64" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.osx.arm64" />
     <ProjectReference Include="..\OtpHarbor.Platform.MacOS\OtpHarbor.Platform.MacOS.csproj" />
     <ProjectReference Include="..\OtpHarbor.Platform.Unix\OtpHarbor.Platform.Unix.csproj" />
   </ItemGroup>
 
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
-    <PackageReference Include="OpenCvSharp4.official.runtime.linux-x64" Version="4.13.0.20260627" />
+    <PackageReference Include="Avalonia.Wayland" />
+    <PackageReference Include="OpenCvSharp4.official.runtime.linux-x64" />
     <ProjectReference Include="..\OtpHarbor.Platform.Linux\OtpHarbor.Platform.Linux.csproj" />
     <ProjectReference Include="..\OtpHarbor.Platform.Unix\OtpHarbor.Platform.Unix.csproj" />
   </ItemGroup>
@@ -126,8 +127,8 @@
              RemoveProperties="RuntimeIdentifier;SelfContained;PublishSingleFile;PublishTrimmed"
              Properties="Configuration=$(Configuration);Version=$(Version);InformationalVersion=$(InformationalVersion);IncludeSourceRevisionInInformationalVersion=$(IncludeSourceRevisionInInformationalVersion);FileVersion=$(FileVersion);AssemblyVersion=$(AssemblyVersion)" />
     <ItemGroup>
-      <WindowsUpdaterBundleOutput Include="..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\**\*"
-                                  Exclude="..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\ref\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\win-x64\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\publish\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\**\*.pdb" />
+      <WindowsUpdaterBundleOutput Include="..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\**\*"
+                                  Exclude="..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\ref\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\win-x64\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\publish\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\**\*.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(WindowsUpdaterBundleOutput)"
           DestinationFiles="@(WindowsUpdaterBundleOutput->'$(OutDir)TOTP.Updater\%(RecursiveDir)%(Filename)%(Extension)')"
@@ -142,8 +143,8 @@
              RemoveProperties="RuntimeIdentifier;SelfContained;PublishSingleFile;PublishTrimmed"
              Properties="Configuration=$(Configuration);Version=$(Version);InformationalVersion=$(InformationalVersion);IncludeSourceRevisionInInformationalVersion=$(IncludeSourceRevisionInInformationalVersion);FileVersion=$(FileVersion);AssemblyVersion=$(AssemblyVersion)" />
     <ItemGroup>
-      <WindowsUpdaterBundlePublish Include="..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\**\*"
-                                   Exclude="..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\ref\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\win-x64\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\publish\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\net10.0-windows10.0.19041.0\**\*.pdb" />
+      <WindowsUpdaterBundlePublish Include="..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\**\*"
+                                   Exclude="..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\ref\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\win-x64\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\publish\**\*;..\OtpHarbor.Updater\bin\$(Configuration)\$(OtpHarborWindowsTargetFramework)\**\*.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(WindowsUpdaterBundlePublish)"
           DestinationFiles="@(WindowsUpdaterBundlePublish->'$(PublishDir)TOTP.Updater\%(RecursiveDir)%(Filename)%(Extension)')"

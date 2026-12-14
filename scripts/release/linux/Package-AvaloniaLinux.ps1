@@ -36,7 +36,7 @@ function Write-Utf8FileWithFinalNewline {
         [string]$Content
     )
 
-    $terminatedContent = $Content.TrimEnd([char[]]"`r`n") + "`n"
+    $terminatedContent = $Content.Replace("`r`n", "`n").TrimEnd([char[]]"`r`n") + "`n"
     [IO.File]::WriteAllText($Path, $terminatedContent, [Text.UTF8Encoding]::new($false))
 }
 
@@ -61,6 +61,8 @@ else {
 $portableRoot = Join-Path $resolvedOutput "OTP-Harbor-linux-x64-$ReleaseVersion"
 New-Item -ItemType Directory -Path $portableRoot | Out-Null
 Copy-Item -Path (Join-Path $resolvedPublish "*") -Destination $portableRoot -Recurse
+$authProfiles = Join-Path $PSScriptRoot "../../../packaging/linux/auth"
+Copy-Item -LiteralPath $authProfiles -Destination (Join-Path $portableRoot "linux-auth") -Recurse
 & (Join-Path $PSScriptRoot "../shared/Set-PackageUpdatePolicy.ps1") `
     -PackageDirectory $portableRoot `
     -DistributionMode direct `
@@ -71,6 +73,8 @@ Copy-Item -Path (Join-Path $resolvedPublish "*") -Destination $portableRoot -Rec
 $portableExecutable = Join-Path $portableRoot "TOTP.UI.Avalonia.Desktop"
 & chmod "+x" $portableExecutable
 if ($LASTEXITCODE -ne 0) { throw "Could not mark the Linux host executable." }
+& chmod -R 'a+rX,go-w' $portableRoot
+if ($LASTEXITCODE -ne 0) { throw "Could not normalize portable package permissions." }
 
 $tarPath = Join-Path $resolvedOutput "OTP-Harbor-linux-x64-$ReleaseVersion.tar.gz"
 & tar -C $portableRoot -czf $tarPath .
@@ -84,6 +88,9 @@ $debDesktop = Join-Path $debRoot "usr/share/applications"
 $debIcon = Join-Path $debRoot "usr/share/icons/hicolor/128x128/apps"
 New-Item -ItemType Directory -Path $debControl, $debApp, $debBin, $debDesktop, $debIcon -Force | Out-Null
 Copy-Item -Path (Join-Path $resolvedPublish "*") -Destination $debApp -Recurse
+$polkitActions = New-Item -ItemType Directory -Path (Join-Path $debRoot "usr/share/polkit-1/actions") -Force
+Copy-Item -LiteralPath (Join-Path $authProfiles "io.github.legends.otp-harbor.policy") -Destination $polkitActions.FullName
+Copy-Item -LiteralPath (Join-Path $authProfiles "otp-harbor") -Destination (Join-Path $debApp "otp-harbor.pam")
 & (Join-Path $PSScriptRoot "../shared/Set-PackageUpdatePolicy.ps1") `
     -PackageDirectory $debApp `
     -DistributionMode package-manager `
@@ -98,10 +105,10 @@ $debianVersion = if ($releaseCandidateNumber) {
 else {
     $baseVersion
 }
-$dependencies = @("libsecret-tools", "libgl1", "libglib2.0-0")
+$dependencies = @("libsecret-1-0 (>= 0.19.0)", "libgl1", "libglib2.0-0")
 if ($FrameworkDependent) { $dependencies = @("dotnet-runtime-10.0") + $dependencies }
 $control = @"
-Package: totp-manager
+Package: otp-harbor
 Version: $debianVersion
 Section: utils
 Priority: optional
@@ -117,7 +124,7 @@ $launcher = @'
 #!/bin/sh
 exec /opt/totp-manager/TOTP.UI.Avalonia.Desktop "$@"
 '@
-$launcherPath = Join-Path $debBin "totp-manager"
+$launcherPath = Join-Path $debBin "otp-harbor"
 Write-Utf8FileWithFinalNewline -Path $launcherPath -Content $launcher
 & chmod "+x" $launcherPath
 if ($LASTEXITCODE -ne 0) { throw "Could not mark the Linux launcher executable." }
@@ -133,7 +140,7 @@ $desktopEntry = @"
 Type=Application
 Name=OTP Harbor
 Comment=Local-first desktop TOTP authenticator
-Exec=totp-manager
+Exec=otp-harbor
 Icon=io.github.legends.totpmanager
 Terminal=false
 Categories=Utility;Security;
@@ -142,6 +149,8 @@ StartupWMClass=OTP Harbor
 Write-Utf8FileWithFinalNewline `
     -Path (Join-Path $debDesktop "io.github.legends.totpmanager.desktop") `
     -Content $desktopEntry
+& chmod -R 'a+rX,go-w' $debRoot
+if ($LASTEXITCODE -ne 0) { throw "Could not normalize DEB package permissions." }
 
 $artifactVersion = if ($releaseCandidateNumber) {
     "$baseVersion-rc$releaseCandidateNumber"

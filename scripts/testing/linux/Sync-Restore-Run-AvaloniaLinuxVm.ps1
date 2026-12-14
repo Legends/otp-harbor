@@ -20,7 +20,7 @@ Packages tracked and unignored working-tree files without build outputs or Git m
 #>
 [CmdletBinding()]
 param(
-    [string]$VmHost = "192.168.250.10",
+    [string]$VmHost,
     [string]$VmName = "Ubuntu 26.04",
     [string]$VmUser = "bushido",
     [string]$PreferredNetworkAdapter = "Stable RDP",
@@ -30,11 +30,17 @@ param(
     [string]$MountedRepository,
     [string]$VmRepository = "~/source/OTP-Harbor",
     [ValidateSet("Debug", "Release")]
-    [string]$Configuration = "Release"
+    [string]$Configuration = "Release",
+    [ValidateRange(1, 65535)]
+    [int]$SshPort
 )
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
+
+$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../shared/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
+if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
+if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
 function Resolve-GitExecutable {
     param([string]$RequestedExecutable)
@@ -99,7 +105,7 @@ elseif (-not (Test-Path -LiteralPath $SshIdentityFile -PathType Leaf)) {
     throw "The SSH identity file '$SshIdentityFile' was not found."
 }
 
-$sshConnectionOptions = @("-o", "ConnectTimeout=10")
+$sshConnectionOptions = @("-o", "ConnectTimeout=10", "-o", "Port=$SshPort")
 if (-not [string]::IsNullOrWhiteSpace($SshIdentityFile)) {
     $SshIdentityFile = (Resolve-Path -LiteralPath $SshIdentityFile).Path
     $sshConnectionOptions += @(
@@ -362,6 +368,9 @@ export NUGET_PACKAGES="${NUGET_PACKAGES:-$HOME/.cache/otp-harbor/nuget-packages}
 mkdir -p -- "$DOTNET_CLI_HOME" "$NUGET_PACKAGES"
 chmod 700 -- "$DOTNET_CLI_HOME" "$NUGET_PACKAGES"
 
+DOTNET_ROOT="$(bash "$target_root/scripts/shared/resolve-linux-sdk.sh")"
+export DOTNET_ROOT
+export PATH="$DOTNET_ROOT:$PATH"
 printf 'Restoring the Avalonia desktop project...\n'
 DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet restore \
     OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \

@@ -55,6 +55,14 @@ public static class AvaloniaStringKeys
     public const string SecurityQuickUnlockWindowsHelp = nameof(SecurityQuickUnlockWindowsHelp);
     public const string SecurityQuickUnlockMacHelp = nameof(SecurityQuickUnlockMacHelp);
     public const string SecurityQuickUnlockOtherHelp = nameof(SecurityQuickUnlockOtherHelp);
+    public const string SecurityLinuxQuickUnlockTitle = nameof(SecurityLinuxQuickUnlockTitle);
+    public const string SecurityLinuxQuickUnlockHelp = nameof(SecurityLinuxQuickUnlockHelp);
+    public const string SecurityLinuxQuickUnlockRecoveryNotice = nameof(SecurityLinuxQuickUnlockRecoveryNotice);
+    public const string AppPinTitle = nameof(AppPinTitle);
+    public const string AppPinHelp = nameof(AppPinHelp);
+    public const string AppPinUnlock = nameof(AppPinUnlock);
+    public const string AppPinMismatch = nameof(AppPinMismatch);
+    public const string ConfirmAppPin = nameof(ConfirmAppPin);
     public const string SecurityPasswordOnly = nameof(SecurityPasswordOnly);
     public const string SecurityPasswordOnlyHelp = nameof(SecurityPasswordOnlyHelp);
     public const string SecurityMasterPasswordHelp = nameof(SecurityMasterPasswordHelp);
@@ -102,6 +110,7 @@ public static class AvaloniaStringKeys
     public const string AppLockEnabledDescription = nameof(AppLockEnabledDescription);
     public const string AppLockEnabled = global::TOTP.Localization.CommonStringKeys.AppLockEnabled;
     public const string AppLockUnavailable = nameof(AppLockUnavailable);
+    public const string AppLockLinuxKeyringUnavailable = nameof(AppLockLinuxKeyringUnavailable);
     public const string InitialQuickUnlockTitle = global::TOTP.Localization.CommonStringKeys.InitialQuickUnlockTitle;
     public const string InitialQuickUnlockDescription = global::TOTP.Localization.CommonStringKeys.InitialQuickUnlockDescription;
     public const string DeviceScreenLock = nameof(DeviceScreenLock);
@@ -411,11 +420,14 @@ public static class AvaloniaStringKeys
     public const string QuickUnlockFallback = nameof(QuickUnlockFallback);
     public const string ChooseUnlockMethod = nameof(ChooseUnlockMethod);
     public const string UnlockWithQuickUnlock = nameof(UnlockWithQuickUnlock);
+    public const string UnlockWithLinuxQuickUnlock = nameof(UnlockWithLinuxQuickUnlock);
     public const string UseMasterPassword = nameof(UseMasterPassword);
     public const string ReturnToQuickUnlock = nameof(ReturnToQuickUnlock);
+    public const string ReturnToLinuxQuickUnlock = nameof(ReturnToLinuxQuickUnlock);
     public const string UnlockMethodSeparator = nameof(UnlockMethodSeparator);
     public const string VaultLockedTitle = nameof(VaultLockedTitle);
     public const string VaultLockedQuickUnlock = nameof(VaultLockedQuickUnlock);
+    public const string VaultLockedLinuxQuickUnlock = nameof(VaultLockedLinuxQuickUnlock);
     public const string VaultLockedPassword = nameof(VaultLockedPassword);
     public const string QuickUnlockCancelled = nameof(QuickUnlockCancelled);
     public const string QuickUnlockFailed = nameof(QuickUnlockFailed);
@@ -423,6 +435,7 @@ public static class AvaloniaStringKeys
     public const string QuickUnlockRecoveryNotice = nameof(QuickUnlockRecoveryNotice);
     public const string QuickUnlockAvailable = nameof(QuickUnlockAvailable);
     public const string QuickUnlockUnavailable = nameof(QuickUnlockUnavailable);
+    public const string LinuxQuickUnlockUnavailable = nameof(LinuxQuickUnlockUnavailable);
     public const string EnableQuickUnlock = nameof(EnableQuickUnlock);
     public const string QuickUnlockAtStartup = nameof(QuickUnlockAtStartup);
     public const string QuickUnlockRecoveryPrompt = nameof(QuickUnlockRecoveryPrompt);
@@ -741,6 +754,14 @@ public static class AvaloniaStringKeys
         "SecurityQuickUnlockWindowsHelp",
         "SecurityQuickUnlockMacHelp",
         "SecurityQuickUnlockOtherHelp",
+        "SecurityLinuxQuickUnlockTitle",
+        "SecurityLinuxQuickUnlockHelp",
+        "SecurityLinuxQuickUnlockRecoveryNotice",
+        "AppPinTitle",
+        "AppPinHelp",
+        "AppPinUnlock",
+        "AppPinMismatch",
+        "ConfirmAppPin",
         "SecurityPasswordOnly",
         "SecurityPasswordOnlyHelp",
         "SecurityMasterPasswordHelp",
@@ -806,6 +827,7 @@ public static class AvaloniaStringKeys
         "AppLockEnabledDescription",
         "AppLockEnabled",
         "AppLockUnavailable",
+        "AppLockLinuxKeyringUnavailable",
         "AboutActionFailed",
         "AboutAppName",
         "AboutAppVersion",
@@ -1418,6 +1440,7 @@ public static class AvaloniaStringKeys
         "QuickUnlockRecoveryNotice",
         "QuickUnlockRecoveryPrompt",
         "QuickUnlockUnavailable",
+        "LinuxQuickUnlockUnavailable",
         "Refresh",
         "RefreshSupportInformation",
         "ReleaseNotes",
@@ -1528,6 +1551,7 @@ public static class AvaloniaStringKeys
         "UnlockRejected",
         "UnlockTooManyAttempts",
         "UnlockWithQuickUnlock",
+        "UnlockWithLinuxQuickUnlock",
         "UpdateAvailable",
         "UpdateAvailableOnStartup",
         "UpdateCheckCancelled",
@@ -1551,11 +1575,13 @@ public static class AvaloniaStringKeys
         "UpdateResponseIncomplete",
         "UseMasterPassword",
         "ReturnToQuickUnlock",
+        "ReturnToLinuxQuickUnlock",
         "UsePasswordAtStartup",
         "ValidatingSecurely",
         "VaultConfigured",
         "VaultLockedPassword",
         "VaultLockedQuickUnlock",
+        "VaultLockedLinuxQuickUnlock",
         "VaultLockedTitle",
         "VaultUnlocked",
         "VerifyAppcast",

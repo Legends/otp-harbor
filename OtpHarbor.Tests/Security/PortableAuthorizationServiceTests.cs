@@ -12,6 +12,24 @@ namespace TOTP.Tests.Security;
 
 public sealed class PortableAuthorizationServiceTests
 {
+    [Theory]
+    [InlineData(PreferredUnlockMethod.Password)]
+    [InlineData(PreferredUnlockMethod.AppPin)]
+    public async Task StoredPinWrapperCannotAuthorizeColdStartupOrAnUnlockedSecurityChange(PreferredUnlockMethod preference)
+    {
+        var dependencies = new Dependencies
+        {
+            SessionState = new(true, true, true, PlatformUnlockMethod: PreferredUnlockMethod.AppPin)
+        };
+        dependencies.Settings.PreferredUnlockMethod = preference;
+        var sut = dependencies.CreateSut();
+        await sut.InitializeAsync();
+        Assert.Equal(AuthorizationResult.PasswordRequired, await sut.TryUnlockOnStartupAsync());
+        sut.State.Unlock();
+        Assert.Equal(AuthorizationResult.PasswordRequired, await sut.TryUnlockWithHelloAsync());
+        dependencies.Session.Verify(x => x.TryUnlockWithPlatformAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact]
     public async Task InitializeAsync_WhenQuickUnlockPreferenceHasNoWrapper_ProjectsPasswordGate()
     {

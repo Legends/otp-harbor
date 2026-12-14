@@ -58,6 +58,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        DesktopWindowFrame.Attach(this, MainWindowFrame, MainWindowSurface);
         Activated += MainWindowActivated;
         Deactivated += MainWindowDeactivated;
         PositionChanged += MainWindowPositionChanged;

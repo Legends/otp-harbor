@@ -11,6 +11,10 @@ on:
         description: Run the macOS ARM64 security, UI and packaging checks
         type: boolean
         default: false
+      include_flatpak_arm64:
+        description: Run native ARM64 Flatpak validation
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,7 +24,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  version-consistency:
+    runs-on: ubuntu-latest
+    outputs:
+      flatpak-affected: ${{ steps.scope.outputs.flatpak }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: python3 scripts/validation/check_version_consistency.py --verify-sdk
+      - id: scope
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- global.json Directory.Build.props Directory.Packages.props \
+            packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'scripts/testing/linux/*Flatpak*.sh' \
+            OtpHarbor.UI.Avalonia.Desktop OtpHarbor.Platform.Linux OtpHarbor.Camera.OpenCv)
+          if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
+
   build-test:
+    needs: version-consistency
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -31,8 +55,34 @@ jobs:
         uses: ./.github/actions/validate-application
 
   platform-validation:
+    needs: version-consistency
     uses: ./.github/workflows/reusable-validation.yml
     with:
       include_unit: false
       validation_only: false
       include_macos: ${{ github.event_name == 'workflow_dispatch' && inputs.include_macos }}
+
+  flatpak-arm64:
+    needs: version-consistency
+    if: needs.version-consistency.outputs.flatpak-affected == 'true' || (github.event_name == 'workflow_dispatch' && inputs.include_flatpak_arm64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Flatpak tooling and the pinned runtime branch
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder ostree appstream desktop-file-utils
+          read -r runtime sdk branch < <(flatpak-builder --show-manifest packaging/flatpak/io.github.legends.otp-harbor.yml | \
+            python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["runtime"], m["sdk"], m["runtime-version"])')
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive flathub "$runtime//$branch" "$sdk//$branch"
+      - name: Build and verify the ARM64 bundle
+        shell: bash
+        run: |
+          result=$(bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh)
+          bundle=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$result")
+          bash scripts/testing/linux/Test-OtpHarborFlatpakBundle.sh "artifacts/flatpak/$bundle"

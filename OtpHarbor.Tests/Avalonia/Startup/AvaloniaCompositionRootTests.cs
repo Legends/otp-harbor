@@ -23,6 +23,23 @@ namespace TOTP.Tests.Avalonia.Startup;
 
 public sealed class AvaloniaCompositionRootTests
 {
+    [Theory]
+    [InlineData(true, "package-manager", false)]
+    [InlineData(false, "direct", true)]
+    public void BuildDistributionConfiguration_AppliesFlatpakPolicyAfterOverrides(bool isFlatpak, string mode, bool enabled)
+    {
+        var builder = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["AutoUpdate:DistributionMode"] = "direct",
+            ["AutoUpdate:Enabled"] = "true"
+        });
+
+        var configuration = AvaloniaCompositionRoot.BuildDistributionConfiguration(builder, isFlatpak);
+
+        Assert.Equal(mode, configuration["AutoUpdate:DistributionMode"]);
+        Assert.Equal(enabled, configuration.GetValue<bool>("AutoUpdate:Enabled"));
+    }
+
     [Fact]
     public void Build_RegistersAvaloniaPlatformContracts()
     {

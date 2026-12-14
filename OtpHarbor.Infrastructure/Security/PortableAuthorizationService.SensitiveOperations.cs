@@ -36,6 +36,7 @@ public sealed partial class PortableAuthorizationService
             null or PreferredUnlockMethod.Password => CompleteInitialAppLockSetupAsync(InitialAppLockChoice.MasterPassword, cancellationToken),
             PreferredUnlockMethod.PlatformQuickUnlock => CompleteInitialAppLockSetupAsync(InitialAppLockChoice.StrongBiometrics, cancellationToken),
             PreferredUnlockMethod.PlatformDeviceCredential => CompleteInitialAppLockSetupAsync(InitialAppLockChoice.DeviceScreenLock, cancellationToken),
+            PreferredUnlockMethod.AppPin => CompleteInitialAppLockSetupAsync(InitialAppLockChoice.AppPin, cancellationToken),
             _ => Task.FromResult(AuthorizationResult.Failed)
         };
 
@@ -56,8 +57,12 @@ public sealed partial class PortableAuthorizationService
             key = _securityContext.GetDekCopy();
             if (choice == InitialAppLockChoice.AppLockDisabled)
                 return await SetAppLockEnabledCoreAsync(false, string.Empty, key, cancellationToken);
-            var method = choice == InitialAppLockChoice.StrongBiometrics
-                ? PreferredUnlockMethod.PlatformQuickUnlock : PreferredUnlockMethod.PlatformDeviceCredential;
+            var method = choice switch
+            {
+                InitialAppLockChoice.StrongBiometrics => PreferredUnlockMethod.PlatformQuickUnlock,
+                InitialAppLockChoice.AppPin => PreferredUnlockMethod.AppPin,
+                _ => PreferredUnlockMethod.PlatformDeviceCredential
+            };
             return await ConfigureUnlockMethodFromAuthenticatedKeyAsync(method, key, cancellationToken);
         }
         finally
@@ -140,11 +145,13 @@ public sealed partial class PortableAuthorizationService
     private async Task<AuthorizationResult> AuthenticateOneTimePlatformAsync(
         PreferredUnlockMethod method, CancellationToken cancellationToken)
     {
-        var adapter = _sensitiveAuthorizationAdapters.FirstOrDefault(value => value.UnlockMethod == method
+        var adapter = _sensitiveAuthorizationAdapters.LastOrDefault(value => value.UnlockMethod == method
             && value is not IPlatformUnattendedUnlock
             && value.ProviderId is PlatformQuickUnlockContract.AndroidKeystoreBiometricProvider
                 or PlatformQuickUnlockContract.AndroidKeystoreDeviceCredentialProvider
                 or PlatformQuickUnlockContract.WindowsHelloTpmProvider
+                or PlatformQuickUnlockContract.LinuxPamProvider
+                or PlatformQuickUnlockContract.LinuxSystemProvider
                 or PlatformQuickUnlockContract.MacOSKeychainProvider);
         if (adapter is null || await adapter.GetAvailabilityAsync(cancellationToken) != PlatformQuickUnlockAvailability.Available)
             return AuthorizationResult.NotAvailable;
@@ -212,7 +219,7 @@ public sealed partial class PortableAuthorizationService
         PreferredUnlockMethod method, ReadOnlyMemory<byte> key, CancellationToken cancellationToken)
     {
         if (method == PreferredUnlockMethod.Password) return await SetGateAsync(AuthorizationGateKind.Password);
-        if (method is not PreferredUnlockMethod.PlatformQuickUnlock and not PreferredUnlockMethod.PlatformDeviceCredential)
+        if (method is not (PreferredUnlockMethod.PlatformQuickUnlock or PreferredUnlockMethod.PlatformDeviceCredential or PreferredUnlockMethod.AppPin))
             return AuthorizationResult.Failed;
         var enrolled = await _quickUnlockEnrollment.EnableWithAuthenticatedKeyAsync(key, method, cancellationToken);
         if (enrolled.IsFailed) return MapEnrollmentFailure(enrolled);

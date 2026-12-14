@@ -1,4 +1,5 @@
 using FluentResults;
+using TOTP.Core.Security.Models;
 
 namespace TOTP.Core.Security.Interfaces;
 
@@ -14,4 +15,9 @@ public interface IPlatformUnattendedUnlockEnrollment : IDisposable
         CancellationToken cancellationToken = default);
 
     Task<Result> DisableAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Ends unattended access and restores a retained PIN after fresh recovery-password verification.</summary>
+    Task<Result<SensitiveBuffer?>> RestorePinAsync(
+        string recoveryPassword, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Result.Ok<SensitiveBuffer?>(null));
 }

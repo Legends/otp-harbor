@@ -387,6 +387,7 @@
   <data name="Yes" xml:space="preserve"><value>sí</value></data>
   <data name="AppLockEnabledDescription" xml:space="preserve"><value>Exigir autenticación al abrir OTP Harbor y cada vez que se bloquee la aplicación.</value></data>
   <data name="AppLockUnavailable" xml:space="preserve"><value>El bloqueo debe permanecer activado porque no está disponible el almacenamiento seguro para abrir la aplicación sin autenticación.</value></data>
+  <data name="AppLockLinuxKeyringUnavailable" xml:space="preserve"><value>El bloqueo debe permanecer activado porque el depósito de claves del escritorio Linux no está disponible.</value></data>
   <data name="DiagnosticDescription" xml:space="preserve"><value>Entorno y configuración actuales para asistencia y resolución de problemas.</value></data>
   <data name="DiagnosticDetails" xml:space="preserve"><value>Información de asistencia detallada</value></data>
   <data name="DiagnosticDisplayLabel" xml:space="preserve"><value>Pantalla</value></data>
@@ -487,4 +488,16 @@
   <data name="AutomaticBackupAccessAvailable" xml:space="preserve"><value>Disponible</value></data>
   <data name="AutomaticBackupAccessUnavailable" xml:space="preserve"><value>No disponible</value></data>
   <data name="AutomaticBackupAccessUnknown" xml:space="preserve"><value>Aún sin comprobar</value></data>
+  <data name="SecurityLinuxQuickUnlockTitle" xml:space="preserve"><value>Autenticación segura de Linux</value></data>
+  <data name="SecurityLinuxQuickUnlockHelp" xml:space="preserve"><value>Utiliza la autenticación del escritorio, la huella dactilar o la llave de seguridad configurada por el administrador.</value></data>
+  <data name="SecurityLinuxQuickUnlockRecoveryNotice" xml:space="preserve"><value>La autenticación segura de Linux es opcional. Tu contraseña maestra sigue siendo el método de recuperación.</value></data>
+  <data name="UnlockWithLinuxQuickUnlock" xml:space="preserve"><value>Desbloquear con autenticación segura de Linux</value></data>
+  <data name="ReturnToLinuxQuickUnlock" xml:space="preserve"><value>Volver a la autenticación segura de Linux</value></data>
+  <data name="VaultLockedLinuxQuickUnlock" xml:space="preserve"><value>Desbloquea con la autenticación segura de Linux o tu contraseña maestra.</value></data>
+  <data name="AppPinTitle" xml:space="preserve"><value>PIN de la aplicación</value></data>
+  <data name="AppPinHelp" xml:space="preserve"><value>Elige un PIN de 6 a 12 dígitos. Introduce tu contraseña maestra una vez después de cada reinicio.</value></data>
+  <data name="AppPinUnlock" xml:space="preserve"><value>Desbloquear con el PIN de la aplicación</value></data>
+  <data name="ConfirmAppPin" xml:space="preserve"><value>Confirmar PIN de la aplicación</value></data>
+  <data name="AppPinMismatch" xml:space="preserve"><value>Los PIN no coinciden.</value></data>
+  <data name="LinuxQuickUnlockUnavailable" xml:space="preserve"><value>La autenticación segura de Linux requiere una sesión de escritorio que pueda mostrar un diálogo de PolicyKit y un llavero desbloqueado.</value></data>
 </root>

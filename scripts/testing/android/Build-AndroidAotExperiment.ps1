@@ -51,7 +51,7 @@ if ($Architecture -eq 'universal') { $aotArguments += '-p:UseCurrentRuntimeIdent
 else { $aotArguments += @('-r', "android-$Architecture") }
 try {
     if ($Runtime -eq 'NativeAOT') {
-        if ([string]::IsNullOrWhiteSpace($NdkDirectory)) { throw 'Supply -NdkDirectory for the NativeAOT compiler (tested with NDK 28.2.13676358).' }
+        if ([string]::IsNullOrWhiteSpace($NdkDirectory)) { throw 'Supply -NdkDirectory for the pinned NativeAOT toolchain.' }
         $aotNdk = (Resolve-Path -LiteralPath $NdkDirectory).Path
         $aotNdkHost = if ($IsWindows) { 'windows-x86_64' } elseif ($IsMacOS) { 'darwin-x86_64' } else { 'linux-x86_64' }
         $aotCompilerDirectory = Join-Path $aotNdk "toolchains/llvm/prebuilt/$aotNdkHost/bin"

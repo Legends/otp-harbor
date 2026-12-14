@@ -130,6 +130,30 @@ public sealed class PlatformQuickUnlockContractTests
     }
 
     [Fact]
+    public void IsSupported_WithReviewedLinuxPamWrapper_ReturnsTrue()
+    {
+        var wrapper = CreateLinuxPamWrapper();
+
+        Assert.True(PlatformQuickUnlockContract.IsSupported(wrapper));
+        Assert.Equal(
+            PreferredUnlockMethod.PlatformQuickUnlock,
+            PlatformQuickUnlockContract.GetUnlockMethod(wrapper));
+        Assert.False(PlatformQuickUnlockContract.IsSupportedUnattendedWrapper(wrapper));
+    }
+
+    [Fact]
+    public void IsSupported_WithLinuxPamReferenceUsingUnattendedPrefix_ReturnsFalse()
+    {
+        var wrapper = CreateLinuxPamWrapper() with
+        {
+            KeyReference = PlatformQuickUnlockContract.DesktopUnattendedReferencePrefix
+                + "0123456789abcdef0123456789abcdef"
+        };
+
+        Assert.False(PlatformQuickUnlockContract.IsSupported(wrapper));
+    }
+
+    [Fact]
     public void IsSupportedAndroidUnattendedWrapper_WithBiometricPolicy_ReturnsFalse()
     {
         var wrapper = CreateAndroidUnattendedWrapper() with
@@ -180,6 +204,21 @@ public sealed class PlatformQuickUnlockContractTests
         WrappedKey = new PlatformWrappedKeyV2
         {
             Algorithm = PlatformQuickUnlockContract.AndroidAes256GcmAlgorithm,
+            Nonce = new byte[12],
+            Ciphertext = new byte[48]
+        }
+    };
+
+    private static PlatformQuickUnlockWrapperV2 CreateLinuxPamWrapper() => new()
+    {
+        Provider = PlatformQuickUnlockContract.LinuxPamProvider,
+        ProviderVersion = PlatformQuickUnlockContract.LinuxPamProviderVersion,
+        AuthenticationPolicy = PlatformQuickUnlockContract.UserVerificationRequired,
+        KeyReference = PlatformQuickUnlockContract.LinuxPamReferencePrefix
+            + "0123456789abcdef0123456789abcdef",
+        WrappedKey = new PlatformWrappedKeyV2
+        {
+            Algorithm = AesGcmWrappedKeyV2.AlgorithmIdentifier,
             Nonce = new byte[12],
             Ciphertext = new byte[48]
         }

@@ -13,6 +13,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot '../shared/Testing.Common.ps1')
 $phoneRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
+$phoneNdkVersion = (Get-Content (Join-Path $phoneRoot 'scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).android.ndk
 $phonePackage = 'io.github.legends.otpharbor.nativeaotprobe'
 $phoneSdkRoots = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT)
 if ($env:LOCALAPPDATA) { $phoneSdkRoots += Join-Path $env:LOCALAPPDATA 'Android/Sdk' }
@@ -38,17 +39,17 @@ if ($LASTEXITCODE -ne 0 -or ($phoneState -join '').Trim() -cne 'device') {
 }
 
 $phoneNdkCandidates = @(
-    (Join-Path $phoneRoot '.codex/tools/android-sdk/ndk/28.2.13676358')
+    (Join-Path $phoneRoot ".codex/tools/android-sdk/ndk/$phoneNdkVersion")
     $env:ANDROID_NDK_HOME
-    $phoneSdkRoots | ForEach-Object { Join-Path $_ 'ndk/28.2.13676358' }
+    $phoneSdkRoots | ForEach-Object { Join-Path $_ "ndk/$phoneNdkVersion" }
 )
 $phoneNdk = $phoneNdkCandidates | Where-Object {
     -not [string]::IsNullOrWhiteSpace($_) -and
     (Test-Path -LiteralPath (Join-Path $_ 'source.properties') -PathType Leaf) -and
-    (Get-Content -LiteralPath (Join-Path $_ 'source.properties') -Raw) -match '(?m)^Pkg\.Revision\s*=\s*28\.2\.13676358\s*$'
+    (Get-Content -LiteralPath (Join-Path $_ 'source.properties') -Raw) -match "(?m)^Pkg\.Revision\s*=\s*$([regex]::Escape($phoneNdkVersion))\s*$"
 } | Select-Object -First 1
 if ([string]::IsNullOrWhiteSpace($phoneNdk)) {
-    throw 'Android NDK 28.2.13676358 was not found. Run scripts/testing/android/Install-AndroidNativeAotToolchain.ps1 with your Android SDK configured.'
+    throw "Android NDK $phoneNdkVersion was not found. Run scripts/testing/android/Install-AndroidNativeAotToolchain.ps1 with your Android SDK configured."
 }
 
 Push-Location $phoneRoot

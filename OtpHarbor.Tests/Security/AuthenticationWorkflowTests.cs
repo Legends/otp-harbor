@@ -32,7 +32,7 @@ public sealed partial class AuthenticationWorkflowTests
 
         using var restarted = await harness.OpenAsync();
         var automatic = await restarted.Authorization.TryUnlockOnStartupAsync(TestContext.Current.CancellationToken);
-        if (destination == InitialAppLockChoice.MasterPassword)
+        if (destination is InitialAppLockChoice.MasterPassword or InitialAppLockChoice.AppPin)
         {
             Assert.Equal(AuthorizationResult.PasswordRequired, automatic);
             Assert.True((await restarted.Accounts.GetAllOtpEntriesSortedAsync()).IsFailed);
@@ -46,6 +46,13 @@ public sealed partial class AuthenticationWorkflowTests
         Assert.True((await restarted.Accounts.GetAllOtpEntriesSortedAsync()).IsFailed);
         Assert.Equal(AuthorizationResult.Success, await restarted.Authorization.TryUnlockWithPasswordAsync(AuthenticationWorkflowHarness.Password, TestContext.Current.CancellationToken));
         AssertAccounts(accounts, (await restarted.Accounts.GetAllOtpEntriesSortedAsync()).Value);
+        if (destination == InitialAppLockChoice.AppPin)
+        {
+            restarted.Authorization.Lock();
+            Assert.Equal(AuthorizationResult.Success,
+                await restarted.Authorization.TryUnlockWithHelloAsync(TestContext.Current.CancellationToken));
+            AssertAccounts(accounts, (await restarted.Accounts.GetAllOtpEntriesSortedAsync()).Value);
+        }
     }
 
     [Theory]

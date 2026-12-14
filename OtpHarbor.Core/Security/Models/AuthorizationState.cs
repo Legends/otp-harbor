@@ -31,8 +31,8 @@ public sealed class AuthorizationState
             : normalizedPreference switch
             {
                 PreferredUnlockMethod.PlatformQuickUnlock => AuthorizationGateKind.Hello,
-                PreferredUnlockMethod.PlatformDeviceCredential =>
-                    AuthorizationGateKind.DeviceCredential,
+                PreferredUnlockMethod.PlatformDeviceCredential => AuthorizationGateKind.DeviceCredential,
+                PreferredUnlockMethod.AppPin => AuthorizationGateKind.AppPin,
                 _ => AuthorizationGateKind.Password
             };
         RaiseChanged();

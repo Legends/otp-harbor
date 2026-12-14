@@ -1,9 +1,13 @@
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
 
+from check_version_consistency import FLATPAK_ARCHES, verify_flatpak_runtime_packs
 from dotnet_runtime_policy import (
     DEPS, RUNTIME_CONFIG, check_android, package_documents, parse_desktop_payload,
     security_policy,
@@ -11,6 +15,50 @@ from dotnet_runtime_policy import (
 
 
 class RuntimePolicyTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "linux", "The SDK resolver runs on Linux")
+    def test_linux_launcher_reuses_the_cached_pin_when_path_sdk_is_stale(self):
+        root = Path(__file__).resolve().parents[2]
+        version = json.loads((root / "global.json").read_text())["sdk"]["version"]
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            path_bin = home / "bin"
+            cached = home / ".local/share/otp-harbor/dotnet" / version
+            for directory, output in ((path_bin, "0.0.1"), (cached, version)):
+                directory.mkdir(parents=True)
+                executable = directory / "dotnet"
+                executable.write_text(f"#!/bin/sh\necho {output}\n")
+                executable.chmod(0o755)
+            env = dict(os.environ, HOME=temporary, DOTNET_ROOT=str(path_bin),
+                       XDG_DATA_HOME=str(home / ".local/share"), PATH=f"{path_bin}:/usr/bin:/bin")
+            command = ["bash", root / "scripts/shared/resolve-linux-sdk.sh", "--offline"]
+            result = subprocess.run(command, env=env, capture_output=True, text=True, check=True)
+            self.assertEqual(str(cached), result.stdout.strip())
+            (cached / "dotnet").unlink()
+            result = subprocess.run(command, env=env, capture_output=True, text=True)
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("--offline", result.stderr)
+
+    def test_linux_vm_and_local_flatpak_sdk_pin_matches_global_json(self):
+        root = Path(__file__).resolve().parents[2]
+        version = json.loads((root / "global.json").read_text())["sdk"]["version"]
+        for rid in FLATPAK_ARCHES.values():
+            with self.subTest(rid=rid):
+                digest, archive = (root / f"scripts/shared/{rid}-sdk.sha512").read_text().split()
+                self.assertRegex(digest, r"^[0-9a-f]{128}$")
+                self.assertEqual(f"dotnet-sdk-{version}-{rid}.tar.gz", archive)
+
+    def test_flatpak_runtime_packs_must_match_the_sdk_release_on_each_arch(self):
+        release = {"runtime": {"version": "10.0.16"}, "aspnetcore-runtime": {"version": "10.0.16"}}
+        sources = [
+            {"dest-filename": f"{package}.runtime.{rid}.10.0.16.nupkg", "only-arches": [arch]}
+            for arch, rid in FLATPAK_ARCHES.items()
+            for package in ("microsoft.netcore.app", "microsoft.aspnetcore.app")
+        ]
+        verify_flatpak_runtime_packs(sources, release)
+        sources[-1]["dest-filename"] = sources[-1]["dest-filename"].replace("10.0.16", "10.0.15")
+        with self.assertRaisesRegex(ValueError, "aspnetcore.*linux-arm64.*aarch64"):
+            verify_flatpak_runtime_packs(sources, release)
+
     def test_pinned_sdk_must_include_at_least_the_latest_security_runtime(self):
         releases = {"releases": [
             {"security": True, "runtime": {"version": "10.0.0-rc.2"}},

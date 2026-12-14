@@ -77,15 +77,15 @@ public sealed class NativePromptFocusTests
     }
 
     [AvaloniaTheory]
-    [InlineData("en", "Unlock using Biometric ID")]
-    [InlineData("de", "Mit biometrischer ID entsperren")]
-    [InlineData("fr", "Déverrouiller avec l’identification biométrique")]
-    [InlineData("es", "Desbloquear con identificación biométrica")]
-    public void NativePrompt_MessageComesFromActiveLocale(string culture, string expected)
+    [InlineData("en", "Unlock using Biometric ID", "Unlock with Linux secure authentication")]
+    [InlineData("de", "Mit biometrischer ID entsperren", "Mit sicherer Linux-Authentifizierung entsperren")]
+    [InlineData("fr", "Déverrouiller avec l’identification biométrique", "Déverrouiller avec l’authentification Linux sécurisée")]
+    [InlineData("es", "Desbloquear con identificación biométrica", "Desbloquear con autenticación segura de Linux")]
+    public void NativePrompt_MessageComesFromActiveLocale(string culture, string biometricMessage, string linuxMessage)
     {
         var localization = new AvaloniaLocalizationService(new ResourceDictionary(), new AvaloniaStringCatalog());
         localization.ApplyCulture(culture);
         var provider = new AvaloniaHelloPromptWindowHandleProvider(new AvaloniaWindowCoordinator(), localization);
-        Assert.Equal(expected, provider.VerificationMessage);
+        Assert.Equal(OperatingSystem.IsLinux() ? linuxMessage : biometricMessage, provider.VerificationMessage);
     }
 }

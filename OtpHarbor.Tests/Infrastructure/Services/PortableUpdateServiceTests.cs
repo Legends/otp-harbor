@@ -163,6 +163,44 @@ public sealed class PortableUpdateServiceTests
         Assert.Equal(PortableUpdateCheckStatus.Disabled, result.Value.Status);
     }
 
+    [Theory]
+    [InlineData("package-manager")]
+    [InlineData("store")]
+    public async Task DownloadAsync_WhenInstallIsExternallyManaged_RejectsExistingOffer(string mode)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var fixture = CreateSignedFixture("verified package"u8.ToArray());
+        using var feedClient = new HttpClient(new FixtureHandler(fixture));
+        var directUpdates = CreateSut(fixture.PublicKey, feedClient, Mock.Of<IPlatformApplicationPaths>());
+        var check = await directUpdates.CheckAsync(cancellationToken);
+        Assert.NotNull(check.Value.Offer);
+
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["AutoUpdate:Enabled"] = "true",
+            ["AutoUpdate:DistributionMode"] = mode,
+            ["AutoUpdate:PublicKey"] = fixture.PublicKey
+        }).Build();
+        var handler = new ThrowingHandler();
+        using var client = new HttpClient(handler);
+        var paths = new Mock<IPlatformApplicationPaths>(MockBehavior.Strict);
+        var sut = new PortableUpdateService(
+            configuration,
+            VersionProvider(),
+            client,
+            new SignedAppcastVerifier(),
+            new SignedPayloadVerifier(),
+            paths.Object,
+            NoOpPlatformFileSecurity.Instance,
+            NullLogger<PortableUpdateService>.Instance);
+
+        var download = await sut.DownloadAsync(check.Value.Offer, cancellationToken: cancellationToken);
+
+        Assert.True(download.IsFailed);
+        Assert.Equal(0, handler.Requests);
+        paths.VerifyNoOtherCalls();
+    }
+
     [Fact]
     public async Task DownloadAsync_WhenResponseStreamFails_DeletesPartialFile()
     {
@@ -304,10 +342,15 @@ public sealed class PortableUpdateServiceTests
 
     private sealed class ThrowingHandler : HttpMessageHandler
     {
+        public int Requests { get; private set; }
+
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken)
+        {
+            Requests++;
             throw new InvalidOperationException("Network must not be reached.");
+        }
     }
 
     private sealed class StatusHandler(HttpStatusCode statusCode) : HttpMessageHandler

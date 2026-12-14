@@ -387,6 +387,7 @@
   <data name="Yes" xml:space="preserve"><value>oui</value></data>
   <data name="AppLockEnabledDescription" xml:space="preserve"><value>Exiger une authentification à l’ouverture d’OTP Harbor et à chaque verrouillage de l’application.</value></data>
   <data name="AppLockUnavailable" xml:space="preserve"><value>Le verrouillage doit rester activé, car le stockage sécurisé permettant d’ouvrir l’application sans authentification est indisponible.</value></data>
+  <data name="AppLockLinuxKeyringUnavailable" xml:space="preserve"><value>Le verrouillage doit rester activé, car le trousseau du bureau Linux est indisponible.</value></data>
   <data name="DiagnosticDescription" xml:space="preserve"><value>Environnement et configuration actuels pour l’assistance et le dépannage.</value></data>
   <data name="DiagnosticDetails" xml:space="preserve"><value>Informations d’assistance détaillées</value></data>
   <data name="DiagnosticDisplayLabel" xml:space="preserve"><value>Affichage</value></data>
@@ -487,4 +488,16 @@
   <data name="AutomaticBackupAccessAvailable" xml:space="preserve"><value>Disponible</value></data>
   <data name="AutomaticBackupAccessUnavailable" xml:space="preserve"><value>Indisponible</value></data>
   <data name="AutomaticBackupAccessUnknown" xml:space="preserve"><value>Pas encore vérifié</value></data>
+  <data name="SecurityLinuxQuickUnlockTitle" xml:space="preserve"><value>Authentification Linux sécurisée</value></data>
+  <data name="SecurityLinuxQuickUnlockHelp" xml:space="preserve"><value>Utilisez la fenêtre d’authentification du bureau ou l’empreinte digitale ou la clé de sécurité configurée par votre administrateur.</value></data>
+  <data name="SecurityLinuxQuickUnlockRecoveryNotice" xml:space="preserve"><value>L’authentification Linux sécurisée est facultative. Votre mot de passe maître reste la méthode de récupération.</value></data>
+  <data name="UnlockWithLinuxQuickUnlock" xml:space="preserve"><value>Déverrouiller avec l’authentification Linux sécurisée</value></data>
+  <data name="ReturnToLinuxQuickUnlock" xml:space="preserve"><value>Revenir à l’authentification Linux sécurisée</value></data>
+  <data name="VaultLockedLinuxQuickUnlock" xml:space="preserve"><value>Déverrouillez avec l’authentification Linux sécurisée ou votre mot de passe maître.</value></data>
+  <data name="AppPinTitle" xml:space="preserve"><value>Code PIN de l’application</value></data>
+  <data name="AppPinHelp" xml:space="preserve"><value>Choisissez un code PIN de 6 à 12 chiffres. Saisissez votre mot de passe maître une fois après chaque redémarrage.</value></data>
+  <data name="AppPinUnlock" xml:space="preserve"><value>Déverrouiller avec le code PIN de l’application</value></data>
+  <data name="ConfirmAppPin" xml:space="preserve"><value>Confirmer le code PIN</value></data>
+  <data name="AppPinMismatch" xml:space="preserve"><value>Les codes PIN ne correspondent pas.</value></data>
+  <data name="LinuxQuickUnlockUnavailable" xml:space="preserve"><value>L’authentification sécurisée sous Linux nécessite une session de bureau pouvant afficher une invite PolicyKit et un trousseau déverrouillé.</value></data>
 </root>

@@ -9,6 +9,7 @@ using TOTP.Core.Security.Models;
 using TOTP.DAL.Services;
 using TOTP.Infrastructure.Security;
 using TOTP.Infrastructure.Services;
+using TOTP.Platform.Linux.Security;
 using TOTP.Tests.Common;
 
 namespace TOTP.Tests.Security;
@@ -66,6 +67,7 @@ internal sealed class AuthenticationWorkflowHarness : IDisposable
         private readonly AuthorizationEnvelopePasswordLifecycle _passwordLifecycle;
         private readonly PlatformQuickUnlockEnrollment _quickUnlock;
         private readonly PlatformUnattendedUnlockEnrollment _unattended;
+        private readonly LinuxSessionPinUnlock _pin = new(static (_, _) => Task.FromResult<string?>("124358"));
         public SecurityContext Security { get; } = new();
         public PortableSettingsService Settings { get; }
         public AuthorizationEnvelopeStore Envelopes { get; }
@@ -82,7 +84,7 @@ internal sealed class AuthenticationWorkflowHarness : IDisposable
             var verifier = new StoredVaultKeyVerifier(harness.VaultPath, vault, NullLogger<StoredVaultKeyVerifier>.Instance, fileSecurity);
             var password = new MasterPasswordService(NullLogger<MasterPasswordService>.Instance);
             var validation = new PasswordValidationService();
-            IPlatformQuickUnlock[] adapters = [harness.Biometrics, harness.ScreenLock, harness.Unattended];
+            IPlatformQuickUnlock[] adapters = [harness.Biometrics, harness.ScreenLock, harness.Unattended, _pin];
             _session = new AuthorizationEnvelopeSession(Envelopes, password, verifier, Security, adapters, NullLogger<AuthorizationEnvelopeSession>.Instance);
             _activator = new AuthorizationEnvelopeActivator(password, verifier, Envelopes, NullLogger<AuthorizationEnvelopeActivator>.Instance);
             _passwordLifecycle = new AuthorizationEnvelopePasswordLifecycle(Envelopes, password, validation, _activator, NullLogger<AuthorizationEnvelopePasswordLifecycle>.Instance);
@@ -102,10 +104,11 @@ internal sealed class AuthenticationWorkflowHarness : IDisposable
             {
                 InitialAppLockChoice.StrongBiometrics => PreferredUnlockMethod.PlatformQuickUnlock,
                 InitialAppLockChoice.DeviceScreenLock => PreferredUnlockMethod.PlatformDeviceCredential,
+                InitialAppLockChoice.AppPin => PreferredUnlockMethod.AppPin,
                 _ => PreferredUnlockMethod.Password
             };
             if (choice == InitialAppLockChoice.AppLockDisabled)
-                return !enabled || current == PreferredUnlockMethod.Password
+                return !enabled || current is PreferredUnlockMethod.Password or PreferredUnlockMethod.AppPin
                     ? await Authorization.SetAppLockEnabledAsync(false, Password)
                     : await Authorization.SetAppLockEnabledWithPlatformAsync(false, current);
             if (!enabled)
@@ -115,7 +118,7 @@ internal sealed class AuthenticationWorkflowHarness : IDisposable
                 current = Authorization.State.PreferredUnlockMethod;
             }
             if (current == target) return await Authorization.SetAppLockEnabledAsync(true, Password);
-            return current == PreferredUnlockMethod.Password
+            return current is PreferredUnlockMethod.Password or PreferredUnlockMethod.AppPin
                 ? await Authorization.ConfigureUnlockMethodAsync(target, Password)
                 : await Authorization.ConfigureUnlockMethodWithPlatformAsync(target, current);
         }
@@ -123,6 +126,7 @@ internal sealed class AuthenticationWorkflowHarness : IDisposable
         public void Dispose()
         {
             Authorization.Lock();
+            _pin.Dispose();
             _session.Dispose();
             _passwordLifecycle.Dispose();
             _activator.Dispose();

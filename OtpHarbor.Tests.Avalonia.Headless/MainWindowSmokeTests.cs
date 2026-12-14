@@ -39,6 +39,37 @@ namespace TOTP.Tests.Avalonia.Headless;
 public sealed partial class MainWindowSmokeTests
 {
     [AvaloniaTheory]
+    [InlineData(360, 540, false)]
+    [InlineData(520, 620, true)]
+    public void PasswordSetupCard_HasOneOutlineWithoutAnOuterShadow(int width, int height, bool dark)
+    {
+        var window = new MainWindow
+        {
+            Width = width,
+            Height = height,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
+        try
+        {
+            window.Show();
+            var scroller = Named<ScrollViewer>(window, "AuthorizationScroller");
+            var card = Named<Border>(window, "PasswordSetupCard");
+            scroller.IsVisible = true;
+            foreach (var panel in Assert.IsType<StackPanel>(scroller.Content).Children)
+                panel.IsVisible = ReferenceEquals(panel, card);
+            window.UpdateLayout();
+
+            Assert.True(card.IsEffectivelyVisible);
+            Assert.Equal(new Thickness(1), card.BorderThickness);
+            Assert.Equal(default, card.BoxShadow);
+            Assert.NotEqual(Assert.IsAssignableFrom<ISolidColorBrush>(card.Background).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(card.BorderBrush).Color);
+            Assert.True(card.Bounds.Width <= scroller.Viewport.Width);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
     [InlineData(360, 540, true, false, false)]
     [InlineData(360, 540, true, true, true)]
     [InlineData(360, 540, false, true, false)]
@@ -731,6 +762,7 @@ public sealed partial class MainWindowSmokeTests
 
             Assert.Equal(new Thickness(6, 3), highlight.Padding);
             Assert.Equal(new Thickness(2), highlight.BorderThickness);
+            Assert.Equal(default, highlight.BoxShadow);
             Assert.True(text.Bounds.X >= 8);
             Assert.True(text.Bounds.Y >= 5);
         }
@@ -1105,9 +1137,10 @@ public sealed partial class MainWindowSmokeTests
             window.Show();
             window.UpdateLayout();
 
-            Assert.Equal(
-                Color.Parse("#F4F6FB"),
-                Assert.IsType<SolidColorBrush>(row.Background).Color);
+            Assert.True(row.TryFindResource("BrushDesktopAccountItemBackground", ThemeVariant.Light, out var accountBackground));
+            Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(accountBackground).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(row.Background).Color);
+            Assert.Equal(default, row.BoxShadow);
         }
         finally
         {
@@ -1929,9 +1962,11 @@ public sealed partial class MainWindowSmokeTests
             Assert.False(window.ShowInTaskbar);
             Assert.Equal(520, window.Width);
             Assert.Equal(320, window.MinWidth);
-            Assert.Equal(
-                Color.Parse("#192B52"),
-                Assert.IsType<SolidColorBrush>(window.Background).Color);
+            Assert.True(window.TryFindResource("BrushDialogSurface", ThemeVariant.Dark, out var themeSurface));
+            var frame = Assert.IsType<Border>(window.Content);
+            Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(themeSurface).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(window.Background).Color);
         }
         finally
         {
@@ -2237,8 +2272,10 @@ public sealed partial class MainWindowSmokeTests
                     Colors.Transparent,
                     Assert.IsAssignableFrom<ISolidColorBrush>(window.BorderBrush).Color);
                 Assert.Equal(new Thickness(0), window.BorderThickness);
-                Assert.Equal(new CornerRadius(16), window.CornerRadius);
-                Assert.Equal(new Thickness(2), frame.BorderThickness);
+                Assert.True(window.TryFindResource("DesktopWindowCornerRadius", theme, out var themeRadius));
+                Assert.Equal(Assert.IsType<CornerRadius>(themeRadius), window.CornerRadius);
+                Assert.True(window.TryFindResource("DesktopDialogBorderThickness", theme, out var themeOutline));
+                Assert.Equal(Assert.IsType<Thickness>(themeOutline), frame.BorderThickness);
                 Assert.Equal(window.CornerRadius, frame.CornerRadius);
                 Assert.Equal(
                     theme == ThemeVariant.Dark ? Color.Parse("#4D6C9A") : Color.Parse("#A9C3DE"),
@@ -4193,7 +4230,7 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaFact]
-    public void ExpiringAccountProgress_UsesCountdownWarningRed()
+    public void ExpiringAccountProgress_UsesThemeWarningBrush()
     {
         var application = Assert.IsType<App>(Application.Current);
         application.RequestedThemeVariant = ThemeVariant.Light;
@@ -4207,9 +4244,13 @@ public sealed partial class MainWindowSmokeTests
             window.Show();
             window.UpdateLayout();
 
-            Assert.Equal(
-                Color.Parse("#F44336"),
-                Assert.IsType<SolidColorBrush>(progress.Foreground).Color);
+            Assert.True(progress.TryFindResource("BrushCountdownExpiring", ThemeVariant.Light, out var expiring));
+            Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(expiring).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(progress.Foreground).Color);
+            progress.Classes.Remove("expiring");
+            window.UpdateLayout();
+            Assert.NotEqual(Assert.IsAssignableFrom<ISolidColorBrush>(expiring).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(progress.Foreground).Color);
         }
         finally
         {

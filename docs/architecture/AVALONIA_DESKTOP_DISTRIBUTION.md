@@ -57,7 +57,7 @@ Publish the x64 host self-contained on Ubuntu 24.04, then run:
 
 `-FrameworkDependent` exists only for CI technical probes and adds the .NET 10 runtime dependency. Public packages should be self-contained so adding an external Microsoft package feed is not silently required.
 
-The DEB depends on `libsecret-tools` so the Secret Service capability has a concrete client. If the desktop has no session D-Bus or supported secret collection, the app reports that capability as misconfigured/unavailable and continues with master-password authorization.
+The DEB depends on `libsecret-1-0` for direct Secret Service access. If the desktop session lacks a reachable keyring, OTP Harbor reports the keyring as unavailable and continues with master-password authorization.
 
 The DEB installs the application mark in the hicolor icon theme and references its reverse-DNS icon name from the desktop entry. The macOS packager derives a complete `.icns` iconset from the published 1024-pixel application asset and records it in `Info.plist` before code signing.
 

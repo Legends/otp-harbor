@@ -17,14 +17,9 @@
     MinWidth="520"
     MinHeight="480"
     CanResize="True"
-    Background="Transparent"
-    BorderThickness="0"
-    CornerRadius="18"
-    TransparencyLevelHint="Transparent"
-    Win32Properties.WindowCornerPreference="DoNotRound"
+    Classes="desktop-frame"
     ShowInTaskbar="False"
     Topmost="True"
-    WindowDecorations="None"
     WindowStartupLocation="Manual">
 
     <Window.KeyBindings>
@@ -796,7 +791,7 @@
         </Style>
     </Window.Styles>
 
-    <Border x:Name="SettingsWindowFrame" CornerRadius="{Binding CornerRadius, ElementName=SettingsRoot}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Background="{DynamicResource BrushWindowBackground}">
+    <Border x:Name="SettingsWindowFrame" Classes="desktop-window-outline">
     <Grid
         x:Name="SettingsWindowSurface"
         Background="{DynamicResource BrushWindowBackground}"
@@ -1113,16 +1108,16 @@
                                                         <StackPanel Spacing="10">
                                                             <TextBlock Classes="settings-row-label" Text="{DynamicResource SecurityUnlockMethod}" />
                                                             <Grid x:Name="UnlockMethodChoices" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" IsEnabled="{Binding IsAppLockEnabled}">
-                                                                <controls:CommandRadioButton x:Name="BiometricUnlockChoice" VerticalAlignment="Stretch" Theme="{StaticResource SecurityUnlockChoiceTheme}" GroupName="StartupUnlockMethod" automation:AutomationProperties.Name="{DynamicResource SecurityQuickUnlockTitle}" Command="{Binding EnableQuickUnlockCommand}" IsChecked="{Binding IsQuickUnlockEnabled, Mode=OneWay}">
+                                                                <controls:CommandRadioButton x:Name="BiometricUnlockChoice" VerticalAlignment="Stretch" Theme="{StaticResource SecurityUnlockChoiceTheme}" GroupName="StartupUnlockMethod" automation:AutomationProperties.Name="{Binding QuickUnlockTitle}" Command="{Binding EnableQuickUnlockCommand}" IsChecked="{Binding IsQuickUnlockEnabled, Mode=OneWay}">
                                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                                         <shared:FingerprintIcon IconSize="28" VerticalAlignment="Center" />
                                                                         <StackPanel Grid.Column="1" Spacing="4">
-                                                                            <TextBlock Classes="settings-row-label" Text="{DynamicResource SecurityQuickUnlockTitle}" />
+                                                                            <TextBlock Classes="settings-row-label" Text="{Binding QuickUnlockTitle}" />
                                                                             <TextBlock Classes="settings-help" Text="{Binding QuickUnlockOptionHelp}" />
                                                                         </StackPanel>
                                                                     </Grid>
                                                                 </controls:CommandRadioButton>
-                                                                <controls:CommandRadioButton x:Name="PasswordUnlockChoice" VerticalAlignment="Stretch" Theme="{StaticResource SecurityUnlockChoiceTheme}" GroupName="StartupUnlockMethod" automation:AutomationProperties.Name="{DynamicResource SecurityPasswordOnly}" Command="{Binding UsePasswordCommand}" IsChecked="{Binding !IsQuickUnlockEnabled, Mode=OneWay}">
+                                                                <controls:CommandRadioButton x:Name="PasswordUnlockChoice" VerticalAlignment="Stretch" Theme="{StaticResource SecurityUnlockChoiceTheme}" GroupName="StartupUnlockMethod" automation:AutomationProperties.Name="{DynamicResource SecurityPasswordOnly}" Command="{Binding UsePasswordCommand}" IsChecked="{Binding IsPasswordPreferred, Mode=OneWay}">
                                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                                         <shared:SymbolIcon Kind="Password" IconSize="28" VerticalAlignment="Center" />
                                                                         <StackPanel Grid.Column="1" Spacing="4">
@@ -1132,7 +1127,15 @@
                                                                     </Grid>
                                                                 </controls:CommandRadioButton>
                                                             </Grid>
-                                                            <TextBlock Classes="settings-help" Text="{DynamicResource QuickUnlockUnavailable}" IsVisible="{Binding !IsQuickUnlockAvailable}" />
+                                                            <controls:CommandRadioButton x:Name="PinUnlockChoice" Theme="{StaticResource SecurityUnlockChoiceTheme}" GroupName="StartupUnlockMethod"
+                                                                VerticalContentAlignment="Center" IsVisible="{Binding IsPinAvailable}" Command="{Binding EnablePinCommand}"
+                                                                IsChecked="{Binding IsPinPreferred, Mode=OneWay}" automation:AutomationProperties.Name="{DynamicResource AppPinTitle}">
+                                                                <StackPanel Spacing="4">
+                                                                    <TextBlock Classes="settings-row-label" Text="{DynamicResource AppPinTitle}" />
+                                                                    <TextBlock Classes="settings-help" Text="{DynamicResource AppPinHelp}" />
+                                                                </StackPanel>
+                                                            </controls:CommandRadioButton>
+                                                            <TextBlock Classes="settings-help" Text="{Binding QuickUnlockUnavailableText}" IsVisible="{Binding !IsQuickUnlockAvailable}" />
                                                             <Button Classes="settings-action" Command="{Binding RefreshCommand}" IsVisible="{Binding ShowQuickUnlockRetry}">
                                                                 <shared:SymbolIconLabel Kind="Refresh" Text="{DynamicResource Retry}" />
                                                             </Button>
@@ -1140,7 +1143,7 @@
                                                     </Border>
                                                     <Grid Margin="18,0,18,14" ColumnDefinitions="Auto,*" ColumnSpacing="8">
                                                         <shared:SymbolIcon Kind="Information" IconSize="18" VerticalAlignment="Top" />
-                                                        <TextBlock Grid.Column="1" Classes="settings-help" Text="{DynamicResource QuickUnlockRecoveryNotice}" />
+                                                        <TextBlock Grid.Column="1" Classes="settings-help" Text="{Binding QuickUnlockRecoveryNoticeText}" />
                                                     </Grid>
                                                 </StackPanel>
                                             </Border>

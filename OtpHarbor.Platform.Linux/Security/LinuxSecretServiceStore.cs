@@ -12,24 +12,21 @@ public sealed class LinuxSecretServiceStore(
     ILinuxSecretServiceRuntime runtime,
     ILogger<LinuxSecretServiceStore> logger) : IPlatformSecretStore
 {
-    private const string ApplicationAttribute = "io.github.legends.totpmanager";
     private const int MaximumReferenceLength = 256;
     private const int MaximumSecretLength = 4096;
-    private const int MaximumEncodedOutputLength = 8192;
+    private const int MaximumEncodedSecretLength = 8192;
 
     public string ProviderId => "linux-secret-service";
 
-    public Task<PlatformSecretStoreAvailability> GetAvailabilityAsync(
+    public async Task<PlatformSecretStoreAvailability> GetAvailabilityAsync(
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!runtime.IsPlatformSupported)
-            return Task.FromResult(PlatformSecretStoreAvailability.NotSupported);
-        if (string.IsNullOrWhiteSpace(runtime.SecretToolPath))
-            return Task.FromResult(PlatformSecretStoreAvailability.NotSupported);
-        return Task.FromResult(runtime.HasSessionBus
+            return PlatformSecretStoreAvailability.NotSupported;
+        return runtime.HasSessionBus && await runtime.IsSecretStoreReachableAsync(cancellationToken)
             ? PlatformSecretStoreAvailability.Available
-            : PlatformSecretStoreAvailability.NotConfigured);
+            : PlatformSecretStoreAvailability.NotConfigured;
     }
 
     public async Task<Result> StoreAsync(
@@ -44,17 +41,10 @@ public sealed class LinuxSecretServiceStore(
         if (!IsRuntimeAvailable()) return Unavailable();
 
         byte[]? encoded = null;
-        byte[]? output = null;
         try
         {
-            encoded = EncodeForStandardInput(secret.Span);
-            var result = await runtime.RunAsync(
-                ["store", "--label=OTP Harbor device secret", "application", ApplicationAttribute, "reference", secretReference],
-                encoded,
-                MaximumEncodedOutputLength,
-                cancellationToken);
-            output = result.StandardOutput;
-            return result.ExitCode == 0
+            encoded = EncodeForKeyring(secret.Span);
+            return await runtime.StoreAsync(secretReference, encoded, cancellationToken)
                 ? Result.Ok()
                 : Fail(PlatformSecretStoreErrorCode.StoreFailed, "The Secret Service secret could not be stored.");
         }
@@ -70,7 +60,6 @@ public sealed class LinuxSecretServiceStore(
         finally
         {
             Clear(encoded);
-            Clear(output);
         }
     }
 
@@ -88,18 +77,9 @@ public sealed class LinuxSecretServiceStore(
         byte[]? decoded = null;
         try
         {
-            var result = await runtime.RunAsync(
-                ["lookup", "application", ApplicationAttribute, "reference", secretReference],
-                ReadOnlyMemory<byte>.Empty,
-                MaximumEncodedOutputLength,
-                cancellationToken);
-            output = result.StandardOutput;
-            if (result.ExitCode == 1 && TrimTrailingWhitespace(output).IsEmpty)
+            output = await runtime.RetrieveAsync(secretReference, MaximumEncodedSecretLength, cancellationToken);
+            if (output is null)
                 return Result.Ok<SensitiveBuffer?>(null);
-            if (result.ExitCode != 0)
-                return Fail<SensitiveBuffer?>(
-                    PlatformSecretStoreErrorCode.RetrieveFailed,
-                    "The Secret Service secret could not be retrieved.");
 
             var encoded = TrimTrailingWhitespace(output);
             if (encoded.IsEmpty)
@@ -145,18 +125,10 @@ public sealed class LinuxSecretServiceStore(
             return Fail(PlatformSecretStoreErrorCode.InvalidReference, "The Secret Service reference is invalid.");
         if (!IsRuntimeAvailable()) return Unavailable();
 
-        byte[]? output = null;
         try
         {
-            var result = await runtime.RunAsync(
-                ["clear", "application", ApplicationAttribute, "reference", secretReference],
-                ReadOnlyMemory<byte>.Empty,
-                MaximumEncodedOutputLength,
-                cancellationToken);
-            output = result.StandardOutput;
-            return result.ExitCode is 0 or 1
-                ? Result.Ok()
-                : Fail(PlatformSecretStoreErrorCode.DeleteFailed, "The Secret Service secret could not be removed.");
+            await runtime.DeleteAsync(secretReference, cancellationToken);
+            return Result.Ok();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -167,24 +139,19 @@ public sealed class LinuxSecretServiceStore(
             LogFailure("delete", exception);
             return Fail(PlatformSecretStoreErrorCode.DeleteFailed, "The Secret Service secret could not be removed.");
         }
-        finally
-        {
-            Clear(output);
-        }
     }
 
     private bool IsRuntimeAvailable() =>
-        runtime.IsPlatformSupported
-        && runtime.HasSessionBus
-        && !string.IsNullOrWhiteSpace(runtime.SecretToolPath);
+        runtime.IsPlatformSupported && runtime.HasSessionBus;
 
-    private static byte[] EncodeForStandardInput(ReadOnlySpan<byte> secret)
+    private static byte[] EncodeForKeyring(ReadOnlySpan<byte> secret)
     {
         var length = Base64.GetMaxEncodedToUtf8Length(secret.Length);
         var encoded = new byte[length + 1];
         var status = Base64.EncodeToUtf8(secret, encoded, out var consumed, out var written);
         if (status != OperationStatus.Done || consumed != secret.Length || written + 1 != encoded.Length)
             throw new InvalidOperationException("Secret encoding failed.");
+        // Earlier releases sent a base64 line to secret-tool. Keep the stored bytes readable by those releases.
         encoded[written] = (byte)'\n';
         return encoded;
     }

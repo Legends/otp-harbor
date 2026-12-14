@@ -1,28 +1,140 @@
-# Flathub upstream metadata — preparation only
+# Upstream Flatpak packaging
 
 The files in this directory are the upstream desktop integration metadata for a proposed Flatpak of OTP Harbor.
 
 - Application ID: `io.github.legends.otp-harbor`
 - Desktop entry: `io.github.legends.otp-harbor.desktop`
 - AppStream metadata: `io.github.legends.otp-harbor.metainfo.xml`
-- Icon source: `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png`, installed as `/app/share/icons/hicolor/128x128/apps/io.github.legends.otp-harbor.png`.
+- Icon source: `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png`, scaled to 256×256 and installed at `/app/share/icons/hicolor/256x256/apps/io.github.legends.otp-harbor.png`.
 - Launcher command: `/app/bin/otp-harbor` must start the packaged `TOTP.UI.Avalonia.Desktop` executable.
 - Release metadata records independent desktop versions under `releases` in the AppStream file.
 
-## Not a complete Flathub submission
+## Local validation
 
-No manifest or dependency source list is supplied here. Flathub requires the submission manifest to be human-authored, built offline from pinned source, and verified on Linux. Do not claim that these metadata files demonstrate a working Flatpak.
+On x86_64 or aarch64 Linux with the matching Freedesktop SDK and runtime, run
+`bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh` from the checkout.
+The builder hashes a working-tree snapshot, installs upstream AppStream
+metadata directly, and restores NuGet packages from checksum-pinned sources.
+Add `--offline` once the sources are cached.
 
-The current Linux desktop uses .NET 10, Avalonia, the OpenCV x64 native runtime, and a `secret-tool`-based Secret Service adapter. Before submission:
+The local builder uses the .NET extension when it supplies the exact SDK in
+`global.json`. Its fallback verifies the Microsoft SDK archive for the
+requested architecture against `scripts/shared/linux-*-sdk.sha512`.
+The aarch64 recipe builds OpenCV and its matching OpenCvSharp wrapper against
+the Freedesktop SDK. The Camera portal supplies live PNG frames, and OpenCV
+decodes QR images and frames. The native runtime probe runs as part of the build.
 
-1. Use a pinned upstream commit containing these files for local testing. For a production submission, use a stable desktop tag that includes the metadata. Generate the offline NuGet source list using the Flatpak .NET generator and use x86_64 until other native architectures are validated. Keep the packaged app version and AppStream release entry aligned.
-2. Package an appropriate `secret-tool` implementation, or adapt the keyring provider to use the sandbox-compatible session D-Bus service without depending on a host binary.
-3. Compile `camera-portal.c` against the Freedesktop SDK's GIO and GStreamer app libraries. Install the helper to `/app/libexec/otp-harbor-camera`. The app requests access when the user opens QR scanning and reads frames from the portal's PipeWire connection. Verify both permission denial and capture on a portal-enabled desktop. Keep file chooser access mediated by its portal.
-4. Disable in-app updates for Flatpak installations, because Flathub is the update authority.
-5. Verify where XDG vault, preferences, backups and logs are stored in the sandbox. Never silently migrate or overwrite host-installed vaults. Document an explicit user-controlled import/migration path.
-6. Install the desktop file and metainfo under `/app/share/applications/` and `/app/share/metainfo/`, and install the PNG icon under the application ID.
-7. Validate via `desktop-file-validate`, `appstreamcli validate`, `flatpak-builder-lint`, an actual offline Flatpak build and runtime security smoke tests.
-8. Maintain the public screenshot and AppStream release metadata during subsequent releases.
+## Linux keyring
+
+OTP Harbor calls the Freedesktop runtime's `libsecret` directly. Inside Flatpak,
+`libsecret` uses the app-scoped Secret portal provided by the desktop session.
+Native Linux packages use a compatible Secret Service, such as GNOME Keyring
+or KDE Wallet with its Secret Service interface enabled.
+
+- `store` saves a random wrapping key during enrollment, such as when a user
+  turns App Lock off and enables automatic opening through the desktop keyring.
+- `lookup` retrieves that key when opening the corresponding vault wrapper.
+  For a PAM or polkit enrollment on a native Linux install, lookup follows
+  successful system authentication.
+- `clear` removes the key when its unlock method is removed or when enrollment
+  fails after creating the keyring entry.
+
+The master-password and session-only App PIN paths work independently of the
+desktop keyring. Earlier enrollments keep their existing references and key
+encoding across the upgrade from `secret-tool` to direct `libsecret` calls.
+
+## Submission preparation
+
+### Before releasing the desktop tag
+
+1. Put the upcoming desktop version first under `<releases>` in the metainfo.
+   Include the release date and the desktop GitHub release URL. The manifest
+   publishes the executable with this version. Use the same `vX.Y.Z` for the tag.
+2. When dependencies change, refresh `nuget-sources.json` from Linux with
+   `python3 scripts/validation/update_flatpak_nuget_sources.py`. Include the
+   resulting pins in the release commit along with `global.json` and the
+   corresponding SDK checksums. The archive fallback uses the architecture's pin.
+3. Keep the default AppStream screenshot on the public product site. Open the
+   exact URL from the metainfo and confirm the current desktop screenshot loads.
+
+### Build and check the released source
+
+Run on each native architecture. Use a local stable desktop tag whose first
+AppStream release matches the tag. A validation build uses the tag's source,
+metadata, SDK pin, and offline package list even if the checkout has local edits.
+On Ubuntu, run the following from the release checkout to install the tools,
+the recipe's SDK and runtime, and `org.flatpak.Builder` for the Flathub linter.
+
+```bash
+sudo apt-get update &&
+  sudo apt-get install -y flatpak flatpak-builder ostree appstream desktop-file-utils &&
+  flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo &&
+  recipe=$(flatpak-builder --show-manifest packaging/flatpak/io.github.legends.otp-harbor.yml) &&
+  read -r runtime sdk platform < <(python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["runtime"], m["sdk"], m["runtime-version"])' <<< "$recipe") &&
+  flatpak install --user flathub "$runtime//$platform" "$sdk//$platform" org.flatpak.Builder
+```
+
+Set `release_tag` to the new desktop tag before pasting the build block. The
+first build fills the local builder cache.
+
+```bash
+release_tag=vX.Y.Z
+builder=scripts/testing/linux/New-OtpHarborLocalFlatpak.sh
+bash "$builder" --tag "$release_tag" &&
+  result=$(bash "$builder" --tag "$release_tag" --offline --rebuild) &&
+  bundle="artifacts/flatpak/$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$result")" &&
+  bash scripts/testing/linux/Test-OtpHarborFlatpakBundle.sh "$bundle" --lint
+```
+
+`--offline --rebuild` reruns Flatpak Builder with downloads disabled and the
+source cache intact. An unchanged verified bundle is otherwise reused.
+The bundle check imports the artifact and checks its SHA-256 and OSTree commit
+against the receipt. It verifies the desktop entry, 256×256 icon, AppStream,
+launcher, installed helpers, update mode, and sandbox permissions. `--lint`
+also runs the Flathub AppStream linter and may require network access.
+
+### Run the installed bundle on a test desktop
+
+Use a dedicated Linux test account with synthetic vault data. Flatpak branches
+of the same app ID share application data. Install the bundle from the previous
+step on the test account and run the installed sandbox checks.
+
+```bash
+flatpak install --user --bundle "$bundle"
+smoke=scripts/testing/linux/Test-OtpHarborFlatpakSession.sh
+bash "$smoke"
+bash "$smoke" --keyring
+flatpak run io.github.legends.otp-harbor//local-validation
+```
+
+1. Enroll automatic opening through the desktop keyring and restart. Confirm the
+   synthetic vault opens. Close the app and run the command below to make the
+   Secret portal unavailable for that launch. Confirm the app prompts for the
+   master password and opens the same vault with it. Restart normally afterward.
+
+   ```bash
+   flatpak run --command=env io.github.legends.otp-harbor//local-validation \
+     DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent/otp-harbor-validation-bus \
+     /app/bin/otp-harbor
+   ```
+
+2. On a desktop with a camera, clear any saved Camera portal decision for this
+   test app in the desktop's Flatpak permissions UI before each run. Run
+   `bash "$smoke" --camera-denied` and deny the request. Run
+   `bash "$smoke" --camera-capture` and grant it. Open QR scanning in the app
+   and confirm a synthetic QR code is decoded. The helper uses the Camera portal
+   and receives PNG frames over the portal's PipeWire connection.
+3. Export and restore a synthetic encrypted `.otphbp` backup using the native
+   file chooser. Check the [migration steps](../../docs/RECOVERY.md#migrate-between-native-linux-and-flatpak)
+   and confirm the destination vault is independent. The sandbox stores the vault
+   and its backups in `~/.var/app/io.github.legends.otp-harbor/data/totp-manager/`,
+   preferences in `config/totp-manager/`, and logs in `.local/state/totp-manager/logs/`
+   under the same app directory.
+4. Open **Settings → About → Check for updates** and confirm the app reports
+   that automatic updates are disabled or unconfigured for the package.
+   Flatpak enforces its update policy after loading configuration and environment
+   overrides. The app's direct update service exits before fetching an update
+   feed or downloading a package in this mode.
 
 Flathub submission PRs must be opened manually by the maintainer. The latest published Flathub generative-AI policy forbids AI-generated or AI-assisted manifests and automation of Flathub submission PRs. Any AI-assisted upstream metadata must be disclosed as applicable.
 

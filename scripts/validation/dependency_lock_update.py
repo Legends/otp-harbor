@@ -1,4 +1,4 @@
-"""Transfer only verified NuGet lock changes back to the original Dependabot PR."""
+"""Refresh verified dependency locks and Linux SDK pins on the original Dependabot PR."""
 
 import argparse
 import base64
@@ -9,10 +9,13 @@ from pathlib import Path
 import re
 import subprocess
 import urllib.parse
+import urllib.request
 
 
 LOCK = re.compile(r"OtpHarbor\.[A-Za-z0-9.]+/packages(?:\.(?:store-win-x64|nativeaot))?\.lock\.json")
 PROJECT = re.compile(r"OtpHarbor\.[A-Za-z0-9.]+/OtpHarbor\.[A-Za-z0-9.]+\.csproj")
+SDK_ARCHES = ("linux-x64", "linux-arm64")
+SDK_PINS = {f"scripts/shared/{rid}-sdk.sha512" for rid in SDK_ARCHES}
 BRANCH = re.compile(r"dependabot/(?:nuget|dotnet[-_]sdk)/[A-Za-z0-9._/-]+")
 OID = re.compile(r"[a-f0-9]{40}")
 MAX_LOCK_BYTES = 2 * 1024 * 1024
@@ -50,7 +53,10 @@ def validate_changes(files, expected_count):
         raise ValueError("Could not verify every changed PR file.")
     for file in files:
         path = file["filename"]
-        if file["status"] != "modified" or not (LOCK.fullmatch(path) or PROJECT.fullmatch(path) or path == "global.json"):
+        if file["status"] != "modified" or not (
+            LOCK.fullmatch(path) or PROJECT.fullmatch(path)
+            or path in {"global.json", "Directory.Packages.props"} | SDK_PINS
+        ):
             raise ValueError(f"This PR requires manual review of changes to {path}.")
 
 
@@ -111,22 +117,61 @@ def resolve_pull(args):
             print(f"{key}={value}", file=output)
 
 
+def sdk_pin_entries(version, metadata, tracked):
+    entries = []
+    for rid in SDK_ARCHES:
+        path = f"scripts/shared/{rid}-sdk.sha512"
+        archive = f"dotnet-sdk-{version}-{rid}.tar.gz"
+        url = f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{version}/{archive}"
+        digests = {
+            entry["hash"].lower()
+            for release in metadata["releases"]
+            for sdk in release["sdks"]
+            if sdk["version"] == version
+            for entry in sdk["files"]
+            if entry["rid"] == rid and entry["url"] == url
+        }
+        if path not in tracked or len(digests) != 1 or not re.fullmatch(r"[a-f0-9]{128}", next(iter(digests), "")):
+            raise ValueError(f"No verified Microsoft SDK archive for {rid} at {version}.")
+        content = f"{digests.pop()}  {archive}\n"
+        entries.append({"path": path, "contents": base64.b64encode(content.encode("ascii")).decode("ascii")})
+    return entries
+
+
+def fetch_sdk_metadata(version):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]{3}", version):
+        raise ValueError("An exact stable .NET SDK version is required.")
+    channel = version.rsplit(".", 1)[0]
+    url = f"https://builds.dotnet.microsoft.com/dotnet/release-metadata/{channel}/releases.json"
+    with urllib.request.urlopen(url, timeout=30) as response:
+        return json.load(response)
+
+
+def fetch_sdk_pins(version, tracked):
+    return sdk_pin_entries(version, fetch_sdk_metadata(version), tracked)
+
+
 def publish(args):
     if args.artifact.stat().st_size > MAX_ARTIFACT_BYTES:
         raise ValueError("Lock update artifact exceeds the size limit.")
-    entries = validate_entries(json.loads(args.artifact.read_text(encoding="utf-8")), git_names(args.root, "ls-files"))
-    if not entries:
-        print("The dependency PR already contains the required locks.")
-        return
+    tracked = git_names(args.root, "ls-files")
+    entries = validate_entries(json.loads(args.artifact.read_text(encoding="utf-8")), tracked)
     current = validate_pull(api(f"repos/{args.repository}/pulls/{args.number}"), args.repository)
     if current["head"] != args.expected_head or current["branch"] != args.branch:
         raise ValueError("The PR head moved. Refusing to apply lock files generated for an older revision.")
+    if current["branch"].startswith(("dependabot/dotnet-sdk/", "dependabot/dotnet_sdk/")):
+        snapshot = api(f"repos/{args.repository}/contents/global.json?ref={current['head']}")
+        version = json.loads(base64.b64decode(snapshot["content"]).decode("utf-8-sig"))["sdk"]["version"]
+        entries.extend(fetch_sdk_pins(version, tracked))
+    if not entries:
+        print("The dependency PR already contains the required locks.")
+        return
     request = {
         "query": CREATE_COMMIT,
         "variables": {"input": {
             "branch": {"repositoryNameWithOwner": args.repository, "branchName": current["branch"]},
             "expectedHeadOid": current["head"],
-            "message": {"headline": "Refresh verified NuGet lock profiles"},
+            "message": {"headline": "Refresh verified dependency pins"},
             "fileChanges": {"additions": entries},
         }},
     }
