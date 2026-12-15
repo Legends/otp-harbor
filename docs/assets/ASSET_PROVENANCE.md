@@ -12,6 +12,10 @@ Final generation prompt:
 
 The generated image was visually reviewed for prohibited text, third-party branding, and small-size legibility before conversion.
 
+The desktop master is [app-1024.png](../../OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png). Run `scripts/assets/Generate-AppIcon.ps1` on Windows to regenerate the checked-in Windows ICO and 128-pixel Linux PNG from that master. The macOS, Microsoft Store and Flatpak packaging steps resize the same master for their required sizes. The Debian package and Ubuntu VM launcher install the same 128-pixel PNG used in the corresponding Windows ICO frame.
+
+The Ubuntu VM launcher uses the [Flatpak desktop entry](../../packaging/flatpak/io.github.legends.otp-harbor.desktop) as the template for its Wayland application ID and icon name, and sets the X11 startup window class to the deployed Avalonia app host's assembly name.
+
 The static logo paths in `OtpHarbor.UI.Avalonia.Android/Resources/drawable-v31/splash_icon_animated.xml` are a hand-traced vector rendition of this project-owned icon, added on 2026-11-05 for Android's animated-vector splash format. Only the three surrounding geometric stars rotate. No third-party artwork was used.
 
 ## Biometric unlock artwork

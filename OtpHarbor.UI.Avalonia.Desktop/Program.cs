@@ -99,7 +99,7 @@ internal static class Program
         builder = builder
             .With(new WaylandPlatformOptions
             {
-                AppId = Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "io.github.legends.totpmanager"
+                AppId = Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "io.github.legends.otp-harbor"
             })
             .UseWaylandWithFallback();
 #endif

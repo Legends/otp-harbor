@@ -1274,6 +1274,8 @@ Opens the deployed build in the signed-in desktop session. To deploy a fresh bui
 
 Synchronizes the Windows working tree into an Ubuntu VM-local directory, restores it, and starts the Avalonia desktop application in the VM's active desktop session.
 
+For Linux secure authentication, sign in through Hyper-V Basic Session before running the script. It launches the build through the Ubuntu desktop user's service manager so PolicyKit can recognize the local session.
+
 **Run the synced checkout in the Ubuntu VM.** Open a terminal in the VM's desktop session. Select the SDK pinned by the checkout in each new terminal.
 
 ```bash
@@ -1438,13 +1440,13 @@ Generates the additional desktop language-flag PNG assets.
 Builds the Windows and PNG application-icon assets from a source image.
 
 ```powershell
-./scripts/assets/Generate-AppIcon.ps1 -SourcePath <string> -OutputDirectory <string>
+./scripts/assets/Generate-AppIcon.ps1
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-SourcePath` | `string` | Yes | None declared |  |
-| `-OutputDirectory` | `string` | Yes | None declared |  |
+| `-SourcePath` | `string` | No | Desktop icon master `app-1024.png` | Supply a new master when replacing the artwork. |
+| `-OutputDirectory` | `string` | No | `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons` |  |
 
 ### Create-RequestedComposites.ps1
 

@@ -4,7 +4,7 @@ Synchronizes the Windows working tree into an Ubuntu VM-local directory, restore
 and starts the Avalonia desktop application in the VM's active desktop session.
 
 .DESCRIPTION
-Packages tracked and unignored working-tree files without build outputs or Git metadata, transfers them by SSH, synchronizes a guarded VM-local source directory, restores the desktop project, imports the active GNOME/Xwayland or XFCE session environment, and runs a locally versioned Release or Debug build. A configured identity file makes transfer and execution non-interactive.
+Packages tracked and unignored working-tree files without build outputs or Git metadata, transfers them by SSH, synchronizes a guarded VM-local source directory, and restores the desktop project. Starts the locally versioned Release or Debug build through the Ubuntu desktop user's service manager. A configured identity file makes transfer and execution non-interactive.
 
 .EXAMPLE
 .\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1
@@ -332,25 +332,6 @@ fi
 cd -- "$target_root"
 
 user_id="$(id -u)"
-desktop_session_pid=''
-for desktop_process in Xwayland gnome-shell xfce4-session xfce4-panel; do
-    desktop_session_pid="$(pgrep -u "$user_id" -o -x "$desktop_process" || true)"
-    if [[ -n "$desktop_session_pid" ]]; then
-        break
-    fi
-done
-if [[ -n "$desktop_session_pid" && -r "/proc/$desktop_session_pid/environ" ]]; then
-    while IFS= read -r -d '' session_entry; do
-        case "$session_entry" in
-            DISPLAY=*|WAYLAND_DISPLAY=*|XAUTHORITY=*|DBUS_SESSION_BUS_ADDRESS=*|\
-            XDG_RUNTIME_DIR=*|XDG_SESSION_TYPE=*|XDG_CURRENT_DESKTOP=*|\
-            XDG_CONFIG_HOME=*|XDG_DATA_HOME=*|XDG_STATE_HOME=*)
-                export "$session_entry"
-                ;;
-        esac
-    done < "/proc/$desktop_session_pid/environ"
-fi
-
 # .NET 10.0.13 uses XDG_RUNTIME_DIR for user-scoped named mutexes, including
 # NuGet migration synchronization. SSH does not reliably inherit this value
 # from the graphical login, so establish it before the first dotnet command.
@@ -379,44 +360,28 @@ DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet restore \
     --tl:off \
     --verbosity minimal
 
-export DISPLAY="${DISPLAY:-:0}"
-if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "$XDG_RUNTIME_DIR/bus" ]]; then
-    export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-fi
-if [[ -z "${XAUTHORITY:-}" && -f "$HOME/.Xauthority" ]]; then
-    export XAUTHORITY="$HOME/.Xauthority"
-fi
-
-if [[ -z "${XAUTHORITY:-}" || ! -r "$XAUTHORITY" ]]; then
-    xwayland_authority="$(
-        find "$XDG_RUNTIME_DIR" -maxdepth 1 -type f \
-            -name '.mutter-Xwaylandauth.*' -user "$user_id" \
-            -printf '%T@ %p\n' 2>/dev/null |
-            sort -nr |
-            head -n 1 |
-            cut -d ' ' -f 2-
-    )"
-    if [[ -n "$xwayland_authority" ]]; then
-        export XAUTHORITY="$xwayland_authority"
-    fi
-fi
-
-printf 'Starting OTP Harbor (%s) on display %s...\n' "$configuration" "$DISPLAY"
 source "$target_root/scripts/shared/Build.Common.sh"
 otp_harbor_cached_build "$target_root" 'Linux VM desktop' "$target_root/OtpHarbor.UI.Avalonia.Desktop/bin/$configuration" -- \
     build OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configuration "$configuration" --no-restore \
     -p:Version="$product_version" -p:InformationalVersion="$informational_version" \
     -p:IncludeSourceRevisionInInformationalVersion=false
+
+export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$user_id/bus"
+if ! session_environment=$(systemctl --user show-environment) ||
+   ! grep -Eq '^(DISPLAY|WAYLAND_DISPLAY)=.+' <<<"$session_environment"; then
+    printf 'Sign in to the Ubuntu desktop session before launching OTP Harbor.\n' >&2
+    exit 1
+fi
+while IFS= read -r entry; do
+    case "$entry" in XDG_DATA_HOME=*|XDG_STATE_HOME=*) export "$entry" ;; esac
+done <<<"$session_environment"
+app=$(python3 "$target_root/scripts/testing/linux/register-avalonia-vm-desktop.py" "$configuration" "$DOTNET_ROOT")
+
+printf 'Starting OTP Harbor (%s) in the Ubuntu desktop session...\n' "$configuration"
 set +e
-dotnet run \
-    --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
-    --configuration "$configuration" \
-    --no-build \
-    --no-restore \
-    -p:Version="$product_version" \
-    -p:InformationalVersion="$informational_version" \
-    -p:IncludeSourceRevisionInInformationalVersion=false
+systemd-run --user --quiet --wait --pipe --collect --service-type=exec --description='OTP Harbor deployed desktop' \
+    --working-directory="$target_root" --setenv="DOTNET_ROOT=$DOTNET_ROOT" "$app"
 app_exit_code=$?
 set -e
 
