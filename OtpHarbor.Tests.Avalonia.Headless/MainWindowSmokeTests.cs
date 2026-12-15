@@ -1105,9 +1105,9 @@ public sealed partial class MainWindowSmokeTests
             window.Show();
             window.UpdateLayout();
 
-            Assert.Equal(
-                Color.Parse("#F4F6FB"),
-                Assert.IsType<SolidColorBrush>(row.Background).Color);
+            Assert.True(row.TryFindResource("BrushDesktopAccountItemBackground", ThemeVariant.Light, out var accountBackground));
+            Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(accountBackground).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(row.Background).Color);
         }
         finally
         {
@@ -4193,7 +4193,7 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaFact]
-    public void ExpiringAccountProgress_UsesCountdownWarningRed()
+    public void ExpiringAccountProgress_UsesThemeWarningBrush()
     {
         var application = Assert.IsType<App>(Application.Current);
         application.RequestedThemeVariant = ThemeVariant.Light;
@@ -4207,9 +4207,13 @@ public sealed partial class MainWindowSmokeTests
             window.Show();
             window.UpdateLayout();
 
-            Assert.Equal(
-                Color.Parse("#F44336"),
-                Assert.IsType<SolidColorBrush>(progress.Foreground).Color);
+            Assert.True(progress.TryFindResource("BrushCountdownExpiring", ThemeVariant.Light, out var expiring));
+            Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(expiring).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(progress.Foreground).Color);
+            progress.Classes.Remove("expiring");
+            window.UpdateLayout();
+            Assert.NotEqual(Assert.IsAssignableFrom<ISolidColorBrush>(expiring).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(progress.Foreground).Color);
         }
         finally
         {

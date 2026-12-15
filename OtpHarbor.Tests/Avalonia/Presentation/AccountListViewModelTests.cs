@@ -2577,7 +2577,7 @@ public sealed class AccountListViewModelTests
         Assert.Equal("GitHub", deleteConfirmation.AccountIssuer);
         Assert.Equal("alice@example.test", deleteConfirmation.AccountName);
         Assert.Equal("The encrypted account entry will be permanently removed.", deleteConfirmation.Message);
-        Assert.Equal("This cannot be undone.", deleteConfirmation.MessageDetail);
+        Assert.Null(deleteConfirmation.MessageDetail);
         Assert.Equal("Account deleted.", sut.Message);
         await WaitUntilAsync(() => !sut.HasMessage);
         Assert.Empty(sut.Message);
