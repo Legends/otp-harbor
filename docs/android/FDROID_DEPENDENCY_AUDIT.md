@@ -1,15 +1,15 @@
 # F-Droid dependency audit
 
-The Android graph currently contains **143 locked package ID/version pairs** across seven projects,
+The Android graph currently contains **141 locked package ID/version pairs** across seven projects,
 including the separate Mono and NativeAOT application lock files.
 After a locked restore, `Test-AndroidDependencyLicenses.ps1` matches every cache metadata content
 hash to the committed lock file, verifies the downloaded package archive against its cached SHA-512
 record, requires the canonical NuGet source, and reads the package's NuGet license declaration.
 
-The review updated on 2026-12-02 found:
+The 2026-12-15 review found the following declarations.
 
 - 88 `MIT AND Apache-2.0` declarations
-- 40 `MIT` declarations
+- 38 `MIT` declarations
 - 12 `Apache-2.0` declarations (including the reviewed Guava third-party notice)
 - 1 `MIT AND Apache-2.0 AND BSD-3-Clause` declaration
 - 1 `ISC` declaration (`libsodium`)
@@ -19,7 +19,12 @@ Avalonia.Android 12.2.0 adds `Xamarin.AndroidX.DocumentFile` 1.1.0.3 to both And
 lock graphs. Microsoft's binding package bundles the upstream Android archive and
 includes the MIT license for the binding and Apache-2.0 notices for the
 [AndroidX DocumentFile library](https://developer.android.com/jetpack/androidx/releases/documentfile).
-The other upgraded Android packages retain their prior license declarations.
+Aligning the shared Avalonia packages on 12.2.1 removed the duplicate 12.2.0
+entries for `Avalonia` and `Avalonia.Remote.Protocol`. Both removed entries
+declared MIT. The 12.2.1 entries were already in the Android inventory, so the
+change reduced the package count by two and introduced no new license categories.
+[Avalonia package](https://www.nuget.org/packages/Avalonia/12.2.1) ·
+[Avalonia.Remote.Protocol package](https://www.nuget.org/packages/Avalonia.Remote.Protocol/12.2.1)
 
 All of those licenses are free-software licenses compatible with this repository's GPL-3.0-only
 distribution. The validation allowlist is intentionally exact; a new package, version, expression,
