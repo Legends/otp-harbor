@@ -75,7 +75,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder ostree appstream desktop-file-utils dbus-daemon
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder ostree appstream desktop-file-utils dbus-daemon elfutils
           read -r runtime sdk branch < <(flatpak-builder --show-manifest packaging/flatpak/io.github.legends.otp-harbor.yml | \
             python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["runtime"], m["sdk"], m["runtime-version"])')
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -86,5 +86,5 @@ jobs:
           result=$(bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh)
           bundle=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$result")
           bash scripts/testing/linux/Test-OtpHarborFlatpakBundle.sh "artifacts/flatpak/$bundle"
-          flatpak install --user --noninteractive --bundle "artifacts/flatpak/$bundle"
+          flatpak install --user --noninteractive --no-deps --no-related --bundle "artifacts/flatpak/$bundle"
           dbus-run-session -- bash scripts/testing/linux/Test-OtpHarborFlatpakSession.sh
