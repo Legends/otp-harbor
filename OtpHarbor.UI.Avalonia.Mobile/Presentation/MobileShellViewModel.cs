@@ -2038,6 +2038,9 @@ public sealed partial class MobileShellViewModel :
     public string DeletePrompt => _isDeleteWithoutBackupWarning
         ? Get(MobileStringKeys.DeleteWithoutBackupPrompt)
         : string.Format(Get(MobileStringKeys.DeleteAccountPrompt), _pendingDeleteDisplayName);
+    public string DeleteWarningText => _isDeleteWithoutBackupWarning
+        ? DeletePrompt
+        : Get(MobileStringKeys.DeleteAccountWarning);
 
     public string StartingText => Get(MobileStringKeys.Starting);
     public string AppTitle => Get(MobileStringKeys.AppTitle);
@@ -4951,6 +4954,7 @@ public sealed partial class MobileShellViewModel :
         _pendingDeleteDisplayName = SelectedAccount.DisplayName;
         IsDeleteConfirmationVisible = true;
         OnPropertyChanged(nameof(DeletePrompt));
+        OnPropertyChanged(nameof(DeleteWarningText));
         ClearNotification();
         return Task.CompletedTask;
     }
@@ -4992,6 +4996,7 @@ public sealed partial class MobileShellViewModel :
                     _isDeleteWithoutBackupWarning = true;
                     OnPropertyChanged(nameof(DeleteConfirmTitle));
                     OnPropertyChanged(nameof(DeletePrompt));
+                    OnPropertyChanged(nameof(DeleteWarningText));
                     OnPropertyChanged(nameof(DeleteConfirmationActionText));
                     return;
                 }
@@ -7353,6 +7358,7 @@ public sealed partial class MobileShellViewModel :
         nameof(DeleteConfirmTitle),
         nameof(DeleteText),
         nameof(DeletePrompt),
+        nameof(DeleteWarningText),
         nameof(BiometricUnlockText),
         nameof(BiometricSetupTitle),
         nameof(BiometricSetupDescription),

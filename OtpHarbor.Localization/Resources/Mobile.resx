@@ -90,6 +90,7 @@
   <data name="CurrentPasswordRequired" xml:space="preserve"><value>Enter your current master password.</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Delete</value></data>
   <data name="DeleteAccountPrompt" xml:space="preserve"><value>Delete {0}? This cannot be undone.</value></data>
+  <data name="DeleteAccountWarning" xml:space="preserve"><value>This will permanently delete the encrypted account entry.</value></data>
   <data name="DeleteConfirmTitle" xml:space="preserve"><value>Confirm deletion</value></data>
   <data name="DeleteGroupPrompt" xml:space="preserve"><value>Delete the group “{0}”? Its accounts will remain in the vault.</value></data>
   <data name="DeviceAuthenticationPrompt" xml:space="preserve"><value>Your device will ask you to confirm your identity.</value></data>

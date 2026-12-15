@@ -90,6 +90,7 @@
   <data name="CurrentPasswordRequired" xml:space="preserve"><value>Introduce tu contraseña maestra actual.</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Eliminar</value></data>
   <data name="DeleteAccountPrompt" xml:space="preserve"><value>¿Eliminar {0}? Esta acción no se puede deshacer.</value></data>
+  <data name="DeleteAccountWarning" xml:space="preserve"><value>La entrada cifrada de la cuenta se eliminará permanentemente.</value></data>
   <data name="DeleteConfirmTitle" xml:space="preserve"><value>Confirmar eliminación</value></data>
   <data name="DeleteGroupPrompt" xml:space="preserve"><value>¿Eliminar el grupo «{0}»? Sus cuentas permanecerán en la bóveda.</value></data>
   <data name="DeviceAuthenticationPrompt" xml:space="preserve"><value>Su dispositivo le pedirá que confirme su identidad.</value></data>

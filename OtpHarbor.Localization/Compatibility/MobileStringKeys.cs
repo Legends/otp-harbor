@@ -409,6 +409,7 @@ public static class MobileStringKeys
     public const string AccountSavedIconPreferenceFailed = nameof(AccountSavedIconPreferenceFailed);
     public const string AccountSaveFailed = nameof(AccountSaveFailed);
     public const string DeleteAccountPrompt = nameof(DeleteAccountPrompt);
+    public const string DeleteAccountWarning = nameof(DeleteAccountWarning);
     public const string Delete = global::TOTP.Localization.CommonStringKeys.Delete;
     public const string AccountDeleted = global::TOTP.Localization.CommonStringKeys.AccountDeleted;
     public const string AccountDeleteFailed = nameof(AccountDeleteFailed);
@@ -622,6 +623,7 @@ public static class MobileStringKeys
         "Delete",
         "DeleteAccount",
         "DeleteAccountPrompt",
+        "DeleteAccountWarning",
         "DeleteAnyway",
         "DeleteConfirmTitle",
         "DeleteGroup",
