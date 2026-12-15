@@ -10,6 +10,7 @@ internal static partial class LinuxLibSecret
     private const string GObject = "libgobject-2.0.so.0";
     private const string Gio = "libgio-2.0.so.0";
     private const string ApplicationId = "io.github.legends.totpmanager";
+    private const string DesktopApplicationId = "io.github.legends.otp-harbor";
     private const string Label = "OTP Harbor device secret";
 
     private static readonly Lazy<bool> LibraryAvailable = new(CheckLibrary);
@@ -18,7 +19,7 @@ internal static partial class LinuxLibSecret
     internal static bool IsAvailable => OperatingSystem.IsLinux() && LibraryAvailable.Value;
 
     internal static Task<bool> StoreAsync(string reference, ReadOnlyMemory<byte> encodedSecret, CancellationToken token) =>
-        RunAsync(reference, (attributes, cancellable) =>
+        RunAsync(ApplicationId, reference, (attributes, cancellable) =>
         {
             using var value = CreateValue(encodedSecret.Span);
             var stored = secret_password_storev_binary_sync(0, attributes, 0, Label, value, cancellable, out var error);
@@ -26,8 +27,13 @@ internal static partial class LinuxLibSecret
             return stored != 0;
         }, token);
 
-    internal static Task<byte[]?> RetrieveAsync(string reference, int maximumLength, CancellationToken token) =>
-        RunAsync(reference, (attributes, cancellable) =>
+    internal static async Task<byte[]?> RetrieveAsync(string reference, int maximumLength, CancellationToken token) =>
+        await LookupAsync(ApplicationId, reference, maximumLength, token) ??
+        await LookupAsync(DesktopApplicationId, reference, maximumLength, token);
+
+    private static Task<byte[]?> LookupAsync(string applicationId, string reference, int maximumLength,
+        CancellationToken token) =>
+        RunAsync(applicationId, reference, (attributes, cancellable) =>
         {
             using var value = secret_password_lookupv_binary_sync(0, attributes, cancellable, out var error);
             CheckError(error, token);
@@ -43,8 +49,14 @@ internal static partial class LinuxLibSecret
             return encoded;
         }, token);
 
-    internal static Task DeleteAsync(string reference, CancellationToken token) =>
-        RunAsync(reference, (attributes, cancellable) =>
+    internal static async Task DeleteAsync(string reference, CancellationToken token)
+    {
+        await ClearAsync(ApplicationId, reference, token);
+        await ClearAsync(DesktopApplicationId, reference, token);
+    }
+
+    private static Task<bool> ClearAsync(string applicationId, string reference, CancellationToken token) =>
+        RunAsync(applicationId, reference, (attributes, cancellable) =>
         {
             secret_password_clearv_sync(0, attributes, cancellable, out var error);
             CheckError(error, token);
@@ -73,8 +85,8 @@ internal static partial class LinuxLibSecret
     [UnmanagedCallersOnly]
     private static void UnrefSearchResult(nint item) => g_object_unref(item);
 
-    private static Task<T> RunAsync<T>(string reference, Func<AttributesHandle, CancellableHandle, T> operation,
-        CancellationToken token) => Task.Run(() =>
+    private static Task<T> RunAsync<T>(string applicationId, string reference,
+        Func<AttributesHandle, CancellableHandle, T> operation, CancellationToken token) => Task.Run(() =>
     {
         using var cancellable = g_cancellable_new();
         using var registration = token.UnsafeRegister(static (state, _) => g_cancellable_cancel((CancellableHandle)state!),
@@ -83,7 +95,7 @@ internal static partial class LinuxLibSecret
 
         var (hash, equal, free) = StringFunctions.Value;
         using var attributes = g_hash_table_new_full(hash, equal, free, free);
-        g_hash_table_insert(attributes, g_strdup("application"), g_strdup(ApplicationId));
+        g_hash_table_insert(attributes, g_strdup("application"), g_strdup(applicationId));
         g_hash_table_insert(attributes, g_strdup("reference"), g_strdup(reference));
         return operation(attributes, cancellable);
     }, token);
