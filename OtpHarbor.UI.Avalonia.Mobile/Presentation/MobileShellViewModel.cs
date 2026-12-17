@@ -2999,8 +2999,7 @@ public sealed partial class MobileShellViewModel :
             authenticateImmediately = requiredMethod is PreferredUnlockMethod.PlatformQuickUnlock
                 or PreferredUnlockMethod.PlatformDeviceCredential;
             _logger.LogInformation(new EventId(4101, "AppLockAuthentication"),
-                "App-lock deactivation selected authentication. Configured: {ConfiguredMethod}; saved: {SavedMethod}; selected: {SelectedMethod}.",
-                requiredMethod, _settings.Current.PreferredUnlockMethod, SelectedAuthorizationMethod);
+                "App-lock deactivation selected authentication.");
             if (!authenticateImmediately && requiredMethod != PreferredUnlockMethod.Password)
             {
                 SetError(MobileStringKeys.AppLockChangeFailed);
@@ -3052,8 +3051,7 @@ public sealed partial class MobileShellViewModel :
                 ? await _authorization.SetAppLockEnabledAsync(false, recoveryPassword)
                 : await _authorization.SetAppLockEnabledWithPlatformAsync(false, authorizationMethod, operation.Token);
             _logger.LogInformation(new EventId(4101, "AppLockAuthentication"),
-                "App-lock deactivation authorization completed. Method: {Method}; outcome: {Outcome}.",
-                authorizationMethod, result);
+                "App-lock deactivation authorization completed.");
             if (!_authorization.State.IsUnlocked) { LockCore(); return; }
             if (operation.IsCancellationRequested || result == AuthorizationResult.Cancelled) return;
             if (result != AuthorizationResult.Success)

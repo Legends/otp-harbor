@@ -1253,7 +1253,8 @@ public sealed partial class MobileShellViewModelTests
     [Fact]
     public async Task DisableAppLockCommands_FromEnabledSettings_ConfirmWithRecoveryPassword()
     {
-        var context = CreateContext(isConfigured: true);
+        var logger = new Mock<ILogger<MobileShellViewModel>>();
+        var context = CreateContext(isConfigured: true, logger: logger.Object);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
             .Callback(context.State.Unlock)
@@ -1286,6 +1287,11 @@ public sealed partial class MobileShellViewModelTests
         Assert.True(context.Sut.IsAppLockDisabled);
         Assert.Equal("Activate app lock", context.Sut.AppLockActionText);
         Assert.True(context.Sut.EnableAppLockCommand.CanExecute(null));
+        var events = logger.Invocations.Where(call => call.Method.Name == "Log"
+            && call.Arguments[1] is EventId { Id: 4101 }).ToArray();
+        Assert.Equal(2, events.Length);
+        Assert.All(events, call => Assert.Equal("{OriginalFormat}",
+            Assert.Single(Assert.IsAssignableFrom<IEnumerable<KeyValuePair<string, object?>>>(call.Arguments[2])).Key));
         Assert.Empty(context.Sut.AppLockRecoveryPassword);
         context.Authorization.Verify(value => value.SetAppLockEnabledAsync(
             false,
