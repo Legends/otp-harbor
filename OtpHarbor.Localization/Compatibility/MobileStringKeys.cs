@@ -210,8 +210,6 @@ public static class MobileStringKeys
     public const string QrAccountSkipped = nameof(QrAccountSkipped);
     public const string QrAccountDuplicate = nameof(QrAccountDuplicate);
     public const string QrImportCancelled = nameof(QrImportCancelled);
-    public const string QrBulkImported = nameof(QrBulkImported);
-    public const string QrBulkImportedMore = nameof(QrBulkImportedMore);
     public const string QrConflictTitle = global::TOTP.Localization.CommonStringKeys.QrConflictTitle;
     public const string QrConflictPrompt = nameof(QrConflictPrompt);
     public const string UpdateExisting = nameof(UpdateExisting);
@@ -224,6 +222,17 @@ public static class MobileStringKeys
     public const string QrSkipAccountAutomationFormat = nameof(QrSkipAccountAutomationFormat);
     public const string QrReplaceAccountAutomationFormat = nameof(QrReplaceAccountAutomationFormat);
     public const string QrKeepBothAccountAutomationFormat = nameof(QrKeepBothAccountAutomationFormat);
+    public const string QrResultAdded = nameof(QrResultAdded);
+    public const string QrResultUpdated = nameof(QrResultUpdated);
+    public const string QrResultKeptBoth = nameof(QrResultKeptBoth);
+    public const string QrResultUnchanged = nameof(QrResultUnchanged);
+    public const string QrResultSkipped = nameof(QrResultSkipped);
+    public const string QrResultFailed = nameof(QrResultFailed);
+    public const string QrResultComplete = nameof(QrResultComplete);
+    public const string QrResultSaved = nameof(QrResultSaved);
+    public const string QrResultNoChanges = nameof(QrResultNoChanges);
+    public const string QrResultFailures = nameof(QrResultFailures);
+    public const string QrResultNextBatch = nameof(QrResultNextBatch);
     public const string QrImportResultTitle = nameof(QrImportResultTitle);
     public const string FileImportResultTitle = nameof(FileImportResultTitle);
     public const string FileImportResultSubtitle = nameof(FileImportResultSubtitle);
@@ -962,13 +971,22 @@ public static class MobileStringKeys
         "QrAccountKeptBoth",
         "QrAccountSkipped",
         "QrAccountUpdated",
-        "QrBulkImported",
-        "QrBulkImportedMore",
         "QrConflictPrompt",
         "QrConflictTitle",
         "QrDisplayFailed",
         "QrImportCancelled",
         "QrImportChangedAccounts",
+        "QrResultAdded",
+        "QrResultUpdated",
+        "QrResultKeptBoth",
+        "QrResultUnchanged",
+        "QrResultSkipped",
+        "QrResultFailed",
+        "QrResultComplete",
+        "QrResultSaved",
+        "QrResultNoChanges",
+        "QrResultFailures",
+        "QrResultNextBatch",
         "QrImportResultTitle",
         FileImportResultTitle,
         FileImportResultSubtitle,

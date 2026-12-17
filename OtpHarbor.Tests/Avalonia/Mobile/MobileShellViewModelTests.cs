@@ -3587,20 +3587,14 @@ public sealed partial class MobileShellViewModelTests
         await context.Sut.ScanQrAsync();
 
         Assert.False(context.Sut.IsImportConfirmationVisible);
-        Assert.Equal(
-            string.Format(
-                context.Strings.Get(MobileStringKeys.QrBulkImportedMore),
-                1,
-                2,
-                2,
-                0,
-                0,
-                1,
-                0,
-                0),
-            context.Sut.QrImportResultText);
         Assert.True(context.Sut.IsQrImportResultVisible);
-        Assert.DoesNotContain("Scan the next", context.Sut.QrImportResultText, StringComparison.Ordinal);
+        Assert.True(context.Sut.IsQrImportResultSuccess);
+        Assert.Equal(context.Strings.Get(MobileStringKeys.QrResultComplete), context.Sut.QrImportResultTitle);
+        Assert.Equal(context.Strings.Get(MobileStringKeys.QrResultSaved), context.Sut.QrImportResultSubtitle);
+        Assert.Equal(string.Format(CultureInfo.GetCultureInfo("de"), context.Strings.Get(MobileStringKeys.QrResultNextBatch), 1, 2),
+            context.Sut.QrImportNextBatchText);
+        Assert.Equal(["2", "0", "0", "1", "0", "0"], context.Sut.QrImportMetrics.Select(metric => metric.Count));
+        Assert.Equal(context.Strings.Get(MobileStringKeys.QrResultUnchanged), context.Sut.QrImportMetrics[3].Label);
         context.QrImport.Verify(value => value.ImportWithConflictResolutionAsync(
             payload,
             It.IsAny<Func<QrAccountImportPreview, CancellationToken, Task<QrAccountImportResolution?>>>(),

@@ -54,5 +54,7 @@ public enum SymbolIconKind
     Calendar,
     Network,
     Warning,
-    People
+    People,
+    EqualsSign,
+    SkipForward
 }
