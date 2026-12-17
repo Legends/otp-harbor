@@ -160,7 +160,7 @@ public sealed class ImportReviewPanelTests
             foreach (var button in buttons)
             {
                 Assert.InRange(button.Bounds.Height, 44, 80);
-                Assert.InRange(button.Bounds.Width, 40, button.Classes.Contains("review-category") ? 150 : 220);
+                Assert.InRange(button.Bounds.Width, 40, 220);
                 Assert.Equal(global::Avalonia.Layout.HorizontalAlignment.Center, button.HorizontalContentAlignment);
                 Assert.Equal(global::Avalonia.Layout.VerticalAlignment.Center, button.VerticalContentAlignment);
                 var presenter = button.GetVisualDescendants().OfType<ContentPresenter>()
@@ -175,6 +175,58 @@ public sealed class ImportReviewPanelTests
             Assert.Equal(global::Avalonia.Layout.HorizontalAlignment.Right, bulk.HorizontalAlignment);
             var position = actions.TranslatePoint(default, panel)!.Value;
             Assert.InRange(Math.Abs(position.X + actions.Bounds.Width - (panel.Bounds.Width - 16)), 0, 1);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(360, 540, 3)]
+    [InlineData(1240, 800, 6)]
+    public void SummaryTiles_FilterResultsWithPointerAndKeyboard(int width, int height, int columns)
+    {
+        var catalog = new AvaloniaStringCatalog();
+        var entry = new AccountImportEntryPreview("Demo", "alice", "SHA1", 6, 30);
+        var model = new ImportReviewViewModel(new(2, 2, ImportConflictStrategy.SkipExisting)
+        {
+            UnchangedCount = 1,
+            Entries = [entry with { Existing = entry }, entry with { Existing = entry }],
+            ChangedConflicts = [new(1, "Demo", "alice", "Demo", "alice", false, false, true, false)]
+        }, null, "QR", "QR", key => catalog.Get(key, CultureInfo.GetCultureInfo("en")));
+        var panel = new ImportReviewPanel { DataContext = model };
+        var window = new Window { Width = width, Height = height, Content = panel };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var tiles = panel.GetVisualDescendants().OfType<Button>()
+                .Where(button => button.Classes.Contains("review-category")).ToArray();
+            Assert.Equal(6, tiles.Length);
+            Assert.Equal(columns, tiles.Count(tile => tile.TranslatePoint(default, panel)!.Value.Y ==
+                tiles[0].TranslatePoint(default, panel)!.Value.Y));
+            Assert.DoesNotContain(panel.GetVisualDescendants().OfType<ComboBox>(), box => ReferenceEquals(box.ItemsSource, model.Categories));
+            Assert.Contains(panel.GetVisualDescendants().OfType<ListBox>(), list => list.IsEffectivelyVisible && list.Bounds.Height > 0);
+
+            Button Tile(ImportReviewCategory category) => tiles.Single(tile =>
+                tile.DataContext is ImportReviewViewModel.CategoryOption option && option.Category == category);
+            void AssertFilter(ImportReviewCategory category, int count)
+            {
+                window.UpdateLayout();
+                Assert.Equal(category, model.SelectedCategory!.Category);
+                Assert.Equal(count, model.VisibleRows.Count);
+                Assert.Same(Tile(category), Assert.Single(tiles, tile => tile.Classes.Contains("selected")));
+            }
+
+            var duplicateTile = Tile(ImportReviewCategory.Duplicates);
+            var point = duplicateTile.TranslatePoint(new Point(duplicateTile.Bounds.Width / 2, duplicateTile.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            AssertFilter(ImportReviewCategory.Duplicates, 1);
+
+            var conflictTile = Tile(ImportReviewCategory.Conflicts);
+            Assert.True(conflictTile.Focus());
+            window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            AssertFilter(ImportReviewCategory.Conflicts, 1);
         }
         finally { window.Close(); }
     }

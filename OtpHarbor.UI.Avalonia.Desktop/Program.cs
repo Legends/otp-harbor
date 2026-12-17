@@ -10,6 +10,9 @@ using Microsoft.Extensions.Configuration;
 using Serilog;
 using System.Text.Json;
 using TOTP.Infrastructure.Storage;
+#if TOTP_PLATFORM_LINUX
+using Avalonia.Wayland;
+#endif
 
 namespace TOTP.Avalonia.Desktop;
 
@@ -18,6 +21,14 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+#if TOTP_PLATFORM_LINUX
+        if (args is ["--linux-keyring-probe"] or ["--linux-keyring-probe", "unavailable"])
+        {
+            Environment.ExitCode = LinuxKeyringProbe.RunAsync(expectUnavailable: args.Length == 2)
+                .GetAwaiter().GetResult() ? 0 : 1;
+            return;
+        }
+#endif
         if (args is ["--m3-native-probe"])
         {
             var probe = OpenCvNativeRuntimeProbe.Probe();
@@ -84,6 +95,14 @@ internal static class Program
     {
         var builder = AppBuilder.Configure<App>()
             .UsePlatformDetect();
+#if TOTP_PLATFORM_LINUX
+        builder = builder
+            .With(new WaylandPlatformOptions
+            {
+                AppId = Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "io.github.legends.otp-harbor"
+            })
+            .UseWaylandWithFallback();
+#endif
 #if DEBUG
         builder = builder.WithDeveloperTools();
 #endif

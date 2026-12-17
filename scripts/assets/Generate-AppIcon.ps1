@@ -3,15 +3,13 @@
 Builds the Windows and PNG application-icon assets from a source image.
 
 .DESCRIPTION
-Resizes the supplied image at high quality, emits the required PNG sizes and multi-resolution ICO file, and uses a disposable temporary working directory that is cleaned after generation.
+Regenerates desktop icon sizes from the canonical OTP Harbor image by default. A supplied source image can replace the master and regenerate all sizes.
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)]
-    [string]$SourcePath,
+    [string]$SourcePath = (Join-Path $PSScriptRoot '../../OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'),
 
-    [Parameter(Mandatory)]
-    [string]$OutputDirectory
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../../OtpHarbor.UI.Avalonia.Desktop/Assets/Icons')
 )
 
 $ErrorActionPreference = "Stop"
@@ -141,7 +139,10 @@ try {
         throw "Generated ICO package failed validation."
     }
 
-    Copy-Item -LiteralPath (Join-Path $workDirectory "app-1024.png") -Destination (Join-Path $resolvedOutput "app-1024.png") -Force
+    $masterPath = Join-Path $resolvedOutput "app-1024.png"
+    if ($resolvedSource -ne $masterPath) {
+        Copy-Item -LiteralPath (Join-Path $workDirectory "app-1024.png") -Destination $masterPath -Force
+    }
     Copy-Item -LiteralPath (Join-Path $workDirectory "app-128.png") -Destination (Join-Path $resolvedOutput "app-128.png") -Force
     Copy-Item -LiteralPath (Join-Path $workDirectory "app.ico") -Destination (Join-Path $resolvedOutput "app.ico") -Force
 }

@@ -37,6 +37,7 @@
   - Windows Hello/TPM provider boundary
   - macOS LocalAuthentication/data-protection Keychain boundary
   - Linux session D-Bus/Secret Service boundary
+  - Linux application-specific PAM/user-presence boundary
   - CI/CD boundary (GitHub Actions, secrets)
 
 ## 4. STRIDE Threat Analysis
@@ -50,7 +51,7 @@
 | Repudiation | No trace of security-sensitive actions | Allowlisted startup/security status and typed failure logging with centralized rendered-text redaction | Release-log review; never add secret-bearing audit fields |
 | Information Disclosure | Secrets/passwords retained in memory | Owned clearable buffers, short-lived copies, pinned DEK storage, lock/disposal zeroing, and presentation cleanup | Managed string bindings remain; perform external memory inspection |
 | Information Disclosure | Authorization material accidentally enters plaintext preferences | Allowlisted `AppPreferencesV1` mapper and strict unknown-field rejection; authorization has a separate encrypted envelope | Require data-classification review for every new preference field |
-| Information Disclosure | Platform-store secret leaks through helper process arguments or logs | macOS uses in-process Security.framework; Linux sends clearable base64 only through `secret-tool` stdin and bounds stdout; logs contain status/type only | Physical memory/log review remains a release gate |
+| Information Disclosure | Platform-store secret leaks through process arguments or logs | macOS uses Security.framework. Linux calls `libsecret` in-process and clears temporary encoded buffers. PAM receives no password responses. Logs contain status/type only. | Physical memory/log review remains a release gate |
 | Spoofing | Focus loss or unrelated D-Bus traffic is treated as a session lock | macOS reads OS session lock state; Linux accepts only selected ScreenSaver `ActiveChanged` signals | Validate selected desktops physically and report unsupported environments explicitly |
 | Denial of Service | Malformed import or update payload crashes workflow | Size/item/KDF bounds, DTD prohibition, streamed downloads, error mapping, deterministic fuzz/adversarial tests | Continue fuzz corpus expansion |
 | Elevation of Privilege | Weak CI/release controls | Required security workflows, vulnerability audit, secret scan, mandatory target signing/notarization, signed aggregate metadata | Verify repository branch rules and credential rotation operationally |
@@ -63,7 +64,7 @@
 - Password prompt and validation flows
 - Authorization-envelope and preferences file replacement
 - Windows Hello/TPM and macOS Keychain/LocalAuthentication registration, reset, and unlock
-- Linux Secret Service and desktop session-lock signal handling
+- Linux Secret Service, PAM user-presence, and desktop session-lock signal handling
 - CI/CD pipeline and release artifacts
 - Dependency supply chain
 - Windows updater process and temporary staging/rollback directories

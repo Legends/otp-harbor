@@ -11,6 +11,7 @@ using TOTP.Core.Security.Models;
 using TOTP.DAL.Services;
 using TOTP.Infrastructure.Security;
 using TOTP.Infrastructure.Services;
+using TOTP.Platform.Linux.Security;
 using TOTP.Platform.Windows.Security;
 using TOTP.Tests.Common;
 
@@ -18,6 +19,96 @@ namespace TOTP.Tests.Security;
 
 public sealed partial class DesktopUnattendedUnlockTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LinuxAppLockReactivation_RestoresOriginalPinAfterRestart(bool failFirstRevocation)
+    {
+        const string masterPassword = "synthetic-master-password";
+        const string appPin = "124358";
+        var cancellation = TestContext.Current.CancellationToken;
+        var directory = Path.Combine(Path.GetTempPath(), "otp-harbor-pin-retention-tests", Guid.NewGuid().ToString("N"));
+        var vaultKey = RandomNumberGenerator.GetBytes(32);
+        var secrets = new MemorySecrets();
+        var unattended = new SecretStoreUnattendedUnlock(secrets, PlatformQuickUnlockContract.LinuxUnattendedProvider,
+            NullLogger<SecretStoreUnattendedUnlock>.Instance);
+        using var firstPin = new LinuxSessionPinUnlock((_, _) => Task.FromResult<string?>(appPin));
+        var registeredPin = (await firstPin.RegisterAsync(vaultKey, cancellation)).Value;
+        var password = new Mock<IMasterPasswordService>();
+        password.Setup(service => service.UnwrapKeyV2Async(
+                It.IsAny<PasswordKeyWrapperV2>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((PasswordKeyWrapperV2 _, string candidate, CancellationToken _) =>
+                candidate == masterPassword ? vaultKey.ToArray() : null);
+        var verifier = new Mock<IStoredVaultKeyVerifier>();
+        verifier.Setup(service => service.VerifyAsync(It.IsAny<ReadOnlyMemory<byte>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ReadOnlyMemory<byte> key, CancellationToken _) => Result.Ok(
+                key.Span.SequenceEqual(vaultKey) ? VaultKeyVerificationStatus.Verified : VaultKeyVerificationStatus.AuthenticationFailed));
+        try
+        {
+            PlatformQuickUnlockWrapperV2 oldUnattended;
+            using (var first = new StartupProcess(directory, unattended, firstPin, verifier.Object, password.Object))
+            {
+                Assert.True((await first.Settings.LoadAsync()).IsSuccess);
+                first.Settings.Current.PreferredUnlockMethod = PreferredUnlockMethod.AppPin;
+                Assert.True((await first.Settings.SaveAsync()).IsSuccess);
+                var envelope = AuthorizationEnvelopeV2CodecTests.CreateEnvelope() with { QuickUnlockWrapper = registeredPin };
+                Assert.True((await first.Envelopes.SaveAsync(envelope, cancellation)).IsSuccess);
+                await first.Authorization.InitializeAsync();
+                Assert.Equal(AuthorizationResult.Success, await first.Authorization.TryUnlockWithPasswordAsync(masterPassword, cancellation));
+                Assert.Equal(AuthorizationResult.Success, await first.Authorization.SetAppLockEnabledAsync(false, masterPassword, cancellation));
+                Assert.False(first.Settings.Current.AppLockEnabled);
+                oldUnattended = (await first.Envelopes.LoadAsync(cancellation)).Value!.QuickUnlockWrapper!;
+                Assert.True(PlatformQuickUnlockContract.IsSupportedUnattendedWrapper(oldUnattended));
+            }
+
+            var pinPrompts = new List<bool>();
+            using var secondPin = new LinuxSessionPinUnlock((enroll, _) =>
+            {
+                pinPrompts.Add(enroll);
+                return Task.FromResult<string?>(appPin);
+            });
+            using var restarted = new StartupProcess(directory, unattended, secondPin, verifier.Object, password.Object);
+            Assert.True((await restarted.Settings.LoadAsync()).IsSuccess);
+            await restarted.Authorization.InitializeAsync();
+            Assert.Equal(AuthorizationResult.Success, await restarted.Authorization.TryUnlockOnStartupAsync(cancellation));
+            Assert.Equal(AuthorizationResult.InvalidCredentials,
+                await restarted.Authorization.SetAppLockEnabledAsync(true, "wrong-password", cancellation));
+            Assert.False(restarted.Settings.Current.AppLockEnabled);
+
+            if (failFirstRevocation)
+            {
+                secrets.FailDelete = true;
+                Assert.Equal(AuthorizationResult.Failed,
+                    await restarted.Authorization.SetAppLockEnabledAsync(true, masterPassword, cancellation));
+                Assert.False(restarted.Settings.Current.AppLockEnabled);
+                Assert.Equal(oldUnattended.KeyReference,
+                    (await restarted.Envelopes.LoadAsync(cancellation)).Value!.QuickUnlockWrapper!.KeyReference);
+                secrets.FailDelete = false;
+            }
+
+            Assert.Equal(AuthorizationResult.Success,
+                await restarted.Authorization.SetAppLockEnabledAsync(true, masterPassword, cancellation));
+            Assert.True(restarted.Settings.Current.AppLockEnabled);
+            Assert.Equal(PreferredUnlockMethod.AppPin, restarted.Authorization.State.PreferredUnlockMethod);
+            Assert.Equal(registeredPin.KeyReference,
+                (await restarted.Envelopes.LoadAsync(cancellation)).Value!.QuickUnlockWrapper!.KeyReference);
+            Assert.Empty(secrets.Values);
+            var stale = await unattended.TryUnlockAsync(oldUnattended, cancellation);
+            Assert.Equal(PlatformQuickUnlockStatus.KeyNotFound, stale.Value.Status);
+            Assert.Empty(pinPrompts);
+
+            restarted.Authorization.Lock();
+            Assert.Equal(AuthorizationResult.Success, await restarted.Authorization.TryUnlockWithHelloAsync(cancellation));
+            Assert.Equal(new[] { false }, pinPrompts);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(vaultKey);
+            foreach (var secret in secrets.Values.Values) CryptographicOperations.ZeroMemory(secret);
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData(PlatformQuickUnlockContract.WindowsCngUnattendedProvider, "valid")]
     [InlineData(PlatformQuickUnlockContract.WindowsCngUnattendedProvider, "missing key")]

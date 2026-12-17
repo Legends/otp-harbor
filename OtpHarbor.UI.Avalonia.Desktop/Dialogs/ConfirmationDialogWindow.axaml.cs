@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using TOTP.Avalonia.Desktop.Controls;
 
 namespace TOTP.Avalonia.Desktop.Dialogs;
 
@@ -11,6 +12,7 @@ public partial class ConfirmationDialogWindow : Window
     public ConfirmationDialogWindow()
     {
         InitializeComponent();
+        DesktopWindowFrame.Attach(this, DeleteAccountDialogFrame);
         SizeChanged += (_, _) =>
         {
             if (IsVisible) CenterWithinOwner();

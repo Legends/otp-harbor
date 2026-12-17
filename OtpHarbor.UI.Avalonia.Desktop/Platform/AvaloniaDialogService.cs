@@ -144,6 +144,13 @@ public sealed class AvaloniaDialogService(
             var owner = windows.GetRequiredDialogOwner();
             using var viewModel = new PasswordDialogViewModel(request, cancellationToken);
             var dialog = new PasswordDialogWindow { DataContext = viewModel };
+            if (request.InputLabel is { } label)
+            {
+                dialog.Resources[Localization.AvaloniaStringKeys.Password] = label;
+                dialog.Resources[Localization.AvaloniaStringKeys.PasswordAuthorizationHelp] = request.Message;
+            }
+            if (request.ConfirmationLabel is { } confirmation)
+                dialog.Resources[Localization.AvaloniaStringKeys.ConfirmPassword] = confirmation;
             DialogWindowSizing.FitToOwner(dialog, owner);
             string? confirmedPassword = null;
             viewModel.CloseRequested += Close;

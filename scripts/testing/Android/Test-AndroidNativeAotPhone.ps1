@@ -11,7 +11,9 @@ Set-StrictMode -Version Latest
 $testRoot = Join-Path (Get-OtpHarborRepositoryRoot) ('artifacts/android/testing/native-phone-tests/' + [guid]::NewGuid().ToString('N') + '/source with spaces')
 $testScripts = Join-Path $testRoot 'scripts/testing/android'
 $testShared = Join-Path $testRoot 'scripts/testing/shared'
-$testNdk = Join-Path $testRoot '.codex/tools/android-sdk/ndk/28.2.13676358'
+$testToolchainPath = Join-Path $PSScriptRoot '../../shared/toolchain.json'
+$testNdkVersion = (Get-Content $testToolchainPath -Raw | ConvertFrom-Json).android.ndk
+$testNdk = Join-Path $testRoot ".codex/tools/android-sdk/ndk/$testNdkVersion"
 foreach ($directory in @($testScripts, $testShared, $testNdk)) { $null = New-Item -ItemType Directory -Path $directory -Force }
 [IO.File]::WriteAllText((Join-Path $testRoot 'OtpHarbor.sln'), '')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install-AndroidNativeAotPhone.ps1') -Destination $testScripts
@@ -19,6 +21,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../shared/Testing.Common.ps1') 
 $testBuildShared = Join-Path $testRoot 'scripts/shared'
 $null = New-Item -ItemType Directory -Path $testBuildShared -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../../shared/Build.Common.ps1') -Destination $testBuildShared
+Copy-Item -LiteralPath $testToolchainPath -Destination $testBuildShared
 $testInstaller = Join-Path $testScripts 'Install-AndroidNativeAotPhone.ps1'
 $testAdb = Join-Path $testRoot 'adb fixture.ps1'
 [IO.File]::WriteAllText($testAdb, @'
@@ -90,7 +93,7 @@ $cases = @(
     @{ Name = 'multiple-phones'; Builds = 0; Installs = 0; Launches = 0; Error = 'Connect exactly one physical USB phone' },
     @{ Name = 'emulator'; Builds = 0; Installs = 0; Launches = 0; Error = 'Connect exactly one physical USB phone' },
     @{ Name = 'unauthorized'; Builds = 0; Installs = 0; Launches = 0; Error = 'offline or unauthorized' },
-    @{ Name = 'missing-ndk'; Builds = 0; Installs = 0; Launches = 0; Error = 'NDK 28.2.13676358 was not found' },
+    @{ Name = 'missing-ndk'; Builds = 0; Installs = 0; Launches = 0; Error = "NDK $testNdkVersion was not found" },
     @{ Name = 'build-failed'; Builds = 1; Installs = 0; Launches = 0; Error = 'Synthetic build failure' },
     @{ Name = 'missing-apk'; Builds = 1; Installs = 0; Launches = 0; Error = 'did not produce its APK' },
     @{ Name = 'install-failed'; Builds = 1; Installs = 1; Launches = 0; Error = 'Installation failed' },
@@ -114,7 +117,7 @@ try {
     ${env:ProgramFiles(x86)} = $null
     foreach ($case in $cases) {
         $global:OtpHarborNativePhoneFixture = @{ Case = $case.Name; Root = $testRoot; Ndk = $testNdk; ProcessQueries = 0; Calls = [Collections.Generic.List[string]]::new() }
-        $revision = if ($case.Name -eq 'missing-ndk') { '27.0.0' } else { '28.2.13676358' }
+        $revision = if ($case.Name -eq 'missing-ndk') { '27.0.0' } else { $testNdkVersion }
         [IO.File]::WriteAllText((Join-Path $testNdk 'source.properties'), "Pkg.Revision = $revision")
         $failure = $null
         try { & $testInstaller | Out-Null } catch { $failure = $_.Exception.Message }

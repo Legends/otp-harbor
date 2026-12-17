@@ -23,6 +23,8 @@ jobs:
           global-json-file: global.json
           cache: true
           cache-dependency-path: |
+            Directory.Build.props
+            Directory.Packages.props
             **/*.csproj
             **/packages.lock.json
             NuGet.config

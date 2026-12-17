@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>OTP Harbor</vendor>
+  <action id="io.github.legends.otp-harbor.unlock">
+    <description>Unlock OTP Harbor</description>
+    <description xml:lang="de">OTP Harbor entsperren</description>
+    <description xml:lang="es">Desbloquear OTP Harbor</description>
+    <description xml:lang="fr">Déverrouiller OTP Harbor</description>
+    <message>Authenticate to unlock OTP Harbor or approve a security change.</message>
+    <message xml:lang="de">Authentifiziere dich, um OTP Harbor zu entsperren oder eine Sicherheitsänderung zu bestätigen.</message>
+    <message xml:lang="es">Autentícate para desbloquear OTP Harbor o aprobar un cambio de seguridad.</message>
+    <message xml:lang="fr">Authentifiez-vous pour déverrouiller OTP Harbor ou approuver une modification de sécurité.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

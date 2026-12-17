@@ -27,16 +27,9 @@ fi
 export AVALONIA_GLOBAL_SCALE_FACTOR="$scale_factor"
 
 cd -- "$repository_root"
-if ! dotnet --version >/dev/null 2>&1; then
-    for candidate in "${DOTNET_ROOT:-$HOME/.dotnet}/dotnet" "$HOME/.dotnet/dotnet" \
-        "${XDG_DATA_HOME:-$HOME/.local/share}"/otp-harbor/flatpak-setup/dotnet-*/dotnet; do
-        if [[ -x "$candidate" ]] && "$candidate" --version >/dev/null 2>&1; then
-            export DOTNET_ROOT="${candidate%/dotnet}"
-            export PATH="$DOTNET_ROOT:$PATH"
-            break
-        fi
-    done
-fi
+DOTNET_ROOT="$(bash "$repository_root/scripts/shared/resolve-linux-sdk.sh" "${1:-}")"
+export DOTNET_ROOT
+export PATH="$DOTNET_ROOT:$PATH"
 
 restore_options=()
 if [[ "${1:-}" == --offline ]]; then

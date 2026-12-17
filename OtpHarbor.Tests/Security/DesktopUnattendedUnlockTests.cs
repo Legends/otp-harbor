@@ -6,11 +6,51 @@ using TOTP.Core.Security.Interfaces;
 using TOTP.Core.Security;
 using TOTP.Core.Security.Models;
 using TOTP.Infrastructure.Security;
+using TOTP.Platform.Linux.Security;
 
 namespace TOTP.Tests.Security;
 
 public sealed partial class DesktopUnattendedUnlockTests
 {
+    [Fact]
+    public async Task RetainedPin_SaveFailureAfterRevocationCanBeRetried()
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        var secrets = new MemorySecrets();
+        var adapter = new SecretStoreUnattendedUnlock(secrets, PlatformQuickUnlockContract.LinuxUnattendedProvider,
+            NullLogger<SecretStoreUnattendedUnlock>.Instance);
+        using var pin = new LinuxSessionPinUnlock((_, _) => Task.FromResult<string?>("124358"));
+        var registeredPin = (await pin.RegisterAsync(new byte[32], cancellation)).Value;
+        using var store = new EnvelopeStore { Snapshot = AuthorizationEnvelopeV2CodecTests.CreateEnvelope() with
+        {
+            QuickUnlockWrapper = registeredPin
+        } };
+        var password = new Mock<IMasterPasswordService>();
+        password.Setup(service => service.UnwrapKeyV2Async(
+                It.IsAny<PasswordKeyWrapperV2>(), "synthetic", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => new byte[32]);
+        var verifier = new Mock<IStoredVaultKeyVerifier>();
+        verifier.Setup(service => service.VerifyAsync(It.IsAny<ReadOnlyMemory<byte>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Ok(VaultKeyVerificationStatus.Verified));
+        using var enrollment = new PlatformUnattendedUnlockEnrollment(store, password.Object, verifier.Object, adapter,
+            [adapter, pin], NullLogger<PlatformUnattendedUnlockEnrollment>.Instance);
+
+        Assert.True((await enrollment.EnableAsync("synthetic", cancellation)).IsSuccess);
+        var stale = store.Snapshot!.QuickUnlockWrapper!;
+        store.FailSave = true;
+        Assert.True((await enrollment.RestorePinAsync("synthetic", cancellation)).IsFailed);
+        Assert.True(PlatformQuickUnlockContract.IsSupportedUnattendedWrapper(store.Snapshot.QuickUnlockWrapper));
+        Assert.Single(secrets.Values);
+        using var rejected = (await adapter.TryUnlockAsync(stale, cancellation)).Value;
+        Assert.Equal(PlatformQuickUnlockStatus.KeyNotFound, rejected.Status);
+
+        store.FailSave = false;
+        using var restored = (await enrollment.RestorePinAsync("synthetic", cancellation)).Value;
+        Assert.NotNull(restored);
+        Assert.Equal(registeredPin.KeyReference, store.Snapshot.QuickUnlockWrapper!.KeyReference);
+        Assert.Empty(secrets.Values);
+    }
+
     [Theory]
     [InlineData(PlatformQuickUnlockContract.MacOSUnattendedProvider)]
     [InlineData(PlatformQuickUnlockContract.LinuxUnattendedProvider)]
@@ -161,11 +201,13 @@ public sealed partial class DesktopUnattendedUnlockTests
     private sealed class EnvelopeStore : IAuthorizationEnvelopeStore
     {
         public AuthorizationEnvelopeV2? Snapshot = AuthorizationEnvelopeV2CodecTests.CreateEnvelope();
+        public bool FailSave { get; set; }
         public Task<Result<AuthorizationEnvelopeV2?>> LoadAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(Result.Ok<AuthorizationEnvelopeV2?>(Clone(Snapshot!)));
         public Task<Result> SaveAsync(AuthorizationEnvelopeV2 envelope, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (FailSave) return Task.FromResult(Result.Fail("synthetic save failure"));
             Snapshot = Clone(envelope);
             return Task.FromResult(Result.Ok());
         }

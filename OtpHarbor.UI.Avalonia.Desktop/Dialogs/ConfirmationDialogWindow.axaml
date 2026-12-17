@@ -7,32 +7,16 @@
     xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
     x:DataType="dialogs:ConfirmationDialogViewModel"
     CanResize="False"
-    Classes="dialog"
+    Classes="dialog desktop-frame"
     Classes.account-delete="{Binding HasAccount}"
     Classes.destructive="{Binding IsDestructive}"
     ShowInTaskbar="False"
     SizeToContent="Height"
     Width="520"
     BorderBrush="Transparent"
-    BorderThickness="0"
-    CornerRadius="{DynamicResource RadiusDialog}"
-    WindowDecorations="None"
     WindowStartupLocation="CenterOwner"
     Title="{DynamicResource AppTitle}">
     <Window.Styles>
-        <Style Selector="Window.account-delete">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="TransparencyLevelHint" Value="Transparent" />
-        </Style>
-        <Style Selector="Border.dialog-frame.account-delete">
-            <Setter Property="Background" Value="{DynamicResource BrushDialogSurface}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushDialogBorder}" />
-            <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="BoxShadow" Value="{DynamicResource ElevationCard}" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusDialog}" />
-        </Style>
         <Style Selector="Grid.dialog-content">
             <Setter Property="RowSpacing" Value="16" />
         </Style>
@@ -71,7 +55,7 @@
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
     </Window.Styles>
-    <Border x:Name="DeleteAccountDialogFrame" Classes="dialog-frame" Classes.account-delete="{Binding HasAccount}" Padding="22">
+    <Border x:Name="DeleteAccountDialogFrame" Classes="desktop-dialog-outline" Classes.account-delete="{Binding HasAccount}" Padding="22">
         <Grid Classes="dialog-content" RowDefinitions="Auto,Auto">
             <ScrollViewer x:Name="DialogContentScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <Panel>

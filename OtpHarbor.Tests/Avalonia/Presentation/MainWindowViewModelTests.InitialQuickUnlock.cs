@@ -98,7 +98,7 @@ public sealed partial class MainWindowViewModelTests
         Assert.NotNull(offered);
         Assert.Equal(localization.GetString(AvaloniaStringKeys.InitialQuickUnlockTitle), offered.Title);
         Assert.Equal(localization.GetString(AvaloniaStringKeys.InitialQuickUnlockDescription), offered.Message);
-        Assert.Equal(localization.GetString(AvaloniaStringKeys.EnableQuickUnlock), offered.ConfirmText);
+        Assert.Equal(sut.QuickUnlockChoiceText, offered.ConfirmText);
         Assert.Equal(localization.GetString(AvaloniaStringKeys.NotNow), offered.CancelText);
         Assert.Equal(localization.GetString(AvaloniaStringKeys.QuickUnlockEnrollmentFailed), sut.StatusText);
         Assert.True(sut.IsShellVisible);
@@ -206,6 +206,25 @@ public sealed partial class MainWindowViewModelTests
 
         context.Dialogs.Verify(value => value.ConfirmAsync(It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()), Times.Once);
         context.Authorization.Verify(value => value.CompleteInitialQuickUnlockSetupAsync(null, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FirstPasswordSetup_PinCanBeSelectedWithOrWithoutSystemAuthentication(bool systemAvailable)
+    {
+        var context = CreateInitialSetup(systemAvailable, false);
+        using var sut = context.Sut;
+        context.Authorization.Setup(x => x.IsUnlockMethodAvailableAsync(PreferredUnlockMethod.AppPin)).ReturnsAsync(true);
+        context.Dialogs.Setup(x => x.ChooseAsync(It.IsAny<ChoiceDialogRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ChoiceDialogResult.Secondary);
+        context.Dialogs.Setup(x => x.ConfirmAsync(It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        await sut.InitializeAsync();
+        await sut.FinishOnboardingAsync();
+        await CreateFirstPasswordAsync(sut);
+        context.Authorization.Verify(x => x.CompleteInitialQuickUnlockSetupAsync(
+            PreferredUnlockMethod.AppPin, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     private static async Task CreateFirstPasswordAsync(MainWindowViewModel sut)

@@ -62,7 +62,6 @@ $arguments = @(
     "publish",
     $projectPath,
     "--configuration", "Release",
-    "--framework", "net10.0-android",
     "--no-restore",
     "--nologo",
     "--verbosity", "minimal",
@@ -85,7 +84,10 @@ try {
         if ([string]::IsNullOrWhiteSpace($NdkDirectory)) { throw 'NativeAOT release publishing requires -NdkDirectory.' }
         $releaseNdk = (Resolve-Path -LiteralPath $NdkDirectory).Path
         $releaseNdkProperties = Get-Content (Join-Path $releaseNdk 'source.properties') -Raw
-        if ($releaseNdkProperties -notmatch '(?m)^Pkg\.Revision\s*=\s*28\.2\.13676358\s*$') { throw 'The NativeAOT release requires the validated NDK 28.2.13676358.' }
+        $releaseNdkVersion = (Get-Content (Join-Path $repositoryRoot 'scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).android.ndk
+        if ($releaseNdkProperties -notmatch "(?m)^Pkg\.Revision\s*=\s*$([regex]::Escape($releaseNdkVersion))\s*$") {
+            throw "The NativeAOT release requires the validated NDK $releaseNdkVersion."
+        }
         $releaseNdkHost = if ($IsWindows) { 'windows-x86_64' } elseif ($IsMacOS) { 'darwin-x86_64' } else { 'linux-x86_64' }
         $releaseCompilerPath = Join-Path $releaseNdk "toolchains/llvm/prebuilt/$releaseNdkHost/bin"
         if (-not (Test-Path -LiteralPath $releaseCompilerPath -PathType Container)) { throw 'The NativeAOT host compiler is missing.' }

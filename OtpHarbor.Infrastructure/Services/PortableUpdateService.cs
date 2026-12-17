@@ -30,7 +30,7 @@ public sealed class PortableUpdateService(
             return Result.Ok(new PortableUpdateCheckResult(PortableUpdateCheckStatus.Disabled));
 
         var distributionMode = configuration["AutoUpdate:DistributionMode"] ?? "direct";
-        if (distributionMode is "package-manager" or "store")
+        if (IsPackageManaged(distributionMode))
             return Result.Ok(new PortableUpdateCheckResult(PortableUpdateCheckStatus.Disabled));
         if (!string.Equals(distributionMode, "direct", StringComparison.Ordinal))
             return FailCheck(
@@ -129,6 +129,9 @@ public sealed class PortableUpdateService(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(offer);
+        if (IsPackageManaged(configuration["AutoUpdate:DistributionMode"]))
+            return Result.Fail("The package manager handles updates for this installation.");
+
         var publicKey = configuration["AutoUpdate:PublicKey"];
         if (!TryHttpsUri(offer.ArtifactUri.AbsoluteUri, out _)
             || string.IsNullOrWhiteSpace(publicKey)
@@ -257,6 +260,8 @@ public sealed class PortableUpdateService(
             CryptographicOperations.ZeroMemory(buffer);
         }
     }
+
+    private static bool IsPackageManaged(string? mode) => mode is "package-manager" or "store";
 
     private static bool TryHttpsUri(string? value, out Uri uri)
     {

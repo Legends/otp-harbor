@@ -5,7 +5,7 @@ namespace TOTP.Platform.MacOS.Security;
 
 public sealed partial class MacOSKeychainNative(bool requireUserPresence = true) : IMacOSKeychainNative
 {
-    private const string ServiceName = "io.github.legends.totpmanager.quick-unlock";
+    private const string ServiceName = "io.github.legends.otp-harbor.quick-unlock";
     private const uint Utf8Encoding = 0x08000100;
     private const int Success = 0;
     private const int DuplicateItem = -25299;

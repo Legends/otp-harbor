@@ -43,8 +43,12 @@ shared mount can be used as the input to the sync:
     -MountedRepository /mnt/otp-harbor
 ```
 
-The VM requires `openssh-server`, `rsync`, `tar`, and the .NET 10 SDK. The
-runner automatically uses `%USERPROFILE%\.ssh\legends` when that key exists.
+The VM requires `openssh-server`, `rsync`, `tar`, and Python 3. The launcher
+reads the SDK version from the synced checkout's `global.json`. On x86-64 Ubuntu,
+if the active SDK differs, it reuses a matching user-local SDK or downloads the
+Microsoft archive and verifies its pinned SHA-512 before installation.
+Provisioning uses `curl`, `flock`, and `sha512sum`. The system SDK can stay installed.
+The runner automatically uses `%USERPROFILE%\.ssh\legends` when that key exists.
 Use another identity explicitly when needed:
 
 ```powershell
@@ -58,6 +62,55 @@ prompt for a password, and a missing or rejected key fails immediately.
 The VM's persistent address and outbound NAT configuration are documented in
 [`UBUNTU_HYPERV_NETWORK.md`](UBUNTU_HYPERV_NETWORK.md). Use the repair helpers there instead of
 depending on the changing Hyper-V Default Switch address.
+
+### Reopen an existing Ubuntu build
+
+After deploying once with `Sync-Restore-Run-AvaloniaLinuxVm.ps1`, use the launcher to reopen the
+same build for tests such as **Settings → Security → App Lock**. It uses the deployed build and
+the signed-in desktop session. Pass `-Configuration Debug` if you deployed Debug.
+
+```powershell
+./scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1
+```
+
+The launch, synchronization and transfer scripts read the Ubuntu address and SSH port from
+[`scripts/shared/toolchain.json`](../../scripts/shared/toolchain.json). The camera bridge uses the
+same SSH endpoint and its own loopback forwarding port from that file.
+
+### Windows webcam in Ubuntu Camera
+
+Use a signed-in Ubuntu desktop session, Windows PowerShell 7 (`pwsh`), and FFmpeg on both hosts.
+The Windows FFmpeg build must support DirectShow and `libx264`. The bridge defaults to the BisonCam
+at 640×480. Use `-CameraName` for another DirectShow camera that supports MJPEG at 640×480 and 30 fps.
+Set `-FfmpegExecutable` to the Windows executable path if FFmpeg is unavailable on `PATH`.
+
+After booting Ubuntu, prepare the test device once from its desktop terminal if `/dev/video42`
+is absent. The Ubuntu test VM kernel includes `v4l2loopback`. Install the guest `ffmpeg`, `acl`,
+and PipeWire tools if the corresponding commands are missing.
+
+```bash
+sudo modprobe v4l2loopback video_nr=42 card_label=OTP-Harbor-test exclusive_caps=1 &&
+sudo udevadm settle &&
+sudo setfacl -m "u:$USER:rw" /dev/video42
+```
+
+Start the bridge from the Windows repository root and leave that terminal open.
+
+```powershell
+./scripts/testing/linux/Invoke-HyperVCamera.ps1
+```
+
+When it reports ready, open **Camera** in Ubuntu and select **OTP Harbor Hyper-V Camera** if
+the app lists multiple cameras. To disable the bridge, press Ctrl+C in the start terminal or run
+the following from a second Windows PowerShell terminal.
+
+```powershell
+./scripts/testing/linux/Invoke-HyperVCamera.ps1 -Action Stop
+```
+
+Stopping releases the Windows webcam and removes the temporary PipeWire source. The loopback
+device stays loaded for another test. The bridge sends video only over the SSH tunnel with
+loopback listeners on both machines. It does not record images or set camera portal permissions.
 
 ## Ubuntu WSL2/WSLg — fast Linux development test
 

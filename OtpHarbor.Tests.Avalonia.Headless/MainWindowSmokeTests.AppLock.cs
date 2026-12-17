@@ -33,8 +33,10 @@ public sealed partial class MainWindowSmokeTests
         var settings = new TestSettingsService();
         var strings = new AvaloniaStringCatalog();
         var localization = new AvaloniaLocalizationService(window.Resources, strings);
-        using var model = new AuthorizationSettingsViewModel(new LayoutAuthorization(), new LayoutDialogs(),
-            localization, new PasswordValidationService(), settingsService: settings, unattendedUnlock: new LayoutUnattended());
+        var service = new LayoutAuthorization { SupportsAppPin = width == 520 };
+        var unattended = new LayoutUnattended();
+        using var model = new AuthorizationSettingsViewModel(service, new LayoutDialogs(),
+            localization, new PasswordValidationService(), settingsService: settings, unattendedUnlock: unattended);
         try
         {
             window.Show();
@@ -49,9 +51,16 @@ public sealed partial class MainWindowSmokeTests
             Assert.Contains("settings-card", panel.Classes);
             Assert.Same(model.ToggleAppLockCommand, button.Command);
             var scroller = window.FindControl<ScrollViewer>("SecuritySettingsScroll")!;
-            foreach (var enabled in new[] { true, false })
+            foreach (var (enabled, keyringAvailable, description) in new[]
+            {
+                (true, true, AvaloniaStringKeys.AppLockEnabledDescription),
+                (true, false, AvaloniaStringKeys.AppLockLinuxKeyringUnavailable),
+                (false, false, AvaloniaStringKeys.AppLockDisabledDescription)
+            })
             {
                 settings.Current.AppLockEnabled = enabled;
+                unattended.Availability = keyringAvailable
+                    ? PlatformQuickUnlockAvailability.Available : PlatformQuickUnlockAvailability.NotConfigured;
                 await model.RefreshAsync();
                 foreach (var locale in new[] { "en", "de", "fr", "es" })
                 {
@@ -60,9 +69,14 @@ public sealed partial class MainWindowSmokeTests
                     var culture = CultureInfo.GetCultureInfo(locale);
                     Assert.Equal(strings.Get(enabled ? AvaloniaStringKeys.DisableAppLock : AvaloniaStringKeys.EnableAppLock, culture), AutomationProperties.GetName(button));
                     Assert.Contains(panel.GetVisualDescendants().OfType<TextBlock>(), text => text.Text ==
-                        strings.Get(enabled ? AvaloniaStringKeys.AppLockEnabledDescription : AvaloniaStringKeys.AppLockDisabledDescription, culture));
-                    Assert.All(host.GetVisualDescendants().OfType<RadioButton>(), control => Assert.Equal(enabled, control.IsEffectivelyEnabled));
-                    Assert.True(button.IsEnabled);
+                        strings.Get(description, culture));
+                    var choices = host.GetVisualDescendants().OfType<RadioButton>().ToArray();
+                    var pin = Assert.Single(choices, control => control.Name == "PinUnlockChoice");
+                    Assert.Equal(service.SupportsAppPin, pin.IsEffectivelyVisible);
+                    if (service.SupportsAppPin)
+                        Assert.Equal(strings.Get(AvaloniaStringKeys.AppPinTitle, culture), AutomationProperties.GetName(pin));
+                    Assert.All(choices.Where(control => control.IsEffectivelyVisible), control => Assert.Equal(enabled, control.IsEffectivelyEnabled));
+                    Assert.Equal(!enabled || keyringAvailable, button.IsEffectivelyEnabled);
                     Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
                     button.BringIntoView();
                     window.UpdateLayout();
@@ -84,7 +98,9 @@ public sealed partial class MainWindowSmokeTests
         public AuthorizationState State { get; } = new();
         public Task InitializeAsync() => Task.CompletedTask;
         public Task<bool> IsHelloAvailableAsync() => Task.FromResult(true);
-        public Task<bool> IsUnlockMethodAvailableAsync(PreferredUnlockMethod method) => Task.FromResult(false);
+        public bool SupportsAppPin { get; init; }
+        public Task<bool> IsUnlockMethodAvailableAsync(PreferredUnlockMethod method) =>
+            Task.FromResult(method == PreferredUnlockMethod.AppPin && SupportsAppPin);
         public Task<AuthorizationResult> TryUnlockOnStartupAsync() => throw new NotSupportedException();
         public Task<AuthorizationResult> TryUnlockOnStartupAsync(CancellationToken token) => throw new NotSupportedException();
         public Task<AuthorizationResult> TryUnlockWithPasswordAsync(string password) => throw new NotSupportedException();
@@ -107,8 +123,9 @@ public sealed partial class MainWindowSmokeTests
 
     private sealed class LayoutUnattended : IPlatformUnattendedUnlock
     {
-        public string ProviderId => "layout-only";
-        public Task<PlatformQuickUnlockAvailability> GetAvailabilityAsync(CancellationToken token = default) => Task.FromResult(PlatformQuickUnlockAvailability.Available);
+        public string ProviderId => PlatformQuickUnlockContract.LinuxUnattendedProvider;
+        public PlatformQuickUnlockAvailability Availability { get; set; } = PlatformQuickUnlockAvailability.Available;
+        public Task<PlatformQuickUnlockAvailability> GetAvailabilityAsync(CancellationToken token = default) => Task.FromResult(Availability);
         public Task<Result<PlatformQuickUnlockWrapperV2>> RegisterAsync(ReadOnlyMemory<byte> key, CancellationToken token = default) => throw new NotSupportedException();
         public Task<Result<PlatformQuickUnlockAttempt>> TryUnlockAsync(PlatformQuickUnlockWrapperV2 wrapper, CancellationToken token = default) => throw new NotSupportedException();
         public Task<Result> RemoveAsync(PlatformQuickUnlockWrapperV2 wrapper, CancellationToken token = default) => throw new NotSupportedException();

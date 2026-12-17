@@ -67,7 +67,10 @@ if ($ForceBuild -and $FastDeploy) {
 . (Join-Path $PSScriptRoot '../shared/Testing.Common.ps1')
 $repositoryRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
 $projectPath = Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj'
-$debugOutputRoot = Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Android\bin\Debug\net10.0-android'
+[xml]$buildProperties = Get-Content (Join-Path $repositoryRoot 'Directory.Build.props') -Raw
+$framework = $buildProperties.Project.PropertyGroup.OtpHarborAndroidTargetFramework.Replace(
+    '$(OtpHarborTargetFramework)', $buildProperties.Project.PropertyGroup.OtpHarborTargetFramework)
+$debugOutputRoot = Join-Path $repositoryRoot "OtpHarbor.UI.Avalonia.Android/bin/Debug/$framework"
 $packageName = 'io.github.legends.otpharbor.debug'
 $deviceWasSupplied = $PSBoundParameters.ContainsKey('Device')
 if ($deviceWasSupplied) {

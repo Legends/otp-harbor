@@ -1,0 +1,4 @@
+#%PAM-1.0
+# Local fingerprint enrollment is managed by the distribution's fprintd service.
+auth    required    pam_fprintd.so max-tries=3 timeout=30
+account required    pam_unix.so

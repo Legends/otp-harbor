@@ -352,6 +352,7 @@
   <data name="UnlockRejected" xml:space="preserve"><value>Incorrect master password.</value></data>
   <data name="UnlockTooManyAttempts" xml:space="preserve"><value>Too many attempts. Wait before trying again.</value></data>
   <data name="UnlockWithQuickUnlock" xml:space="preserve"><value>Unlock using Biometric ID</value></data>
+  <data name="UnlockWithLinuxQuickUnlock" xml:space="preserve"><value>Unlock with Linux secure authentication</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>Signed update {0} is available. Download starts only when you choose Download.</value></data>
   <data name="UpdateAvailableOnStartup" xml:space="preserve"><value>Signed update {0} is available. Open Settings → About to review it.</value></data>
   <data name="UpdateCheckCancelled" xml:space="preserve"><value>Update check cancelled.</value></data>
@@ -375,11 +376,13 @@
   <data name="UpdateResponseIncomplete" xml:space="preserve"><value>The update response was incomplete. No download was started.</value></data>
   <data name="UseMasterPassword" xml:space="preserve"><value>Unlock with master password</value></data>
   <data name="ReturnToQuickUnlock" xml:space="preserve"><value>Back to biometric unlock</value></data>
+  <data name="ReturnToLinuxQuickUnlock" xml:space="preserve"><value>Back to Linux secure authentication</value></data>
   <data name="UsePasswordAtStartup" xml:space="preserve"><value>Use password at startup</value></data>
   <data name="ValidatingSecurely" xml:space="preserve"><value>Validating securely…</value></data>
   <data name="VaultConfigured" xml:space="preserve"><value>Your protected vault is ready.</value></data>
   <data name="VaultLockedPassword" xml:space="preserve"><value>Vault locked. Enter your master password to continue.</value></data>
   <data name="VaultLockedQuickUnlock" xml:space="preserve"><value>Unlock using Biometric ID or your master password.</value></data>
+  <data name="VaultLockedLinuxQuickUnlock" xml:space="preserve"><value>Unlock with Linux secure authentication or your master password.</value></data>
   <data name="VaultLockedTitle" xml:space="preserve"><value>Vault locked</value></data>
   <data name="VaultUnlocked" xml:space="preserve"><value>Vault unlocked.</value></data>
   <data name="VerifyAppcast" xml:space="preserve"><value>Check for updates</value></data>
@@ -387,6 +390,7 @@
   <data name="Yes" xml:space="preserve"><value>yes</value></data>
   <data name="AppLockEnabledDescription" xml:space="preserve"><value>Require authentication when opening OTP Harbor and whenever the app locks.</value></data>
   <data name="AppLockUnavailable" xml:space="preserve"><value>App lock must stay enabled because secure storage for opening the app without authentication is unavailable.</value></data>
+  <data name="AppLockLinuxKeyringUnavailable" xml:space="preserve"><value>App lock must stay enabled because the Linux desktop keyring is unavailable.</value></data>
   <data name="DiagnosticDescription" xml:space="preserve"><value>Current environment and configuration for support and troubleshooting.</value></data>
   <data name="DiagnosticDetails" xml:space="preserve"><value>Detailed support information</value></data>
   <data name="DiagnosticDisplayLabel" xml:space="preserve"><value>Display</value></data>
@@ -427,6 +431,9 @@
   <data name="SecurityQuickUnlockTitle" xml:space="preserve"><value>Biometric ID</value></data>
   <data name="SecurityQuickUnlockWindowsHelp" xml:space="preserve"><value>Unlock with Windows Hello (fingerprint, face or PIN).</value></data>
   <data name="SecurityQuickUnlockMacHelp" xml:space="preserve"><value>Unlock with Touch ID.</value></data>
+  <data name="SecurityLinuxQuickUnlockTitle" xml:space="preserve"><value>Linux secure authentication</value></data>
+  <data name="SecurityLinuxQuickUnlockHelp" xml:space="preserve"><value>Use your desktop’s authentication prompt, or the fingerprint or security key configured by your administrator.</value></data>
+  <data name="SecurityLinuxQuickUnlockRecoveryNotice" xml:space="preserve"><value>Linux secure authentication is optional. Your master password remains the recovery method.</value></data>
   <data name="SecurityQuickUnlockOtherHelp" xml:space="preserve"><value>Unlock using your desktop’s secure authentication.</value></data>
   <data name="SecurityPasswordOnly" xml:space="preserve"><value>Password only</value></data>
   <data name="SecurityPasswordOnlyHelp" xml:space="preserve"><value>Use your master password to unlock.</value></data>
@@ -487,4 +494,10 @@
   <data name="AutomaticBackupAccessAvailable" xml:space="preserve"><value>Available</value></data>
   <data name="AutomaticBackupAccessUnavailable" xml:space="preserve"><value>Unavailable</value></data>
   <data name="AutomaticBackupAccessUnknown" xml:space="preserve"><value>Not checked yet</value></data>
+  <data name="AppPinTitle" xml:space="preserve"><value>App PIN</value></data>
+  <data name="AppPinHelp" xml:space="preserve"><value>Choose a PIN of 6–12 digits. Enter your master password once after each restart.</value></data>
+  <data name="AppPinUnlock" xml:space="preserve"><value>Unlock with app PIN</value></data>
+  <data name="ConfirmAppPin" xml:space="preserve"><value>Confirm app PIN</value></data>
+  <data name="AppPinMismatch" xml:space="preserve"><value>The PINs do not match.</value></data>
+  <data name="LinuxQuickUnlockUnavailable" xml:space="preserve"><value>Linux secure authentication requires a desktop session that can show a PolicyKit prompt and an unlocked keyring.</value></data>
 </root>

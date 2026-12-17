@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
+using TOTP.Avalonia.Desktop.Controls;
 
 namespace TOTP.Avalonia.Desktop.Dialogs;
 
@@ -8,6 +9,7 @@ public partial class PasswordDialogWindow : Window
     public PasswordDialogWindow()
     {
         InitializeComponent();
+        DesktopWindowFrame.Attach(this, PasswordDialogFrame);
     }
 
     protected override void OnOpened(EventArgs e)

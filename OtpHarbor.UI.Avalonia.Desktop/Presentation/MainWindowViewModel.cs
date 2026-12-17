@@ -99,6 +99,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         _startupCoordinator = startupCoordinator ?? throw new ArgumentNullException(nameof(startupCoordinator));
         _authorizationService = authorizationService ?? throw new ArgumentNullException(nameof(authorizationService));
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _localization.CultureChanged += LocalizationCultureChanged;
         _dialogs = dialogs;
         _legacyVaultRecovery = legacyVaultRecovery;
         Notification = new NotificationState();
@@ -322,6 +323,23 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     public bool IsUnlockVisible => IsQuickUnlockVisible || IsPasswordUnlockVisible;
 
+    private bool PinPreferred => _authorizationService.State?.PreferredUnlockMethod == PreferredUnlockMethod.AppPin;
+    public string QuickUnlockActionText => _localization.GetString(PinPreferred ? AvaloniaStringKeys.AppPinUnlock : OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.UnlockWithLinuxQuickUnlock
+        : AvaloniaStringKeys.UnlockWithQuickUnlock);
+
+    public string ReturnToQuickUnlockText => _localization.GetString(PinPreferred ? AvaloniaStringKeys.AppPinUnlock : OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.ReturnToLinuxQuickUnlock
+        : AvaloniaStringKeys.ReturnToQuickUnlock);
+
+    public string QuickUnlockChoiceText => _localization.GetString(OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.SecurityLinuxQuickUnlockTitle
+        : AvaloniaStringKeys.EnableQuickUnlock);
+
+    public string VaultLockedQuickUnlockText => _localization.GetString(OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.VaultLockedLinuxQuickUnlock
+        : AvaloniaStringKeys.VaultLockedQuickUnlock);
+
     public bool IsBiometricUnlockVisible => IsQuickUnlockVisible && IsQuickUnlockAvailable && !IsPasswordUnlockVisible;
     public bool IsPasswordUnlockLinkVisible => IsQuickUnlockVisible && !IsPasswordUnlockVisible;
     public bool IsReturnToBiometricUnlockVisible => IsQuickUnlockVisible && IsQuickUnlockAvailable && IsPasswordUnlockVisible;
@@ -490,7 +508,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
                 AvaloniaStartupOutcome.ReadyForUnlock =>
                     (_localization.GetString(AvaloniaStringKeys.StartupEnterMasterPassword), false, NotificationSeverity.Information),
                 AvaloniaStartupOutcome.ReadyForQuickUnlock =>
-                    (_localization.GetString(AvaloniaStringKeys.VaultLockedQuickUnlock), false, NotificationSeverity.Information),
+                    (VaultLockedQuickUnlockText, false, NotificationSeverity.Information),
                 AvaloniaStartupOutcome.ReadyForPasswordFallback =>
                     (_localization.GetString(AvaloniaStringKeys.QuickUnlockFallback), false, NotificationSeverity.Warning),
                 AvaloniaStartupOutcome.ReadyUnlocked =>
@@ -584,6 +602,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         if (_idleLockPolicy is not null)
             _idleLockPolicy.ApplicationLocked -= OnAutomaticLock;
         _lifetime.Cancel();
+        _localization.CultureChanged -= LocalizationCultureChanged;
         _lifetime.Dispose();
         Notification.Dispose();
         SettingsNotification.Dispose();
@@ -790,14 +809,18 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         IsShellVisible = false;
         IsAccountListVisible = false;
         var quickUnlockPreferred = _authorizationService.State is { } state
-            && state.PreferredUnlockMethod == PreferredUnlockMethod.PlatformQuickUnlock;
+            && state.PreferredUnlockMethod is PreferredUnlockMethod.PlatformQuickUnlock or PreferredUnlockMethod.AppPin;
+        OnPropertyChanged(nameof(QuickUnlockActionText));
+        OnPropertyChanged(nameof(ReturnToQuickUnlockText));
         IsQuickUnlockVisible = true;
         IsPasswordUnlockVisible = !quickUnlockPreferred;
         IsPasswordSetupVisible = false;
         QuickUnlockMessage = string.Empty;
         StatusText = _localization.GetString(
             quickUnlockPreferred
-                ? AvaloniaStringKeys.VaultLockedQuickUnlock
+                ? (PinPreferred ? AvaloniaStringKeys.AppPinUnlock : OperatingSystem.IsLinux()
+                    ? AvaloniaStringKeys.VaultLockedLinuxQuickUnlock
+                    : AvaloniaStringKeys.VaultLockedQuickUnlock)
                 : AvaloniaStringKeys.VaultLockedPassword);
         StatusSeverity = NotificationSeverity.Information;
         if (quickUnlockPreferred)
@@ -822,7 +845,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
                 return;
             }
 
-            if (result == AuthorizationResult.PasswordRequired
+            if (result is AuthorizationResult.PasswordRequired or AuthorizationResult.TooManyAttempts
                 || _authorizationService.State.PreferredUnlockMethod == PreferredUnlockMethod.Password)
             {
                 await UsePasswordFallbackAsync();
@@ -1120,6 +1143,14 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         NotifyQuickUnlockCommands();
     }
 
+    private void LocalizationCultureChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(QuickUnlockActionText));
+        OnPropertyChanged(nameof(ReturnToQuickUnlockText));
+        OnPropertyChanged(nameof(QuickUnlockChoiceText));
+        OnPropertyChanged(nameof(VaultLockedQuickUnlockText));
+    }
+
     private int InvalidateQuickUnlockAvailability()
     {
         var revision = ++_quickUnlockAvailabilityRevision;
@@ -1132,7 +1163,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         var isAvailable = false;
         try
         {
-            isAvailable = await _authorizationService.IsHelloAvailableAsync();
+            isAvailable = PinPreferred ? await _authorizationService.IsUnlockMethodAvailableAsync(PreferredUnlockMethod.AppPin)
+                : await _authorizationService.IsHelloAvailableAsync();
         }
         catch
         {

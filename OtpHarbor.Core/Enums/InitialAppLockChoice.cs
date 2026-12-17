@@ -5,5 +5,6 @@ public enum InitialAppLockChoice
     MasterPassword,
     StrongBiometrics,
     DeviceScreenLock,
-    AppLockDisabled
+    AppLockDisabled,
+    AppPin
 }

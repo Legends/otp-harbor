@@ -20,7 +20,7 @@ public sealed class DesktopUnlockInteractionTests
         Assert.Equal("{Binding IsBiometricUnlockVisible}", biometric.Attribute("IsVisible")?.Value);
         Assert.Equal("{Binding QuickUnlockCommand}", biometric.Attribute("Command")?.Value);
         Assert.Equal("{Binding IsQuickUnlockAvailable}", biometric.Attribute("IsEnabled")?.Value);
-        Assert.Equal("{DynamicResource UnlockWithQuickUnlock}", biometric.Attribute(automation + "AutomationProperties.Name")?.Value);
+        Assert.Equal("{Binding QuickUnlockActionText}", biometric.Attribute(automation + "AutomationProperties.Name")?.Value);
         Assert.Equal("{Binding IsBiometricUnlockVisible}", Named("LockScreenFingerprint").Attribute("IsVisible")?.Value);
         Assert.Equal("{Binding IsBiometricUnlockVisible}", Named("BiometricUnlockHint").Attribute("IsVisible")?.Value);
         Assert.Equal("{Binding !IsBiometricUnlockVisible}", Named("PasswordUnlockHint").Attribute("IsVisible")?.Value);
@@ -33,7 +33,7 @@ public sealed class DesktopUnlockInteractionTests
         Assert.Equal("{Binding IsReturnToBiometricUnlockVisible}", returnLink.Attribute("IsVisible")?.Value);
         Assert.Equal("{Binding ReturnToQuickUnlockCommand}", returnLink.Attribute("Command")?.Value);
         Assert.Equal("{Binding !PasswordUnlock.IsBusy}", returnLink.Attribute("IsEnabled")?.Value);
-        Assert.Equal("{DynamicResource ReturnToQuickUnlock}", returnLink.Attribute(automation + "AutomationProperties.Name")?.Value);
+        Assert.Equal("{Binding ReturnToQuickUnlockText}", returnLink.Attribute(automation + "AutomationProperties.Name")?.Value);
         Assert.Equal("link", returnLink.Attribute("Classes")?.Value);
 
         var card = Named("UnlockCard");

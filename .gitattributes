@@ -2,8 +2,14 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
+/packaging/linux/auth/* text eol=lf
+/scripts/shared/resolve-linux-sdk.sh text eol=lf
+/scripts/shared/linux-x64-sdk.sha512 text eol=lf
+/scripts/shared/Build.Common.sh text eol=lf
+/scripts/testing/linux/run-avalonia-wsl.sh text eol=lf
 /scripts/testing/*.sh text eol=lf
 /scripts/testing/linux/New-OtpHarborLocalFlatpak.sh text eol=lf
+/scripts/testing/linux/Test-OtpHarborFlatpak*.sh text eol=lf
 /scripts/release/shared/Test-MetadataWriter.sh text eol=lf
 /packaging/flatpak/*.desktop text eol=lf
 /packaging/flatpak/*.metainfo.xml text eol=lf

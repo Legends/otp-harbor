@@ -4,7 +4,7 @@ Synchronizes the Windows working tree into an Ubuntu VM-local directory, restore
 and starts the Avalonia desktop application in the VM's active desktop session.
 
 .DESCRIPTION
-Packages tracked and unignored working-tree files without build outputs or Git metadata, transfers them by SSH, synchronizes a guarded VM-local source directory, restores the desktop project, imports the active GNOME/Xwayland or XFCE session environment, and runs a locally versioned Release or Debug build. A configured identity file makes transfer and execution non-interactive.
+Packages tracked and unignored working-tree files without build outputs or Git metadata, transfers them by SSH, synchronizes a guarded VM-local source directory, and restores the desktop project. Starts the locally versioned Release or Debug build through the Ubuntu desktop user's service manager. A configured identity file makes transfer and execution non-interactive.
 
 .EXAMPLE
 .\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1
@@ -20,7 +20,7 @@ Packages tracked and unignored working-tree files without build outputs or Git m
 #>
 [CmdletBinding()]
 param(
-    [string]$VmHost = "192.168.250.10",
+    [string]$VmHost,
     [string]$VmName = "Ubuntu 26.04",
     [string]$VmUser = "bushido",
     [string]$PreferredNetworkAdapter = "Stable RDP",
@@ -30,11 +30,17 @@ param(
     [string]$MountedRepository,
     [string]$VmRepository = "~/source/OTP-Harbor",
     [ValidateSet("Debug", "Release")]
-    [string]$Configuration = "Release"
+    [string]$Configuration = "Release",
+    [ValidateRange(1, 65535)]
+    [int]$SshPort
 )
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
+
+$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../shared/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
+if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
+if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
 function Resolve-GitExecutable {
     param([string]$RequestedExecutable)
@@ -99,7 +105,7 @@ elseif (-not (Test-Path -LiteralPath $SshIdentityFile -PathType Leaf)) {
     throw "The SSH identity file '$SshIdentityFile' was not found."
 }
 
-$sshConnectionOptions = @("-o", "ConnectTimeout=10")
+$sshConnectionOptions = @("-o", "ConnectTimeout=10", "-o", "Port=$SshPort")
 if (-not [string]::IsNullOrWhiteSpace($SshIdentityFile)) {
     $SshIdentityFile = (Resolve-Path -LiteralPath $SshIdentityFile).Path
     $sshConnectionOptions += @(
@@ -326,25 +332,6 @@ fi
 cd -- "$target_root"
 
 user_id="$(id -u)"
-desktop_session_pid=''
-for desktop_process in Xwayland gnome-shell xfce4-session xfce4-panel; do
-    desktop_session_pid="$(pgrep -u "$user_id" -o -x "$desktop_process" || true)"
-    if [[ -n "$desktop_session_pid" ]]; then
-        break
-    fi
-done
-if [[ -n "$desktop_session_pid" && -r "/proc/$desktop_session_pid/environ" ]]; then
-    while IFS= read -r -d '' session_entry; do
-        case "$session_entry" in
-            DISPLAY=*|WAYLAND_DISPLAY=*|XAUTHORITY=*|DBUS_SESSION_BUS_ADDRESS=*|\
-            XDG_RUNTIME_DIR=*|XDG_SESSION_TYPE=*|XDG_CURRENT_DESKTOP=*|\
-            XDG_CONFIG_HOME=*|XDG_DATA_HOME=*|XDG_STATE_HOME=*)
-                export "$session_entry"
-                ;;
-        esac
-    done < "/proc/$desktop_session_pid/environ"
-fi
-
 # .NET 10.0.13 uses XDG_RUNTIME_DIR for user-scoped named mutexes, including
 # NuGet migration synchronization. SSH does not reliably inherit this value
 # from the graphical login, so establish it before the first dotnet command.
@@ -362,6 +349,9 @@ export NUGET_PACKAGES="${NUGET_PACKAGES:-$HOME/.cache/otp-harbor/nuget-packages}
 mkdir -p -- "$DOTNET_CLI_HOME" "$NUGET_PACKAGES"
 chmod 700 -- "$DOTNET_CLI_HOME" "$NUGET_PACKAGES"
 
+DOTNET_ROOT="$(bash "$target_root/scripts/shared/resolve-linux-sdk.sh")"
+export DOTNET_ROOT
+export PATH="$DOTNET_ROOT:$PATH"
 printf 'Restoring the Avalonia desktop project...\n'
 DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet restore \
     OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
@@ -392,22 +382,17 @@ if [[ -z "${XAUTHORITY:-}" || ! -r "$XAUTHORITY" ]]; then
     fi
 fi
 
-printf 'Starting OTP Harbor (%s) on display %s...\n' "$configuration" "$DISPLAY"
 source "$target_root/scripts/shared/Build.Common.sh"
 otp_harbor_cached_build "$target_root" 'Linux VM desktop' "$target_root/OtpHarbor.UI.Avalonia.Desktop/bin/$configuration" -- \
     build OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configuration "$configuration" --no-restore \
     -p:Version="$product_version" -p:InformationalVersion="$informational_version" \
     -p:IncludeSourceRevisionInInformationalVersion=false
+app=$(python3 "$target_root/scripts/testing/linux/register-avalonia-vm-desktop.py" "$configuration" "$DOTNET_ROOT")
+
+printf 'Starting OTP Harbor (%s) on display %s...\n' "$configuration" "$DISPLAY"
 set +e
-dotnet run \
-    --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
-    --configuration "$configuration" \
-    --no-build \
-    --no-restore \
-    -p:Version="$product_version" \
-    -p:InformationalVersion="$informational_version" \
-    -p:IncludeSourceRevisionInInformationalVersion=false
+"$app"
 app_exit_code=$?
 set -e
 

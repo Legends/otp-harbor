@@ -11,7 +11,9 @@ public sealed class AvaloniaHelloPromptWindowHandleProvider(
     private readonly AvaloniaWindowCoordinator _windowCoordinator =
         windowCoordinator ?? throw new ArgumentNullException(nameof(windowCoordinator));
 
-    public string VerificationMessage => localization.GetString(AvaloniaStringKeys.UnlockWithQuickUnlock);
+    public string VerificationMessage => localization.GetString(OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.UnlockWithLinuxQuickUnlock
+        : AvaloniaStringKeys.UnlockWithQuickUnlock);
 
     public IDisposable BeginPrompt()
     {

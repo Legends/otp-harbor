@@ -10,6 +10,8 @@ runs:
         cache: true
         cache-dependency-path: |
           global.json
+          Directory.Build.props
+          Directory.Packages.props
           **/*.csproj
           **/*.sln
           NuGet.config

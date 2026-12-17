@@ -12,6 +12,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      avalonia:
+        patterns: ['Avalonia*', 'SkiaSharp*', 'HarfBuzzSharp*']
+      opencv:
+        patterns: ['OpenCvSharp4*']
+      android-camera:
+        patterns: ['Xamarin.AndroidX.Camera.*']
   - package-ecosystem: dotnet-sdk
     directory: /
     schedule:

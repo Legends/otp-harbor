@@ -13,7 +13,7 @@
     Height="540"
     MinWidth="360"
     MinHeight="540"
-    WindowDecorations="None"
+    Classes="desktop-frame"
     WindowStartupLocation="CenterScreen"
     Icon="avares://TOTP.UI.Avalonia.Desktop/Assets/Icons/app.ico">
 
@@ -79,7 +79,8 @@
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="Auto,*">
+    <Border x:Name="MainWindowFrame" Classes="desktop-window-outline">
+    <Grid x:Name="MainWindowSurface" RowDefinitions="Auto,*">
         <controls:ProductTitleBar
             LockCommand="{Binding LockCommand}"
             ShowLockButton="{Binding IsManualLockVisible}"
@@ -139,7 +140,7 @@
                         <TextBlock Classes="title" TextAlignment="Center" TextWrapping="Wrap"
                                    Text="{DynamicResource VaultLockedTitle}" />
                         <TextBlock x:Name="BiometricUnlockHint" Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
-                                   IsVisible="{Binding IsBiometricUnlockVisible}" Text="{DynamicResource UnlockWithQuickUnlock}" />
+                                   IsVisible="{Binding IsBiometricUnlockVisible}" Text="{Binding QuickUnlockActionText}" />
                         <TextBlock x:Name="PasswordUnlockHint" Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
                                    IsVisible="{Binding !IsBiometricUnlockVisible}" Text="{DynamicResource StartupEnterMasterPassword}" />
                     </StackPanel>
@@ -171,13 +172,13 @@
                                 HorizontalContentAlignment="Stretch"
                                 VerticalContentAlignment="Center"
                                 Padding="10,8"
-                                automation:AutomationProperties.Name="{DynamicResource UnlockWithQuickUnlock}"
+                                automation:AutomationProperties.Name="{Binding QuickUnlockActionText}"
                                 Classes="primary biometric-unlock"
                                 Command="{Binding QuickUnlockCommand}"
                                 IsEnabled="{Binding IsQuickUnlockAvailable}"
                                 IsVisible="{Binding IsBiometricUnlockVisible}"
-                                ToolTip.Tip="{DynamicResource UnlockWithQuickUnlock}">
-                                <TextBlock Text="{DynamicResource UnlockWithQuickUnlock}"
+                                ToolTip.Tip="{Binding QuickUnlockActionText}">
+                                <TextBlock Text="{Binding QuickUnlockActionText}"
                                            Foreground="{DynamicResource BrushTextPrimary}"
                                            FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
                             </Button>
@@ -231,14 +232,14 @@
                                     Command="{Binding ReturnToQuickUnlockCommand}"
                                     IsEnabled="{Binding !PasswordUnlock.IsBusy}"
                                     IsVisible="{Binding IsReturnToBiometricUnlockVisible}"
-                                    automation:AutomationProperties.Name="{DynamicResource ReturnToQuickUnlock}">
+                                    automation:AutomationProperties.Name="{Binding ReturnToQuickUnlockText}">
                                 <shared:SymbolIconLabel Kind="ArrowLeft" IconSize="12"
-                                                        Text="{DynamicResource ReturnToQuickUnlock}" />
+                                                        Text="{Binding ReturnToQuickUnlockText}" />
                             </Button>
                         </StackPanel>
                     </Border>
 
-                    <Border Classes="unlock-card" IsVisible="{Binding IsPasswordSetupVisible}">
+                    <Border x:Name="PasswordSetupCard" Classes="unlock-card" IsVisible="{Binding IsPasswordSetupVisible}">
                         <ContentControl Content="{Binding PasswordSetup}">
                             <ContentControl.ContentTemplate>
                                 <DataTemplate x:DataType="presentation:PasswordSetupViewModel">
@@ -1587,4 +1588,5 @@
         </Grid>
         </Grid>
     </Grid>
+    </Border>
 </Window>

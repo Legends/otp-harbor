@@ -39,6 +39,20 @@ namespace TOTP.Avalonia.Desktop.Startup;
 
 public static class AvaloniaCompositionRoot
 {
+    public static IConfigurationRoot BuildDistributionConfiguration(IConfigurationBuilder builder, bool isFlatpak)
+    {
+        if (isFlatpak)
+        {
+            builder.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["AutoUpdate:DistributionMode"] = "package-manager",
+                ["AutoUpdate:Enabled"] = "false"
+            });
+        }
+
+        return builder.Build();
+    }
+
     public static ServiceProvider Build(
         IClassicDesktopStyleApplicationLifetime desktopLifetime,
         ILanguageFlagProvider? languageFlags = null)
@@ -48,11 +62,12 @@ public static class AvaloniaCompositionRoot
 
         var services = new ServiceCollection();
         var platformServices = DesktopPlatformServiceFactory.Create();
-        var configuration = new ConfigurationBuilder()
+        var configurationBuilder = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
-            .AddEnvironmentVariables("TOTP_")
-            .Build();
+            .AddEnvironmentVariables("TOTP_");
+        var configuration = BuildDistributionConfiguration(
+            configurationBuilder, OperatingSystem.IsLinux() && File.Exists("/.flatpak-info"));
 
         services.AddSingleton(desktopLifetime);
         services.AddSingleton(Application.Current?.Resources ?? new ResourceDictionary());
@@ -134,7 +149,23 @@ public static class AvaloniaCompositionRoot
         services.AddSingleton<LinuxSecretServiceStore>();
         services.AddSingleton<IPlatformSecretStore>(provider =>
             provider.GetRequiredService<LinuxSecretServiceStore>());
-        services.AddSingleton<IPlatformQuickUnlock, UnavailablePlatformQuickUnlock>();
+        services.AddSingleton<ILinuxPamAuthenticationRuntime, LinuxPamAuthenticationRuntime>();
+        services.AddSingleton<LinuxPamQuickUnlock>();
+        services.AddSingleton<IPlatformQuickUnlock>(p => new LinuxSessionPinUnlock(
+            (enroll, token) => PromptForPinAsync(p, enroll, token)));
+        services.AddSingleton<LinuxSystemAuthentication>();
+        // Keep both provider IDs routable for existing envelopes. A dedicated
+        // PAM profile is an explicit site choice for new enrollments.
+        if (File.Exists(LinuxPamAuthenticationRuntime.ServiceProfilePath))
+        {
+            services.AddSingleton<IPlatformQuickUnlock>(CreateLinuxSystemUnlock);
+            services.AddSingleton<IPlatformQuickUnlock>(p => p.GetRequiredService<LinuxPamQuickUnlock>());
+        }
+        else
+        {
+            services.AddSingleton<IPlatformQuickUnlock>(p => p.GetRequiredService<LinuxPamQuickUnlock>());
+            services.AddSingleton<IPlatformQuickUnlock>(CreateLinuxSystemUnlock);
+        }
         services.AddSingleton<IDiagnosticLogEmailService, ShellDiagnosticLogEmailService>();
 #else
         services.AddSingleton<IPlatformSessionEventSource, UnavailablePlatformSessionEventSource>();
@@ -275,4 +306,24 @@ public static class AvaloniaCompositionRoot
         return provider;
     }
 
+#if TOTP_PLATFORM_LINUX
+    private static IPlatformQuickUnlock CreateLinuxSystemUnlock(IServiceProvider provider) =>
+        new LinuxPamQuickUnlock(provider.GetRequiredService<LinuxSystemAuthentication>(),
+            provider.GetRequiredService<IPlatformSecretStore>(), provider.GetRequiredService<ILogger<LinuxPamQuickUnlock>>());
+
+    private static async Task<string?> PromptForPinAsync(IServiceProvider provider, bool enroll, CancellationToken token)
+    {
+        var catalog = provider.GetRequiredService<IAvaloniaLocalizationService>();
+        string Text(string key) => catalog.GetString(key);
+        var help = Text(AvaloniaStringKeys.AppPinHelp);
+        var request = new Presentation.Dialogs.PasswordDialogRequest(Text(AvaloniaStringKeys.AppPinTitle),
+            enroll ? help : Text(AvaloniaStringKeys.AppPinUnlock), Text(enroll ? AvaloniaStringKeys.Enable : AvaloniaStringKeys.Unlock),
+            Text(AvaloniaStringKeys.Cancel), help, help,
+            (value, _) => Task.FromResult<string?>(LinuxSessionPinUnlock.IsValidPin(value) ? null : help),
+            RequireConfirmation: enroll, ConfirmationRequiredMessage: help, MismatchMessage: Text(AvaloniaStringKeys.AppPinMismatch),
+            InputLabel: Text(AvaloniaStringKeys.AppPinTitle), ConfirmationLabel: Text(AvaloniaStringKeys.ConfirmAppPin));
+        return await Dispatcher.UIThread.InvokeAsync(() => provider.GetRequiredService<IAvaloniaDialogService>()
+            .PromptForPasswordAsync(request, token));
+    }
+#endif
 }

@@ -44,10 +44,18 @@ public sealed partial class AuthorizationSettingsViewModel
     public int PasswordLengthProgress => Math.Min(NewPassword.Length, PasswordMinimumLength);
     public string PasswordMinimumLengthHelp => string.Format(CultureInfo.CurrentCulture,
         _localization.GetString(AvaloniaStringKeys.PasswordMinimumLength), PasswordMinimumLength);
+    public string QuickUnlockTitle => _localization.GetString(OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.SecurityLinuxQuickUnlockTitle
+        : AvaloniaStringKeys.SecurityQuickUnlockTitle);
+
     public string QuickUnlockOptionHelp => _localization.GetString(OperatingSystem.IsWindows()
         ? AvaloniaStringKeys.SecurityQuickUnlockWindowsHelp
         : OperatingSystem.IsMacOS() ? AvaloniaStringKeys.SecurityQuickUnlockMacHelp
+        : OperatingSystem.IsLinux() ? AvaloniaStringKeys.SecurityLinuxQuickUnlockHelp
         : AvaloniaStringKeys.SecurityQuickUnlockOtherHelp);
+    public string QuickUnlockRecoveryNoticeText => _localization.GetString(OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.SecurityLinuxQuickUnlockRecoveryNotice
+        : AvaloniaStringKeys.QuickUnlockRecoveryNotice);
     private bool CanEditPassword => !_disposed && !IsBusy && _authorization.State.IsConfigured && _authorization.State.IsUnlocked;
 
     public Task BeginPasswordChangeAsync()

@@ -5,8 +5,7 @@ Android. App Lock starts enabled. Changing it requires the current configured
 authentication method, with the master password available as recovery when that
 method is unavailable. Reactivation uses the saved preference from before
 deactivation, rather than interpreting unattended startup as password verification.
-Linux currently uses master-password verification because desktop quick unlock is
-unavailable there. A missing or unavailable secure store cannot disable App Lock.
+Linux offers an app PIN after master-password setup and in Settings → Security. Native desktop builds can also use system authentication when the host and its Secret Service are configured.
 
 When disabled, OTP Harbor can open the vault for the signed-in OS user without a
 fresh application authentication prompt. Manual, idle, minimize and OS-session
@@ -47,7 +46,7 @@ the desktop composition root explicitly registers each supported implementation.
 | --- | --- |
 | Windows | A named RSA-2048 key in the current user's Microsoft Software Key Storage Provider, with private-key export disabled and no user-presence policy. The envelope contains RSA-OAEP-SHA256 ciphertext and its key reference. This is separate from Windows Hello's TPM provider. |
 | macOS | A Keychain item with `WhenUnlockedThisDeviceOnly` accessibility and no user-presence flag, in a service distinct from authenticated quick unlock. It holds a random wrapping key. Unattended reads forbid authentication UI; the envelope contains the AES-256-GCM-encrypted vault key. |
-| Linux | The existing Secret Service adapter stores a random wrapping key in the user's protected secret collection. The envelope contains the AES-256-GCM-encrypted vault key. A missing Secret Service runtime or denied store operation fails safely. |
+| Linux | The optional PAM user-presence adapter authenticates through the dedicated `otp-harbor` PAM service, then uses the existing Secret Service adapter to store a random wrapping key. The envelope contains the AES-256-GCM-encrypted vault key. PAM prompts that request a password are rejected; a missing profile, Secret Service runtime, or denied operation fails safely. |
 
 The shared secret-store wrapper uses a fresh 32-byte key, a fresh 12-byte nonce
 and a 16-byte GCM tag. Associated data binds the application context, provider and
@@ -97,10 +96,42 @@ not promise to undo an operation that has already committed. Reactivation that
 has enabled protection still requests a shell lock if persistence or enrollment
 reports failure; successful reactivation keeps the verified session open.
 
+## Linux unlock methods
+
+**Automatic opening with App Lock disabled.** OTP Harbor checks the session bus for a reachable Secret Service on native Linux or the Secret portal in Flatpak. The check reads only D-Bus service metadata. When secure storage is unavailable, Settings disables **Disable App Lock** and explains that the Linux desktop keyring is unavailable. Actual enrollment still has to save the wrapping key before App Lock can be turned off.
+
+**App PIN.** After a full master-password unlock, a 6–12 digit PIN can unlock subsequent app locks. Closing the process, logging out, or entering five incorrect PINs requires the master password again. PIN unlock works in a VM without a desktop keyring or fingerprint reader. Changing security settings or revealing an account seed while using a PIN requires the master password.
+
+The PIN wrapper contains an AES-GCM-encrypted vault key. PBKDF2-SHA256 with 600,000 iterations combines the PIN with a salt derived from a unique enrollment reference and a process-held secret. The app reconstructs that secret from the verified vault key after full unlock. A copied envelope alone does not provide an offline PIN verifier. A process-memory compromise during an armed session can expose the secret. The password wrapper remains available for recovery and migration.
+
+Turning off App Lock retains an existing Linux PIN enrollment as a companion entry in the local Secret Service, linked to the new automatic-unlock registration. The entry contains the existing encrypted PIN wrapper. Automatic unlock uses its own wrapping key and never reads the retained entry. Re-enabling App Lock verifies the master password, deletes the automatic-unlock key, then restores the PIN wrapper. The Linux backend searches for surviving items after deletion without requesting an unlock or reading key data, since libsecret skips locked items during deletion. The restored PIN still requires a verified master-password unlock in each new process. A failed key revocation prevents restoration. If writing the restored envelope fails after revocation, the current automatic key is gone and the retained entry is available for a retry.
+
+This keeps the on-disk authorization envelope and portable backups compatible with existing readers. Older builds can still use the standard automatic-unlock entry. An older build that already replaced a PIN wrapper requires one last enrollment. Tests cover a successful restart and restore without a PIN setup prompt, a wrong recovery password, key revocation failure and retry, and rejection of the old automatic-unlock envelope after revocation.
+
+**System authentication.** The native DEB installs the polkit action. For a source checkout, install the action once in the Linux guest. For the portable archive use the same command with `linux-auth/` as the source directory.
+
+```sh
+sudo install -o root -g root -m 0644 packaging/linux/auth/io.github.legends.otp-harbor.policy /usr/share/polkit-1/actions/
+pkaction --action-id io.github.legends.otp-harbor.unlock --verbose
+```
+
+Open OTP Harbor from the active graphical login with a polkit agent, Secret Service provider, and `libsecret` installed. Select Linux secure authentication in Settings → Security. The desktop agent uses the account owner's configured OS authentication. The shipped policy requires a fresh challenge and denies inactive or remote sessions. Administrators should retain `auth_self` and avoid rules that pre-authorize this action. OTP Harbor receives the result and stores a random wrapping key in Secret Service. Software already running as the same user with access to the unlocked keyring can retrieve that key independently of the prompt.
+
+Linux keyring lookups recognize both the original OTP Harbor application attribute and the newer desktop ID used by development builds. A matching entry can be reused after system authentication with the existing encrypted vault wrapper. Removing the registration clears the exact reference under both names. New entries use the original attribute so earlier native builds can still read them. The opt-in `LinuxKeyringCompatibilityTests` test exercises lookup, precedence, and revocation with a synthetic reference on an unlocked test keyring.
+
+The availability check uses a noninteractive PolicyKit request. A challenge result makes the method selectable. Enrollment and unlock still require a fresh interactive challenge. An installed keyring package alone does not establish that the current session can access an unlocked keyring or display the prompt. Autologin can leave the keyring locked, and a minimal window manager session may lack an authentication agent. Quick-unlock diagnostics record only availability statuses, provider identifiers, exception types, and PolicyKit exit codes. The check leaves the stored authorization envelope and keyring data format unchanged. The PolicyKit regression matrix covers denied and silent grants, a successful challenge, cancellation, and an unavailable interactive agent.
+
+**Dedicated fingerprint profile.** On native Linux-PAM distributions with an enrolled reader, `pam_fprintd.so`, and `pam_unix.so`, an administrator can opt into the supplied app-specific profile. Its module names avoid distro-specific include files. Check the reader with `fprintd-verify` first. From source, run the following command only when there is no existing local profile. The DEB ships this example at `/opt/totp-manager/otp-harbor.pam`. The portable archive includes `linux-auth/otp-harbor`.
+
+```sh
+sudo sh -c 'test ! -e /etc/pam.d/otp-harbor && install -o root -g root -m 0644 packaging/linux/auth/otp-harbor /etc/pam.d/otp-harbor'
+```
+
+Restart the app after host setup. An explicit PAM profile takes precedence for new system-auth enrollments. Existing enrollments retain their original provider. The direct PAM adapter rejects password and PIN conversations. Administrators can supply a presence-only profile for locally enrolled hardware. A VM without a reader should use polkit or the app PIN. Host PAM and polkit integration is intended for native packages.
+
 ## Compatibility
 
-The envelope remains version 2, with three additional, strictly validated provider
-identifiers. Android's provider shapes, vault encryption, password/KDF parameters,
+The envelope remains version 2, with separately validated device-local provider identifiers. Android's provider shapes, vault encryption, password/KDF parameters,
 portable exports and backup formats are unchanged. Unknown device-local providers
 remain readable through the existing password-recovery path; unsupported wrappers
 cannot be enrolled or silently treated as user-verified quick unlock. Older builds

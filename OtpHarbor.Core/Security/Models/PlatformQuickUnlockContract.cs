@@ -37,6 +37,13 @@ public static class PlatformQuickUnlockContract
     public const string WindowsCngUnattendedProvider = "windows-cng-user-unattended";
     public const string MacOSUnattendedProvider = "macos-keychain-unattended";
     public const string LinuxUnattendedProvider = "linux-secret-service-unattended";
+    public const string LinuxPamProvider = "linux-pam-user-presence";
+    public const string LinuxSystemProvider = "linux-polkit-session-owner";
+    public const string LinuxPinProvider = "linux-session-pin";
+    public const int LinuxPamProviderVersion = 1;
+    public const string LinuxPamReferencePrefix = "OTP_HARBOR_PAM_";
+    public const string LinuxPamAssociatedDataContext =
+        "otp-harbor/authorization-envelope/v2/linux-pam-user-presence";
     public const string DesktopUnattendedReferencePrefix = "OTP_HARBOR_UNATTENDED_";
     public const string DesktopUnattendedAssociatedDataContext = "otp-harbor/authorization-envelope/v2/desktop-unattended";
     public const string AndroidUnattendedAssociatedDataContext =
@@ -53,6 +60,9 @@ public static class PlatformQuickUnlockContract
             || IsSupportedMacOSWrapper(wrapper)
             || IsSupportedAndroidWrapper(wrapper)
             || IsSupportedAndroidDeviceCredentialWrapper(wrapper)
+            || IsSupportedLinuxPamWrapper(wrapper)
+            || IsSupportedLinuxWrapper(wrapper, LinuxSystemProvider, "OTP_HARBOR_SYSTEM_")
+            || IsSupportedLinuxWrapper(wrapper, LinuxPinProvider, "OTP_HARBOR_PIN_")
             || IsSupportedUnattendedWrapper(wrapper);
     }
 
@@ -62,6 +72,7 @@ public static class PlatformQuickUnlockContract
         if (!IsSupported(wrapper) || IsSupportedUnattendedWrapper(wrapper))
             return null;
 
+        if (wrapper!.Provider == LinuxPinProvider) return PreferredUnlockMethod.AppPin;
         return string.Equals(
             wrapper!.Provider,
             AndroidKeystoreDeviceCredentialProvider,
@@ -130,6 +141,19 @@ public static class PlatformQuickUnlockContract
         && wrapper.WrappedKey.Nonce is { Length: AndroidAesGcmNonceSize }
         && wrapper.WrappedKey.Ciphertext is { Length: AndroidAesGcmCiphertextSize };
 
+    private static bool IsSupportedLinuxPamWrapper(PlatformQuickUnlockWrapperV2 wrapper) =>
+        IsSupportedLinuxWrapper(wrapper, LinuxPamProvider, LinuxPamReferencePrefix);
+
+    private static bool IsSupportedLinuxWrapper(PlatformQuickUnlockWrapperV2 wrapper, string provider, string prefix) =>
+        string.Equals(wrapper.Provider, provider, StringComparison.Ordinal)
+        && wrapper.ProviderVersion == LinuxPamProviderVersion
+        && string.Equals(wrapper.AuthenticationPolicy, UserVerificationRequired, StringComparison.Ordinal)
+        && wrapper.KeyReference is { } reference && reference.StartsWith(prefix, StringComparison.Ordinal)
+        && reference.Length == prefix.Length + 32 && Guid.TryParseExact(reference[prefix.Length..], "N", out _)
+        && wrapper.WrappedKey.Algorithm == AesGcmWrappedKeyV2.AlgorithmIdentifier
+        && wrapper.WrappedKey.Nonce is { Length: AndroidAesGcmNonceSize }
+        && wrapper.WrappedKey.Ciphertext is { Length: AndroidAesGcmCiphertextSize };
+
     public static bool IsSupportedAndroidUnattendedWrapper(PlatformQuickUnlockWrapperV2? wrapper) =>
         wrapper is not null
         && string.Equals(wrapper.Provider, AndroidKeystoreUnattendedProvider, StringComparison.Ordinal)
@@ -171,4 +195,9 @@ public static class PlatformQuickUnlockContract
         reference is not null && reference.StartsWith(DesktopUnattendedReferencePrefix, StringComparison.Ordinal)
         && reference.Length == DesktopUnattendedReferencePrefix.Length + 32
         && Guid.TryParseExact(reference[DesktopUnattendedReferencePrefix.Length..], "N", out _);
+
+    public static bool IsLinuxPamReference(string? reference) =>
+        reference is not null && reference.StartsWith(LinuxPamReferencePrefix, StringComparison.Ordinal)
+        && reference.Length == LinuxPamReferencePrefix.Length + 32
+        && Guid.TryParseExact(reference[LinuxPamReferencePrefix.Length..], "N", out _);
 }

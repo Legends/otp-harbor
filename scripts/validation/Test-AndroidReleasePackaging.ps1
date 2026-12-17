@@ -47,8 +47,8 @@ if ($sdkPolicy.version -cnotmatch '^10\.0\.[1-9][0-9]{2}$') {
 if ($null -ne $sdkPolicy.PSObject.Properties['workloadVersion']) {
     throw 'Pin the workload set in Android installation steps; global.json must also support SDK-only security and desktop jobs.'
 }
-if ([regex]::Matches($workflow, '(?m)^\s*run: dotnet workload install android --version 10\.0\.405\s*$').Count -ne 2) {
-    throw 'Both Android build and production release jobs must explicitly install workload set 10.0.405.'
+if ([regex]::Matches($workflow, '(?m)^\s*dotnet workload install android --version \$androidToolchain\.workload\s*$').Count -ne 2) {
+    throw 'Both Android build and production release jobs must install the workload pinned in scripts/shared/toolchain.json.'
 }
 foreach ($buildHelper in @($releasePackager, (Read-RequiredFile 'scripts/testing/android/Build-AndroidAotExperiment.ps1'))) {
     if (-not $buildHelper.Contains('scripts/validation/Test-AndroidToolchain.ps1', [StringComparison]::Ordinal)) {
@@ -251,7 +251,7 @@ if (-not $releasePackager.Contains('verify --verbose --print-certs-pem', [String
 foreach ($required in @(
     "android-build-test:",
     "package-android-release:",
-    "java-version: '21'",
+    'java-version: ${{ steps.android-toolchain.outputs.java }}',
     "environment: android-release",
     "ANDROID_SIGNING_KEYSTORE_BASE64",
     "ANDROID_SIGNING_CERTIFICATE_SHA256",

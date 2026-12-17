@@ -174,7 +174,7 @@ public sealed class PlatformQuickUnlockEnrollment : IPlatformQuickUnlockEnrollme
                     "The requested platform unlock method is unavailable.");
             }
 
-            if (!verifyPlatform && envelope.QuickUnlockWrapper is not null
+            if (!verifyPlatform && unlockMethod != PreferredUnlockMethod.AppPin && envelope.QuickUnlockWrapper is not null
                 && string.Equals(
                     envelope.QuickUnlockWrapper.Provider,
                     platformQuickUnlock.ProviderId,
@@ -257,6 +257,8 @@ public sealed class PlatformQuickUnlockEnrollment : IPlatformQuickUnlockEnrollme
             }
 
             persisted = true;
+            if (platformQuickUnlock is ISessionPinUnlock pin)
+                pin.ArmAfterFullUnlock(recoveredKey);
             if (envelope.QuickUnlockWrapper is not null)
                 await RemoveRegistrationBestEffortAsync(envelope.QuickUnlockWrapper);
             return Result.Ok();
