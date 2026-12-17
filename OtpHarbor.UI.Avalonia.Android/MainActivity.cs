@@ -12,7 +12,11 @@ namespace TOTP.Avalonia.Android;
 //~OTP-Harbor\scripts> .\Android_Emulator_Move-to-screen-center.ps1
 
 [Activity(
+#if OTP_HARBOR_RELEASE_TEST
+    Label = "OTP Harbor Release Test",
+#else
     Label = "OTP Harbor",
+#endif
     Theme = "@style/OtpHarborTheme",
     Icon = "@drawable/app_icon",
     MainLauncher = true,

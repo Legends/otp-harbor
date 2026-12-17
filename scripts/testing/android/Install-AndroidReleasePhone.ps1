@@ -130,6 +130,7 @@ try {
     <BaseIntermediateOutputPath>__OBJ__</BaseIntermediateOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
     <AndroidManifest>../scripts/testing/android/AndroidReleaseTestManifest.xml</AndroidManifest>
+    <DefineConstants>$(DefineConstants);OTP_HARBOR_RELEASE_TEST</DefineConstants>
   </PropertyGroup>
 </Project>
 '@
