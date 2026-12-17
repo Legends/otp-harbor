@@ -134,6 +134,9 @@ jobs:
       - name: Analyze
         if: steps.codeql-capability.outputs.enabled == 'true'
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          # Standalone and release runs analyze the same C# solution. Keep the existing audit category.
+          category: .github/workflows/security-audit.yml:sast-codeql
 
       - name: CodeQL skipped notice
         if: steps.codeql-capability.outputs.enabled != 'true'
