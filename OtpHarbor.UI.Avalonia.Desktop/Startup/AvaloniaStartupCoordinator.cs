@@ -65,7 +65,8 @@ public sealed class AvaloniaStartupCoordinator(
             {
                 AuthorizationResult.Success when authorizationService.State.IsUnlocked =>
                     AvaloniaStartupOutcome.ReadyUnlocked,
-                AuthorizationResult.PasswordRequired when authorizationService.State.ConfiguredGate == AuthorizationGateKind.Password =>
+                AuthorizationResult.PasswordRequired when authorizationService.State.ConfiguredGate is AuthorizationGateKind.Password
+                    or AuthorizationGateKind.AppPin =>
                     AvaloniaStartupOutcome.ReadyForUnlock,
                 AuthorizationResult.Cancelled when authorizationService.State.ConfiguredGate is AuthorizationGateKind.Hello or AuthorizationGateKind.DeviceCredential =>
                     AvaloniaStartupOutcome.ReadyForQuickUnlock,

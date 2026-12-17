@@ -99,3 +99,9 @@ c72ba6270d919ddca700570348e56fb59d075101:scripts/testing/fixtures/release-twofas
 
 # F046 / U001 / E05: authorized-indexnow-protocol-key
 23837c18eb58effaf6744cbd47c80dbaac906205:scripts/validation/Test-PublicWebsite.ps1:generic-api-key:29
+
+# Linux libsecret shared-library filename used for native imports.
+8352dc03b80a1a5cb36eff782c89e9347d953bfc:OtpHarbor.Platform.Linux/Security/LinuxLibSecret.cs:generic-api-key:8
+
+# Synthetic key reference used to test rejecting a tampered wrapper before prompting.
+8352dc03b80a1a5cb36eff782c89e9347d953bfc:OtpHarbor.Tests/Platform/Linux/Security/LinuxPamQuickUnlockTests.cs:generic-api-key:61

@@ -13,6 +13,23 @@ namespace TOTP.Tests.Avalonia.Presentation;
 
 public sealed partial class AuthorizationSettingsViewModelTests
 {
+    private static string QuickUnlockUnavailableKey => OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.LinuxQuickUnlockUnavailable
+        : AvaloniaStringKeys.QuickUnlockUnavailable;
+
+    [Fact]
+    public async Task SettingsShowsSelectedPinEvenWithoutSystemAuthentication()
+    {
+        var authorization = Authorization(ConfiguredState(PreferredUnlockMethod.AppPin));
+        authorization.Setup(x => x.IsUnlockMethodAvailableAsync(PreferredUnlockMethod.AppPin)).ReturnsAsync(true);
+        using var sut = CreateSut(authorization.Object, Mock.Of<IAvaloniaDialogService>());
+        await sut.RefreshAsync();
+        Assert.True(sut.IsPinAvailable);
+        Assert.True(sut.IsPinPreferred);
+        Assert.False(sut.IsPasswordPreferred);
+        Assert.False(sut.IsQuickUnlockAvailable);
+    }
+
     [Fact]
     public async Task RefreshAsync_WhenQuickUnlockIsAvailable_ProjectsStateSilently()
     {
@@ -66,7 +83,7 @@ public sealed partial class AuthorizationSettingsViewModelTests
 
         Assert.False(sut.IsQuickUnlockAvailable);
         Assert.True(sut.ShowQuickUnlockRetry);
-        Assert.Equal(AvaloniaStringKeys.QuickUnlockUnavailable, sut.Message);
+        Assert.Equal(QuickUnlockUnavailableKey, sut.Message);
         await WaitUntilAsync(() => string.IsNullOrEmpty(sut.Message));
     }
 
@@ -206,8 +223,9 @@ public sealed partial class AuthorizationSettingsViewModelTests
             .ThrowsAsync(new InvalidOperationException("synthetic platform failure"));
         var localization = new Mock<IAvaloniaLocalizationService>();
         var german = false;
-        localization.Setup(value => value.GetString(AvaloniaStringKeys.QuickUnlockUnavailable))
-            .Returns(() => german ? "Schnellentsperrung ist nicht verfügbar." : "Quick unlock is unavailable.");
+        var catalog = new AvaloniaStringCatalog();
+        localization.Setup(value => value.GetString(QuickUnlockUnavailableKey))
+            .Returns(() => catalog.Get(QuickUnlockUnavailableKey, System.Globalization.CultureInfo.GetCultureInfo(german ? "de" : "en")));
         var validation = new Mock<IPasswordValidationService>();
         validation.SetupGet(value => value.MinimumLength).Returns(8);
         var sut = new AuthorizationSettingsViewModel(
@@ -220,7 +238,8 @@ public sealed partial class AuthorizationSettingsViewModelTests
         german = true;
         localization.Raise(value => value.CultureChanged += null, EventArgs.Empty);
 
-        Assert.Equal("Schnellentsperrung ist nicht verfügbar.", sut.Message);
+        Assert.Equal(catalog.Get(QuickUnlockUnavailableKey, System.Globalization.CultureInfo.GetCultureInfo("de")), sut.Message);
+        Assert.Equal(sut.Message, sut.QuickUnlockUnavailableText);
     }
 
     private static AuthorizationSettingsViewModel CreateSut(

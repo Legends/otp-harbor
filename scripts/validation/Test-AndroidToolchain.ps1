@@ -6,7 +6,8 @@ Rejects a stale runner Android workload before restoring or publishing release a
 $ErrorActionPreference = 'Stop'
 $toolchainRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $toolchainPolicy = (Get-Content (Join-Path $toolchainRoot 'global.json') -Raw | ConvertFrom-Json).sdk
-$toolchainWorkloadVersion = '10.0.405'
+$androidToolchain = (Get-Content (Join-Path $toolchainRoot 'scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).android
+$toolchainWorkloadVersion = $androidToolchain.workload
 Push-Location $toolchainRoot
 try {
     $toolchainSdk = (& dotnet --version).Trim()
@@ -14,9 +15,9 @@ try {
     $toolchainWorkload = (& dotnet workload --version).Trim()
     if ($LASTEXITCODE -ne 0 -or $toolchainWorkload -ne $toolchainWorkloadVersion) { throw "Install the validated workload set with: dotnet workload install android --version $toolchainWorkloadVersion" }
     $toolchainAndroidVersion = (& dotnet msbuild OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj -nologo -getProperty:AndroidNETSdkVersion).Trim()
-    if ($LASTEXITCODE -ne 0 -or $toolchainAndroidVersion -ne '36.1.118') {
-        throw 'The Android SDK must resolve to the validated .NET 10 pack (36.1.118).'
+    if ($LASTEXITCODE -ne 0 -or $toolchainAndroidVersion -ne $androidToolchain.dotnetPack) {
+        throw "The Android SDK must resolve to the pinned .NET pack $($androidToolchain.dotnetPack)."
     }
-    Write-Output "Validated .NET SDK $toolchainSdk, workload set $toolchainWorkload, Android SDK 36.1.118."
+    Write-Output "Validated .NET SDK $toolchainSdk, workload set $toolchainWorkload, Android SDK $toolchainAndroidVersion."
 }
 finally { Pop-Location }

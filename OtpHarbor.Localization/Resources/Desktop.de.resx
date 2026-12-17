@@ -387,6 +387,7 @@
   <data name="Yes" xml:space="preserve"><value>ja</value></data>
   <data name="AppLockEnabledDescription" xml:space="preserve"><value>Authentifizierung beim Öffnen von OTP Harbor und bei jeder App-Sperre verlangen.</value></data>
   <data name="AppLockUnavailable" xml:space="preserve"><value>Die App-Sperre muss aktiviert bleiben, da kein sicherer Speicher zum Öffnen der App ohne Authentifizierung verfügbar ist.</value></data>
+  <data name="AppLockLinuxKeyringUnavailable" xml:space="preserve"><value>Die App-Sperre muss aktiviert bleiben, da der Schlüsselbund des Linux-Desktops nicht verfügbar ist.</value></data>
   <data name="DiagnosticDescription" xml:space="preserve"><value>Aktuelle Umgebung und Konfiguration für Support und Fehlerbehebung.</value></data>
   <data name="DiagnosticDetails" xml:space="preserve"><value>Detaillierte Supportinformationen</value></data>
   <data name="DiagnosticDisplayLabel" xml:space="preserve"><value>Anzeige</value></data>
@@ -487,4 +488,16 @@
   <data name="AutomaticBackupAccessAvailable" xml:space="preserve"><value>Verfügbar</value></data>
   <data name="AutomaticBackupAccessUnavailable" xml:space="preserve"><value>Nicht verfügbar</value></data>
   <data name="AutomaticBackupAccessUnknown" xml:space="preserve"><value>Noch nicht geprüft</value></data>
+  <data name="SecurityLinuxQuickUnlockTitle" xml:space="preserve"><value>Sichere Linux-Authentifizierung</value></data>
+  <data name="SecurityLinuxQuickUnlockHelp" xml:space="preserve"><value>Nutze die Authentifizierungsabfrage deines Desktops oder den von der Systemverwaltung eingerichteten Fingerabdruck oder Sicherheitsschlüssel.</value></data>
+  <data name="SecurityLinuxQuickUnlockRecoveryNotice" xml:space="preserve"><value>Die sichere Linux-Authentifizierung ist optional. Dein Masterpasswort bleibt die Wiederherstellungsmethode.</value></data>
+  <data name="UnlockWithLinuxQuickUnlock" xml:space="preserve"><value>Mit sicherer Linux-Authentifizierung entsperren</value></data>
+  <data name="ReturnToLinuxQuickUnlock" xml:space="preserve"><value>Zurück zur sicheren Linux-Authentifizierung</value></data>
+  <data name="VaultLockedLinuxQuickUnlock" xml:space="preserve"><value>Mit sicherer Linux-Authentifizierung oder deinem Masterpasswort entsperren.</value></data>
+  <data name="AppPinTitle" xml:space="preserve"><value>App-PIN</value></data>
+  <data name="AppPinHelp" xml:space="preserve"><value>Wähle eine PIN mit 6–12 Ziffern. Gib nach jedem Neustart einmal dein Master-Passwort ein.</value></data>
+  <data name="AppPinUnlock" xml:space="preserve"><value>Mit App-PIN entsperren</value></data>
+  <data name="ConfirmAppPin" xml:space="preserve"><value>App-PIN bestätigen</value></data>
+  <data name="AppPinMismatch" xml:space="preserve"><value>Die PINs stimmen nicht überein.</value></data>
+  <data name="LinuxQuickUnlockUnavailable" xml:space="preserve"><value>Die sichere Linux-Authentifizierung erfordert eine Desktop-Sitzung, die einen PolicyKit-Dialog anzeigen kann, und einen entsperrten Schlüsselbund.</value></data>
 </root>

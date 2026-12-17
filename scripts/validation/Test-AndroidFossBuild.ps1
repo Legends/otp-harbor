@@ -65,7 +65,7 @@ $packageIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordin
 
 foreach ($lockFile in $lockFiles) {
     $lock = Read-RequiredFile $lockFile | ConvertFrom-Json -AsHashtable
-    if ([int]$lock.version -ne 1 -or $lock.dependencies.Count -eq 0) {
+    if ([int]$lock.version -notin @(1, 2) -or $lock.dependencies.Count -eq 0) {
         throw "Android dependency lock file is empty or unsupported: $lockFile"
     }
 
@@ -130,7 +130,7 @@ foreach ($required in @(
     'global-json-file: global.json',
     'dotnet restore OtpHarbor.Android.sln --locked-mode',
     'dotnet restore OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj --locked-mode',
-    'dotnet workload install android --version 10.0.405',
+    'dotnet workload install android --version $androidToolchain.workload',
     './scripts/validation/Test-AndroidToolchain.ps1',
     './scripts/validation/Test-AndroidFossBuild.ps1',
     './scripts/validation/Test-AndroidApkPayloadComparison.ps1',

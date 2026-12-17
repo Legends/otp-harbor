@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>$(OtpHarborTargetFramework)</TargetFramework>
     <AssemblyName>TOTP.UI.Avalonia.Shared</AssemblyName>
     <RootNamespace>TOTP.Avalonia.Shared</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -12,7 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia" />
   </ItemGroup>
 
   <ItemGroup>

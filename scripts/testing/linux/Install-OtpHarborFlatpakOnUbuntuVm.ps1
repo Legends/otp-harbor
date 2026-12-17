@@ -17,13 +17,19 @@ param(
     [string]$ExpectedSha256,
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
     [string]$ExpectedCommit,
-    [string]$VmHost = '192.168.250.10',
+    [string]$VmHost,
     [string]$VmUser = 'bushido',
-    [string]$SshIdentityFile
+    [string]$SshIdentityFile,
+    [ValidateRange(1, 65535)]
+    [int]$SshPort
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+
+$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../shared/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
+if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
+if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
 if (-not $BundlePath) {
     $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
@@ -70,14 +76,14 @@ if (-not $SshIdentityFile) {
     $defaultIdentity = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.ssh/legends'
     if (Test-Path -LiteralPath $defaultIdentity -PathType Leaf) { $SshIdentityFile = $defaultIdentity }
 }
-$sshOptions = @('-o', 'ConnectTimeout=15', '-o', 'BatchMode=yes')
+$sshOptions = @('-o', "Port=$SshPort", '-o', 'ConnectTimeout=15', '-o', 'BatchMode=yes')
 if ($SshIdentityFile) {
     $SshIdentityFile = (Resolve-Path -LiteralPath $SshIdentityFile).Path
     $sshOptions += @('-i', $SshIdentityFile, '-o', 'IdentitiesOnly=yes')
 }
 
 & (Join-Path $PSScriptRoot 'CopyFileToUbuntu.ps1') -SourceFile $BundlePath `
-    -VmHost $VmHost -VmUser $VmUser -SshIdentityFile $SshIdentityFile
+    -VmHost $VmHost -VmUser $VmUser -SshIdentityFile $SshIdentityFile -SshPort $SshPort
 
 $name = [IO.Path]::GetFileName($BundlePath)
 $encodedName = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($name))

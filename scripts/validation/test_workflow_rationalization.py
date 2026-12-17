@@ -51,7 +51,7 @@ class WorkflowRationalizationTests(unittest.TestCase):
 
     def test_ci_has_no_legacy_production_or_rc_or_signing_entry_point(self):
         ci = read('ci.yml')
-        self.assertEqual({'build-test', 'platform-validation'}, set(jobs(ci)))
+        self.assertEqual({'version-consistency', 'build-test', 'platform-validation', 'flatpak-arm64'}, set(jobs(ci)))
         self.assertNotIn('tags:', ci)
         self.assertNotIn('secrets.', ci)
         self.assertNotIn('environment:', ci)
@@ -68,6 +68,16 @@ class WorkflowRationalizationTests(unittest.TestCase):
         metadata = (ROOT / 'scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1').read_text()
         self.assertNotIn('rcNumber', metadata)
         self.assertIn('Test-ReleaseSource.ps1', metadata)
+
+    def test_release_and_pull_request_use_the_same_codeql_category(self):
+        audit = read('security-audit.yml')
+        self.assertIn('  workflow_call:', audit)
+        self.assertIn('  pull_request:\n    branches: [master]', audit)
+        self.assertIn('uses: ./.github/workflows/security-audit.yml', jobs(read('release.yml'))['security'])
+        codeql = jobs(audit)['sast-codeql']
+        analyze = codeql.split('      - name: Analyze\n', 1)[1].split('      - name:', 1)[0]
+        self.assertIn('uses: github/codeql-action/analyze@', analyze)
+        self.assertIn('category: .github/workflows/security-audit.yml:sast-codeql', analyze)
 
     def test_macos_runner_is_selected_only_for_opt_in_application_ci(self):
         ci = read('ci.yml')

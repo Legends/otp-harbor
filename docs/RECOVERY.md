@@ -21,6 +21,14 @@ Use synthetic data when rehearsing these steps. Before changing any application-
 
 A wrong password, modified file, unsupported format, oversized payload, or failed pre-import backup must leave the current account set unchanged.
 
+## Migrate between native Linux and Flatpak
+
+1. Open the source installation and export an encrypted `.otphbp` backup under **Settings → Import / Export**. Use a separate export password and save the backup through the file chooser in a location you can select from the destination.
+2. Start the destination installation and follow [Restore an encrypted export](#restore-an-encrypted-export). In Flatpak, the file chooser grants access to the selected backup through the desktop portal.
+3. Verify the accounts, close the destination, and unlock it again. Enroll any available quick-unlock methods separately in the destination. Keep the original vault and encrypted export until the destination has been verified.
+
+Flatpak keeps its vault, preferences, and keyring enrollment in its own sandbox. The backup transfers accounts across installations. Each destination sets up its own authorization envelope and unlock methods.
+
 ## Recover from a rotating local vault backup
 
 Use this only when the current `master.vault` is unreadable and no newer tested encrypted export is available.
@@ -56,7 +64,11 @@ If both Windows data directories already contain active vaults, OTP Harbor leave
 - Choose the master-password path. Missing TPM/Hello or Keychain state must fall back without modifying the vault.
 - After password unlock succeeds, disable/re-enable quick unlock from Settings if the platform capability is available.
 - On macOS, deleting/resetting the Keychain item invalidates only that quick-unlock wrapper. On Windows, TPM/Hello reset or account changes can make the device key unavailable.
-- Linux uses the master password; Secret Service availability does not enable silent vault unlock.
+- Linux requires the master password after restarting with an app PIN or exhausting five PIN attempts. Native packages can also use desktop system authentication. See [Linux unlock methods](security/DESKTOP_APP_LOCK.md#linux-unlock-methods). If an administrator
+  installs the application-specific `/etc/pam.d/otp-harbor` profile and a
+  supported Secret Service session is available, Linux can additionally use
+  PAM-backed user-presence quick unlock. Secret Service availability alone
+  never enables authenticated quick unlock or silently bypasses the password.
 
 Do not repeatedly recreate the vault or authorization envelope in response to a native prompt failure.
 

@@ -10,4 +10,6 @@ public sealed record PasswordDialogRequest(
     Func<string, CancellationToken, Task<string?>>? ValidateAsync = null,
     bool RequireConfirmation = false,
     string ConfirmationRequiredMessage = "",
-    string MismatchMessage = "");
+    string MismatchMessage = "",
+    string? InputLabel = null,
+    string? ConfirmationLabel = null);

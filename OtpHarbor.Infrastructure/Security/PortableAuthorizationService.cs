@@ -58,6 +58,7 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
 
     public async Task InitializeAsync()
     {
+        PinAdapter?.ForgetSession();
         Interlocked.Exchange(ref _initialQuickUnlockSetupPending, 0);
         var initialized = await _session.InitializeAsync();
         if (initialized.IsFailed)
@@ -79,7 +80,7 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
         {
             PreferredUnlockMethod.Password => true,
             PreferredUnlockMethod.PlatformQuickUnlock or
-                PreferredUnlockMethod.PlatformDeviceCredential =>
+                PreferredUnlockMethod.PlatformDeviceCredential or PreferredUnlockMethod.AppPin =>
                 await _quickUnlockEnrollment.GetAvailabilityAsync(unlockMethod)
                     == PlatformQuickUnlockAvailability.Available,
             _ => false
@@ -104,6 +105,8 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
             return unattendedResult;
         }
 
+        if (State.PreferredUnlockMethod == PreferredUnlockMethod.AppPin)
+            return AuthorizationResult.PasswordRequired;
         return (State.PreferredUnlockMethod is PreferredUnlockMethod.PlatformQuickUnlock
             or PreferredUnlockMethod.PlatformDeviceCredential)
             && _session.State.HasQuickUnlock
@@ -114,14 +117,30 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
     public async Task<AuthorizationResult> TryUnlockWithPasswordAsync(string password)
     {
         var result = await _session.TryUnlockWithPasswordAsync(password);
-        return CompleteUnlock(result, projectPasswordFallback: false);
+        return CompletePasswordUnlock(result);
     }
 
     public async Task<AuthorizationResult> TryUnlockWithPasswordAsync(string password, CancellationToken cancellationToken)
     {
         var result = await _session.TryUnlockWithPasswordAsync(password, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        return CompleteUnlock(result, projectPasswordFallback: false);
+        return CompletePasswordUnlock(result);
+    }
+
+    private ISessionPinUnlock? PinAdapter => _sensitiveAuthorizationAdapters.OfType<ISessionPinUnlock>().FirstOrDefault();
+
+    private AuthorizationResult CompletePasswordUnlock(FluentResults.Result<AuthorizationResult> result)
+    {
+        var outcome = CompleteUnlock(result, projectPasswordFallback: false);
+        if (outcome == AuthorizationResult.Success && _settingsService.Current.PreferredUnlockMethod == PreferredUnlockMethod.AppPin
+            && PinAdapter is { } pin)
+        {
+            var key = _securityContext.GetDekCopy();
+            try { pin.ArmAfterFullUnlock(key); }
+            finally { CryptographicOperations.ZeroMemory(key); }
+            ApplySessionState();
+        }
+        return outcome;
     }
 
     public Task<AuthorizationResult> TryUnlockWithHelloAsync() =>
@@ -129,6 +148,11 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
 
     public async Task<AuthorizationResult> TryUnlockWithHelloAsync(CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
+        if (_session.State.PlatformUnlockMethod == PreferredUnlockMethod.AppPin &&
+            (!_settingsService.Current.AppLockEnabled || State.IsUnlocked ||
+             State.PreferredUnlockMethod != PreferredUnlockMethod.AppPin))
+            return AuthorizationResult.PasswordRequired;
         var result = await _session.TryUnlockWithPlatformAsync(ct);
         return CompleteUnlock(result, projectPasswordFallback: true);
     }
@@ -185,7 +209,7 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
                 : verified;
         }
         if (unlockMethod is not PreferredUnlockMethod.PlatformQuickUnlock
-            and not PreferredUnlockMethod.PlatformDeviceCredential)
+            and not PreferredUnlockMethod.PlatformDeviceCredential and not PreferredUnlockMethod.AppPin)
         {
             return AuthorizationResult.Failed;
         }
@@ -290,7 +314,7 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
 
             var preferred = _settingsService.Current.PreferredUnlockMethod;
             return preferred is PreferredUnlockMethod.PlatformQuickUnlock
-                    or PreferredUnlockMethod.PlatformDeviceCredential
+                    or PreferredUnlockMethod.PlatformDeviceCredential or PreferredUnlockMethod.AppPin
                 && !_session.State.HasQuickUnlock
                 ? authenticatedKey.HasValue
                     ? await ConfigureUnlockMethodFromAuthenticatedKeyAsync(preferred, authenticatedKey.Value, cancellationToken)
@@ -313,9 +337,15 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
             if (saved.IsFailed)
             {
                 _settingsService.Current.AppLockEnabled = true;
-                await _unattendedUnlockEnrollment.DisableAsync();
+                var previousPin = _settingsService.Current.PreferredUnlockMethod == PreferredUnlockMethod.AppPin
+                    && !string.IsNullOrWhiteSpace(recoveryPassword)
+                    ? await _unattendedUnlockEnrollment.RestorePinAsync(recoveryPassword)
+                    : FluentResults.Result.Ok<SensitiveBuffer?>(null);
+                using var restoredKey = previousPin.IsSuccess ? previousPin.Value : null;
+                if (restoredKey is null) await _unattendedUnlockEnrollment.DisableAsync();
                 await RefreshSessionAsync();
                 ApplySessionState();
+                if (restoredKey is not null && State.IsUnlocked) PinAdapter?.ArmAfterFullUnlock(restoredKey.Memory.Span);
                 return AuthorizationResult.Failed;
             }
 
@@ -324,13 +354,22 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
             return AuthorizationResult.Success;
         }
 
-        // Remove the unattended wrapper before changing the preference. If
-        // wrapper removal fails, the persisted disabled state remains usable
-        // and the user can retry instead of seeing a half-applied toggle.
-        var disabled = await _unattendedUnlockEnrollment.DisableAsync(cancellationToken);
-        if (disabled.IsFailed) return AuthorizationResult.Failed;
-
         var restoredPreference = _settingsService.Current.PreferredUnlockMethod;
+        var pinRestoration = restoredPreference == PreferredUnlockMethod.AppPin
+            && _session.State.HasUnattendedUnlock && !string.IsNullOrWhiteSpace(recoveryPassword)
+            ? await _unattendedUnlockEnrollment.RestorePinAsync(recoveryPassword, cancellationToken)
+            : FluentResults.Result.Ok<SensitiveBuffer?>(null);
+        if (pinRestoration.IsFailed)
+            return MapEnrollmentFailure(pinRestoration.ToResult());
+        using var restoredPinKey = pinRestoration.Value;
+
+        // Remove unattended access before saving the enabled preference.
+        if (restoredPinKey is null)
+        {
+            var disabled = await _unattendedUnlockEnrollment.DisableAsync(cancellationToken);
+            if (disabled.IsFailed) return AuthorizationResult.Failed;
+        }
+
         _settingsService.Current.AppLockEnabled = true;
         var preferenceSaved = await _settingsService.SaveAsync();
         if (preferenceSaved.IsFailed)
@@ -338,14 +377,21 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
             // Fail closed in memory even when persistence is unavailable. The
             // unattended wrapper is already gone, so the next startup also
             // falls back to the password gate.
+            if (restoredPinKey is not null) await RefreshSessionAsync();
             ApplySessionState();
             return AuthorizationResult.Failed;
         }
 
         if (!await RefreshSessionAsync()) return AuthorizationResult.Failed;
         ApplySessionState();
+        if (restoredPinKey is not null)
+        {
+            if (State.IsUnlocked) PinAdapter?.ArmAfterFullUnlock(restoredPinKey.Memory.Span);
+            return AuthorizationResult.Success;
+        }
+
         if (restoredPreference is PreferredUnlockMethod.PlatformQuickUnlock
-            or PreferredUnlockMethod.PlatformDeviceCredential)
+            or PreferredUnlockMethod.PlatformDeviceCredential or PreferredUnlockMethod.AppPin)
         {
             return authenticatedKey.HasValue
                 ? await ConfigureUnlockMethodFromAuthenticatedKeyAsync(restoredPreference, authenticatedKey.Value, cancellationToken)
@@ -357,7 +403,11 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
         return AuthorizationResult.Success;
     }
 
-    public void Logout() => Lock();
+    public void Logout()
+    {
+        PinAdapter?.ForgetSession();
+        Lock();
+    }
 
     public void Lock()
     {
@@ -384,7 +434,8 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
         {
             State.Unlock();
         }
-        else if (projectPasswordFallback && result.Value == AuthorizationResult.PasswordRequired)
+        else if (projectPasswordFallback && (result.Value == AuthorizationResult.PasswordRequired
+            || (result.Value == AuthorizationResult.TooManyAttempts && State.PreferredUnlockMethod == PreferredUnlockMethod.AppPin)))
         {
             State.SetConfiguration(State.IsConfigured, PreferredUnlockMethod.Password);
         }
@@ -413,20 +464,22 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
             preference = PreferredUnlockMethod.Password;
         }
         if (preference is PreferredUnlockMethod.PlatformQuickUnlock
-            or PreferredUnlockMethod.PlatformDeviceCredential)
+            or PreferredUnlockMethod.PlatformDeviceCredential or PreferredUnlockMethod.AppPin)
         {
             preference = _session.State.PlatformUnlockMethod
                 ?? (_session.State.HasQuickUnlock && !_session.State.HasUnattendedUnlock
                     ? preference
                     : PreferredUnlockMethod.Password);
             if (preference is PreferredUnlockMethod.PlatformQuickUnlock
-                or PreferredUnlockMethod.PlatformDeviceCredential)
+                or PreferredUnlockMethod.PlatformDeviceCredential or PreferredUnlockMethod.AppPin)
             {
                 _settingsService.Current.PreferredUnlockMethod = preference;
             }
         }
 
         State.SetConfiguration(_session.State.IsConfigured, preference);
+        if (preference != PreferredUnlockMethod.AppPin || !_settingsService.Current.AppLockEnabled)
+            PinAdapter?.ForgetSession();
     }
 
     private bool ActivateContext(SensitiveBuffer vaultKey)
@@ -481,6 +534,10 @@ public sealed partial class PortableAuthorizationService : IAuthorizationService
                 AuthorizationResult.InvalidCredentials,
             PlatformQuickUnlockEnrollmentErrorCode.NotConfigured => AuthorizationResult.NotConfigured,
             PlatformQuickUnlockEnrollmentErrorCode.PlatformUnavailable => AuthorizationResult.NotAvailable,
+            PlatformQuickUnlockEnrollmentErrorCode.RegistrationFailed
+                when result.Errors.OfType<PlatformQuickUnlockError>()
+                    .Any(value => value.Code == PlatformQuickUnlockErrorCode.Unavailable) =>
+                AuthorizationResult.NotAvailable,
             PlatformQuickUnlockEnrollmentErrorCode.RegistrationFailed
                 when result.Errors.OfType<PlatformQuickUnlockError>()
                     .Any(value => value.Code == PlatformQuickUnlockErrorCode.Cancelled) =>

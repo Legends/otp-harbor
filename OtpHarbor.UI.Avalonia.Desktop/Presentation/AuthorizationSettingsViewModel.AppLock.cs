@@ -23,10 +23,14 @@ public sealed partial class AuthorizationSettingsViewModel
     public bool IsUnattendedUnlockAvailable => _isUnattendedUnlockAvailable;
     public string AppLockActionText => _localization.GetString(IsAppLockEnabled
         ? AvaloniaStringKeys.DisableAppLock : AvaloniaStringKeys.EnableAppLock);
-    public string AppLockDescription => _localization.GetString(!IsAppLockEnabled
-        ? AvaloniaStringKeys.AppLockDisabledDescription
-        : IsUnattendedUnlockAvailable ? AvaloniaStringKeys.AppLockEnabledDescription
-        : AvaloniaStringKeys.AppLockUnavailable);
+    public string AppLockDescription => _localization.GetString(
+        (IsAppLockEnabled, IsUnattendedUnlockAvailable, _unattendedUnlock?.ProviderId) switch
+        {
+            (false, _, _) => AvaloniaStringKeys.AppLockDisabledDescription,
+            (_, true, _) => AvaloniaStringKeys.AppLockEnabledDescription,
+            (_, _, PlatformQuickUnlockContract.LinuxUnattendedProvider) => AvaloniaStringKeys.AppLockLinuxKeyringUnavailable,
+            _ => AvaloniaStringKeys.AppLockUnavailable
+        });
     private bool CanToggleAppLock => !_disposed && !IsBusy && _settingsService is not null
         && _authorization.State.IsConfigured && _authorization.State.IsUnlocked;
 

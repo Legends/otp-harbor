@@ -20,6 +20,11 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
     private readonly AsyncCommand _refreshCommand;
     private readonly AsyncCommand _enableQuickUnlockCommand;
     private readonly AsyncCommand _usePasswordCommand;
+    private readonly AsyncCommand _enablePinCommand;
+    public ICommand EnablePinCommand => _enablePinCommand;
+    public bool IsPinAvailable { get; private set; }
+    public bool IsPinPreferred => _authorization.State.PreferredUnlockMethod == PreferredUnlockMethod.AppPin;
+    public bool IsPasswordPreferred => !IsPinPreferred && !IsQuickUnlockEnabled;
     private readonly AsyncCommand _changePasswordCommand;
     private bool _isBusy;
     private bool _isQuickUnlockAvailable;
@@ -50,6 +55,8 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
         _enableQuickUnlockCommand = new AsyncCommand(
             EnableQuickUnlockAsync,
             () => CanChangeUnlockMethod && IsQuickUnlockAvailable);
+        _enablePinCommand = new AsyncCommand(() => EnableMethodAsync(PreferredUnlockMethod.AppPin),
+            () => CanChangeUnlockMethod && IsPinAvailable);
         _usePasswordCommand = new AsyncCommand(
             UsePasswordAsync,
             () => CanChangeUnlockMethod);
@@ -131,6 +138,11 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
     public NotificationState Notification { get; }
     public string Message => Notification.Text;
     public NotificationSeverity MessageSeverity => Notification.Severity;
+    public string QuickUnlockUnavailableText => _localization.GetString(QuickUnlockUnavailableKey);
+
+    private static string QuickUnlockUnavailableKey => OperatingSystem.IsLinux()
+        ? AvaloniaStringKeys.LinuxQuickUnlockUnavailable
+        : AvaloniaStringKeys.QuickUnlockUnavailable;
 
     public async Task RefreshAsync()
     {
@@ -140,6 +152,8 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
         try
         {
             await RefreshAppLockAvailabilityAsync();
+            IsPinAvailable = await _authorization.IsUnlockMethodAvailableAsync(PreferredUnlockMethod.AppPin);
+            PropertyChanged?.Invoke(this, new(nameof(IsPinAvailable)));
             IsQuickUnlockEnabled = IsQuickUnlockPreferred();
             var available = await _authorization.IsHelloAvailableAsync();
             if (_disposed) return;
@@ -151,7 +165,7 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
         {
             IsQuickUnlockAvailable = false;
             ShowQuickUnlockRetry = true;
-            SetMessage(AvaloniaStringKeys.QuickUnlockUnavailable, NotificationSeverity.Warning);
+            SetMessage(QuickUnlockUnavailableKey, NotificationSeverity.Warning);
         }
         finally
         {
@@ -160,13 +174,16 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
         }
     }
 
-    public async Task EnableQuickUnlockAsync()
+    public Task EnableQuickUnlockAsync() => EnableMethodAsync(PreferredUnlockMethod.PlatformQuickUnlock);
+
+    private async Task EnableMethodAsync(PreferredUnlockMethod method)
     {
-        if (!CanChangeUnlockMethod || !IsQuickUnlockAvailable || IsQuickUnlockEnabled) return;
+        if (!CanChangeUnlockMethod || (method == PreferredUnlockMethod.AppPin
+            ? !IsPinAvailable || IsPinPreferred : !IsQuickUnlockAvailable || IsQuickUnlockEnabled)) return;
         IsBusy = true;
         try
         {
-            var selected = await ChangePreferredUnlockMethodAsync(PreferredUnlockMethod.PlatformQuickUnlock);
+            var selected = await ChangePreferredUnlockMethodAsync(method);
             if (selected is null || _disposed || !_authorization.State.IsUnlocked) return;
             if (selected == AuthorizationResult.Cancelled)
             {
@@ -181,11 +198,10 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
                 return;
             }
 
-            SetMessage(
-                selected is AuthorizationResult.NotAvailable or AuthorizationResult.DisabledByPolicy
-                    ? AvaloniaStringKeys.QuickUnlockUnavailable
-                    : AvaloniaStringKeys.QuickUnlockEnrollmentFailed,
-                NotificationSeverity.Error);
+            var messageKey = selected is not (AuthorizationResult.NotAvailable or AuthorizationResult.DisabledByPolicy)
+                ? AvaloniaStringKeys.QuickUnlockEnrollmentFailed
+                : method == PreferredUnlockMethod.AppPin ? AvaloniaStringKeys.QuickUnlockUnavailable : QuickUnlockUnavailableKey;
+            SetMessage(messageKey, NotificationSeverity.Error);
         }
         catch (Exception)
         {
@@ -200,7 +216,7 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
 
     public async Task UsePasswordAsync()
     {
-        if (!CanChangeUnlockMethod || !IsQuickUnlockEnabled) return;
+        if (!CanChangeUnlockMethod || IsPasswordPreferred) return;
         IsBusy = true;
         try
         {
@@ -335,7 +351,8 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
             }
 
             password = await _dialogs.PromptForPasswordAsync(requested == PreferredUnlockMethod.Password
-                ? CreateVerificationRequest() : CreateRecoveryPasswordRequest(), operation.Token);
+                ? CreateVerificationRequest() : CreateRecoveryPasswordRequest() with
+                { Title = requested == PreferredUnlockMethod.AppPin ? _localization.GetString(AvaloniaStringKeys.AppPinTitle) : QuickUnlockTitle }, operation.Token);
             operation.Token.ThrowIfCancellationRequested();
             if (password is null || _disposed || !_authorization.State.IsUnlocked) return AuthorizationResult.Cancelled;
             var changed = requested == PreferredUnlockMethod.PlatformQuickUnlock
@@ -372,7 +389,7 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
     }
 
     private PasswordDialogRequest CreateRecoveryPasswordRequest() => new(
-        _localization.GetString(AvaloniaStringKeys.EnableQuickUnlock),
+        QuickUnlockTitle,
         _localization.GetString(AvaloniaStringKeys.QuickUnlockRecoveryPrompt),
         _localization.GetString(AvaloniaStringKeys.Enable),
         _localization.GetString(AvaloniaStringKeys.Cancel),
@@ -411,7 +428,10 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
     {
         NotifyAppLockState();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PasswordMinimumLengthHelp)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuickUnlockTitle)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuickUnlockOptionHelp)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuickUnlockUnavailableText)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuickUnlockRecoveryNoticeText)));
         if (_messageKey is not null && Notification.HasMessage)
             Notification.ShowForSeverity(_localization.GetString(_messageKey), Notification.Severity);
     }
@@ -425,6 +445,9 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
         _beginPasswordChangeCommand.NotifyCanExecuteChanged();
         _cancelPasswordChangeCommand.NotifyCanExecuteChanged();
         _toggleAppLockCommand.NotifyCanExecuteChanged();
+        _enablePinCommand.NotifyCanExecuteChanged();
+        PropertyChanged?.Invoke(this, new(nameof(IsPinPreferred)));
+        PropertyChanged?.Invoke(this, new(nameof(IsPasswordPreferred)));
     }
 
     private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using TOTP.Camera.OpenCv;
 using TOTP.Core.Security.Models;
 using TOTP.Platform.Linux;
@@ -10,17 +11,17 @@ namespace TOTP.Tests.Unix.Platform;
 public sealed class TargetAdapterSmokeTests
 {
     [Fact]
-    public void LinuxNativeCapabilityProbes_ReturnClosedStates()
+    public async Task LinuxNativeCapabilityProbes_ReturnClosedStates()
     {
         if (!OperatingSystem.IsLinux()) return;
 
         var camera = new LinuxCameraAccessProbe(new LinuxCameraDeviceAccess()).Probe();
-        var secretService = new LinuxSecretServiceRuntime();
+        var secretService = new LinuxSecretServiceStore(new LinuxSecretServiceRuntime(),
+            NullLogger<LinuxSecretServiceStore>.Instance);
+        var availability = await secretService.GetAvailabilityAsync(TestContext.Current.CancellationToken);
 
         Assert.Contains(camera, Enum.GetValues<CameraAccessStatus>());
-        Assert.True(secretService.SecretToolPath is null || Path.IsPathFullyQualified(secretService.SecretToolPath));
-        if (secretService.HasSessionBus && secretService.SecretToolPath is not null)
-            Assert.True(secretService.IsPlatformSupported);
+        Assert.NotEqual(PlatformSecretStoreAvailability.Unknown, availability);
     }
 
     [Fact]

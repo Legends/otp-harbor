@@ -1,6 +1,151 @@
+<!-- TOC-START (DO NOT REMOVE OR CHANGE COMMENT!) -->
+**Table of Contents**
+- [PowerShell script catalog](#powershell-script-catalog)
+  - [Platforms](#platforms)
+  - [WSL](#wsl)
+  - [Android](#android)
+    - [Capture-Android.ps1](#capture-androidps1)
+    - [Sync-AndroidSubmissionAssets.ps1](#sync-androidsubmissionassetsps1)
+    - [Get-AndroidReleaseVersion.ps1](#get-androidreleaseversionps1)
+    - [Get-AndroidSigningCertificateFingerprint.ps1](#get-androidsigningcertificatefingerprintps1)
+    - [Initialize-FDroidRepositorySigning.ps1](#initialize-fdroidrepositorysigningps1)
+    - [New-AndroidRelease.ps1](#new-androidreleaseps1)
+    - [Set-FDroidRepositorySecrets.ps1](#set-fdroidrepositorysecretsps1)
+    - [Test-AndroidRuntimePayload.ps1](#test-androidruntimepayloadps1)
+    - [Prepare-AndroidReleaseMetadata.ps1](#prepare-androidreleasemetadataps1)
+    - [Install-AndroidNativeAotPhone.ps1](#install-androidnativeaotphoneps1)
+    - [Test-AndroidNativeAotPhone.ps1](#test-androidnativeaotphoneps1)
+    - [Build-AndroidAotExperiment.ps1](#build-androidaotexperimentps1)
+    - [Clear-AndroidDevelopmentAccounts.ps1](#clear-androiddevelopmentaccountsps1)
+    - [Copy-AuthenticatorImportTestKitToAndroid.ps1](#copy-authenticatorimporttestkittoandroidps1)
+    - [Copy-FileToAndroidDownloads.ps1](#copy-filetoandroiddownloadsps1)
+    - [Copy-MixedAccountConflictScenarioToAndroid.ps1](#copy-mixedaccountconflictscenariotoandroidps1)
+    - [Copy-V3ReleasePhysicalTestKitToAndroid.ps1](#copy-v3releasephysicaltestkittoandroidps1)
+    - [Copy-desktop_backup-to-android-downloads_folder.ps1](#copy-desktop_backup-to-android-downloads_folderps1)
+    - [Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1](#fill-androiddevelopmentaccountsfromdesktopsnapshotps1)
+    - [Get-AndroidRuntimeIdentifier.ps1](#get-androidruntimeidentifierps1)
+    - [Install-AndroidDevelopmentBuild.ps1](#install-androiddevelopmentbuildps1)
+    - [Install-AndroidNativeAotToolchain.ps1](#install-androidnativeaottoolchainps1)
+    - [Install-AndroidReleasePhone.ps1](#install-androidreleasephoneps1)
+    - [Move-EmulatorToScreenCenter.ps1](#move-emulatortoscreencenterps1)
+    - [Test-AndroidAppLaunch.ps1](#test-androidapplaunchps1)
+    - [Test-AndroidReleaseInstaller.ps1](#test-androidreleaseinstallerps1)
+    - [Compare-AndroidApkPayload.ps1](#compare-androidapkpayloadps1)
+    - [Test-AndroidApkPayloadComparison.ps1](#test-androidapkpayloadcomparisonps1)
+    - [Test-AndroidDependencyLicenses.ps1](#test-androiddependencylicensesps1)
+    - [Test-AndroidDistributionChannels.ps1](#test-androiddistributionchannelsps1)
+    - [Test-AndroidFossBuild.ps1](#test-androidfossbuildps1)
+    - [Test-AndroidMarketingAssets.ps1](#test-androidmarketingassetsps1)
+    - [Test-AndroidReleasePackaging.ps1](#test-androidreleasepackagingps1)
+    - [Test-AndroidRuntimePayload.ps1](#test-androidruntimepayloadps1)
+    - [Test-AndroidToolchain.ps1](#test-androidtoolchainps1)
+    - [Test-FDroidRepositorySigning.ps1](#test-fdroidrepositorysigningps1)
+  - [Linux](#linux)
+    - [Package-AvaloniaLinux.ps1](#package-avalonialinuxps1)
+  - [Windows](#windows)
+    - [Capture-WindowsStoreScreenshot.ps1](#capture-windowsstorescreenshotps1)
+    - [New-WindowsStoreMarketingAssets.ps1](#new-windowsstoremarketingassetsps1)
+    - [Publish-And-Run-AvaloniaWindows.ps1](#publish-and-run-avaloniawindowsps1)
+    - [Capture-Desktop.ps1](#capture-desktopps1)
+    - [Refresh-DesktopMarketing.ps1](#refresh-desktopmarketingps1)
+    - [Sync-WindowsStoreSubmissionAssets.ps1](#sync-windowsstoresubmissionassetsps1)
+    - [Apply-SignPathSignedPayload.ps1](#apply-signpathsignedpayloadps1)
+    - [Get-MicrosoftStoreVersion.ps1](#get-microsoftstoreversionps1)
+    - [New-CurrentSourceMicrosoftStoreMsix.ps1](#new-currentsourcemicrosoftstoremsixps1)
+    - [New-MicrosoftStoreMsix.ps1](#new-microsoftstoremsixps1)
+    - [New-WindowsMsi.ps1](#new-windowsmsips1)
+    - [New-WindowsSetup.ps1](#new-windowssetupps1)
+    - [Restore-StoreSubmissionState.ps1](#restore-storesubmissionstateps1)
+    - [Save-StoreReleaseArtifact.ps1](#save-storereleaseartifactps1)
+    - [Set-PublicMicrosoftStoreVersion.ps1](#set-publicmicrosoftstoreversionps1)
+    - [Clear-DesktopDevelopmentAccounts.ps1](#clear-desktopdevelopmentaccountsps1)
+    - [DevelopmentAccountSnapshot.Common.ps1](#developmentaccountsnapshotcommonps1)
+    - [Fill-DesktopDevelopmentAccountsFromSnapshot.ps1](#fill-desktopdevelopmentaccountsfromsnapshotps1)
+    - [Generate-BrandAccountFixture.ps1](#generate-brandaccountfixtureps1)
+    - [Generate-ProminentPlatformAccountFixture.ps1](#generate-prominentplatformaccountfixtureps1)
+    - [Get-LatestIconPackCompatibilityAssets.ps1](#get-latesticonpackcompatibilityassetsps1)
+    - [Invoke-StoreUpgradeTest.ps1](#invoke-storeupgradetestps1)
+    - [Invoke-SyntheticV2UpgradeTest.ps1](#invoke-syntheticv2upgradetestps1)
+    - [Prepare-StoreUpgradeTestKit.ps1](#prepare-storeupgradetestkitps1)
+    - [Prepare-V3ReleasePhysicalTestKit.ps1](#prepare-v3releasephysicaltestkitps1)
+    - [Start-OnboardingPreview.ps1](#start-onboardingpreviewps1)
+    - [StoreUpgrade.Preflight.ps1](#storeupgradepreflightps1)
+    - [StoreUpgrade.Testing.ps1](#storeupgradetestingps1)
+    - [Test-StoreUpgradeTestKit.ps1](#test-storeupgradetestkitps1)
+    - [Test-MicrosoftStorePackaging.ps1](#test-microsoftstorepackagingps1)
+    - [Test-SignPathFoundationReadiness.ps1](#test-signpathfoundationreadinessps1)
+    - [Test-StoreReleaseArtifact.ps1](#test-storereleaseartifactps1)
+    - [Test-WindowsMsiPackaging.ps1](#test-windowsmsipackagingps1)
+  - [Windows → Linux](#windows-→-linux)
+    - [Copy-IconPack-To-AvaloniaLinuxVm.ps1](#copy-iconpack-to-avalonialinuxvmps1)
+    - [CopyFileToUbuntu.ps1](#copyfiletoubuntups1)
+    - [Ensure-UbuntuHyperVNetwork.ps1](#ensure-ubuntuhypervnetworkps1)
+    - [Install-OtpHarborFlatpakOnUbuntuVm.ps1](#install-otpharborflatpakonubuntuvmps1)
+    - [Invoke-HyperVCamera.ps1](#invoke-hypervcameraps1)
+    - [Start-DeployedAvaloniaLinuxVm.ps1](#start-deployedavalonialinuxvmps1)
+    - [Sync-Restore-Run-AvaloniaLinuxVm.ps1](#sync-restore-run-avalonialinuxvmps1)
+    - [Test-LinuxVmSourceArchive.ps1](#test-linuxvmsourcearchiveps1)
+  - [macOS](#macos)
+    - [Package-AvaloniaMacOS.ps1](#package-avaloniamacosps1)
+  - [Shared](#shared)
+    - [Start-OTP-Harbor.ps1](#start-otp-harborps1)
+    - [Get-PowerShellScriptCatalog.ps1](#get-powershellscriptcatalogps1)
+    - [Generate-AdditionalLanguageFlags.ps1](#generate-additionallanguageflagsps1)
+    - [Generate-AppIcon.ps1](#generate-appiconps1)
+    - [Create-RequestedComposites.ps1](#create-requestedcompositesps1)
+    - [Generate-MarketingAssets.ps1](#generate-marketingassetsps1)
+    - [Import-MarketingCapture.ps1](#import-marketingcaptureps1)
+    - [Prepare-DemoData.ps1](#prepare-demodataps1)
+    - [Publish-LocalPreview.ps1](#publish-localpreviewps1)
+    - [Validate-MarketingAssets.ps1](#validate-marketingassetsps1)
+    - [Generate-AvaloniaAppcast.ps1](#generate-avaloniaappcastps1)
+    - [Get-NetSparkleBridgeFeed.ps1](#get-netsparklebridgefeedps1)
+    - [Get-NetSparkleReleasePolicy.ps1](#get-netsparklereleasepolicyps1)
+    - [New-ReleaseArtifactManifest.ps1](#new-releaseartifactmanifestps1)
+    - [New-ReleaseCandidate.ps1](#new-releasecandidateps1)
+    - [Prepare-AvaloniaReleasePayload.ps1](#prepare-avaloniareleasepayloadps1)
+    - [Prepare-DesktopReleaseMetadata.ps1](#prepare-desktopreleasemetadataps1)
+    - [Resolve-ReleasePlan.ps1](#resolve-releaseplanps1)
+    - [Select-PublishedUpdateFeed.ps1](#select-publishedupdatefeedps1)
+    - [Set-PackageUpdatePolicy.ps1](#set-packageupdatepolicyps1)
+    - [Test-AvaloniaAppcast.ps1](#test-avaloniaappcastps1)
+    - [Test-CandidateOrigin.ps1](#test-candidateoriginps1)
+    - [Test-Ed25519Signature.ps1](#test-ed25519signatureps1)
+    - [Test-NetSparkleCustody.ps1](#test-netsparklecustodyps1)
+    - [Test-NetSparkleDesktopBundle.ps1](#test-netsparkledesktopbundleps1)
+    - [Test-ProductionCandidate.ps1](#test-productioncandidateps1)
+    - [Test-ReleaseArtifactManifest.ps1](#test-releaseartifactmanifestps1)
+    - [Test-ReleaseEnvironment.ps1](#test-releaseenvironmentps1)
+    - [Test-ReleaseGate.ps1](#test-releasegateps1)
+    - [Test-ReleaseSource.ps1](#test-releasesourceps1)
+    - [Test-ReleaseTagProtection.ps1](#test-releasetagprotectionps1)
+    - [Write-TestEvidence.ps1](#write-testevidenceps1)
+    - [Remove-BranchProtection.ps1](#remove-branchprotectionps1)
+    - [Set-BranchProtection.ps1](#set-branchprotectionps1)
+    - [Set-GitHubTokenForCurrentUser.ps1](#set-githubtokenforcurrentuserps1)
+    - [Build.Common.ps1](#buildcommonps1)
+    - [Testing.Common.ps1](#testingcommonps1)
+    - [Measure-M3Target.ps1](#measure-m3targetps1)
+    - [Package-M3Target.ps1](#package-m3targetps1)
+    - [Test-BrandAssetPolicy.ps1](#test-brandassetpolicyps1)
+    - [Test-BuildReuse.ps1](#test-buildreuseps1)
+    - [Test-BuildScriptCoverage.ps1](#test-buildscriptcoverageps1)
+    - [Test-LocalizationPackaging.ps1](#test-localizationpackagingps1)
+    - [Test-LocalizationResources.ps1](#test-localizationresourcesps1)
+    - [Test-M3MeasurementBudget.ps1](#test-m3measurementbudgetps1)
+    - [Test-NativePackageDependencies.ps1](#test-nativepackagedependenciesps1)
+    - [Test-NuGetVulnerabilities.ps1](#test-nugetvulnerabilitiesps1)
+    - [Test-PublicWebsite.ps1](#test-publicwebsiteps1)
+    - [Test-RepositoryLicensePolicy.ps1](#test-repositorylicensepolicyps1)
+    - [Test-SourceLauncher.ps1](#test-sourcelauncherps1)
+    - [Test-TestingScriptLayout.ps1](#test-testingscriptlayoutps1)
+    - [Test-UnsignedPreviewReleasePolicy.ps1](#test-unsignedpreviewreleasepolicyps1)
+    - [Update-NuGetLockProfiles.ps1](#update-nugetlockprofilesps1)
+<!-- TOC-END (DO NOT REMOVE OR CHANGE COMMENT!) -->
+
 # PowerShell script catalog
 
-Generated by [Get-PowerShellScriptCatalog.ps1](../scripts/Get-PowerShellScriptCatalog.ps1). 130 matching PowerShell scripts.
+Generated by [Get-PowerShellScriptCatalog.ps1](../scripts/Get-PowerShellScriptCatalog.ps1). 132 matching PowerShell scripts.
 
 Paths are relative to the repository root. CI and release helpers can require an artifact working directory, environment variables, or workflow authorization. See the linked source and release runbook before running them locally.
 Syntax uses square brackets for optional arguments and angle brackets for values to replace. Enable a switch with its name and override a true switch default with `-Switch:$false`.
@@ -11,7 +156,7 @@ Defaults come from parameter declarations. `None declared` means the script may 
 - [Android](#android) (36)
 - [Linux](#linux) (1)
 - [Windows](#windows) (33)
-- [Windows → Linux](#windows--linux) (6)
+- [Windows → Linux](#windows--linux) (8)
 - Linux → Windows (0)
 - [macOS](#macos) (1)
 - iOS (0)
@@ -1136,15 +1281,16 @@ Validates the Windows MSI packaging implementation and workflow.
 Copies the OTP Harbor icon pack from Windows to the Ubuntu test VM Downloads folder.
 
 ```powershell
-./scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1 [-SourceFile <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>]
+./scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1 [-SourceFile <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
 | `-SourceFile` | `string` | No | `( Join-Path $env:USERPROFILE "Downloads\otp-harbor-icons.otphicons")` |  |
-| `-VmHost` | `string` | No | `"192.168.250.10"` |  |
+| `-VmHost` | `string` | No | None declared |  |
 | `-VmUser` | `string` | No | `"bushido"` |  |
 | `-SshIdentityFile` | `string` | No | None declared |  |
+| `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
 
 ### CopyFileToUbuntu.ps1
 
@@ -1153,15 +1299,16 @@ Copies the OTP Harbor icon pack from Windows to the Ubuntu test VM Downloads fol
 Copies any file from Windows to the Ubuntu VM Downloads folder.
 
 ```powershell
-./scripts/testing/linux/CopyFileToUbuntu.ps1 -SourceFile <string> [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>]
+./scripts/testing/linux/CopyFileToUbuntu.ps1 -SourceFile <string> [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
 | `-SourceFile` | `string` | Yes | None declared |  |
-| `-VmHost` | `string` | No | `"192.168.250.10"` |  |
+| `-VmHost` | `string` | No | None declared |  |
 | `-VmUser` | `string` | No | `"bushido"` |  |
 | `-SshIdentityFile` | `string` | No | None declared | When omitted, uses normal OpenSSH identity selection. |
+| `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
 
 Examples
 
@@ -1200,7 +1347,7 @@ Copies, verifies, and installs an OTP Harbor local-validation Flatpak on the Ubu
 Targets an Ubuntu VM over SSH. The host can also run PowerShell on Linux. On Windows, the default local build runs through WSL.
 
 ```powershell
-./scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1 [-BundlePath <string>] [-ExpectedSha256 <string>] [-ExpectedCommit <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>]
+./scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1 [-BundlePath <string>] [-ExpectedSha256 <string>] [-ExpectedCommit <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1208,9 +1355,10 @@ Targets an Ubuntu VM over SSH. The host can also run PowerShell on Linux. On Win
 | `-BundlePath` | `string` | No | None declared | When omitted, builds or reuses the tracked working tree bundle under artifacts/flatpak. |
 | `-ExpectedSha256` | `string` | No | None declared | Pattern `'^[0-9a-fA-F]{64}$'` · Uses the checksum reported by the local builder when building automatically. |
 | `-ExpectedCommit` | `string` | No | None declared | Pattern `'^[0-9a-fA-F]{64}$'` · Uses the commit reported by the local builder when building automatically. |
-| `-VmHost` | `string` | No | `'192.168.250.10'` |  |
+| `-VmHost` | `string` | No | None declared |  |
 | `-VmUser` | `string` | No | `'bushido'` |  |
 | `-SshIdentityFile` | `string` | No | None declared | Uses the existing profile SSH identity when present, otherwise falls back to normal OpenSSH identity selection. |
+| `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
 
 Examples
 
@@ -1219,32 +1367,89 @@ Examples
 ./scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1 -BundlePath './artifacts/flatpak/otp-harbor-validation.flatpak' -VmHost 'ubuntu-vm' -VmUser 'tester'
 ```
 
+### Invoke-HyperVCamera.ps1
+
+[scripts/testing/linux/Invoke-HyperVCamera.ps1](../scripts/testing/linux/Invoke-HyperVCamera.ps1)
+
+Streams a Windows webcam to the Ubuntu Hyper-V desktop for local camera testing.
+
+Requires PowerShell 7.0 or later.
+
+Start the bridge in Windows PowerShell 7. The Ubuntu loopback setup is documented in [Desktop test commands](testing/DESKTOP_APP_TEST_COMMANDS.md#windows-webcam-in-ubuntu-camera).
+
+```powershell
+./scripts/testing/linux/Invoke-HyperVCamera.ps1 [-Action <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-CameraName <string>] [-FfmpegExecutable <string>] [-Port <int>] [-SshPort <int>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Action` | `string` | No | `'Start'` | Allowed values `'Start'`, `'Stop'` |
+| `-VmHost` | `string` | No | None declared | Pattern `'^[A-Za-z0-9][A-Za-z0-9.-]*$'` |
+| `-VmUser` | `string` | No | `'bushido'` | Pattern `'^[A-Za-z0-9_][A-Za-z0-9_.-]*$'` |
+| `-SshIdentityFile` | `string` | No | None declared |  |
+| `-CameraName` | `string` | No | `'BisonCam,NB Pro'` |  |
+| `-FfmpegExecutable` | `string` | No | None declared | When omitted, uses FFmpeg from PATH or the user's OTP Harbor tools directory. |
+| `-Port` | `int` | No | None declared | Range `1024`, `65535` |
+| `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
+
+### Start-DeployedAvaloniaLinuxVm.ps1
+
+[scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1](../scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1)
+
+Opens the Avalonia desktop app previously deployed to the Ubuntu VM.
+
+Opens the deployed build in the signed-in desktop session. To deploy a fresh build, use Sync-Restore-Run-AvaloniaLinuxVm.ps1.
+
+```powershell
+./scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-VmHost` | `string` | No | None declared |  |
+| `-VmUser` | `string` | No | `'bushido'` |  |
+| `-SshIdentityFile` | `string` | No | None declared |  |
+| `-VmRepository` | `string` | No | `'~/source/OTP-Harbor'` |  |
+| `-Configuration` | `string` | No | `'Release'` | Allowed values `'Debug'`, `'Release'` |
+| `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
+
+**Launch the Linux secure authentication test build.** Sign in to Ubuntu through Hyper-V Basic Session, then run this from the repository root in Windows PowerShell. It opens the native Release build already deployed for the keyring compatibility test.
+
+```powershell
+.\scripts\testing\linux\Start-DeployedAvaloniaLinuxVm.ps1 `
+  -VmRepository '~/source/OTP-Harbor-keyring-compat-20261215'
+```
+
 ### Sync-Restore-Run-AvaloniaLinuxVm.ps1
 
 [scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1](../scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1)
 
 Synchronizes the Windows working tree into an Ubuntu VM-local directory, restores it, and starts the Avalonia desktop application in the VM's active desktop session.
 
-**Run the synced checkout in the Ubuntu VM.** Open a terminal in the VM's desktop session. If the repo's pinned SDK was installed in the user-local location shown below, export its path in each new terminal.
+For Linux secure authentication, sign in through Hyper-V Basic Session before running the script. It launches the build through the Ubuntu desktop user's service manager so PolicyKit can recognize the local session.
+
+**Run the synced checkout in the Ubuntu VM.** Open a terminal in the VM's desktop session. Select the SDK pinned by the checkout in each new terminal.
 
 ```bash
 cd ~/source/OTP-Harbor
-export DOTNET_ROOT="$HOME/.local/share/otp-harbor/dotnet/10.0.405"
+DOTNET_ROOT="$(bash scripts/shared/resolve-linux-sdk.sh)" || exit
+export DOTNET_ROOT
 export PATH="$DOTNET_ROOT:$PATH"
 
 dotnet run \
   --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
   --configuration Release \
-  --artifacts-path "$HOME/.cache/otp-harbor/vm-build" \
   --no-restore
 ```
 
-`--no-restore` reuses dependencies already restored for this checkout and artifact path. Run a fresh restore if the dependencies change. Check `global.json` for the expected SDK version if the path no longer matches.
+`--no-restore` reuses dependencies already restored by the VM launcher for this checkout. Run a fresh restore if the dependencies change.
 
 **Run from a mounted Windows checkout.** To run directly from a Windows checkout mounted at `/mnt/otp-harbor`, use the pinned .NET SDK in the Ubuntu VM's desktop terminal. The artifact path keeps Linux build outputs on the VM's disk.
 
 ```bash
 cd /mnt/otp-harbor &&
+  DOTNET_ROOT="$(bash scripts/shared/resolve-linux-sdk.sh)" &&
+  export DOTNET_ROOT PATH="$DOTNET_ROOT:$PATH" &&
   dotnet run --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configuration Release \
     --artifacts-path "$HOME/.cache/otp-harbor/vm-build"
@@ -1253,12 +1458,12 @@ cd /mnt/otp-harbor &&
 The PowerShell sync script's `-MountedRepository` option copies the mounted checkout into `-VmRepository` before building and launching it.
 
 ```powershell
-./scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmName <string>] [-VmUser <string>] [-PreferredNetworkAdapter <string>] [-SshIdentityFile <string>] [-GitExecutable <string>] [-LocalRepository <string>] [-MountedRepository <string>] [-VmRepository <string>] [-Configuration <string>]
+./scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmName <string>] [-VmUser <string>] [-PreferredNetworkAdapter <string>] [-SshIdentityFile <string>] [-GitExecutable <string>] [-LocalRepository <string>] [-MountedRepository <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-VmHost` | `string` | No | `"192.168.250.10"` |  |
+| `-VmHost` | `string` | No | None declared |  |
 | `-VmName` | `string` | No | `"Ubuntu 26.04"` |  |
 | `-VmUser` | `string` | No | `"bushido"` |  |
 | `-PreferredNetworkAdapter` | `string` | No | `"Stable RDP"` |  |
@@ -1268,6 +1473,7 @@ The PowerShell sync script's `-MountedRepository` option copies the mounted chec
 | `-MountedRepository` | `string` | No | None declared |  |
 | `-VmRepository` | `string` | No | `"~/source/OTP-Harbor"` |  |
 | `-Configuration` | `string` | No | `"Release"` | Allowed values `"Debug"`, `"Release"` |
+| `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
 
 Examples
 
@@ -1386,13 +1592,13 @@ Generates the additional desktop language-flag PNG assets.
 Builds the Windows and PNG application-icon assets from a source image.
 
 ```powershell
-./scripts/assets/Generate-AppIcon.ps1 -SourcePath <string> -OutputDirectory <string>
+./scripts/assets/Generate-AppIcon.ps1
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-SourcePath` | `string` | Yes | None declared |  |
-| `-OutputDirectory` | `string` | Yes | None declared |  |
+| `-SourcePath` | `string` | No | Desktop icon master `app-1024.png` | Supply a new master when replacing the artwork. |
+| `-OutputDirectory` | `string` | No | `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons` |  |
 
 ### Create-RequestedComposites.ps1
 

@@ -46,6 +46,22 @@ class DependencyLockUpdateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 locks.validate_entries(bad, {LOCK})
 
+    def test_sdk_pin_writer_requires_both_official_archives(self):
+        version = "10.0.405"
+        files = [
+            {"rid": rid, "hash": "a" * 128,
+             "url": f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{version}/dotnet-sdk-{version}-{rid}.tar.gz"}
+            for rid in locks.SDK_ARCHES
+        ]
+        metadata = {"releases": [{"sdks": [{"version": version, "files": files}]}]}
+        pins = locks.sdk_pin_entries(version, metadata, locks.SDK_PINS)
+        self.assertEqual(locks.SDK_PINS, {pin["path"] for pin in pins})
+        with self.assertRaises(ValueError):
+            locks.validate_entries(pins, locks.SDK_PINS)
+        files[0]["url"] = files[0]["url"].replace("builds.dotnet.microsoft.com", "example.test")
+        with self.assertRaisesRegex(ValueError, "No verified Microsoft SDK archive"):
+            locks.sdk_pin_entries(version, metadata, locks.SDK_PINS)
+
     def test_rejects_moved_pr_before_trying_to_write(self):
         args = SimpleNamespace(artifact=Path("lock.json"), root=Path("."), repository=REPO,
                                number=89, expected_head=HEAD, branch=BRANCH)

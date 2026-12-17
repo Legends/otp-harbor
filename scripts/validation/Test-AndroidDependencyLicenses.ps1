@@ -153,7 +153,7 @@ foreach ($package in ($packages.Values | Sort-Object Id, Version)) {
 
 $expectedLicenseCounts = [ordered]@{
     'MIT AND Apache-2.0' = 88
-    'MIT' = 40
+    'MIT' = 38
     'Apache-2.0' = 12
     'MIT AND Apache-2.0 AND BSD-3-Clause' = 1
     'ISC' = 1
@@ -163,9 +163,9 @@ if ($licenseCounts.Count -ne $expectedLicenseCounts.Count) {
     throw 'Android dependency license inventory contains an unreviewed category.'
 }
 foreach ($expected in $expectedLicenseCounts.GetEnumerator()) {
-    if (-not $licenseCounts.ContainsKey($expected.Key) -or
-        $licenseCounts[$expected.Key] -ne $expected.Value) {
-        throw "Android dependency license count changed for '$($expected.Key)'; review and update the audit."
+    $actualCount = 0
+    if (-not $licenseCounts.TryGetValue($expected.Key, [ref]$actualCount) -or $actualCount -ne $expected.Value) {
+        throw "Android dependency license '$($expected.Key)' has $actualCount entries, expected $($expected.Value). Review the lock graph and audit."
     }
 }
 
@@ -173,7 +173,7 @@ $audit = [IO.File]::ReadAllText((Join-Path $repositoryRoot 'docs\android\FDROID_
 foreach ($required in @(
     "$($packages.Count) locked package ID/version pairs",
     '88 `MIT AND Apache-2.0`',
-    '40 `MIT`',
+    '38 `MIT`',
     '12 `Apache-2.0`',
     '1 `MIT AND Apache-2.0 AND BSD-3-Clause`',
     '1 `ISC`',

@@ -91,6 +91,9 @@ The [WSL launcher](testing/linux/run-avalonia-wsl.sh) builds or reuses a
 desktop Debug build and opens it through WSLg. It uses the SDK pinned by
 `global.json` and checks `DOTNET_ROOT`, `~/.dotnet`, and the local OTP Harbor
 Flatpak SDK setup when the SDK on `PATH` cannot satisfy the pin.
+It also reuses the VM launcher's versioned user-local install. On x86-64 an
+online run downloads and verifies the pinned SDK if needed. Offline mode
+requires an existing installation.
 
 To start or reopen the app from the current source, run this from the checkout.
 

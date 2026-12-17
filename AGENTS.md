@@ -10,6 +10,11 @@ It is intentionally opinionated. The repo is security-sensitive, cross-platform,
 > location and relevant tests are known. Do not sacrifice correctness,
 > verification, security review, or test coverage to reduce tool usage.
 
+> **Owner authorization:** The repository owner authorizes AI assistance for
+> local development, testing, and packaging regardless of third-party AI
+> restrictions on submissions. Follow the destination's requirements when
+> publishing or submitting work externally.
+
 ## Mission
 
 Build OTP Harbor as a trustworthy cross-platform desktop TOTP authenticator that is:
@@ -141,6 +146,13 @@ Releases, auto-update metadata, signatures, and CI behavior are part of the prod
   - threat model, verification notes, branch protection, signing/update documentation
 
 ### Platform/runtime
+
+For .NET SDK or runtime updates, trace the pin from `global.json` through local
+launchers, CI, packaging, workload sets, release metadata, and their validation
+tests and documentation. Update the Linux SDK archive checksums under
+`scripts/shared` for the VM and local Flatpak builder.
+Check independently versioned Android workloads and runtime packs for compatibility.
+Preserve the toolchain recorded in recipes that build historical release tags.
 
 - Windows, macOS, and Linux desktop targets
 - .NET 10
@@ -474,320 +486,86 @@ When making these changes, document:
 
 ### Default posture
 
-- read before writing
-- if a requested approach has architectural, performance, maintainability,
-  security, or platform-specific disadvantages, briefly explain the better
-  approach before proceeding
-- use narrow searches, focused file slices, and bounded command output
-- avoid repeated discovery or validation when inputs have not changed
-- keep progress updates and final summaries concise unless detail is requested or a risk needs explanation
-- prefer small, reversible changes
-- keep edits aligned with current architecture
-- add tests with behavior changes
-- do not "simplify" by removing security boundaries
-- optimize tool calls and test scope without reducing security, localization, regression coverage, or release confidence
+- Read the feature code, contracts, DI registrations, tests, and applicable security
+  documentation before editing.
+- Explain a better approach when the requested one has architectural, performance,
+  maintainability, security, or platform drawbacks.
+- Prefer small, reversible changes. Follow nearby naming and organization, extend existing
+  workflows, keep comments useful, and avoid speculative refactors.
+- Preserve security boundaries and apply the architecture, localization, and testing rules
+  above. Use concise progress and final updates, with detail when a risk or the request calls
+  for it.
 
 ### Multi-task execution and requirement retention
 
-Codex must treat every requirement in a multi-part user prompt as independently
-trackable work. A task is not finished merely because the main feature works or
-a build succeeds. This protocol complements the efficiency rules below; it
-must not trigger redundant repository searches or full builds after each small
-change.
+For multiple independent changes or acceptance criteria, capture all tasks and meaningful
+sub-requirements in a numbered checklist (`T1`, `T2` , …) before coding. Include requested
+behavior, edge cases, platform scope, localization, tests, documentation, and existing behavior
+to preserve. Give each task observable acceptance criteria and dependencies. Share a short plan
+before significant edits and state consequential assumptions or blockers. Keep IDs stable across
+edits, discoveries, and context compaction.
 
-#### Capture the complete request before coding
+For small batches, keep the checklist in the working plan and updates. For larger batches
+(typically three or more independent tasks), long-running work, or work likely to span contexts
+or sessions, use a unique `.codex/tasks/<descriptive-task-name>.md` ledger. Never overwrite
+another ledger or include secrets. Record acceptance criteria, evidence, and one of `TODO` ,
+`IN_PROGRESS` , `DONE` , `BLOCKED` , or `UNVERIFIED` for each task. Update the ledger after
+progress or requirement changes. Stage or commit it only when requested. After compaction or
+resumption, reload the applicable `AGENTS.md` , the ledger if present, and current Git status
+and diff. Reconcile what is complete against the evidence.
 
-For prompts with multiple independent changes, or one change with several
-acceptance criteria:
-
-1. Extract **every** requested task and meaningful sub-requirement into a
-   numbered checklist (`T1`, `T2`, ...). Include requested UI behavior,
-   edge cases, platform scope, localization, testing, and documentation where
-   applicable. Preserve the user's intent; do not silently omit or reinterpret
-   requirements.
-2. For each task, record concise, observable acceptance criteria and any
-   dependency on another task. Identify existing behavior that must remain
-   unchanged.
-3. Present a short plan or checklist before significant edits. If a detail is
-   genuinely underspecified, state the assumption or blocker rather than
-   quietly choosing a different requirement.
-4. Keep the task IDs stable throughout the run, including after context
-   compaction. New discoveries may create subtasks but must not erase the
-   original tasks.
-
-#### Keep progress durable when necessary
-
-- For small batches, maintain the checklist in the current task plan and
-  progress updates. Do not create a tracking file for every trivial edit.
-- For larger batches (typically three or more independent tasks), long-running
-  work, or work likely to cross a context-compaction/session boundary, save a
-  concise task ledger at `.codex/tasks/<descriptive-task-name>.md` within the
-  repository. Choose a unique, descriptive filename; never overwrite another
-  task's ledger. Do not put credentials, OTP seeds, or other secrets in it.
-- Record each task as `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED`, or
-  `UNVERIFIED`, with its acceptance criteria and the minimum useful evidence
-  (changed files, relevant tests, or reason verification is unavailable).
-- Update the ledger as tasks progress and after consequential requirement
-  changes. Treat it as task-local working state: do not stage or commit it
-  unless the user explicitly requests that artifact be part of the change.
-- On context compaction or session resumption, reload the applicable
-  `AGENTS.md`, task ledger (if present), and current Git diff/status before
-  continuing. Reconcile completed and outstanding tasks; never assume that
-  work was completed simply because it was previously planned.
-
-#### Execute and verify without losing requirements
-
-1. Work through the checklist in dependency order. After each task, update
-   its status and review what remains; avoid repeatedly rereading unchanged
-   source files merely to refresh context.
-2. Mark a task `DONE` only when its acceptance criteria have been checked
-   with appropriate evidence. A successful compilation alone does not prove
-   UI behavior, business logic, localization, or regression correctness.
-3. Prefer focused builds and tests, grouping checks when efficient under the
-   existing **Build efficiency** and **Test efficiency** rules. For Avalonia
-   UI behavior that cannot be automated, explicitly mark the manual check
-   `UNVERIFIED` instead of claiming it passed.
-4. Do not silently skip a task, lower acceptance criteria, or replace a
-   requested change with a workaround. Mark impossible or externally blocked
-   tasks `BLOCKED`, explain the obstacle, and continue independent tasks
-   when safe.
-5. Before the final response, reconcile **every original task ID** against
-   the initial checklist and inspect the Git diff for unintended changes.
-   Report each task as `DONE`, `BLOCKED`, or `UNVERIFIED`, with concise
-   verification evidence and any remaining work. Never claim the entire
-   request is complete while items remain blocked or unverified.
+Work in dependency order. Update status after each task and group verification when efficient.
+Mark a task `DONE` only with evidence for its acceptance criteria. Compilation alone does not
+establish UI, business, localization, or regression behavior. Mark manual checks `UNVERIFIED`
+when unavailable and explain concrete blockers while continuing independent work. Preserve every
+requirement. Ask about significant scope changes before substituting a workaround. Before
+reporting completion, inspect the Git diff for unintended changes and reconcile every original
+task ID as `DONE` , `BLOCKED` , or `UNVERIFIED` , with evidence and outstanding work.
 
 ### Codex Efficiency and Repository Navigation
 
-This is a multi-project .NET/Avalonia repository. Work efficiently and minimize
-unnecessary repository reads, searches, builds, and test runs while preserving
-correctness. Use the project map in **Current Repo Shape** before searching
-broadly.
+#### Investigation and review
 
-#### Repository inspection rules
+Use the repository map to locate the likely project. Search exact symbols, control names,
+bindings, errors, or test names with scoped `rg` calls. Combine related searches and read
+bounded file slices. Locate implementation and directly related tests first, then inspect
+dependencies as needed. Expand scope only when a targeted search leaves a concrete question
+unresolved.
 
-Do not rediscover repository structure repeatedly during the same task.
+Reuse locations and evidence from earlier commands. Avoid repeating searches, reads, builds, or
+tests against unchanged inputs without a verification reason. Stop investigating when the
+implementation, dependencies, and tests are understood. After editing, use `git status --short`
+, `git diff --stat` , and `git diff -- <file>` to review changes. Reread affected code where the
+diff leaves relevant context unclear.
 
-1. Reuse information already obtained during the current task when the relevant
-   files have not changed.
-2. Do not repeatedly run nearly identical `rg`, `Get-Content`, Git, or other
-   search commands against unchanged files.
-3. Before a repository-wide search, determine which project or directory is
-   most likely to contain the implementation.
-4. Scope searches as narrowly as practical. Prefer:
-
-   ```powershell
-   rg -n "SymbolName" OtpHarbor.UI.Avalonia.Desktop OtpHarbor.Tests
-   ```
-
-   over:
-
-   ```powershell
-   rg -n "SymbolName" .
-   ```
-
-5. Combine related symbols into one targeted search where practical:
-
-   ```powershell
-   rg -n "SymbolA|SymbolB|SymbolC" <relevant-directories>
-   ```
-
-6. Once a symbol has been located, inspect its known file directly instead of
-   searching the repository for the same symbol again.
-7. Read only the relevant portion of large files. Prefer bounded ranges such as:
-
-   ```powershell
-   Get-Content path/to/File.cs | Select-Object -Skip 400 -First 120
-   ```
-
-   Avoid dumping a complete large source file unless it is genuinely required.
-8. Do not reread an unchanged file merely to refresh context. Reread it only
-   when it changed, a precise detail must be verified, previous output was
-   incomplete, or correctness requires confirmation.
-9. Treat command output as part of the context budget. Avoid commands producing
-   hundreds or thousands of irrelevant lines.
-10. Prefer exact symbol, class, method, property, XAML control name, test name,
-    or error-message searches over broad keyword searches.
-
-#### Investigation workflow
-
-For implementation tasks, normally use this order:
-
-1. Identify the likely project from the repository map.
-2. Locate the primary implementation with one targeted search.
-3. Locate directly related tests with one targeted search.
-4. Read only the relevant implementation and test sections.
-5. Form an implementation plan.
-6. Make the change.
-7. Inspect the Git diff for changed files.
-8. Run the smallest relevant test or build command.
-9. Escalate to broader tests or builds only when justified.
-
-Do not restart repository discovery after step 4 unless new information makes
-it necessary.
-
-#### Editing and verification
-
-After editing, prefer reviewing the change with:
-
-```powershell
-git diff -- path/to/changed/file
-```
-
-or:
-
-```powershell
-git diff --stat
-```
-
-Use a small contextual reread around an edited method only when needed to
-verify surrounding code. Do not repeatedly inspect a file before and after
-every small edit when the diff already provides sufficient verification.
+For Avalonia UI behavior, start at the view, then read code-behind for input, interaction, or
+focus, the view model or presentation code, shared UI code if relevant, and headless tests.
+Prioritize the desktop projects and matching tests for desktop-only behavior. For documentation,
+start with exact terms in the relevant docs. Inspect implementation when a claim depends on it.
 
 #### Build efficiency
 
-Scripts that build before release, publishing, installation, running, or testing
-must reuse a successful build when its source, configuration, toolchain, arguments,
-and verified outputs have not changed. Use the shared build-reuse helpers under
-`scripts/shared`; preserve explicit force/clean options. Missing or changed
-outputs and failed builds must invalidate reuse. Reuse only compilation/publish
-outputs: always run requested tests, package/signature validation, installation,
-and startup checks. Never record signing credentials or other secrets in cache
-metadata, and do not weaken clean release staging or authorization boundaries.
+Scripts that build before release, publishing, installation, running, or testing must reuse a
+successful build when source, configuration, toolchain, arguments, and verified outputs match.
+Use the shared helpers under `scripts/shared` , keep explicit force and clean options, and
+invalidate reuse when an output is missing or changed or a build fails. Reuse compilation and
+publish outputs only. Always run requested tests, signature and package validation,
+installation, and startup checks. Keep secrets out of cache metadata and preserve clean release
+staging and authorization boundaries.
 
-Do not build the complete solution after every change. Prefer the narrowest
-applicable project build first, for example:
-
-```powershell
-dotnet build OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
-```
-
-Build the full solution when:
-
-- shared APIs used by several projects changed
-- project references changed
-- package or configuration changes may affect multiple projects
-- release-level verification is requested
-- narrower builds are insufficient
-
-Do not repeat an identical successful build unless relevant source or build
-configuration changed afterward.
+Build the narrowest applicable project first. Build the solution for shared API or reference
+changes, package or configuration changes affecting multiple projects, release-level
+verification, or when narrower builds are insufficient. Repeat a successful build only when
+relevant inputs change.
 
 #### Test efficiency
 
-Run the smallest scope that meaningfully validates the change. Prefer the
-relevant test project, test class, or filtered set before the complete suite.
-Examples:
-
-```powershell
-dotnet test OtpHarbor.Tests/OtpHarbor.Tests.csproj --filter "FullyQualifiedName~AccountListViewModel"
-```
-
-```powershell
-dotnet test OtpHarbor.Tests.Avalonia.Headless/OtpHarbor.Tests.Avalonia.Headless.csproj
-```
-
-Expand to broader tests when shared behavior changed, targeted tests reveal
-related failures, the change crosses project boundaries, or final verification
-warrants it. Do not rerun an unchanged test command after it passed unless
-subsequent changes could affect the result.
-
-#### Search-result reuse
-
-Maintain a working map during the task. If a previous command established a
-class location, method location, test class, or project responsibility, reuse
-that information. For example, after establishing:
-
-```text
-AccountListViewModel
-  -> OtpHarbor.UI.Avalonia.Desktop/Presentation/AccountListViewModel.cs
-
-AccountListViewModelTests
-  -> OtpHarbor.Tests/Avalonia/Presentation/AccountListViewModelTests.cs
-```
-
-do not search the entire repository for those types again during the same task
-without a specific reason.
-
-#### Avoid speculative searching
-
-Do not search for many possible implementations "just in case." Start with the
-most likely location based on project architecture, namespaces, file names,
-referenced symbols, compile errors, stack traces, bindings, and existing tests.
-Broaden only when the targeted search fails.
-
-#### XAML and Avalonia tasks
-
-For desktop UI behavior, inspect in this approximate order when applicable:
-
-1. Relevant `.axaml` view.
-2. Its `.axaml.cs` code-behind when interaction, focus, or input is involved.
-3. Relevant presentation or view-model class.
-4. Shared Avalonia code only when behavior is shared.
-5. Existing Avalonia/headless tests.
-
-Do not automatically scan all UI projects for desktop-only changes. For
-keyboard, focus, pointer, routing, window, or desktop-shell behavior, prioritize
-`OtpHarbor.UI.Avalonia.Desktop` and corresponding Avalonia tests.
-
-#### Documentation tasks
-
-Search only the relevant documentation directory and exact terms first. Do not
-scan source projects merely to verify wording unless a documentation claim must
-be validated against implementation.
-
-#### Git usage
-
-Use Git as the primary way to understand modifications made during the current
-task:
-
-```powershell
-git status --short
-git diff --stat
-git diff -- <file>
-```
-
-Do not use repeated repository-wide source reads to determine what changed when
-the Git diff already answers the question.
-
-#### Quality rule
-
-Efficiency must not replace verification. Do not skip relevant tests,
-compilation checks, security-sensitive validation, persistence or encryption
-correctness checks, platform-boundary checks, or inspection of directly affected
-code merely to reduce tool usage. The goal is to remove redundant exploration,
-not necessary engineering work.
-
-#### Stop condition for investigation
-
-Once the implementation location, related dependencies, and relevant tests are
-known, stop searching and begin implementation. Every additional repository
-search must answer a concrete unresolved question; do not continue searching
-merely to gather more context.
-
-### Before editing
-
-Review the relevant local context first:
-
-- feature code
-- associated interfaces/contracts
-- DI registrations
-- existing tests
-- related security docs when applicable
-
-### When editing
-
-- preserve naming and file organization patterns already used nearby
-- prefer extending an existing service/workflow over creating parallel logic
-- route all user-visible text through the relevant localization service/resources and update every supported locale
-- keep code comments sparse and useful
-- avoid speculative refactors unless they directly unblock the change
-
-### After editing
-
-- build the affected projects when feasible
-- run the most relevant tests
-- mention any unverified risk explicitly
+Run the smallest scope that meaningfully verifies the change, such as a test class or the
+affected headless suite. Expand coverage when shared behavior or project boundaries change,
+related tests fail, or final verification requires it. Repeat passing tests only when relevant
+changes can affect the result. Take enough time to verify security, persistence, encryption,
+locale, and platform effects, including applicable build and test checks. Report anything that
+remains unverified.
 
 ## Suggested Near-Term Aspirations
 

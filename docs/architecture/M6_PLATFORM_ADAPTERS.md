@@ -46,21 +46,21 @@ The 32-byte vault key exists in caller-owned memory only long enough to cross th
 
 - Threat impact: quick unlock cannot silently degrade to plaintext or a software-only local key. Copying the envelope to another device does not copy the Keychain item. A modified reference binding is rejected before Keychain access.
 - Data-flow impact: registration sends the vault key directly to Security.framework on a background worker. Temporary native and managed buffers are cleared. Logs contain operation and exception types only.
-- Compatibility impact: the password wrapper and vault format do not change. Windows Hello wrappers remain valid and provider-routed; Linux remains master-password-only.
+- Compatibility impact: the password wrapper and vault format do not change. Windows Hello wrappers remain valid and provider-routed; Linux supports a session PIN, desktop polkit, and an optional dedicated PAM profile. See [Linux unlock methods](../security/DESKTOP_APP_LOCK.md#linux-unlock-methods).
 - Recovery impact: enrollment still requires the verified recovery password. Missing, cancelled, unavailable, or reset Keychain state returns to password recovery.
 - Test evidence: contract, store, provider, tampered-binding, missing-item, idempotent-delete, and native-framework smoke tests are present. Physical Keychain/LocalAuthentication prompts remain in the macOS acceptance checklist.
 
 ## Linux Secret Service and session lock
 
-Linux now exposes `LinuxSecretServiceStore` through the existing platform-secret contract. The adapter requires `secret-tool` plus a live session D-Bus. Binary secrets are base64-encoded into clearable UTF-8 buffers and written only to standard input; references are non-secret structured arguments. Lookup output is bounded, decoded without immutable secret strings, copied into a disposable buffer, and cleared. This capability is not wired as Linux quick unlock: the approved Linux authorization policy remains master-password-only.
+Linux exposes `LinuxSecretServiceStore` through the existing platform-secret contract. It calls `libsecret` on a worker thread with native cancellation. Binary secrets use the existing Base64 encoding in clearable buffers. Lookup data is bounded, decoded into a disposable buffer, and cleared. Native installations use the session's compatible Secret Service, and Flatpak uses the app-scoped Secret portal. The optional `/etc/pam.d/otp-harbor` profile provides an explicit user-presence gate before retrieving a random wrapping key. Master-password recovery remains mandatory.
 
 `LinuxSessionEventSource` monitors the session bus for the standard freedesktop or GNOME `ScreenSaver.ActiveChanged` signal on selected GNOME, KDE/Plasma, Cinnamon, and MATE sessions. It maps only the signal's boolean payload to `Locked` or `Active`, suppresses duplicates, and does not infer locking from focus loss. Unsupported/headless desktops report unavailable instead of claiming protection.
 
 - Threat impact: Secret Service values never enter process arguments or application logs. Session locking reacts only to a recognized OS/desktop signal.
-- Data-flow impact: the secret store passes an opaque reference and clearable encoded bytes to `secret-tool`. The session adapter emits only the closed session-state enum.
-- Compatibility impact: Linux authorization remains password-only. Absence of `libsecret-tools`, D-Bus, or a selected desktop is an explicit safe capability state.
+- Data flow: the adapter passes legacy application and reference attributes and mutable encoded bytes to `libsecret`. Ownership of native handles and temporary buffers ends at the operation boundary.
+- Compatibility: entries created with `secret-tool` retain their existing keyring attributes and payload encoding. Missing `libsecret` or a missing keyring leaves master-password authorization available.
 - Recovery impact: Secret Service failure cannot block master-password unlock. Session-monitor failure leaves manual/minimize locking available and is reported as temporarily unavailable.
-- Test evidence: store tests cover stdin-only transfer, bounded decoding, missing items, malformed output, absent D-Bus, and idempotent deletion. Session tests cover signal mapping, unrelated payload rejection, duplicate suppression, and monitor lifetime.
+- Test evidence: store tests cover legacy encoding, cancellation and buffer cleanup, malformed values, missing items versus backend errors, and absent D-Bus. The installed Flatpak smoke probe exercises synthetic storage, retrieval and deletion through the Secret portal. Session tests cover signal mapping, unrelated payload rejection, duplicate suppression, and monitor lifetime.
 
 ## Camera, clipboard, activation, and capability reporting
 
@@ -74,6 +74,6 @@ The existing current-user named mutex/pipe activation transport is already exerc
 
 The initial macOS channel is an ARM64 Developer ID app in a notarized DMG. The release script creates stable bundle metadata, enables the minimum .NET hardened-runtime entitlements plus camera access, signs nested Mach-O files and the app without `--deep` signing, signs the DMG, submits with `notarytool`, staples, and asks Gatekeeper to assess it. CI builds and verifies an unsigned structural DMG; credentialed signing/notarization remains a release gate.
 
-Linux ships as a self-contained x64 portable tarball and an Ubuntu/Debian DEB. The DEB displays the OTP Harbor product name while retaining the `totp-manager` package ID, `/opt/totp-manager` installation root, launcher, desktop-file ID, and application-data paths for upgrade compatibility. It declares `libsecret-tools` plus native graphics/runtime prerequisites. AppImage is deferred until it has a maintained update, desktop-integration, and D-Bus policy; PKG is not selected on macOS because the app has no privileged daemon or system-wide payload.
+Linux ships as a self-contained x64 portable tarball and an Ubuntu/Debian DEB. The DEB uses the `otp-harbor` package ID and installs `/usr/bin/otp-harbor`. If the `totp-manager` package is installed, remove it before installing `otp-harbor`. The package declares `libsecret-1-0` plus native graphics/runtime prerequisites. Portable builds use the host's `libsecret` for optional keyring features. AppImage is deferred until it has a maintained update, desktop-integration, and D-Bus policy. PKG is not selected on macOS because the app has no privileged daemon or system-wide payload.
 
 Detailed commands and physical acceptance records are in `docs/architecture/AVALONIA_DESKTOP_DISTRIBUTION.md` and `docs/architecture/M6_PHYSICAL_ACCEPTANCE.md`.

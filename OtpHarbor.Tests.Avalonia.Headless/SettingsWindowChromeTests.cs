@@ -24,6 +24,7 @@ public sealed class SettingsWindowChromeTests
         try
         {
             window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
+            window.Resources["DesktopWindowCornerRadius"] = new CornerRadius(6);
             window.Show();
             var frame = window.FindControl<Border>("SettingsWindowFrame")!;
             var surface = window.FindControl<Grid>("SettingsWindowSurface")!;
@@ -42,7 +43,7 @@ public sealed class SettingsWindowChromeTests
                 window.Height = size.Height;
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                Assert.Equal(new CornerRadius(18), window.CornerRadius);
+                Assert.Equal(new CornerRadius(6), window.CornerRadius);
                 Assert.Equal(window.CornerRadius, frame.CornerRadius);
                 Assert.Equal(size, frame.Bounds.Size);
                 Assert.Null(frame.Clip);
@@ -56,13 +57,13 @@ public sealed class SettingsWindowChromeTests
                 var pixels = PixelSize.FromSize(size, scaling);
                 using var bitmap = new RenderTargetBitmap(pixels, new Vector(96 * scaling, 96 * scaling));
                 bitmap.Render(window);
-                foreach (var point in new[] { new PixelPoint(1, 1), new PixelPoint(pixels.Width - 2, 1),
-                             new PixelPoint(1, pixels.Height - 2), new PixelPoint(pixels.Width - 2, pixels.Height - 2) })
+                foreach (var point in new[] { new PixelPoint(0, 0), new PixelPoint(pixels.Width - 1, 0),
+                             new PixelPoint(0, pixels.Height - 1), new PixelPoint(pixels.Width - 1, pixels.Height - 1) })
                     Assert.Equal(0, Alpha(bitmap, point));
                 Assert.Equal(255, Alpha(bitmap, new PixelPoint(pixels.Width / 2, pixels.Height / 2)));
                 AssertCornerOutline(frame, bitmap, scaling);
             }
-            window.CornerRadius = new CornerRadius(12);
+            window.Resources["DesktopWindowCornerRadius"] = new CornerRadius(12);
             window.UpdateLayout();
             Assert.Equal(window.CornerRadius, frame.CornerRadius);
             Assert.Equal(11, Assert.IsType<RectangleGeometry>(surface.Clip).RadiusX);
@@ -70,6 +71,81 @@ public sealed class SettingsWindowChromeTests
             window.UpdateLayout();
             Assert.Equal(10, Assert.IsType<RectangleGeometry>(surface.Clip).RadiusX);
             Assert.Equal(new Rect(surface.Bounds.Size), Assert.IsType<RectangleGeometry>(surface.Clip).Rect);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AppDrawnWindowsUseTheSameThemeRadius(bool transparent)
+    {
+        var windows = new (Window Window, string FrameName)[]
+        {
+            (new MainWindow(), "MainWindowFrame"),
+            (new SettingsWindow(), "SettingsWindowFrame"),
+            (new TOTP.Avalonia.Desktop.Dialogs.ConfirmationDialogWindow(), "DeleteAccountDialogFrame"),
+            (new TOTP.Avalonia.Desktop.Dialogs.PasswordDialogWindow(), "PasswordDialogFrame")
+        };
+        try
+        {
+            foreach (var (window, frameName) in windows)
+            {
+                if (!transparent)
+                    window.TransparencyLevelHint = [WindowTransparencyLevel.None];
+                window.Show();
+                window.UpdateLayout();
+                var frame = window.FindControl<Border>(frameName)!;
+
+                Assert.True(window.TryFindResource("DesktopWindowCornerRadius", window.ActualThemeVariant, out var themeRadius));
+                Assert.Equal(Assert.IsType<CornerRadius>(themeRadius), window.CornerRadius);
+                Assert.Equal(transparent ? window.CornerRadius : default, frame.CornerRadius);
+                Assert.True(frame.BorderThickness.Left > 0);
+                window.Resources["DesktopWindowCornerRadius"] = new CornerRadius(10);
+                Assert.Equal(new CornerRadius(10), window.CornerRadius);
+                Assert.Equal(transparent ? window.CornerRadius : default, frame.CornerRadius);
+            }
+        }
+        finally
+        {
+            foreach (var (window, _) in windows) window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(520, 480, true)]
+    [InlineData(900, 720, false)]
+    public void OpaqueWindow_RendersOneThemedFrameAcrossTheCorners(int width, int height, bool dark)
+    {
+        var window = new SettingsWindow
+        {
+            Width = width,
+            Height = height,
+            TransparencyLevelHint = [WindowTransparencyLevel.None],
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
+        try
+        {
+            window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
+            window.Show();
+            window.UpdateLayout();
+
+            var frame = window.FindControl<Border>("SettingsWindowFrame")!;
+            var surface = window.FindControl<Grid>("SettingsWindowSurface")!;
+            var clip = Assert.IsType<RectangleGeometry>(surface.Clip);
+            Assert.Equal(WindowTransparencyLevel.None, window.ActualTransparencyLevel);
+            Assert.Equal(new CornerRadius(0), frame.CornerRadius);
+            Assert.Equal(new Thickness(1), frame.BorderThickness);
+            Assert.Equal(new Thickness(0), window.BorderThickness);
+            Assert.Equal(0, clip.RadiusX);
+            Assert.Equal(0, clip.RadiusY);
+            Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(window.TransparencyBackgroundFallback).Color);
+
+            using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+            bitmap.Render(window);
+            Assert.Equal(255, Alpha(bitmap, new PixelPoint(1, 1)));
+            Assert.Equal(255, Alpha(bitmap, new PixelPoint(width - 2, height - 2)));
         }
         finally { window.Close(); }
     }

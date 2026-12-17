@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using FluentResults;
 using Microsoft.Extensions.Logging;
+using TOTP.Core.Security;
 using TOTP.Core.Security.Interfaces;
 using TOTP.Core.Security.Models;
 
@@ -24,6 +25,32 @@ public sealed class SecretStoreUnattendedUnlock : IPlatformUnattendedUnlock
     }
 
     public string ProviderId { get; }
+    internal bool SupportsRetainedPin => ProviderId == PlatformQuickUnlockContract.LinuxUnattendedProvider;
+
+    internal async Task<Result> StoreRetainedPinAsync(PlatformQuickUnlockWrapperV2 unattended,
+        PlatformQuickUnlockWrapperV2 pin, CancellationToken cancellationToken)
+    {
+        var payload = RetainedPinWrapperCodec.Serialize(pin);
+        try
+        {
+            return await _store.StoreAsync(PinReference(unattended), payload, cancellationToken);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(payload);
+        }
+    }
+
+    internal async Task<Result<PlatformQuickUnlockWrapperV2?>> LoadRetainedPinAsync(
+        PlatformQuickUnlockWrapperV2 unattended, CancellationToken cancellationToken)
+    {
+        var retrieved = await _store.RetrieveAsync(PinReference(unattended), cancellationToken);
+        if (retrieved.IsFailed) return Result.Fail<PlatformQuickUnlockWrapperV2?>(retrieved.Errors);
+
+        using var payload = retrieved.Value;
+        var pin = payload is null ? null : RetainedPinWrapperCodec.Deserialize(payload.Memory.Span);
+        return Result.Ok(pin);
+    }
 
     public async Task<PlatformQuickUnlockAvailability> GetAvailabilityAsync(CancellationToken cancellationToken = default)
     {
@@ -131,6 +158,14 @@ public sealed class SecretStoreUnattendedUnlock : IPlatformUnattendedUnlock
 
     public async Task<Result> RemoveAsync(PlatformQuickUnlockWrapperV2 wrapper, CancellationToken cancellationToken = default)
     {
+        var result = await RevokeAsync(wrapper, cancellationToken);
+        if (result.IsSuccess && SupportsRetainedPin)
+            await DeleteRetainedPinBestEffortAsync(wrapper);
+        return result;
+    }
+
+    internal async Task<Result> RevokeAsync(PlatformQuickUnlockWrapperV2 wrapper, CancellationToken cancellationToken)
+    {
         if (!IsOwned(wrapper)) return Result.Fail(new PlatformQuickUnlockError(
             PlatformQuickUnlockErrorCode.InvalidMetadata, "Unattended-unlock metadata is invalid."));
         try { return await _store.DeleteAsync(wrapper.KeyReference, cancellationToken); }
@@ -138,6 +173,24 @@ public sealed class SecretStoreUnattendedUnlock : IPlatformUnattendedUnlock
         catch (Exception) { return Result.Fail(new PlatformQuickUnlockError(
             PlatformQuickUnlockErrorCode.RemoveFailed, "Unattended-unlock removal failed.")); }
     }
+
+    internal async Task DeleteRetainedPinBestEffortAsync(PlatformQuickUnlockWrapperV2 wrapper)
+    {
+        try
+        {
+            if ((await _store.DeleteAsync(PinReference(wrapper), CancellationToken.None)).IsSuccess)
+                return;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning("Retained PIN cleanup failed. failure_type={FailureType}", exception.GetType().Name);
+            return;
+        }
+
+        _logger.LogWarning("Retained PIN cleanup failed.");
+    }
+
+    private static string PinReference(PlatformQuickUnlockWrapperV2 wrapper) => wrapper.KeyReference + "_PIN";
 
     private bool IsOwned(PlatformQuickUnlockWrapperV2? wrapper)
     {

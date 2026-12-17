@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0-android</TargetFramework>
+    <TargetFramework>$(OtpHarborAndroidTargetFramework)</TargetFramework>
     <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' == ''">android-arm64;android-x64</RuntimeIdentifiers>
     <SupportedOSPlatformVersion>28</SupportedOSPlatformVersion>
     <AssemblyName>TOTP.UI.Avalonia.Android</AssemblyName>
@@ -81,17 +81,17 @@
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.11" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.11" />
-    <PackageReference Include="Xamarin.AndroidX.Camera.Camera2" Version="1.6.1.1" />
-    <PackageReference Include="Xamarin.AndroidX.Camera.Lifecycle" Version="1.6.1.1" />
-    <PackageReference Include="Xamarin.AndroidX.Camera.View" Version="1.6.1.1" />
-    <PackageReference Include="Xamarin.AndroidX.Core" Version="1.19.0.1" />
-    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
-    <PackageReference Include="Xamarin.AndroidX.RecyclerView" Version="1.3.2.5" />
-    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Xamarin.AndroidX.Camera.Camera2" />
+    <PackageReference Include="Xamarin.AndroidX.Camera.Lifecycle" />
+    <PackageReference Include="Xamarin.AndroidX.Camera.View" />
+    <PackageReference Include="Xamarin.AndroidX.Core" />
+    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
+    <PackageReference Include="Xamarin.AndroidX.RecyclerView" />
+    <PackageReference Include="ZXing.Net" />
   </ItemGroup>
 
   <ItemGroup>

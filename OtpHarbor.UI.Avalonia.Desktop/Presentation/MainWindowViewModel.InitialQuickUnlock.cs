@@ -22,7 +22,10 @@ public sealed partial class MainWindowViewModel
             if (_dialogs is not null)
             {
                 var quickUnlock = QueryInitialUnlockAvailabilityAsync(PreferredUnlockMethod.PlatformQuickUnlock);
-                var deviceCredential = QueryInitialUnlockAvailabilityAsync(PreferredUnlockMethod.PlatformDeviceCredential);
+                var pinAvailable = await QueryInitialUnlockAvailabilityAsync(PreferredUnlockMethod.AppPin);
+                var alternate = pinAvailable ? PreferredUnlockMethod.AppPin : PreferredUnlockMethod.PlatformDeviceCredential;
+                var alternateLabel = _localization.GetString(pinAvailable ? AvaloniaStringKeys.AppPinTitle : AvaloniaStringKeys.DeviceScreenLock);
+                var deviceCredential = pinAvailable ? Task.FromResult(true) : QueryInitialUnlockAvailabilityAsync(alternate);
                 await Task.WhenAll(quickUnlock, deviceCredential);
                 if (!CanCompleteInitialSetup(operation.Token)) return;
                 var title = _localization.GetString(AvaloniaStringKeys.InitialQuickUnlockTitle);
@@ -32,22 +35,23 @@ public sealed partial class MainWindowViewModel
                 {
                     var choice = await _dialogs.ChooseAsync(new ChoiceDialogRequest(title, message,
                         NotificationSeverity.Information,
-                        _localization.GetString(AvaloniaStringKeys.EnableQuickUnlock),
-                        _localization.GetString(AvaloniaStringKeys.DeviceScreenLock), skip, StackActions: true), operation.Token);
+                        QuickUnlockChoiceText,
+                        alternateLabel, skip, StackActions: true), operation.Token);
                     selected = choice switch
                     {
                         ChoiceDialogResult.Primary => PreferredUnlockMethod.PlatformQuickUnlock,
-                        ChoiceDialogResult.Secondary => PreferredUnlockMethod.PlatformDeviceCredential,
+                        ChoiceDialogResult.Secondary => alternate,
                         _ => null
                     };
                 }
                 else if (quickUnlock.Result || deviceCredential.Result)
                 {
                     var method = quickUnlock.Result ? PreferredUnlockMethod.PlatformQuickUnlock
-                        : PreferredUnlockMethod.PlatformDeviceCredential;
-                    var label = quickUnlock.Result ? AvaloniaStringKeys.EnableQuickUnlock : AvaloniaStringKeys.DeviceScreenLock;
+                        : alternate;
+                    var label = quickUnlock.Result ? QuickUnlockChoiceText
+                        : alternateLabel;
                     if (await _dialogs.ConfirmAsync(new ConfirmationDialogRequest(title, message,
-                            NotificationSeverity.Information, _localization.GetString(label), skip, StackActions: true), operation.Token))
+                            NotificationSeverity.Information, label, skip, StackActions: true), operation.Token))
                         selected = method;
                 }
             }

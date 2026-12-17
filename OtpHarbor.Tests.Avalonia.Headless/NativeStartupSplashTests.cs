@@ -337,7 +337,8 @@ public sealed partial class NativeStartupSplashTests : IDisposable
     private Context CreateContext(bool configured = true, bool appLock = false,
         PreferredUnlockMethod method = PreferredUnlockMethod.Password, string culture = "en",
         Mock<IMobileDocumentService>? documents = null, Mock<IExportService>? exports = null,
-        Mock<IAccountImportService>? imports = null)
+        Mock<IAccountImportService>? imports = null, IMobileQrScanner? qrScanner = null,
+        IQrPayloadValidator? qrValidator = null, IQrAccountImportService? qrImport = null)
     {
         var state = new AuthorizationState();
         state.SetConfiguration(configured, method);
@@ -355,8 +356,8 @@ public sealed partial class NativeStartupSplashTests : IDisposable
         snapshots.Setup(service => service.LoadAsync()).ReturnsAsync(Result.Ok(CreateSnapshot()));
         var model = new MobileShellViewModel(authorization.Object,
             Mock.Of<IPasswordValidationService>(), Mock.Of<IAccountManager>(), Mock.Of<IAccountTotpService>(),
-            Mock.Of<IAsyncClipboardService>(), Mock.Of<IMobileQrScanner>(), Mock.Of<IQrPayloadValidator>(),
-            Mock.Of<IQrAccountImportService>(), Mock.Of<IAccountQrCodeService>(), Mock.Of<IMobileQrImageFactory>(),
+            Mock.Of<IAsyncClipboardService>(), qrScanner ?? Mock.Of<IMobileQrScanner>(), qrValidator ?? Mock.Of<IQrPayloadValidator>(),
+            qrImport ?? Mock.Of<IQrAccountImportService>(), Mock.Of<IAccountQrCodeService>(), Mock.Of<IMobileQrImageFactory>(),
             documents?.Object ?? Mock.Of<IMobileDocumentService>(), exports?.Object ?? Mock.Of<IExportService>(), imports?.Object ?? Mock.Of<IAccountImportService>(),
             settings.Object, Mock.Of<IPlatformApplicationPaths>(), new MobileStringCatalog(CultureInfo.GetCultureInfo(culture)),
             TimeProvider.System, accountListSnapshots: snapshots.Object);
