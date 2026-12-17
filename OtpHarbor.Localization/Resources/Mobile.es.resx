@@ -33,7 +33,6 @@
   <data name="AutomaticBackupFolderGuidance" xml:space="preserve"><value>Elige o crea una subcarpeta, por ejemplo Documentos/OTP Harbor Backups. Android protege la raíz del almacenamiento interno y no permite seleccionarla.</value></data>
   <data name="AutomaticBackupFolderGuidanceTitle" xml:space="preserve"><value>Elige una carpeta de copias dedicada</value></data>
   <data name="BackToSettings" xml:space="preserve"><value>Volver a configuración</value></data>
-  <data name="BackToTop" xml:space="preserve"><value>Volver arriba</value></data>
   <data name="BackupAccountFormat" xml:space="preserve"><value>Importado: {0}</value></data>
   <data name="BackupConflictResolution" xml:space="preserve"><value>{0} cuentas: {1} nueva(s), {2} sin cambios, {3} por revisar. Elija la acción para cada cuenta modificada. Primero se creará una copia de recuperación.</value></data>
   <data name="BackupConflictResolutionTitle" xml:space="preserve"><value>Resolver diferencias de importación</value></data>

@@ -81,7 +81,6 @@ public static class MobileStringKeys
     public const string Settings = nameof(Settings);
     public const string CloseSettings = nameof(CloseSettings);
     public const string BackToSettings = nameof(BackToSettings);
-    public const string BackToTop = nameof(BackToTop);
     public const string AppearanceSettingsDescription = nameof(AppearanceSettingsDescription);
     public const string BrandIconSettingsDescription = nameof(BrandIconSettingsDescription);
     public const string SecuritySettingsDescription = nameof(SecuritySettingsDescription);
@@ -535,7 +534,6 @@ public static class MobileStringKeys
         "AutomaticBackups",
         "AutomaticBrandIcon",
         "BackToSettings",
-        "BackToTop",
         "BackupAccountFormat",
         "BackupConflictResolution",
         "BackupConflictResolutionTitle",

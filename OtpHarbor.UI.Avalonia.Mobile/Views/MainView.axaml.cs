@@ -619,24 +619,8 @@ public partial class MainView : UserControl
     private void ScrollMainViewToTop(object? sender, RoutedEventArgs e) =>
         ScrollMainViewToTop();
 
-    private void ScrollMainViewToTop()
-    {
+    private void ScrollMainViewToTop() =>
         MainScrollViewer.Offset = new Vector(MainScrollViewer.Offset.X, 0);
-        UpdateSettingsBackToTopVisibility();
-    }
-
-    private void MainScrollViewerChanged(object? sender, ScrollChangedEventArgs e) =>
-        UpdateSettingsBackToTopVisibility();
-
-    private void UpdateSettingsBackToTopVisibility()
-    {
-        SettingsBackToTopButton.IsVisible = DataContext is MobileShellViewModel
-        {
-            IsSettingsCategoryDetailVisible: true
-        }
-            && MainScrollViewer.Extent.Height > MainScrollViewer.Viewport.Height + 1
-            && MainScrollViewer.Offset.Y > 24;
-    }
 
     private void HighlightUnlockMethodConfirmation(object? sender, RoutedEventArgs e)
     {
@@ -754,7 +738,6 @@ public partial class MainView : UserControl
             0,
             maximumOffset);
         MainScrollViewer.Offset = new Vector(MainScrollViewer.Offset.X, currentOffset);
-        UpdateSettingsBackToTopVisibility();
 
         if (progress >= 1)
         {

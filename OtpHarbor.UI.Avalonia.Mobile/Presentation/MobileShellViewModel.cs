@@ -2139,7 +2139,6 @@ public sealed partial class MobileShellViewModel :
     public string SettingsText => Get(MobileStringKeys.Settings);
     public string CloseSettingsText => Get(MobileStringKeys.CloseSettings);
     public string BackToSettingsText => Get(MobileStringKeys.BackToSettings);
-    public string BackToTopText => Get(MobileStringKeys.BackToTop);
     public string AppearanceSettingsDescriptionText =>
         Get(MobileStringKeys.AppearanceSettingsDescription);
     public string BrandIconSettingsDescriptionText =>
@@ -7424,7 +7423,6 @@ public sealed partial class MobileShellViewModel :
         nameof(SettingsText),
         nameof(CloseSettingsText),
         nameof(BackToSettingsText),
-        nameof(BackToTopText),
         nameof(AppearanceSettingsDescriptionText),
         nameof(BrandIconSettingsDescriptionText),
         nameof(SecuritySettingsDescriptionText),

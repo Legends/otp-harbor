@@ -33,7 +33,6 @@
   <data name="AutomaticBackupFolderGuidance" xml:space="preserve"><value>Wählen oder erstellen Sie einen Unterordner, zum Beispiel „Dokumente/OTP Harbor Backups“. Android schützt das Stammverzeichnis des internen Speichers und lässt dessen Auswahl nicht zu.</value></data>
   <data name="AutomaticBackupFolderGuidanceTitle" xml:space="preserve"><value>Eigenen Sicherungsordner auswählen</value></data>
   <data name="BackToSettings" xml:space="preserve"><value>Zurück zu Einstellungen</value></data>
-  <data name="BackToTop" xml:space="preserve"><value>Nach oben</value></data>
   <data name="BackupAccountFormat" xml:space="preserve"><value>Importiert: {0}</value></data>
   <data name="BackupConflictResolution" xml:space="preserve"><value>{0} Konten: {1} neu, {2} unverändert, {3} zu prüfen. Wählen Sie die Aktion für jedes geänderte Konto. Zuerst wird ein Wiederherstellungs-Backup erstellt.</value></data>
   <data name="BackupConflictResolutionTitle" xml:space="preserve"><value>Import-Unterschiede auflösen</value></data>
