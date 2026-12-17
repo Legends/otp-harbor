@@ -310,20 +310,40 @@ public partial class MainView : UserControl
         UpdatePasswordConfirmationInputPane(e.NewState, e.EndRect);
     }
 
+    private Size _importDialogViewport;
+
     private void UpdateImportPasswordDialogInputPane()
     {
         var host = DeferredEncryptedAccountImportPasswordDialog;
-        if (!host.IsContentCreated) return;
+        if (!host.IsContentCreated || !host.IsVisible) return;
+        var size = host.Bounds.Size;
+        var keyboardOpen = _inputPaneState == InputPaneState.Open && _inputPaneOccludedRect.Height > 0;
+        // A resize can precede the input-pane notification. Retain the full height
+        // for this showing of the dialog, resetting on a width change (rotation).
+        if (size.Width != _importDialogViewport.Width || size.Height > _importDialogViewport.Height)
+            _importDialogViewport = size;
+
         var overlap = 0d;
-        if (_inputPaneState == InputPaneState.Open && _inputPaneOccludedRect.Height > 0)
+        if (keyboardOpen && TopLevel.GetTopLevel(this) is { } topLevel
+            && host.TranslatePoint(default, topLevel) is { } origin)
         {
-            var topLevel = TopLevel.GetTopLevel(this);
-            var origin = topLevel is null ? null : host.TranslatePoint(default, topLevel);
-            overlap = origin is { } point
-                ? Math.Clamp(point.Y + host.Bounds.Height - _inputPaneOccludedRect.Top, 0, host.Bounds.Height)
-                : Math.Min(_inputPaneOccludedRect.Height, host.Bounds.Height);
+            // AdjustResize may already have removed part or all of the IME height.
+            var removed = Math.Max(0, _importDialogViewport.Height - size.Height);
+            var remaining = Math.Max(0, _inputPaneOccludedRect.Height - removed);
+            overlap = Math.Clamp(origin.Y + size.Height - _inputPaneOccludedRect.Top, 0, remaining);
         }
-        DeferredControl<Grid>(host, "EncryptedAccountImportPasswordDialog").Margin = new Thickness(0, 0, 0, overlap);
+
+        // Keep the modal backdrop over the entire page, including during IME transitions.
+        var surface = DeferredControl<Border>(host, "ImportPasswordDialogSurface");
+        surface.Margin = new Thickness(16, 16, 16, 16 + overlap);
+        if (keyboardOpen)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (host.IsVisible && _inputPaneState == InputPaneState.Open)
+                    DeferredControl<RevealableSecretInput>(host, "ImportBackupPasswordInput").BringIntoView();
+            }, DispatcherPriority.Loaded);
+        }
     }
 
     private void UpdateAccountBrandIconPickerInputPane(InputPaneState state, Rect occludedRect)
@@ -599,24 +619,8 @@ public partial class MainView : UserControl
     private void ScrollMainViewToTop(object? sender, RoutedEventArgs e) =>
         ScrollMainViewToTop();
 
-    private void ScrollMainViewToTop()
-    {
+    private void ScrollMainViewToTop() =>
         MainScrollViewer.Offset = new Vector(MainScrollViewer.Offset.X, 0);
-        UpdateSettingsBackToTopVisibility();
-    }
-
-    private void MainScrollViewerChanged(object? sender, ScrollChangedEventArgs e) =>
-        UpdateSettingsBackToTopVisibility();
-
-    private void UpdateSettingsBackToTopVisibility()
-    {
-        SettingsBackToTopButton.IsVisible = DataContext is MobileShellViewModel
-        {
-            IsSettingsCategoryDetailVisible: true
-        }
-            && MainScrollViewer.Extent.Height > MainScrollViewer.Viewport.Height + 1
-            && MainScrollViewer.Offset.Y > 24;
-    }
 
     private void HighlightUnlockMethodConfirmation(object? sender, RoutedEventArgs e)
     {
@@ -734,7 +738,6 @@ public partial class MainView : UserControl
             0,
             maximumOffset);
         MainScrollViewer.Offset = new Vector(MainScrollViewer.Offset.X, currentOffset);
-        UpdateSettingsBackToTopVisibility();
 
         if (progress >= 1)
         {

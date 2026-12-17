@@ -439,7 +439,7 @@ Use BuildOnly to build and verify without connecting to a device. A normal run i
 | `-AdbPath` | `string` | No | None declared |  |
 | `-BuildToolsPath` | `string` | No | None declared |  |
 | `-AaptPath` | `string` | No | None declared |  |
-| `-JavaPath` | `string` | No | None declared |  |
+| `-JavaPath` | `string` | No | Auto-detected | Path to java.exe. Defaults to JAVA_HOME, PATH, then an installed Visual Studio Android OpenJDK 21. |
 | `-VersionCode` | `int` | No | `3` | Range `3`, `2100000000` |
 | `-ArtifactDirectory` | `string` | No | None declared |  |
 

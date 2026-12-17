@@ -33,7 +33,6 @@
   <data name="AutomaticBackupFolderGuidance" xml:space="preserve"><value>Choose or create a subfolder, for example Documents/OTP Harbor Backups. Android protects the root of internal storage and will not allow it to be selected.</value></data>
   <data name="AutomaticBackupFolderGuidanceTitle" xml:space="preserve"><value>Choose a dedicated backup folder</value></data>
   <data name="BackToSettings" xml:space="preserve"><value>Back to settings</value></data>
-  <data name="BackToTop" xml:space="preserve"><value>Back to top</value></data>
   <data name="BackupAccountFormat" xml:space="preserve"><value>Imported: {0}</value></data>
   <data name="BackupConflictResolution" xml:space="preserve"><value>{0} accounts: {1} new, {2} unchanged, {3} need review. Choose what to do with each changed account. A recovery backup will be created first.</value></data>
   <data name="BackupConflictResolutionTitle" xml:space="preserve"><value>Resolve import differences</value></data>
@@ -80,6 +79,7 @@
   <data name="CodeUnavailable" xml:space="preserve"><value>A code could not be generated for this account.</value></data>
   <data name="Codes" xml:space="preserve"><value>Codes</value></data>
   <data name="ConfirmBackupPassword" xml:space="preserve"><value>Confirm backup password</value></data>
+  <data name="ConfirmAttachedIconPack" xml:space="preserve"><value>Import the attached OTP Harbor icon pack?</value></data>
   <data name="ConfirmImport" xml:space="preserve"><value>Import</value></data>
   <data name="ConfirmPassword" xml:space="preserve"><value>Confirm master password</value></data>
   <data name="ConflictAccount" xml:space="preserve"><value>Account</value></data>

@@ -4507,6 +4507,57 @@ public sealed partial class MobileShellViewModelTests
         Assert.Empty(context.Sut.ImportProgressText);
     }
 
+    [Theory]
+    [InlineData("de", "icons.OTPHICONS", true, true)]
+    [InlineData("fr", "icons.otphicons", false, false)]
+    [InlineData("es", "icons.zip", true, false)]
+    public async Task BrandIconAttachment_RequiresUnlockExtensionAndLocalizedConfirmation(
+        string cultureName, string fileName, bool confirm, bool shouldImport)
+    {
+        var brandIcons = new Mock<IBrandIconPackService>();
+        brandIcons.SetupGet(value => value.Status).Returns(new BrandIconPackStatus(false, null, 0));
+        brandIcons.Setup(value => value.ImportAsync(It.IsAny<Stream>(), fileName, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Ok(new BrandIconPackImportResult("1", 1, BrandIconPackFormat.OtpHarbor)));
+        var context = CreateContext(isConfigured: true, cultureName: cultureName, brandIconPackService: brandIcons.Object);
+        context.Authorization.Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock).ReturnsAsync(AuthorizationResult.Success);
+        using var stream = new MemoryStream([1]);
+        var openCount = 0;
+        Task<MobileReadableDocument?> Open(CancellationToken token)
+        {
+            openCount++;
+            return Task.FromResult<MobileReadableDocument?>(new MobileReadableDocument(stream, fileName));
+        }
+
+        await context.Sut.InitializeAsync();
+        await context.Sut.ReviewBrandIconAttachmentAsync(Open);
+        Assert.Equal(0, openCount);
+        context.Sut.UnlockPassword = "synthetic password";
+        await context.Sut.UnlockAsync();
+
+        var importing = context.Sut.ReviewBrandIconAttachmentAsync(Open);
+        Assert.Equal(1, openCount);
+        brandIcons.Verify(value => value.ImportAsync(It.IsAny<Stream>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        if (context.Sut.IsImportConfirmationVisible)
+        {
+            Assert.Equal(context.Strings.Get(MobileStringKeys.ImportSimpleIconsPack), context.Sut.ImportConfirmationTitle);
+            Assert.Equal(context.Strings.Get(MobileStringKeys.ConfirmAttachedIconPack) + "\n\n"
+                + context.Strings.Get(MobileStringKeys.FaqImportIconPacksDisclaimer), context.Sut.ImportConfirmationText);
+            await context.Sut.ResolveImportConfirmationAsync(confirm);
+        }
+        else
+        {
+            Assert.Equal(context.Strings.Get(MobileStringKeys.BrandIconPackImportFailed), context.Sut.NotificationText);
+        }
+        await importing;
+
+        brandIcons.Verify(value => value.ImportAsync(It.IsAny<Stream>(), fileName, It.IsAny<CancellationToken>()),
+            shouldImport ? Times.Once() : Times.Never());
+        Assert.False(context.Sut.IsImportConfirmationVisible);
+        Assert.False(context.Sut.IsBusy);
+        Assert.False(stream.CanRead);
+    }
+
     [Fact]
     public async Task ImportBrandIconsAsync_WhenImportTakesLong_ShowsIconPackProgressImmediately()
     {
