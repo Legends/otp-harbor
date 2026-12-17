@@ -6,12 +6,17 @@ runs:
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
       with:
-        dotnet-version: "10.0.404"
+        global-json-file: global.json
         cache: true
         cache-dependency-path: |
+          global.json
           **/*.csproj
           **/*.sln
           NuGet.config
+
+    - name: Audit the pinned SDK runtime
+      shell: pwsh
+      run: python scripts/validation/dotnet_runtime_policy.py --sdk
 
     - name: Restore with NuGet.config
       shell: pwsh
@@ -99,6 +104,10 @@ runs:
         if ($LASTEXITCODE -ne 0) { throw 'Partner Center regression tests failed.' }
         python -m unittest discover -s scripts/validation -p test_workflow_rationalization.py
         if ($LASTEXITCODE -ne 0) { throw 'Workflow trust-boundary regression tests failed.' }
+        python -m unittest discover -s scripts/validation -p test_dotnet_runtime_policy.py
+        if ($LASTEXITCODE -ne 0) { throw 'Packaged runtime policy regression tests failed.' }
+        python -m unittest discover -s scripts/validation -p test_dependency_lock_update.py
+        if ($LASTEXITCODE -ne 0) { throw 'Dependency lock refresh regression tests failed.' }
 
     - name: Validate localization resources
       shell: pwsh

@@ -70,7 +70,7 @@ run. `Install-AndroidReleasePhone.ps1` installs the separate **Mono AOT** Releas
 build. Use `Install-AndroidNativeAotPhone.ps1` for the **NativeAOT Release** test app.
 
 ```powershell
-dotnet workload install android --version 10.0.403
+dotnet workload install android --version 10.0.405
 dotnet run --project scripts/testing/android/NativeAotCompatibilitySmoke -c Release
 
 ./scripts/testing/android/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT `
@@ -132,12 +132,11 @@ publishes keep their ordinary native-binary copy.
 
 The NativeAOT compiler dependency has its own committed application lock file.
 Locked restore and the dependency license/hash audit cover both application
-graphs. The SDK, workload set and NDK are pinned to the versions used for device
-validation.
+graphs. Android CI and release builds use the pinned SDK, workload set, and NDK.
 
 Only the SDK is pinned in repository-wide `global.json`. Android CI jobs install
-workload set 10.0.403 explicitly with `dotnet workload install android --version
-10.0.403` and validate the resolved Android pack before restore. Keeping that pin
+workload set 10.0.405 explicitly with `dotnet workload install android --version
+10.0.405` and validate the resolved Android pack before restore. Keeping that pin
 out of `global.json` allows SDK-only desktop and security jobs to restore without
 installing mobile workload manifests.
 Local release and runtime-comparison helpers also check the active SDK, workload

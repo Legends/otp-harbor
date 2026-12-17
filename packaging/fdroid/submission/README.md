@@ -18,7 +18,7 @@ The proposed file to copy into a dedicated branch of a `fdroiddata` fork is
 [`metadata/io.github.legends.otpharbor.yml`](metadata/io.github.legends.otpharbor.yml).
 It targets immutable Android release `android-v3.0.3`, commit
 `c801e73224f3d6abed33396f858c54866b8e70f2`, with version code `30000399`.
-That tag pins SDK **10.0.402**; the current development branch pins **10.0.404**.
+That tag pins SDK **10.0.402**; the current development branch pins **10.0.405**.
 Do not silently change the tagged SDK or Android version mapping. A newer initial
 submission should use a new reviewed Android tag, with matching lock files and
 updated recipe/toolchain hashes.

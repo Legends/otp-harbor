@@ -46,6 +46,11 @@ public partial class MainView
             UpdateAccountBrandIconPickerInputPane(_inputPaneState, _inputPaneOccludedRect);
         DeferredEncryptedAccountImportPasswordDialog.ContentCreated += (_, _) =>
             Dispatcher.UIThread.Post(UpdateImportPasswordDialogInputPane, DispatcherPriority.Loaded);
+        DeferredEncryptedAccountImportPasswordDialog.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == IsVisibleProperty && change.NewValue is false)
+                _importDialogViewport = default;
+        };
         DeferredEncryptedAccountImportPasswordDialog.SizeChanged += (_, _) =>
             UpdateImportPasswordDialogInputPane();
     }

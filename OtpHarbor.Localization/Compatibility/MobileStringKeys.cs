@@ -81,7 +81,6 @@ public static class MobileStringKeys
     public const string Settings = nameof(Settings);
     public const string CloseSettings = nameof(CloseSettings);
     public const string BackToSettings = nameof(BackToSettings);
-    public const string BackToTop = nameof(BackToTop);
     public const string AppearanceSettingsDescription = nameof(AppearanceSettingsDescription);
     public const string BrandIconSettingsDescription = nameof(BrandIconSettingsDescription);
     public const string SecuritySettingsDescription = nameof(SecuritySettingsDescription);
@@ -347,6 +346,7 @@ public static class MobileStringKeys
     public const string AccountFileImportFailed = nameof(AccountFileImportFailed);
     public const string AccountFileImportCancelled = nameof(AccountFileImportCancelled);
     public const string AccountFileImported = nameof(AccountFileImported);
+    public const string ConfirmAttachedIconPack = nameof(ConfirmAttachedIconPack);
     public const string ImportConfirmationTitle = nameof(ImportConfirmationTitle);
     public const string ImportConfirmation = nameof(ImportConfirmation);
     public const string ConfirmImport = nameof(ConfirmImport);
@@ -409,6 +409,7 @@ public static class MobileStringKeys
     public const string AccountSavedIconPreferenceFailed = nameof(AccountSavedIconPreferenceFailed);
     public const string AccountSaveFailed = nameof(AccountSaveFailed);
     public const string DeleteAccountPrompt = nameof(DeleteAccountPrompt);
+    public const string DeleteAccountWarning = nameof(DeleteAccountWarning);
     public const string Delete = global::TOTP.Localization.CommonStringKeys.Delete;
     public const string AccountDeleted = global::TOTP.Localization.CommonStringKeys.AccountDeleted;
     public const string AccountDeleteFailed = nameof(AccountDeleteFailed);
@@ -533,7 +534,6 @@ public static class MobileStringKeys
         "AutomaticBackups",
         "AutomaticBrandIcon",
         "BackToSettings",
-        "BackToTop",
         "BackupAccountFormat",
         "BackupConflictResolution",
         "BackupConflictResolutionTitle",
@@ -597,6 +597,7 @@ public static class MobileStringKeys
         "Codes",
         "ConfigureAutomaticBackup",
         "ConfirmBackupPassword",
+        "ConfirmAttachedIconPack",
         "ConfirmImport",
         "ConfirmPassword",
         "ConflictAccount",
@@ -622,6 +623,7 @@ public static class MobileStringKeys
         "Delete",
         "DeleteAccount",
         "DeleteAccountPrompt",
+        "DeleteAccountWarning",
         "DeleteAnyway",
         "DeleteConfirmTitle",
         "DeleteGroup",

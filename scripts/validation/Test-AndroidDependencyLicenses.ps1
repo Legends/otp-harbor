@@ -153,7 +153,7 @@ foreach ($package in ($packages.Values | Sort-Object Id, Version)) {
 
 $expectedLicenseCounts = [ordered]@{
     'MIT AND Apache-2.0' = 88
-    'MIT' = 38
+    'MIT' = 40
     'Apache-2.0' = 12
     'MIT AND Apache-2.0 AND BSD-3-Clause' = 1
     'ISC' = 1
@@ -173,7 +173,7 @@ $audit = [IO.File]::ReadAllText((Join-Path $repositoryRoot 'docs\android\FDROID_
 foreach ($required in @(
     "$($packages.Count) locked package ID/version pairs",
     '88 `MIT AND Apache-2.0`',
-    '38 `MIT`',
+    '40 `MIT`',
     '12 `Apache-2.0`',
     '1 `MIT AND Apache-2.0 AND BSD-3-Clause`',
     '1 `ISC`',

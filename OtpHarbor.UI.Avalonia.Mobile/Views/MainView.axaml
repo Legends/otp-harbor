@@ -200,21 +200,6 @@
             <Setter Property="Background" Value="{DynamicResource BrushSettingsCategoryPressed}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
         </Style>
-        <Style Selector="Button.settings-back-to-top">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="24" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
-        </Style>
-        <Style Selector="Button.settings-back-to-top:pointerover">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentHover}" />
-        </Style>
-        <Style Selector="Button.settings-back-to-top:pressed">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentPressed}" />
-        </Style>
         <Style Selector="Button.account-brand-icon-picker">
             <Setter Property="MinHeight" Value="48" />
             <Setter Property="Padding" Value="12,8" />
@@ -373,7 +358,6 @@
             x:Name="MainScrollViewer"
             Grid.Row="1"
             IsVisible="{Binding !IsExternalImportReviewVisible}"
-            ScrollChanged="MainScrollViewerChanged"
             Classes.account-list="{Binding IsAccountListVisible}">
             <ScrollViewer.Styles>
                 <Style Selector="ScrollViewer.account-list">
@@ -920,17 +904,27 @@
                                                             HorizontalAlignment="Right"
                                                             Foreground="{DynamicResource BrushTextSelection}"
                                                             FontFamily="Consolas"
-                                                            FontSize="25"
+                                                            FontSize="22"
                                                             FontWeight="Bold"
                                                             Text="{Binding DisplayCode}" />
-                                                        <Grid MinHeight="16">
+                                                        <Grid
+                                                            IsVisible="{Binding ShowNextTokenSlot}"
+                                                            MinHeight="16">
                                                             <TextBlock
                                                                 HorizontalAlignment="Right"
                                                                 Foreground="{DynamicResource BrushTextSecondary}"
                                                                 FontFamily="Consolas"
-                                                                FontSize="16"
+                                                                FontSize="15"
                                                                 IsVisible="{Binding HasVisibleNextCode}"
                                                                 Text="{Binding DisplayNextCode}"
+                                                                TextWrapping="NoWrap" />
+                                                            <TextBlock
+                                                                HorizontalAlignment="Right"
+                                                                Foreground="{DynamicResource BrushTextSecondary}"
+                                                                FontFamily="Consolas"
+                                                                FontSize="15"
+                                                                IsVisible="{Binding ShowNextTokenPlaceholder}"
+                                                                Text="•••• ••••"
                                                                 TextWrapping="NoWrap" />
                                                             <TextBlock
                                                                 HorizontalAlignment="Right"
@@ -2498,26 +2492,6 @@
             </Grid>
         </Border>
 
-        <Button
-            x:Name="SettingsBackToTopButton"
-            Grid.Row="1"
-            ZIndex="20"
-            Width="48"
-            Height="48"
-            MinWidth="48"
-            MinHeight="48"
-            Margin="0,0,16,16"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Bottom"
-            automation:AutomationProperties.Name="{Binding BackToTopText}"
-            Classes="settings-back-to-top"
-            Click="ScrollMainViewToTop"
-            IsVisible="False"
-            Padding="12"
-            ToolTip.Tip="{Binding BackToTopText}">
-            <controls:SymbolIcon IconSize="22" Kind="ArrowUp" />
-        </Button>
-
         <!-- Keep the biometric action responsive: its center is exactly in the
              middle of the lower third of the content area. -->
         <Grid
@@ -2549,25 +2523,50 @@
         <Grid
             x:Name="AccountListFooter"
             Grid.Row="2"
-            Height="36"
+            Height="38"
             IsVisible="{Binding IsAccountListVisible}">
             <Border
                 x:Name="AccountCountFooter"
                 Background="{DynamicResource BrushSurface}"
                 BorderBrush="{DynamicResource BrushBorder}"
-                BorderThickness="0,1,0,0">
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    FontSize="13"
-                    Foreground="{DynamicResource BrushTextSecondary}"
-                    IsHitTestVisible="False"
-                    Text="{Binding SearchResultSummary}"
-                    TextTrimming="CharacterEllipsis"
-                    TextWrapping="NoWrap" />
+                BorderThickness="0,1,0,0"
+                Padding="10,4">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <controls:SymbolIcon
+                        IconSize="18"
+                        Kind="Layers"
+                        Foreground="{DynamicResource BrushTextPrimary}"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        Grid.Column="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource BrushTextPrimary}"
+                        IsHitTestVisible="False"
+                        Text="{Binding SearchResultSummary}"
+                        TextAlignment="Center"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap" />
+                    <Border
+                        Grid.Column="2"
+                        Width="22"
+                        Height="22"
+                        CornerRadius="11"
+                        Background="{DynamicResource BrushSuccess}"
+                        VerticalAlignment="Center">
+                        <controls:SymbolIcon
+                            IconSize="12"
+                            Kind="Check"
+                            Foreground="{DynamicResource BrushOnAccent}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
             </Border>
             <controls:NotificationBanner
-                Margin="12,3"
+                Margin="12,4"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
                 IsHitTestVisible="False"
@@ -2802,7 +2801,7 @@
                                 <StackPanel Spacing="12">
                                     <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding ImportBackupPasswordTitle}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding ImportBackupPasswordHelp}" TextWrapping="Wrap" />
-                                    <controls:RevealableSecretInput Text="{Binding ImportPassword, Mode=TwoWay}"
+                                    <controls:RevealableSecretInput x:Name="ImportBackupPasswordInput" Text="{Binding ImportPassword, Mode=TwoWay}"
                                         AccessibleName="{Binding BackupPasswordText}" PlaceholderText="{Binding BackupPasswordText}"
                                         RevealButtonAccessibleName="{Binding RevealPasswordText}" RevealButtonHelpText="{Binding RevealPasswordHelpText}" />
                                     <controls:ValidationMessage Severity="Error" Text="{Binding ImportBackupPasswordError}" />

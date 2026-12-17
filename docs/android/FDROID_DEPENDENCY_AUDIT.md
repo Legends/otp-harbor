@@ -1,6 +1,6 @@
 # F-Droid dependency audit
 
-The Android graph currently contains **141 locked package ID/version pairs** across seven projects,
+The Android graph currently contains **143 locked package ID/version pairs** across seven projects,
 including the separate Mono and NativeAOT application lock files.
 After a locked restore, `Test-AndroidDependencyLicenses.ps1` matches every cache metadata content
 hash to the committed lock file, verifies the downloaded package archive against its cached SHA-512
@@ -9,7 +9,7 @@ record, requires the canonical NuGet source, and reads the package's NuGet licen
 The review updated on 2026-12-02 found:
 
 - 88 `MIT AND Apache-2.0` declarations
-- 38 `MIT` declarations
+- 40 `MIT` declarations
 - 12 `Apache-2.0` declarations (including the reviewed Guava third-party notice)
 - 1 `MIT AND Apache-2.0 AND BSD-3-Clause` declaration
 - 1 `ISC` declaration (`libsodium`)
@@ -36,7 +36,7 @@ toolchain gate.
 
 The NativeAOT graph adds `Microsoft.DotNet.ILCompiler`,
 `runtime.linux-arm64.Microsoft.DotNet.ILCompiler`, and
-`runtime.linux-x64.Microsoft.DotNet.ILCompiler`, all at 10.0.15. Their cached,
+`runtime.linux-x64.Microsoft.DotNet.ILCompiler`, all at 10.0.16. Their cached,
 hash-verified NuGet metadata declares MIT and points to the
 [.NET source repository](https://github.com/dotnet/dotnet). These are compiler
 toolchain packages; the compiler executables are not Android app payloads. This

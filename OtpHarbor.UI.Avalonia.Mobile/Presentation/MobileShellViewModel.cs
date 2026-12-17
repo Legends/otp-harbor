@@ -274,6 +274,7 @@ public sealed partial class MobileShellViewModel :
     private bool _isImportProgressVisible;
     private string _importProgressText = string.Empty;
     private TaskCompletionSource<bool>? _importConfirmationCompletion;
+    private string? _importConfirmationTitleKey;
     private bool _isBackupConflictResolutionVisible;
     private string _backupConflictResolutionText = string.Empty;
     private TaskCompletionSource<AccountImportResolution?>? _backupConflictResolutionCompletion;
@@ -2038,6 +2039,9 @@ public sealed partial class MobileShellViewModel :
     public string DeletePrompt => _isDeleteWithoutBackupWarning
         ? Get(MobileStringKeys.DeleteWithoutBackupPrompt)
         : string.Format(Get(MobileStringKeys.DeleteAccountPrompt), _pendingDeleteDisplayName);
+    public string DeleteWarningText => _isDeleteWithoutBackupWarning
+        ? DeletePrompt
+        : Get(MobileStringKeys.DeleteAccountWarning);
 
     public string StartingText => Get(MobileStringKeys.Starting);
     public string AppTitle => Get(MobileStringKeys.AppTitle);
@@ -2135,7 +2139,6 @@ public sealed partial class MobileShellViewModel :
     public string SettingsText => Get(MobileStringKeys.Settings);
     public string CloseSettingsText => Get(MobileStringKeys.CloseSettings);
     public string BackToSettingsText => Get(MobileStringKeys.BackToSettings);
-    public string BackToTopText => Get(MobileStringKeys.BackToTop);
     public string AppearanceSettingsDescriptionText =>
         Get(MobileStringKeys.AppearanceSettingsDescription);
     public string BrandIconSettingsDescriptionText =>
@@ -2355,7 +2358,7 @@ public sealed partial class MobileShellViewModel :
     public string ResetBrandIconsText => Get(MobileStringKeys.ResetBrandIcons);
     public string ImportConfirmationTitle => Get(_isImportConfirmationAcknowledgementOnly
         ? MobileStringKeys.NoImportTitle
-        : MobileStringKeys.ImportConfirmationTitle);
+        : _importConfirmationTitleKey ?? MobileStringKeys.ImportConfirmationTitle);
     public string ImportConfirmationText
     {
         get => _importConfirmationText;
@@ -2996,8 +2999,7 @@ public sealed partial class MobileShellViewModel :
             authenticateImmediately = requiredMethod is PreferredUnlockMethod.PlatformQuickUnlock
                 or PreferredUnlockMethod.PlatformDeviceCredential;
             _logger.LogInformation(new EventId(4101, "AppLockAuthentication"),
-                "App-lock deactivation selected authentication. Configured: {ConfiguredMethod}; saved: {SavedMethod}; selected: {SelectedMethod}.",
-                requiredMethod, _settings.Current.PreferredUnlockMethod, SelectedAuthorizationMethod);
+                "App-lock deactivation selected authentication.");
             if (!authenticateImmediately && requiredMethod != PreferredUnlockMethod.Password)
             {
                 SetError(MobileStringKeys.AppLockChangeFailed);
@@ -3049,8 +3051,7 @@ public sealed partial class MobileShellViewModel :
                 ? await _authorization.SetAppLockEnabledAsync(false, recoveryPassword)
                 : await _authorization.SetAppLockEnabledWithPlatformAsync(false, authorizationMethod, operation.Token);
             _logger.LogInformation(new EventId(4101, "AppLockAuthentication"),
-                "App-lock deactivation authorization completed. Method: {Method}; outcome: {Outcome}.",
-                authorizationMethod, result);
+                "App-lock deactivation authorization completed.");
             if (!_authorization.State.IsUnlocked) { LockCore(); return; }
             if (operation.IsCancellationRequested || result == AuthorizationResult.Cancelled) return;
             if (result != AuthorizationResult.Success)
@@ -4276,24 +4277,60 @@ public sealed partial class MobileShellViewModel :
         NotifyCommands();
     }
 
-    public async Task ImportBrandIconsAsync()
+    public Task ImportBrandIconsAsync() =>
+        IsSettingsVisible && !IsBusy && _brandIconPackService is not null
+            ? ImportBrandIconsCoreAsync(_documents.OpenBrandIconPackAsync, fromAttachment: false)
+            : Task.CompletedTask;
+
+    public bool CanReviewBrandIconAttachment =>
+        !_disposed && _brandIconPackService is not null && _authorization.State.IsUnlocked
+        && IsAccountsVisible && !IsBusy && !IsWaitingForStartupSurface
+        && !IsEditorVisible && !IsGroupEditorVisible && !IsInitialQuickUnlockOfferVisible
+        && !IsImportConfirmationVisible && !IsDeleteConfirmationVisible;
+
+    public Task ReviewBrandIconAttachmentAsync(Func<CancellationToken, Task<MobileReadableDocument?>> openDocument) =>
+        CanReviewBrandIconAttachment
+            ? ImportBrandIconsCoreAsync(openDocument, fromAttachment: true)
+            : Task.CompletedTask;
+
+    private async Task ImportBrandIconsCoreAsync(
+        Func<CancellationToken, Task<MobileReadableDocument?>> openDocument, bool fromAttachment)
     {
-        if (!IsSettingsVisible || IsBusy || _brandIconPackService is null) return;
         IsBusy = true;
+        using var operation = BeginSensitiveOperation();
         try
         {
-            using var document = await _documents.OpenBrandIconPackAsync();
+            using var document = await openDocument(operation.Token);
+            operation.Token.ThrowIfCancellationRequested();
             if (document is null)
             {
-                SetNotification(
-                    Get(MobileStringKeys.NoBrandIconPackSelected),
-                    NotificationSeverity.Information);
+                if (fromAttachment)
+                    SetError(MobileStringKeys.BrandIconPackImportFailed);
+                else
+                    SetNotification(Get(MobileStringKeys.NoBrandIconPackSelected), NotificationSeverity.Information);
                 return;
+            }
+
+            if (fromAttachment)
+            {
+                if (!string.Equals(Path.GetExtension(document.Name), ".otphicons", StringComparison.OrdinalIgnoreCase))
+                {
+                    SetError(MobileStringKeys.BrandIconPackImportFailed);
+                    return;
+                }
+
+                var message = Get(MobileStringKeys.ConfirmAttachedIconPack) + "\n\n"
+                    + Get(MobileStringKeys.FaqImportIconPacksDisclaimer);
+                if (!await ShowImportConfirmationAsync(message, operation.Token,
+                        titleKey: MobileStringKeys.ImportSimpleIconsPack)) return;
+                operation.Token.ThrowIfCancellationRequested();
+                if (!_authorization.State.IsUnlocked || !IsAccountsVisible) return;
             }
 
             BeginImportProgress(MobileStringKeys.ImportingBrandIcons, showImmediately: true);
             await Task.Yield();
-            var imported = await _brandIconPackService.ImportAsync(document.Stream, document.Name);
+            var imported = await _brandIconPackService!.ImportAsync(document.Stream, document.Name, operation.Token);
+            operation.Token.ThrowIfCancellationRequested();
             if (imported.IsFailed)
             {
                 SetError(MobileStringKeys.BrandIconPackImportFailed);
@@ -4308,12 +4345,16 @@ public sealed partial class MobileShellViewModel :
                     imported.Value.Version),
                 NotificationSeverity.Success);
         }
+        catch (OperationCanceledException) when (operation.IsCancellationRequested)
+        {
+        }
         catch (Exception)
         {
             SetError(MobileStringKeys.BrandIconPackImportFailed);
         }
         finally
         {
+            EndSensitiveOperation(operation);
             EndImportProgress();
             IsBusy = false;
         }
@@ -4951,6 +4992,7 @@ public sealed partial class MobileShellViewModel :
         _pendingDeleteDisplayName = SelectedAccount.DisplayName;
         IsDeleteConfirmationVisible = true;
         OnPropertyChanged(nameof(DeletePrompt));
+        OnPropertyChanged(nameof(DeleteWarningText));
         ClearNotification();
         return Task.CompletedTask;
     }
@@ -4992,6 +5034,7 @@ public sealed partial class MobileShellViewModel :
                     _isDeleteWithoutBackupWarning = true;
                     OnPropertyChanged(nameof(DeleteConfirmTitle));
                     OnPropertyChanged(nameof(DeletePrompt));
+                    OnPropertyChanged(nameof(DeleteWarningText));
                     OnPropertyChanged(nameof(DeleteConfirmationActionText));
                     return;
                 }
@@ -6761,12 +6804,14 @@ public sealed partial class MobileShellViewModel :
     private async Task<bool> ShowImportConfirmationAsync(
         string message,
         CancellationToken cancellationToken,
-        bool acknowledgementOnly = false)
+        bool acknowledgementOnly = false,
+        string? titleKey = null)
     {
         var completion = new TaskCompletionSource<bool>(
             TaskCreationOptions.RunContinuationsAsynchronously);
         _importConfirmationCompletion = completion;
         _isImportConfirmationAcknowledgementOnly = acknowledgementOnly;
+        _importConfirmationTitleKey = titleKey;
         OnPropertyChanged(nameof(IsImportConfirmationAcknowledgementOnly));
         OnPropertyChanged(nameof(IsImportConfirmationCancelVisible));
         OnPropertyChanged(nameof(ImportConfirmationTitle));
@@ -6786,6 +6831,7 @@ public sealed partial class MobileShellViewModel :
             {
                 _importConfirmationCompletion = null;
                 _isImportConfirmationAcknowledgementOnly = false;
+                _importConfirmationTitleKey = null;
                 OnPropertyChanged(nameof(IsImportConfirmationAcknowledgementOnly));
                 OnPropertyChanged(nameof(IsImportConfirmationCancelVisible));
                 OnPropertyChanged(nameof(ImportConfirmationTitle));
@@ -7353,6 +7399,7 @@ public sealed partial class MobileShellViewModel :
         nameof(DeleteConfirmTitle),
         nameof(DeleteText),
         nameof(DeletePrompt),
+        nameof(DeleteWarningText),
         nameof(BiometricUnlockText),
         nameof(BiometricSetupTitle),
         nameof(BiometricSetupDescription),
@@ -7376,7 +7423,6 @@ public sealed partial class MobileShellViewModel :
         nameof(SettingsText),
         nameof(CloseSettingsText),
         nameof(BackToSettingsText),
-        nameof(BackToTopText),
         nameof(AppearanceSettingsDescriptionText),
         nameof(BrandIconSettingsDescriptionText),
         nameof(SecuritySettingsDescriptionText),

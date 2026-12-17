@@ -170,6 +170,8 @@ public sealed class StorageLocationsPanelTests
                 }
                 var copy = panel.GetVisualDescendants().OfType<Button>().Single(value => value.Name == "CopyStorageSettingsPathButton");
                 var open = panel.GetVisualDescendants().OfType<Button>().Single(value => value.Name == "OpenStorageSettingsFolderButton");
+                var actions = Assert.IsType<StackPanel>(copy.Parent);
+                Assert.Equal(panel.Bounds.Width <= 270 ? 2 : Grid.GetRow(field), Grid.GetRow(actions));
                 Assert.Same(model.Locations[0].CopyCommand, copy.Command);
                 Assert.Same(model.Locations[0].OpenFolderCommand, open.Command);
                 copy.Command!.Execute(null);

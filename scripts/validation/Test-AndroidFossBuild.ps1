@@ -19,10 +19,10 @@ function Read-RequiredFile([string]$RelativePath) {
 }
 
 $sdkConfiguration = Read-RequiredFile 'global.json' | ConvertFrom-Json
-if ($sdkConfiguration.sdk.version -cne '10.0.404' -or
+if ($sdkConfiguration.sdk.version -cnotmatch '^10\.0\.[1-9][0-9]{2}$' -or
     $sdkConfiguration.sdk.rollForward -cne 'disable' -or
     $sdkConfiguration.sdk.allowPrerelease -ne $false) {
-    throw 'global.json must pin stable .NET SDK 10.0.404 with roll-forward disabled.'
+    throw 'global.json must pin a stable .NET 10 SDK with roll-forward disabled.'
 }
 
 $nugetConfiguration = [xml](Read-RequiredFile 'NuGet.config')
@@ -127,10 +127,10 @@ $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflow
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1'))
 foreach ($required in @(
-    'dotnet-version: "10.0.404"',
+    'global-json-file: global.json',
     'dotnet restore OtpHarbor.Android.sln --locked-mode',
     'dotnet restore OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj --locked-mode',
-    'dotnet workload install android --version 10.0.403',
+    'dotnet workload install android --version 10.0.405',
     './scripts/validation/Test-AndroidToolchain.ps1',
     './scripts/validation/Test-AndroidFossBuild.ps1',
     './scripts/validation/Test-AndroidApkPayloadComparison.ps1',

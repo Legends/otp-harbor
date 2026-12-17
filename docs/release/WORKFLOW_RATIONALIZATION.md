@@ -236,13 +236,8 @@ Do not claim enforced protection from a submitted payload alone.
 [API reference](https://docs.github.com/en/rest/deployments/environments),
 [provider implementation](https://github.com/integrations/terraform-provider-github/blob/main/github/resource_github_repository_environment.go).
 
-After merge, administration and separate production authorization:
-
-```bash
-gh workflow run release.yml --ref master -f scope=desktop -f desktop_version=auto -f mode=approval -f store_action=submit
-gh workflow run release.yml --ref master -f scope=mobile -f android_version=auto -f mode=approval
-gh workflow run release.yml --ref master -f scope=all -f desktop_version=auto -f android_version=auto -f mode=approval -f store_action=submit
-```
+After merge and administrative setup, use the [production release commands](CONTINUOUS_DELIVERY.md#release-commands)
+for Windows and Linux, Android, or a combined release.
 
 For current premerge candidate validation, dispatch the release workflow directly:
 

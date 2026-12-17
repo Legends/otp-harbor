@@ -610,6 +610,40 @@ public sealed partial class MobileShellViewModelTests
     }
 
     [Fact]
+    public void MobileAccountItem_ReservesNextTokenSlotAndRevealsItDuringFinalTenSeconds()
+    {
+        var account = new MobileAccountItem(
+            Guid.NewGuid(),
+            "Example",
+            "account@example.invalid");
+        var updateCode = typeof(MobileAccountItem).GetMethod(
+            "UpdateCode",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        var updatePreference = typeof(MobileAccountItem).GetMethod(
+            "UpdateNextTokenPreference",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        var tick = typeof(MobileAccountItem).GetMethod(
+            "Tick",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.NotNull(updateCode);
+        Assert.NotNull(updatePreference);
+        Assert.NotNull(tick);
+
+        updateCode.Invoke(account, ["12345678", 11, 30, "87654321", true]);
+        updatePreference.Invoke(account, [true]);
+
+        Assert.True(account.ShowNextTokenSlot);
+        Assert.True(account.ShowNextTokenPlaceholder);
+        Assert.False(account.HasVisibleNextCode);
+
+        tick.Invoke(account, [true]);
+
+        Assert.False(account.ShowNextTokenPlaceholder);
+        Assert.True(account.HasVisibleNextCode);
+        Assert.Equal("8765 4321", account.DisplayNextCode);
+    }
+
+    [Fact]
     public async Task InitializeAsync_QuickUnlock_QueriesOnlyRequiredPlatformMethod()
     {
         var context = CreateContext(
@@ -1219,7 +1253,8 @@ public sealed partial class MobileShellViewModelTests
     [Fact]
     public async Task DisableAppLockCommands_FromEnabledSettings_ConfirmWithRecoveryPassword()
     {
-        var context = CreateContext(isConfigured: true);
+        var logger = new Mock<ILogger<MobileShellViewModel>>();
+        var context = CreateContext(isConfigured: true, logger: logger.Object);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
             .Callback(context.State.Unlock)
@@ -1252,6 +1287,11 @@ public sealed partial class MobileShellViewModelTests
         Assert.True(context.Sut.IsAppLockDisabled);
         Assert.Equal("Activate app lock", context.Sut.AppLockActionText);
         Assert.True(context.Sut.EnableAppLockCommand.CanExecute(null));
+        var events = logger.Invocations.Where(call => call.Method.Name == "Log"
+            && call.Arguments[1] is EventId { Id: 4101 }).ToArray();
+        Assert.Equal(2, events.Length);
+        Assert.All(events, call => Assert.Equal("{OriginalFormat}",
+            Assert.Single(Assert.IsAssignableFrom<IEnumerable<KeyValuePair<string, object?>>>(call.Arguments[2])).Key));
         Assert.Empty(context.Sut.AppLockRecoveryPassword);
         context.Authorization.Verify(value => value.SetAppLockEnabledAsync(
             false,
@@ -4465,6 +4505,57 @@ public sealed partial class MobileShellViewModelTests
 
         Assert.False(context.Sut.IsImportProgressVisible);
         Assert.Empty(context.Sut.ImportProgressText);
+    }
+
+    [Theory]
+    [InlineData("de", "icons.OTPHICONS", true, true)]
+    [InlineData("fr", "icons.otphicons", false, false)]
+    [InlineData("es", "icons.zip", true, false)]
+    public async Task BrandIconAttachment_RequiresUnlockExtensionAndLocalizedConfirmation(
+        string cultureName, string fileName, bool confirm, bool shouldImport)
+    {
+        var brandIcons = new Mock<IBrandIconPackService>();
+        brandIcons.SetupGet(value => value.Status).Returns(new BrandIconPackStatus(false, null, 0));
+        brandIcons.Setup(value => value.ImportAsync(It.IsAny<Stream>(), fileName, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Ok(new BrandIconPackImportResult("1", 1, BrandIconPackFormat.OtpHarbor)));
+        var context = CreateContext(isConfigured: true, cultureName: cultureName, brandIconPackService: brandIcons.Object);
+        context.Authorization.Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock).ReturnsAsync(AuthorizationResult.Success);
+        using var stream = new MemoryStream([1]);
+        var openCount = 0;
+        Task<MobileReadableDocument?> Open(CancellationToken token)
+        {
+            openCount++;
+            return Task.FromResult<MobileReadableDocument?>(new MobileReadableDocument(stream, fileName));
+        }
+
+        await context.Sut.InitializeAsync();
+        await context.Sut.ReviewBrandIconAttachmentAsync(Open);
+        Assert.Equal(0, openCount);
+        context.Sut.UnlockPassword = "synthetic password";
+        await context.Sut.UnlockAsync();
+
+        var importing = context.Sut.ReviewBrandIconAttachmentAsync(Open);
+        Assert.Equal(1, openCount);
+        brandIcons.Verify(value => value.ImportAsync(It.IsAny<Stream>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        if (context.Sut.IsImportConfirmationVisible)
+        {
+            Assert.Equal(context.Strings.Get(MobileStringKeys.ImportSimpleIconsPack), context.Sut.ImportConfirmationTitle);
+            Assert.Equal(context.Strings.Get(MobileStringKeys.ConfirmAttachedIconPack) + "\n\n"
+                + context.Strings.Get(MobileStringKeys.FaqImportIconPacksDisclaimer), context.Sut.ImportConfirmationText);
+            await context.Sut.ResolveImportConfirmationAsync(confirm);
+        }
+        else
+        {
+            Assert.Equal(context.Strings.Get(MobileStringKeys.BrandIconPackImportFailed), context.Sut.NotificationText);
+        }
+        await importing;
+
+        brandIcons.Verify(value => value.ImportAsync(It.IsAny<Stream>(), fileName, It.IsAny<CancellationToken>()),
+            shouldImport ? Times.Once() : Times.Never());
+        Assert.False(context.Sut.IsImportConfirmationVisible);
+        Assert.False(context.Sut.IsBusy);
+        Assert.False(stream.CanRead);
     }
 
     [Fact]

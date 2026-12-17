@@ -96,7 +96,8 @@
   <data name="CurrentPasswordPrompt" xml:space="preserve"><value>Introduce tu contraseña maestra actual para autorizar el cambio.</value></data>
   <data name="CustomIconFiles" xml:space="preserve"><value>Archivos de iconos SVG y PNG</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Eliminar cuenta</value></data>
-  <data name="DeleteAccountPrompt" xml:space="preserve"><value>{0} ({1})&#xA;La entrada cifrada de la cuenta se eliminará permanentemente.&#xA;Esta acción no se puede deshacer.</value></data>
+  <data name="DeleteAccountPrompt" xml:space="preserve"><value>La entrada cifrada de la cuenta se eliminará permanentemente.</value></data>
+  <data name="DeleteAccountIrreversible" xml:space="preserve"><value>Esta acción no se puede deshacer.</value></data>
   <data name="DeleteAccountShortcut" xml:space="preserve"><value>Eliminar cuenta (Ctrl+D o Supr)</value></data>
   <data name="DeleteGroupPrompt" xml:space="preserve"><value>¿Eliminar el grupo «{0}»? Sus cuentas permanecerán en la bóveda.</value></data>
   <data name="DeviceScreenLock" xml:space="preserve"><value>Bloqueo del dispositivo (PIN, patrón o contraseña)</value></data>
@@ -373,6 +374,7 @@
   <data name="UpdateReadyToInstall" xml:space="preserve"><value>El paquete de actualización firmado está verificado y listo para instalarse.</value></data>
   <data name="UpdateResponseIncomplete" xml:space="preserve"><value>La respuesta de actualización estaba incompleta. No se inició ninguna descarga.</value></data>
   <data name="UseMasterPassword" xml:space="preserve"><value>Desbloquear con contraseña maestra</value></data>
+  <data name="ReturnToQuickUnlock" xml:space="preserve"><value>Volver al desbloqueo biométrico</value></data>
   <data name="UsePasswordAtStartup" xml:space="preserve"><value>Usar contraseña al iniciar</value></data>
   <data name="ValidatingSecurely" xml:space="preserve"><value>Validando de forma segura…</value></data>
   <data name="VaultConfigured" xml:space="preserve"><value>Tu caja fuerte protegida está lista.</value></data>
@@ -475,7 +477,6 @@
   <data name="AboutUpdatesHelp" xml:space="preserve"><value>Buscar una nueva versión de OTP Harbor.</value></data>
   <data name="AboutUpdatesCurrentTitle" xml:space="preserve"><value>Estás al día</value></data>
   <data name="AboutUpdatesCurrentVersion" xml:space="preserve"><value>La versión {0} es la más reciente.</value></data>
-  <data name="AboutDetailsTitle" xml:space="preserve"><value>Detalles de la aplicación</value></data>
   <data name="AboutCreditsTitle" xml:space="preserve"><value>Créditos</value></data>
   <data name="AboutCreditsHelp" xml:space="preserve"><value>Bibliotecas y recursos de terceros usados por OTP Harbor.</value></data>
   <data name="AboutViewCredits" xml:space="preserve"><value>Ver créditos</value></data>

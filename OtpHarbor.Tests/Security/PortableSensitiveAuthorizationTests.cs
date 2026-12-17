@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using FluentResults;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Moq;
 using TOTP.Core.Enums;
 using TOTP.Core.Models;
@@ -58,6 +58,11 @@ public sealed partial class PortableSensitiveAuthorizationTests
 
         Assert.Equal(AuthorizationResult.Success, await sut.SetAppLockEnabledWithPlatformAsync(false, method, TestContext.Current.CancellationToken));
 
+        var events = context.Logger.Invocations.Where(call => call.Method.Name == "Log"
+            && call.Arguments[1] is EventId { Id: 4101 }).ToArray();
+        Assert.Equal(2, events.Length);
+        Assert.All(events, call => Assert.Equal("{OriginalFormat}",
+            Assert.Single(Assert.IsAssignableFrom<IEnumerable<KeyValuePair<string, object?>>>(call.Arguments[2])).Key));
         Assert.False(context.Settings.AppLockEnabled);
         context.Session.Verify(value => value.TryUnlockWithPlatformAsync(It.IsAny<CancellationToken>()), Times.Once);
         context.Session.Verify(value => value.TryUnlockWithPasswordAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -448,10 +453,12 @@ public sealed partial class PortableSensitiveAuthorizationTests
                 .ReturnsAsync(Result.Ok());
         }
 
+        public Mock<ILogger<PortableAuthorizationService>> Logger { get; } = new();
+
         public PortableAuthorizationService Create(IPlatformQuickUnlockEnrollment? enrollment = null,
             IPlatformQuickUnlock? platform = null) => new(Preferences.Object, Session.Object, PasswordLifecycle.Object,
             enrollment ?? Enrollment.Object, platform ?? Platform.Object, Validation.Object, Security, State,
-            NullLogger<PortableAuthorizationService>.Instance, Unattended.Object);
+            Logger.Object, Unattended.Object);
 
         public void Dispose() => Security.Lock();
     }

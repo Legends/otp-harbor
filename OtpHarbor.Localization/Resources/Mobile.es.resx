@@ -33,7 +33,6 @@
   <data name="AutomaticBackupFolderGuidance" xml:space="preserve"><value>Elige o crea una subcarpeta, por ejemplo Documentos/OTP Harbor Backups. Android protege la raíz del almacenamiento interno y no permite seleccionarla.</value></data>
   <data name="AutomaticBackupFolderGuidanceTitle" xml:space="preserve"><value>Elige una carpeta de copias dedicada</value></data>
   <data name="BackToSettings" xml:space="preserve"><value>Volver a configuración</value></data>
-  <data name="BackToTop" xml:space="preserve"><value>Volver arriba</value></data>
   <data name="BackupAccountFormat" xml:space="preserve"><value>Importado: {0}</value></data>
   <data name="BackupConflictResolution" xml:space="preserve"><value>{0} cuentas: {1} nueva(s), {2} sin cambios, {3} por revisar. Elija la acción para cada cuenta modificada. Primero se creará una copia de recuperación.</value></data>
   <data name="BackupConflictResolutionTitle" xml:space="preserve"><value>Resolver diferencias de importación</value></data>
@@ -80,6 +79,7 @@
   <data name="CodeUnavailable" xml:space="preserve"><value>No se pudo generar un código para esta cuenta.</value></data>
   <data name="Codes" xml:space="preserve"><value>Códigos</value></data>
   <data name="ConfirmBackupPassword" xml:space="preserve"><value>Confirmar contraseña de la copia de seguridad</value></data>
+  <data name="ConfirmAttachedIconPack" xml:space="preserve"><value>¿Importar el paquete de iconos de OTP Harbor adjunto?</value></data>
   <data name="ConfirmImport" xml:space="preserve"><value>Importar</value></data>
   <data name="ConfirmPassword" xml:space="preserve"><value>Confirmar contraseña maestra</value></data>
   <data name="ConflictAccount" xml:space="preserve"><value>Cuenta</value></data>
@@ -90,6 +90,7 @@
   <data name="CurrentPasswordRequired" xml:space="preserve"><value>Introduce tu contraseña maestra actual.</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Eliminar</value></data>
   <data name="DeleteAccountPrompt" xml:space="preserve"><value>¿Eliminar {0}? Esta acción no se puede deshacer.</value></data>
+  <data name="DeleteAccountWarning" xml:space="preserve"><value>La entrada cifrada de la cuenta se eliminará permanentemente.</value></data>
   <data name="DeleteConfirmTitle" xml:space="preserve"><value>Confirmar eliminación</value></data>
   <data name="DeleteGroupPrompt" xml:space="preserve"><value>¿Eliminar el grupo «{0}»? Sus cuentas permanecerán en la bóveda.</value></data>
   <data name="DeviceAuthenticationPrompt" xml:space="preserve"><value>Su dispositivo le pedirá que confirme su identidad.</value></data>

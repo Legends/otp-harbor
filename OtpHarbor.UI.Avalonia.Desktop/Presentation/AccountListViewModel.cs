@@ -427,7 +427,6 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
             ClearRecentHighlight();
             OnPropertyChanged(nameof(HasSearchText));
             OnPropertyChanged(nameof(IsUngroupedFilterSelected));
-            OnPropertyChanged(nameof(AccountNavigationBackLabel));
             if (HasSearchText && _selectedGroupId.HasValue)
             {
                 _selectedGroupId = null;
@@ -498,9 +497,6 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
 
     public bool HasActiveAccountFilter =>
         HasSearchText || HasSelectedGroup || IsFavoritesFilterSelected;
-
-    public string AccountNavigationBackLabel =>
-        _localization.GetString(AvaloniaStringKeys.AllAccounts);
 
     public string SearchResultSummary => string.Format(
         _localization.GetString(AvaloniaStringKeys.SearchResultsFormat),
@@ -1746,14 +1742,16 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
         {
             confirmed = await _dialogs.ConfirmAsync(new ConfirmationDialogRequest(
                 _localization.GetString(AvaloniaStringKeys.DeleteAccount),
-                string.Format(
-                    _localization.GetString(AvaloniaStringKeys.DeleteAccountPrompt),
-                    selected.Issuer,
-                    selected.AccountName),
+                _localization.GetString(AvaloniaStringKeys.DeleteAccountPrompt),
                 NotificationSeverity.Warning,
                 _localization.GetString(AvaloniaStringKeys.Delete),
                 _localization.GetString(AvaloniaStringKeys.Cancel),
-                IsDestructive: true));
+                IsDestructive: true)
+            {
+                AccountIssuer = selected.Issuer,
+                AccountName = selected.AccountName,
+                AccountBrand = selected.Brand
+            });
         }
         catch (Exception)
         {
@@ -2954,7 +2952,6 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
         if (_groupEditorMessageKey is { } groupErrorKey)
             SetGroupEditorError(groupErrorKey);
         OnPropertyChanged(nameof(SearchResultSummary));
-        OnPropertyChanged(nameof(AccountNavigationBackLabel));
         foreach (var account in _allAccounts)
             account.UpdateCustomPeriodLabel(FormatCustomPeriod(account.ConfiguredPeriodSeconds));
 

@@ -45,16 +45,15 @@ public sealed partial class OtpHarborIconPackImporter : IIconPackImporter
         IconPackSource source,
         CancellationToken cancellationToken = default)
     {
-        var hasOtpHarborExtension = string.Equals(
-            Path.GetExtension(source.FileName),
-            ".otphicons",
-            StringComparison.OrdinalIgnoreCase);
+        cancellationToken.ThrowIfCancellationRequested();
+        // An explicit .otphicons name selects this parser even for a malformed pack.
+        if (string.Equals(Path.GetExtension(source.FileName), ".otphicons", StringComparison.OrdinalIgnoreCase))
+            return true;
         try
         {
-            cancellationToken.ThrowIfCancellationRequested();
             using var archive = IconImportArchive.Open(source);
             var manifest = FindRootManifest(CreateCanonicalFileIndex(archive));
-            if (manifest is null) return hasOtpHarborExtension;
+            if (manifest is null) return false;
             var bytes = await IconImportArchive.ReadBoundedAsync(
                 manifest,
                 MaximumPackJsonBytes,
@@ -77,7 +76,7 @@ public sealed partial class OtpHarborIconPackImporter : IIconPackImporter
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException)
         {
-            return hasOtpHarborExtension;
+            return false;
         }
     }
 

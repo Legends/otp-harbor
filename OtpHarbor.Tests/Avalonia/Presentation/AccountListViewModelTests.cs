@@ -1,6 +1,7 @@
 using FluentResults;
 using System.Collections.Specialized;
 using System.Diagnostics;
+using System.Windows.Input;
 using Moq;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -714,30 +715,34 @@ public sealed class AccountListViewModelTests
     }
 
     [Theory]
-    [InlineData("en", "All accounts")]
-    [InlineData("de", "Alle Konten")]
-    [InlineData("fr", "Tous les comptes")]
-    [InlineData("es", "Todas las cuentas")]
-    public async Task AccountNavigationBackLabel_AlwaysReturnsToAllAccounts(
-        string cultureName,
-        string expected)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SelectingActiveNavigationCardAgain_ReturnsToAllAccounts(bool favorites)
     {
+        var group = new AccountGroup(Guid.NewGuid(), "Work", "#4F6BED");
         var manager = new Mock<IAccountManager>();
         manager.Setup(value => value.GetAllOtpEntriesSortedAsync())
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(
             [
-                new(Guid.NewGuid(), "GitHub", ValidSecret, "alice", isFavorite: true),
+                new(Guid.NewGuid(), "GitHub", ValidSecret, "alice", group: group, isFavorite: true),
                 new(Guid.NewGuid(), "Microsoft", ValidSecret, "bob")
             ]));
-        using var sut = CreateSut(manager.Object, localization: Localization(cultureName));
+        using var sut = CreateSut(manager.Object);
         await sut.LoadAsync();
-        sut.ToggleFavoritesFilterCommand.Execute(null);
 
-        Assert.Equal(expected, sut.AccountNavigationBackLabel);
+        ICommand NavigationCommand() => favorites
+            ? sut.ToggleFavoritesFilterCommand
+            : Assert.Single(sut.Groups).SelectCommand;
 
-        sut.SearchText = "git";
+        NavigationCommand().Execute(null);
 
-        Assert.Equal(expected, sut.AccountNavigationBackLabel);
+        Assert.True(sut.HasSelectedAccountNavigationCard);
+        Assert.Equal("GitHub", Assert.Single(sut.Accounts).Issuer);
+
+        NavigationCommand().Execute(null);
+
+        Assert.False(sut.HasSelectedAccountNavigationCard);
+        Assert.Equal(2, sut.Accounts.Count);
     }
 
     [Fact]
@@ -2569,13 +2574,10 @@ public sealed class AccountListViewModelTests
         manager.Verify(value => value.DeleteAsync(account), Times.Once);
         Assert.Empty(sut.Accounts);
         Assert.NotNull(deleteConfirmation);
-        Assert.Equal(
-            [
-                "GitHub (alice@example.test)",
-                "The encrypted account entry will be permanently removed.",
-                "This cannot be undone."
-            ],
-            deleteConfirmation.Message.Split('\n'));
+        Assert.Equal("GitHub", deleteConfirmation.AccountIssuer);
+        Assert.Equal("alice@example.test", deleteConfirmation.AccountName);
+        Assert.Equal("The encrypted account entry will be permanently removed.", deleteConfirmation.Message);
+        Assert.Null(deleteConfirmation.MessageDetail);
         Assert.Equal("Account deleted.", sut.Message);
         await WaitUntilAsync(() => !sut.HasMessage);
         Assert.Empty(sut.Message);
@@ -2740,11 +2742,11 @@ public sealed class AccountListViewModelTests
     }
 
     [Fact]
-    public void AccountRow_ShowsNextTokenOnlyDuringFinalFiveSecondsWithoutChangingCurrentCode()
+    public void AccountRow_ShowsNextTokenOnlyDuringFinalTenSecondsWithoutChangingCurrentCode()
     {
         var sut = new AccountListItemViewModel(Guid.NewGuid(), "Issuer", "account");
         sut.UpdateNextTokenPreference(true);
-        sut.UpdateCode("123456", 6, 30, "654321");
+        sut.UpdateCode("123456", 11, 30, "654321");
 
         Assert.False(sut.HasVisibleNextCode);
         Assert.Equal("123 456", sut.DisplayCode);
@@ -2763,6 +2765,23 @@ public sealed class AccountListViewModelTests
 
         Assert.False(sut.HasVisibleNextCode);
         Assert.Equal("654 321", sut.DisplayCode);
+    }
+
+    [Fact]
+    public void AccountRow_ProvidesPlaceholderSlotUntilNextTokenBecomesVisible()
+    {
+        var sut = new AccountListItemViewModel(Guid.NewGuid(), "Issuer", "account");
+        sut.UpdateNextTokenPreference(true);
+        sut.UpdateCode("12345678", 20, 30, "87654321");
+
+        Assert.True(sut.ShowNextTokenSlot);
+        Assert.True(sut.ShowNextTokenPlaceholder);
+        Assert.False(sut.HasVisibleNextCode);
+
+        sut.UpdateNextTokenPreference(false);
+
+        Assert.False(sut.ShowNextTokenSlot);
+        Assert.False(sut.ShowNextTokenPlaceholder);
     }
 
     [Fact]

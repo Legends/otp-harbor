@@ -59,7 +59,7 @@ MaintainerNotes: |-
   There are deliberately no scanignore or scandelete exemptions.
 
   android-v3.0.3 resolves to c801e73224f3d6abed33396f858c54866b8e70f2 and
-  pins SDK 10.0.402, not the development branch's 10.0.404. SDK URL/SHA-512
+  pins SDK 10.0.402, not the development branch's 10.0.405. SDK URL/SHA-512
   are from Microsoft's public .NET 10 release metadata. An accepted source
   toolchain recipe may have to replace the proposed binary SDK bootstrap.
 

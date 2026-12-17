@@ -16,7 +16,6 @@ using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Shared.About;
 using TOTP.Avalonia.Shared.Controls;
-using TOTP.Avalonia.Shared.Diagnostics;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Core.Services.Models;
 
@@ -30,15 +29,13 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(1440, 820)]
     public async Task AboutCards_ShowRealMetadataSafeLinksAndDistributionSpecificUpdates(int width, int height)
     {
+        const string installedVersion = "3.2.1.65535";
         var window = new SettingsWindow { Width = width, Height = height, MinHeight = Math.Min(height, 480) };
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
         var opened = new List<Uri>();
         var canOpen = true;
-        var about = new AboutViewModel(localization.GetString, () => AboutTestEnvironment.InstalledVersion,
+        var about = new AboutViewModel(localization.GetString, () => installedVersion,
             uri => { opened.Add(uri); return Task.FromResult(canOpen); });
-        using var settings = new SettingsPageViewModel(new TestSettingsService(), localization, about: about);
-        using var diagnostics = new DiagnosticsViewModel(new SummaryDiagnostics(), localization,
-            environmentProvider: new AboutTestEnvironment(), logSwitch: new SummaryLogSwitch());
         try
         {
             window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
@@ -46,9 +43,7 @@ public sealed partial class MainWindowSmokeTests
             window.FindControl<TabControl>("SettingsCategories")!.SelectedIndex = 6;
             var identity = window.FindControl<SettingsAboutIdentityPanel>("AboutIdentityPanel")!;
             identity.DataContext = about;
-            window.FindControl<ContentControl>("AboutDiagnosticsHost")!.Content = diagnostics;
             window.FindControl<ContentControl>("AboutCreditsHost")!.Content = about;
-            await diagnostics.RefreshAsync();
             foreach (var store in new[] { false, true })
             foreach (var locale in new[] { "en", "de", "fr", "es" })
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
@@ -58,7 +53,7 @@ public sealed partial class MainWindowSmokeTests
                 var service = DispatchProxy.Create<IPortableUpdateService, AboutUpdateBoundary>();
                 var boundary = (AboutUpdateBoundary)(object)service;
                 using var updates = new UpdateCheckViewModel(service, DispatchProxy.Create<IUpdateInstallerLauncher, AboutUpdateBoundary>(),
-                    localization, isStoreDistribution: store, installedVersionProvider: () => AboutTestEnvironment.InstalledVersion);
+                    localization, isStoreDistribution: store, installedVersionProvider: () => installedVersion);
                 var updateHost = window.FindControl<ContentControl>("SoftwareUpdatesHost")!;
                 updateHost.Content = updates;
                 updateHost.IsVisible = updates.IsSoftwareUpdatesVisible;
@@ -66,7 +61,7 @@ public sealed partial class MainWindowSmokeTests
                 var page = window.FindControl<StackPanel>("AboutSettingsPanel")!;
                 var scroll = window.FindControl<ScrollViewer>("AboutSettingsScroll")!;
                 Assert.Equal(ScrollBarVisibility.Hidden, scroll.VerticalScrollBarVisibility);
-                Assert.Equal(AboutTestEnvironment.InstalledVersion, Named<SelectableTextBlock>(identity, "AboutInstalledVersion").Text);
+                Assert.Equal(installedVersion, Named<SelectableTextBlock>(identity, "AboutInstalledVersion").Text);
                 Assert.Contains(identity.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == localization.GetString(AvaloniaStringKeys.AboutDescription));
                 var repository = Named<Button>(identity, "AboutRepositoryButton");
                 var website = Named<Button>(identity, "AboutWebsiteButton");
@@ -91,13 +86,8 @@ public sealed partial class MainWindowSmokeTests
                 }
                 Assert.Equal(new[] { AboutViewModel.RepositoryUri, about.WebsiteUri, AboutViewModel.LicenseUri }, opened);
                 opened.Clear();
-                var details = Named<Border>(window, "AboutAppDetailsCard");
-                var values = details.GetVisualDescendants().OfType<SelectableTextBlock>().ToArray();
-                Assert.Equal(diagnostics.PrimaryDetails.Concat(diagnostics.SecondaryDetails).Select(value => value.Value), values.Select(value => value.Text));
-                Assert.Equal(6, values.Length);
-                Assert.Contains(values, value => value.Text == AboutTestEnvironment.InstalledVersion);
-                var summary = Named<Border>(details, "AboutDiagnosticsSummary");
-                Assert.Equal(summary.Bounds.Width <= 600 ? 2 : 0, Grid.GetRow(Named<ItemsControl>(details, "AboutSecondaryDetails")));
+                Assert.DoesNotContain(page.GetVisualDescendants().OfType<SelectableTextBlock>(),
+                    value => value.Classes.Contains("diagnostic-value"));
                 var credits = Named<Button>(window, "AboutViewCreditsButton");
                 Assert.Same(about.CreditsCommand, credits.Command);
                 Assert.Equal(localization.GetString(AvaloniaStringKeys.AboutViewCredits), AutomationProperties.GetName(credits));
@@ -114,15 +104,15 @@ public sealed partial class MainWindowSmokeTests
                     Assert.False(updateHost.IsVisible);
                     Assert.DoesNotContain(window.GetVisualDescendants().OfType<Border>(), value => value.Name == "AboutSoftwareUpdatesCard" && value.IsEffectivelyVisible);
                     var identityCard = window.FindControl<Border>("AppInformationPanel")!;
-                    var detailsHost = window.FindControl<ContentControl>("AboutDiagnosticsHost")!;
-                    Assert.Equal(page.Spacing, detailsHost.TranslatePoint(default, page)!.Value.Y - identityCard.Bounds.Bottom, 1);
+                    var creditsHost = window.FindControl<ContentControl>("AboutCreditsHost")!;
+                    Assert.Equal(page.Spacing, creditsHost.TranslatePoint(default, page)!.Value.Y - identityCard.Bounds.Bottom, 1);
                 }
                 else
                 {
                     Assert.Equal(1, boundary.CheckCalls);
                     Assert.True(updates.IsUpToDate);
                     Assert.True(Named<Grid>(window, "AboutUpToDateStatus").IsVisible);
-                    Assert.Equal(string.Format(localization.GetString(AvaloniaStringKeys.AboutUpdatesCurrentVersion), AboutTestEnvironment.InstalledVersion), Named<TextBlock>(window, "AboutCurrentVersionStatus").Text);
+                    Assert.Equal(string.Format(localization.GetString(AvaloniaStringKeys.AboutUpdatesCurrentVersion), installedVersion), Named<TextBlock>(window, "AboutCurrentVersionStatus").Text);
                     Assert.Same(updates.CheckCommand, Named<Button>(window, "AboutCheckUpdatesButton").Command);
                     Assert.Same(updates.DownloadCommand, Named<Button>(window, "AboutDownloadUpdateButton").Command);
                     Assert.Same(updates.InstallCommand, Named<Button>(window, "AboutInstallUpdateButton").Command);
@@ -171,12 +161,6 @@ public sealed partial class MainWindowSmokeTests
             }
         }
         finally { window.Close(); }
-    }
-
-    private sealed class AboutTestEnvironment : IDiagnosticEnvironmentProvider
-    {
-        public const string InstalledVersion = "3.2.1.65535";
-        public DiagnosticEnvironment Capture() => new SummaryEnvironment().Capture() with { AppVersion = InstalledVersion };
     }
 
     public class AboutUpdateBoundary : DispatchProxy

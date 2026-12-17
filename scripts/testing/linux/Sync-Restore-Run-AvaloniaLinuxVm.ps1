@@ -4,7 +4,7 @@ Synchronizes the Windows working tree into an Ubuntu VM-local directory, restore
 and starts the Avalonia desktop application in the VM's active desktop session.
 
 .DESCRIPTION
-Packages the current working tree without build outputs or Git metadata, transfers it by SSH, synchronizes a guarded VM-local source directory, restores the desktop project, imports the active GNOME/Xwayland or XFCE session environment, and runs a locally versioned Release or Debug build. A configured identity file makes transfer and execution non-interactive.
+Packages tracked and unignored working-tree files without build outputs or Git metadata, transfers them by SSH, synchronizes a guarded VM-local source directory, restores the desktop project, imports the active GNOME/Xwayland or XFCE session environment, and runs a locally versioned Release or Debug build. A configured identity file makes transfer and execution non-interactive.
 
 .EXAMPLE
 .\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1
@@ -135,7 +135,8 @@ if (-not $usesMountedRepository) {
     if (-not (Get-Command scp -ErrorAction SilentlyContinue)) {
         throw "OpenSSH secure copy (scp.exe) is required on the Windows host."
     }
-    if (-not (Get-Command tar -ErrorAction SilentlyContinue)) {
+    $tarCommand = Get-Command tar -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $tarCommand) {
         throw "A tar executable is required on the Windows host."
     }
 }
@@ -307,6 +308,8 @@ done
 rsync -a --delete \
     --exclude='.git/' \
     --exclude='.vs/' \
+    --exclude='.codex/' \
+    --exclude='.flatpak-builder/' \
     --exclude='bin/' \
     --exclude='obj/' \
     --exclude='artifacts/' \
@@ -447,22 +450,8 @@ try {
         $remoteArchive = "/tmp/$archiveName"
 
         Write-Host "Packaging $LocalRepository..."
-        Push-Location $LocalRepository
-        try {
-            & tar -czf $localArchive `
-                --exclude='./.git' `
-                --exclude='./.vs' `
-                --exclude='*/bin' `
-                --exclude='*/obj' `
-                --exclude='./artifacts' `
-                .
-            if ($LASTEXITCODE -ne 0) {
-                throw "Creating the repository synchronization archive failed with exit code $LASTEXITCODE."
-            }
-        }
-        finally {
-            Pop-Location
-        }
+        New-OtpHarborVmSourceArchive -RepositoryRoot $LocalRepository -ArchivePath $localArchive `
+            -GitExecutable $GitExecutable -TarExecutable $tarCommand.Source
 
         Write-Host "Uploading the working tree to $destination..."
         & scp @sshConnectionOptions $localArchive "${destination}:$remoteArchive"

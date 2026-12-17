@@ -6,11 +6,5 @@
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
     </provider>
-    <activity android:name="crc6461813aeb5a554e26.MainActivity" android:label="OTP Harbor Release Test" android:windowSoftInputMode="adjustResize" android:icon="@drawable/app_icon" android:exported="true" android:configChanges="orientation|screenSize|uiMode|keyboardHidden" android:theme="@style/OtpHarborTheme">
-      <intent-filter>
-        <action android:name="android.intent.action.MAIN" />
-        <category android:name="android.intent.category.LAUNCHER" />
-      </intent-filter>
-    </activity>
   </application>
 </manifest>

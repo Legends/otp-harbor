@@ -230,6 +230,8 @@ public sealed partial class MainWindowViewModelTests
         Assert.Equal(
             outcome == AvaloniaStartupOutcome.ReadyForQuickUnlock,
             sut.IsQuickUnlockAvailable);
+        Assert.Equal(outcome == AvaloniaStartupOutcome.ReadyForQuickUnlock, sut.IsBiometricUnlockVisible);
+        Assert.Equal(outcome == AvaloniaStartupOutcome.ReadyForQuickUnlock, sut.IsPasswordUnlockLinkVisible);
         Assert.Equal(outcome == AvaloniaStartupOutcome.ReadyForPasswordSetup, sut.IsOnboardingVisible);
         Assert.False(sut.IsPasswordSetupVisible);
         Assert.Equal(outcome == AvaloniaStartupOutcome.ReadyUnlocked, sut.IsShellVisible);
@@ -480,6 +482,7 @@ public sealed partial class MainWindowViewModelTests
         Assert.True(sut.IsPasswordUnlockVisible);
         Assert.True(sut.IsQuickUnlockVisible);
         Assert.False(sut.IsQuickUnlockAvailable);
+        Assert.False(sut.IsBiometricUnlockVisible);
         Assert.False(sut.QuickUnlockCommand.CanExecute(null));
         Assert.True(sut.IsUnlockVisible);
         Assert.False(sut.IsAccountListVisible);
@@ -505,14 +508,35 @@ public sealed partial class MainWindowViewModelTests
 
         Assert.True(sut.IsQuickUnlockVisible);
         Assert.True(sut.IsQuickUnlockAvailable);
+        Assert.True(sut.IsBiometricUnlockVisible);
         Assert.True(sut.QuickUnlockCommand.CanExecute(null));
         Assert.False(sut.IsPasswordUnlockVisible);
+        Assert.True(sut.IsPasswordUnlockLinkVisible);
         Assert.True(sut.IsUnlockVisible);
+
+        Assert.True(sut.ShowPasswordUnlockCommand.CanExecute(null));
+        sut.ShowPasswordUnlockCommand.Execute(null);
+
+        Assert.True(sut.IsPasswordUnlockVisible);
+        Assert.False(sut.IsPasswordUnlockLinkVisible);
+        Assert.False(sut.IsBiometricUnlockVisible);
+        Assert.False(sut.QuickUnlockCommand.CanExecute(null));
+        Assert.True(sut.IsReturnToBiometricUnlockVisible);
+        Assert.True(sut.ReturnToQuickUnlockCommand.CanExecute(null));
+        sut.PasswordUnlock.Password = "synthetic-entry";
+        sut.ReturnToQuickUnlockCommand.Execute(null);
+
+        Assert.False(sut.IsPasswordUnlockVisible);
+        Assert.True(sut.IsBiometricUnlockVisible);
+        Assert.False(sut.IsReturnToBiometricUnlockVisible);
+        Assert.Empty(sut.PasswordUnlock.Password);
+        Assert.False(state.IsUnlocked);
+        authorization.Verify(value => value.TryUnlockWithHelloAsync(It.IsAny<CancellationToken>()), Times.Never);
         Assert.Equal(PreferredUnlockMethod.PlatformQuickUnlock, state.PreferredUnlockMethod);
     }
 
     [Fact]
-    public async Task LockAsync_WhenConfiguredQuickUnlockIsUnavailable_DisablesBiometricAction()
+    public async Task LockAsync_WhenConfiguredQuickUnlockIsUnavailable_ShowsPasswordOnly()
     {
         var coordinator = new Mock<IAvaloniaStartupCoordinator>();
         coordinator.Setup(value => value.InitializeAsync(It.IsAny<CancellationToken>()))
@@ -529,8 +553,11 @@ public sealed partial class MainWindowViewModelTests
 
         Assert.True(sut.IsQuickUnlockVisible);
         Assert.False(sut.IsQuickUnlockAvailable);
+        Assert.False(sut.IsBiometricUnlockVisible);
+        Assert.False(sut.IsPasswordUnlockLinkVisible);
+        Assert.False(sut.IsReturnToBiometricUnlockVisible);
         Assert.False(sut.QuickUnlockCommand.CanExecute(null));
-        Assert.False(sut.IsPasswordUnlockVisible);
+        Assert.True(sut.IsPasswordUnlockVisible);
         Assert.True(sut.IsUnlockVisible);
         authorization.Verify(value => value.IsHelloAvailableAsync(), Times.Once);
     }
@@ -668,7 +695,7 @@ public sealed partial class MainWindowViewModelTests
     [InlineData(AuthorizationResult.NotConfigured)]
     [InlineData(AuthorizationResult.NotAvailable)]
     [InlineData(AuthorizationResult.DisabledByPolicy)]
-    public async Task TryQuickUnlockAsync_WhenProviderBecomesUnavailable_DisablesBiometricAction(
+    public async Task TryQuickUnlockAsync_WhenProviderBecomesUnavailable_ShowsPasswordOnly(
         AuthorizationResult result)
     {
         var coordinator = new Mock<IAvaloniaStartupCoordinator>();
@@ -687,6 +714,8 @@ public sealed partial class MainWindowViewModelTests
 
         Assert.True(sut.IsQuickUnlockVisible);
         Assert.False(sut.IsQuickUnlockAvailable);
+        Assert.False(sut.IsBiometricUnlockVisible);
+        Assert.True(sut.IsPasswordUnlockVisible);
         Assert.False(sut.QuickUnlockCommand.CanExecute(null));
         Assert.False(sut.IsShellVisible);
         Assert.NotEmpty(sut.QuickUnlockMessage);

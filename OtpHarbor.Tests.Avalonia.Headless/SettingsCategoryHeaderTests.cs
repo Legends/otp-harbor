@@ -20,6 +20,7 @@ public sealed class SettingsCategoryHeaderTests
     [InlineData("de", 720)]
     [InlineData("fr", 720)]
     [InlineData("es", 720)]
+    [InlineData("de", 960)]
     public void CategoryTitles_FitTheirTabsWithoutClippingInBothThemes(string language, int width)
     {
         var window = new SettingsWindow { MinWidth = 520, Width = width, Height = 620 };
@@ -52,6 +53,9 @@ public sealed class SettingsCategoryHeaderTests
                     Assert.Equal(TextTrimming.None, label.TextTrimming);
                     Assert.Equal(TextWrapping.Wrap, label.TextWrapping);
                     Assert.NotEmpty(label.TextLayout.TextLines);
+                    if (label.Text is { Length: > 0 } text && !text.Any(char.IsWhiteSpace))
+                        Assert.True(label.TextLayout.TextLines.Count == 1,
+                            $"{language}, {width}px: the category title '{text}' split a word across lines.");
                 }
             }
         }

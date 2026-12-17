@@ -76,8 +76,8 @@ switch -Regex ($command) {
 function dotnet {
     $fixture = $global:OtpHarborReleaseInstallerFixture
     $global:LASTEXITCODE = 0
-    if ($args[0] -eq '--version') { '10.0.404'; return }
-    if ($args[0] -eq 'workload' -and $args[1] -eq '--version') { '10.0.403'; return }
+    if ($args[0] -eq '--version') { '10.0.405'; return }
+    if ($args[0] -eq 'workload' -and $args[1] -eq '--version') { '10.0.405'; return }
     if ($args[0] -ne 'publish') { throw 'Unexpected build command.' }
     $fixture.Calls.Add('build-current-source')
     foreach ($required in @('-p:RunAOTCompilation=true', '-p:Optimize=true', '-p:ApplicationId=io.github.legends.otpharbor.releasetest')) {

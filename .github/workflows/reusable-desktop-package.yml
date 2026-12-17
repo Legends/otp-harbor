@@ -54,9 +54,10 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.404"
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
+            global.json
             OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
             NuGet.config
 
@@ -304,6 +305,22 @@ jobs:
               -PackageDirectory release-fast `
               -RuntimeIdentifier "${env:RELEASE_RUNTIME}"
           }
+
+      - name: Audit the runtime in the packaged desktop artifacts
+        shell: pwsh
+        env:
+          RELEASE_RUNTIME: ${{ matrix.rid }}
+          RELEASE_VERSION: ${{ steps.versioning.outputs.release_version }}
+        run: |
+          $packages = switch ($env:RELEASE_RUNTIME) {
+            'win-x64' { "release-assets/OTP-Harbor-windows-x64-$env:RELEASE_VERSION.zip" }
+            'linux-x64' {
+              "release-assets/OTP-Harbor-linux-x64-$env:RELEASE_VERSION.tar.gz"
+              "release-assets/otp-harbor_${env:RELEASE_VERSION}_amd64.deb"
+            }
+            default { throw 'Missing runtime policy for desktop release platform.' }
+          }
+          python scripts/validation/dotnet_runtime_policy.py --rid $env:RELEASE_RUNTIME --packages @packages
 
       - name: Upload retained native release artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
