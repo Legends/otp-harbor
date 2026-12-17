@@ -4,7 +4,7 @@ Synchronizes the Windows working tree into an Ubuntu VM-local directory, restore
 and starts the Avalonia desktop application in the VM's active desktop session.
 
 .DESCRIPTION
-Packages tracked and unignored working-tree files without build outputs or Git metadata, transfers them by SSH, synchronizes a guarded VM-local source directory, restores the desktop project, imports the active GNOME/Xwayland or XFCE session environment, and runs a locally versioned Release or Debug build. A configured identity file makes transfer and execution non-interactive.
+Packages tracked and unignored working-tree files without build outputs or Git metadata, transfers them by SSH, synchronizes a guarded VM-local source directory, and restores the desktop project. Starts the locally versioned Release or Debug build through the Ubuntu desktop user's service manager. A configured identity file makes transfer and execution non-interactive.
 
 .EXAMPLE
 .\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1
@@ -332,25 +332,6 @@ fi
 cd -- "$target_root"
 
 user_id="$(id -u)"
-desktop_session_pid=''
-for desktop_process in Xwayland gnome-shell xfce4-session xfce4-panel; do
-    desktop_session_pid="$(pgrep -u "$user_id" -o -x "$desktop_process" || true)"
-    if [[ -n "$desktop_session_pid" ]]; then
-        break
-    fi
-done
-if [[ -n "$desktop_session_pid" && -r "/proc/$desktop_session_pid/environ" ]]; then
-    while IFS= read -r -d '' session_entry; do
-        case "$session_entry" in
-            DISPLAY=*|WAYLAND_DISPLAY=*|XAUTHORITY=*|DBUS_SESSION_BUS_ADDRESS=*|\
-            XDG_RUNTIME_DIR=*|XDG_SESSION_TYPE=*|XDG_CURRENT_DESKTOP=*|\
-            XDG_CONFIG_HOME=*|XDG_DATA_HOME=*|XDG_STATE_HOME=*)
-                export "$session_entry"
-                ;;
-        esac
-    done < "/proc/$desktop_session_pid/environ"
-fi
-
 # .NET 10.0.13 uses XDG_RUNTIME_DIR for user-scoped named mutexes, including
 # NuGet migration synchronization. SSH does not reliably inherit this value
 # from the graphical login, so establish it before the first dotnet command.

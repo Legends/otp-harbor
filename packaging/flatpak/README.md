@@ -23,6 +23,8 @@ requested architecture against `scripts/shared/linux-*-sdk.sha512`.
 The aarch64 recipe builds OpenCV and its matching OpenCvSharp wrapper against
 the Freedesktop SDK. The Camera portal supplies live PNG frames, and OpenCV
 decodes QR images and frames. The native runtime probe runs as part of the build.
+The ARM64 CI job also installs the completed bundle and runs the sandbox
+path, native library, and unavailable Camera portal checks.
 
 ## Linux keyring
 

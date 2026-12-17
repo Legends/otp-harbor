@@ -584,7 +584,7 @@ Use BuildOnly to build and verify without connecting to a device. A normal run i
 | `-AdbPath` | `string` | No | None declared |  |
 | `-BuildToolsPath` | `string` | No | None declared |  |
 | `-AaptPath` | `string` | No | None declared |  |
-| `-JavaPath` | `string` | No | None declared |  |
+| `-JavaPath` | `string` | No | Auto-detected | Path to java.exe. Defaults to JAVA_HOME, PATH, then an installed Visual Studio Android OpenJDK 21. |
 | `-VersionCode` | `int` | No | `3` | Range `3`, `2100000000` |
 | `-ArtifactDirectory` | `string` | No | None declared |  |
 
@@ -1425,6 +1425,8 @@ Opens the deployed build in the signed-in desktop session. To deploy a fresh bui
 [scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1](../scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1)
 
 Synchronizes the Windows working tree into an Ubuntu VM-local directory, restores it, and starts the Avalonia desktop application in the VM's active desktop session.
+
+For Linux secure authentication, sign in through Hyper-V Basic Session before running the script. It launches the build through the Ubuntu desktop user's service manager so PolicyKit can recognize the local session.
 
 **Run the synced checkout in the Ubuntu VM.** Open a terminal in the VM's desktop session. Select the SDK pinned by the checkout in each new terminal.
 

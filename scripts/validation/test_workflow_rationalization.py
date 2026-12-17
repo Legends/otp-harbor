@@ -51,7 +51,7 @@ class WorkflowRationalizationTests(unittest.TestCase):
 
     def test_ci_has_no_legacy_production_or_rc_or_signing_entry_point(self):
         ci = read('ci.yml')
-        self.assertEqual({'build-test', 'platform-validation'}, set(jobs(ci)))
+        self.assertEqual({'version-consistency', 'build-test', 'platform-validation', 'flatpak-arm64'}, set(jobs(ci)))
         self.assertNotIn('tags:', ci)
         self.assertNotIn('secrets.', ci)
         self.assertNotIn('environment:', ci)

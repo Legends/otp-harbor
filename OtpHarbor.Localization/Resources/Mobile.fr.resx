@@ -33,7 +33,6 @@
   <data name="AutomaticBackupFolderGuidance" xml:space="preserve"><value>Choisissez ou créez un sous-dossier, par exemple Documents/OTP Harbor Backups. Android protège la racine du stockage interne et ne permet pas de la sélectionner.</value></data>
   <data name="AutomaticBackupFolderGuidanceTitle" xml:space="preserve"><value>Choisissez un dossier de sauvegarde dédié</value></data>
   <data name="BackToSettings" xml:space="preserve"><value>Retour aux paramètres</value></data>
-  <data name="BackToTop" xml:space="preserve"><value>Retour en haut</value></data>
   <data name="BackupAccountFormat" xml:space="preserve"><value>Importé : {0}</value></data>
   <data name="BackupConflictResolution" xml:space="preserve"><value>{0} comptes : {1} nouveau(x), {2} inchangé(s), {3} à vérifier. Choisissez l’action pour chaque compte modifié. Une sauvegarde de récupération sera d’abord créée.</value></data>
   <data name="BackupConflictResolutionTitle" xml:space="preserve"><value>Résoudre les différences d’importation</value></data>
@@ -80,6 +79,7 @@
   <data name="CodeUnavailable" xml:space="preserve"><value>Impossible de générer un code pour ce compte.</value></data>
   <data name="Codes" xml:space="preserve"><value>Codes</value></data>
   <data name="ConfirmBackupPassword" xml:space="preserve"><value>Confirmer le mot de passe de sauvegarde</value></data>
+  <data name="ConfirmAttachedIconPack" xml:space="preserve"><value>Importer le pack d’icônes OTP Harbor joint ?</value></data>
   <data name="ConfirmImport" xml:space="preserve"><value>Importer</value></data>
   <data name="ConfirmPassword" xml:space="preserve"><value>Confirmer le mot de passe principal</value></data>
   <data name="ConflictAccount" xml:space="preserve"><value>Compte</value></data>

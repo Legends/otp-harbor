@@ -1513,30 +1513,8 @@ public sealed class MobileAccountInteractionTests
                 Assert.Null(content.Attribute("BorderBrush"));
             });
 
-        var backToTop = document
-            .Descendants(avalonia + "Button")
-            .Single(element => element.Attribute(xaml + "Name")?.Value
-                == "SettingsBackToTopButton");
-        Assert.Equal("ScrollMainViewToTop", backToTop.Attribute("Click")?.Value);
-        Assert.Equal("settings-back-to-top", backToTop.Attribute("Classes")?.Value);
-        Assert.Equal("12", backToTop.Attribute("Padding")?.Value);
-        var backToTopStyle = document
-            .Descendants(avalonia + "Style")
-            .Single(style => style.Attribute("Selector")?.Value
-                == "Button.settings-back-to-top");
-        var backToTopSetters = backToTopStyle
-            .Elements(avalonia + "Setter")
-            .ToDictionary(
-                setter => setter.Attribute("Property")?.Value ?? string.Empty,
-                setter => setter.Attribute("Value")?.Value ?? string.Empty);
-        Assert.Equal("{DynamicResource BrushSurfaceAlternate}", backToTopSetters["Background"]);
-        Assert.Equal("{DynamicResource BrushAccent}", backToTopSetters["BorderBrush"]);
-        Assert.Equal("{DynamicResource BrushAccent}", backToTopSetters["Foreground"]);
-        var backToTopIcon = Assert.Single(backToTop.Descendants(), element =>
-            element.Name.LocalName == "SymbolIcon");
-        Assert.Equal("22", backToTopIcon.Attribute("IconSize")?.Value);
-        Assert.Equal("ArrowUp", backToTopIcon.Attribute("Kind")?.Value);
-        Assert.Null(backToTopIcon.Attribute("Opacity"));
+        Assert.DoesNotContain(document.Descendants(),
+            element => element.Name.LocalName == "SymbolIcon" && element.Attribute("Kind")?.Value == "ArrowUp");
     }
 
     [Fact]

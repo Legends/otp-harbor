@@ -20,6 +20,7 @@ namespace TOTP.Tests.Avalonia.Headless;
 public sealed partial class NativeStartupSplashTests
 {
     [AvaloniaTheory]
+    [InlineData(360, 800, 334, "en")]
     [InlineData(360, 640, 300, "en")]
     [InlineData(390, 800, 360, "de")]
     [InlineData(430, 720, 350, "fr")]
@@ -80,17 +81,38 @@ public sealed partial class NativeStartupSplashTests
                 Assert.All(action.GetVisualDescendants().OfType<TextBlock>(), label =>
                     Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1, $"Password action is clipped in {culture}."));
             }
-            view.Height = keyboardTop;
+            var overlay = view.GetVisualDescendants().OfType<Grid>().Single(control => control.Name == "EncryptedAccountImportPasswordDialog");
+            var input = overlay.GetVisualDescendants().OfType<TOTP.Avalonia.Shared.Controls.RevealableSecretInput>().Single();
+            var scroll = overlay.GetVisualDescendants().OfType<ScrollViewer>().First();
+            void AssertVisible()
+            {
+                window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                Assert.Equal(view.Bounds.Height, overlay.Bounds.Height);
+                var y = input.TranslatePoint(default, scroll)!.Value.Y;
+                Assert.True(y >= -1 && y + input.Bounds.Height <= scroll.Bounds.Height + 1,
+                    $"Password field at {y} with height {input.Bounds.Height} in viewport {scroll.Bounds.Height} ({culture}).");
+                Assert.True(unlock.TranslatePoint(default, window)!.Value.Y + unlock.Bounds.Height <= keyboardTop + 1);
+            }
+            AssertVisible();
             view.VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top;
-            window.UpdateLayout();
-            inputPane.Invoke(view, [InputPaneState.Open, new Rect(0, keyboardTop, width, keyboardHeight)]);
-            window.UpdateLayout();
-            var resizedOverlay = view.GetVisualDescendants().OfType<Grid>().Single(control => control.Name == "EncryptedAccountImportPasswordDialog");
-            Assert.Equal(0, resizedOverlay.Margin.Bottom);
+            view.Height = keyboardTop + keyboardHeight / 2;
+            AssertVisible();
+            view.Height = keyboardTop;
+            AssertVisible();
+            // Some resized windows report the keyboard relative to the already reduced viewport.
+            inputPane.Invoke(view, [InputPaneState.Open, new Rect(0, keyboardTop - keyboardHeight, width, keyboardHeight)]);
+            AssertVisible();
+            view.Height = height;
             inputPane.Invoke(view, [InputPaneState.Closed, default(Rect)]);
             window.UpdateLayout();
-            var overlay = view.GetVisualDescendants().OfType<Grid>().Single(control => control.Name == "EncryptedAccountImportPasswordDialog");
-            Assert.Equal(default, overlay.Margin);
+            Assert.Equal(new Thickness(16), overlay.GetVisualDescendants().OfType<Border>().Single(control => control.Name == "ImportPasswordDialogSurface").Margin);
+            view.Height = keyboardTop;
+            window.UpdateLayout();
+            inputPane.Invoke(view, [InputPaneState.Open, new Rect(0, keyboardTop - keyboardHeight, width, keyboardHeight)]);
+            AssertVisible();
+            inputPane.Invoke(view, [InputPaneState.Closed, default(Rect)]);
             context.Model.ImportPassword = "Synthetic pending password";
             context.Model.CancelImportBackupUnlockCommand.Execute(null);
             await importing;
