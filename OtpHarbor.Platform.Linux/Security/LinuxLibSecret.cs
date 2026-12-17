@@ -9,7 +9,9 @@ internal static partial class LinuxLibSecret
     private const string GLib = "libglib-2.0.so.0";
     private const string GObject = "libgobject-2.0.so.0";
     private const string Gio = "libgio-2.0.so.0";
-    private const string ApplicationId = "io.github.legends.otp-harbor";
+    // Keep writing the original attribute so older installed versions can read new entries.
+    private const string ApplicationId = "io.github.legends.totpmanager";
+    private const string DesktopApplicationId = "io.github.legends.otp-harbor";
     private const string Label = "OTP Harbor device secret";
 
     private static readonly Lazy<bool> LibraryAvailable = new(CheckLibrary);
