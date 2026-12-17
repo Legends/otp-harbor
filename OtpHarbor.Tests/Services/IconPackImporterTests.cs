@@ -1,3 +1,4 @@
+using Moq;
 using System.IO.Compression;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -184,6 +185,27 @@ public sealed class IconPackImporterTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
+    }
+
+    [Fact]
+    public async Task Resolver_RejectsLegacyArchiveWithAnExplicitOtpHarborExtension()
+    {
+        await using var source = CreateArchive(archive =>
+        {
+            WriteEntry(archive, "pack.json", "{\"formatVersion\":1}");
+            WriteEntry(archive, "github.svg", ValidSvg);
+        });
+        var fallback = new Mock<IIconPackImporter>();
+        var sut = new IconPackImporterResolver(
+            [new OtpHarborIconPackImporter(), fallback.Object],
+            NullLogger<IconPackImporterResolver>.Instance);
+
+        var result = await sut.ImportAsync(
+            new IconPackSource { Stream = source, FileName = "synthetic.OTPHICONS" },
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsFailed);
+        fallback.VerifyNoOtherCalls();
     }
 
     [Fact]

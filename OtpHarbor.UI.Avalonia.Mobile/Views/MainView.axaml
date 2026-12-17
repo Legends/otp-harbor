@@ -2837,7 +2837,7 @@
                                 <StackPanel Spacing="12">
                                     <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding ImportBackupPasswordTitle}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding ImportBackupPasswordHelp}" TextWrapping="Wrap" />
-                                    <controls:RevealableSecretInput Text="{Binding ImportPassword, Mode=TwoWay}"
+                                    <controls:RevealableSecretInput x:Name="ImportBackupPasswordInput" Text="{Binding ImportPassword, Mode=TwoWay}"
                                         AccessibleName="{Binding BackupPasswordText}" PlaceholderText="{Binding BackupPasswordText}"
                                         RevealButtonAccessibleName="{Binding RevealPasswordText}" RevealButtonHelpText="{Binding RevealPasswordHelpText}" />
                                     <controls:ValidationMessage Severity="Error" Text="{Binding ImportBackupPasswordError}" />

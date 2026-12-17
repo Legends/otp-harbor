@@ -80,6 +80,7 @@
   <data name="CodeUnavailable" xml:space="preserve"><value>No se pudo generar un código para esta cuenta.</value></data>
   <data name="Codes" xml:space="preserve"><value>Códigos</value></data>
   <data name="ConfirmBackupPassword" xml:space="preserve"><value>Confirmar contraseña de la copia de seguridad</value></data>
+  <data name="ConfirmAttachedIconPack" xml:space="preserve"><value>¿Importar el paquete de iconos de OTP Harbor adjunto?</value></data>
   <data name="ConfirmImport" xml:space="preserve"><value>Importar</value></data>
   <data name="ConfirmPassword" xml:space="preserve"><value>Confirmar contraseña maestra</value></data>
   <data name="ConflictAccount" xml:space="preserve"><value>Cuenta</value></data>

@@ -79,8 +79,7 @@ public sealed partial class PortableAuthorizationService
         var lockedPolicy = _settingsService.Current.AppLockEnabled;
         var configuredMethod = State.PreferredUnlockMethod;
         _logger.LogInformation(new EventId(4101, "AppLockAuthentication"),
-            "Fresh platform authorization requested. Method: {Method}; configured: {ConfiguredMethod}; app-lock: {AppLockEnabled}; platform wrapper: {HasQuickUnlock}.",
-            method, configuredMethod, lockedPolicy, _session.State.HasQuickUnlock);
+            "Fresh platform authorization requested.");
         if (lockedPolicy && (method != configuredMethod || !_session.State.HasQuickUnlock))
             return AuthorizationResult.PasswordRequired;
         var generation = Volatile.Read(ref _sensitiveAuthorizationGeneration);
@@ -99,7 +98,7 @@ public sealed partial class PortableAuthorizationService
                 var attempt = await _session.TryUnlockWithPlatformAsync(cancellationToken);
                 authorized = attempt.IsSuccess ? attempt.Value : AuthorizationResult.Failed;
                 _logger.LogInformation(new EventId(4101, "AppLockAuthentication"),
-                    "Fresh platform authorization completed. Outcome: {Outcome}.", authorized);
+                    "Fresh platform authorization completed.");
             }
             else
                 authorized = await AuthenticateOneTimePlatformAsync(method, cancellationToken);

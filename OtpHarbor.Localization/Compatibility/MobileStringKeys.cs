@@ -347,6 +347,7 @@ public static class MobileStringKeys
     public const string AccountFileImportFailed = nameof(AccountFileImportFailed);
     public const string AccountFileImportCancelled = nameof(AccountFileImportCancelled);
     public const string AccountFileImported = nameof(AccountFileImported);
+    public const string ConfirmAttachedIconPack = nameof(ConfirmAttachedIconPack);
     public const string ImportConfirmationTitle = nameof(ImportConfirmationTitle);
     public const string ImportConfirmation = nameof(ImportConfirmation);
     public const string ConfirmImport = nameof(ConfirmImport);
@@ -598,6 +599,7 @@ public static class MobileStringKeys
         "Codes",
         "ConfigureAutomaticBackup",
         "ConfirmBackupPassword",
+        "ConfirmAttachedIconPack",
         "ConfirmImport",
         "ConfirmPassword",
         "ConflictAccount",

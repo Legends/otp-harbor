@@ -17,12 +17,19 @@ namespace TOTP.Avalonia.Android;
     Icon = "@drawable/app_icon",
     MainLauncher = true,
     Exported = true,
+    LaunchMode = LaunchMode.SingleTop,
     WindowSoftInputMode = SoftInput.AdjustResize,
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.UiMode
         | ConfigChanges.KeyboardHidden)]
-public class MainActivity : AvaloniaMainActivity
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
+    DataScheme = "content", DataMimeType = IconPackMimeType)]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
+    DataScheme = "content", DataHost = "*", DataPathPattern = @".*\\.otphicons",
+    DataMimeTypes = ["application/octet-stream", "application/zip", "application/x-zip-compressed"])]
+[IntentFilter([Intent.ActionSend], Categories = [Intent.CategoryDefault], DataMimeType = IconPackMimeType)]
+public partial class MainActivity : AvaloniaMainActivity
 {
     private MobileShellViewModel? _screenCapturePolicy;
     private StartupSplashExitListener? _startupSplashExitListener;
@@ -40,6 +47,7 @@ public class MainActivity : AvaloniaMainActivity
         base.OnCreate(savedInstanceState);
         ApplyScreenCapturePolicy();
         if (Application is OtpHarborApplication host) host.AttachActivity(this);
+        if (savedInstanceState is null) ReceiveIconPack(Intent);
     }
 
     protected override void OnStart()
@@ -100,6 +108,7 @@ public class MainActivity : AvaloniaMainActivity
         _screenCapturePolicy = viewModel;
         _screenCapturePolicy.PropertyChanged += ScreenCapturePolicyChanged;
         ApplyScreenCapturePolicy();
+        ScheduleIconPackReview();
     }
 
     internal void DetachScreenCapturePolicy()
@@ -126,6 +135,7 @@ public class MainActivity : AvaloniaMainActivity
     {
         if (args.PropertyName == nameof(MobileShellViewModel.IsScreenCaptureProtectionRequired))
             ApplyScreenCapturePolicy();
+        ScheduleIconPackReview();
     }
 
     private void ApplyScreenCapturePolicy()
