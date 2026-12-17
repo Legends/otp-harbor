@@ -170,8 +170,6 @@
   <data name="QrAccountKeptBoth" xml:space="preserve"><value>Se conservaron ambas cuentas.</value></data>
   <data name="QrAccountSkipped" xml:space="preserve"><value>Se omitió la cuenta modificada.</value></data>
   <data name="QrAccountUpdated" xml:space="preserve"><value>Cuenta existente actualizada desde el código QR.</value></data>
-  <data name="QrBulkImported" xml:space="preserve"><value>Importación QR completada. Añadidas: {0}. Actualizadas: {1}. Ambas conservadas: {2}. Sin cambios: {3}. Omitidas: {4}. Con error: {5}.</value></data>
-  <data name="QrBulkImportedMore" xml:space="preserve"><value>QR {0} de {1} completado. Añadidas: {2}. Actualizadas: {3}. Ambas conservadas: {4}. Sin cambios: {5}. Omitidas: {6}. Con error: {7}. Escanee el siguiente código QR.</value></data>
   <data name="QrConflictPrompt" xml:space="preserve"><value>{0} ya existe con otro secreto. Elija cómo continuar.</value></data>
   <data name="QrDisplayFailed" xml:space="preserve"><value>No se pudo mostrar el código QR de la cuenta de forma segura.</value></data>
   <data name="QrImportCancelled" xml:space="preserve"><value>Importación QR cancelada. No se modificó ninguna cuenta.</value></data>
@@ -182,6 +180,17 @@
   <data name="ImportAccountsOverwritten" xml:space="preserve"><value>Cuentas sobrescritas</value></data>
   <data name="ImportAccountsUnchanged" xml:space="preserve"><value>Cuentas existentes sin cambios</value></data>
   <data name="ImportResultDone" xml:space="preserve"><value>Listo</value></data>
+  <data name="QrResultAdded" xml:space="preserve"><value>Añadidas</value></data>
+  <data name="QrResultUpdated" xml:space="preserve"><value>Actualizadas</value></data>
+  <data name="QrResultKeptBoth" xml:space="preserve"><value>Ambas conservadas</value></data>
+  <data name="QrResultUnchanged" xml:space="preserve"><value>Sin cambios</value></data>
+  <data name="QrResultSkipped" xml:space="preserve"><value>Omitidas</value></data>
+  <data name="QrResultFailed" xml:space="preserve"><value>Fallidas</value></data>
+  <data name="QrResultComplete" xml:space="preserve"><value>Importación QR completada</value></data>
+  <data name="QrResultSaved" xml:space="preserve"><value>Las cuentas se importaron correctamente.</value></data>
+  <data name="QrResultNoChanges" xml:space="preserve"><value>No se modificó ninguna cuenta.</value></data>
+  <data name="QrResultFailures" xml:space="preserve"><value>No se pudieron importar todas las cuentas.</value></data>
+  <data name="QrResultNextBatch" xml:space="preserve"><value>QR {0:N0} de {1:N0}. Escanea el siguiente código QR.</value></data>
   <data name="QrImportResultTitle" xml:space="preserve"><value>Resultado de la importación QR</value></data>
   <data name="QrImportReviewSummary" xml:space="preserve"><value>{0} cuentas: {1} nuevas, {2} sin cambios, {3} modificadas.</value></data>
   <data name="QrImportReviewTitle" xml:space="preserve"><value>Revisar importación QR</value></data>

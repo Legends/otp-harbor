@@ -2256,7 +2256,8 @@ public sealed partial class MobileShellViewModel :
     public string QrImportChangedAccountsText =>
         Get(MobileStringKeys.QrImportChangedAccounts);
     public string QrImportResultTitle => Get(IsFileImportResult
-        ? MobileStringKeys.FileImportResultTitle : MobileStringKeys.QrImportResultTitle);
+        ? MobileStringKeys.FileImportResultTitle
+        : IsQrImportResultSuccess ? MobileStringKeys.QrResultComplete : MobileStringKeys.QrImportResultTitle);
     public string ImportCancelText => Get(MobileStringKeys.ImportCancel);
     public string CloseText => Get(MobileStringKeys.Close);
     public string KeepBothAllText => Get(MobileStringKeys.KeepBothAll);
@@ -3579,12 +3580,12 @@ public sealed partial class MobileShellViewModel :
                 case QrAccountImportStatus.BulkImported:
                     if (outcome.ImportedCount > 0)
                         await LoadAccountsAsync(outcome.AccountId);
-                    resultText = FormatBulkImportMessage(outcome);
+                    ShowImportResult(string.Empty, qrOutcome: outcome);
                     break;
             }
 
             if (!string.IsNullOrWhiteSpace(resultText))
-                ShowImportResult(resultText);
+                ShowImportResult(resultText, qrOutcome: outcome);
         }
         catch (OperationCanceledException)
         {
@@ -3602,32 +3603,6 @@ public sealed partial class MobileShellViewModel :
             IsBusy = false;
             TryStartAutomaticBiometricUnlock();
         }
-    }
-
-    private string FormatBulkImportMessage(QrAccountImportOutcome outcome)
-    {
-        if (outcome.HasMoreBatches)
-        {
-            return string.Format(
-                Get(MobileStringKeys.QrBulkImportedMore),
-                outcome.BatchIndex + 1,
-                outcome.BatchSize,
-                outcome.AddedCount,
-                outcome.UpdatedCount,
-                outcome.KeptBothCount,
-                outcome.DuplicateCount,
-                outcome.SkippedCount,
-                outcome.FailedCount);
-        }
-
-        return string.Format(
-            Get(MobileStringKeys.QrBulkImported),
-            outcome.AddedCount,
-            outcome.UpdatedCount,
-            outcome.KeptBothCount,
-            outcome.DuplicateCount,
-            outcome.SkippedCount,
-            outcome.FailedCount);
     }
 
     public async Task ShowQrAsync()
@@ -6413,11 +6388,19 @@ public sealed partial class MobileShellViewModel :
         NotifyQrImportSelectionChanged();
     }
 
-    private void ShowImportResult(string text, AccountImportOutcome? fileOutcome = null)
+    private void ShowImportResult(string text, AccountImportOutcome? fileOutcome = null,
+        QrAccountImportOutcome? qrOutcome = null)
     {
         _fileImportResult = fileOutcome;
-        NotifyImportResultChanged();
+        _qrImportSummary = qrOutcome is { Status: QrAccountImportStatus.BulkImported }
+            ? new QrImportSummary(qrOutcome.AddedCount, qrOutcome.UpdatedCount, qrOutcome.KeptBothCount,
+                qrOutcome.DuplicateCount, qrOutcome.SkippedCount, qrOutcome.FailedCount,
+                qrOutcome.BatchIndex + 1, qrOutcome.BatchSize)
+            : null;
+        _qrImportSucceeded = qrOutcome is { ImportedCount: > 0 }
+            or { Status: QrAccountImportStatus.Added or QrAccountImportStatus.Updated or QrAccountImportStatus.KeptBoth };
         QrImportResultText = text;
+        NotifyImportResultChanged();
         IsQrImportResultVisible = true;
     }
 
@@ -7484,6 +7467,9 @@ public sealed partial class MobileShellViewModel :
         nameof(QrImportReviewTitle),
         nameof(QrImportChangedAccountsText),
         nameof(QrImportResultTitle),
+        nameof(QrImportResultSubtitle),
+        nameof(QrImportNextBatchText),
+        nameof(QrImportMetrics),
         nameof(FileImportResultSubtitleText),
         nameof(ImportAccountsAddedText),
         nameof(ImportAccountsOverwrittenText),

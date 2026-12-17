@@ -170,8 +170,6 @@
   <data name="QrAccountKeptBoth" xml:space="preserve"><value>Both accounts were kept.</value></data>
   <data name="QrAccountSkipped" xml:space="preserve"><value>The changed account was skipped.</value></data>
   <data name="QrAccountUpdated" xml:space="preserve"><value>Existing account updated from QR code.</value></data>
-  <data name="QrBulkImported" xml:space="preserve"><value>QR import complete. Added: {0}. Updated: {1}. Kept both: {2}. Unchanged: {3}. Skipped: {4}. Failed: {5}.</value></data>
-  <data name="QrBulkImportedMore" xml:space="preserve"><value>QR {0} of {1} complete. Added: {2}. Updated: {3}. Kept both: {4}. Unchanged: {5}. Skipped: {6}. Failed: {7}. Scan the next QR code.</value></data>
   <data name="QrConflictPrompt" xml:space="preserve"><value>{0} already exists with a different secret. Choose how to continue.</value></data>
   <data name="QrDisplayFailed" xml:space="preserve"><value>The account QR code could not be displayed safely.</value></data>
   <data name="QrImportCancelled" xml:space="preserve"><value>QR import cancelled. No account was changed.</value></data>
@@ -182,6 +180,17 @@
   <data name="ImportAccountsOverwritten" xml:space="preserve"><value>Accounts overwritten</value></data>
   <data name="ImportAccountsUnchanged" xml:space="preserve"><value>Existing accounts unchanged</value></data>
   <data name="ImportResultDone" xml:space="preserve"><value>Done</value></data>
+  <data name="QrResultAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="QrResultUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="QrResultKeptBoth" xml:space="preserve"><value>Kept both</value></data>
+  <data name="QrResultUnchanged" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="QrResultSkipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="QrResultFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="QrResultComplete" xml:space="preserve"><value>QR import complete</value></data>
+  <data name="QrResultSaved" xml:space="preserve"><value>Accounts were imported successfully.</value></data>
+  <data name="QrResultNoChanges" xml:space="preserve"><value>No accounts changed.</value></data>
+  <data name="QrResultFailures" xml:space="preserve"><value>Some accounts could not be imported.</value></data>
+  <data name="QrResultNextBatch" xml:space="preserve"><value>QR {0:N0} of {1:N0}. Scan the next QR code.</value></data>
   <data name="QrImportResultTitle" xml:space="preserve"><value>QR import result</value></data>
   <data name="QrImportReviewSummary" xml:space="preserve"><value>{0} accounts: {1} new, {2} unchanged, {3} changed.</value></data>
   <data name="QrImportReviewTitle" xml:space="preserve"><value>Review QR import</value></data>
