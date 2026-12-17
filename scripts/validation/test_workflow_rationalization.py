@@ -69,6 +69,16 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertNotIn('rcNumber', metadata)
         self.assertIn('Test-ReleaseSource.ps1', metadata)
 
+    def test_release_and_pull_request_use_the_same_codeql_category(self):
+        audit = read('security-audit.yml')
+        self.assertIn('  workflow_call:', audit)
+        self.assertIn('  pull_request:\n    branches: [master]', audit)
+        self.assertIn('uses: ./.github/workflows/security-audit.yml', jobs(read('release.yml'))['security'])
+        codeql = jobs(audit)['sast-codeql']
+        analyze = codeql.split('      - name: Analyze\n', 1)[1].split('      - name:', 1)[0]
+        self.assertIn('uses: github/codeql-action/analyze@', analyze)
+        self.assertIn('category: .github/workflows/security-audit.yml:sast-codeql', analyze)
+
     def test_macos_runner_is_selected_only_for_opt_in_application_ci(self):
         ci = read('ci.yml')
         validation = read('reusable-validation.yml')

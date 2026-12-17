@@ -22,6 +22,20 @@ These checks map to:
 - `.github/workflows/ci.yml`
 - `.github/workflows/security-audit.yml`
 
+## CodeQL analysis category
+
+The pull request, push, and release audit all analyze the C# solution. The
+workflow uploads their results under the existing
+`.github/workflows/security-audit.yml:sast-codeql` category so GitHub can
+compare the same analysis across runs. Release validation still runs CodeQL.
+
+If GitHub reports that `.github/workflows/release.yml:sast-codeql` is missing
+on a pull request, check the Code Scanning tool status on `master`. GitHub
+retains historical uploads in the old category. After verifying the active
+audit is current, use GitHub's [stale configuration removal
+instructions](https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/resolve-alerts#removing-stale-configurations-and-alerts-from-a-branch)
+for the old release category only.
+
 ## One-Step Setup (PowerShell)
 From repository root:
 
