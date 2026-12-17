@@ -80,3 +80,21 @@ or brand usage. The existing disclaimer remains applicable. Upstream review:
   independent of format compatibility.
 
 This review introduces no new asset-rights determination or endorsement claim.
+
+## Attachments opened from another Android app
+
+Android offers OTP Harbor for a content URI with the icon-pack MIME type or
+for an open request with a compatible generic MIME type and a URI path that
+matches the .otphicons filter. Sharing uses the dedicated icon-pack MIME type.
+When a sender uses a generic MIME type and an opaque URI, save or copy the
+attachment to shared storage and select it from OTP Harbor's document picker.
+
+OTP Harbor requires an explicit read grant and an .otphicons display name.
+It keeps one pending attachment in memory until the app is visible and
+unlocked. The existing bounded archive parser validates the pack after the
+localized confirmation. Locking cancels the pending confirmation or import.
+The app does not persist the URI or request storage permissions.
+
+Third-party icons remain subject to their own licenses, trademark rights and
+brand usage terms. Users are responsible for checking whether their use or
+sharing is permitted. Format compatibility provides no rights to those assets.

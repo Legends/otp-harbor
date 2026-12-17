@@ -200,21 +200,6 @@
             <Setter Property="Background" Value="{DynamicResource BrushSettingsCategoryPressed}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
         </Style>
-        <Style Selector="Button.settings-back-to-top">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="24" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
-        </Style>
-        <Style Selector="Button.settings-back-to-top:pointerover">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentHover}" />
-        </Style>
-        <Style Selector="Button.settings-back-to-top:pressed">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentPressed}" />
-        </Style>
         <Style Selector="Button.account-brand-icon-picker">
             <Setter Property="MinHeight" Value="48" />
             <Setter Property="Padding" Value="12,8" />
@@ -373,7 +358,6 @@
             x:Name="MainScrollViewer"
             Grid.Row="1"
             IsVisible="{Binding !IsExternalImportReviewVisible}"
-            ScrollChanged="MainScrollViewerChanged"
             Classes.account-list="{Binding IsAccountListVisible}">
             <ScrollViewer.Styles>
                 <Style Selector="ScrollViewer.account-list">
@@ -2508,26 +2492,6 @@
             </Grid>
         </Border>
 
-        <Button
-            x:Name="SettingsBackToTopButton"
-            Grid.Row="1"
-            ZIndex="20"
-            Width="48"
-            Height="48"
-            MinWidth="48"
-            MinHeight="48"
-            Margin="0,0,16,16"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Bottom"
-            automation:AutomationProperties.Name="{Binding BackToTopText}"
-            Classes="settings-back-to-top"
-            Click="ScrollMainViewToTop"
-            IsVisible="False"
-            Padding="12"
-            ToolTip.Tip="{Binding BackToTopText}">
-            <controls:SymbolIcon IconSize="22" Kind="ArrowUp" />
-        </Button>
-
         <!-- Keep the biometric action responsive: its center is exactly in the
              middle of the lower third of the content area. -->
         <Grid
@@ -2837,7 +2801,7 @@
                                 <StackPanel Spacing="12">
                                     <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding ImportBackupPasswordTitle}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding ImportBackupPasswordHelp}" TextWrapping="Wrap" />
-                                    <controls:RevealableSecretInput Text="{Binding ImportPassword, Mode=TwoWay}"
+                                    <controls:RevealableSecretInput x:Name="ImportBackupPasswordInput" Text="{Binding ImportPassword, Mode=TwoWay}"
                                         AccessibleName="{Binding BackupPasswordText}" PlaceholderText="{Binding BackupPasswordText}"
                                         RevealButtonAccessibleName="{Binding RevealPasswordText}" RevealButtonHelpText="{Binding RevealPasswordHelpText}" />
                                     <controls:ValidationMessage Severity="Error" Text="{Binding ImportBackupPasswordError}" />
