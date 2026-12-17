@@ -401,22 +401,17 @@ if [[ -z "${XAUTHORITY:-}" || ! -r "$XAUTHORITY" ]]; then
     fi
 fi
 
-printf 'Starting OTP Harbor (%s) on display %s...\n' "$configuration" "$DISPLAY"
 source "$target_root/scripts/shared/Build.Common.sh"
 otp_harbor_cached_build "$target_root" 'Linux VM desktop' "$target_root/OtpHarbor.UI.Avalonia.Desktop/bin/$configuration" -- \
     build OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configuration "$configuration" --no-restore \
     -p:Version="$product_version" -p:InformationalVersion="$informational_version" \
     -p:IncludeSourceRevisionInInformationalVersion=false
+app=$(python3 "$target_root/scripts/testing/linux/register-avalonia-vm-desktop.py" "$configuration" "$DOTNET_ROOT")
+
+printf 'Starting OTP Harbor (%s) on display %s...\n' "$configuration" "$DISPLAY"
 set +e
-dotnet run \
-    --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
-    --configuration "$configuration" \
-    --no-build \
-    --no-restore \
-    -p:Version="$product_version" \
-    -p:InformationalVersion="$informational_version" \
-    -p:IncludeSourceRevisionInInformationalVersion=false
+"$app"
 app_exit_code=$?
 set -e
 

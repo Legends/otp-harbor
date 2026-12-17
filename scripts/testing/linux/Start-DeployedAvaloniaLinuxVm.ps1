@@ -66,9 +66,14 @@ if ! grep -Eq '^(DISPLAY|WAYLAND_DISPLAY)=.+' <<<"$session_environment"; then
     printf 'Sign in to the Ubuntu desktop session before launching OTP Harbor.\n' >&2
     exit 1
 fi
+while IFS= read -r entry; do
+    case "$entry" in XDG_DATA_HOME=*) export "$entry" ;; esac
+done <<<"$session_environment"
 
 exec 9>"$XDG_RUNTIME_DIR/otp-harbor-deployed-launch.lock"
 flock -w 10 9
+dotnet_root=$(bash scripts/shared/resolve-linux-sdk.sh --offline)
+app=$(python3 scripts/testing/linux/register-avalonia-vm-desktop.py "$configuration" "$dotnet_root")
 for pid in $(pgrep -u "$(id -u)" -f 'TOTP[.]UI[.]Avalonia[.]Desktop' || :); do
     running_app=$(readlink -- "/proc/$pid/exe" || :)
     if [[ $running_app == "$deployed_root/"*/TOTP.UI.Avalonia.Desktop ]]; then
@@ -77,7 +82,6 @@ for pid in $(pgrep -u "$(id -u)" -f 'TOTP[.]UI[.]Avalonia[.]Desktop' || :); do
     fi
 done
 
-dotnet_root=$(bash scripts/shared/resolve-linux-sdk.sh --offline)
 systemd-run --user --quiet --collect --service-type=exec --description='OTP Harbor deployed desktop' \
     --working-directory="$PWD" --setenv="DOTNET_ROOT=$dotnet_root" "$app"
 printf 'Opened the deployed %s app in the Ubuntu desktop session.\n' "$configuration"

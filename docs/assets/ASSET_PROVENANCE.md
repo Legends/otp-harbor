@@ -1,3 +1,20 @@
+<!-- TOC-START (DO NOT REMOVE OR CHANGE COMMENT!) -->
+**Table of Contents**
+- [Project asset provenance](#project-asset-provenance)
+  - [Application icon](#application-icon)
+  - [Biometric unlock artwork](#biometric-unlock-artwork)
+  - [Onboarding artwork](#onboarding-artwork)
+  - [Language flags](#language-flags)
+  - [Windows installer artwork](#windows-installer-artwork)
+  - [Microsoft Store promotional artwork](#microsoft-store-promotional-artwork)
+  - [Microsoft Store marketing screenshot campaign](#microsoft-store-marketing-screenshot-campaign)
+  - [Light and dark theme showcase draft](#light-and-dark-theme-showcase-draft)
+  - [Android website marketing campaign](#android-website-marketing-campaign)
+  - [Microsoft Store screenshots](#microsoft-store-screenshots)
+  - [QR import test fixtures](#qr-import-test-fixtures)
+  - [Reviewed file hashes](#reviewed-file-hashes)
+<!-- TOC-END (DO NOT REMOVE OR CHANGE COMMENT!) -->
+
 # Project asset provenance
 
 This record covers every versioned visual-media file in the repository, including application assets, public artwork, store material, screenshots, videos, and test fixtures. Their origins and review status are described below; this record does not purport to license third-party names or interface elements shown solely for compatibility documentation. No downloaded third-party brand artwork is included.
@@ -11,6 +28,10 @@ Final generation prompt:
 > Use case: logo-brand. Asset type: square desktop application icon candidate. Create an original minimal symbol for a secure TOTP authenticator, combining a circular six-segment one-time-code ring with a small shield cutout. Use a crisp, flat, vector-like, geometric, modern native desktop software identity; a single centered mark; a strong silhouette; generous padding; and forms readable at 16x16 pixels. Use deep navy `#0C1C33`, violet `#7D7FF4`, a restrained bright cyan accent, and white only for small negative-space separation. Use a genuinely transparent background. Include no text, letters, digits, watermark, mockup, rounded-square container, 3D rendering, photorealism, padlock cliché, excessive detail, or thin fragile lines.
 
 The generated image was visually reviewed for prohibited text, third-party branding, and small-size legibility before conversion.
+
+The desktop master is [app-1024.png](../../OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png). Run `scripts/assets/Generate-AppIcon.ps1` on Windows to regenerate the checked-in Windows ICO and 128-pixel Linux PNG from that master. The macOS, Microsoft Store and Flatpak packaging steps resize the same master for their required sizes. The Debian package and Ubuntu VM launcher install the same 128-pixel PNG used in the corresponding Windows ICO frame.
+
+The Ubuntu VM launcher uses the [Flatpak desktop entry](../../packaging/flatpak/io.github.legends.otp-harbor.desktop) as the template for its Wayland application ID and icon name, and sets the X11 startup window class to the deployed Avalonia app host's assembly name.
 
 The static logo paths in `OtpHarbor.UI.Avalonia.Android/Resources/drawable-v31/splash_icon_animated.xml` are a hand-traced vector rendition of this project-owned icon, added on 2026-11-05 for Android's animated-vector splash format. Only the three surrounding geometric stars rotate. No third-party artwork was used.
 

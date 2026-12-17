@@ -76,11 +76,31 @@ if ([string]::IsNullOrWhiteSpace($BuildToolsPath)) {
     $BuildToolsPath = $releaseBuildTools[0].FullName
 }
 if ([string]::IsNullOrWhiteSpace($JavaPath)) {
-    $releaseJava = Get-Command java -ErrorAction SilentlyContinue
-    if ($null -ne $releaseJava) { $JavaPath = $releaseJava.Source }
-    else { $JavaPath = 'C:/Program Files/Android/openjdk/jdk-21.0.8/bin/java.exe' }
+    if ($env:JAVA_HOME) {
+        $releaseJavaHomeExe = Join-Path $env:JAVA_HOME 'bin/java.exe'
+        if (Test-Path -LiteralPath $releaseJavaHomeExe -PathType Leaf) { $JavaPath = $releaseJavaHomeExe }
+    }
+    if (-not $JavaPath) {
+        $JavaPath = Get-Command java.exe -CommandType Application -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty Source
+    }
+    if (-not $JavaPath) {
+        $releaseJavaRoots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432) |
+            Where-Object { $_ } | Select-Object -Unique
+        $JavaPath = $releaseJavaRoots | ForEach-Object {
+            $releaseOpenJdk = Join-Path $_ 'Android/openjdk'
+            if (Test-Path -LiteralPath $releaseOpenJdk -PathType Container) {
+                Get-ChildItem -LiteralPath $releaseOpenJdk -Directory |
+                    Where-Object Name -Match '^jdk-21\.\d+\.\d+$'
+            }
+        } | Sort-Object { [version]$_.Name.Substring(4) } -Descending | ForEach-Object {
+            Join-Path $_.FullName 'bin/java.exe'
+        } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    }
 }
-if (-not (Test-Path -LiteralPath $JavaPath -PathType Leaf)) { throw 'Java was not found. Supply -JavaPath.' }
+if (-not $JavaPath -or -not (Test-Path -LiteralPath $JavaPath -PathType Leaf)) {
+    throw 'Java was not found. Set JAVA_HOME or supply -JavaPath to java.exe.'
+}
 if ([string]::IsNullOrWhiteSpace($AaptPath)) { $AaptPath = Join-Path $BuildToolsPath 'aapt.exe' }
 $releaseSigner = Join-Path $BuildToolsPath 'lib/apksigner.jar'
 if (-not (Test-Path -LiteralPath $AaptPath) -or -not (Test-Path -LiteralPath $releaseSigner)) {

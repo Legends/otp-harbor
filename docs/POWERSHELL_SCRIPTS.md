@@ -1,3 +1,148 @@
+<!-- TOC-START (DO NOT REMOVE OR CHANGE COMMENT!) -->
+**Table of Contents**
+- [PowerShell script catalog](#powershell-script-catalog)
+  - [Platforms](#platforms)
+  - [WSL](#wsl)
+  - [Android](#android)
+    - [Capture-Android.ps1](#capture-androidps1)
+    - [Sync-AndroidSubmissionAssets.ps1](#sync-androidsubmissionassetsps1)
+    - [Get-AndroidReleaseVersion.ps1](#get-androidreleaseversionps1)
+    - [Get-AndroidSigningCertificateFingerprint.ps1](#get-androidsigningcertificatefingerprintps1)
+    - [Initialize-FDroidRepositorySigning.ps1](#initialize-fdroidrepositorysigningps1)
+    - [New-AndroidRelease.ps1](#new-androidreleaseps1)
+    - [Set-FDroidRepositorySecrets.ps1](#set-fdroidrepositorysecretsps1)
+    - [Test-AndroidRuntimePayload.ps1](#test-androidruntimepayloadps1)
+    - [Prepare-AndroidReleaseMetadata.ps1](#prepare-androidreleasemetadataps1)
+    - [Install-AndroidNativeAotPhone.ps1](#install-androidnativeaotphoneps1)
+    - [Test-AndroidNativeAotPhone.ps1](#test-androidnativeaotphoneps1)
+    - [Build-AndroidAotExperiment.ps1](#build-androidaotexperimentps1)
+    - [Clear-AndroidDevelopmentAccounts.ps1](#clear-androiddevelopmentaccountsps1)
+    - [Copy-AuthenticatorImportTestKitToAndroid.ps1](#copy-authenticatorimporttestkittoandroidps1)
+    - [Copy-FileToAndroidDownloads.ps1](#copy-filetoandroiddownloadsps1)
+    - [Copy-MixedAccountConflictScenarioToAndroid.ps1](#copy-mixedaccountconflictscenariotoandroidps1)
+    - [Copy-V3ReleasePhysicalTestKitToAndroid.ps1](#copy-v3releasephysicaltestkittoandroidps1)
+    - [Copy-desktop_backup-to-android-downloads_folder.ps1](#copy-desktop_backup-to-android-downloads_folderps1)
+    - [Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1](#fill-androiddevelopmentaccountsfromdesktopsnapshotps1)
+    - [Get-AndroidRuntimeIdentifier.ps1](#get-androidruntimeidentifierps1)
+    - [Install-AndroidDevelopmentBuild.ps1](#install-androiddevelopmentbuildps1)
+    - [Install-AndroidNativeAotToolchain.ps1](#install-androidnativeaottoolchainps1)
+    - [Install-AndroidReleasePhone.ps1](#install-androidreleasephoneps1)
+    - [Move-EmulatorToScreenCenter.ps1](#move-emulatortoscreencenterps1)
+    - [Test-AndroidAppLaunch.ps1](#test-androidapplaunchps1)
+    - [Test-AndroidReleaseInstaller.ps1](#test-androidreleaseinstallerps1)
+    - [Compare-AndroidApkPayload.ps1](#compare-androidapkpayloadps1)
+    - [Test-AndroidApkPayloadComparison.ps1](#test-androidapkpayloadcomparisonps1)
+    - [Test-AndroidDependencyLicenses.ps1](#test-androiddependencylicensesps1)
+    - [Test-AndroidDistributionChannels.ps1](#test-androiddistributionchannelsps1)
+    - [Test-AndroidFossBuild.ps1](#test-androidfossbuildps1)
+    - [Test-AndroidMarketingAssets.ps1](#test-androidmarketingassetsps1)
+    - [Test-AndroidReleasePackaging.ps1](#test-androidreleasepackagingps1)
+    - [Test-AndroidRuntimePayload.ps1](#test-androidruntimepayloadps1)
+    - [Test-AndroidToolchain.ps1](#test-androidtoolchainps1)
+    - [Test-FDroidRepositorySigning.ps1](#test-fdroidrepositorysigningps1)
+  - [Linux](#linux)
+    - [Package-AvaloniaLinux.ps1](#package-avalonialinuxps1)
+  - [Windows](#windows)
+    - [Capture-WindowsStoreScreenshot.ps1](#capture-windowsstorescreenshotps1)
+    - [New-WindowsStoreMarketingAssets.ps1](#new-windowsstoremarketingassetsps1)
+    - [Publish-And-Run-AvaloniaWindows.ps1](#publish-and-run-avaloniawindowsps1)
+    - [Capture-Desktop.ps1](#capture-desktopps1)
+    - [Refresh-DesktopMarketing.ps1](#refresh-desktopmarketingps1)
+    - [Sync-WindowsStoreSubmissionAssets.ps1](#sync-windowsstoresubmissionassetsps1)
+    - [Apply-SignPathSignedPayload.ps1](#apply-signpathsignedpayloadps1)
+    - [Get-MicrosoftStoreVersion.ps1](#get-microsoftstoreversionps1)
+    - [New-CurrentSourceMicrosoftStoreMsix.ps1](#new-currentsourcemicrosoftstoremsixps1)
+    - [New-MicrosoftStoreMsix.ps1](#new-microsoftstoremsixps1)
+    - [New-WindowsMsi.ps1](#new-windowsmsips1)
+    - [New-WindowsSetup.ps1](#new-windowssetupps1)
+    - [Restore-StoreSubmissionState.ps1](#restore-storesubmissionstateps1)
+    - [Save-StoreReleaseArtifact.ps1](#save-storereleaseartifactps1)
+    - [Set-PublicMicrosoftStoreVersion.ps1](#set-publicmicrosoftstoreversionps1)
+    - [Clear-DesktopDevelopmentAccounts.ps1](#clear-desktopdevelopmentaccountsps1)
+    - [DevelopmentAccountSnapshot.Common.ps1](#developmentaccountsnapshotcommonps1)
+    - [Fill-DesktopDevelopmentAccountsFromSnapshot.ps1](#fill-desktopdevelopmentaccountsfromsnapshotps1)
+    - [Generate-BrandAccountFixture.ps1](#generate-brandaccountfixtureps1)
+    - [Generate-ProminentPlatformAccountFixture.ps1](#generate-prominentplatformaccountfixtureps1)
+    - [Get-LatestIconPackCompatibilityAssets.ps1](#get-latesticonpackcompatibilityassetsps1)
+    - [Invoke-StoreUpgradeTest.ps1](#invoke-storeupgradetestps1)
+    - [Invoke-SyntheticV2UpgradeTest.ps1](#invoke-syntheticv2upgradetestps1)
+    - [Prepare-StoreUpgradeTestKit.ps1](#prepare-storeupgradetestkitps1)
+    - [Prepare-V3ReleasePhysicalTestKit.ps1](#prepare-v3releasephysicaltestkitps1)
+    - [Start-OnboardingPreview.ps1](#start-onboardingpreviewps1)
+    - [StoreUpgrade.Preflight.ps1](#storeupgradepreflightps1)
+    - [StoreUpgrade.Testing.ps1](#storeupgradetestingps1)
+    - [Test-StoreUpgradeTestKit.ps1](#test-storeupgradetestkitps1)
+    - [Test-MicrosoftStorePackaging.ps1](#test-microsoftstorepackagingps1)
+    - [Test-SignPathFoundationReadiness.ps1](#test-signpathfoundationreadinessps1)
+    - [Test-StoreReleaseArtifact.ps1](#test-storereleaseartifactps1)
+    - [Test-WindowsMsiPackaging.ps1](#test-windowsmsipackagingps1)
+  - [Windows → Linux](#windows-→-linux)
+    - [Copy-IconPack-To-AvaloniaLinuxVm.ps1](#copy-iconpack-to-avalonialinuxvmps1)
+    - [CopyFileToUbuntu.ps1](#copyfiletoubuntups1)
+    - [Ensure-UbuntuHyperVNetwork.ps1](#ensure-ubuntuhypervnetworkps1)
+    - [Install-OtpHarborFlatpakOnUbuntuVm.ps1](#install-otpharborflatpakonubuntuvmps1)
+    - [Invoke-HyperVCamera.ps1](#invoke-hypervcameraps1)
+    - [Start-DeployedAvaloniaLinuxVm.ps1](#start-deployedavalonialinuxvmps1)
+    - [Sync-Restore-Run-AvaloniaLinuxVm.ps1](#sync-restore-run-avalonialinuxvmps1)
+    - [Test-LinuxVmSourceArchive.ps1](#test-linuxvmsourcearchiveps1)
+  - [macOS](#macos)
+    - [Package-AvaloniaMacOS.ps1](#package-avaloniamacosps1)
+  - [Shared](#shared)
+    - [Start-OTP-Harbor.ps1](#start-otp-harborps1)
+    - [Get-PowerShellScriptCatalog.ps1](#get-powershellscriptcatalogps1)
+    - [Generate-AdditionalLanguageFlags.ps1](#generate-additionallanguageflagsps1)
+    - [Generate-AppIcon.ps1](#generate-appiconps1)
+    - [Create-RequestedComposites.ps1](#create-requestedcompositesps1)
+    - [Generate-MarketingAssets.ps1](#generate-marketingassetsps1)
+    - [Import-MarketingCapture.ps1](#import-marketingcaptureps1)
+    - [Prepare-DemoData.ps1](#prepare-demodataps1)
+    - [Publish-LocalPreview.ps1](#publish-localpreviewps1)
+    - [Validate-MarketingAssets.ps1](#validate-marketingassetsps1)
+    - [Generate-AvaloniaAppcast.ps1](#generate-avaloniaappcastps1)
+    - [Get-NetSparkleBridgeFeed.ps1](#get-netsparklebridgefeedps1)
+    - [Get-NetSparkleReleasePolicy.ps1](#get-netsparklereleasepolicyps1)
+    - [New-ReleaseArtifactManifest.ps1](#new-releaseartifactmanifestps1)
+    - [New-ReleaseCandidate.ps1](#new-releasecandidateps1)
+    - [Prepare-AvaloniaReleasePayload.ps1](#prepare-avaloniareleasepayloadps1)
+    - [Prepare-DesktopReleaseMetadata.ps1](#prepare-desktopreleasemetadataps1)
+    - [Resolve-ReleasePlan.ps1](#resolve-releaseplanps1)
+    - [Select-PublishedUpdateFeed.ps1](#select-publishedupdatefeedps1)
+    - [Set-PackageUpdatePolicy.ps1](#set-packageupdatepolicyps1)
+    - [Test-AvaloniaAppcast.ps1](#test-avaloniaappcastps1)
+    - [Test-CandidateOrigin.ps1](#test-candidateoriginps1)
+    - [Test-Ed25519Signature.ps1](#test-ed25519signatureps1)
+    - [Test-NetSparkleCustody.ps1](#test-netsparklecustodyps1)
+    - [Test-NetSparkleDesktopBundle.ps1](#test-netsparkledesktopbundleps1)
+    - [Test-ProductionCandidate.ps1](#test-productioncandidateps1)
+    - [Test-ReleaseArtifactManifest.ps1](#test-releaseartifactmanifestps1)
+    - [Test-ReleaseEnvironment.ps1](#test-releaseenvironmentps1)
+    - [Test-ReleaseGate.ps1](#test-releasegateps1)
+    - [Test-ReleaseSource.ps1](#test-releasesourceps1)
+    - [Test-ReleaseTagProtection.ps1](#test-releasetagprotectionps1)
+    - [Write-TestEvidence.ps1](#write-testevidenceps1)
+    - [Remove-BranchProtection.ps1](#remove-branchprotectionps1)
+    - [Set-BranchProtection.ps1](#set-branchprotectionps1)
+    - [Set-GitHubTokenForCurrentUser.ps1](#set-githubtokenforcurrentuserps1)
+    - [Build.Common.ps1](#buildcommonps1)
+    - [Testing.Common.ps1](#testingcommonps1)
+    - [Measure-M3Target.ps1](#measure-m3targetps1)
+    - [Package-M3Target.ps1](#package-m3targetps1)
+    - [Test-BrandAssetPolicy.ps1](#test-brandassetpolicyps1)
+    - [Test-BuildReuse.ps1](#test-buildreuseps1)
+    - [Test-BuildScriptCoverage.ps1](#test-buildscriptcoverageps1)
+    - [Test-LocalizationPackaging.ps1](#test-localizationpackagingps1)
+    - [Test-LocalizationResources.ps1](#test-localizationresourcesps1)
+    - [Test-M3MeasurementBudget.ps1](#test-m3measurementbudgetps1)
+    - [Test-NativePackageDependencies.ps1](#test-nativepackagedependenciesps1)
+    - [Test-NuGetVulnerabilities.ps1](#test-nugetvulnerabilitiesps1)
+    - [Test-PublicWebsite.ps1](#test-publicwebsiteps1)
+    - [Test-RepositoryLicensePolicy.ps1](#test-repositorylicensepolicyps1)
+    - [Test-SourceLauncher.ps1](#test-sourcelauncherps1)
+    - [Test-TestingScriptLayout.ps1](#test-testingscriptlayoutps1)
+    - [Test-UnsignedPreviewReleasePolicy.ps1](#test-unsignedpreviewreleasepolicyps1)
+    - [Update-NuGetLockProfiles.ps1](#update-nugetlockprofilesps1)
+<!-- TOC-END (DO NOT REMOVE OR CHANGE COMMENT!) -->
+
 # PowerShell script catalog
 
 Generated by [Get-PowerShellScriptCatalog.ps1](../scripts/Get-PowerShellScriptCatalog.ps1). 132 matching PowerShell scripts.
@@ -1268,6 +1413,13 @@ Opens the deployed build in the signed-in desktop session. To deploy a fresh bui
 | `-Configuration` | `string` | No | `'Release'` | Allowed values `'Debug'`, `'Release'` |
 | `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
 
+**Launch the Linux secure authentication test build.** Sign in to Ubuntu through Hyper-V Basic Session, then run this from the repository root in Windows PowerShell. It opens the native Release build already deployed for the keyring compatibility test.
+
+```powershell
+.\scripts\testing\linux\Start-DeployedAvaloniaLinuxVm.ps1 `
+  -VmRepository '~/source/OTP-Harbor-keyring-compat-20261215'
+```
+
 ### Sync-Restore-Run-AvaloniaLinuxVm.ps1
 
 [scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1](../scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1)
@@ -1438,13 +1590,13 @@ Generates the additional desktop language-flag PNG assets.
 Builds the Windows and PNG application-icon assets from a source image.
 
 ```powershell
-./scripts/assets/Generate-AppIcon.ps1 -SourcePath <string> -OutputDirectory <string>
+./scripts/assets/Generate-AppIcon.ps1
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-SourcePath` | `string` | Yes | None declared |  |
-| `-OutputDirectory` | `string` | Yes | None declared |  |
+| `-SourcePath` | `string` | No | Desktop icon master `app-1024.png` | Supply a new master when replacing the artwork. |
+| `-OutputDirectory` | `string` | No | `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons` |  |
 
 ### Create-RequestedComposites.ps1
 
