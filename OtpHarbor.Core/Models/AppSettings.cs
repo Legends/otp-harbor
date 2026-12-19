@@ -10,6 +10,7 @@ public sealed class AppSettings : IAppSettings
     public const double DefaultQrPreviewScaleFactor = 1;
     public const int DefaultInterfaceScalePercent = 0;
     public const string DefaultFavoriteGroupColor = "#F59E0B";
+    public const bool DefaultShowNextToken = true;
 
     public string CultureName { get; set; } = "en";
 
@@ -41,7 +42,7 @@ public sealed class AppSettings : IAppSettings
 
     public string FavoriteGroupColor { get; set; } = DefaultFavoriteGroupColor;
 
-    public bool ShowNextToken { get; set; }
+    public bool ShowNextToken { get; set; } = DefaultShowNextToken;
 
     public bool AllowScreenshots { get; set; } = true;
 

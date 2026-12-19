@@ -28,7 +28,8 @@ public sealed record AppPreferencesV1
         bool openExportFileAfterExport = true,
         bool hideSecretsByDefault = true,
         string favoriteGroupColor = AppSettings.DefaultFavoriteGroupColor,
-        bool allowScreenshots = true)
+        bool allowScreenshots = true,
+        bool showNextToken = AppSettings.DefaultShowNextToken)
     {
         CultureName = cultureName;
         MinimumLogLevel = minimumLogLevel;
@@ -45,6 +46,7 @@ public sealed record AppPreferencesV1
         HideSecretsByDefault = hideSecretsByDefault;
         FavoriteGroupColor = favoriteGroupColor;
         AllowScreenshots = allowScreenshots;
+        ShowNextToken = showNextToken;
     }
 
     [JsonRequired]

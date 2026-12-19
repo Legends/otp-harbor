@@ -26,6 +26,7 @@ public sealed class PortableSettingsServiceTests
         Assert.Equal("en", result.Value.CultureName);
         Assert.Equal(PreferredUnlockMethod.Password, result.Value.PreferredUnlockMethod);
         Assert.True(result.Value.AppLockEnabled);
+        Assert.True(result.Value.ShowNextToken);
     }
 
     [Fact]

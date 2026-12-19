@@ -794,16 +794,16 @@ public sealed partial class MobileShellViewModelTests
         var row = Assert.Single(context.Sut.Accounts);
         await WaitUntilAsync(() => row.DisplayNextCode == "654 321");
 
-        Assert.False(context.Sut.ShowNextToken);
-        Assert.False(row.HasVisibleNextCode);
-
-        context.Sut.ShowNextToken = true;
-        await WaitUntilAsync(() => context.SettingsValue.ShowNextToken);
+        Assert.True(context.Sut.ShowNextToken);
         Assert.True(row.HasVisibleNextCode);
 
         context.Sut.ShowNextToken = false;
         await WaitUntilAsync(() => !context.SettingsValue.ShowNextToken);
         Assert.False(row.HasVisibleNextCode);
+
+        context.Sut.ShowNextToken = true;
+        await WaitUntilAsync(() => context.SettingsValue.ShowNextToken);
+        Assert.True(row.HasVisibleNextCode);
         context.Settings.Verify(value => value.SaveAsync(), Times.Exactly(2));
     }
 

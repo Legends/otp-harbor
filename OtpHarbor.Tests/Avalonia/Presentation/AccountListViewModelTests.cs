@@ -2785,13 +2785,13 @@ public sealed class AccountListViewModelTests
     }
 
     [Fact]
-    public async Task NotifySettingsChanged_AppliesPersistedNextTokenPreferenceToDesktopRows()
+    public async Task DesktopRows_ShowNextTokenByDefaultAndApplySavedChanges()
     {
         var account = new Account(Guid.NewGuid(), "Issuer", ValidSecret, "account");
         var manager = new Mock<IAccountManager>();
         manager.Setup(value => value.GetAllOtpEntriesSortedAsync())
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([account]));
-        var current = new AppSettings { ShowNextToken = true };
+        var current = new AppSettings();
         var settings = new Mock<ISettingsService>();
         settings.SetupGet(value => value.Current).Returns(current);
         using var sut = CreateSut(manager.Object, settingsService: settings.Object);

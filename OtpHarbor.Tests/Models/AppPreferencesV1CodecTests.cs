@@ -7,6 +7,24 @@ namespace TOTP.Tests.Models;
 public sealed class AppPreferencesV1CodecTests
 {
     [Theory]
+    [InlineData("", true)]
+    [InlineData(",\"showNextToken\":true", true)]
+    [InlineData(",\"showNextToken\":false", false)]
+    public void ShowNextToken_DefaultsToEnabledAndPreservesSavedChoices(string field, bool expected)
+    {
+        var decoded = AppPreferencesV1Codec.Deserialize(Encoding.UTF8.GetBytes(
+            "{\"format\":\"totp-preferences\",\"version\":1" + field + "}"));
+        Assert.True(decoded.IsSuccess);
+        var settings = new AppSettings();
+        AppPreferencesMapper.ApplyTo(decoded.Value, settings);
+        Assert.Equal(expected, settings.ShowNextToken);
+
+        var encoded = AppPreferencesV1Codec.Serialize(AppPreferencesMapper.FromSettings(settings));
+        Assert.True(encoded.IsSuccess);
+        Assert.Equal(expected, AppPreferencesV1Codec.Deserialize(encoded.Value).Value.ShowNextToken);
+    }
+
+    [Theory]
     [InlineData(null, true)]
     [InlineData(true, true)]
     [InlineData(false, false)]
