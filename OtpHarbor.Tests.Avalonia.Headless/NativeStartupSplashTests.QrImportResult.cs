@@ -33,7 +33,7 @@ public sealed partial class NativeStartupSplashTests
     {
         const string payload = "otpauth-migration://offline?data=synthetic";
         var scanner = new Mock<IMobileQrScanner>();
-        scanner.Setup(service => service.ScanAsync(It.IsAny<CancellationToken>()))
+        scanner.Setup(service => service.PickImageAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(MobileQrScanResult.Successful(payload));
         var validator = new Mock<IQrPayloadValidator>();
         validator.Setup(service => service.Validate(payload))
@@ -46,7 +46,9 @@ public sealed partial class NativeStartupSplashTests
                 Guid.NewGuid(), "Synthetic", "Test", AddedCount: added, DuplicateCount: 3, FailedCount: failed)));
         var context = CreateContext(culture: culture, qrScanner: scanner.Object, qrValidator: validator.Object, qrImport: importer.Object);
         await context.Model.InitializeAsync();
-        await context.Model.ScanQrAsync();
+        await context.Model.ShowSettingsAsync();
+        await context.Model.ImportQrImageAsync();
+        scanner.Verify(service => service.ScanAsync(It.IsAny<CancellationToken>()), Times.Never);
         Assert.True(context.Model.IsQrImportResultVisible);
         Assert.True(context.Model.IsBulkQrImportResult);
         Assert.False(context.Model.IsFileImportResult);
@@ -74,6 +76,12 @@ public sealed partial class NativeStartupSplashTests
             Assert.True(surface.TryFindResource("BrushSurface", window.ActualThemeVariant, out var surfaceBrush));
             Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(surfaceBrush).Color,
                 Assert.IsAssignableFrom<ISolidColorBrush>(surface.Background).Color);
+            var qrResult = Assert.Single(surface.GetVisualDescendants().OfType<TOTP.Avalonia.Mobile.Views.QrImportResultContent>());
+            Assert.DoesNotContain(qrResult.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>(),
+                path => !path.GetVisualAncestors().OfType<SymbolIcon>().Any());
+            var summary = Assert.Single(qrResult.GetVisualDescendants().OfType<Border>(), border => border.Name == "QrResultSummary");
+            Assert.True(summary.TryFindResource("BrushSurfaceAlternate", window.ActualThemeVariant, out var summaryBrush));
+            Assert.Same(summaryBrush, summary.Background);
             var icon = Assert.Single(surface.GetVisualDescendants().OfType<SymbolIcon>(), control => control.Name == "QrResultStatusIcon");
             Assert.Equal(failed > 0 ? SymbolIconKind.Warning : added > 0 ? SymbolIconKind.Check : SymbolIconKind.Information, icon.Kind);
             var metrics = Assert.Single(surface.GetVisualDescendants().OfType<UniformGrid>(), control => control.Name == "QrResultMetricsGrid");

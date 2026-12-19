@@ -26,4 +26,5 @@ public sealed record MobileQrScanResult(MobileQrScanStatus Status, string Payloa
 public interface IMobileQrScanner
 {
     Task<MobileQrScanResult> ScanAsync(CancellationToken cancellationToken = default);
+    Task<MobileQrScanResult> PickImageAsync(CancellationToken cancellationToken = default);
 }

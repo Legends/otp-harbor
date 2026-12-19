@@ -52,6 +52,7 @@ internal static class AndroidCompositionRoot
         services.AddSingleton<IMobileQrScanner, AndroidQrScanner>();
         services.AddSingleton<IMobileQrImageFactory, MobileQrImageFactory>();
         services.AddSingleton<IMobileDocumentService, AndroidDocumentService>();
+        services.AddSingleton<IMobileAccountLayoutPreference, AndroidAccountLayoutPreference>();
         services.AddSingleton<IDiagnosticLogEmailService, AndroidDiagnosticLogEmailService>();
         services.AddSingleton<AndroidBrowserLauncher>();
         services.AddSingleton<AndroidAppShareService>();

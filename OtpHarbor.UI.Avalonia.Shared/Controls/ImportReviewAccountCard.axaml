@@ -1,31 +1,115 @@
 <UserControl x:Class="TOTP.Avalonia.Shared.Controls.ImportReviewAccountCard"
     xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:review="using:TOTP.Avalonia.Shared.Import"
+    xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
     x:DataType="review:ImportReviewViewModel+ReviewRow">
     <UserControl.Styles>
         <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
         <Style Selector="TextBlock.secondary"><Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" /></Style>
+        <Style Selector="Grid.review-card-header.conflict.expanded TextBlock.review-header-summary">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
         <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <Style Selector="Border.choice"><Setter Property="CornerRadius" Value="5" /><Setter Property="Padding" Value="8,2" /><Setter Property="BorderThickness" Value="1" /><Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" /></Style>
         <Style Selector="Border.choice.selected"><Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" /><Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" /></Style>
+        <Style Selector="RadioButton.choice-radio">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Padding" Value="0,6" />
+        </Style>
+        <Style Selector="Border.review-comparison-side">
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        </Style>
+        <Style Selector="Border.review-comparison-side.incoming">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        </Style>
+        <Style Selector="TextBlock.review-comparison-title.incoming">
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentForeground}" />
+        </Style>
+        <Style Selector="UniformGrid.review-comparison"><Setter Property="Columns" Value="2" /></Style>
+        <Style Selector="Border.review-value.changed">
+            <Setter Property="Background" Value="{DynamicResource BrushImportExistingChange}" />
+        </Style>
+        <Style Selector="Border.review-value.changed.incoming">
+            <Setter Property="Background" Value="{DynamicResource BrushImportIncomingChange}" />
+        </Style>
+        <Style Selector="Border.review-value.changed > TextBlock">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="Border.review-value.changed.incoming > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BrushSuccess}" />
+        </Style>
+        <ContainerQuery Name="ImportComparison" Query="max-width: 279">
+            <Style Selector="UniformGrid.review-comparison"><Setter Property="Columns" Value="1" /></Style>
+        </ContainerQuery>
     </UserControl.Styles>
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="{x:Type review:ImportReviewViewModel+ComparisonSide}" x:DataType="review:ImportReviewViewModel+ComparisonSide">
+            <Border Classes="review-comparison-side" Classes.incoming="{Binding IsIncoming}"
+                    BorderThickness="1" CornerRadius="7" Padding="8" Margin="3">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                        <controls:SymbolIcon Kind="Vault" IsVisible="{Binding !IsIncoming}" IconSize="14" VerticalAlignment="Top"
+                                             Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" />
+                        <controls:SymbolIcon Kind="Import" IsVisible="{Binding IsIncoming}" IconSize="14" VerticalAlignment="Top"
+                                             Foreground="{DynamicResource BrushAccentForeground}" Margin="0,2,0,0" />
+                        <TextBlock Grid.Column="1" Classes="review-comparison-title" Classes.incoming="{Binding IsIncoming}"
+                                   FontSize="13" FontWeight="SemiBold" Text="{Binding Title}" />
+                    </Grid>
+                    <TextBlock FontSize="12" Classes="secondary" Text="{Binding Identity}" IsVisible="{Binding HasIdentity}" />
+                    <ItemsControl ItemsSource="{Binding Fields}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="review:ImportReviewViewModel+ComparisonField">
+                                <Grid ColumnDefinitions="1.25*,*" ColumnSpacing="3" Margin="0,1">
+                                    <TextBlock FontSize="12" Classes="secondary" Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" Classes="review-value" Classes.changed="{Binding Changed}" Classes.incoming="{Binding IsIncoming}"
+                                            CornerRadius="4" Padding="3,2">
+                                        <TextBlock FontSize="12" Text="{Binding Value}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.DataTemplates>
     <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="5" Padding="8">
         <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
             <Expander.Header>
-                <StackPanel Spacing="4">
-                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding IssueText}" TextWrapping="Wrap" />
-                    <TextBlock FontSize="13" Text="{Binding Identity}" />
-                    <TextBlock Classes="secondary" FontSize="12" Text="{Binding Parameters}" />
-                    <TextBlock FontSize="12" Foreground="{DynamicResource BrushAccent}" Text="{Binding ActionSummary}" />
-                </StackPanel>
+                <Grid Classes="review-card-header" Classes.conflict="{Binding IsConflict}" Classes.expanded="{Binding IsExpanded}"
+                      ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Border Background="{DynamicResource BrushSurfaceAlternate}" CornerRadius="7" Padding="7" VerticalAlignment="Top" IsVisible="{Binding IsConflict}">
+                        <controls:SymbolIcon Kind="Warning" IconSize="16" Foreground="{DynamicResource BrushWarning}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding IssueText}" TextWrapping="Wrap" />
+                        <TextBlock Classes="secondary" FontSize="13" Text="{Binding Identity}" />
+                        <TextBlock Classes="secondary review-header-summary" FontSize="12" Text="{Binding Parameters}" />
+                        <TextBlock Classes="review-header-summary" FontSize="12" Foreground="{DynamicResource BrushAccentForeground}" Text="{Binding ActionSummary}" />
+                    </StackPanel>
+                </Grid>
             </Expander.Header>
             <StackPanel Spacing="10" Margin="4,8">
                 <TextBlock Classes="secondary" FontSize="13" Text="{Binding IssueDescription}" />
-                <TextBlock FontSize="12" Foreground="{DynamicResource BrushAccent}" Text="{Binding ChangedFieldsText}" IsVisible="{Binding IsConflict}" />
-                <Border Background="{DynamicResource BrushSurfaceAlternate}" CornerRadius="5" Padding="10">
+                <Border IsVisible="{Binding IsConflict}" HorizontalAlignment="Left" Background="{DynamicResource BrushSurfaceAlternate}"
+                        CornerRadius="10" Padding="8,4">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccentForeground}" Text="{Binding ChangedFieldsText}" />
+                </Border>
+                <Panel Container.Name="ImportComparison" Container.Sizing="Width" IsVisible="{Binding HasComparison}">
+                    <UniformGrid Classes="review-comparison" Margin="-3,0">
+                        <ContentControl HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding ExistingComparison}" />
+                        <ContentControl HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding IncomingComparison}" />
+                    </UniformGrid>
+                </Panel>
+                <Border IsVisible="{Binding !HasComparison}" Background="{DynamicResource BrushSurfaceAlternate}" CornerRadius="5" Padding="10">
                     <StackPanel Spacing="6">
                         <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding ExistingText}" /><TextBlock FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding ExistingDetails}" />
                         <Border Height="1" Background="{DynamicResource BrushBorder}" Margin="0,4" />
@@ -33,11 +117,31 @@
                     </StackPanel>
                 </Border>
                 <StackPanel IsVisible="{Binding IsConflict}" Spacing="6">
-                    <Border Classes="choice" Classes.selected="{Binding IsReplace}"><RadioButton MinHeight="44" GroupName="{Binding GroupName}" Content="{Binding ReplaceText}" IsChecked="{Binding IsReplace, Mode=TwoWay}" /></Border>
-                    <Border IsVisible="{Binding CanKeepBoth}" Classes="choice" Classes.selected="{Binding IsKeepBoth}"><RadioButton MinHeight="44" GroupName="{Binding GroupName}" Content="{Binding KeepBothText}" IsChecked="{Binding IsKeepBoth, Mode=TwoWay}" /></Border>
-                    <Border Classes="choice" Classes.selected="{Binding IsSkip}"><RadioButton MinHeight="44" GroupName="{Binding GroupName}" Content="{Binding SkipText}" IsChecked="{Binding IsSkip, Mode=TwoWay}" /></Border>
+                    <Border Classes="choice" Classes.selected="{Binding IsReplace}">
+                        <RadioButton Classes="choice-radio" GroupName="{Binding GroupName}" IsChecked="{Binding IsReplace, Mode=TwoWay}">
+                            <StackPanel Spacing="2">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding ReplaceText}" />
+                                <TextBlock Classes="secondary" FontSize="12" Text="{Binding ReplaceHelp}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </Border>
+                    <Border IsVisible="{Binding CanKeepBoth}" Classes="choice" Classes.selected="{Binding IsKeepBoth}">
+                        <RadioButton Classes="choice-radio" GroupName="{Binding GroupName}" IsChecked="{Binding IsKeepBoth, Mode=TwoWay}">
+                            <StackPanel Spacing="2">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding KeepBothText}" />
+                                <TextBlock Classes="secondary" FontSize="12" Text="{Binding KeepBothHelp}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </Border>
+                    <Border Classes="choice" Classes.selected="{Binding IsSkip}">
+                        <RadioButton Classes="choice-radio" GroupName="{Binding GroupName}" IsChecked="{Binding IsSkip, Mode=TwoWay}">
+                            <StackPanel Spacing="2">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding SkipText}" />
+                                <TextBlock Classes="secondary" FontSize="12" Text="{Binding SkipHelp}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </Border>
                 </StackPanel>
-                <TextBlock Classes="secondary" FontSize="12" Text="{Binding ChoicesHelp}" IsVisible="{Binding IsConflict}" />
                 <TextBlock Text="{Binding ActionSummary}" IsVisible="{Binding !IsConflict}" />
             </StackPanel>
         </Expander>

@@ -207,7 +207,6 @@
   <data name="RestoreAccountAutomationFormat" xml:space="preserve"><value>Importierte Version von {0} verwenden</value></data>
   <data name="RevealPassword" xml:space="preserve"><value>Passwort anzeigen oder ausblenden</value></data>
   <data name="RevealPasswordHelp" xml:space="preserve"><value>Erneut auswählen, um das Passwort auszublenden.</value></data>
-  <data name="ScanQr" xml:space="preserve"><value>QR-Code scannen</value></data>
   <data name="SearchAccounts" xml:space="preserve"><value>Konten durchsuchen</value></data>
   <data name="SecretField" xml:space="preserve"><value>Secret</value></data>
   <data name="SecretInvalid" xml:space="preserve"><value>Gib ein gültiges, nicht leeres Base32-Geheimnis ein.</value></data>
@@ -241,7 +240,6 @@
   <data name="UnsavedAccountChangesPrompt" xml:space="preserve"><value>Möchten Sie Ihre Änderungen vor dem Verlassen speichern?</value></data>
   <data name="UnsavedAccountChangesTitle" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
   <data name="UpdateExisting" xml:space="preserve"><value>Vorhandenes Konto aktualisieren</value></data>
-  <data name="UploadQrImage" xml:space="preserve"><value>QR-Code-Bild hochladen</value></data>
   <data name="ViewImportFormatsFaq" xml:space="preserve"><value>Wie müssen diese Importdateien aufgebaut sein?</value></data>
   <data name="InfoDescription" xml:space="preserve"><value>App-Version, Lizenz und Links.</value></data>
   <data name="FaqOlderVaultsAnswer" xml:space="preserve"><value>Ja, wenn du einen unterstützten Export oder eine unterstützte Sicherung hast. Wähle unter Einstellungen → Daten &amp; Backup → Konten importieren die Datei aus der älteren Version aus. OTP Harbor unterstützt seine Kontoexporte, passwortgeschützte Sicherungen im Format .totp und .otphbp sowie automatische .otphbackup-Sicherungen. Gib bei einer verschlüsselten Sicherung das Passwort ein, das bei ihrer Erstellung verwendet wurde. Bewahre die Originaldateien auf, bis du die importierten Konten geprüft hast. Wird die Datei nicht unterstützt, öffne sie zunächst in der älteren App und exportiere die Konten in einem unterstützten Format.</value></data>
@@ -259,4 +257,9 @@
   <data name="AppLockDeactivateAction" xml:space="preserve"><value>Deaktivieren</value></data>
   <data name="InitialNoAppLockNotRecommended" xml:space="preserve"><value>Nicht empfohlen</value></data>
   <data name="AppLockPlatformRecoveryRequired" xml:space="preserve"><value>Die konfigurierte Geräteauthentifizierung konnte nicht verwendet werden. Geben Sie Ihr Master-Passwort ein, um die Deaktivierung zu autorisieren, oder brechen Sie ab, um die App-Sperre beizubehalten.</value></data>
+  <data name="AccountTimeRemaining" xml:space="preserve"><value>Verbleibende Zeit {0} s</value></data>
+  <data name="AccountLayout" xml:space="preserve"><value>Kontolayout</value></data>
+  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Erweitert</value></data>
+  <data name="CompactAccountLayout" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>Nächster Code</value></data>
 </root>

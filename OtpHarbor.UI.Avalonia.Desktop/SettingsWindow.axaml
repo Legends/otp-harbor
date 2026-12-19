@@ -320,12 +320,6 @@
         <Style Selector="Expander.backup-health[IsExpanded=true] /template/ Path#BackupHealthChevron">
             <Setter Property="RenderTransform"><RotateTransform Angle="180" /></Setter>
         </Style>
-        <Style Selector="Expander.backup-health /template/ ToggleButton#BackupHealthHeader:checked /template/ Border#BackupHealthHeaderBackground">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="Expander.backup-health /template/ ToggleButton#BackupHealthHeader:pointerover /template/ Border#BackupHealthHeaderBackground">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
-        </Style>
         <Style Selector="Expander.backup-health /template/ ToggleButton#BackupHealthHeader:pressed /template/ Border#BackupHealthHeaderBackground">
             <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
         </Style>
@@ -1370,7 +1364,7 @@
                                                                 <shared:SymbolIcon Kind="Information" IconSize="18" VerticalAlignment="Top" Margin="0,1,0,0" />
                                                                 <TextBlock Grid.Column="1" Classes="settings-help" Text="{DynamicResource DataBackupPasswordNotice}" />
                                                             </Grid>
-                                                            <Expander x:Name="AutomaticBackupHealthDetails" Classes="backup-health" IsExpanded="{Binding HasAutomaticBackupFailure, Mode=OneWay}" Container.Name="backup-health" Container.Sizing="Width"
+                                                            <Expander x:Name="AutomaticBackupHealthDetails" Classes="backup-health" IsExpanded="True" Container.Name="backup-health" Container.Sizing="Width"
                                                                       automation:AutomationProperties.Name="{Binding AutomaticBackupHealthTitle}">
                                                                 <Expander.Header>
                                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">

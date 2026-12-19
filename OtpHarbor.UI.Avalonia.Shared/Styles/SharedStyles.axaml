@@ -39,6 +39,10 @@
                     <SolidColorBrush x:Key="BrushControlBorder" Color="#9FB3C7" />
                     <SolidColorBrush x:Key="BrushControlBorderHover" Color="#70879D" />
                     <SolidColorBrush x:Key="BrushAccent" Color="#168AE0" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#185F99" />
+                    <SolidColorBrush x:Key="BrushImportExistingChange" Color="#FCE8E6" />
+                    <SolidColorBrush x:Key="BrushImportIncomingChange" Color="#E1F3E7" />
+                    <SolidColorBrush x:Key="BrushImportWarningBackground" Color="#FFF2DF" />
                     <SolidColorBrush x:Key="BrushAccentHover" Color="#2999EA" />
                     <SolidColorBrush x:Key="BrushAccentPressed" Color="#0F70BB" />
                     <SolidColorBrush x:Key="BrushOnAccent" Color="#FFFFFF" />
@@ -210,6 +214,10 @@
                     <SolidColorBrush x:Key="BrushControlBorder" Color="#9FB3C7" />
                     <SolidColorBrush x:Key="BrushControlBorderHover" Color="#70879D" />
                     <SolidColorBrush x:Key="BrushAccent" Color="#168AE0" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#185F99" />
+                    <SolidColorBrush x:Key="BrushImportExistingChange" Color="#FCE8E6" />
+                    <SolidColorBrush x:Key="BrushImportIncomingChange" Color="#E1F3E7" />
+                    <SolidColorBrush x:Key="BrushImportWarningBackground" Color="#FFF2DF" />
                     <SolidColorBrush x:Key="BrushAccentHover" Color="#2999EA" />
                     <SolidColorBrush x:Key="BrushAccentPressed" Color="#0F70BB" />
                     <SolidColorBrush x:Key="BrushOnAccent" Color="#FFFFFF" />
@@ -418,6 +426,10 @@
                     <SolidColorBrush x:Key="BrushControlBorder" Color="#2F5E9E" />
                     <SolidColorBrush x:Key="BrushControlBorderHover" Color="#4C78B8" />
                     <SolidColorBrush x:Key="BrushAccent" Color="#7D7FF4" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#63D4FF" />
+                    <SolidColorBrush x:Key="BrushImportExistingChange" Color="#392834" />
+                    <SolidColorBrush x:Key="BrushImportIncomingChange" Color="#17382D" />
+                    <SolidColorBrush x:Key="BrushImportWarningBackground" Color="#392B1B" />
                     <SolidColorBrush x:Key="BrushAccentHover" Color="#9193FF" />
                     <SolidColorBrush x:Key="BrushAccentPressed" Color="#6A6CDF" />
                     <SolidColorBrush x:Key="BrushOnAccent" Color="#FFFFFF" />
@@ -553,6 +565,10 @@
                     <SolidColorBrush x:Key="BrushControlBorder" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushControlBorderHover" Color="#FFFF00" />
                     <SolidColorBrush x:Key="BrushAccent" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushImportExistingChange" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushImportIncomingChange" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushImportWarningBackground" Color="#000000" />
                     <SolidColorBrush x:Key="BrushAccentHover" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushAccentPressed" Color="#FFFF00" />
                     <SolidColorBrush x:Key="BrushOnAccent" Color="#000000" />
@@ -674,6 +690,36 @@
             <Thickness x:Key="CardPadding">10</Thickness>
         </ResourceDictionary>
     </Styles.Resources>
+
+    <Style Selector="Border.account-status-badge">
+        <Setter Property="Background" Value="{DynamicResource BrushSuccess}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.account-status-badge > Path">
+        <Setter Property="Data" Value="M0,6 L2,4 L6,8 L14,0 L16,2 L6,12 Z" />
+        <Setter Property="Fill" Value="{DynamicResource BrushOnAccent}" />
+        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="UseLayoutRounding" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.import-review-status.unresolved">
+        <Setter Property="Background" Value="{DynamicResource BrushImportWarningBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushWarning}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="TextBlock.import-review-status-text">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+    <Style Selector="Border.import-review-status.unresolved TextBlock.import-review-status-text">
+        <Setter Property="Foreground" Value="{DynamicResource BrushWarning}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
 
     <Style Selector="Window">
         <Setter Property="Background" Value="{DynamicResource BrushWindowBackground}" />

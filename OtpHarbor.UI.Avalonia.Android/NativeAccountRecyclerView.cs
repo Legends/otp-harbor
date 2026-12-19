@@ -61,6 +61,7 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
         HasFixedSize = true;
         SetItemViewCacheSize(10);
         GetRecycledViewPool().SetMaxRecycledViews(NativeAccountAdapter.AccountViewType, 10);
+        GetRecycledViewPool().SetMaxRecycledViews(NativeAccountAdapter.ExpandedAccountViewType, 10);
         AddOnScrollListener(_scrollListener);
         OverScrollMode = OverScrollMode.IfContentScrolls;
         VerticalScrollBarEnabled = false;
@@ -91,6 +92,8 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
     protected override void OnLayout(bool changed, int left, int top, int right, int bottom)
     {
         base.OnLayout(changed, left, top, right, bottom);
+        // A relayout can reuse the same visible positions after unlocking without a scroll event.
+        ReportVisibleAccounts();
         if (_disposed
             || _initialLayoutReported
             || !_viewModel.IsNativeAccountListVisible
@@ -103,6 +106,16 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
 
         _initialLayoutReported = true;
         _accountListRendered();
+    }
+
+    protected override void OnWindowVisibilityChanged(ViewStates visibility)
+    {
+        base.OnWindowVisibilityChanged(visibility);
+        if (_disposed) return;
+        if (visibility == ViewStates.Visible)
+            Post(ReportVisibleAccounts);
+        else
+            StopScroll();
     }
 
     public void DisposeHost()
@@ -157,7 +170,8 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
 
     internal void ReportVisibleAccounts()
     {
-        if (_disposed || _adapter.ItemCount == 0)
+        if (_disposed || !_viewModel.IsNativeAccountListVisible || WindowVisibility != ViewStates.Visible) return;
+        if (_adapter.ItemCount == 0)
         {
             _viewModel.SetRealizedAccounts([]);
             return;
@@ -165,11 +179,7 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
 
         var first = _layoutManager.FindFirstVisibleItemPosition();
         var last = _layoutManager.FindLastVisibleItemPosition();
-        if (first == NoPosition || last == NoPosition)
-        {
-            _viewModel.SetRealizedAccounts([]);
-            return;
-        }
+        if (first == NoPosition || last == NoPosition) return;
 
         var accounts = _adapter.Items
             .Skip(Math.Max(0, first - 2))
@@ -193,6 +203,7 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
         if (args.PropertyName is nameof(MobileShellViewModel.EditAccountText)
             or nameof(MobileShellViewModel.DeleteAccountText)
             or nameof(MobileShellViewModel.CopyCodeText)
+            or nameof(MobileShellViewModel.NextAccountTokenText)
             or nameof(MobileShellViewModel.ShowQrText))
         {
             Post(_adapter.NotifyVisibleContentChanged);
@@ -205,6 +216,18 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
         else if (args.PropertyName == nameof(MobileShellViewModel.AccountBrandCatalogRevision))
         {
             SubmitRows();
+        }
+        else if (args.PropertyName == nameof(MobileShellViewModel.UseExpandedAccountLayout))
+        {
+            Post(() =>
+            {
+                if (!_disposed) _adapter.RefreshLayout();
+            });
+        }
+        else if (args.PropertyName == nameof(MobileShellViewModel.IsNativeAccountListVisible)
+            && _viewModel.IsNativeAccountListVisible)
+        {
+            Post(ReportVisibleAccounts);
         }
     }
 
@@ -436,7 +459,7 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
                             return;
                         }
 
-                        using var target = NativeAccountRowView.CreateBrandIconTarget(Context!);
+                        using var target = NativeAccountRowView.CreateBrandIconTarget(Context!, _viewModel.UseExpandedAccountLayout);
                         if (_brandIcons.IsPrewarmed(
                                 materialized,
                                 target,
@@ -549,7 +572,7 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
             ? 0
             : Math.Max(
                 0,
-                (Height - NativeAccountRowView.RowHeight(Context!)) / 2);
+                (Height - NativeAccountRowView.RowHeight(Context!, _viewModel.UseExpandedAccountLayout)) / 2);
         _layoutManager.ScrollToPositionWithOffset(position, offset);
         if (request.Highlight)
             PostDelayed(() => PulseRevealedAccount(position, request.Revision, 0), 50);
@@ -603,6 +626,7 @@ internal sealed class NativeAccountRecyclerView : RecyclerView
 internal sealed class NativeAccountAdapter : RecyclerView.Adapter
 {
     internal const int AccountViewType = 1;
+    internal const int ExpandedAccountViewType = 2;
     private readonly MobileShellViewModel _viewModel;
     private readonly NativeBrandIconCache _brandIcons;
     private NativeAccountRow[] _items = [];
@@ -621,6 +645,8 @@ internal sealed class NativeAccountAdapter : RecyclerView.Adapter
     public NativeAccountRow[] Items => _items;
     public bool IsListScrolling => _isListScrolling;
     public override int ItemCount => _items.Length;
+    public override int GetItemViewType(int position) =>
+        _viewModel.UseExpandedAccountLayout ? ExpandedAccountViewType : AccountViewType;
 
     public override long GetItemId(int position)
     {
@@ -629,18 +655,18 @@ internal sealed class NativeAccountAdapter : RecyclerView.Adapter
         return BitConverter.ToInt64(bytes[..8]) ^ BitConverter.ToInt64(bytes[8..]);
     }
 
-    public override int GetItemViewType(int position) => AccountViewType;
-
     public override RecyclerView.ViewHolder OnCreateViewHolder(ViewGroup parent, int viewType)
     {
+        var expanded = viewType == ExpandedAccountViewType;
         var row = new NativeAccountRowView(
             parent.Context!,
             _viewModel,
             _brandIcons,
-            OpenRow);
+            OpenRow,
+            expanded);
         row.LayoutParameters = new RecyclerView.LayoutParams(
             ViewGroup.LayoutParams.MatchParent,
-            NativeAccountRowView.RowHeight(parent.Context!));
+            NativeAccountRowView.RowHeight(parent.Context!, expanded));
         return new AccountViewHolder(row);
     }
 
@@ -681,6 +707,12 @@ internal sealed class NativeAccountAdapter : RecyclerView.Adapter
 
     internal void NotifyVisibleContentChanged() =>
         NotifyItemRangeChanged(0, ItemCount, NativeAccountRowView.LocalizationPayload);
+
+    internal void RefreshLayout()
+    {
+        CloseOpenRow();
+        NotifyDataSetChanged();
+    }
 
     internal int FindPosition(Guid accountId)
     {

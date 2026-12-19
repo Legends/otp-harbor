@@ -118,6 +118,12 @@ public sealed class ImportReviewViewModelTests
         Assert.Equal(1, model.ConflictCount);
         Assert.Equal(1, model.DuplicateCount);
         Assert.Equal(2, model.UnsupportedCount);
+        Assert.Equal(string.Format(catalog.Get(ReviewStringKeys.ImportOne), 1), model.ImportText);
+        Assert.Equal(string.Format(catalog.Get(ReviewStringKeys.UnresolvedOne), catalog.Get(ReviewStringKeys.Conflicts)), model.ReviewStatus);
+        Assert.Equal(catalog.Get(ReviewStringKeys.BulkHint), model.BulkHintText);
+        Assert.Equal(string.Format(catalog.Get(ReviewStringKeys.ApplyToAll), 1), model.ApplyToAllText);
+        Assert.Equal(catalog.Get(ReviewStringKeys.KeepExisting),
+            model.Actions.Single(action => action.Action == AccountImportConflictAction.Skip).BulkName);
         Assert.False(model.CanImport);
         Assert.Null(model.CreateResolution());
         var conflict = Assert.Single(model.Rows, row => row.IsConflict);
@@ -200,24 +206,55 @@ public sealed class ImportReviewViewModelTests
     }
 
     [Fact]
-    public void FiltersAndBulkActions_DoNotAlterHiddenUnselectedRows()
+    public void BulkAction_ResolvesEveryConflictDespiteSearchAndPreservesIndividualOverrides()
     {
-        var model = Create();
-        model.SelectedCategory = model.Categories.Single(category => category.Category == ImportReviewCategory.Conflicts);
-        model.AllVisibleSelected = true;
-        Assert.Single(model.VisibleRows);
-        model.BulkAction = model.Actions.Single(action => action.Action == AccountImportConflictAction.Skip);
-        Assert.True(Assert.Single(model.VisibleRows).IsSkip);
-        Assert.True(model.CanImport);
+        var preview = Preview();
+        var model = new ImportReviewViewModel(new(4, 3, ImportConflictStrategy.SkipExisting)
+        {
+            NewCount = 1,
+            UnchangedCount = 1,
+            Entries = [.. preview.Entries, preview.Entries[1] with { ImportIndex = 3, AccountName = "dave" }],
+            ChangedConflicts = [.. preview.ChangedConflicts, preview.ChangedConflicts[0] with { ImportIndex = 3 }]
+        }, null, "Aegis", "export.json", new MobileStringCatalog(CultureInfo.GetCultureInfo("en")).Get);
+        var skip = model.Actions.Single(action => action.Action == AccountImportConflictAction.Skip);
+
+        model.Search = "bob";
+        var visibleConflict = Assert.Single(model.VisibleRows);
+        model.BulkAction = skip;
+        Assert.Null(visibleConflict.SelectedAction);
+        Assert.Equal("Apply to all (2)", model.ApplyToAllText);
+        Assert.Equal("Resolve the remaining 2 conflicts in “Needs review” before you can import.", model.ReviewStatus);
+        Assert.Equal("Import 1 account", model.ImportText);
+        Assert.False(model.ImportCommand.CanExecute(null));
+
+        model.ApplyToAll = true;
+        model.BulkAction = skip;
+        Assert.Equal(0, model.UnresolvedCount);
+        Assert.True(model.ImportCommand.CanExecute(null));
         Assert.Equal(1, model.ImportCount);
-        model.Search = "nothing matches";
-        Assert.Empty(model.VisibleRows);
-        Assert.False(model.AllVisibleSelected);
-        Assert.Single(model.CreateResolution()!.Conflicts);
+        Assert.All(model.CreateResolution()!.Conflicts, conflict => Assert.Equal(AccountImportConflictAction.Skip, conflict.Action));
+        Assert.All(model.Rows.Where(row => !row.IsConflict), row => Assert.Null(row.SelectedAction));
+
+        visibleConflict.IsReplace = true;
+        Assert.Equal(2, model.ImportCount);
+        Assert.Equal("Import 2 accounts", model.ImportText);
+        var needsReview = model.SelectedCategory;
+        model.SelectedCategory = model.Categories.Single(category => category.Category == ImportReviewCategory.Ready);
+        model.Search = string.Empty;
+        model.SelectedCategory = needsReview;
+        Assert.Equal(2, model.VisibleRows.Count);
+        Assert.Same(skip, model.BulkAction);
+        Assert.True(visibleConflict.IsReplace);
+        model.ApplyToAll = false;
+        model.ApplyToAll = true;
+        Assert.Null(model.BulkAction);
+        Assert.True(visibleConflict.IsReplace);
+        model.BulkAction = skip;
+        Assert.True(visibleConflict.IsSkip);
     }
 
     [Fact]
-    public void ExactDuplicates_CannotBeSelectedOrReceiveBulkActions()
+    public void ExactDuplicates_DoNotProvideEligibleBulkConflicts()
     {
         var entries = Enumerable.Range(0, 10).Select(index =>
         {
@@ -226,32 +263,30 @@ public sealed class ImportReviewViewModelTests
         }).ToArray();
         var model = new ImportReviewViewModel(new(10, 10, ImportConflictStrategy.SkipExisting)
             { UnchangedCount = 10, Entries = entries }, null, "QR", "QR", new MobileStringCatalog(CultureInfo.GetCultureInfo("en")).Get);
-        model.SelectedCategory = model.Categories.Single(category => category.Category == ImportReviewCategory.Duplicates);
-        Assert.False(model.HasSelectableConflicts);
-        model.AllVisibleSelected = true;
-        foreach (var row in model.Rows) row.IsSelected = true;
+        model.SelectedCategory = model.Categories.Single(category => category.Category == ImportReviewCategory.Conflicts);
+        Assert.False(model.ShowBulkResolution);
+        model.ApplyToAll = true;
         model.BulkAction = model.Actions.Single(action => action.Action == AccountImportConflictAction.KeepBoth);
-        Assert.False(model.AllVisibleSelected);
-        Assert.False(model.HasSelection);
-        Assert.All(model.Rows, row => { Assert.False(row.IsSelected); Assert.Null(row.SelectedAction); Assert.Equal("Skip", row.ActionSummary); });
+        Assert.False(model.ShowBulkOptions);
+        Assert.All(model.Rows, row => { Assert.Null(row.SelectedAction); Assert.Equal("Skip", row.ActionSummary); });
         Assert.Equal(0, model.ImportCount);
         Assert.False(model.CanImport);
     }
 
     [Fact]
-    public void SelectionAvailability_FollowsVisibleConflictsAndSearch()
+    public void BulkAvailability_FollowsCategoryEvenWhenSearchHidesAllConflicts()
     {
         var model = Create();
-        model.SelectedCategory = model.Categories.Single(category => category.Category == ImportReviewCategory.Duplicates);
-        Assert.False(model.HasSelectableConflicts);
-        model.SelectedCategory = model.Categories.Single(category => category.Category == ImportReviewCategory.Conflicts);
-        Assert.True(model.HasSelectableConflicts);
-        model.AllVisibleSelected = true;
-        Assert.True(model.HasSelection);
         model.Search = "nothing matches";
-        Assert.False(model.HasSelectableConflicts);
-        model.Search = string.Empty;
-        Assert.True(model.HasSelectableConflicts);
+        model.ApplyToAll = true;
+        Assert.Empty(model.VisibleRows);
+        foreach (var category in model.Categories)
+        {
+            model.SelectedCategory = category;
+            Assert.Equal(category.IsConflict, model.ShowBulkResolution);
+            Assert.Equal(category.IsConflict, model.ShowBulkOptions);
+        }
+        Assert.False(model.CanImport);
     }
 
     [Theory]

@@ -293,10 +293,10 @@
                         <Button
                             x:Name="ScanQrButton"
                             Grid.Column="0"
-                            automation:AutomationProperties.Name="{DynamicResource QrScannerSupportedFormats}"
+                            automation:AutomationProperties.Name="{DynamicResource ScanQr}"
                             Classes="icon"
                             Command="{Binding ScanQrCommand}"
-                            ToolTip.Tip="{DynamicResource QrScannerSupportedFormats}">
+                            ToolTip.Tip="{DynamicResource ScanQr}">
                             <shared:SymbolIcon
                                 Margin="0,2,0,0"
                                 Foreground="{DynamicResource BrushDanger}"
@@ -638,12 +638,13 @@
                                                                         Command="{Binding CopyCodeCommand}"
                                                                         CommandParameter="{Binding}"
                                                                         IsVisible="{Binding HasCode}"
+                                                                        VerticalContentAlignment="Center"
                                                                         ToolTip.Tip="{DynamicResource CopyTimedClearShortcut}">
                                                                         <Grid
-                                                                            MinWidth="166"
+                                                                            MinWidth="144"
                                                                             MinHeight="42"
                                                                             ColumnDefinitions="34,*"
-                                                                            ColumnSpacing="8">
+                                                                            ColumnSpacing="4">
                                                                             <Grid
                                                                                 Grid.Column="0"
                                                                                 Width="34"
@@ -881,17 +882,11 @@
                                                 TextWrapping="NoWrap" />
                                             <Border
                                                 Grid.Column="2"
+                                                Classes="account-status-badge"
                                                 Width="18"
                                                 Height="18"
-                                                CornerRadius="9"
-                                                Background="{DynamicResource BrushSuccess}"
-                                                VerticalAlignment="Center">
-                                                <shared:SymbolIcon
-                                                    IconSize="10"
-                                                    Kind="Check"
-                                                    Foreground="{DynamicResource BrushOnAccent}"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center" />
+                                                CornerRadius="9">
+                                                <Path />
                                             </Border>
                                         </Grid>
                                     </Border>

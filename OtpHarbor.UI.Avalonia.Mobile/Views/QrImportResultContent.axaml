@@ -35,34 +35,26 @@
         </ContainerQuery>
     </UserControl.Styles>
     <StackPanel Container.Name="QrImportResult" Container.Sizing="Width" Spacing="16">
-        <Grid>
-            <Path Stretch="Fill" Height="98" VerticalAlignment="Top"
-                  Fill="{DynamicResource BrushAccent}" Opacity="0.12"
-                  Data="M0,0 H100 V68 C65,5 35,117 0,74 Z" />
-            <Path Stretch="Fill" Height="70" VerticalAlignment="Top"
-                  Fill="{DynamicResource BrushAccent}" Opacity="0.10"
-                  Data="M0,0 H100 V62 C65,12 40,115 0,72 Z" />
-            <StackPanel Margin="14,16,14,0" Spacing="8">
-                <Grid Width="60" Height="60" HorizontalAlignment="Center"
-                      Classes="qr-result-badge"
-                      Classes.success="{Binding IsQrImportResultSuccess}"
-                      Classes.warning="{Binding IsQrImportResultWarning}">
-                    <Border Background="{DynamicResource BrushSurface}" CornerRadius="30"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            BoxShadow="{DynamicResource ElevationCard}" />
-                    <Border Margin="5" CornerRadius="25" Opacity="0.18" Classes="qr-result-status"
-                            Classes.success="{Binding IsQrImportResultSuccess}"
-                            Classes.warning="{Binding IsQrImportResultWarning}" />
-                    <icons:SymbolIcon Name="QrResultStatusIcon" Kind="{Binding QrImportResultIcon}"
-                                      Classes="qr-result-icon" IconSize="27"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Grid>
-                <TextBlock Text="{Binding QrImportResultTitle}" FontSize="23" FontWeight="SemiBold"
-                           TextAlignment="Center" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding QrImportResultSubtitle}" Foreground="{DynamicResource BrushTextSecondary}"
-                           TextAlignment="Center" TextWrapping="Wrap" />
-            </StackPanel>
-        </Grid>
+        <StackPanel Margin="14,16,14,0" Spacing="8">
+            <Grid Width="60" Height="60" HorizontalAlignment="Center"
+                  Classes="qr-result-badge"
+                  Classes.success="{Binding IsQrImportResultSuccess}"
+                  Classes.warning="{Binding IsQrImportResultWarning}">
+                <Border Background="{DynamicResource BrushSurface}" CornerRadius="30"
+                        BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
+                        BoxShadow="{DynamicResource ElevationCard}" />
+                <Border Margin="5" CornerRadius="25" Opacity="0.18" Classes="qr-result-status"
+                        Classes.success="{Binding IsQrImportResultSuccess}"
+                        Classes.warning="{Binding IsQrImportResultWarning}" />
+                <icons:SymbolIcon Name="QrResultStatusIcon" Kind="{Binding QrImportResultIcon}"
+                                  Classes="qr-result-icon" IconSize="27"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+            <TextBlock Text="{Binding QrImportResultTitle}" FontSize="23" FontWeight="SemiBold"
+                       TextAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding QrImportResultSubtitle}" Foreground="{DynamicResource BrushTextSecondary}"
+                       TextAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
         <Border Name="QrResultSummary" Margin="12,0" IsVisible="{Binding IsBulkQrImportResult}"
                 Background="{DynamicResource BrushSurfaceAlternate}" BorderBrush="{DynamicResource BrushBorder}"
                 BorderThickness="1" CornerRadius="14" Padding="5">

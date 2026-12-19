@@ -235,6 +235,7 @@ public static class AvaloniaStringKeys
     public const string ReleaseNotes = nameof(ReleaseNotes);
     public const string VerifyAppcast = nameof(VerifyAppcast);
     public const string SoftwareUpdates = nameof(SoftwareUpdates);
+    public const string ScanQr = global::TOTP.Localization.CommonStringKeys.ScanQr;
     public const string ScanQrCamera = nameof(ScanQrCamera);
     public const string ImportQrCode = nameof(ImportQrCode);
     public const string ImportGoogleAuthenticator = nameof(ImportGoogleAuthenticator);
@@ -1223,6 +1224,7 @@ public static class AvaloniaStringKeys
         "ImportReviewFilter",
         "ImportReviewIdentity",
         "ImportReviewImportCount",
+        "ImportReviewImportOne",
         "ImportReviewImportNewMany",
         "ImportReviewImportNewOne",
         "ImportReviewIncoming",
@@ -1243,7 +1245,6 @@ public static class AvaloniaStringKeys
         "ImportReviewSearch",
         "ImportReviewSecretDescription",
         "ImportReviewSecretDiffers",
-        "ImportReviewSelectedCount",
         "ImportReviewSkip",
         "ImportReviewStepExport",
         "ImportReviewStepImport",
@@ -1254,6 +1255,18 @@ public static class AvaloniaStringKeys
         "ImportReviewTitle",
         "ImportReviewTotal",
         "ImportReviewUnresolved",
+        "ImportReviewUnresolvedOne",
+        "ImportReviewCompareAlgorithm",
+        "ImportReviewCompareDigits",
+        "ImportReviewComparePeriod",
+        "ImportReviewPeriodValue",
+        "ImportReviewReplaceHelp",
+        "ImportReviewKeepBothHelp",
+        "ImportReviewSkipHelp",
+        "ImportReviewSkipEntryHelp",
+        "ImportReviewApplyToAll",
+        "ImportReviewBulkHint",
+        "ImportReviewKeepExisting",
         "ImportReviewUnsupported",
         "ImportSimpleIconsPack",
         "ImportSkipExisting",
@@ -1462,6 +1475,7 @@ public static class AvaloniaStringKeys
         "RevealSecretHelp",
         "Save",
         "SaveAccount",
+        ScanQr,
         "ScanQrCamera",
         "Search",
         "SearchAccounts",

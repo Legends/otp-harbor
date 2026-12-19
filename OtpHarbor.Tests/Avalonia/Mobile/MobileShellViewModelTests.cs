@@ -1699,6 +1699,82 @@ public sealed partial class MobileShellViewModelTests
     }
 
     [Fact]
+    public async Task OnReturnedToForeground_VisibleRowsInLargeListResumeWithoutAnotherLayout()
+    {
+        var accounts = Enumerable.Range(1, 51)
+            .Select(index => new Account(Guid.NewGuid(), $"Issuer {index}", ValidSecret, "user"))
+            .ToArray();
+        var context = CreateContext(isConfigured: true, accounts);
+        using var sut = context.Sut;
+        context.Authorization.Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
+            .ReturnsAsync(AuthorizationResult.Success);
+        await sut.InitializeAsync();
+        sut.UnlockPassword = "synthetic password";
+        await sut.UnlockAsync();
+
+        var row = sut.Accounts[0];
+        sut.SetRealizedAccounts([row]);
+        sut.OnEnteredBackground(lockImmediately: false);
+        Assert.Empty(row.Code);
+
+        var changes = new System.Collections.Concurrent.ConcurrentQueue<string?>();
+        row.PropertyChanged += (_, args) => changes.Enqueue(args.PropertyName);
+        sut.OnReturnedToForeground();
+        Assert.Equal("123456", row.Code);
+        Assert.Contains(nameof(MobileAccountItem.DisplayCode), changes);
+        changes.Clear();
+
+        await WaitUntilAsync(() => changes.Contains(nameof(MobileAccountItem.RemainingSeconds)));
+        Assert.True(row.RemainingSeconds < 20);
+    }
+
+    [Fact]
+    public async Task AccountCodeRefresh_ContinuesAfterBiometricUnlockOfLargeList()
+    {
+        var accounts = Enumerable.Range(1, 51)
+            .Select(index => new Account(Guid.NewGuid(), $"Issuer {index}", ValidSecret, "user"))
+            .ToArray();
+        var context = CreateContext(isConfigured: true, accounts, biometricAvailable: true,
+            preferredUnlockMethod: PreferredUnlockMethod.PlatformQuickUnlock);
+        using var sut = context.Sut;
+        context.Authorization.Setup(value => value.Lock()).Callback(context.State.Lock);
+        var generation = 0;
+        context.AccountTotp.Setup(value => value.GenerateManyAsync(It.IsAny<IReadOnlyCollection<Guid>>()))
+            .Returns((IReadOnlyCollection<Guid> ids) =>
+            {
+                var refresh = Interlocked.Increment(ref generation);
+                var code = refresh switch { 1 => "123456", 2 => "654321", _ => "987654" };
+                var remaining = refresh == 2 ? 2 : 20;
+                return Task.FromResult(Result.Ok(new AccountTotpGenerationBatch(
+                    ids.ToDictionary(id => id, _ => new TotpGenerationResult(code, remaining, 30)),
+                    new HashSet<Guid>())));
+            });
+        await sut.InitializeAsync();
+        await sut.BiometricUnlockAsync();
+        var previousRow = sut.Accounts[0];
+        sut.SetRealizedAccounts([previousRow]);
+
+        sut.OnEnteredBackground(lockImmediately: true);
+        Assert.False(context.State.IsUnlocked);
+        Assert.Empty(previousRow.Code);
+        Assert.Empty(sut.Accounts);
+
+        sut.OnReturnedToForeground();
+        await WaitUntilAsync(() => sut.Accounts.Count == accounts.Length && sut.Accounts[0].Code == "654321");
+        var row = sut.Accounts[0];
+        Assert.NotSame(previousRow, row);
+        sut.SetRealizedAccounts([row]);
+        var changes = new System.Collections.Concurrent.ConcurrentQueue<string?>();
+        row.PropertyChanged += (_, args) => changes.Enqueue(args.PropertyName);
+
+        await WaitUntilAsync(() => row.Code == "987654" && changes.Contains(nameof(MobileAccountItem.DisplayCode)),
+            TimeSpan.FromSeconds(5));
+        Assert.Contains(nameof(MobileAccountItem.RemainingSeconds), changes);
+        context.Authorization.Verify(value => value.TryUnlockWithHelloAsync(), Times.Exactly(2));
+    }
+
+    [Fact]
     public async Task OnReturnedToForeground_WhenGracePeriodExpired_LocksAndClearsAccountProjection()
     {
         var account = new Account(Guid.NewGuid(), "Example", ValidSecret, "user@example.test");
@@ -2621,9 +2697,7 @@ public sealed partial class MobileShellViewModelTests
         var secondAccount = new Account(Guid.NewGuid(), "Microsoft", ValidSecret, "bob");
         IReadOnlyList<Account> storedAccounts = [account, secondAccount];
         var context = CreateContext(isConfigured: true, storedAccounts);
-        context.Authorization
-            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
-            .ReturnsAsync(AuthorizationResult.Success);
+        using var sut = context.Sut;
         context.AccountManager
             .Setup(value => value.GetAllOtpEntriesSortedAsync())
             .ReturnsAsync(() => Result.Ok(storedAccounts));
@@ -2638,12 +2712,7 @@ public sealed partial class MobileShellViewModelTests
                         accountIds.Contains(value.ID)))
                     .ToArray())
             .ReturnsAsync(Result.Ok());
-        context.AccountTotp
-            .Setup(value => value.GenerateAsync(It.IsAny<Guid>()))
-            .ReturnsAsync(Result.Ok(new TotpGenerationResult("123456", 20, 30)));
-        await context.Sut.InitializeAsync();
-        context.Sut.UnlockPassword = "synthetic password";
-        await context.Sut.UnlockAsync();
+        await OpenAccountListWithRotatingCodesAsync(context);
 
         await context.Sut.BeginAddGroupAsync();
 
@@ -2689,6 +2758,7 @@ public sealed partial class MobileShellViewModelTests
         context.AccountManager.Verify(value => value.SaveGroupAsync(
             It.Is<AccountGroup>(group => group.Name == "Work" && group.Color == "#4F6BED"),
             It.Is<IReadOnlyCollection<Guid>>(ids => ids.SequenceEqual(new[] { account.ID }))));
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
 
         await context.Sut.BeginEditGroupAsync(created.Id);
         Assert.True(context.Sut.IsEditingGroup);
@@ -2710,6 +2780,7 @@ public sealed partial class MobileShellViewModelTests
         context.AccountManager.Verify(
             value => value.GetAllOtpEntriesSortedAsync(),
             Times.Once);
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
     [Fact]
@@ -2891,8 +2962,10 @@ public sealed partial class MobileShellViewModelTests
     }
 #endif
 
-    [Fact]
-    public async Task GroupEditor_DeletesGroupAfterConfirmationWithoutDeletingAccounts()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GroupEditor_DeletesGroupWithoutDeletingAccountsAndResumesCodes(bool canReload)
     {
         var group = new AccountGroup(Guid.NewGuid(), "Work", "#4F6BED");
         var account = new Account(
@@ -2903,19 +2976,26 @@ public sealed partial class MobileShellViewModelTests
             group: group);
         IReadOnlyList<Account> storedAccounts = [account];
         var context = CreateContext(isConfigured: true, storedAccounts);
+        using var sut = context.Sut;
+        var groupDeleted = false;
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.AccountManager
             .Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(() => Result.Ok(storedAccounts));
+            .ReturnsAsync(() => groupDeleted && !canReload
+                ? Result.Fail<IReadOnlyList<Account>>("Temporary vault read failure")
+                : Result.Ok(storedAccounts));
         context.AccountManager
             .Setup(value => value.DeleteGroupAsync(group.Id))
-            .Callback(() => storedAccounts = [account.WithGroup(null)])
+            .Callback(() =>
+            {
+                storedAccounts = [account.WithGroup(null)];
+                groupDeleted = true;
+            })
             .ReturnsAsync(Result.Ok());
-        context.AccountTotp
-            .Setup(value => value.GenerateAsync(It.IsAny<Guid>()))
-            .ReturnsAsync(Result.Ok(new TotpGenerationResult("123456", 20, 30)));
+        ConfigureRotatingTestCodes(context);
         await context.Sut.InitializeAsync();
         context.Sut.UnlockPassword = "synthetic password";
         await context.Sut.UnlockAsync();
@@ -2925,16 +3005,26 @@ public sealed partial class MobileShellViewModelTests
 
         Assert.True(context.Sut.IsDeleteGroupConfirmationVisible);
         Assert.Contains("Work", context.Sut.GroupDeletePrompt);
+        context.AccountTotp.Invocations.Clear();
 
         await context.Sut.ConfirmDeleteGroupAsync();
 
-        Assert.False(context.Sut.IsGroupEditorVisible);
-        Assert.False(context.Sut.HasGroups);
-        Assert.Null(Assert.Single(context.Sut.Accounts).Group);
+        Assert.True(sut.IsAccountListVisible);
+        Assert.True(context.State.IsUnlocked);
+        context.AccountTotp.Verify(value => value.GenerateManyAsync(
+            It.Is<IReadOnlyCollection<Guid>>(ids => ids.Contains(account.ID))), Times.Once);
+        var row = Assert.Single(sut.Accounts);
+        Assert.NotEmpty(row.Code);
+        if (canReload)
+        {
+            Assert.False(sut.HasGroups);
+            Assert.Null(row.Group);
+        }
         context.AccountManager.Verify(value => value.DeleteGroupAsync(group.Id), Times.Once);
         context.AccountManager.Verify(
             value => value.DeleteAsync(It.IsAny<Account>()),
             Times.Never);
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
     [Fact]
@@ -2991,18 +3081,13 @@ public sealed partial class MobileShellViewModelTests
     {
         var account = new Account(Guid.NewGuid(), "Example", ValidSecret, "user");
         var context = CreateContext(isConfigured: true, [account]);
-        context.Authorization
-            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
-            .Callback(context.State.Unlock)
-            .ReturnsAsync(AuthorizationResult.Success);
+        using var sut = context.Sut;
         context.AccountManager
             .Setup(value => value.UpdateAsync(
                 account,
                 It.Is<Account>(updated => updated.IsFavorite)))
             .ReturnsAsync(Result.Ok());
-        await context.Sut.InitializeAsync();
-        context.Sut.UnlockPassword = "synthetic password";
-        await context.Sut.UnlockAsync();
+        await OpenAccountListWithRotatingCodesAsync(context);
         var row = Assert.Single(context.Sut.Accounts);
         var changedProperties = new List<string?>();
         context.Sut.PropertyChanged += (_, args) => changedProperties.Add(args.PropertyName);
@@ -3018,6 +3103,7 @@ public sealed partial class MobileShellViewModelTests
         Assert.DoesNotContain(nameof(context.Sut.IsBusy), changedProperties);
         Assert.False(context.Sut.IsBusy);
         context.AccountManager.VerifyAll();
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
     [Fact]
@@ -3031,18 +3117,13 @@ public sealed partial class MobileShellViewModelTests
             isFavorite: true);
         var other = new Account(Guid.NewGuid(), "Other", ValidSecret, "other");
         var context = CreateContext(isConfigured: true, [favorite, other]);
-        context.Authorization
-            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
-            .Callback(context.State.Unlock)
-            .ReturnsAsync(AuthorizationResult.Success);
+        using var sut = context.Sut;
         context.AccountManager
             .Setup(value => value.UpdateAsync(
                 favorite,
                 It.Is<Account>(updated => !updated.IsFavorite)))
             .ReturnsAsync(Result.Ok());
-        await context.Sut.InitializeAsync();
-        context.Sut.UnlockPassword = "synthetic password";
-        await context.Sut.UnlockAsync();
+        await OpenAccountListWithRotatingCodesAsync(context);
         await context.Sut.ToggleFavoritesFilterAsync();
         var row = Assert.Single(context.Sut.Accounts);
 
@@ -3052,6 +3133,7 @@ public sealed partial class MobileShellViewModelTests
         Assert.False(context.Sut.HasFavoriteAccounts);
         Assert.Equal(2, context.Sut.Accounts.Count);
         Assert.Contains(context.Sut.Accounts, account => account.Id == favorite.ID && !account.IsFavorite);
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
     [Fact]
@@ -3464,33 +3546,57 @@ public sealed partial class MobileShellViewModelTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [InlineData(MobileQrScanStatus.Cancelled)]
+    [InlineData(MobileQrScanStatus.Failed)]
+    public async Task ImportQrImageAsync_WhenPickerDoesNotDecode_ReturnsWithoutImporting(MobileQrScanStatus status)
+    {
+        var context = CreateContext(isConfigured: true);
+        context.Authorization
+            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
+            .ReturnsAsync(AuthorizationResult.Success);
+        context.QrScanner.Setup(value => value.PickImageAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MobileQrScanResult(status, string.Empty));
+        await context.Sut.InitializeAsync();
+        context.Sut.UnlockPassword = "synthetic password";
+        await context.Sut.UnlockAsync();
+        await context.Sut.ShowSettingsAsync();
+
+        await context.Sut.ImportQrImageAsync();
+
+        Assert.False(context.Sut.IsBusy);
+        Assert.True(context.Sut.IsSettingsVisible);
+        Assert.False(context.Sut.IsQrImportResultVisible);
+        Assert.Equal(status == MobileQrScanStatus.Failed ? context.Strings.Get(MobileStringKeys.QrScanFailed) : string.Empty,
+            context.Sut.NotificationText);
+        context.QrScanner.Verify(value => value.PickImageAsync(It.IsAny<CancellationToken>()), Times.Once);
+        context.QrScanner.Verify(value => value.ScanAsync(It.IsAny<CancellationToken>()), Times.Never);
+        context.QrImport.VerifyNoOtherCalls();
+    }
+
     [Fact]
     public async Task ScanQrAsync_WhenImportSucceeds_ShowsLocalizedResult()
     {
         const string payload =
             "otpauth://totp/Example:user?secret=JBSWY3DPEHPK3PXP&issuer=Example";
         var importedId = Guid.NewGuid();
-        var context = CreateContext(
-            isConfigured: true,
-            [new Account(importedId, "Example", ValidSecret, "user")]);
-        context.Authorization
-            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
-            .Callback(context.State.Unlock)
-            .ReturnsAsync(AuthorizationResult.Success);
+        var storedAccounts = new List<Account>();
+        var context = CreateContext(isConfigured: true, storedAccounts);
+        using var sut = context.Sut;
         context.QrScanner.Setup(value => value.ScanAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(MobileQrScanResult.Successful(payload));
         context.QrImport.Setup(value => value.ImportWithConflictResolutionAsync(
                 payload,
                 It.IsAny<Func<QrAccountImportPreview, CancellationToken, Task<QrAccountImportResolution?>>>(),
                 It.IsAny<CancellationToken>()))
+            .Callback(() => storedAccounts.Add(new Account(importedId, "Example", ValidSecret, "user")))
             .ReturnsAsync(Result.Ok(new QrAccountImportOutcome(
                 QrAccountImportStatus.Added,
                 importedId,
                 "Example",
                 "user")));
-        await context.Sut.InitializeAsync();
-        context.Sut.UnlockPassword = "synthetic password";
-        await context.Sut.UnlockAsync();
+        await OpenAccountListWithRotatingCodesAsync(context);
         context.Sut.SearchText = "temporarily hidden";
 
         await context.Sut.ScanQrAsync();
@@ -3506,6 +3612,8 @@ public sealed partial class MobileShellViewModelTests
 
         Assert.False(context.Sut.IsQrImportResultVisible);
         Assert.Empty(context.Sut.QrImportResultText);
+        Assert.Equal(importedId, Assert.Single(sut.Accounts).Id);
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
     [Fact]
@@ -3682,11 +3790,9 @@ public sealed partial class MobileShellViewModelTests
     {
         const string payload =
             "otpauth://totp/Example:user?secret=JBSWY3DPEHPK3PXP&issuer=Example";
-        var context = CreateContext(isConfigured: true);
-        context.Authorization
-            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
-            .Callback(context.State.Unlock)
-            .ReturnsAsync(AuthorizationResult.Success);
+        var existing = new Account(Guid.NewGuid(), "Example", ValidSecret, "user");
+        var context = CreateContext(isConfigured: true, [existing]);
+        using var sut = context.Sut;
         context.QrScanner.Setup(value => value.ScanAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(MobileQrScanResult.Successful(payload));
         var conflictRequested = new TaskCompletionSource(
@@ -3720,9 +3826,7 @@ public sealed partial class MobileShellViewModelTests
                     "Example",
                     "user"));
             });
-        await context.Sut.InitializeAsync();
-        context.Sut.UnlockPassword = "synthetic password";
-        await context.Sut.UnlockAsync();
+        await OpenAccountListWithRotatingCodesAsync(context);
 
         var scanTask = context.Sut.ScanQrAsync();
         await conflictRequested.Task.WaitAsync(
@@ -3732,6 +3836,7 @@ public sealed partial class MobileShellViewModelTests
         await WaitUntilAsync(() => context.Sut.MigrationImport.HasSelectedFile);
         context.Sut.MigrationImport.ReviewFileCommand.Execute(null);
         await WaitUntilAsync(() => context.Sut.IsExternalImportReviewVisible);
+        context.AccountTotp.Invocations.Clear();
         context.Sut.ExternalImportReview!.CancelCommand.Execute(null);
         await scanTask.WaitAsync(
             TimeSpan.FromSeconds(2),
@@ -3740,6 +3845,9 @@ public sealed partial class MobileShellViewModelTests
         Assert.False(context.Sut.IsQrImportResolutionVisible);
         Assert.False(context.Sut.IsQrImportResultVisible);
         Assert.Empty(context.Sut.QrImportResultText);
+        context.AccountTotp.Verify(value => value.GenerateManyAsync(
+            It.Is<IReadOnlyCollection<Guid>>(ids => ids.Contains(existing.ID))), Times.Once);
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
     [Fact]
@@ -4132,11 +4240,9 @@ public sealed partial class MobileShellViewModelTests
     public async Task ImportBackupAsync_AutomaticBackup_UsesMasterPasswordSnapshotReader()
     {
         var importedAccount = new Account(Guid.NewGuid(), "Example", ValidSecret, "user");
-        var context = CreateContext(isConfigured: true);
-        context.Authorization
-            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
-            .Callback(context.State.Unlock)
-            .ReturnsAsync(AuthorizationResult.Success);
+        var storedAccounts = new List<Account>();
+        var context = CreateContext(isConfigured: true, storedAccounts);
+        using var sut = context.Sut;
         context.Documents.Setup(value => value.OpenEncryptedBackupAsync(
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MobileReadableDocument(
@@ -4151,12 +4257,11 @@ public sealed partial class MobileShellViewModelTests
                 It.IsAny<IReadOnlyList<Account>>(),
                 It.IsAny<Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>>>(),
                 It.IsAny<CancellationToken>()))
+            .Callback(() => storedAccounts.Add(importedAccount))
             .ReturnsAsync(Result.Ok(new AccountImportOutcome(
                 AccountImportStatus.Completed,
                 Added: 1)));
-        await context.Sut.InitializeAsync();
-        context.Sut.UnlockPassword = "synthetic password";
-        await context.Sut.UnlockAsync();
+        await OpenAccountListWithRotatingCodesAsync(context);
         await context.Sut.ShowSettingsAsync();
         context.Sut.ImportPassword = "master-password";
 
@@ -4170,6 +4275,9 @@ public sealed partial class MobileShellViewModelTests
             It.IsAny<string>(),
             It.IsAny<Stream>(),
             It.IsAny<CancellationToken>()), Times.Never);
+        await sut.ShowAccountsAsync();
+        Assert.Equal(importedAccount.ID, Assert.Single(sut.Accounts).Id);
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
     [Fact]
@@ -4367,8 +4475,11 @@ public sealed partial class MobileShellViewModelTests
         context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
     }
 
-    [Fact]
-    public async Task ImportAccountFileAsync_MixedDesktopAndroidScenario_UsesPerAccountResolution()
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task ImportAccountFileAsync_MixedDesktopAndroidScenario_ResolvesOrReturnsToLiveList(bool fromSettings, bool cancel)
     {
         var currentAccounts = await LoadScenarioFixtureAsync("mixed-account-current-v3.json");
         var olderAccounts = await LoadScenarioFixtureAsync("mixed-account-older.json");
@@ -4377,10 +4488,7 @@ public sealed partial class MobileShellViewModelTests
             olderPath, global::Xunit.TestContext.Current.CancellationToken);
         var workingAccounts = currentAccounts.ToList();
         var context = CreateContext(isConfigured: true, accounts: workingAccounts);
-        context.Authorization
-            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
-            .Callback(context.State.Unlock)
-            .ReturnsAsync(AuthorizationResult.Success);
+        using var sut = context.Sut;
         context.Documents.Setup(value => value.OpenAccountImportAsync(
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => new MobileReadableDocument(
@@ -4416,10 +4524,8 @@ public sealed partial class MobileShellViewModelTests
                 sharedImport.ImportWithConflictResolutionAsync(imported, resolve, token));
         TestUtilities.ImportReviewTestActions.BridgeDetectedRead(context.ExportService.Object);
         TestUtilities.ImportReviewTestActions.ReviewFirstSelectedFile(context.Sut.MigrationImport);
-        await context.Sut.InitializeAsync();
-        context.Sut.UnlockPassword = "synthetic password";
-        await context.Sut.UnlockAsync();
-        await context.Sut.ShowSettingsAsync();
+        await OpenAccountListWithRotatingCodesAsync(context);
+        if (fromSettings) await context.Sut.ShowSettingsAsync();
 
         var importTask = context.Sut.ImportAccountFileAsync();
         await WaitUntilAsync(() => context.Sut.IsExternalImportReviewVisible);
@@ -4430,6 +4536,19 @@ public sealed partial class MobileShellViewModelTests
         Assert.Equal(1, review.DuplicateCount);
         var conflict = Assert.Single(review.Rows, row => row.IsConflict);
         Assert.Contains("Scenario Collision", conflict.Identity);
+        if (cancel)
+        {
+            context.AccountTotp.Invocations.Clear();
+            review.CancelCommand.Execute(null);
+            await importTask;
+
+            Assert.True(context.Sut.IsAccountListVisible);
+            Assert.Equal(currentAccounts, workingAccounts);
+            context.AccountTotp.Verify(value => value.GenerateManyAsync(
+                It.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == currentAccounts.Count)), Times.Once);
+            await AssertDisplayedCodesKeepRefreshingAsync(sut);
+            return;
+        }
         conflict.IsReplace = true;
         Assert.Equal(2, review.ImportCount);
         review.ImportCommand.Execute(null);
@@ -4454,6 +4573,9 @@ public sealed partial class MobileShellViewModelTests
         Assert.Equal("1", context.Sut.ImportAccountsUnchangedCount);
         Assert.True(context.Sut.IsQrImportResultVisible);
         Assert.Empty(context.Sut.NotificationText);
+        await sut.DismissQrImportResultAsync();
+        if (fromSettings) await sut.ShowAccountsAsync();
+        await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
     [Fact]
@@ -5884,6 +6006,83 @@ public sealed partial class MobileShellViewModelTests
             It.Is<IReadOnlyCollection<Guid>>(ids => ids.Any(id => id != edited.ID))), Times.Never);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SaveAccountAsync_ResumesStoppedCountdownForAllRows(bool changePeriod)
+    {
+        var edited = new Account(Guid.NewGuid(), "Alpha", ValidSecret, "edited");
+        var neighbor = new Account(Guid.NewGuid(), "Beta", ValidSecret, "neighbor");
+        var stored = new List<Account> { edited, neighbor };
+        var context = CreateContext(isConfigured: true, stored);
+        using var sut = context.Sut;
+        context.Authorization.Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock).ReturnsAsync(AuthorizationResult.Success);
+        context.AccountManager.Setup(value => value.UpdateAsync(edited, It.IsAny<Account>()))
+            .Callback<Account, Account>((_, updated) => stored[0] = updated).ReturnsAsync(Result.Ok());
+        var currentCode = "123456";
+        context.AccountTotp.Setup(value => value.GenerateManyAsync(It.IsAny<IReadOnlyCollection<Guid>>()))
+            .Returns((IReadOnlyCollection<Guid> ids) => Task.FromResult(Result.Ok(new AccountTotpGenerationBatch(
+                stored.Where(account => ids.Contains(account.ID)).ToDictionary(account => account.ID,
+                    account => new TotpGenerationResult(currentCode, 20, account.PeriodSeconds)),
+                new HashSet<Guid>()))));
+        await sut.InitializeAsync();
+        sut.UnlockPassword = "synthetic password";
+        await sut.UnlockAsync();
+        var editedRow = sut.Accounts.Single(account => account.Id == edited.ID);
+        var neighborRow = sut.Accounts.Single(account => account.Id == neighbor.ID);
+        await sut.BeginEditForAccountAsync(editedRow);
+        sut.EditorAccountName = "updated";
+        if (changePeriod) sut.EditorPeriodSeconds = 60;
+        // Let the next refresh tick see that the list is hidden and exit.
+        await Task.Delay(TimeSpan.FromMilliseconds(1300), global::Xunit.TestContext.Current.CancellationToken);
+        currentCode = "654321";
+        context.AccountTotp.Invocations.Clear();
+
+        await sut.SaveAccountAsync();
+
+        Assert.True(sut.IsAccountListVisible);
+        Assert.Equal("654321", editedRow.Code);
+        Assert.Equal("654321", neighborRow.Code);
+        Assert.Equal(changePeriod ? 60 : edited.PeriodSeconds, editedRow.PeriodSeconds);
+        context.AccountTotp.Verify(value => value.GenerateManyAsync(
+            It.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 2 && ids.Contains(edited.ID) && ids.Contains(neighbor.ID))), Times.Once);
+        await WaitUntilAsync(() => editedRow.RemainingSeconds < 20 && neighborRow.RemainingSeconds < 20);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SaveAccountAsync_ManualAddStartsOrRestartsCountdown(bool hasExistingAccount)
+    {
+        var stored = new List<Account>();
+        if (hasExistingAccount) stored.Add(new Account(Guid.NewGuid(), "Alpha", ValidSecret));
+        var context = CreateContext(isConfigured: true, stored);
+        using var sut = context.Sut;
+        context.Authorization.Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock).ReturnsAsync(AuthorizationResult.Success);
+        context.AccountManager.Setup(value => value.AddNewAsync(It.IsAny<Account>()))
+            .Callback<Account>(stored.Add).ReturnsAsync(Result.Ok());
+        await sut.InitializeAsync();
+        sut.UnlockPassword = "synthetic password";
+        await sut.UnlockAsync();
+        await sut.BeginAddAsync();
+        sut.EditorIssuer = "Beta";
+        sut.EditorSecret = ValidSecret;
+        if (hasExistingAccount)
+            await Task.Delay(TimeSpan.FromMilliseconds(1300), global::Xunit.TestContext.Current.CancellationToken);
+        context.AccountTotp.Invocations.Clear();
+
+        await sut.SaveAccountAsync();
+
+        Assert.True(sut.IsAccountListVisible);
+        Assert.Equal(hasExistingAccount ? 2 : 1, sut.Accounts.Count);
+        Assert.All(sut.Accounts, row => Assert.Equal("123456", row.Code));
+        context.AccountTotp.Verify(value => value.GenerateManyAsync(
+            It.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == stored.Count)), Times.Once);
+        await WaitUntilAsync(() => sut.Accounts.All(row => row.RemainingSeconds < 20));
+    }
+
     [Fact]
     public async Task SaveAccountAsync_WithUnsupportedPeriod_DoesNotPersistAccount()
     {
@@ -6386,7 +6585,8 @@ public sealed partial class MobileShellViewModelTests
         IDiagnosticEnvironmentProvider? diagnosticEnvironment = null,
         ILogger<MobileShellViewModel>? logger = null,
         IGitHubIssueReporter? gitHubIssueReporter = null,
-        IApplicationStorageLocations? storageLocations = null)
+        IApplicationStorageLocations? storageLocations = null,
+        IMobileAccountLayoutPreference? accountLayoutPreference = null)
     {
         accounts ??= [];
         var state = new AuthorizationState();
@@ -6525,7 +6725,8 @@ public sealed partial class MobileShellViewModelTests
             logger: logger,
             gitHubIssueReporter: gitHubIssueReporter,
             storageLocations: storageLocations is null ? null : new TOTP.Avalonia.Shared.Storage.StorageLocationsViewModel(
-                storageLocations, clipboard.Object, strings.Get));
+                storageLocations, clipboard.Object, strings.Get),
+            accountLayoutPreference: accountLayoutPreference);
         return new TestContext(
             sut,
             state,

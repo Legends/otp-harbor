@@ -19,9 +19,21 @@ public static class ReviewStringKeys
     public const string Invalid = global::TOTP.Localization.CommonStringKeys.ImportReviewInvalid;
     public const string All = global::TOTP.Localization.CommonStringKeys.ImportReviewAll;
     public const string ImportCount = global::TOTP.Localization.CommonStringKeys.ImportReviewImportCount;
+    public const string ImportOne = global::TOTP.Localization.CommonStringKeys.ImportReviewImportOne;
     public const string Unresolved = global::TOTP.Localization.CommonStringKeys.ImportReviewUnresolved;
+    public const string UnresolvedOne = global::TOTP.Localization.CommonStringKeys.ImportReviewUnresolvedOne;
+    public const string CompareAlgorithm = global::TOTP.Localization.CommonStringKeys.ImportReviewCompareAlgorithm;
+    public const string CompareDigits = global::TOTP.Localization.CommonStringKeys.ImportReviewCompareDigits;
+    public const string ComparePeriod = global::TOTP.Localization.CommonStringKeys.ImportReviewComparePeriod;
+    public const string PeriodValue = global::TOTP.Localization.CommonStringKeys.ImportReviewPeriodValue;
+    public const string ReplaceHelp = global::TOTP.Localization.CommonStringKeys.ImportReviewReplaceHelp;
+    public const string KeepBothHelp = global::TOTP.Localization.CommonStringKeys.ImportReviewKeepBothHelp;
+    public const string SkipHelp = global::TOTP.Localization.CommonStringKeys.ImportReviewSkipHelp;
+    public const string SkipEntryHelp = global::TOTP.Localization.CommonStringKeys.ImportReviewSkipEntryHelp;
     public const string Excluded = global::TOTP.Localization.CommonStringKeys.ImportReviewExcluded;
-    public const string SelectedCount = global::TOTP.Localization.CommonStringKeys.ImportReviewSelectedCount;
+    public const string ApplyToAll = global::TOTP.Localization.CommonStringKeys.ImportReviewApplyToAll;
+    public const string BulkHint = global::TOTP.Localization.CommonStringKeys.ImportReviewBulkHint;
+    public const string KeepExisting = global::TOTP.Localization.CommonStringKeys.ImportReviewKeepExisting;
     public const string Search = global::TOTP.Localization.CommonStringKeys.ImportReviewSearch;
     public const string Filter = global::TOTP.Localization.CommonStringKeys.ImportReviewFilter;
     public const string Apply = global::TOTP.Localization.CommonStringKeys.ImportReviewApply;
@@ -83,5 +95,16 @@ public static class ReviewStringKeys
     {
         AccountImportConflictAction.Replace => Replace, AccountImportConflictAction.KeepBoth => KeepBoth, _ => Skip
     };
-    public static IReadOnlyList<string> AllKeys { get; } = [ ExcludedTrashed, BackupChoicesHelp, ImportNewOne, ImportNewMany, OnlyDuplicates, EarlierExport, EarlierDescription, StepSource, StepExport, StepReview, StepImport, ExcludedNonOtp, Changes, FieldIssuer, FieldAccount, FieldSecret, FieldAlgorithm, FieldDigits, FieldPeriod, FieldFavorite, FieldGroups, Breadcrumb, Title, Description, Summary, Total, Ready, Conflicts, Duplicates, Unsupported, Invalid, All, ImportCount, Unresolved, Excluded, SelectedCount, Search, Filter, Apply, Back, Cancel, Account, Issue, Existing, Incoming, Action, NoResults, CategoryCount, Identity, Parameters, ExistingParameters, NoExisting, ExactDuplicate, NewAccount, SecretDiffers, LabelDiffers, IssuerDiffers, AccountNameDiffers, ParametersDiffer, SecretDescription, ChangeDescription, DuplicateDescription, ReadyDescription, ChooseAction, Replace, KeepBoth, Skip, Add, Steps, ChoicesHelp ];
+    public static IReadOnlyList<string> AllKeys { get; } =
+    [
+        ExcludedTrashed, BackupChoicesHelp, ImportNewOne, ImportNewMany, OnlyDuplicates, EarlierExport, EarlierDescription,
+        StepSource, StepExport, StepReview, StepImport, ExcludedNonOtp, Changes, FieldIssuer, FieldAccount, FieldSecret,
+        FieldAlgorithm, FieldDigits, FieldPeriod, FieldFavorite, FieldGroups, Breadcrumb, Title, Description, Summary, Total,
+        Ready, Conflicts, Duplicates, Unsupported, Invalid, All, ImportCount, ImportOne, Unresolved, UnresolvedOne,
+        Excluded, ApplyToAll, BulkHint, KeepExisting, Search, Filter, Apply, Back, Cancel, Account, Issue, Existing, Incoming,
+        Action, NoResults, CategoryCount, Identity, Parameters, ExistingParameters, NoExisting, ExactDuplicate, NewAccount,
+        SecretDiffers, LabelDiffers, IssuerDiffers, AccountNameDiffers, ParametersDiffer, SecretDescription, ChangeDescription,
+        DuplicateDescription, ReadyDescription, ChooseAction, Replace, KeepBoth, Skip, Add, Steps, ChoicesHelp,
+        CompareAlgorithm, CompareDigits, ComparePeriod, PeriodValue, ReplaceHelp, KeepBothHelp, SkipHelp, SkipEntryHelp
+    ];
 }

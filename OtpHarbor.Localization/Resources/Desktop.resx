@@ -454,7 +454,7 @@
   <data name="DataBackupHelp" xml:space="preserve"><value>Create a password-protected backup and configure automatic backups for recovery.</value></data>
   <data name="DataBackupManualTitle" xml:space="preserve"><value>Manual backup</value></data>
   <data name="DataBackupManualHelp" xml:space="preserve"><value>Create a portable, encrypted backup of all accounts. Keep the backup and password separately.</value></data>
-  <data name="DataBackupAutomaticHelp" xml:space="preserve"><value>Save encrypted recovery copies whenever your vault changes.</value></data>
+  <data name="DataBackupAutomaticHelp" xml:space="preserve"><value>When enabled, OTP Harbor creates an encrypted recovery copy after changes to your vault are saved.</value></data>
   <data name="DataBackupPasswordNotice" xml:space="preserve"><value>Backups require the master password used when they were created. OTP Harbor cannot recover that password.</value></data>
   <data name="DataBackupLocation" xml:space="preserve"><value>Backup location</value></data>
   <data name="DataBackupLocalFolder" xml:space="preserve"><value>Local folder</value></data>

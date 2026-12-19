@@ -133,6 +133,7 @@ public sealed partial class MobileShellViewModel :
     private readonly MobileAsyncCommand _cancelDeleteCommand;
     private readonly MobileAsyncCommand _scanQrCommand;
     private readonly MobileAsyncCommand _importGoogleQrCommand;
+    private readonly MobileAsyncCommand _importQrImageCommand;
     private readonly MobileAsyncCommand _skipAllQrConflictsCommand;
     private readonly MobileAsyncCommand _replaceAllQrConflictsCommand;
     private readonly MobileAsyncCommand _keepBothAllQrConflictsCommand;
@@ -323,7 +324,8 @@ public sealed partial class MobileShellViewModel :
         ILogger<MobileShellViewModel>? logger = null,
         IGitHubIssueReporter? gitHubIssueReporter = null,
         StorageLocationsViewModel? storageLocations = null,
-        TOTP.Avalonia.Shared.About.AboutViewModel? about = null)
+        TOTP.Avalonia.Shared.About.AboutViewModel? about = null,
+        IMobileAccountLayoutPreference? accountLayoutPreference = null)
     {
         _authorization = authorization ?? throw new ArgumentNullException(nameof(authorization));
         StorageLocations = storageLocations;
@@ -357,6 +359,9 @@ public sealed partial class MobileShellViewModel :
         _diagnosticEnvironment = diagnosticEnvironment;
         _gitHubIssueReporter = gitHubIssueReporter;
         _logger = logger ?? NullLogger<MobileShellViewModel>.Instance;
+        _accountLayoutPreference = accountLayoutPreference;
+        _selectExpandedAccountLayoutCommand = new MobileAsyncCommand(() => SelectAccountLayoutAsync(true), CanSelectAccountLayout);
+        _selectCompactAccountLayoutCommand = new MobileAsyncCommand(() => SelectAccountLayoutAsync(false), CanSelectAccountLayout);
         _brandIconResolver.CatalogChanged += BrandCatalogChanged;
         if (_automaticBackup is not null)
             _automaticBackup.StatusChanged += AutomaticBackupStatusChanged;
@@ -547,6 +552,9 @@ public sealed partial class MobileShellViewModel :
         _importGoogleQrCommand = new MobileAsyncCommand(
             ImportGoogleQrAsync,
             () => IsSettingsVisible && !IsBusy);
+        _importQrImageCommand = new MobileAsyncCommand(
+            ImportQrImageAsync,
+            () => IsSettingsVisible && !IsBusy);
         _skipAllQrConflictsCommand = new MobileAsyncCommand(
             () => SelectAllQrConflictsAsync(QrAccountConflictDecision.Skip),
             () => IsQrImportResolutionVisible && HasQrImportConflicts);
@@ -599,7 +607,7 @@ public sealed partial class MobileShellViewModel :
             ImportAccountFileAsync,
             CanImportAccountFile);
         MigrationImport = new TOTP.Avalonia.Shared.Import.AuthenticatorImportViewModel(
-            _strings.Get, _importAccountFileCommand, _importGoogleQrCommand);
+            _strings.Get, _importAccountFileCommand, _importGoogleQrCommand, _importQrImageCommand);
         MigrationImport.PropertyChanged += MigrationImportPropertyChanged;
         _importBrandIconsCommand = new MobileAsyncCommand(
             ImportBrandIconsAsync,
@@ -2246,6 +2254,8 @@ public sealed partial class MobileShellViewModel :
     public string NoSearchResultsText => Get(MobileStringKeys.NoSearchResults);
     public string AccountSwipeHintText => Get(MobileStringKeys.AccountSwipeHint);
     public string ScanQrText => Get(MobileStringKeys.ScanQr);
+    public string FormatAccountTimeRemaining(int seconds) =>
+        string.Format(_strings.Culture, Get(MobileStringKeys.AccountTimeRemaining), seconds);
     public string ImportExportText => Get(MobileStringKeys.ImportExport);
     public string ImportSectionText => Get(MobileStringKeys.ImportSection);
     public string ExportSectionText => Get(MobileStringKeys.ExportSection);
@@ -2499,6 +2509,7 @@ public sealed partial class MobileShellViewModel :
                 return;
             }
 
+            await LoadAccountLayoutAsync();
             ClearNotification();
             if (_authorization.State.IsConfigured && !_settings.Current.AppLockEnabled)
             {
@@ -3485,7 +3496,9 @@ public sealed partial class MobileShellViewModel :
 
     public Task ImportGoogleQrAsync() => ScanQrCoreAsync(fromSettings: true);
 
-    private async Task ScanQrCoreAsync(bool fromSettings)
+    public Task ImportQrImageAsync() => ScanQrCoreAsync(fromSettings: true, imageOnly: true);
+
+    private async Task ScanQrCoreAsync(bool fromSettings, bool imageOnly = false)
     {
         if (fromSettings
             ? !IsSettingsVisible || IsBusy
@@ -3500,7 +3513,9 @@ public sealed partial class MobileShellViewModel :
         using var operation = BeginSensitiveOperation();
         try
         {
-            var scanned = await _qrScanner.ScanAsync(operation.Token);
+            var scanned = imageOnly
+                ? await _qrScanner.PickImageAsync(operation.Token)
+                : await _qrScanner.ScanAsync(operation.Token);
             if (scanned.Status == MobileQrScanStatus.Cancelled) return;
             if (scanned.Status == MobileQrScanStatus.Unavailable)
             {
@@ -3599,6 +3614,7 @@ public sealed partial class MobileShellViewModel :
             CancelQrImportReview();
             CompleteImportConfirmation(false);
             IsBusy = false;
+            ResumeCodeRefreshIfStopped();
             TryStartAutomaticBiometricUnlock();
         }
     }
@@ -4194,6 +4210,7 @@ public sealed partial class MobileShellViewModel :
             CompleteImportConfirmation(false);
             CompleteBackupConflictResolution(null);
             IsBusy = false;
+            ResumeCodeRefreshIfStopped();
             TryStartAutomaticBiometricUnlock();
         }
     }
@@ -4575,6 +4592,7 @@ public sealed partial class MobileShellViewModel :
         finally
         {
             IsBusy = false;
+            ResumeCodeRefreshIfStopped();
         }
     }
 
@@ -4903,13 +4921,15 @@ public sealed partial class MobileShellViewModel :
                 || existing.Algorithm != updated.Algorithm
                 || existing.Digits != updated.Digits;
             ApplySavedAccount(updated);
-            if (refreshCode)
+            // If refresh stopped while editing, returning to the list will refresh every row once.
+            if (refreshCode && _codeLifetime is not null)
                 await RefreshSavedAccountCodeAsync(savedId);
 #if DEBUG
-            TraceCodeRefresh(refreshCode ? "save-targeted-refresh" : "save-metadata-only");
+            TraceCodeRefresh(refreshCode ? "save-totp-updated" : "save-metadata-only");
 #endif
             ClearEditor();
             IsEditorVisible = false;
+            ResumeCodeRefreshIfStopped();
             RequestAccountReveal(savedId);
             SetSuccess(iconPreferenceSaved
                 ? MobileStringKeys.AccountSaved
@@ -4933,9 +4953,7 @@ public sealed partial class MobileShellViewModel :
         ClearEditor();
         IsEditorVisible = false;
         ClearNotification();
-        // Returning from an external picker may have left refresh stopped while the editor was visible.
-        if (_codeLifetime is null && _backgroundedAtTimestamp is null && !_disposed && _authorization.State.IsUnlocked)
-            StartCodeRefresh();
+        ResumeCodeRefreshIfStopped();
         return Task.CompletedTask;
     }
 
@@ -5151,6 +5169,11 @@ public sealed partial class MobileShellViewModel :
     public void SetRealizedAccounts(IReadOnlyCollection<MobileAccountItem> realizedAccounts)
     {
         ArgumentNullException.ThrowIfNull(realizedAccounts);
+        if (realizedAccounts.Count == 0)
+        {
+            _realizedAccountIds.Clear();
+            return;
+        }
         if (!IsAccountListVisible || _isAccountListScrolling || Accounts.Count <= FullListCodeRefreshLimit) return;
 
         var realizedIds = realizedAccounts
@@ -5171,7 +5194,8 @@ public sealed partial class MobileShellViewModel :
         CloseAccountBrandIconPicker();
         if (!_authorization.State.IsUnlocked || _disposed) return;
 
-        CancelCodeRefresh();
+        // A brief background trip can leave the same native rows on screen without another layout.
+        CancelCodeRefresh(resetRealizedAccounts: false);
         ClearQrImage();
         if (!IsAppLockEnabled)
         {
@@ -5699,6 +5723,13 @@ public sealed partial class MobileShellViewModel :
         }
     }
 
+    private void ResumeCodeRefreshIfStopped()
+    {
+        if (_codeLifetime is null && _backgroundedAtTimestamp is null
+            && _authorization.State.IsUnlocked && IsAccountListVisible)
+            StartCodeRefresh();
+    }
+
     private void StartCodeRefresh(Guid? initialAccountId = null, bool refreshImmediately = true)
     {
         StopCodeRefresh();
@@ -5983,7 +6014,7 @@ public sealed partial class MobileShellViewModel :
         _ = BiometricUnlockAsync();
     }
 
-    private void CancelCodeRefresh()
+    private void CancelCodeRefresh(bool resetRealizedAccounts = true)
     {
         StopCodeRefresh();
         foreach (var account in _allAccounts)
@@ -5993,7 +6024,7 @@ public sealed partial class MobileShellViewModel :
                 && (_realizedAccountIds.Contains(account.Id)
                     || Accounts.Count <= FullListCodeRefreshLimit));
         }
-        _realizedAccountIds.Clear();
+        if (resetRealizedAccounts) _realizedAccountIds.Clear();
     }
 
     private void StopCodeRefresh()
@@ -7269,6 +7300,7 @@ public sealed partial class MobileShellViewModel :
         _cancelDeleteCommand.NotifyCanExecuteChanged();
         _scanQrCommand.NotifyCanExecuteChanged();
         _importGoogleQrCommand.NotifyCanExecuteChanged();
+        _importQrImageCommand.NotifyCanExecuteChanged();
         _skipAllQrConflictsCommand.NotifyCanExecuteChanged();
         _replaceAllQrConflictsCommand.NotifyCanExecuteChanged();
         _keepBothAllQrConflictsCommand.NotifyCanExecuteChanged();
@@ -7300,6 +7332,8 @@ public sealed partial class MobileShellViewModel :
         _selectSystemThemeCommand.NotifyCanExecuteChanged();
         _selectDarkThemeCommand.NotifyCanExecuteChanged();
         _selectLightThemeCommand.NotifyCanExecuteChanged();
+        _selectExpandedAccountLayoutCommand.NotifyCanExecuteChanged();
+        _selectCompactAccountLayoutCommand.NotifyCanExecuteChanged();
     }
 
     private void NotifyThemeSelectionChanged()
@@ -7400,6 +7434,10 @@ public sealed partial class MobileShellViewModel :
         nameof(ApplyUnlockMethodText),
         nameof(ShowNextTokenText),
         nameof(ShowNextTokenHelpText),
+        nameof(AccountLayoutText),
+        nameof(ExpandedAccountLayoutText),
+        nameof(CompactAccountLayoutText),
+        nameof(NextAccountTokenText),
         nameof(AllowScreenshotsText),
         nameof(AllowScreenshotsHelpText),
         nameof(CodesText),

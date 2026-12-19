@@ -68,14 +68,26 @@ public sealed partial class MainWindowSmokeTests
             Assert.Single(header.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>(),
                 path => !path.GetVisualAncestors().OfType<SymbolIcon>().Any());
             var status = Named<TextBlock>(card, "AutomaticBackupHealthStatus");
-            Assert.False(card.IsExpanded);
+            Assert.True(card.IsExpanded);
             Assert.Equal(localization.GetString(AvaloniaStringKeys.AutomaticBackupHealthUpToDate), status.Text);
             Assert.True(model.IsAutomaticBackupHealthy);
             Assert.Equal(HorizontalAlignment.Stretch, card.HorizontalAlignment);
             Assert.InRange(Math.Abs(header.Bounds.Width - card.Bounds.Width), 0, 2);
             Assert.True(header.Bounds.Height >= 48);
-            PreviewBackupHealth(card, culture + "-collapsed");
+            var headerBackground = Named<Border>(header, "BackupHealthHeaderBackground");
+            header.BringIntoView();
+            window.UpdateLayout();
+            window.MouseMove(header.TranslatePoint(new Point(header.Bounds.Width / 2, header.Bounds.Height / 2), window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(header.IsPointerOver);
+            Assert.Equal(0, Assert.IsAssignableFrom<ISolidColorBrush>(headerBackground.Background).Color.A);
+            window.MouseMove(new Point(-1, -1));
+
             header.Focus();
+            window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            Assert.False(card.IsExpanded);
+            PreviewBackupHealth(card, culture + "-collapsed");
             window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
             window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
             window.UpdateLayout();

@@ -31,7 +31,7 @@
         <Style Selector="TextBlock.review-count.duplicate"><Setter Property="Foreground" Value="{DynamicResource BrushAccent}" /></Style>
         <Style Selector="TextBlock.review-count.invalid"><Setter Property="Foreground" Value="{DynamicResource BrushDanger}" /></Style>
         <Style Selector="ComboBox"><Setter Property="MinHeight" Value="44" /><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
-        <Style Selector="Button"><Setter Property="MinHeight" Value="44" /><Setter Property="FontSize" Value="14" /></Style>
+        <Style Selector="Button"><Setter Property="MinHeight" Value="44" /><Setter Property="FontSize" Value="14" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
         <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
             <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
         </Style>
@@ -98,16 +98,20 @@
             <TextBlock FontSize="12" Foreground="{DynamicResource BrushWarning}" IsVisible="{Binding HasExcluded}" Text="{Binding ExcludedText}" />
         </StackPanel>
                 <TextBox PlaceholderText="{Binding SearchText}" Text="{Binding Search, Mode=TwoWay}" MinHeight="44" automation:AutomationProperties.Name="{Binding SearchText}" />
-                <StackPanel Spacing="8">
+                <StackPanel Classes="review-bulk" Spacing="8" IsVisible="{Binding ShowBulkResolution}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                        <TextBlock Text="{Binding SelectionText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ApplyToAllText}" VerticalAlignment="Center" />
                         <ToggleSwitch Grid.Column="1" Classes="mobile-switch" OnContent="{x:Null}" OffContent="{x:Null}" MinWidth="48" MinHeight="48"
-                                      automation:AutomationProperties.Name="{Binding SelectionText}"
-                                      IsEnabled="{Binding HasSelectableConflicts}" IsChecked="{Binding AllVisibleSelected, Mode=TwoWay}" />
+                                      automation:AutomationProperties.Name="{Binding ApplyToAllText}"
+                                      IsChecked="{Binding ApplyToAll, Mode=TwoWay}" />
                     </Grid>
-                    <ComboBox IsEnabled="{Binding HasSelection}" ItemsSource="{Binding Actions}" SelectedItem="{Binding BulkAction, Mode=TwoWay}" PlaceholderText="{Binding ApplyText}" automation:AutomationProperties.Name="{Binding ApplyText}">
-                        <ComboBox.ItemTemplate><DataTemplate x:DataType="review:ImportReviewViewModel+ActionOption"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                    <ComboBox Classes="review-bulk-action" IsVisible="{Binding ShowBulkOptions}" ItemsSource="{Binding Actions}" SelectedItem="{Binding BulkAction, Mode=TwoWay}" PlaceholderText="{Binding ApplyText}" automation:AutomationProperties.Name="{Binding ApplyText}">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="review:ImportReviewViewModel+ActionOption"><TextBlock Text="{Binding BulkName}" /></DataTemplate></ComboBox.ItemTemplate>
                     </ComboBox>
+                    <Grid Classes="review-bulk-hint" IsVisible="{Binding ShowBulkOptions}" ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <controls:SymbolIcon Kind="Information" IconSize="14" VerticalAlignment="Top" Foreground="{DynamicResource BrushAccentForeground}" />
+                        <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource BrushAccentForeground}" Text="{Binding BulkHintText}" />
+                    </Grid>
                 </StackPanel>
 
                 <TextBlock Classes="review-secondary" Text="{Binding NoResultsText}" IsVisible="{Binding HasNoResults}" />
@@ -134,7 +138,13 @@
         <ContentControl x:Name="NativeReviewPresenter" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsVisible="False" />
         <Border Grid.Row="1" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1,0,0" Padding="16,8,16,12">
             <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" RowSpacing="8" ColumnSpacing="8">
-                <TextBlock Grid.ColumnSpan="2" Classes="review-secondary" FontSize="12" Text="{Binding ReviewStatus}" />
+                <Border Grid.ColumnSpan="2" Classes="import-review-status" Classes.unresolved="{Binding HasUnresolvedConflicts}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <controls:SymbolIcon Kind="Warning" IconSize="14" VerticalAlignment="Top" Margin="0,1,6,0"
+                                             Foreground="{DynamicResource BrushWarning}" IsVisible="{Binding HasUnresolvedConflicts}" />
+                        <TextBlock Grid.Column="1" Classes="import-review-status-text" FontSize="12" Text="{Binding ReviewStatus}" />
+                    </Grid>
+                </Border>
                 <Button Grid.Row="1" Classes="secondary" HorizontalAlignment="Stretch" Command="{Binding BackCommand}" Content="{Binding BackText}" />
                 <Button Grid.Row="1" Grid.Column="1" Classes="primary" HorizontalAlignment="Stretch" Command="{Binding ImportCommand}" automation:AutomationProperties.Name="{Binding ImportText}"><TextBlock Text="{Binding ImportText}" TextAlignment="Center" /></Button>
             </Grid>

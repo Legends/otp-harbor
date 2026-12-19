@@ -3242,6 +3242,9 @@ public sealed partial class MainWindowSmokeTests
             var accountList = Assert.Single(
                 accountPageContent.GetLogicalDescendants().OfType<ListBox>(),
                 list => list.Name == "AccountsListBox");
+            var statusBadge = Assert.Single(accountPageContent.GetLogicalDescendants().OfType<Border>(),
+                border => border.Classes.Contains("account-status-badge"));
+            Assert.IsType<global::Avalonia.Controls.Shapes.Path>(statusBadge.Child);
             var accountRowTemplate = accountList.ItemTemplate
                 ?? throw new InvalidOperationException("The account row template is unavailable.");
 
@@ -3277,7 +3280,17 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(34, countdownRing.Bounds.Width, precision: 2);
             Assert.Equal(34, countdownRing.Bounds.Height, precision: 2);
             Assert.InRange(codeButton.Bounds.Right, 0, row.Bounds.Width);
-            Assert.True(codeButton.Bounds.Width >= 166);
+            Assert.InRange(codeButton.Bounds.Width, 144, 158);
+            var issuerAndAccount = Assert.Single(row.GetLogicalDescendants().OfType<AccountRow>());
+            Assert.True(issuerAndAccount.Bounds.Width >= 52);
+            var currentCode = Assert.Single(codeLayout.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.IsEffectivelyVisible && text.FontSize == 18 && text.Text == account.DisplayCode);
+            Assert.True(currentCode.TextLayout.Width <= currentCode.Bounds.Width + 1);
+            var copyIcon = Assert.Single(codeLayout.GetVisualDescendants().OfType<SymbolIcon>(),
+                icon => icon.IsEffectivelyVisible && icon.Kind == SymbolIconKind.Copy);
+            var countdownRight = countdownRing.TranslatePoint(new Point(countdownRing.Bounds.Width, 0), row)!.Value.X;
+            var copyLeft = copyIcon.TranslatePoint(default, row)!.Value.X;
+            Assert.InRange(copyLeft - countdownRight, 4, 30);
             var secondaryCodeLine = Assert.Single(
                 codeLayout.GetLogicalDescendants().OfType<Grid>(),
                 grid => grid.Height == 16);

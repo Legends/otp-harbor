@@ -448,7 +448,7 @@
   <data name="DataBackupHelp" xml:space="preserve"><value>Créez une sauvegarde protégée par mot de passe et configurez les sauvegardes automatiques pour la récupération.</value></data>
   <data name="DataBackupManualTitle" xml:space="preserve"><value>Sauvegarde manuelle</value></data>
   <data name="DataBackupManualHelp" xml:space="preserve"><value>Créez une sauvegarde chiffrée et portable de tous les comptes. Conservez la sauvegarde et le mot de passe séparément.</value></data>
-  <data name="DataBackupAutomaticHelp" xml:space="preserve"><value>Enregistrez des copies de récupération chiffrées lorsque votre coffre change.</value></data>
+  <data name="DataBackupAutomaticHelp" xml:space="preserve"><value>Quand les sauvegardes automatiques sont activées, OTP Harbor crée une copie de récupération chiffrée après l’enregistrement des modifications du coffre.</value></data>
   <data name="DataBackupPasswordNotice" xml:space="preserve"><value>Les sauvegardes nécessitent le mot de passe principal utilisé lors de leur création. OTP Harbor ne peut pas récupérer ce mot de passe.</value></data>
   <data name="DataBackupLocation" xml:space="preserve"><value>Emplacement de sauvegarde</value></data>
   <data name="DataBackupLocalFolder" xml:space="preserve"><value>Dossier local</value></data>

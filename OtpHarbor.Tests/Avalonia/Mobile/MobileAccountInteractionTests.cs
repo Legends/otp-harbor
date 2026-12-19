@@ -333,9 +333,9 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("if (_brandIcon is null) PrepareBrandIcon();", rowSource);
         Assert.Contains("if (account.ShowNextTokenSlot)", rowSource);
         Assert.Contains("PlaceholderForDigits(_rawCode.Length)", rowSource);
-        Assert.Contains("SetFittedTextSize(_displayCode, 22, 16, CodeAvailableWidth);", rowSource);
+        Assert.Contains("SetFittedTextSize(_displayCode, 22, 16, _codeAvailableWidth);", rowSource);
         Assert.Contains("CompactCode(row.Account.DisplayCode)", rowSource);
-        Assert.Contains("CodeColumnWidthDp(Width / _density, 8)", rowSource);
+        Assert.Contains("NativeTextSizing.AccountRowColumns(", rowSource);
         Assert.Contains("FullIconPrewarmAccountLimit = 640", recyclerSource);
         Assert.Contains("FullIconPrewarmBrandLimit = 40", recyclerSource);
         Assert.Contains("InitialIconPrewarmAccountCount = 640", recyclerSource);
@@ -1127,17 +1127,19 @@ public sealed class MobileAccountInteractionTests
         {
             "AppearanceLanguageSection",
             "AppearanceThemeSection",
+            "AppearanceAccountLayoutSection",
             "AppearanceNextTokenSection",
             "AppearanceIssuerLogoSection"
         }.Select(name => appearance
             .Descendants(avalonia + "StackPanel")
             .Single(element => element.Attribute(xaml + "Name")?.Value == name))
             .ToArray();
-        Assert.Equal(4, appearanceSections.Length);
+        Assert.Equal(5, appearanceSections.Length);
         var appearanceDividers = new[]
         {
             "AppearanceLanguageDivider",
             "AppearanceThemeDivider",
+            "AppearanceAccountLayoutDivider",
             "AppearanceNextTokenDivider"
         }.Select(name => appearance
             .Descendants(avalonia + "Border")
@@ -1786,12 +1788,15 @@ public sealed class MobileAccountInteractionTests
                 && text.Attribute("IsVisible")?.Value == "{Binding ShowNextTokenPlaceholder}"
                 && text.Attribute("FontSize")?.Value == "15");
 
-        var countdown = document
-            .Descendants(avalonia + "ProgressBar")
-            .Single(element => element.Attribute("Classes")?.Value == "account-countdown");
-        Assert.Equal(
-            "{Binding IsCodeLoading}",
-            countdown.Attribute("IsIndeterminate")?.Value);
+        var countdown = Assert.Single(document.Descendants(),
+            element => element.Attribute(xaml + "Name")?.Value == "AccountCountdownRing");
+        Assert.Equal("CountdownRing", countdown.Name.LocalName);
+        Assert.Equal("{Binding PeriodSeconds}", countdown.Attribute("Maximum")?.Value);
+        Assert.Equal("{Binding RemainingSeconds}", countdown.Attribute("Value")?.Value);
+        Assert.Contains(countdown.Parent!.Elements(avalonia + "TextBlock"),
+            text => text.Attribute("Text")?.Value == "{Binding RemainingSeconds}");
+        Assert.DoesNotContain(document.Descendants(avalonia + "ProgressBar"),
+            element => element.Attribute("Classes")?.Value == "account-countdown");
 
         var groupItems = document
             .Descendants(avalonia + "ItemsControl")
@@ -1891,8 +1896,8 @@ public sealed class MobileAccountInteractionTests
                 && element.Attribute("Kind")?.Value == "Layers");
         Assert.Contains(
             accountCountFooter.Descendants(),
-            element => element.Name.LocalName == "SymbolIcon"
-                && element.Attribute("Kind")?.Value == "Check");
+            element => element.Attribute("Classes")?.Value == "account-status-badge"
+                && element.Element(avalonia + "Path") is not null);
         Assert.DoesNotContain(
             document.Descendants(avalonia + "TextBlock"),
             element => element.Attribute("Text")?.Value == "{Binding AccountSwipeHintText}");

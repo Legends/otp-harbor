@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows.Input;
 using System.Globalization;
 using TOTP.Core.Services.Models;
+using TOTP.Localization;
 
 namespace TOTP.Avalonia.Shared.Import;
 
@@ -20,11 +21,13 @@ public sealed class AuthenticatorImportViewModel : INotifyPropertyChanged
     private TaskCompletionSource<AccountImportFormat?>? _formatSelectionCompletion;
     private FormatOption? _selectedFormat;
 
-    public AuthenticatorImportViewModel(Func<string, string> localize, ICommand fileCommand, ICommand qrCommand)
+    public AuthenticatorImportViewModel(Func<string, string> localize, ICommand fileCommand, ICommand qrCommand,
+        ICommand? qrImageCommand = null)
     {
         _localize = localize;
         FileCommand = fileCommand;
         QrCommand = qrCommand;
+        QrImageCommand = qrImageCommand;
         Sources = Enum.GetValues<AuthenticatorImportSource>().Select(source => new SourceOption(this, source)).ToArray();
         ReviewFileCommand = new FileActionCommand(() => _fileSummaryCompletion?.TrySetResult(true));
         ClearFileCommand = new FileActionCommand(CancelPendingFile);
@@ -35,6 +38,8 @@ public sealed class AuthenticatorImportViewModel : INotifyPropertyChanged
     public IReadOnlyList<SourceOption> Sources { get; }
     public ICommand FileCommand { get; }
     public ICommand QrCommand { get; }
+    public ICommand? QrImageCommand { get; }
+    public bool CanImportQrImage => QrImageCommand is not null;
     public ICommand ReviewFileCommand { get; }
     public ICommand ClearFileCommand { get; }
     public ICommand UseFormatCommand { get; }
@@ -69,7 +74,8 @@ public sealed class AuthenticatorImportViewModel : INotifyPropertyChanged
         : SelectedSource?.Source == AuthenticatorImportSource.Google ? MigrationStringKeys.QrOnly : MigrationStringKeys.PlaintextOnly);
     public string SelectExportText => Get(MigrationStringKeys.SelectExport);
     public string FileText => Get(MigrationStringKeys.ChooseFile);
-    public string QrText => Get(MigrationStringKeys.ChooseQr);
+    public string QrText => Get(CanImportQrImage ? CommonStringKeys.ScanQr : MigrationStringKeys.ChooseQr);
+    public string QrImageText => Get(CommonStringKeys.UploadQrImage);
     public string ReviewText => Get(MigrationStringKeys.ReviewNext);
     public string LocalProcessingText => Get(MigrationStringKeys.LocalProcessing);
     public bool CanImportFile => true;

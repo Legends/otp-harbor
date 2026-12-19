@@ -33,6 +33,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     internal const string CancelExtra = "otp-harbor.qr.cancel";
     internal const string UploadImageExtra = "otp-harbor.qr.upload-image";
     internal const string ImageScanFailedExtra = "otp-harbor.qr.image-scan-failed";
+    internal const string ImageOnlyExtra = "otp-harbor.qr.image-only";
     internal const string UnavailableStatus = "unavailable";
     internal const string FailedStatus = "failed";
 
@@ -46,11 +47,17 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     private QrAnalyzer? _analyzer;
     private int _completed;
     private int _imageDecodeInProgress;
+    private bool IsImageOnly => Intent?.GetBooleanExtra(ImageOnlyExtra, false) == true;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
         ApplyScreenCapturePolicy();
+        if (IsImageOnly)
+        {
+            if (savedInstanceState is null) OpenImagePicker();
+            return;
+        }
         BuildContent();
 
         if (ContextCompat.CheckSelfPermission(this, Manifest.Permission.Camera) == Permission.Granted)
@@ -88,15 +95,15 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     protected override void OnActivityResult(int requestCode, AndroidResult resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
-        if (requestCode != ImagePickerRequestCode
-            || resultCode != AndroidResult.Ok
-            || data?.Data is not { } imageUri
-            || Interlocked.CompareExchange(ref _imageDecodeInProgress, 1, 0) != 0)
+        if (requestCode != ImagePickerRequestCode) return;
+        if (resultCode != AndroidResult.Ok || data?.Data is not { } imageUri)
         {
+            if (IsImageOnly) Complete(null, resultCode == AndroidResult.Ok ? FailedStatus : null);
             return;
         }
 
-        _ = DecodeSelectedImageAsync(imageUri);
+        if (Interlocked.CompareExchange(ref _imageDecodeInProgress, 1, 0) == 0)
+            _ = DecodeSelectedImageAsync(imageUri);
     }
 
     protected override void OnDestroy()
@@ -307,6 +314,11 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     private void ShowImageScanFailure()
     {
         if (IsFinishing) return;
+        if (IsImageOnly)
+        {
+            Complete(null, FailedStatus);
+            return;
+        }
         Toast.MakeText(
             this,
             Intent?.GetStringExtra(ImageScanFailedExtra) ?? string.Empty,

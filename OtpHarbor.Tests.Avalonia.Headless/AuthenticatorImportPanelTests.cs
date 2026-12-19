@@ -56,7 +56,8 @@ public sealed class AuthenticatorImportPanelTests
     public void OptionalHelp_DoesNotGateFileOrQrAndFitsViewport(int width, bool dark, string language)
     {
         var catalog = new AvaloniaStringCatalog();
-        var model = new AuthenticatorImportViewModel(key => catalog.Get(key, CultureInfo.GetCultureInfo(language)), new Command(), new Command());
+        var culture = CultureInfo.GetCultureInfo(language);
+        var model = new AuthenticatorImportViewModel(key => catalog.Get(key, culture), new Command(), new Command(), new Command());
         var panel = new AuthenticatorImportPanel { DataContext = model, Margin = new Thickness(32) };
         var scroll = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = panel };
         var window = new Window { Width = width, Height = 420, Content = scroll, RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
@@ -71,11 +72,20 @@ public sealed class AuthenticatorImportPanelTests
                 Assert.Single(panel.GetVisualDescendants().OfType<ComboBox>(), combo => ReferenceEquals(combo.ItemsSource, model.Sources));
                 Assert.Contains(panel.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == model.Instructions);
                 var actions = panel.GetVisualDescendants().OfType<Button>()
-                    .Where(button => ReferenceEquals(button.Command, model.FileCommand) || ReferenceEquals(button.Command, model.QrCommand)).ToArray();
-                Assert.Equal(2, actions.Length);
+                    .Where(button => ReferenceEquals(button.Command, model.FileCommand) || ReferenceEquals(button.Command, model.QrCommand)
+                        || ReferenceEquals(button.Command, model.QrImageCommand)).ToArray();
+                Assert.Equal(3, actions.Length);
                 Assert.Equal(model.CanImportFile, actions.Single(button => ReferenceEquals(button.Command, model.FileCommand)).IsVisible);
-                Assert.Equal(model.CanImportQr, actions.Single(button => ReferenceEquals(button.Command, model.QrCommand)).IsVisible);
                 foreach (var action in actions.Where(action => action.IsVisible)) Assert.True(action.Bounds.Height >= 44);
+                var upload = actions[1];
+                var scan = actions[2];
+                Assert.Same(model.QrImageCommand, upload.Command);
+                Assert.Same(model.QrCommand, scan.Command);
+                Assert.All(new[] { upload, scan }, button => Assert.True(button.IsEffectivelyVisible));
+                Assert.Contains(upload.GetVisualDescendants().OfType<TextBlock>(), text =>
+                    text.Text == catalog.Get(TOTP.Localization.CommonStringKeys.UploadQrImage, culture));
+                Assert.Contains(scan.GetVisualDescendants().OfType<TextBlock>(), text =>
+                    text.Text == catalog.Get(TOTP.Localization.CommonStringKeys.ScanQr, culture));
             }
         }
         finally { window.Close(); }

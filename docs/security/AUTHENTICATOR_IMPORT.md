@@ -133,6 +133,10 @@ report counts; no supported subset is silently committed. Unreadable documents a
 the existing strict Aegis/2FAS/native format validators fail closed before account
 mutation. They cannot offer an account-level preview when decoding fails.
 
+Android can open the system image picker directly from Data & backup or scan with
+the camera. Selecting an image does not start the camera or request its permission.
+Both routes use the same local QR validation, review and commit flow.
+
 QR review uses the same presentation as file review, replacing the old formatted
 text confirmation and sequential conflict prompts. A secret-free adapter maps the
 QR service's existing decisions into the shared review model. Existing and earlier
@@ -149,9 +153,18 @@ category filters, search, a comparison table and bulk decisions; compact layouts
 use expandable cards. Actions stay outside the scrolling account list. Every
 changed account requires an explicit Replace, Keep both or Skip decision before
 import can proceed. Search and filtering do not discard decisions for hidden rows.
-Exact duplicates are skipped automatically and are not selectable for bulk actions.
-The select-visible checkbox is disabled when the current category/search contains
-no conflicts; the action dropdown requires selected conflict rows.
+Exact duplicates are skipped automatically. Apply to all appears only in Needs
+review and uses the total count of changed entries. Enabling it reveals the
+resolution options and an override hint. Choosing an option sets a decision for
+every conflict, including entries hidden by search. Individual overrides remain
+editable and survive changes to the category, search, or bulk toggle. Opening the
+controls only changes the presentation. A highlighted footer warning directs
+users to Needs review when conflicts block import. Expanded cards label the existing and imported
+algorithm, digits and period, highlight changed values and explain each choice.
+The comparison panels stack when space is limited. Import still requires an
+explicit confirmation after all conflicts are resolved. The review produces the existing
+per-entry decisions and uses the same authorization, recovery backup, and commit
+path for previously supported backup formats.
 Back, window close and Android system Back return without committing accounts.
 Android hosts a native RecyclerView for the scrolling review body, following the
 same NativeControlHost composition used by the account list. Its native summary,

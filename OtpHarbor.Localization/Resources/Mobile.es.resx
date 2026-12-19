@@ -207,7 +207,6 @@
   <data name="RestoreAccountAutomationFormat" xml:space="preserve"><value>Usar la versión importada de {0}</value></data>
   <data name="RevealPassword" xml:space="preserve"><value>Mostrar u ocultar contraseña</value></data>
   <data name="RevealPasswordHelp" xml:space="preserve"><value>Selecciona de nuevo para ocultar la contraseña.</value></data>
-  <data name="ScanQr" xml:space="preserve"><value>Escanear código QR</value></data>
   <data name="SearchAccounts" xml:space="preserve"><value>Buscar cuentas</value></data>
   <data name="SecretField" xml:space="preserve"><value>secreto</value></data>
   <data name="SecretInvalid" xml:space="preserve"><value>Introduce un secreto Base32 válido y no vacío.</value></data>
@@ -241,7 +240,6 @@
   <data name="UnsavedAccountChangesPrompt" xml:space="preserve"><value>¿Quieres guardar los cambios antes de salir?</value></data>
   <data name="UnsavedAccountChangesTitle" xml:space="preserve"><value>Cambios sin guardar</value></data>
   <data name="UpdateExisting" xml:space="preserve"><value>Actualizar la cuenta existente</value></data>
-  <data name="UploadQrImage" xml:space="preserve"><value>Subir imagen de código QR</value></data>
   <data name="ViewImportFormatsFaq" xml:space="preserve"><value>¿Cómo deben estructurarse estos archivos de importación?</value></data>
   <data name="FaqOlderVaultsAnswer" xml:space="preserve"><value>Sí, si tienes una exportación o una copia de seguridad en un formato compatible. En Configuración → Datos y copias de seguridad → Importar cuentas, selecciona el archivo de la versión anterior. OTP Harbor admite sus exportaciones de cuentas, las copias .totp y .otphbp protegidas con contraseña y las copias automáticas .otphbackup. Para una copia cifrada, introduce la contraseña usada al crearla. Conserva los archivos originales hasta comprobar las cuentas importadas. Si el archivo no es compatible, ábrelo primero en la aplicación anterior y exporta las cuentas en un formato compatible.</value></data>
   <data name="InfoDescription" xml:space="preserve"><value>Versión de la aplicación, licencia y enlaces.</value></data>
@@ -259,4 +257,9 @@
   <data name="AppLockDeactivateAction" xml:space="preserve"><value>Desactivar</value></data>
   <data name="InitialNoAppLockNotRecommended" xml:space="preserve"><value>No recomendado</value></data>
   <data name="AppLockPlatformRecoveryRequired" xml:space="preserve"><value>No se pudo usar la autenticación configurada del dispositivo. Introduce tu contraseña maestra para autorizar la desactivación o cancela para mantener el bloqueo de la app.</value></data>
+  <data name="AccountTimeRemaining" xml:space="preserve"><value>Tiempo restante {0} s</value></data>
+  <data name="AccountLayout" xml:space="preserve"><value>Diseño de cuentas</value></data>
+  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Ampliado</value></data>
+  <data name="CompactAccountLayout" xml:space="preserve"><value>Compacto</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>Siguiente</value></data>
 </root>

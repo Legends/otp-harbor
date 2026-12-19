@@ -338,7 +338,8 @@ public sealed partial class NativeStartupSplashTests : IDisposable
         PreferredUnlockMethod method = PreferredUnlockMethod.Password, string culture = "en",
         Mock<IMobileDocumentService>? documents = null, Mock<IExportService>? exports = null,
         Mock<IAccountImportService>? imports = null, IMobileQrScanner? qrScanner = null,
-        IQrPayloadValidator? qrValidator = null, IQrAccountImportService? qrImport = null)
+        IQrPayloadValidator? qrValidator = null, IQrAccountImportService? qrImport = null,
+        IMobileAccountLayoutPreference? accountLayoutPreference = null)
     {
         var state = new AuthorizationState();
         state.SetConfiguration(configured, method);
@@ -360,7 +361,7 @@ public sealed partial class NativeStartupSplashTests : IDisposable
             qrImport ?? Mock.Of<IQrAccountImportService>(), Mock.Of<IAccountQrCodeService>(), Mock.Of<IMobileQrImageFactory>(),
             documents?.Object ?? Mock.Of<IMobileDocumentService>(), exports?.Object ?? Mock.Of<IExportService>(), imports?.Object ?? Mock.Of<IAccountImportService>(),
             settings.Object, Mock.Of<IPlatformApplicationPaths>(), new MobileStringCatalog(CultureInfo.GetCultureInfo(culture)),
-            TimeProvider.System, accountListSnapshots: snapshots.Object);
+            TimeProvider.System, accountListSnapshots: snapshots.Object, accountLayoutPreference: accountLayoutPreference);
         model.DeferAutomaticBiometricUnlockUntilStartupSurfaceReady();
         _models.Add(model);
         return new Context(model, state, authorization, settings, preferences, snapshots);

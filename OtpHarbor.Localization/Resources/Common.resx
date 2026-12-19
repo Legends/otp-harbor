@@ -224,6 +224,7 @@
   <data name="ImportReviewFilter" xml:space="preserve"><value>Filter entries</value></data>
   <data name="ImportReviewIdentity" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="ImportReviewImportCount" xml:space="preserve"><value>Import {0} accounts</value></data>
+  <data name="ImportReviewImportOne" xml:space="preserve"><value>Import {0} account</value></data>
   <data name="ImportReviewImportNewMany" xml:space="preserve"><value>Import {0} new accounts now?</value></data>
   <data name="ImportReviewImportNewOne" xml:space="preserve"><value>Import this new account now?</value></data>
   <data name="ImportReviewIncoming" xml:space="preserve"><value>Imported (from export)</value></data>
@@ -244,7 +245,6 @@
   <data name="ImportReviewSearch" xml:space="preserve"><value>Search accounts, issuers, or issues…</value></data>
   <data name="ImportReviewSecretDescription" xml:space="preserve"><value>The issuer and account match an existing account, but the secret differs. Choose how to handle this conflict. Secrets are never displayed.</value></data>
   <data name="ImportReviewSecretDiffers" xml:space="preserve"><value>Different secrets</value></data>
-  <data name="ImportReviewSelectedCount" xml:space="preserve"><value>Apply to selected ({0})</value></data>
   <data name="ImportReviewSkip" xml:space="preserve"><value>Skip</value></data>
   <data name="ImportReviewStepExport" xml:space="preserve"><value>Format</value></data>
   <data name="ImportReviewStepImport" xml:space="preserve"><value>Import</value></data>
@@ -254,7 +254,19 @@
   <data name="ImportReviewSummary" xml:space="preserve"><value>Import summary</value></data>
   <data name="ImportReviewTitle" xml:space="preserve"><value>Review conflicts</value></data>
   <data name="ImportReviewTotal" xml:space="preserve"><value>Total entries</value></data>
-  <data name="ImportReviewUnresolved" xml:space="preserve"><value>Choose an action for {0} unresolved conflicts.</value></data>
+  <data name="ImportReviewUnresolved" xml:space="preserve"><value>Resolve the remaining {0} conflicts in “{1}” before you can import.</value></data>
+  <data name="ImportReviewUnresolvedOne" xml:space="preserve"><value>Resolve the remaining conflict in “{0}” before you can import.</value></data>
+  <data name="ImportReviewCompareAlgorithm" xml:space="preserve"><value>Algorithm</value></data>
+  <data name="ImportReviewCompareDigits" xml:space="preserve"><value>Digits</value></data>
+  <data name="ImportReviewComparePeriod" xml:space="preserve"><value>Period</value></data>
+  <data name="ImportReviewPeriodValue" xml:space="preserve"><value>{0} s</value></data>
+  <data name="ImportReviewReplaceHelp" xml:space="preserve"><value>Update the account using the imported values ({0}).</value></data>
+  <data name="ImportReviewKeepBothHelp" xml:space="preserve"><value>Add the imported account as a separate entry.</value></data>
+  <data name="ImportReviewSkipHelp" xml:space="preserve"><value>Keep the existing account ({0}).</value></data>
+  <data name="ImportReviewSkipEntryHelp" xml:space="preserve"><value>Skip this entry and retain the earlier decision.</value></data>
+  <data name="ImportReviewApplyToAll" xml:space="preserve"><value>Apply to all ({0})</value></data>
+  <data name="ImportReviewBulkHint" xml:space="preserve"><value>You can still adjust individual conflict resolutions below.</value></data>
+  <data name="ImportReviewKeepExisting" xml:space="preserve"><value>Keep existing accounts</value></data>
   <data name="ImportReviewUnsupported" xml:space="preserve"><value>Excluded</value></data>
   <data name="ImportSimpleIconsPack" xml:space="preserve"><value>Import OTP Harbor icon pack…</value></data>
   <data name="ImportingAccounts" xml:space="preserve"><value>Importing accounts…</value></data>
@@ -411,4 +423,6 @@ Keep an additional recovery copy in a separate safe location, and check that you
   <data name="FaqImportIconPacksImportTitle" xml:space="preserve"><value>Import the icon pack</value></data>
   <data name="FaqImportIconPacksCustomTitle" xml:space="preserve"><value>Use a single icon instead</value></data>
   <data name="FaqIconPackFileExtension" xml:space="preserve"><value>.otphicons</value></data>
+  <data name="ScanQr" xml:space="preserve"><value>Scan QR code</value></data>
+  <data name="UploadQrImage" xml:space="preserve"><value>Upload QR code image</value></data>
 </root>

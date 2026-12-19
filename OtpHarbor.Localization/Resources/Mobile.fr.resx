@@ -207,7 +207,6 @@
   <data name="RestoreAccountAutomationFormat" xml:space="preserve"><value>Utiliser la version importée de {0}</value></data>
   <data name="RevealPassword" xml:space="preserve"><value>Afficher ou masquer le mot de passe</value></data>
   <data name="RevealPasswordHelp" xml:space="preserve"><value>Sélectionnez à nouveau pour masquer le mot de passe.</value></data>
-  <data name="ScanQr" xml:space="preserve"><value>Scanner un code QR</value></data>
   <data name="SearchAccounts" xml:space="preserve"><value>Rechercher des comptes</value></data>
   <data name="SecretField" xml:space="preserve"><value>secret</value></data>
   <data name="SecretInvalid" xml:space="preserve"><value>Saisissez un secret Base32 valide et non vide.</value></data>
@@ -241,7 +240,6 @@
   <data name="UnsavedAccountChangesPrompt" xml:space="preserve"><value>Voulez-vous enregistrer vos modifications avant de quitter ?</value></data>
   <data name="UnsavedAccountChangesTitle" xml:space="preserve"><value>Modifications non enregistrées</value></data>
   <data name="UpdateExisting" xml:space="preserve"><value>Mettre à jour le compte existant</value></data>
-  <data name="UploadQrImage" xml:space="preserve"><value>Importer une image de code QR</value></data>
   <data name="ViewImportFormatsFaq" xml:space="preserve"><value>Comment ces fichiers d’importation doivent-ils être structurés ?</value></data>
   <data name="InfoDescription" xml:space="preserve"><value>Version de l’application, licence et liens.</value></data>
   <data name="FaqOlderVaultsAnswer" xml:space="preserve"><value>Oui, si vous disposez d’un export ou d’une sauvegarde dans un format pris en charge. Dans Paramètres → Données et sauvegarde → Importer des comptes, sélectionnez le fichier de l’ancienne version. OTP Harbor prend en charge ses exports de comptes, les sauvegardes .totp et .otphbp protégées par mot de passe et les sauvegardes automatiques .otphbackup. Pour une sauvegarde chiffrée, saisissez le mot de passe utilisé lors de sa création. Conservez les fichiers d’origine jusqu’à la vérification des comptes importés. Si le fichier n’est pas pris en charge, ouvrez-le d’abord dans l’ancienne application et exportez les comptes dans un format pris en charge.</value></data>
@@ -259,4 +257,9 @@
   <data name="AppLockDeactivateAction" xml:space="preserve"><value>Désactiver</value></data>
   <data name="InitialNoAppLockNotRecommended" xml:space="preserve"><value>Non recommandé</value></data>
   <data name="AppLockPlatformRecoveryRequired" xml:space="preserve"><value>L’authentification configurée sur l’appareil n’a pas pu être utilisée. Saisissez votre mot de passe maître pour autoriser la désactivation, ou annulez pour conserver le verrouillage.</value></data>
+  <data name="AccountTimeRemaining" xml:space="preserve"><value>Temps restant {0} s</value></data>
+  <data name="AccountLayout" xml:space="preserve"><value>Disposition des comptes</value></data>
+  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Développée</value></data>
+  <data name="CompactAccountLayout" xml:space="preserve"><value>Compacte</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>Suivant</value></data>
 </root>

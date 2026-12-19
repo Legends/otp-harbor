@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -19,6 +20,31 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed class DesktopLanguageAndValidationTests
 {
+    [AvaloniaFact]
+    public void ScanQrToolbarButton_UsesTheShortLabelInEveryLanguage()
+    {
+        var window = new MainWindow();
+        var catalog = new AvaloniaStringCatalog();
+        var localization = new AvaloniaLocalizationService(window.Resources, catalog);
+        try
+        {
+            window.Show();
+            var cameraButton = window.FindControl<Button>("ScanQrButton")!;
+            foreach (var language in localization.SupportedLanguages)
+            {
+                localization.ApplyCulture(language.CultureName);
+                var culture = System.Globalization.CultureInfo.GetCultureInfo(language.CultureName);
+                var label = catalog.Get(AvaloniaStringKeys.ScanQr, culture);
+                Assert.Equal(label, ToolTip.GetTip(cameraButton));
+                Assert.Equal(label, AutomationProperties.GetName(cameraButton));
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void LanguageChange_PublishesOneCompleteResourceUpdateAndSkipsEquivalentCulture()
     {

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using Android.Animation;
 using Android.Content;
 using Android.Graphics;
@@ -12,6 +13,8 @@ using TOTP.Avalonia.Mobile.Presentation;
 using TOTP.Avalonia.Shared.Branding;
 using TOTP.Avalonia.Shared.Styles;
 using TOTP.Core.Services.Models;
+using LabelBounds = Avalonia.Rect;
+using TapPoint = Avalonia.Point;
 
 namespace TOTP.Avalonia.Android;
 
@@ -19,6 +22,10 @@ internal sealed class NativeAccountRowView : View
 {
     private const string EditIconData =
         "M4,17 L4,20 L7,20 L18,9 L15,6 Z M16,5 L18,3 L21,6 L19,8 Z";
+    private const string EightDigitCodeSample = "8888\u20098888";
+    private const float IssuerBaselineDp = 28;
+    private const float SecondaryBaselineDp = 51;
+    private static readonly Typeface? ExpandedCodeTypeface = Typeface.Create(Typeface.Monospace, TypefaceStyle.Bold);
     internal static readonly Java.Lang.Object LocalizationPayload =
         new Java.Lang.String("localization");
 
@@ -30,6 +37,7 @@ internal sealed class NativeAccountRowView : View
     private readonly MobileShellViewModel _viewModel;
     private readonly NativeBrandIconCache _brandIcons;
     private readonly Action<NativeAccountRowView> _openRowChanged;
+    private readonly bool _expanded;
     private readonly Paint _fill = new(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
     private readonly Paint _stroke = new(PaintFlags.AntiAlias) { StrokeWidth = 1 };
     private readonly Paint _text = new(PaintFlags.AntiAlias);
@@ -50,12 +58,19 @@ internal sealed class NativeAccountRowView : View
     private float _downY;
     private float _startOffset;
     private float _swipeOffset;
+    private float _codeAvailableWidth;
+    private float _favoriteLeft;
+    private float _countdownCenterX;
+    private float _labelRight;
+    private bool _stackCountdown;
     private bool _horizontalGesture;
     private bool _animating;
     private bool _isListScrolling;
     private NativeBrandIcon? _brandIcon;
     private string _displayIssuer = string.Empty;
     private string _displaySecondary = string.Empty;
+    private LabelBounds _issuerBounds;
+    private LabelBounds _secondaryBounds;
     private string _displayCode = string.Empty;
     private string _displayNextCode = string.Empty;
     private string _rawCode = string.Empty;
@@ -68,12 +83,14 @@ internal sealed class NativeAccountRowView : View
         Context context,
         MobileShellViewModel viewModel,
         NativeBrandIconCache brandIcons,
-        Action<NativeAccountRowView> openRowChanged)
+        Action<NativeAccountRowView> openRowChanged,
+        bool expanded)
         : base(context)
     {
         _viewModel = viewModel;
         _brandIcons = brandIcons;
         _openRowChanged = openRowChanged;
+        _expanded = expanded;
         _density = Resources?.DisplayMetrics?.Density ?? 1f;
         _fontScale = Resources?.Configuration?.FontScale ?? 1f;
         _touchSlop = ViewConfiguration.Get(context)?.ScaledTouchSlop ?? Dp(8);
@@ -88,24 +105,25 @@ internal sealed class NativeAccountRowView : View
 
     public bool IsActionsOpen => _swipeOffset > 0;
 
-    public static int RowHeight(Context context)
+    public static int RowHeight(Context context, bool expanded)
     {
         var density = context.Resources?.DisplayMetrics?.Density ?? 1f;
-        return (int)MathF.Round(84f * density);
+        return (int)MathF.Round((expanded ? NativeTextSizing.ExpandedAccountRowHeightDp : 84f) * density);
     }
 
-    public static RectF CreateBrandIconTarget(Context context)
+    public static RectF CreateBrandIconTarget(Context context, bool expanded)
     {
         var density = context.Resources?.DisplayMetrics?.Density ?? 1f;
         int Dp(float value) => (int)MathF.Round(value * density);
-        var centerY = RowHeight(context) / 2f;
+        var centerY = expanded ? Dp(4) + Dp(NativeTextSizing.ExpandedAccountHeaderHeightDp) / 2f : RowHeight(context, false) / 2f;
+        var brandSize = Dp(expanded ? NativeTextSizing.ExpandedAccountBrandSizeDp : 44f);
         var brandLeft = Dp(2) + Dp(10);
-        var brandTop = centerY - Dp(44) / 2f;
+        var brandTop = centerY - brandSize / 2;
         return new RectF(
             brandLeft + Dp(9),
             brandTop + Dp(9),
-            brandLeft + Dp(44) - Dp(9),
-            brandTop + Dp(44) - Dp(9));
+            brandLeft + brandSize - Dp(9),
+            brandTop + brandSize - Dp(9));
     }
 
     public void Bind(NativeAccountRow row, bool isListScrolling)
@@ -231,26 +249,44 @@ internal sealed class NativeAccountRowView : View
         canvas.RestoreToCount(save);
         DrawCardOutline(canvas, palette);
 
-        if (_animating && IsShown) PostInvalidateOnAnimation();
+        if (_animating && IsShown && _row.Account.IsCodeLoading) PostInvalidateOnAnimation();
     }
 
     protected override void OnSizeChanged(int width, int height, int oldWidth, int oldHeight)
     {
         base.OnSizeChanged(width, height, oldWidth, oldHeight);
         _cardBounds.Set(Dp(2), Dp(4), width - Dp(2), height - Dp(4));
+        if (_expanded)
+        {
+            var (favoriteLeft, countdownCenter, labelRight) = NativeTextSizing.ExpandedAccountHeaderColumns(_cardBounds.Right / _density);
+            _favoriteLeft = Dp(favoriteLeft);
+            _countdownCenterX = Dp(countdownCenter);
+            _labelRight = Dp(labelRight);
+        }
+        else
+        {
+            _text.SetTypeface(Typeface.Monospace);
+            _text.TextSize = ResponsiveSp(18);
+            var (codeWidth, favoriteLeft, countdownCenter, stackCountdown) = NativeTextSizing.AccountRowColumns(
+                width / _density, (_cardBounds.Right - Dp(10)) / _density, _text.MeasureText(EightDigitCodeSample) / _density);
+            _codeAvailableWidth = Dp(codeWidth);
+            _favoriteLeft = Dp(favoriteLeft);
+            _countdownCenterX = Dp(countdownCenter);
+            _stackCountdown = stackCountdown;
+            _labelRight = _favoriteLeft + Dp(NativeTextSizing.AccountLabelRightOffsetDp(stackCountdown));
+        }
         _cardClipPath.Reset();
         _cardClipPath.AddRoundRect(
             _cardBounds,
             Dp(9),
             Dp(9),
             global::Android.Graphics.Path.Direction.Cw!);
-        var brandSize = Dp(44);
         var brandLeft = _cardBounds.Left + Dp(10);
         _brandBounds.Set(
             brandLeft,
-            _cardBounds.CenterY() - brandSize / 2,
-            brandLeft + brandSize,
-            _cardBounds.CenterY() + brandSize / 2);
+            HeaderCenterY - BrandSize / 2,
+            brandLeft + BrandSize,
+            HeaderCenterY + BrandSize / 2);
         PrepareBrandIcon();
         UpdateTextLayout();
         UpdateStarPath();
@@ -329,6 +365,8 @@ internal sealed class NativeAccountRowView : View
 
         info.ClassName = "android.widget.Button";
         info.Clickable = true;
+        if (_row.Account.HasCode && !_row.Account.IsCodeLoading)
+            info.ContentDescription = _row.Account.DisplayName + "\n" + _viewModel.FormatAccountTimeRemaining(_row.Account.RemainingSeconds);
         info.AddAction(AccessibilityNodeInfo.AccessibilityAction.ActionClick);
         info.AddAction(new AccessibilityNodeInfo.AccessibilityAction(
             FavoriteAccessibilityAction,
@@ -424,32 +462,42 @@ internal sealed class NativeAccountRowView : View
         _fill.Color = palette.Card;
         canvas.DrawRect(card, _fill);
 
-        var left = card.Left + Dp(10);
         if (account.ShowIssuerLogo)
-        {
-            DrawBrand(canvas, account, card.CenterY());
-            left += Dp(54);
-        }
+            DrawBrand(canvas, account, HeaderCenterY);
 
-        DrawStar(
-            canvas,
-            account.IsFavorite ? palette.FavoriteFill : palette.Secondary,
-            account.IsFavorite ? palette.FavoriteOutline : Color.Transparent);
+        if (_expanded)
+            DrawStar(canvas, account.IsFavorite ? palette.ImportHighlight : Color.Transparent,
+                account.IsFavorite ? palette.ImportHighlight : palette.Secondary);
+        else
+            DrawStar(canvas, account.IsFavorite ? palette.FavoriteFill : palette.Secondary,
+                account.IsFavorite ? palette.FavoriteOutline : Color.Transparent);
 
-        var codeRight = card.Right - Dp(10);
+        var left = LabelLeft(account);
         _text.Color = palette.Primary;
         _text.TextSize = ResponsiveSp(17);
         _text.SetTypeface(Typeface.DefaultBold);
-        canvas.DrawText(_displayIssuer, left, card.Top + Dp(28), _text);
+        canvas.DrawText(_displayIssuer, left, IssuerBaseline, _text);
 
         _text.SetTypeface(Typeface.Default);
         _text.TextSize = ResponsiveSp(14);
         _text.Color = palette.AccountName;
-        canvas.DrawText(_displaySecondary, left, card.Top + Dp(51), _text);
+        canvas.DrawText(_displaySecondary, left, SecondaryBaseline, _text);
 
+        if (_expanded)
+            DrawExpandedCodes(canvas, account, palette);
+        else
+            DrawCompactCodes(canvas, account, palette);
+
+        DrawCountdown(canvas, account, palette);
+    }
+
+    private void DrawCompactCodes(Canvas canvas, MobileAccountItem account, NativeAccountPalette palette)
+    {
+        var card = CardBounds;
+        var codeRight = card.Right - Dp(10);
         _text.SetTypeface(Typeface.Monospace);
         _text.TextAlign = Paint.Align.Right;
-        SetFittedTextSize(_displayCode, 22, 16, CodeAvailableWidth);
+        SetFittedTextSize(_displayCode, 22, 16, _codeAvailableWidth);
         _text.Color = palette.Code;
         if (account.ShowNextTokenSlot)
         {
@@ -471,7 +519,7 @@ internal sealed class NativeAccountRowView : View
                     secondary,
                     account.HasCopyConfirmation ? 10 : 15,
                     account.HasCopyConfirmation ? 8 : 11,
-                    CodeAvailableWidth);
+                    _codeAvailableWidth);
                 _text.Color = account.HasCopyConfirmation
                     ? palette.CopyConfirmation
                     : account.ShowNextTokenPlaceholder
@@ -488,8 +536,48 @@ internal sealed class NativeAccountRowView : View
             canvas.DrawText(_displayCode, codeRight, baseline, _text);
         }
         _text.TextAlign = Paint.Align.Left;
+    }
 
-        DrawProgress(canvas, account, left, codeRight, card.Bottom - Dp(7), palette);
+    private void DrawExpandedCodes(Canvas canvas, MobileAccountItem account, NativeAccountPalette palette)
+    {
+        var card = CardBounds;
+        var codeTop = card.Top + Dp(NativeTextSizing.ExpandedAccountHeaderHeightDp);
+        _fill.Color = palette.CodeBand;
+        canvas.DrawRect(card.Left, codeTop, card.Right, card.Bottom, _fill);
+
+        var left = card.Left + Dp(12);
+        var right = card.Right - Dp(12);
+        var secondary = account.HasCopyConfirmation || account.HasVisibleNextCode;
+        var availableWidth = right - left;
+        var secondaryWidth = secondary ? Dp(NativeTextSizing.ExpandedNextTokenWidthDp(availableWidth / _density)) : 0;
+        var centerY = (codeTop + card.Bottom) / 2f;
+        _text.SetTypeface(ExpandedCodeTypeface);
+        _text.Color = palette.Code;
+        SetFittedTextSize(_displayCode, 28, 16, availableWidth - secondaryWidth - (secondary ? Dp(8) : 0));
+        canvas.DrawText(_displayCode, left, centerY - (_text.Ascent() + _text.Descent()) / 2f, _text);
+
+        if (!secondary) return;
+        _text.TextAlign = Paint.Align.Right;
+        _text.SetTypeface(Typeface.Default);
+        if (account.HasCopyConfirmation)
+        {
+            _text.Color = palette.CopyConfirmation;
+            SetFittedTextSize(account.CopyConfirmation, 12, 8, secondaryWidth);
+            canvas.DrawText(Ellipsize(account.CopyConfirmation, secondaryWidth), right,
+                centerY - (_text.Ascent() + _text.Descent()) / 2f, _text);
+        }
+        else
+        {
+            var label = _viewModel.NextAccountTokenText;
+            _text.Color = palette.Secondary;
+            _text.TextSize = ResponsiveSp(10);
+            canvas.DrawText(Ellipsize(label, secondaryWidth), right, codeTop + Dp(15), _text);
+            _text.SetTypeface(ExpandedCodeTypeface);
+            _text.Color = palette.Accent;
+            SetFittedTextSize(_displayNextCode, 16, 11, secondaryWidth);
+            canvas.DrawText(_displayNextCode, right, codeTop + Dp(33), _text);
+        }
+        _text.TextAlign = Paint.Align.Left;
     }
 
     private void DrawCardOutline(Canvas canvas, NativeAccountPalette palette)
@@ -564,36 +652,43 @@ internal sealed class NativeAccountRowView : View
         _text.TextAlign = Paint.Align.Left;
     }
 
-    private void DrawProgress(
-        Canvas canvas,
-        MobileAccountItem account,
-        float left,
-        float right,
-        float y,
-        NativeAccountPalette palette)
+    private void DrawCountdown(Canvas canvas, MobileAccountItem account, NativeAccountPalette palette)
     {
-        var width = Math.Max(0, right - left);
-        _stroke.StrokeWidth = Dp(2);
+        if (!account.HasCode && !account.IsCodeLoading) return;
+
+        var centerX = _countdownCenterX;
+        var centerY = _stackCountdown ? CardBounds.Bottom - Dp(17) : HeaderCenterY;
+        var radius = Dp(_stackCountdown ? 14f : NativeTextSizing.AccountCountdownRadiusDp) - Dp(3) / 2f;
+        _stroke.StrokeWidth = Dp(3);
         _stroke.StrokeCap = Paint.Cap.Round;
         _stroke.Color = palette.ProgressTrack;
-        canvas.DrawLine(left, y, right, y, _stroke);
+        canvas.DrawCircle(centerX, centerY, radius, _stroke);
 
-        var periodMilliseconds = Math.Max(1L, account.PeriodSeconds) * 1000L;
-        var elapsedInPeriod = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() % periodMilliseconds;
-        var remainingMilliseconds = periodMilliseconds - elapsedInPeriod;
-        _stroke.Color = remainingMilliseconds <= 10_000L ? palette.Danger : palette.Accent;
-        float fraction;
+        _stroke.Color = account.IsExpiring ? palette.Danger : palette.Accent;
         if (account.IsCodeLoading)
         {
-            var phase = (SystemClock.ElapsedRealtime() % 900L) / 900f;
-            var segment = width * 0.28f;
-            var start = left + (width + segment) * phase - segment;
-            canvas.DrawLine(Math.Max(left, start), y, Math.Min(right, start + segment), y, _stroke);
+            var start = (SystemClock.ElapsedRealtime() % 900L) * (360f / 900f);
+            canvas.DrawArc(centerX - radius, centerY - radius, centerX + radius, centerY + radius,
+                start, 96, false, _stroke);
             return;
         }
 
-        fraction = remainingMilliseconds / (float)periodMilliseconds;
-        canvas.DrawLine(left, y, left + width * Math.Clamp(fraction, 0, 1), y, _stroke);
+        var seconds = account.RemainingSeconds;
+        var fraction = Math.Clamp(seconds / (float)Math.Max(1, account.PeriodSeconds), 0f, 1f);
+        if (fraction >= 1)
+            canvas.DrawCircle(centerX, centerY, radius, _stroke);
+        else if (fraction > 0)
+            canvas.DrawArc(centerX - radius, centerY - radius, centerX + radius, centerY + radius,
+                -90, 360 * fraction, false, _stroke);
+
+        var label = seconds.ToString(CultureInfo.CurrentCulture);
+        _text.SetTypeface(Typeface.DefaultBold);
+        _text.Color = palette.Primary;
+        _text.TextAlign = Paint.Align.Center;
+        SetFittedTextSize(label, 12, 8, 2 * radius - Dp(4));
+        var baseline = centerY - (_text.Ascent() + _text.Descent()) / 2;
+        canvas.DrawText(label, centerX, baseline, _text);
+        _text.TextAlign = Paint.Align.Left;
     }
 
     private void CompleteSwipe()
@@ -623,8 +718,11 @@ internal sealed class NativeAccountRowView : View
             return;
         }
 
-        var starLeft = GetStarLeft();
-        if (x >= starLeft && x <= starLeft + Dp(46))
+        var tap = new TapPoint(x, y);
+        if (x >= _favoriteLeft && x <= _favoriteLeft + Dp(NativeTextSizing.AccountFavoriteWidthDp)
+            && (!_expanded || y <= CardBounds.Top + Dp(NativeTextSizing.ExpandedAccountHeaderHeightDp))
+            && (!_stackCountdown || y <= Dp(48))
+            && !_issuerBounds.Contains(tap) && !_secondaryBounds.Contains(tap))
         {
             Invoke(() => _viewModel.ToggleAccountFavoriteAsync(account));
             return;
@@ -765,6 +863,14 @@ internal sealed class NativeAccountRowView : View
     }
 
     private RectF CardBounds => _cardBounds;
+    private int BrandSize => Dp(_expanded ? NativeTextSizing.ExpandedAccountBrandSizeDp : 44f);
+    private float HeaderCenterY => _expanded
+        ? CardBounds.Top + Dp(NativeTextSizing.ExpandedAccountHeaderHeightDp) / 2f
+        : CardBounds.CenterY();
+    private float IssuerBaseline => CardBounds.Top + Dp(_expanded ? 21 : IssuerBaselineDp);
+    private float SecondaryBaseline => CardBounds.Top + Dp(_expanded ? 39 : SecondaryBaselineDp);
+    private float LabelLeft(MobileAccountItem account) => CardBounds.Left + Dp(10)
+        + (account.ShowIssuerLogo ? BrandSize + Dp(10) : 0);
 
     private int Dp(float value) => (int)MathF.Round(value * _density);
     private float ResponsiveSp(float value) => NativeTextSizing.ResolvePixels(
@@ -773,10 +879,6 @@ internal sealed class NativeAccountRowView : View
         _fontScale,
         Width > 0 ? Width / _density : 344f,
         344f);
-
-    private float CodeAvailableWidth => Math.Max(
-        0,
-        _cardBounds.Right - Dp(10) - (GetStarLeft() + Dp(46)));
 
     private void SetFittedTextSize(
         string value,
@@ -818,16 +920,17 @@ internal sealed class NativeAccountRowView : View
         {
             _displayIssuer = string.Empty;
             _displaySecondary = string.Empty;
+            _issuerBounds = _secondaryBounds = default;
             return;
         }
 
-        var left = _cardBounds.Left + Dp(10)
-            + (account.ShowIssuerLogo ? Dp(54) : 0);
-        var availableWidth = Math.Max(0, GetStarLeft() - Dp(4) - left);
+        var left = LabelLeft(account);
+        var availableWidth = Math.Max(0, _labelRight - left);
 
         _text.SetTypeface(Typeface.DefaultBold);
         _text.TextSize = ResponsiveSp(17);
         _displayIssuer = Ellipsize(account.Issuer, availableWidth);
+        _issuerBounds = MeasureLabelBounds(_displayIssuer, left, IssuerBaseline);
 
         var secondary = account.AccountName;
         if (account.HasCustomPeriod && account.CustomPeriodLabel.Length > 0)
@@ -839,7 +942,11 @@ internal sealed class NativeAccountRowView : View
         _text.SetTypeface(Typeface.Default);
         _text.TextSize = ResponsiveSp(14);
         _displaySecondary = Ellipsize(secondary, availableWidth);
+        _secondaryBounds = MeasureLabelBounds(_displaySecondary, left, SecondaryBaseline);
     }
+
+    private LabelBounds MeasureLabelBounds(string label, float left, float baseline) =>
+        new(left, baseline + _text.Ascent(), _text.MeasureText(label), _text.Descent() - _text.Ascent());
 
     private void PrepareBrandIcon(bool requireRuntimeIconOnFirstDraw = true)
     {
@@ -910,9 +1017,10 @@ internal sealed class NativeAccountRowView : View
         _starPath.Reset();
         var account = _row?.Account;
         if (account is null || Width <= 0) return;
-        var centerX = GetStarLeft() + Dp(23);
-        var centerY = _cardBounds.CenterY();
-        var radius = Dp(12);
+        var centerX = _favoriteLeft + Dp(_expanded ? NativeTextSizing.AccountFavoriteWidthDp / 2
+            : NativeTextSizing.AccountFavoriteCenterOffsetDp(_stackCountdown));
+        var centerY = _stackCountdown ? CardBounds.Top + Dp(20) : HeaderCenterY;
+        var radius = Dp(NativeTextSizing.AccountFavoriteRadiusDp);
         for (var index = 0; index < 10; index++)
         {
             var angle = -MathF.PI / 2 + index * MathF.PI / 5;
@@ -922,16 +1030,6 @@ internal sealed class NativeAccountRowView : View
             if (index == 0) _starPath.MoveTo(x, y); else _starPath.LineTo(x, y);
         }
         _starPath.Close();
-    }
-
-    private float GetStarLeft()
-    {
-        // Reserve the widest supported token column for every row so six- and
-        // eight-digit accounts share one stable favorite-star column.
-        var codeWidth = Dp(NativeTextSizing.CodeColumnWidthDp(Width / _density, 8));
-        // Keep the favorite control's left and right breathing room equal while
-        // using the narrowest practical gap to give the identity more room.
-        return _cardBounds.Right - Dp(10) - codeWidth - Dp(46) - Dp(4);
     }
 
     private static string CompactCode(string? code) =>
@@ -977,10 +1075,13 @@ internal sealed class NativeAccountRowView : View
 
     private void DrawStar(Canvas canvas, Color color, Color outlineColor)
     {
-        _fill.Color = color;
-        _fill.Alpha = _row?.Account.IsFavorite == true ? 255 : 145;
-        canvas.DrawPath(_starPath, _fill);
-        _fill.Alpha = 255;
+        if (!_expanded || color.A > 0)
+        {
+            _fill.Color = color;
+            _fill.Alpha = _row?.Account.IsFavorite == true ? 255 : 145;
+            canvas.DrawPath(_starPath, _fill);
+            _fill.Alpha = 255;
+        }
         _stroke.Color = outlineColor;
         _stroke.StrokeWidth = Dp(1.6f);
         canvas.DrawPath(_starPath, _stroke);
@@ -1018,6 +1119,7 @@ internal sealed class NativeAccountRowView : View
 internal sealed record NativeAccountPalette(
     Color Window,
     Color Card,
+    Color CodeBand,
     Color Border,
     Color Primary,
     Color Secondary,
@@ -1035,6 +1137,7 @@ internal sealed record NativeAccountPalette(
     private static readonly NativeAccountPalette Dark = new(
         Color.ParseColor("#0C1C33"),
         Color.ParseColor("#10213F"),
+        Color.ParseColor("#172B46"),
         Color.ParseColor("#2D466A"),
         Color.White,
         Color.ParseColor("#CBDAF3"),
@@ -1052,6 +1155,7 @@ internal sealed record NativeAccountPalette(
     private static readonly NativeAccountPalette Light = new(
         Color.White,
         Color.ParseColor("#F2F4FB"),
+        Color.ParseColor("#E8EFF8"),
         Color.ParseColor("#D6DEE8"),
         Color.ParseColor("#172033"),
         Color.ParseColor("#526174"),
@@ -1067,6 +1171,7 @@ internal sealed record NativeAccountPalette(
         Color.ParseColor("#334155"));
 
     private static readonly NativeAccountPalette HighContrast = new(
+        Color.Black,
         Color.Black,
         Color.Black,
         Color.White,

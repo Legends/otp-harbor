@@ -448,7 +448,7 @@
   <data name="DataBackupHelp" xml:space="preserve"><value>Ein passwortgeschütztes Backup erstellen und automatische Backups zur Wiederherstellung einrichten.</value></data>
   <data name="DataBackupManualTitle" xml:space="preserve"><value>Manuelles Backup</value></data>
   <data name="DataBackupManualHelp" xml:space="preserve"><value>Ein portables, verschlüsseltes Backup aller Konten erstellen. Backup und Passwort getrennt aufbewahren.</value></data>
-  <data name="DataBackupAutomaticHelp" xml:space="preserve"><value>Bei Änderungen am Tresor verschlüsselte Wiederherstellungskopien speichern.</value></data>
+  <data name="DataBackupAutomaticHelp" xml:space="preserve"><value>Wenn diese Funktion aktiviert ist, erstellt OTP Harbor eine verschlüsselte Wiederherstellungskopie, sobald Änderungen am Tresor gespeichert wurden.</value></data>
   <data name="DataBackupPasswordNotice" xml:space="preserve"><value>Backups benötigen das bei ihrer Erstellung verwendete Master-Passwort. OTP Harbor kann dieses Passwort nicht wiederherstellen.</value></data>
   <data name="DataBackupLocation" xml:space="preserve"><value>Backup-Speicherort</value></data>
   <data name="DataBackupLocalFolder" xml:space="preserve"><value>Lokaler Ordner</value></data>

@@ -224,6 +224,7 @@
   <data name="ImportReviewFilter" xml:space="preserve"><value>Filtrar entradas</value></data>
   <data name="ImportReviewIdentity" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="ImportReviewImportCount" xml:space="preserve"><value>Importar {0} cuentas</value></data>
+  <data name="ImportReviewImportOne" xml:space="preserve"><value>Importar {0} cuenta</value></data>
   <data name="ImportReviewImportNewMany" xml:space="preserve"><value>¿Importar {0} cuentas nuevas ahora?</value></data>
   <data name="ImportReviewImportNewOne" xml:space="preserve"><value>¿Importar esta cuenta nueva ahora?</value></data>
   <data name="ImportReviewIncoming" xml:space="preserve"><value>Importada (del archivo)</value></data>
@@ -244,7 +245,6 @@
   <data name="ImportReviewSearch" xml:space="preserve"><value>Buscar cuentas, emisores o problemas…</value></data>
   <data name="ImportReviewSecretDescription" xml:space="preserve"><value>El emisor y la cuenta coinciden con una cuenta existente, pero el secreto es diferente. Elija una acción. Los secretos nunca se muestran.</value></data>
   <data name="ImportReviewSecretDiffers" xml:space="preserve"><value>Secretos diferentes</value></data>
-  <data name="ImportReviewSelectedCount" xml:space="preserve"><value>Aplicar a la selección ({0})</value></data>
   <data name="ImportReviewSkip" xml:space="preserve"><value>Omitir</value></data>
   <data name="ImportReviewStepExport" xml:space="preserve"><value>Formato</value></data>
   <data name="ImportReviewStepImport" xml:space="preserve"><value>Importar</value></data>
@@ -254,7 +254,19 @@
   <data name="ImportReviewSummary" xml:space="preserve"><value>Resumen de importación</value></data>
   <data name="ImportReviewTitle" xml:space="preserve"><value>Revisar conflictos</value></data>
   <data name="ImportReviewTotal" xml:space="preserve"><value>Total de entradas</value></data>
-  <data name="ImportReviewUnresolved" xml:space="preserve"><value>Elija una acción para {0} conflictos sin resolver.</value></data>
+  <data name="ImportReviewUnresolved" xml:space="preserve"><value>Resuelva los {0} conflictos restantes en «{1}» antes de poder importar.</value></data>
+  <data name="ImportReviewUnresolvedOne" xml:space="preserve"><value>Resuelva el conflicto restante en «{0}» antes de poder importar.</value></data>
+  <data name="ImportReviewCompareAlgorithm" xml:space="preserve"><value>Algoritmo</value></data>
+  <data name="ImportReviewCompareDigits" xml:space="preserve"><value>Dígitos</value></data>
+  <data name="ImportReviewComparePeriod" xml:space="preserve"><value>Período</value></data>
+  <data name="ImportReviewPeriodValue" xml:space="preserve"><value>{0} s</value></data>
+  <data name="ImportReviewReplaceHelp" xml:space="preserve"><value>Actualizar la cuenta con los valores importados ({0}).</value></data>
+  <data name="ImportReviewKeepBothHelp" xml:space="preserve"><value>Añadir la cuenta importada como una entrada independiente.</value></data>
+  <data name="ImportReviewSkipHelp" xml:space="preserve"><value>Conservar la cuenta existente ({0}).</value></data>
+  <data name="ImportReviewSkipEntryHelp" xml:space="preserve"><value>Omitir esta entrada y mantener la decisión anterior.</value></data>
+  <data name="ImportReviewApplyToAll" xml:space="preserve"><value>Aplicar a todos ({0})</value></data>
+  <data name="ImportReviewBulkHint" xml:space="preserve"><value>Aún puede cambiar la resolución de cada conflicto más abajo.</value></data>
+  <data name="ImportReviewKeepExisting" xml:space="preserve"><value>Conservar las cuentas existentes</value></data>
   <data name="ImportReviewUnsupported" xml:space="preserve"><value>Excluidas</value></data>
   <data name="ImportSimpleIconsPack" xml:space="preserve"><value>Importar paquete de iconos de OTP Harbor…</value></data>
   <data name="ImportingAccounts" xml:space="preserve"><value>Importando cuentas…</value></data>
@@ -411,4 +423,6 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
   <data name="FaqImportIconPacksImportTitle" xml:space="preserve"><value>Importar el paquete de iconos</value></data>
   <data name="FaqImportIconPacksCustomTitle" xml:space="preserve"><value>Usar un solo icono en su lugar</value></data>
   <data name="FaqIconPackFileExtension" xml:space="preserve"><value>.otphicons</value></data>
+  <data name="ScanQr" xml:space="preserve"><value>Escanear código QR</value></data>
+  <data name="UploadQrImage" xml:space="preserve"><value>Subir imagen de código QR</value></data>
 </root>

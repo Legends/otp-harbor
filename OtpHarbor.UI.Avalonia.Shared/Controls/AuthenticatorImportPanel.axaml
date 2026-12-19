@@ -16,9 +16,16 @@
                 <TextBlock FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding SupportedFormatsText}" TextAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
         </Border>
-        <Button MinHeight="44" HorizontalAlignment="Stretch" Command="{Binding QrCommand}">
-            <controls:SymbolIconLabel Kind="QrCode" Text="{Binding QrText}" />
-        </Button>
+        <StackPanel Spacing="8">
+            <Button MinHeight="44" HorizontalAlignment="Stretch" VerticalContentAlignment="Center"
+                    IsVisible="{Binding CanImportQrImage}" Command="{Binding QrImageCommand}" automation:AutomationProperties.Name="{Binding QrImageText}">
+                <controls:SymbolIconLabel Kind="ImageStack" Text="{Binding QrImageText}" />
+            </Button>
+            <Button MinHeight="44" HorizontalAlignment="Stretch" VerticalContentAlignment="Center"
+                    Command="{Binding QrCommand}" automation:AutomationProperties.Name="{Binding QrText}">
+                <controls:SymbolIconLabel Kind="QrCode" Text="{Binding QrText}" />
+            </Button>
+        </StackPanel>
         <Border IsVisible="{Binding HasFormatChoice}" Padding="16" CornerRadius="5" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
             <StackPanel Spacing="12">
                 <TextBlock FontWeight="SemiBold" Text="{Binding SelectedFileName}" TextWrapping="Wrap" />

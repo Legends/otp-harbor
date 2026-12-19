@@ -448,7 +448,7 @@
   <data name="DataBackupHelp" xml:space="preserve"><value>Crea una copia protegida por contraseña y configura copias automáticas para la recuperación.</value></data>
   <data name="DataBackupManualTitle" xml:space="preserve"><value>Copia manual</value></data>
   <data name="DataBackupManualHelp" xml:space="preserve"><value>Crea una copia cifrada y portátil de todas las cuentas. Guarda la copia y la contraseña por separado.</value></data>
-  <data name="DataBackupAutomaticHelp" xml:space="preserve"><value>Guarda copias de recuperación cifradas cuando cambie tu bóveda.</value></data>
+  <data name="DataBackupAutomaticHelp" xml:space="preserve"><value>Cuando las copias automáticas están activadas, OTP Harbor crea una copia de recuperación cifrada después de guardar los cambios en la bóveda.</value></data>
   <data name="DataBackupPasswordNotice" xml:space="preserve"><value>Las copias requieren la contraseña maestra usada al crearlas. OTP Harbor no puede recuperar esa contraseña.</value></data>
   <data name="DataBackupLocation" xml:space="preserve"><value>Ubicación de la copia</value></data>
   <data name="DataBackupLocalFolder" xml:space="preserve"><value>Carpeta local</value></data>

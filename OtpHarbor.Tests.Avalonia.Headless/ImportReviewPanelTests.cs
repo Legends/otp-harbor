@@ -63,44 +63,96 @@ public sealed class ImportReviewPanelTests
     }
 
     [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void BulkSelection_IsDisabledForDuplicatesAndEnabledForVisibleConflicts(bool mobile)
+    [InlineData(false, 1240, 800, false)]
+    [InlineData(false, 430, 540, true)]
+    [InlineData(true, 360, 640, false)]
+    [InlineData(true, 430, 800, true)]
+    public void BulkResolution_IsContextualAndRequiresAnExplicitChoice(bool mobile, int width, int height, bool dark)
     {
         var entry = new AccountImportEntryPreview("Demo", "alice", "SHA1", 6, 30);
-        var model = new ImportReviewViewModel(new(2, 2, ImportConflictStrategy.SkipExisting)
+        var catalog = new AvaloniaStringCatalog();
+        var model = new ImportReviewViewModel(new(3, 2, ImportConflictStrategy.SkipExisting)
         {
+            NewCount = 1,
             UnchangedCount = 1,
-            Entries = [entry with { Existing = entry }, entry with { Existing = entry }],
+            Entries = [entry with { Existing = entry }, entry with { Existing = entry }, new("Ready", "bob", "SHA1", 6, 30)],
             ChangedConflicts = [new(1, "Demo", "alice", "Demo", "alice", false, false, true, false)]
-        }, null, "QR", "QR", key => new AvaloniaStringCatalog().Get(key, CultureInfo.GetCultureInfo("en")));
-        model.SelectedCategory = model.Categories.Single(category => category.Category == ImportReviewCategory.Duplicates);
+        }, null, "QR", "QR", key => catalog.Get(key, CultureInfo.GetCultureInfo("en")));
         UserControl panel = mobile ? new ImportReviewMobilePage() : new ImportReviewPanel();
         panel.DataContext = model;
-        var window = new Window { Width = mobile ? 390 : 1240, Height = 800, Content = panel };
+        var window = new Window { Width = width, Height = height, Content = panel,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
         try
         {
             window.Show();
             window.UpdateLayout();
-            global::Avalonia.Controls.Primitives.ToggleButton SelectBox() => panel.GetVisualDescendants()
-                .OfType<global::Avalonia.Controls.Primitives.ToggleButton>()
+            ToggleButton Toggle() => panel.GetVisualDescendants().OfType<ToggleButton>()
                 .Single(box => box is CheckBox or ToggleSwitch && ReferenceEquals(box.DataContext, model));
-            ComboBox BulkBox() => panel.GetVisualDescendants().OfType<ComboBox>().Single(box => ReferenceEquals(box.DataContext, model) && ReferenceEquals(box.ItemsSource, model.Actions));
-            Assert.False(SelectBox().IsEnabled);
-            if (mobile)
+            ComboBox BulkBox() => panel.GetVisualDescendants().OfType<ComboBox>()
+                .Single(box => box.Classes.Contains("review-bulk-action"));
+            Panel WithClass(string name) => panel.GetVisualDescendants().OfType<Panel>()
+                .Single(control => control.Classes.Contains(name));
+            var import = panel.GetVisualDescendants().OfType<Button>().Single(button => ReferenceEquals(button.Command, model.ImportCommand));
+            var needsReview = model.SelectedCategory;
+            model.FilterCommand.Execute(model.Categories.Single(category => category.IsReady));
+            window.UpdateLayout();
+            Assert.False(import.IsEffectivelyEnabled);
+            var status = Assert.Single(panel.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("import-review-status"));
+            var hintLabel = Assert.Single(status.GetVisualDescendants().OfType<TextBlock>(), label => label.Text == model.ReviewStatus);
+            var warningIcon = Assert.Single(status.GetVisualDescendants().OfType<SymbolIcon>());
+            Assert.Contains("unresolved", status.Classes);
+            Assert.True(warningIcon.IsEffectivelyVisible);
+            Assert.Equal(FontWeight.SemiBold, hintLabel.FontWeight);
+            Assert.True(window.TryFindResource("BrushImportWarningBackground", window.ActualThemeVariant, out var warningBackground));
+            Assert.Same(warningBackground, status.Background);
+            Assert.Contains(model.ConflictsText, model.ReviewStatus);
+            model.FilterCommand.Execute(needsReview);
+            window.UpdateLayout();
+            Assert.True(Toggle().IsEffectivelyVisible);
+            Assert.False(BulkBox().IsEffectivelyVisible);
+            Assert.False(WithClass("review-bulk-hint").IsEffectivelyVisible);
+
+            Toggle().IsChecked = true;
+            window.UpdateLayout();
+            Assert.True(model.ApplyToAll);
+            Assert.True(BulkBox().IsEffectivelyVisible);
+            var hint = WithClass("review-bulk-hint");
+            Assert.True(hint.IsEffectivelyVisible);
+            var hintText = Assert.Single(hint.Children.OfType<TextBlock>());
+            Assert.Equal(model.BulkHintText, hintText.Text);
+            Assert.True(window.TryFindResource("BrushAccentForeground", window.ActualThemeVariant, out var accent));
+            Assert.Same(accent, hintText.Foreground);
+            Assert.Same(hintText.Foreground, Assert.Single(hint.Children.OfType<SymbolIcon>()).Foreground);
+            Assert.True(hintText.TextLayout.Height <= hintText.Bounds.Height + 1);
+            Assert.All(hintText.TextLayout.TextLines, line => Assert.False(line.HasCollapsed));
+            Assert.False(import.IsEffectivelyEnabled);
+
+            BulkBox().SelectedItem = model.Actions.Single(action => action.Action == AccountImportConflictAction.Skip);
+            window.UpdateLayout();
+            Assert.True(import.IsEffectivelyEnabled);
+            Assert.DoesNotContain("unresolved", status.Classes);
+            Assert.False(warningIcon.IsEffectivelyVisible);
+            Assert.Equal("Import 1 account", model.ImportText);
+            var conflict = Assert.Single(model.Rows, row => row.IsConflict);
+            conflict.IsReplace = true;
+            foreach (var category in model.Categories.Where(category => !category.IsConflict))
             {
-                Assert.IsType<ToggleSwitch>(SelectBox());
-                Assert.Contains(panel.GetVisualDescendants().OfType<TextBlock>(), label => label.Text == model.SelectionText);
+                model.FilterCommand.Execute(category);
+                window.UpdateLayout();
+                var bulk = WithClass("review-bulk");
+                Assert.False(bulk.IsVisible);
+                Assert.Equal(0, bulk.DesiredSize.Height);
+                Assert.False(BulkBox().IsEffectivelyVisible);
+                Assert.False(WithClass("review-bulk-hint").IsEffectivelyVisible);
             }
-            Assert.False(SelectBox().IsChecked);
-            Assert.False(BulkBox().IsEnabled);
-            model.SelectedCategory = model.Categories.Single(category => category.Category == ImportReviewCategory.Conflicts);
+            model.FilterCommand.Execute(needsReview);
             window.UpdateLayout();
-            Assert.True(SelectBox().IsEnabled);
-            model.AllVisibleSelected = true;
-            window.UpdateLayout();
-            Assert.True(SelectBox().IsChecked);
-            Assert.True(BulkBox().IsEnabled);
+            Assert.True(Toggle().IsChecked);
+            Assert.True(BulkBox().IsEffectivelyVisible);
+            Assert.Same(model.BulkAction, BulkBox().SelectedItem);
+            Assert.True(conflict.IsReplace);
+            Assert.Equal("Import 2 accounts", model.ImportText);
+            Assert.True(import.IsEffectivelyEnabled);
         }
         finally { window.Close(); }
     }
@@ -170,9 +222,6 @@ public sealed class ImportReviewPanelTests
             }
             var actions = panel.GetVisualDescendants().OfType<StackPanel>().Single(stack => stack.Classes.Contains("review-footer-actions"));
             Assert.True(actions.Bounds.Width < 500);
-            var bulk = panel.GetVisualDescendants().OfType<ComboBox>().Single(combo => combo.Classes.Contains("review-bulk-action"));
-            Assert.InRange(bulk.Bounds.Width, 60, 240);
-            Assert.Equal(global::Avalonia.Layout.HorizontalAlignment.Right, bulk.HorizontalAlignment);
             var position = actions.TranslatePoint(default, panel)!.Value;
             Assert.InRange(Math.Abs(position.X + actions.Bounds.Width - (panel.Bounds.Width - 16)), 0, 1);
         }
@@ -232,9 +281,10 @@ public sealed class ImportReviewPanelTests
     }
 
     [AvaloniaTheory]
-    [InlineData(false, "en")]
-    [InlineData(true, "fr")]
-    public void ComparisonCard_SeparatesAccountsAndShowsEarlierHeadingOnlyOnce(bool dark, string language)
+    [InlineData(280, 1, false, "en")]
+    [InlineData(360, 2, true, "fr")]
+    [InlineData(430, 2, false, "de")]
+    public void ComparisonCard_ReflowsAndHighlightsOnlyChangedValues(int width, int columns, bool dark, string language)
     {
         var catalog = new AvaloniaStringCatalog();
         var model = new ImportReviewViewModel(new(1, 1, ImportConflictStrategy.SkipExisting)
@@ -244,17 +294,29 @@ public sealed class ImportReviewPanelTests
         }, null, "Aegis", "synthetic.json", key => catalog.Get(key, CultureInfo.GetCultureInfo(language)));
         var row = Assert.Single(model.Rows);
         var card = new ImportReviewAccountCard { DataContext = row };
-        var window = new Window { Width = 360, Height = 800, Content = new ScrollViewer { Content = card }, RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
+        var window = new Window { Width = width, Height = 600, Content = new ScrollViewer { Content = card, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
         try
         {
             window.Show(); window.UpdateLayout();
-            var texts = card.GetVisualDescendants().OfType<TextBlock>().ToArray();
+            var texts = card.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).ToArray();
             Assert.Single(texts, text => text.Text == row.ExistingText);
-            var existing = Assert.Single(texts, text => text.Text == row.ExistingDetails);
-            var incomingTitle = Assert.Single(texts, text => text.Text == row.IncomingText);
-            Assert.NotEqual(Assert.IsAssignableFrom<ISolidColorBrush>(existing.Foreground).Color,
-                Assert.IsAssignableFrom<ISolidColorBrush>(incomingTitle.Foreground).Color);
-            Assert.Contains(card.GetVisualDescendants().OfType<Border>(), border => border.Height == 1 && border.Bounds.Width > 200);
+            Assert.Single(texts, text => text.Text == row.IncomingText);
+            Assert.Contains(texts, text => text.Text == row.ExistingComparison!.Identity);
+            Assert.Contains(texts, text => text.Text == row.ReplaceHelp);
+            Assert.Contains(texts, text => text.Text == row.SkipHelp);
+            var comparison = Assert.Single(card.GetVisualDescendants().OfType<UniformGrid>(),
+                grid => grid.Classes.Contains("review-comparison"));
+            Assert.Equal(columns, comparison.Columns);
+            var values = comparison.GetVisualDescendants().OfType<Border>()
+                .Where(border => border.Classes.Contains("review-value")).ToArray();
+            Assert.Equal(6, values.Length);
+            var changed = values.Where(border => border.Classes.Contains("changed")).ToArray();
+            Assert.Equal(2, changed.Length);
+            Assert.All(changed, border => Assert.Equal(FontWeight.Bold, Assert.IsType<TextBlock>(border.Child).FontWeight));
+            Assert.NotEqual(Assert.IsAssignableFrom<ISolidColorBrush>(Assert.IsType<TextBlock>(changed[0].Child).Foreground).Color,
+                Assert.IsAssignableFrom<ISolidColorBrush>(Assert.IsType<TextBlock>(changed[1].Child).Foreground).Color);
+            Assert.All(values.Select(border => Assert.IsType<TextBlock>(border.Child)), text =>
+                Assert.All(text.TextLayout.TextLines, line => Assert.False(line.HasCollapsed)));
         }
         finally { window.Close(); }
     }

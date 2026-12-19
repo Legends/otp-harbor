@@ -15,6 +15,7 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
     private string _search = string.Empty;
     private CategoryOption _category;
     private ActionOption? _bulkAction;
+    private bool _applyToAll;
     private bool _completed;
     private IReadOnlyList<ReviewRow> _visibleRows = [];
 
@@ -71,19 +72,38 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
     public int UnsupportedCount => (_summary?.UnsupportedCount ?? 0) + (_summary?.NonOtpCount ?? 0) + (_summary?.TrashedCount ?? 0);
     public int InvalidCount => _summary?.InvalidCount ?? 0;
     public int UnresolvedCount => Rows.Count(row => row.IsConflict && row.SelectedAction is null);
+    public bool HasUnresolvedConflicts => UnresolvedCount > 0;
     public int ImportCount => ReadyCount + Rows.Count(row => row.IsConflict && row.SelectedAction?.Action is AccountImportConflictAction.Replace or AccountImportConflictAction.KeepBoth);
-    public bool CanImport => !_completed && InvalidCount == 0 && (_summary?.UnsupportedCount ?? 0) == 0 && UnresolvedCount == 0 && ImportCount > 0;
-    public string ImportText => Format(ReviewStringKeys.ImportCount, ImportCount);
-    public string ReviewStatus => UnresolvedCount > 0 ? Format(ReviewStringKeys.Unresolved, UnresolvedCount)
-        : CanImport ? ReadyText : HasExcluded ? ExcludedText : Rows.Count == 0 ? NoResultsText : Text(ReviewStringKeys.DuplicateDescription);
+    public bool CanImport => !_completed && InvalidCount == 0 && (_summary?.UnsupportedCount ?? 0) == 0 && !HasUnresolvedConflicts && ImportCount > 0;
+    public string ImportText
+    {
+        get
+        {
+            var count = ImportCount;
+            return Format(count == 1 ? ReviewStringKeys.ImportOne : ReviewStringKeys.ImportCount, count);
+        }
+    }
+    public string ReviewStatus
+    {
+        get
+        {
+            var remaining = UnresolvedCount;
+            if (remaining > 0)
+                return remaining == 1
+                    ? Format(ReviewStringKeys.UnresolvedOne, ConflictsText)
+                    : Format(ReviewStringKeys.Unresolved, remaining, ConflictsText);
+            return CanImport ? ReadyText : HasExcluded ? ExcludedText : Rows.Count == 0 ? NoResultsText : Text(ReviewStringKeys.DuplicateDescription);
+        }
+    }
     public bool HasExcluded => UnsupportedCount + InvalidCount > 0;
     public string ExcludedText => ImportReviewFormatter.WithTrashedEntries(_localize,
         InvalidCount + (_summary?.UnsupportedCount ?? 0) + (_summary?.NonOtpCount ?? 0) == 0 ? string.Empty
         : InvalidCount + (_summary?.UnsupportedCount ?? 0) == 0 ? Format(ReviewStringKeys.ExcludedNonOtp, _summary?.NonOtpCount ?? 0)
         : Format(ReviewStringKeys.Excluded, _summary?.NonOtpCount ?? 0, _summary?.UnsupportedCount ?? 0, InvalidCount), _summary);
-    public string SelectionText => Format(ReviewStringKeys.SelectedCount, Rows.Count(row => row.IsSelected));
-    public bool HasSelection => Rows.Any(row => row.IsSelected && row.IsConflict);
-    public bool HasSelectableConflicts => !_completed && VisibleRows.Any(row => row.IsConflict);
+    public string ApplyToAllText => Format(ReviewStringKeys.ApplyToAll, ConflictCount);
+    public string BulkHintText => Text(ReviewStringKeys.BulkHint);
+    public bool ShowBulkResolution => !_completed && SelectedCategory.Category == ImportReviewCategory.Conflicts && ConflictCount > 0;
+    public bool ShowBulkOptions => ShowBulkResolution && ApplyToAll;
     public string Breadcrumb => Text(ReviewStringKeys.Breadcrumb);
     public string Title => Text(ReviewStringKeys.Title);
     public string Description => Text(ReviewStringKeys.Description);
@@ -133,21 +153,29 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
             Filter();
         }
     }
+    public bool ApplyToAll
+    {
+        get => _applyToAll;
+        set
+        {
+            if (!ShowBulkResolution || _applyToAll == value) return;
+            _applyToAll = value;
+            if (!value) _bulkAction = null;
+            Notify();
+        }
+    }
+
     public ActionOption? BulkAction
     {
         get => _bulkAction;
         set
         {
+            if (!ShowBulkOptions || value is null || _bulkAction == value || !Actions.Contains(value)) return;
             _bulkAction = value;
-            if (value is not null) foreach (var row in Rows.Where(row => row.IsSelected && row.IsConflict)) row.SelectedAction = value;
-            _bulkAction = null;
+            foreach (var row in Rows.Where(row => row.IsConflict))
+                row.SetAction(value);
             Notify();
         }
-    }
-    public bool AllVisibleSelected
-    {
-        get => VisibleRows.Any(row => row.IsConflict) && VisibleRows.Where(row => row.IsConflict).All(row => row.IsSelected);
-        set { foreach (var row in VisibleRows.Where(row => row.IsConflict)) row.IsSelected = value; Notify(); }
     }
 
     public void Cancel() => Complete(false);
@@ -214,10 +242,17 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
     public sealed class ActionOption(ImportReviewViewModel owner, AccountImportConflictAction action) : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
-        internal void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+        internal void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
         public AccountImportConflictAction Action { get; } = action;
         public string Name => owner.Text(ReviewStringKeys.ActionKey(Action));
+        public string BulkName => Action == AccountImportConflictAction.Skip ? owner.Text(ReviewStringKeys.KeepExisting) : Name;
         public override string ToString() => Name;
+    }
+
+    public sealed record ComparisonField(string Label, string Value, bool Changed, bool IsIncoming);
+    public sealed record ComparisonSide(string Title, string Identity, bool IsIncoming, IReadOnlyList<ComparisonField> Fields)
+    {
+        public bool HasIdentity => Identity.Length > 0;
     }
 
     public sealed class ReviewRow : INotifyPropertyChanged
@@ -226,7 +261,6 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
         private readonly AccountImportEntryPreview _entry;
         private readonly AccountImportConflict? _conflict;
         private ActionOption? _action;
-        private bool _selected;
         private bool _expanded;
         public ReviewRow(ImportReviewViewModel owner, AccountImportEntryPreview entry, int importIndex, AccountImportConflict? conflict)
         { _owner = owner; _entry = entry; ImportIndex = importIndex; _conflict = conflict; _expanded = conflict is not null; }
@@ -255,6 +289,23 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
         public string ExistingParameters => _entry.ExistingIsFromExport && _entry.Existing is not null
             ? ExistingText + Environment.NewLine + ExistingDetails : ExistingDetails;
         public string IncomingParameters => _owner.Format(ReviewStringKeys.ExistingParameters, Issuer, AccountName, _entry.Algorithm, _entry.Digits, _entry.PeriodSeconds);
+        public bool HasComparison => IsConflict && _entry.Existing is not null;
+        public ComparisonSide? ExistingComparison => HasComparison ? Compare(_entry.Existing!, ExistingText, false) : null;
+        public ComparisonSide? IncomingComparison => HasComparison ? Compare(_entry, IncomingText, true) : null;
+        private ComparisonSide Compare(AccountImportEntryPreview entry, string title, bool incoming)
+        {
+            var existing = _entry.Existing!;
+            var identity = existing.Issuer != _entry.Issuer || existing.AccountName != _entry.AccountName
+                ? _owner.Format(ReviewStringKeys.Identity, Safe(entry.Issuer), Safe(entry.AccountName))
+                : string.Empty;
+            return new(title, identity, incoming,
+            [
+                new(_owner.Text(ReviewStringKeys.CompareAlgorithm), entry.Algorithm, existing.Algorithm != _entry.Algorithm, incoming),
+                new(_owner.Text(ReviewStringKeys.CompareDigits), entry.Digits.ToString(CultureInfo.CurrentCulture), existing.Digits != _entry.Digits, incoming),
+                new(_owner.Text(ReviewStringKeys.ComparePeriod), _owner.Format(ReviewStringKeys.PeriodValue, entry.PeriodSeconds),
+                    existing.PeriodSeconds != _entry.PeriodSeconds, incoming)
+            ]);
+        }
         public string IssueText => _owner.Text(!IsConflict ? Category == ImportReviewCategory.Duplicates ? ReviewStringKeys.ExactDuplicate : ReviewStringKeys.NewAccount
             : _conflict!.SecretChanged ? ReviewStringKeys.SecretDiffers
             : _conflict.IssuerChanged && _conflict.AccountNameChanged ? ReviewStringKeys.LabelDiffers
@@ -286,19 +337,27 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
         public string ReplaceText => _owner.Text(ReviewStringKeys.Replace);
         public string KeepBothText => _owner.Text(ReviewStringKeys.KeepBoth);
         public string SkipText => _owner.Text(ReviewStringKeys.Skip);
+        public string ReplaceHelp => _owner.Format(ReviewStringKeys.ReplaceHelp, Parameters);
+        public string KeepBothHelp => _owner.Text(ReviewStringKeys.KeepBothHelp);
+        public string SkipHelp => _entry is { ExistingIsFromExport: false, Existing: { } existing }
+            ? _owner.Format(ReviewStringKeys.SkipHelp, _owner.Format(ReviewStringKeys.Parameters, existing.Algorithm, existing.Digits, existing.PeriodSeconds))
+            : _owner.Text(ReviewStringKeys.SkipEntryHelp);
         public IReadOnlyList<ActionOption> Actions => _owner.Actions;
         public bool CanKeepBoth => Actions.Any(option => option.Action == AccountImportConflictAction.KeepBoth);
-        public ActionOption? SelectedAction { get => _action; set { if (_action == value) return; _action = value; Refresh(); _owner.Notify(); } }
-        public bool IsSelected
+        public ActionOption? SelectedAction
         {
-            get => _selected;
+            get => _action;
             set
             {
-                if (!IsConflict || _selected == value) return;
-                _selected = value;
-                Refresh();
-                _owner.Notify();
+                if (SetAction(value)) _owner.Notify();
             }
+        }
+        internal bool SetAction(ActionOption? action)
+        {
+            if (_action == action) return false;
+            _action = action;
+            Refresh();
+            return true;
         }
         public bool IsReplace { get => SelectedAction?.Action == AccountImportConflictAction.Replace; set { if (value) SelectedAction = Actions.Single(option => option.Action == AccountImportConflictAction.Replace); } }
         public bool IsKeepBoth { get => SelectedAction?.Action == AccountImportConflictAction.KeepBoth; set { if (value && CanKeepBoth) SelectedAction = Actions.Single(option => option.Action == AccountImportConflictAction.KeepBoth); } }

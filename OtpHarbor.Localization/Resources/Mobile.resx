@@ -207,7 +207,6 @@
   <data name="RestoreAccountAutomationFormat" xml:space="preserve"><value>Use the imported version of {0}</value></data>
   <data name="RevealPassword" xml:space="preserve"><value>Show or hide password</value></data>
   <data name="RevealPasswordHelp" xml:space="preserve"><value>Select again to hide the password.</value></data>
-  <data name="ScanQr" xml:space="preserve"><value>Scan QR code</value></data>
   <data name="SearchAccounts" xml:space="preserve"><value>Search accounts</value></data>
   <data name="SecretField" xml:space="preserve"><value>secret</value></data>
   <data name="SecretInvalid" xml:space="preserve"><value>Enter a valid, non-empty Base32 secret.</value></data>
@@ -241,7 +240,6 @@
   <data name="UnsavedAccountChangesPrompt" xml:space="preserve"><value>Would you like to save your changes before leaving?</value></data>
   <data name="UnsavedAccountChangesTitle" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="UpdateExisting" xml:space="preserve"><value>Update existing account</value></data>
-  <data name="UploadQrImage" xml:space="preserve"><value>Upload QR code image</value></data>
   <data name="ViewImportFormatsFaq" xml:space="preserve"><value>How should these import files be structured?</value></data>
   <data name="InfoDescription" xml:space="preserve"><value>App version, license and links.</value></data>
   <data name="FaqOlderVaultsAnswer" xml:space="preserve"><value>Yes, if you have a supported export or backup. In Settings → Data &amp; backup → Import accounts, select the file from the older version. OTP Harbor supports its account exports, password-protected .totp and .otphbp backups, and automatic .otphbackup snapshots. For an encrypted backup, enter the password used when it was created. Keep the original files until you have checked the imported accounts. If the file is unsupported, open it in the older app and export the accounts in a supported format first.</value></data>
@@ -259,4 +257,9 @@
   <data name="AppLockDeactivateAction" xml:space="preserve"><value>Deactivate</value></data>
   <data name="InitialNoAppLockNotRecommended" xml:space="preserve"><value>Not recommended</value></data>
   <data name="AppLockPlatformRecoveryRequired" xml:space="preserve"><value>The configured device authentication could not be used. Enter your master password to authorize deactivation, or cancel to keep app lock enabled.</value></data>
+  <data name="AccountTimeRemaining" xml:space="preserve"><value>Time remaining {0} s</value></data>
+  <data name="AccountLayout" xml:space="preserve"><value>Account layout</value></data>
+  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Expanded</value></data>
+  <data name="CompactAccountLayout" xml:space="preserve"><value>Compact</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>Next</value></data>
 </root>

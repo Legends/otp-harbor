@@ -2,6 +2,8 @@ namespace TOTP.Localization;
 
 public static class CommonStringKeys
 {
+    public const string ScanQr = nameof(ScanQr);
+    public const string UploadQrImage = nameof(UploadQrImage);
     public const string FaqImportIconPacksIntro = nameof(FaqImportIconPacksIntro);
     public const string FaqImportIconPacksStepsTitle = nameof(FaqImportIconPacksStepsTitle);
     public const string FaqImportIconPacksDownloadTitle = nameof(FaqImportIconPacksDownloadTitle);
@@ -236,6 +238,7 @@ public static class CommonStringKeys
     public const string ImportReviewFilter = nameof(ImportReviewFilter);
     public const string ImportReviewIdentity = nameof(ImportReviewIdentity);
     public const string ImportReviewImportCount = nameof(ImportReviewImportCount);
+    public const string ImportReviewImportOne = nameof(ImportReviewImportOne);
     public const string ImportReviewImportNewMany = nameof(ImportReviewImportNewMany);
     public const string ImportReviewImportNewOne = nameof(ImportReviewImportNewOne);
     public const string ImportReviewIncoming = nameof(ImportReviewIncoming);
@@ -256,7 +259,6 @@ public static class CommonStringKeys
     public const string ImportReviewSearch = nameof(ImportReviewSearch);
     public const string ImportReviewSecretDescription = nameof(ImportReviewSecretDescription);
     public const string ImportReviewSecretDiffers = nameof(ImportReviewSecretDiffers);
-    public const string ImportReviewSelectedCount = nameof(ImportReviewSelectedCount);
     public const string ImportReviewSkip = nameof(ImportReviewSkip);
     public const string ImportReviewStepExport = nameof(ImportReviewStepExport);
     public const string ImportReviewStepImport = nameof(ImportReviewStepImport);
@@ -267,6 +269,18 @@ public static class CommonStringKeys
     public const string ImportReviewTitle = nameof(ImportReviewTitle);
     public const string ImportReviewTotal = nameof(ImportReviewTotal);
     public const string ImportReviewUnresolved = nameof(ImportReviewUnresolved);
+    public const string ImportReviewUnresolvedOne = nameof(ImportReviewUnresolvedOne);
+    public const string ImportReviewCompareAlgorithm = nameof(ImportReviewCompareAlgorithm);
+    public const string ImportReviewCompareDigits = nameof(ImportReviewCompareDigits);
+    public const string ImportReviewComparePeriod = nameof(ImportReviewComparePeriod);
+    public const string ImportReviewPeriodValue = nameof(ImportReviewPeriodValue);
+    public const string ImportReviewReplaceHelp = nameof(ImportReviewReplaceHelp);
+    public const string ImportReviewKeepBothHelp = nameof(ImportReviewKeepBothHelp);
+    public const string ImportReviewSkipHelp = nameof(ImportReviewSkipHelp);
+    public const string ImportReviewSkipEntryHelp = nameof(ImportReviewSkipEntryHelp);
+    public const string ImportReviewApplyToAll = nameof(ImportReviewApplyToAll);
+    public const string ImportReviewBulkHint = nameof(ImportReviewBulkHint);
+    public const string ImportReviewKeepExisting = nameof(ImportReviewKeepExisting);
     public const string ImportReviewUnsupported = nameof(ImportReviewUnsupported);
     public const string ImportSimpleIconsPack = nameof(ImportSimpleIconsPack);
     public const string ImportingAccounts = nameof(ImportingAccounts);
@@ -634,6 +648,7 @@ public static class CommonStringKeys
         ImportReviewFilter,
         ImportReviewIdentity,
         ImportReviewImportCount,
+        ImportReviewImportOne,
         ImportReviewImportNewMany,
         ImportReviewImportNewOne,
         ImportReviewIncoming,
@@ -654,7 +669,6 @@ public static class CommonStringKeys
         ImportReviewSearch,
         ImportReviewSecretDescription,
         ImportReviewSecretDiffers,
-        ImportReviewSelectedCount,
         ImportReviewSkip,
         ImportReviewStepExport,
         ImportReviewStepImport,
@@ -665,6 +679,20 @@ public static class CommonStringKeys
         ImportReviewTitle,
         ImportReviewTotal,
         ImportReviewUnresolved,
+        ImportReviewUnresolvedOne,
+        ScanQr,
+        UploadQrImage,
+        ImportReviewCompareAlgorithm,
+        ImportReviewCompareDigits,
+        ImportReviewComparePeriod,
+        ImportReviewPeriodValue,
+        ImportReviewReplaceHelp,
+        ImportReviewKeepBothHelp,
+        ImportReviewSkipHelp,
+        ImportReviewSkipEntryHelp,
+        ImportReviewApplyToAll,
+        ImportReviewBulkHint,
+        ImportReviewKeepExisting,
         ImportReviewUnsupported,
         ImportSimpleIconsPack,
         ImportingAccounts,

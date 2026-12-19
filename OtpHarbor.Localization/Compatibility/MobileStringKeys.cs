@@ -198,8 +198,13 @@ public static class MobileStringKeys
     public const string SearchResultsFormat = global::TOTP.Localization.CommonStringKeys.SearchResultsFormat;
     public const string NoSearchResults = nameof(NoSearchResults);
     public const string AccountSwipeHint = nameof(AccountSwipeHint);
-    public const string ScanQr = nameof(ScanQr);
-    public const string UploadQrImage = nameof(UploadQrImage);
+    public const string ScanQr = global::TOTP.Localization.CommonStringKeys.ScanQr;
+    public const string UploadQrImage = global::TOTP.Localization.CommonStringKeys.UploadQrImage;
+    public const string AccountTimeRemaining = nameof(AccountTimeRemaining);
+    public const string AccountLayout = nameof(AccountLayout);
+    public const string ExpandedAccountLayout = nameof(ExpandedAccountLayout);
+    public const string CompactAccountLayout = nameof(CompactAccountLayout);
+    public const string NextAccountToken = nameof(NextAccountToken);
     public const string QrScannerUnavailable = nameof(QrScannerUnavailable);
     public const string QrScanFailed = nameof(QrScanFailed);
     public const string QrScanRetryAfterUnlock = nameof(QrScanRetryAfterUnlock);
@@ -821,6 +826,7 @@ public static class MobileStringKeys
         "ImportReviewFilter",
         "ImportReviewIdentity",
         "ImportReviewImportCount",
+        "ImportReviewImportOne",
         "ImportReviewImportNewMany",
         "ImportReviewImportNewOne",
         "ImportReviewIncoming",
@@ -841,7 +847,6 @@ public static class MobileStringKeys
         "ImportReviewSearch",
         "ImportReviewSecretDescription",
         "ImportReviewSecretDiffers",
-        "ImportReviewSelectedCount",
         "ImportReviewSkip",
         "ImportReviewStepExport",
         "ImportReviewStepImport",
@@ -852,6 +857,18 @@ public static class MobileStringKeys
         "ImportReviewTitle",
         "ImportReviewTotal",
         "ImportReviewUnresolved",
+        "ImportReviewUnresolvedOne",
+        "ImportReviewCompareAlgorithm",
+        "ImportReviewCompareDigits",
+        "ImportReviewComparePeriod",
+        "ImportReviewPeriodValue",
+        "ImportReviewReplaceHelp",
+        "ImportReviewKeepBothHelp",
+        "ImportReviewSkipHelp",
+        "ImportReviewSkipEntryHelp",
+        "ImportReviewApplyToAll",
+        "ImportReviewBulkHint",
+        "ImportReviewKeepExisting",
         "ImportReviewUnsupported",
         "ImportSection",
         "ImportSimpleIconsPack",
@@ -1102,6 +1119,11 @@ public static class MobileStringKeys
         "UnsavedAccountChangesTitle",
         "UpdateExisting",
         "UploadQrImage",
+        AccountTimeRemaining,
+        AccountLayout,
+        ExpandedAccountLayout,
+        CompactAccountLayout,
+        NextAccountToken,
         "ViewImportFormatsFaq",
     ];
 }

@@ -13,8 +13,13 @@ internal sealed class AndroidQrScanner(
 {
     private const int ScanRequestCode = 0x4f54;
 
-    public async Task<MobileQrScanResult> ScanAsync(
-        CancellationToken cancellationToken = default)
+    public Task<MobileQrScanResult> ScanAsync(CancellationToken cancellationToken = default) =>
+        ScanCoreAsync(imageOnly: false, cancellationToken);
+
+    public Task<MobileQrScanResult> PickImageAsync(CancellationToken cancellationToken = default) =>
+        ScanCoreAsync(imageOnly: true, cancellationToken);
+
+    private async Task<MobileQrScanResult> ScanCoreAsync(bool imageOnly, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         logger.LogDebug("Android QR scan requested.");
@@ -35,6 +40,7 @@ internal sealed class AndroidQrScanner(
         try
         {
             using var intent = new Intent(activity, typeof(LiveQrScannerActivity));
+            intent.PutExtra(LiveQrScannerActivity.ImageOnlyExtra, imageOnly);
             intent.PutExtra(
                 LiveQrScannerActivity.InstructionExtra,
                 strings.Get(MobileStringKeys.ScanQr));
@@ -74,7 +80,7 @@ internal sealed class AndroidQrScanner(
         catch (Exception exception)
         {
             logger.LogWarning(
-                "Android live QR scanner failed with {ExceptionType}.",
+                "Android QR scanner failed with {ExceptionType}.",
                 exception.GetType().Name);
             return MobileQrScanResult.Failed;
         }

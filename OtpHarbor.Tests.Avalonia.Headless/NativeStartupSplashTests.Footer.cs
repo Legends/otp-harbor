@@ -2,6 +2,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using FluentResults;
+using Moq;
+using TOTP.Avalonia.Mobile.Platform;
+using TOTP.Avalonia.Mobile.Views;
+using TOTP.Avalonia.Shared.Controls;
+using TOTP.Core.Models;
+using IconPath = global::Avalonia.Controls.Shapes.Path;
 
 namespace TOTP.Tests.Avalonia.Headless;
 
@@ -31,6 +39,13 @@ public sealed partial class NativeStartupSplashTests
             Assert.True(footer.IsVisible);
             Assert.Equal(new Thickness(inset, inset, inset, 0), content.Margin);
             Assert.Equal(new Thickness(0, 1, 0, 0), footer.BorderThickness);
+            var badge = Assert.Single(footer.GetVisualDescendants().OfType<Border>(),
+                border => border.Classes.Contains("account-status-badge"));
+            var check = Assert.IsType<IconPath>(badge.Child);
+            Assert.Equal(new Rect(0, 0, 16, 12), check.Data!.Bounds);
+            var iconCenter = check.TranslatePoint(new Point(check.Bounds.Width / 2, check.Bounds.Height / 2), badge)!.Value;
+            Assert.Equal(badge.Bounds.Width / 2, iconCenter.X, 2);
+            Assert.Equal(badge.Bounds.Height / 2, iconCenter.Y, 2);
             scroll.ScrollToEnd();
             window.UpdateLayout();
             var listBottom = list.TranslatePoint(new Point(0, list.Bounds.Height), window)!.Value.Y;
@@ -42,6 +57,88 @@ public sealed partial class NativeStartupSplashTests
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(new Thickness(inset), content.Margin);
             Assert.False(footer.IsEffectivelyVisible);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(320, "1234 5678", 18, 60)]
+    [InlineData(390, "123 456", 7, 30)]
+    public async Task MobileAccountRow_CountdownTracksTheCodePeriod(int width, string code, int seconds, int period)
+    {
+        var context = CreateContext();
+        context.Snapshots.Setup(service => service.LoadAsync()).ReturnsAsync(Result.Ok(new AccountListSnapshot(
+            [new AccountListSnapshotItem(Guid.NewGuid(), "Example", "Account", period, false, [],
+                new TotpGenerationResult(code.Replace(" ", string.Empty), seconds, period))], new HashSet<Guid>())));
+        await context.Model.InitializeAsync();
+        var view = CreateView(context.Model);
+        var account = Assert.Single(context.Model.Accounts);
+        var list = view.FindControl<ListBox>("AccountList")!;
+        var row = list.ItemTemplate!.Build(account)!;
+        row.DataContext = account;
+        var window = new Window { Width = width, Height = 120, Content = row };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var ring = Assert.Single(row.GetVisualDescendants().OfType<CountdownRing>());
+            Assert.True(ring.IsEffectivelyVisible);
+            Assert.Equal(period, ring.Maximum);
+            Assert.Equal(seconds, ring.Value);
+            Assert.Equal(seconds <= 10, ring.IsExpiring);
+            Assert.Equal(seconds.ToString(), Assert.Single(ring.GetVisualParent()!.GetVisualChildren().OfType<TextBlock>()).Text);
+            var token = Assert.Single(row.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.IsEffectivelyVisible && text.Text == code);
+            Assert.True(token.TextLayout.Width <= token.Bounds.Width + 1);
+            var favorite = Assert.Single(row.GetVisualDescendants().OfType<Button>(), button => button.Name == "AccountFavoriteButton");
+            var starTopLeft = favorite.TranslatePoint(default, row)!.Value;
+            var ringTopLeft = ring.TranslatePoint(default, row)!.Value;
+            var codeTopLeft = token.TranslatePoint(default, row)!.Value;
+            Assert.True(starTopLeft.X + favorite.Bounds.Width <= ringTopLeft.X);
+            Assert.True(ringTopLeft.X + ring.Bounds.Width <= codeTopLeft.X);
+            Assert.InRange((starTopLeft.Y + favorite.Bounds.Height / 2) - (ringTopLeft.Y + ring.Bounds.Height / 2), -1, 1);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(320, true)]
+    [InlineData(390, false)]
+    public async Task MobileAccountRow_ExpandedLayoutPlacesCodesBelowTheHeader(int width, bool showNextToken)
+    {
+        var preference = new Mock<IMobileAccountLayoutPreference>();
+        preference.Setup(value => value.ReadExpandedAsync()).ReturnsAsync(true);
+        var context = CreateContext(accountLayoutPreference: preference.Object);
+        context.Preferences.ShowNextToken = showNextToken;
+        context.Snapshots.Setup(service => service.LoadAsync()).ReturnsAsync(Result.Ok(new AccountListSnapshot(
+            [new AccountListSnapshotItem(Guid.NewGuid(), "Example", "Account", 30, true, [],
+                new TotpGenerationResult("12345678", 8, 30, "87654321"))], new HashSet<Guid>())));
+        await context.Model.InitializeAsync();
+        var view = new MainView { DataContext = context.Model };
+        var window = new Window { Width = width, Height = 680, Content = view };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var list = view.FindControl<ListBox>("AccountList")!;
+            var band = Assert.Single(list.GetVisualDescendants().OfType<Border>(),
+                border => border.Name == "ExpandedAccountCodeBand");
+            var ring = Assert.Single(list.GetVisualDescendants().OfType<CountdownRing>());
+            var favorite = Assert.Single(list.GetVisualDescendants().OfType<Button>(),
+                button => button.Name == "AccountFavoriteButton");
+            var token = Assert.Single(band.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text == "1234 5678");
+            Assert.True(band.IsEffectivelyVisible);
+            Assert.Equal(Assert.Single(context.Model.Accounts).RemainingSeconds, ring.Value);
+            Assert.True(ring.IsExpiring);
+            Assert.True(ring.TranslatePoint(new Point(ring.Bounds.Width, 0), list)!.Value.X
+                <= favorite.TranslatePoint(default, list)!.Value.X);
+            Assert.True(ring.TranslatePoint(new Point(0, ring.Bounds.Height), list)!.Value.Y
+                <= band.TranslatePoint(default, list)!.Value.Y);
+            Assert.True(token.TextLayout.Width <= token.Bounds.Width + 1);
+            Assert.Equal(showNextToken, band.GetVisualDescendants().OfType<TextBlock>()
+                .Any(text => text.IsEffectivelyVisible && text.Text == "8765 4321"));
         }
         finally { window.Close(); }
     }
