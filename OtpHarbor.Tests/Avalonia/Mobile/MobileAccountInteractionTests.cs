@@ -88,7 +88,7 @@ public sealed class MobileAccountInteractionTests
         var setup = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Avalonia", "InitialAuthenticationSetupView.axaml"));
         var scroller = Assert.Single(setup.Descendants(ui + "ScrollViewer"));
         Assert.Equal("Disabled", (string?)scroller.Attribute("HorizontalScrollBarVisibility"));
-        Assert.Equal("Auto", (string?)scroller.Attribute("VerticalScrollBarVisibility"));
+        Assert.Equal("Hidden", (string?)scroller.Attribute("VerticalScrollBarVisibility"));
         var actions = setup.Descendants(ui + "Button").ToArray();
         Assert.Equal(new[] { "{Binding IsBiometricAvailable}", "{Binding IsDeviceCredentialAvailable}", null, null },
             actions.Select(value => (string?)value.Attribute("IsVisible")));
@@ -295,6 +295,26 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("_disposed = true;", source);
         Assert.DoesNotContain("RemoveOnScrollListener(_scrollListener);", source);
         Assert.DoesNotContain("SetAdapter(null);", source);
+    }
+
+    [Fact]
+    public void AndroidNativeImportReview_DisposalDetachesBindingsWithoutUpdatingTheDestroyedRecyclerView()
+    {
+        var source = File.ReadAllText(Path.Combine(
+            AppContext.BaseDirectory, "Fixtures", "Android", "NativeImportReviewRecyclerView.cs"));
+        var disposal = source[source.IndexOf("public void DisposeHost()", StringComparison.Ordinal)..
+            source.IndexOf("private sealed class ReviewAdapter", StringComparison.Ordinal)];
+
+        Assert.Contains("if (_disposed) return;", disposal);
+        Assert.Contains("_disposed = true;", disposal);
+        Assert.Contains("DetachReview();", disposal);
+        Assert.True(disposal.IndexOf("_disposed = true;", StringComparison.Ordinal)
+            < disposal.IndexOf("DetachReview();", StringComparison.Ordinal));
+        Assert.Contains("_adapter.Clear();", disposal);
+        Assert.DoesNotContain("SetReview(", disposal);
+        Assert.DoesNotContain("SetAdapter(", disposal);
+        Assert.DoesNotContain("StopScroll(", disposal);
+        Assert.DoesNotContain(".Submit(", disposal);
     }
 
     [Fact]
@@ -526,8 +546,8 @@ public sealed class MobileAccountInteractionTests
         Assert.Contains("KeepBothAllQrConflictsCommand", mainViewSource);
         Assert.Contains("CancelQrImportResolutionCommand", mainViewSource);
         Assert.Contains("Content=\"{Binding ImportCancelText}\"", mainViewSource);
-        Assert.Contains("IsQrImportResultVisible", mainViewSource);
-        Assert.Contains("DismissQrImportResultCommand", mainViewSource);
+        Assert.Contains("IsImportResultVisible", mainViewSource);
+        Assert.Contains("DismissImportResultCommand", mainViewSource);
     }
 
     [Fact]
@@ -623,133 +643,6 @@ public sealed class MobileAccountInteractionTests
             .Single(element => element.Attribute("IsVisible")?.Value ==
                 "{Binding IsSharedDeleteConfirmationVisible}");
         Assert.Equal("101", deleteOverlay.Attribute("Panel.ZIndex")?.Value);
-    }
-
-    [Fact]
-    public void OnboardingSlides_UseFullScreenArtworkWithLocalizedOverlayControls()
-    {
-        var document = XDocument.Load(Path.Combine(
-            AppContext.BaseDirectory,
-            "Fixtures",
-            "Avalonia",
-            "MobileMainView.axaml"));
-        XNamespace avalonia = "https://github.com/avaloniaui";
-        XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
-        var slides = new[]
-        {
-            (Visibility: "{Binding IsOnboardingAddAccountsVisible}", Title: "{Binding OnboardingAddAccountsTitleText}", Artwork: "{DynamicResource MobileOnboardingAddAccountsArtwork}"),
-            (Visibility: "{Binding IsOnboardingMoveAccountsVisible}", Title: "{Binding OnboardingMoveAccountsTitleText}", Artwork: "{DynamicResource MobileOnboardingMoveAccountsArtwork}"),
-            (Visibility: "{Binding IsOnboardingOrganizeAccountsVisible}", Title: "{Binding OnboardingOrganizeAccountsTitleText}", Artwork: "{DynamicResource MobileOnboardingOrganizeAccountsArtwork}"),
-            (Visibility: "{Binding IsOnboardingIconPackVisible}", Title: "{Binding OnboardingIconPackTitleText}", Artwork: "{DynamicResource MobileOnboardingIconPackArtwork}"),
-            (Visibility: "{Binding IsOnboardingQuickUnlockVisible}", Title: "{Binding OnboardingQuickUnlockTitleText}", Artwork: "{DynamicResource MobileOnboardingQuickUnlockArtwork}")
-        };
-
-        var overlay = document
-            .Descendants(avalonia + "Grid")
-            .Single(element => element.Attribute(xaml + "Name")?.Value == "MobileOnboardingOverlay");
-        Assert.Equal("3", overlay.Attribute("Grid.RowSpan")?.Value);
-
-        foreach (var expected in slides)
-        {
-            var image = overlay
-                .Descendants(avalonia + "Image")
-                .Single(element => element.Attribute("IsVisible")?.Value == expected.Visibility);
-            Assert.Equal(expected.Artwork, image.Attribute("Source")?.Value);
-            Assert.Equal("UniformToFill", image.Attribute("Stretch")?.Value);
-
-            var textPanel = overlay
-                .Descendants(avalonia + "StackPanel")
-                .Single(element => element.Attribute("IsVisible")?.Value == expected.Visibility);
-            var intent = Assert.Single(
-                textPanel.Descendants(avalonia + "TextBlock"),
-                element => element.Attribute("Text")?.Value == expected.Title);
-            Assert.Equal(
-                "{DynamicResource BrushMobileOnboardingForeground}",
-                intent.Attribute("Foreground")?.Value);
-        }
-
-        var skipButton = overlay
-            .Descendants(avalonia + "Button")
-            .Single(element => element.Attribute(xaml + "Name")?.Value == "SkipOnboardingButton");
-        Assert.Equal("{Binding FinishOnboardingCommand}", skipButton.Attribute("Command")?.Value);
-        Assert.Equal("{Binding IsFirstOnboardingSlide}", skipButton.Attribute("IsVisible")?.Value);
-        Assert.Equal("{Binding OnboardingSkipText}", skipButton.Attribute("Content")?.Value);
-        Assert.Equal("mobile-onboarding-action", skipButton.Attribute("Classes")?.Value);
-        Assert.Equal("0", skipButton.Attribute("Grid.Column")?.Value);
-
-        var actionStyle = document
-            .Descendants(avalonia + "Style")
-            .Single(element => element.Attribute("Selector")?.Value == "Button.mobile-onboarding-action");
-        var actionSetters = actionStyle
-            .Elements(avalonia + "Setter")
-            .ToDictionary(
-                element => element.Attribute("Property")?.Value ?? string.Empty,
-                element => element.Attribute("Value")?.Value ?? string.Empty);
-        Assert.Equal("Transparent", actionSetters["Background"]);
-        Assert.Equal("1", actionSetters["BorderThickness"]);
-        Assert.Equal(
-            "{DynamicResource BrushMobileOnboardingAccentText}",
-            actionSetters["BorderBrush"]);
-        Assert.Equal(
-            "{DynamicResource BrushMobileOnboardingAccentText}",
-            actionSetters["Foreground"]);
-        Assert.Equal("Center", actionSetters["VerticalContentAlignment"]);
-
-        var actionTemplate = actionStyle
-            .Elements(avalonia + "Setter")
-            .Single(element => element.Attribute("Property")?.Value == "Template")
-            .Descendants(avalonia + "ControlTemplate")
-            .Single();
-        var actionContent = actionTemplate
-            .Descendants(avalonia + "ContentPresenter")
-            .Single();
-        Assert.Equal("OnboardingButtonContent", actionContent.Attribute("Name")?.Value);
-        Assert.Equal(
-            "{TemplateBinding VerticalContentAlignment}",
-            actionContent.Attribute("VerticalContentAlignment")?.Value);
-        Assert.Equal(
-            "{TemplateBinding Foreground}",
-            actionContent.Attribute("TextElement.Foreground")?.Value);
-        Assert.DoesNotContain(
-            actionTemplate.Descendants(),
-            element => element.Attribute("Name")?.Value is "PART_Border" or "PART_ContentPresenter");
-
-        var pressedStyle = document
-            .Descendants(avalonia + "Style")
-            .Single(element => element.Attribute("Selector")?.Value == "Button.mobile-onboarding-action:pressed");
-        var pressedSetters = pressedStyle
-            .Elements(avalonia + "Setter")
-            .ToDictionary(
-                element => element.Attribute("Property")?.Value ?? string.Empty,
-                element => element.Attribute("Value")?.Value ?? string.Empty);
-        Assert.Equal("Transparent", pressedSetters["Background"]);
-        Assert.Equal(actionSetters["BorderBrush"], pressedSetters["BorderBrush"]);
-        Assert.Equal(actionSetters["Foreground"], pressedSetters["Foreground"]);
-
-        var navigation = Assert.IsType<XElement>(skipButton.Parent);
-        Assert.Equal("Auto,*,Auto", navigation.Attribute("ColumnDefinitions")?.Value);
-        Assert.All(
-            navigation.Elements(avalonia + "Button"),
-            button => Assert.Equal("mobile-onboarding-action", button.Attribute("Classes")?.Value));
-        var navigationButtons = navigation.Elements(avalonia + "Button").ToArray();
-        foreach (var expected in new[]
-                 {
-                     (Command: "{Binding PreviousOnboardingCommand}", Visibility: "{Binding !IsFirstOnboardingSlide}"),
-                     (Command: "{Binding NextOnboardingCommand}", Visibility: "{Binding !IsLastOnboardingSlide}"),
-                     (Command: "{Binding FinishOnboardingCommand}", Visibility: "{Binding IsLastOnboardingSlide}")
-                 })
-        {
-            var button = navigationButtons.Single(
-                element => element.Attribute("Command")?.Value == expected.Command
-                    && element.Attribute("IsVisible")?.Value == expected.Visibility);
-            Assert.Equal("mobile-onboarding-action", button.Attribute("Classes")?.Value);
-        }
-
-        var contentPanel = Assert.IsType<XElement>(
-            overlay.Descendants(avalonia + "Border").Single());
-        Assert.Equal(
-            "{DynamicResource BrushMobileOnboardingPanel}",
-            contentPanel.Attribute("Background")?.Value);
     }
 
     [Fact]
@@ -1800,7 +1693,7 @@ public sealed class MobileAccountInteractionTests
 
         var groupItems = document
             .Descendants(avalonia + "ItemsControl")
-            .Single(element => element.Attribute("ItemsSource")?.Value == "{Binding Groups}");
+            .Single(element => element.Attribute("ItemsSource")?.Value == "{Binding VisibleGroups}");
         var groupButton = groupItems
             .Descendants(avalonia + "Button")
             .Single(element => element.Attribute("Classes")?.Value.Contains(
@@ -2054,12 +1947,16 @@ public sealed class MobileAccountInteractionTests
                 == "{Binding ConfirmDeleteGroupCommand}");
 
         var noSearchResults = document
-            .Descendants(avalonia + "TextBlock")
+            .Descendants(avalonia + "ScrollViewer")
             .Single(element => element.Attribute("IsVisible")?.Value
                 == "{Binding HasNoSearchResults}");
-        Assert.Equal("Center", noSearchResults.Attribute("HorizontalAlignment")?.Value);
-        Assert.Equal("Center", noSearchResults.Attribute("TextAlignment")?.Value);
-        Assert.Equal("0,24,0,0", noSearchResults.Attribute("Margin")?.Value);
+        Assert.Equal("Disabled", noSearchResults.Attribute("HorizontalScrollBarVisibility")?.Value);
+        var emptyMessage = noSearchResults.Descendants(avalonia + "TextBlock")
+            .Single(element => element.Attribute("Text")?.Value == "{Binding NoSearchResultsText}");
+        Assert.Equal("Center", emptyMessage.Attribute("TextAlignment")?.Value);
+        var searchAllAccounts = Assert.Single(noSearchResults.Descendants(avalonia + "Button"));
+        Assert.Equal("{Binding SearchAllAccountsCommand}", searchAllAccounts.Attribute("Command")?.Value);
+        Assert.Equal("{Binding ShowSearchAllAccounts}", searchAllAccounts.Attribute("IsVisible")?.Value);
     }
 
     [Fact]

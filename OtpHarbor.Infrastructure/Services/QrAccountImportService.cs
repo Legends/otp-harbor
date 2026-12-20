@@ -2,6 +2,7 @@ using FluentResults;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TOTP.Core.Models;
+using TOTP.Core.Security;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Core.Services.Models;
 using TOTP.Core.Validation;
@@ -10,7 +11,7 @@ using TOTP.Infrastructure.Parser;
 namespace TOTP.Infrastructure.Services;
 
 public sealed class QrAccountImportService(IAccountManager accounts,
-    ILogger<QrAccountImportService>? logger = null) : IQrAccountImportService
+    ILogger<QrAccountImportService>? logger = null, AuthorizationState? authorization = null) : IQrAccountImportService
 {
     private readonly ILogger<QrAccountImportService> _logger = logger ?? NullLogger<QrAccountImportService>.Instance;
     private const int MaximumPayloadLength = 4096;
@@ -59,6 +60,9 @@ public sealed class QrAccountImportService(IAccountManager accounts,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(resolveImport);
+        if (authorization is { IsConfigured: false } or { IsUnlocked: false })
+            return Result.Fail<QrAccountImportOutcome>("An unlocked vault is required for account import.");
+
         _logger.LogDebug("QR account import started.");
         _logger.LogTrace("QR account import validation requested.");
         try

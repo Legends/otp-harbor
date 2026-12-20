@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -12,6 +13,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -39,9 +41,17 @@ namespace TOTP.Tests.Avalonia.Headless;
 public sealed partial class MainWindowSmokeTests
 {
     [AvaloniaTheory]
-    [InlineData(360, 540, false)]
-    [InlineData(520, 620, true)]
-    public void PasswordSetupCard_HasOneOutlineWithoutAnOuterShadow(int width, int height, bool dark)
+    [InlineData(360, 540, "en", false)]
+    [InlineData(380, 540, "en", false)]
+    [InlineData(380, 540, "de", true)]
+    [InlineData(380, 490, "en", false)]
+    [InlineData(360, 440, "de", true)]
+    [InlineData(360, 440, "fr", false)]
+    [InlineData(360, 440, "es", true)]
+    [InlineData(360, 390, "fr", false)]
+    [InlineData(360, 320, "de", true)]
+    [InlineData(860, 600, "en", false)]
+    public async Task VaultSetup_FitsMainWindowWithoutScrolling(int width, int height, string culture, bool dark)
     {
         var window = new MainWindow
         {
@@ -51,20 +61,141 @@ public sealed partial class MainWindowSmokeTests
         };
         try
         {
+            var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+            localization.ApplyCulture(culture);
             window.Show();
-            var scroller = Named<ScrollViewer>(window, "AuthorizationScroller");
-            var card = Named<Border>(window, "PasswordSetupCard");
-            scroller.IsVisible = true;
-            foreach (var panel in Assert.IsType<StackPanel>(scroller.Content).Children)
-                panel.IsVisible = ReferenceEquals(panel, card);
+            window.MinHeight = Math.Min(window.MinHeight, height);
+            window.Width = width;
+            window.Height = height;
+            Named<Grid>(window, "StartupLoadingOverlay").IsVisible = false;
+            var startupContent = Named<Grid>(window, "DesktopStartupContent");
+            startupContent.Transitions = null;
+            startupContent.Opacity = 1;
+            Named<ScrollViewer>(window, "AuthorizationScroller").IsVisible = false;
+            Named<Grid>(window, "AuthorizedShell").IsVisible = false;
+            var setup = Named<VaultSetupView>(window, "VaultSetupPage");
+            setup.FindControl<StackPanel>("VaultRestoreProgress")!.IsVisible = false;
+            var header = setup.FindControl<Grid>("VaultSetupHeader")!;
+            var card = setup.FindControl<Border>("VaultSetupPasswordCard")!;
+            var form = setup.FindControl<ContentControl>("PasswordSetupForm")!;
+            var passwordSetup = new PasswordSetupViewModel(Moq.Mock.Of<IAuthorizationService>(),
+                new TOTP.Infrastructure.Security.PasswordValidationService(), localization);
+            form.Content = passwordSetup;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var expectedSize = new Size(width, height);
+            Assert.Equal(expectedSize, window.ClientSize);
+            setup.IsVisible = true;
+            Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
 
-            Assert.True(card.IsEffectivelyVisible);
-            Assert.Equal(new Thickness(1), card.BorderThickness);
-            Assert.Equal(default, card.BoxShadow);
-            Assert.NotEqual(Assert.IsAssignableFrom<ISolidColorBrush>(card.Background).Color,
-                Assert.IsAssignableFrom<ISolidColorBrush>(card.BorderBrush).Color);
-            Assert.True(card.Bounds.Width <= scroller.Viewport.Width);
+            Assert.Equal(expectedSize, new Size(window.Width, window.Height));
+            Assert.Equal(expectedSize, window.ClientSize);
+            Assert.Equal(startupContent.Bounds.Size, setup.Bounds.Size);
+            Assert.DoesNotContain(setup.GetVisualDescendants().OfType<ScrollViewer>(),
+                scroll => scroll.FindAncestorOfType<TextBox>() is null);
+            Assert.Equal(setup.Bounds.Height > 295, header.IsEffectivelyVisible);
+            Assert.True(form.IsEffectivelyVisible);
+            Assert.Contains(header.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text == localization.GetString(AvaloniaStringKeys.VaultSetupHeading));
+            var help = localization.GetString(AvaloniaStringKeys.PasswordSetupHelp);
+            var warning = localization.GetString(AvaloniaStringKeys.SetupPasswordWarning);
+            Assert.Contains(form.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == warning && text.IsEffectivelyVisible);
+            Assert.Same(card, form.Parent);
+            Assert.Equal(new CornerRadius(14), card.CornerRadius);
+            AssertFits(card);
+            var create = Named<Button>(form, "CreateProtectedVaultButton");
+            Assert.Same(passwordSetup.ConfigureCommand, create.Command);
+            Assert.True(create.IsDefault);
+            AssertFits(create);
+            var inputs = form.GetVisualDescendants().OfType<RevealableSecretInput>().ToArray();
+            Assert.Equal(2, inputs.Length);
+            Assert.All(inputs, input =>
+            {
+                AssertFits(input);
+                Assert.InRange(input.Bounds.Height, 32, 40);
+                Assert.Equal(help, input.HelpText);
+            });
+            inputs[0].FocusInput();
+            window.UpdateLayout();
+            var firstTextBox = Named<TextBox>(inputs[0], "PART_Input");
+            Assert.True(firstTextBox.IsFocused);
+            Assert.Equal(new Thickness(2), firstTextBox.BorderThickness);
+            var restore = Named<Button>(setup, "RestoreInitialBackupButton");
+            restore.Command = new TestCommand(static () => { });
+            AssertFits(restore);
+            Assert.DoesNotContain(restore, form.GetVisualDescendants());
+            Assert.True(restore.TranslatePoint(default, setup)!.Value.Y >=
+                        card.TranslatePoint(new Point(0, card.Bounds.Height), setup)!.Value.Y);
+            Assert.Equal(localization.GetString(AvaloniaStringKeys.InitialRestoreTitle),
+                AutomationProperties.GetName(restore));
+            Assert.Equal(card.Bounds.Width, restore.Bounds.Width, 1);
+            var advice = Assert.Single(setup.GetVisualDescendants().OfType<TextBlock>(), text =>
+                text.Text == localization.GetString(AvaloniaStringKeys.SetupBackupAdvice));
+            if (setup.Bounds.Height > 295) AssertFits(advice);
+            else Assert.False(advice.IsEffectivelyVisible);
+
+            if (setup.Bounds.Height > 425)
+            {
+                var body = Assert.IsType<Grid>(card.Parent);
+                var adviceRow = advice.FindAncestorOfType<Grid>()!;
+                var adviceBottom = adviceRow.TranslatePoint(new Point(0, adviceRow.Bounds.Height), body)!.Value.Y;
+                Assert.True(card.Bounds.Top > 0);
+                Assert.Equal(body.Bounds.Height, adviceBottom, 1);
+            }
+
+            foreach (var button in new[] { create, restore })
+            {
+                AssertCentered(button);
+                var buttonCenter = new Point(button.Bounds.Width / 2, button.Bounds.Height / 2);
+                window.MouseMove(button.TranslatePoint(buttonCenter, window)!.Value);
+                Assert.True(button.IsPointerOver);
+                AssertCentered(button);
+                Assert.True(button.Focus(NavigationMethod.Tab));
+                AssertCentered(button);
+                button.IsEnabled = false;
+                AssertCentered(button);
+                button.IsEnabled = true;
+            }
+
+            if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
+            {
+                window.MouseMove(new Point(1, 1));
+                inputs[0].FocusInput();
+                Directory.CreateDirectory(directory);
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                frame.Save(System.IO.Path.Combine(directory, $"desktop-vault-setup-{width}-{height}-{culture}.png"),
+                    new PngBitmapEncoderOptions());
+            }
+
+            await passwordSetup.ConfigureAsync();
+            window.UpdateLayout();
+            Assert.NotEmpty(passwordSetup.Message);
+            AssertFits(Assert.Single(form.GetVisualDescendants().OfType<ValidationMessage>()));
+            AssertFits(restore);
+            if (setup.Bounds.Height > 295) AssertFits(advice);
+            setup.IsVisible = false;
+            window.UpdateLayout();
+            Assert.Equal(expectedSize, new Size(window.Width, window.Height));
+
+            void AssertFits(Control control)
+            {
+                Assert.True(control.IsEffectivelyVisible && control.Bounds.Height > 0);
+                var location = control.TranslatePoint(default, setup)!.Value;
+                Assert.InRange(location.X, -1, setup.Bounds.Width - control.Bounds.Width + 1);
+                Assert.InRange(location.Y, -1, setup.Bounds.Height - control.Bounds.Height + 1);
+            }
+
+            void AssertCentered(Button button)
+            {
+                window.UpdateLayout();
+                Assert.Equal(VerticalAlignment.Center, button.VerticalContentAlignment);
+                var content = Assert.IsType<Grid>(button.Content);
+                var y = content.TranslatePoint(default, button)!.Value.Y;
+                Assert.InRange(y, (button.Bounds.Height - content.Bounds.Height) / 2 - 1,
+                    (button.Bounds.Height - content.Bounds.Height) / 2 + 1);
+            }
         }
         finally { window.Close(); }
     }
@@ -93,8 +224,11 @@ public sealed partial class MainWindowSmokeTests
             var biometricHint = Named<TextBlock>(window, "BiometricUnlockHint");
             var passwordHint = Named<TextBlock>(window, "PasswordUnlockHint");
             var biometricButton = Named<Button>(window, "BiometricUnlockButton");
-            var biometricLabel = Assert.IsType<TextBlock>(biometricButton.Content);
-            var fingerprint = Named<FingerprintIcon>(window, "LockScreenFingerprint");
+            var biometricLabel = Assert.Single(Assert.IsType<Grid>(biometricButton.Content).Children.OfType<TextBlock>());
+            var fingerprint = Named<AvaloniaPath>(window, "LockScreenFingerprint");
+            var shieldLock = Named<SymbolIcon>(window, "LockScreenShieldLock");
+            var shield = Named<Viewbox>(window, "LockScreenShield");
+            var links = Named<StackPanel>(window, "UnlockMethodLinks");
             var passwordForm = Named<StackPanel>(window, "PasswordUnlockForm");
             var passwordLink = Named<Button>(window, "ShowPasswordUnlockLink");
             var passwordLinkLabel = Assert.IsType<TextBlock>(passwordLink.Content);
@@ -105,13 +239,22 @@ public sealed partial class MainWindowSmokeTests
             var masterPasswordButton = Assert.IsType<Button>(window.FindControl<Button>("MasterPasswordUnlockButton"));
             var biometricVisible = biometricAvailable && !showPassword;
 
+            Named<Grid>(window, "StartupLoadingOverlay").IsVisible = false;
+            Named<Grid>(window, "AuthorizedShell").IsVisible = false;
+            window.Title = "OTP Harbor";
+            var startupContent = Named<Grid>(window, "DesktopStartupContent");
+            startupContent.Transitions = null;
+            startupContent.Opacity = 1;
+            Named<TemplatedControl>(window, "DesktopLockScreenArtwork").IsVisible = true;
             scroller.IsVisible = true;
             foreach (var panel in Assert.IsType<StackPanel>(scroller.Content).Children)
-                panel.IsVisible = ReferenceEquals(panel, unlockCard) || ReferenceEquals(panel, header);
+                panel.IsVisible = ReferenceEquals(panel, unlockCard) || ReferenceEquals(panel, header)
+                    || ReferenceEquals(panel, shield) || ReferenceEquals(panel, links);
             Assert.Single(unlockCard.GetVisualDescendants().OfType<ProgressBar>()).IsVisible = false;
             biometricButton.IsVisible = biometricVisible;
             biometricHint.IsVisible = biometricVisible;
             fingerprint.IsVisible = biometricVisible;
+            shieldLock.IsVisible = !biometricVisible;
             passwordHint.IsVisible = !biometricVisible;
             passwordForm.IsVisible = showPassword;
             passwordLink.IsVisible = biometricVisible;
@@ -128,9 +271,9 @@ public sealed partial class MainWindowSmokeTests
             {
                 var culture = CultureInfo.GetCultureInfo(cultureName);
                 var heading = Assert.Single(header.Children.OfType<TextBlock>(), text => text.Classes.Contains("title"));
-                heading.Text = catalog.Get(AvaloniaStringKeys.VaultLockedTitle, culture);
+                heading.Text = catalog.Get(AvaloniaStringKeys.UnlockTitle, culture);
                 biometricHint.Text = catalog.Get(AvaloniaStringKeys.UnlockWithQuickUnlock, culture);
-                passwordHint.Text = catalog.Get(AvaloniaStringKeys.StartupEnterMasterPassword, culture);
+                passwordHint.Text = catalog.Get(AvaloniaStringKeys.UnlockDescription, culture);
                 biometricLabel.Text = catalog.Get(AvaloniaStringKeys.UnlockWithQuickUnlock, culture);
                 passwordLinkLabel.Text = catalog.Get(AvaloniaStringKeys.UseMasterPassword, culture);
                 returnLinkLabel.Text = catalog.Get(AvaloniaStringKeys.ReturnToQuickUnlock, culture);
@@ -166,6 +309,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(biometricVisible, passwordLink.IsEffectivelyVisible);
                 Assert.Equal(biometricVisible, biometricButton.IsEffectivelyVisible);
                 Assert.Equal(biometricVisible, fingerprint.IsEffectivelyVisible);
+                Assert.Equal(!biometricVisible, shieldLock.IsEffectivelyVisible);
                 Assert.Equal(biometricVisible, biometricHint.IsEffectivelyVisible);
                 Assert.Equal(!biometricVisible, passwordHint.IsEffectivelyVisible);
                 Assert.Equal(biometricAvailable && showPassword, returnLink.IsEffectivelyVisible);
@@ -173,6 +317,15 @@ public sealed partial class MainWindowSmokeTests
                     Assert.True(biometricLabel.TextLayout.Width <= biometricLabel.Bounds.Width + 1);
                 if (passwordLink.IsEffectivelyVisible)
                     Assert.True(passwordLinkLabel.TextLayout.Width <= passwordLinkLabel.Bounds.Width + 1);
+
+                if (cultureName == "en" && Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
+                {
+                    Directory.CreateDirectory(directory);
+                    using var frame = window.CaptureRenderedFrame();
+                    Assert.NotNull(frame);
+                    frame.Save(System.IO.Path.Combine(directory, $"desktop-unlock-{width}-{height}-{biometricAvailable}-{showPassword}-{darkTheme}.png"),
+                        new PngBitmapEncoderOptions());
+                }
             }
         }
         finally
@@ -2407,37 +2560,76 @@ public sealed partial class MainWindowSmokeTests
         }
     }
 
-    [AvaloniaFact]
-    public void ProductTitleBar_CloseGlyphIsCenteredInItsHoverTarget()
+    [AvaloniaTheory]
+    [InlineData(360, false)]
+    [InlineData(360, true)]
+    [InlineData(600, false)]
+    [InlineData(600, true)]
+    public void ProductTitleBar_UsesThemeSurfaceAndCentersCaptionControls(int width, bool dark)
     {
-        var titleBar = new ProductTitleBar();
-        var window = new Window { Content = titleBar };
+        var titleBar = new ProductTitleBar { Title = "OTP Harbor", ShowMinimizeButton = true };
+        var window = new Window
+        {
+            Width = width, Height = 200, Content = titleBar,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
 
         try
         {
             window.Show();
             window.UpdateLayout();
 
-            var closeButton = Assert.Single(
-                titleBar.GetVisualDescendants().OfType<Button>(),
-                button => button.Classes.Contains("titlebar-close"));
+            var surface = Named<Border>(titleBar, "TitleBarSurface");
+            Assert.Equal(Color.Parse(dark ? "#10243C" : "#F2F3F5"),
+                Assert.IsAssignableFrom<ISolidColorBrush>(surface.Background).Color);
+            Assert.Equal(Color.Parse(dark ? "#304B6D" : "#CAD2DE"),
+                Assert.IsAssignableFrom<ISolidColorBrush>(surface.BorderBrush).Color);
+            var logo = Assert.Single(titleBar.GetVisualDescendants().OfType<Image>());
+            Assert.NotNull(logo.Source);
+            Assert.True(logo.IsEffectivelyVisible);
+            var title = Assert.Single(titleBar.GetVisualDescendants().OfType<TextBlock>());
+            Assert.Equal("OTP Harbor", title.Text);
+            Assert.True(title.TextLayout.Width <= title.Bounds.Width);
+            var buttons = titleBar.GetVisualDescendants().OfType<Button>().ToArray();
+            Assert.Equal(2, buttons.Length);
+            Assert.Contains("titlebar-minimize", buttons[0].Classes);
+            Assert.Contains("titlebar-close", buttons[1].Classes);
+            foreach (var button in buttons)
+            {
+                Assert.Equal(HorizontalAlignment.Center, button.HorizontalContentAlignment);
+                Assert.Equal(VerticalAlignment.Center, button.VerticalContentAlignment);
+                Assert.Equal(34, button.Bounds.Width);
+                Assert.Equal(33, button.Bounds.Height);
+                AssertCentered(button);
 
-            Assert.Equal(HorizontalAlignment.Center, closeButton.HorizontalContentAlignment);
-            Assert.Equal(VerticalAlignment.Center, closeButton.VerticalContentAlignment);
-            Assert.Equal(34, closeButton.Bounds.Width);
-            Assert.Equal(33, closeButton.Bounds.Height);
+                var buttonCenter = new Point(button.Bounds.Width / 2, button.Bounds.Height / 2);
+                window.MouseMove(button.TranslatePoint(buttonCenter, window)!.Value);
+                window.UpdateLayout();
+                Assert.True(button.IsPointerOver);
+                AssertCentered(button);
 
-            var glyph = Assert.Single(closeButton.GetVisualDescendants().OfType<AvaloniaPath>());
-            var glyphCenter = glyph.TranslatePoint(
-                new Point(glyph.Bounds.Width / 2, glyph.Bounds.Height / 2),
-                closeButton);
-            Assert.NotNull(glyphCenter);
-            Assert.Equal(closeButton.Bounds.Width / 2, glyphCenter.Value.X, 3);
-            Assert.Equal(closeButton.Bounds.Height / 2, glyphCenter.Value.Y, 3);
+                window.MouseMove(default);
+                button.Focus(NavigationMethod.Tab);
+                window.UpdateLayout();
+                Assert.True(button.IsFocused);
+                AssertCentered(button);
+
+                button.IsEnabled = false;
+                window.UpdateLayout();
+                AssertCentered(button);
+            }
         }
         finally
         {
             window.Close();
+        }
+
+        static void AssertCentered(Button button)
+        {
+            var glyph = Assert.Single(button.GetVisualDescendants().OfType<AvaloniaPath>());
+            var center = glyph.TranslatePoint(new Point(glyph.Bounds.Width / 2, glyph.Bounds.Height / 2), button)!.Value;
+            Assert.Equal(button.Bounds.Width / 2, center.X, 3);
+            Assert.Equal(button.Bounds.Height / 2, center.Y, 3);
         }
     }
 
@@ -2618,11 +2810,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.All(
                 new Control[] { languageSelector, settingsButton, sortButton },
                 control => Assert.Equal(new Thickness(0), control.Margin));
-            var titleBarLockButton = titleBar.FindControl<Button>("TitleBarLockButton");
-            Assert.NotNull(titleBarLockButton);
-            Assert.Equal(
-                Application.Current!.Resources[AvaloniaStringKeys.Lock],
-                AutomationProperties.GetName(titleBarLockButton));
+            Assert.Equal(2, titleBar.GetVisualDescendants().OfType<Button>().Count());
             Assert.Equal(
                 Application.Current!.Resources[AvaloniaStringKeys.Language],
                 AutomationProperties.GetName(languageSelector));
@@ -2704,6 +2892,52 @@ public sealed partial class MainWindowSmokeTests
         {
             window.Close();
         }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AccountSearchHighlight_PulsesTheExistingOutline(bool dark)
+    {
+        var window = new MainWindow { RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
+        try
+        {
+            window.Show();
+            Named<Grid>(window, "AuthorizedShell").IsVisible = true;
+            Named<Border>(window, "MainToolbar").IsEnabled = true;
+            var host = Named<Grid>(window, "AccountSearchHost");
+            host.IsVisible = true;
+            var search = Named<TextBox>(window, "AccountSearchBox");
+            window.UpdateLayout();
+            var outline = Named<Border>(search, "PART_BorderElement");
+            var idleColor = Assert.IsAssignableFrom<ISolidColorBrush>(outline.BorderBrush).Color;
+            Assert.True(search.Focus(NavigationMethod.Tab));
+            var focusColor = Assert.IsAssignableFrom<ISolidColorBrush>(outline.BorderBrush).Color;
+            Assert.NotEqual(idleColor, focusColor);
+            var searchBounds = search.Bounds;
+            var focusThickness = outline.BorderThickness;
+
+            search.Classes.Set("search-active", true);
+            window.UpdateLayout();
+            window.CaptureRenderedFrame()?.Dispose();
+            await WaitUntilAsync(() => outline.BorderBrush is ISolidColorBrush { Color: var color }
+                && (dark ? color.G >= 225 && color.B >= 245 : color.R <= 20 && color.B >= 190));
+            var pulseColor = Assert.IsAssignableFrom<ISolidColorBrush>(outline.BorderBrush).Color;
+            await WaitUntilAsync(() => outline.BorderBrush is ISolidColorBrush brush && brush.Color != pulseColor);
+            Assert.Equal(searchBounds, search.Bounds);
+            Assert.Equal(focusThickness, outline.BorderThickness);
+            Assert.DoesNotContain(host.Children, child => child is Border);
+
+            var searchButton = Named<Button>(window, "ToggleSearchButton");
+            searchButton.Command = new TestCommand(static () => { });
+            Assert.True(searchButton.Focus(NavigationMethod.Tab));
+            var unfocusedPulseColor = Assert.IsAssignableFrom<ISolidColorBrush>(outline.BorderBrush).Color;
+            await WaitUntilAsync(() => outline.BorderBrush is ISolidColorBrush brush && brush.Color != unfocusedPulseColor);
+
+            search.Classes.Set("search-active", false);
+            Assert.Equal(idleColor, Assert.IsAssignableFrom<ISolidColorBrush>(outline.BorderBrush).Color);
+        }
+        finally { window.Close(); }
     }
 
     [AvaloniaFact]
@@ -2789,208 +3023,148 @@ public sealed partial class MainWindowSmokeTests
             AutomationProperties.GetName(button));
     }
 
-    [AvaloniaFact]
-    public void DesktopOnboardingWindow_IsWideFullSurfaceWithoutScrollbars()
+    [AvaloniaTheory]
+    [InlineData(720, 500, false)]
+    [InlineData(1080, 680, true)]
+    public void DesktopOnboardingWindow_UsesFourStepsAndKeepsNavigationReachable(int width, int height, bool dark)
     {
-        var window = new OnboardingWindow();
-
+        var window = new OnboardingWindow { RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        localization.ApplyCulture(dark ? "de" : "en");
         try
         {
             window.Show();
-            Assert.Equal(920, window.Width);
-            Assert.Equal(660, window.Height);
-            Assert.Equal(720, window.MinWidth);
-            Assert.Equal(500, window.MinHeight);
-            Assert.Equal(WindowStartupLocation.CenterScreen, window.WindowStartupLocation);
-            Assert.Empty(window.GetVisualDescendants().OfType<ScrollViewer>());
-            Assert.Empty(window.GetVisualDescendants().OfType<ProductTitleBar>());
-
-            var surface = window.FindControl<Grid>("OnboardingSurface");
-            Assert.NotNull(surface);
-            Assert.Equal(HorizontalAlignment.Stretch, surface.HorizontalAlignment);
-            Assert.Equal(VerticalAlignment.Stretch, surface.VerticalAlignment);
-            Assert.Equal(default(Thickness), surface.Margin);
-
-            var artworkLayer = Assert.IsType<Grid>(window.FindControl<Grid>("OnboardingArtworkLayer"));
-            Assert.Equal(0, Grid.GetRow(artworkLayer));
-            Assert.Null(artworkLayer.RenderTransform);
-
-            var contentPanel = window.FindControl<Border>("OnboardingContentPanel");
-            Assert.NotNull(contentPanel);
-            Assert.Equal(1, Grid.GetRow(contentPanel));
-            Assert.Equal(new Thickness(0, -56, 0, 0), contentPanel.Margin);
-            Assert.Equal(new Thickness(36, 72, 36, 26), contentPanel.Padding);
-            Assert.Equal(VerticalAlignment.Bottom, contentPanel.VerticalAlignment);
-            Assert.IsType<LinearGradientBrush>(contentPanel.Background);
-
-            (string Intent, string Artwork)[] slides =
-            [
-                ("OnboardingAddAccountsIntent", "OnboardingAddAccountsSlide"),
-                ("OnboardingMoveAccountsIntent", "OnboardingMoveAccountsSlide"),
-                ("OnboardingOrganizeAccountsIntent", "OnboardingOrganizeAccountsSlide"),
-                ("OnboardingIconPackIntent", "OnboardingIconPackSlide"),
-                ("OnboardingQuickUnlockIntent", "OnboardingQuickUnlockSlide")
-            ];
-
-            foreach (var (intentName, artworkName) in slides)
+            window.Width = width;
+            window.Height = height;
+            window.UpdateLayout();
+            var steps = window.FindControl<Grid>("OnboardingSteps")!;
+            var stepButtons = steps.Children.Cast<RadioButton>().ToArray();
+            Assert.Equal([0, 1, 2, 3], stepButtons.Select(button => Assert.IsType<int>(button.CommandParameter)));
+            Assert.All(stepButtons, button =>
             {
-                var intent = window.FindControl<TextBlock>(intentName);
-                Assert.NotNull(intent);
-                Assert.IsType<StackPanel>(intent.Parent);
-                Assert.Contains(intent, contentPanel.GetVisualDescendants());
-
-                var artwork = window.FindControl<Image>(artworkName);
-                Assert.NotNull(artwork);
-                Assert.Equal(Stretch.UniformToFill, artwork.Stretch);
-                Assert.Equal(HorizontalAlignment.Stretch, artwork.HorizontalAlignment);
-                Assert.Equal(VerticalAlignment.Stretch, artwork.VerticalAlignment);
-            }
-
-            var skipButton = window.FindControl<Button>("SkipOnboardingButton");
-            Assert.NotNull(skipButton);
-            var previousButton = window.FindControl<Button>("PreviousOnboardingButton");
-            Assert.NotNull(previousButton);
-            var nextButton = window.FindControl<Button>("NextOnboardingButton");
-            Assert.NotNull(nextButton);
-            var finishButton = window.FindControl<Button>("FinishOnboardingButton");
-            Assert.NotNull(finishButton);
-
-            foreach (var button in new[] { skipButton, previousButton, nextButton, finishButton })
-            {
-                Assert.Contains("onboarding-action", button.Classes);
-                Assert.Equal(new Thickness(1), button.BorderThickness);
-                Assert.Equal(VerticalAlignment.Center, button.VerticalContentAlignment);
-                Assert.Equal(
-                    Colors.Transparent,
-                    Assert.IsAssignableFrom<ISolidColorBrush>(button.Background).Color);
-                Assert.NotEqual(
-                    Colors.Transparent,
-                    Assert.IsAssignableFrom<ISolidColorBrush>(button.BorderBrush).Color);
-                var contentPresenter = Assert.Single(
-                    button.GetVisualDescendants().OfType<ContentPresenter>(),
-                    presenter => presenter.Name == "OnboardingButtonContent");
-                Assert.Equal(VerticalAlignment.Stretch, contentPresenter.VerticalAlignment);
-                Assert.Equal(VerticalAlignment.Center, contentPresenter.VerticalContentAlignment);
-            }
+                Assert.True(button.Focusable);
+                Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)));
+            });
+            var body = window.FindControl<ScrollViewer>("OnboardingBodyScroll")!;
+            var navigation = window.FindControl<Grid>("OnboardingNavigation")!;
+            Assert.True(body.Viewport.Width > 0);
+            Assert.True(body.Extent.Width <= body.Viewport.Width + 1);
+            Assert.True(body.TranslatePoint(new Point(0, body.Bounds.Height), window)!.Value.Y <=
+                        navigation.TranslatePoint(default, window)!.Value.Y);
+            var fields = window.FindControl<StackPanel>("OnboardingAppearancePage")!;
+            var organizePage = Named<StackPanel>(window, "OnboardingOrganizePage");
+            var description = Assert.Single(organizePage.Children.OfType<TextBlock>(),
+                text => text.Classes.Contains("onboarding-subtitle"));
+            Assert.Equal(localization.GetString(AvaloniaStringKeys.OnboardingOrganizeAccountsDescription), description.Text);
+            Assert.Equal(5, fields.GetVisualDescendants().OfType<RadioButton>().Count());
+            Assert.NotNull(window.FindControl<ToggleSwitch>("OnboardingNextTokenSwitch"));
+            var primary = window.FindControl<Button>("NextOnboardingButton")!;
+            Assert.Equal(VerticalAlignment.Center, primary.VerticalContentAlignment);
+            Assert.Equal(HorizontalAlignment.Center, primary.HorizontalContentAlignment);
+            Assert.True(primary.Bounds.Height >= 42);
         }
-        finally
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task DesktopOnboardingWindow_FadesStepContentAndKeepsProgressVisible()
+    {
+        var window = new OnboardingWindow();
+        try
         {
-            window.Close();
+            window.Show();
+            var steps = Named<Grid>(window, "OnboardingSteps");
+            var first = window.FindControl<StackPanel>("OnboardingAddPage")!;
+            var third = window.FindControl<StackPanel>("OnboardingSecurityPage")!;
+            first.Classes.Add("current");
+            var samples = new List<double>();
+            third.PropertyChanged += (_, args) =>
+            {
+                if (args.Property == Visual.OpacityProperty) samples.Add(third.Opacity);
+            };
+
+            first.Classes.Remove("current");
+            third.Classes.Add("current");
+            window.UpdateLayout();
+            window.CaptureRenderedFrame()?.Dispose();
+            await WaitUntilAsync(() => samples.Any(value => value is > 0.25 and < 0.99));
+            Assert.False(first.IsEffectivelyVisible);
+            Assert.True(third.IsEffectivelyVisible);
+            Assert.Equal(1d, steps.Opacity);
+            await WaitUntilAsync(() => third.Opacity >= 0.999);
+
+            third.Classes.Remove("current");
+            first.Classes.Add("current");
+            window.UpdateLayout();
+            Assert.False(third.IsEffectivelyVisible);
+            Assert.True(first.IsEffectivelyVisible);
         }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(600, 500, "de", true)]
+    [InlineData(720, 500, "fr", false)]
+    [InlineData(1080, 680, "en", false)]
+    public void DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(int width, int height, string culture, bool dark)
+    {
+        var window = new OnboardingWindow { RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        localization.ApplyCulture(culture);
+        try
+        {
+            window.Show();
+            window.MinWidth = Math.Min(window.MinWidth, width);
+            window.Width = width;
+            window.Height = height;
+            var art = Named<Grid>(window, "OnboardingAppearancePreview");
+            art.Classes.Add("current");
+            Named<StackPanel>(window, "OnboardingAppearancePage").Classes.Add("current");
+            var card = Named<Border>(window, "OnboardingAccountCard");
+            var layout = Assert.IsType<Grid>(card.Child);
+            var account = Named<AccountRow>(window, "OnboardingPreviewAccount");
+            var favorite = Named<AvaloniaPath>(window, "OnboardingPreviewFavorite");
+            var timer = Named<Grid>(window, "OnboardingPreviewTimer");
+            var ring = Named<CountdownRing>(window, "OnboardingPreviewCountdown");
+            var code = Named<TextBlock>(window, "OnboardingPreviewCode");
+            var scroller = Named<ScrollViewer>(window, "OnboardingBodyScroll");
+            foreach (var compact in new[] { true, false })
+            {
+                layout.Classes.Set("compact", compact);
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                Assert.True(card.IsEffectivelyVisible && account.Bounds.Width > 0);
+                Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
+                var codeLocation = code.TranslatePoint(default, layout)!.Value;
+                Assert.True(codeLocation.X + code.Bounds.Width <= layout.Bounds.Width + 1);
+                Assert.Equal(compact ? "177 384" : "183 811", code.Text);
+                Assert.Equal(compact ? 12 : 29, ring.Value);
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.DesktopOnboardingSampleAccount), account.PrimaryText);
+                Assert.Equal(compact, favorite.Bounds.X < timer.Bounds.X);
+                Assert.Equal(compact, favorite.Fill is not null);
+                Assert.Equal(!compact, codeLocation.Y >= account.Bounds.Bottom);
+            }
+        }
+        finally { window.Close(); }
     }
 
     [AvaloniaFact]
     public void DesktopOnboardingWindow_SwitchesArtworkWithTheActiveTheme()
     {
-        var application = Assert.IsType<App>(Application.Current);
-        application.RequestedThemeVariant = ThemeVariant.Light;
-        var window = new OnboardingWindow();
-
+        var window = new OnboardingWindow { RequestedThemeVariant = ThemeVariant.Light };
         try
         {
             window.Show();
             window.UpdateLayout();
-            var image = Assert.IsType<Image>(window.FindControl<Image>("OnboardingAddAccountsSlide"));
-            var lightArtwork = Assert.IsAssignableFrom<IImage>(image.Source);
-            var intent = Assert.IsType<TextBlock>(window.FindControl<TextBlock>("OnboardingAddAccountsIntent"));
-            var contentPanel = window.FindControl<Border>("OnboardingContentPanel");
-            Assert.NotNull(contentPanel);
-            var lightPanel = Assert.IsType<LinearGradientBrush>(contentPanel.Background);
-            Assert.Equal(
-                Color.Parse("#669FA9D9"),
-                lightPanel.GradientStops[0].Color);
-            Assert.Equal(
-                Color.Parse("#1C2944"),
-                Assert.IsType<SolidColorBrush>(intent.Foreground).Color);
-            var nextButton = Assert.IsType<Button>(window.FindControl<Button>("NextOnboardingButton"));
-            Assert.Equal(
-                Color.Parse("#315F8E"),
-                Assert.IsType<SolidColorBrush>(nextButton.Foreground).Color);
-            Assert.Equal(
-                Color.Parse("#315F8E"),
-                Assert.IsType<SolidColorBrush>(nextButton.BorderBrush).Color);
-
-            application.RequestedThemeVariant = ThemeVariant.Dark;
+            var artwork = new[] { "OnboardingAddAccountsSlide", "OnboardingOrganizeAccountsSlide", "OnboardingSecuritySlide" }
+                .Select(name => Assert.IsType<Image>(window.FindControl<Image>(name))).ToArray();
+            var light = artwork.Select(image => Assert.IsAssignableFrom<IImage>(image.Source)).ToArray();
+            window.RequestedThemeVariant = ThemeVariant.Dark;
             window.UpdateLayout();
-
-            var darkArtwork = Assert.IsAssignableFrom<IImage>(image.Source);
-            Assert.NotSame(lightArtwork, darkArtwork);
-            var darkPanel = Assert.IsType<LinearGradientBrush>(contentPanel.Background);
-            Assert.Equal(
-                Color.Parse("#73101A35"),
-                darkPanel.GradientStops[0].Color);
-            Assert.Equal(
-                Colors.White,
-                Assert.IsType<SolidColorBrush>(intent.Foreground).Color);
-            Assert.Equal(
-                Color.Parse("#63D4FF"),
-                Assert.IsType<SolidColorBrush>(nextButton.Foreground).Color);
-            Assert.Equal(
-                Color.Parse("#63D4FF"),
-                Assert.IsType<SolidColorBrush>(nextButton.BorderBrush).Color);
+            for (var index = 0; index < artwork.Length; index++)
+                Assert.NotSame(light[index], Assert.IsAssignableFrom<IImage>(artwork[index].Source));
         }
-        finally
-        {
-            window.Close();
-            application.RequestedThemeVariant = ThemeVariant.Dark;
-        }
-    }
-
-    [AvaloniaFact]
-    public void DesktopOnboardingButtons_PreserveThemeColorsWhilePressed()
-    {
-        var application = Assert.IsType<App>(Application.Current);
-
-        try
-        {
-            foreach (var (theme, expectedAccent) in new[]
-                     {
-                         (ThemeVariant.Light, Color.Parse("#315F8E")),
-                         (ThemeVariant.Dark, Color.Parse("#63D4FF"))
-                     })
-            {
-                application.RequestedThemeVariant = theme;
-                var window = new OnboardingWindow();
-
-                try
-                {
-                    window.Show();
-                    window.UpdateLayout();
-                    var button = Assert.IsType<Button>(window.FindControl<Button>("NextOnboardingButton"));
-                    var buttonBorder = Assert.Single(
-                        button.GetVisualDescendants().OfType<Border>(),
-                        border => border.Name == "OnboardingButtonBorder");
-                    var contentPresenter = Assert.Single(
-                        button.GetVisualDescendants().OfType<ContentPresenter>(),
-                        presenter => presenter.Name == "OnboardingButtonContent");
-                    var pseudoClasses = Assert.IsAssignableFrom<IPseudoClasses>(button.Classes);
-
-                    pseudoClasses.Add(":pressed");
-                    window.UpdateLayout();
-
-                    Assert.True(pseudoClasses.Contains(":pressed"));
-                    Assert.Equal(
-                        Colors.Transparent,
-                        Assert.IsAssignableFrom<ISolidColorBrush>(buttonBorder.Background).Color);
-                    Assert.Equal(
-                        expectedAccent,
-                        Assert.IsAssignableFrom<ISolidColorBrush>(buttonBorder.BorderBrush).Color);
-                    Assert.Equal(
-                        expectedAccent,
-                        Assert.IsAssignableFrom<ISolidColorBrush>(contentPresenter.Foreground).Color);
-
-                    pseudoClasses.Remove(":pressed");
-                }
-                finally
-                {
-                    window.Close();
-                }
-            }
-        }
-        finally
-        {
-            application.RequestedThemeVariant = ThemeVariant.Dark;
-        }
+        finally { window.Close(); }
     }
 
     [AvaloniaTheory]
@@ -3054,43 +3228,43 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaFact]
-    public void ProductTitleBar_LockButtonExecutesBeforeMinimizeControl()
+    public void MainWindow_UsesTitleBarLockAndAccountFooterLayersIcon()
     {
         var executed = false;
-        var titleBar = new ProductTitleBar
-        {
-            ShowLockButton = true,
-            ShowMinimizeButton = true,
-            LockCommand = new TestCommand(() => executed = true)
-        };
-        var window = new Window { Content = titleBar };
+        var mainWindow = new MainWindow();
+        var templateHost = new Window { Width = 360, Height = 200 };
 
         try
         {
-            window.Show();
-            window.UpdateLayout();
-
-            var lockButton = titleBar.FindControl<Button>("TitleBarLockButton");
-            var minimizeButton = Assert.Single(
-                titleBar.GetVisualDescendants().OfType<Button>(),
-                button => button.Classes.Contains("titlebar-minimize"));
-            Assert.NotNull(lockButton);
-            Assert.True(lockButton.IsVisible);
-            Assert.True(Grid.GetColumn(lockButton) < Grid.GetColumn(minimizeButton));
-
-            Assert.Same(titleBar.LockCommand, lockButton.Command);
+            mainWindow.Show();
+            templateHost.Content = Named<ContentControl>(mainWindow, "AccountListPage").ContentTemplate!.Build(null);
+            templateHost.Show();
+            var footer = Named<Border>((Control)templateHost.Content!, "AccountCountFooter");
+            Assert.Empty(footer.GetVisualDescendants().OfType<Button>());
+            var layers = Assert.Single(footer.GetVisualDescendants().OfType<SymbolIcon>());
+            Assert.Equal(SymbolIconKind.Layers, layers.Kind);
+            var titleBar = Assert.Single(mainWindow.GetVisualDescendants().OfType<ProductTitleBar>());
+            var lockButton = Named<Button>(titleBar, "TitleBarLockButton");
+            Assert.Equal(Application.Current!.Resources[AvaloniaStringKeys.Lock], AutomationProperties.GetName(lockButton));
+            titleBar.LockCommand = new TestCommand(() => executed = true);
+            Assert.False(lockButton.IsEffectivelyVisible);
+            titleBar.ShowLockButton = true;
+            mainWindow.UpdateLayout();
+            Assert.Equal(VerticalAlignment.Center, lockButton.VerticalContentAlignment);
+            Assert.True(lockButton.IsEffectivelyVisible);
             lockButton.Command!.Execute(null);
 
             Assert.True(executed);
         }
         finally
         {
-            window.Close();
+            templateHost.Close();
+            mainWindow.Close();
         }
     }
 
     [AvaloniaFact]
-    public void AccountEditorContent_KeepsNarrowClearanceFromOverlayScrollBar()
+    public void AccountEditorContent_FillsWidthAndScrollsWithoutVisibleBar()
     {
         var mainWindow = new MainWindow();
         var templateHost = new Window { Width = 380, Height = 540 };
@@ -3151,7 +3325,6 @@ public sealed partial class MainWindowSmokeTests
                 0.5);
 
             advancedOptions.IsExpanded = true;
-            scrollViewer.VerticalScrollBarVisibility = ScrollBarVisibility.Visible;
             templateHost.UpdateLayout();
             Assert.InRange(
                 Math.Abs(advancedOptions.Bounds.Width - issuer.Bounds.Width),
@@ -3203,16 +3376,15 @@ public sealed partial class MainWindowSmokeTests
             var accountEditorContent = Assert.Single(
                 templateHost.GetLogicalDescendants().OfType<StackPanel>(),
                 panel => panel.Name == "AccountEditorContent");
-            Assert.Equal(new Thickness(0, 10, 20, 10), accountEditorContent.Margin);
+            Assert.Equal(new Thickness(0, 10), accountEditorContent.Margin);
 
-            var verticalScrollBar = Assert.Single(
-                scrollViewer.GetVisualDescendants().OfType<ScrollBar>(),
+            Assert.Equal(ScrollBarVisibility.Hidden, scrollViewer.VerticalScrollBarVisibility);
+            Assert.DoesNotContain(scrollViewer.GetVisualDescendants().OfType<ScrollBar>(),
                 scrollBar => scrollBar.Orientation == Orientation.Vertical && scrollBar.IsVisible);
-            var issuerRight = issuer.TranslatePoint(new Point(issuer.Bounds.Width, 0), scrollViewer);
-            var scrollBarLeft = verticalScrollBar.TranslatePoint(new Point(0, 0), scrollViewer);
-            Assert.NotNull(issuerRight);
-            Assert.NotNull(scrollBarLeft);
-            Assert.InRange(scrollBarLeft.Value.X - issuerRight.Value.X, 4, 12);
+            Assert.True(scrollViewer.Extent.Height > scrollViewer.Viewport.Height);
+            periodInput.BringIntoView();
+            templateHost.UpdateLayout();
+            Assert.True(scrollViewer.Offset.Y > 0);
         }
         finally
         {
@@ -3222,106 +3394,102 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaTheory]
-    [InlineData(360, "123456")]
-    [InlineData(360, "00123456")]
-    [InlineData(430, "00123456")]
-    [InlineData(640, "00123456")]
-    public void AccountRow_ReservesSecondaryCodeLineWithoutChangingHeight(int width, string code)
+    [InlineData(360, "123456", false)]
+    [InlineData(360, "00123456", false)]
+    [InlineData(360, "00123456", true)]
+    [InlineData(640, "00123456", false)]
+    [InlineData(640, "00123456", true)]
+    public void AccountRow_UsesAndroidLayoutAndKeepsCodesReachable(int width, string code, bool expanded)
     {
-        var mainWindow = new MainWindow();
-        var templateHost = new Window { Width = width, Height = 160 };
-
+        var window = new MainWindow { Width = width };
         try
         {
-            mainWindow.Show();
-            var accountPage = mainWindow.FindControl<ContentControl>("AccountListPage");
-            var accountPageTemplate = accountPage?.ContentTemplate
-                ?? throw new InvalidOperationException("The account page template is unavailable.");
-            var accountPageContent = accountPageTemplate.Build(null)
-                ?? throw new InvalidOperationException("The account page could not be built.");
-            var accountList = Assert.Single(
-                accountPageContent.GetLogicalDescendants().OfType<ListBox>(),
+            window.Show();
+            var accountPage = Named<ContentControl>(window, "AccountListPage");
+            var accountPageContent = accountPage.ContentTemplate!.Build(null)!;
+            var accountList = Assert.Single(accountPageContent.GetLogicalDescendants().OfType<ListBox>(),
                 list => list.Name == "AccountsListBox");
             var statusBadge = Assert.Single(accountPageContent.GetLogicalDescendants().OfType<Border>(),
                 border => border.Classes.Contains("account-status-badge"));
             Assert.IsType<global::Avalonia.Controls.Shapes.Path>(statusBadge.Child);
-            var accountRowTemplate = accountList.ItemTemplate
-                ?? throw new InvalidOperationException("The account row template is unavailable.");
 
-            var account = new AccountListItemViewModel(
-                Guid.NewGuid(),
-                "Issuer",
-                "account");
-            account.UpdateCustomPeriodLabel("60 s");
+            var copies = 0;
+            var favoriteChanges = 0;
+            var account = new AccountListItemViewModel(Guid.NewGuid(), "Issuer", "account",
+                configuredPeriodSeconds: 60, customPeriodLabel: "60 s",
+                copyCodeCommand: new TestCommand(() => copies++),
+                toggleFavoriteCommand: new TestCommand(() => favoriteChanges++));
             account.UpdateNextTokenPreference(true);
-            account.UpdateCode(code, 6, 60, code);
-            var row = accountRowTemplate.Build(account)
-                ?? throw new InvalidOperationException("The account row could not be built.");
+            account.UpdateCode(code, 11, 60, code);
+            var row = Assert.IsType<Border>(accountList.ItemTemplate!.Build(account));
             row.DataContext = account;
-            templateHost.Content = row;
-            templateHost.Show();
-            templateHost.UpdateLayout();
-            var initialHeight = row.Bounds.Height;
+            window.Content = new StackPanel { Children = { row } };
+            window.UpdateLayout();
+            var layout = Assert.IsType<Grid>(row.Child);
+            Assert.DoesNotContain("expanded-account", layout.Classes);
+            var compactHeight = row.Bounds.Height;
+            if (expanded) layout.Classes.Add("expanded-account");
+            window.UpdateLayout();
+            var rowHeight = row.Bounds.Height;
 
-            account.Tick();
-            templateHost.UpdateLayout();
-            var nextTokenHeight = row.Bounds.Height;
-
-            account.ShowCopyConfirmation("Copied");
-            templateHost.UpdateLayout();
-            var confirmationHeight = row.Bounds.Height;
-
-            var codeButton = Assert.Single(
-                row.GetLogicalDescendants().OfType<Button>(),
+            var codeButton = Assert.Single(row.GetVisualDescendants().OfType<Button>(),
                 button => button.Classes.Contains("row-code"));
-            var codeLayout = Assert.IsType<Grid>(codeButton.Content);
-            var countdownRing = Assert.Single(
-                codeLayout.GetLogicalDescendants().OfType<CountdownRing>());
-            Assert.Equal(34, countdownRing.Bounds.Width, precision: 2);
-            Assert.Equal(34, countdownRing.Bounds.Height, precision: 2);
-            Assert.InRange(codeButton.Bounds.Right, 0, row.Bounds.Width);
-            Assert.InRange(codeButton.Bounds.Width, 144, 158);
-            var issuerAndAccount = Assert.Single(row.GetLogicalDescendants().OfType<AccountRow>());
-            Assert.True(issuerAndAccount.Bounds.Width >= 52);
-            var currentCode = Assert.Single(codeLayout.GetVisualDescendants().OfType<TextBlock>(),
-                text => text.IsEffectivelyVisible && text.FontSize == 18 && text.Text == account.DisplayCode);
-            Assert.True(currentCode.TextLayout.Width <= currentCode.Bounds.Width + 1);
-            var copyIcon = Assert.Single(codeLayout.GetVisualDescendants().OfType<SymbolIcon>(),
-                icon => icon.IsEffectivelyVisible && icon.Kind == SymbolIconKind.Copy);
-            var countdownRight = countdownRing.TranslatePoint(new Point(countdownRing.Bounds.Width, 0), row)!.Value.X;
-            var copyLeft = copyIcon.TranslatePoint(default, row)!.Value.X;
-            Assert.InRange(copyLeft - countdownRight, 4, 30);
-            var secondaryCodeLine = Assert.Single(
-                codeLayout.GetLogicalDescendants().OfType<Grid>(),
-                grid => grid.Height == 16);
-            var confirmation = Assert.Single(
-                secondaryCodeLine.Children.OfType<TextBlock>(),
-                textBlock => textBlock.Text == "Copied");
-            Assert.Equal("Copied", confirmation.Text);
-            Assert.Equal(16, secondaryCodeLine.Height);
-            Assert.Equal(3, secondaryCodeLine.Children.OfType<TextBlock>().Count());
-            Assert.Contains(
-                secondaryCodeLine.Children.OfType<TextBlock>(),
-                textBlock => textBlock.Text == "•••• ••••");
-            Assert.Equal(initialHeight, nextTokenHeight, precision: 2);
-            Assert.Equal(initialHeight, confirmationHeight, precision: 2);
-            var periodLabel = Assert.Single(
-                row.GetLogicalDescendants().OfType<TextBlock>(),
-                textBlock => textBlock.Text == "60 s");
-            var favoriteButtons = row.GetLogicalDescendants()
-                .OfType<Button>()
-                .Where(button => button.GetLogicalDescendants()
-                    .OfType<SymbolIcon>()
-                    .Any(icon => icon.Kind == SymbolIconKind.Favorite))
-                .ToArray();
-            Assert.Equal(2, Grid.GetColumn(periodLabel));
-            Assert.NotEmpty(favoriteButtons);
-            Assert.All(favoriteButtons, button => Assert.Equal(3, Grid.GetColumn(button)));
+            var countdown = Assert.Single(row.GetVisualDescendants().OfType<CountdownRing>());
+            var identity = Assert.Single(row.GetVisualDescendants().OfType<AccountRow>());
+            var codeBlock = Assert.Single(codeButton.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Classes.Contains("account-current-code"));
+            var nextLabel = Assert.Single(codeButton.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Classes.Contains("account-next-label"));
+            var codeBand = Assert.Single(row.GetVisualDescendants().OfType<Border>(),
+                border => border.Classes.Contains("account-code-band"));
+            var favorite = Assert.Single(row.GetVisualDescendants().OfType<Button>(),
+                button => button.IsEffectivelyVisible && ReferenceEquals(button.Command, account.ToggleFavoriteCommand));
+            var identityOrigin = identity.TranslatePoint(default, row)!.Value;
+            var codeOrigin = codeBlock.TranslatePoint(default, row)!.Value;
+            var timerOrigin = countdown.TranslatePoint(default, row)!.Value;
+            var favoriteOrigin = favorite.TranslatePoint(default, row)!.Value;
+            Assert.Equal(34, countdown.Bounds.Width, precision: 2);
+            Assert.Equal(60, countdown.Maximum);
+            Assert.True(identity.Bounds.Width >= 52);
+            Assert.True(codeBlock.TextLayout.Width <= codeBlock.Bounds.Width + 1);
+            Assert.InRange(codeOrigin.X + codeBlock.Bounds.Width, 0, row.Bounds.Width);
+            Assert.Equal(expanded, codeBand.IsEffectivelyVisible);
+            Assert.Equal(expanded, nextLabel.IsEffectivelyVisible);
+            if (expanded)
+            {
+                Assert.True(rowHeight > compactHeight);
+                Assert.True(codeOrigin.Y >= identityOrigin.Y + identity.Bounds.Height);
+                Assert.True(codeOrigin.X < timerOrigin.X);
+                Assert.True(favoriteOrigin.X >= timerOrigin.X + countdown.Bounds.Width);
+            }
+            else
+            {
+                Assert.True(codeOrigin.X >= timerOrigin.X + countdown.Bounds.Width);
+                Assert.True(codeOrigin.Y < identityOrigin.Y + identity.Bounds.Height);
+                Assert.True(timerOrigin.X >= favoriteOrigin.X + favorite.Bounds.Width);
+            }
+
+            var placeholder = Assert.Single(codeButton.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text == (code.Length == 8 ? "•••• ••••" : "••• •••"));
+            Assert.True(placeholder.IsEffectivelyVisible);
+            account.Tick();
+            window.UpdateLayout();
+            Assert.False(placeholder.IsEffectivelyVisible);
+            Assert.Equal(rowHeight, row.Bounds.Height, precision: 2);
+            account.ShowCopyConfirmation("Copied");
+            window.UpdateLayout();
+            Assert.Contains(codeButton.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.IsEffectivelyVisible && text.Text == "Copied");
+            Assert.Equal(rowHeight, row.Bounds.Height, precision: 2);
+
+            codeButton.Command!.Execute(codeButton.CommandParameter);
+            favorite.Command!.Execute(favorite.CommandParameter);
+            Assert.Equal(1, copies);
+            Assert.Equal(1, favoriteChanges);
         }
         finally
         {
-            templateHost.Close();
-            mainWindow.Close();
+            window.Close();
         }
     }
 

@@ -334,7 +334,7 @@
   <data name="OnboardingMoveAccountsDescription" xml:space="preserve"><value>Importez des codes de transfert Google Authenticator et d’autres formats pris en charge, ou transférez tous vos comptes avec une sauvegarde OTP Harbor chiffrée.</value></data>
   <data name="OnboardingMoveAccountsTitle" xml:space="preserve"><value>Transférer les comptes en toute sécurité</value></data>
   <data name="OnboardingNext" xml:space="preserve"><value>Suivant</value></data>
-  <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Retrouvez facilement vos comptes en regroupant les entrées associées et en marquant comme favoris ceux que vous utilisez le plus.</value></data>
+  <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Regroupez vos comptes pour les retrouver plus facilement.</value></data>
   <data name="OnboardingOrganizeAccountsTitle" xml:space="preserve"><value>Organiser avec des groupes et des favoris</value></data>
   <data name="OnboardingQuickUnlockDescription" xml:space="preserve"><value>Utilisez le déverrouillage biométrique de la plateforme lorsqu’il est disponible. Votre mot de passe principal reste la méthode de récupération.</value></data>
   <data name="OnboardingQuickUnlockTitle" xml:space="preserve"><value>Configurer le déverrouillage rapide</value></data>
@@ -425,4 +425,44 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
   <data name="FaqIconPackFileExtension" xml:space="preserve"><value>.otphicons</value></data>
   <data name="ScanQr" xml:space="preserve"><value>Scanner un code QR</value></data>
   <data name="UploadQrImage" xml:space="preserve"><value>Importer une image de code QR</value></data>
+  <data name="ImportResultTitle" xml:space="preserve"><value>Résultat de l’importation</value></data>
+  <data name="ImportResultComplete" xml:space="preserve"><value>Importation terminée</value></data>
+  <data name="ImportResultQrTitle" xml:space="preserve"><value>Résultat de l’importation QR</value></data>
+  <data name="ImportResultQrComplete" xml:space="preserve"><value>Importation QR terminée</value></data>
+  <data name="ImportResultAdded" xml:space="preserve"><value>Ajoutés</value></data>
+  <data name="ImportResultUpdated" xml:space="preserve"><value>Mis à jour</value></data>
+  <data name="ImportResultKeptBoth" xml:space="preserve"><value>Les deux conservés</value></data>
+  <data name="ImportResultUnchanged" xml:space="preserve"><value>Inchangés</value></data>
+  <data name="ImportResultSkipped" xml:space="preserve"><value>Ignorés</value></data>
+  <data name="ImportResultFailed" xml:space="preserve"><value>Échecs</value></data>
+  <data name="ImportResultSaved" xml:space="preserve"><value>Les comptes ont bien été importés.</value></data>
+  <data name="ImportResultNoChanges" xml:space="preserve"><value>Aucun compte n’a été modifié.</value></data>
+  <data name="ImportResultFailures" xml:space="preserve"><value>Certains comptes n’ont pas pu être importés.</value></data>
+  <data name="ImportResultNextBatch" xml:space="preserve"><value>Code QR {0:N0} sur {1:N0}. Scannez le code QR suivant.</value></data>
+  <data name="SetupExistingBackup" xml:space="preserve"><value>Sauvegarde existante</value></data>
+  <data name="SetupPasswordWarning" xml:space="preserve"><value>OTP Harbor ne peut pas réinitialiser un mot de passe principal oublié.</value></data>
+  <data name="CreateVault" xml:space="preserve"><value>Créer le coffre chiffré</value></data>
+  <data name="SetupBackupAdvice" xml:space="preserve"><value>Après la configuration, créez une sauvegarde chiffrée et conservez son mot de passe séparément.</value></data>
+  <data name="InitialRestoreTitle" xml:space="preserve"><value>Restaurer une sauvegarde chiffrée</value></data>
+  <data name="InitialRestoreSetupDetail" xml:space="preserve"><value>Choisissez un fichier de sauvegarde OTP Harbor, puis saisissez le mot de passe qui le protège.</value></data>
+  <data name="InitialRestoreMasterPasswordHelp" xml:space="preserve"><value>Saisissez le mot de passe principal en vigueur lors de la création de cette sauvegarde. S’il répond aux exigences actuelles, il déverrouillera aussi le coffre de cet appareil.</value></data>
+  <data name="InitialRestoreExportPasswordHelp" xml:space="preserve"><value>Saisissez le mot de passe utilisé pour chiffrer cette sauvegarde. S’il répond aux exigences actuelles, il déverrouillera aussi le coffre de cet appareil.</value></data>
+  <data name="InitialRestoreNewPasswordHelp" xml:space="preserve"><value>La sauvegarde a été déverrouillée. Choisissez un mot de passe principal pour cet appareil qui répond aux exigences actuelles.</value></data>
+  <data name="InitialRestoreConfirmation" xml:space="preserve"><value>Restaurer les comptes de cette sauvegarde dans un nouveau coffre sur cet appareil ?</value></data>
+  <data name="ImportResultSkippedDuplicateEntries" xml:space="preserve"><value>Ignorés parce qu’une entrée précédente de ce fichier correspondait au compte ({0:N0}).</value></data>
+  <data name="ImportResultSkippedExistingConflicts" xml:space="preserve"><value>Ignorés pour conserver les comptes existants dans le coffre ({0:N0}).</value></data>
+  <data name="ImportResultSkippedByReview" xml:space="preserve"><value>Ignorés selon vos choix lors de l’examen des conflits ({0:N0}).</value></data>
+  <data name="ImportReviewNewVaultBackupTitle" xml:space="preserve"><value>Examiner la sauvegarde</value></data>
+  <data name="ImportReviewNewVaultBackupDescription" xml:space="preserve"><value>Examinez les comptes avant de créer le coffre. Lorsque deux entrées diffèrent, choisissez la version à restaurer.</value></data>
+  <data name="ImportReviewEarlierBackupMatch" xml:space="preserve"><value>Correspond à une entrée précédente</value></data>
+  <data name="ImportReviewEarlierBackupMatchDescription" xml:space="preserve"><value>Une entrée précédente de cette sauvegarde correspond à ce compte.</value></data>
+  <data name="AccountLayout" xml:space="preserve"><value>Disposition des comptes</value></data>
+  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Développée</value></data>
+  <data name="CompactAccountLayout" xml:space="preserve"><value>Compacte</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>Suivant</value></data>
+  <data name="CreatePasswordHeading" xml:space="preserve"><value>Créez votre mot de passe principal</value></data>
+  <data name="VaultSetupHeading" xml:space="preserve"><value>Configurez votre coffre-fort sécurisé</value></data>
+  <data name="VaultSetupIntro" xml:space="preserve"><value>Créez un mot de passe principal ou restaurez une sauvegarde existante.</value></data>
+  <data name="UnlockTitle" xml:space="preserve"><value>Déverrouiller OTP Harbor</value></data>
+  <data name="UnlockDescription" xml:space="preserve"><value>Saisissez votre mot de passe principal pour ouvrir le coffre local chiffré.</value></data>
 </root>

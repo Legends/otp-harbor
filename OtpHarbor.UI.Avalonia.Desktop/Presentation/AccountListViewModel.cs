@@ -1694,7 +1694,7 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
         string successMessage)
     {
         await RevealAccountAsync(accountId, highlightAsNew);
-        if (HasMessage) return;
+        if (HasMessage || string.IsNullOrWhiteSpace(successMessage)) return;
 
         ShowTransientMessage(successMessage);
     }

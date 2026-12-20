@@ -334,7 +334,7 @@
   <data name="OnboardingMoveAccountsDescription" xml:space="preserve"><value>Import Google Authenticator transfer codes and other supported formats, or move all accounts with an encrypted OTP Harbor backup.</value></data>
   <data name="OnboardingMoveAccountsTitle" xml:space="preserve"><value>Move accounts securely</value></data>
   <data name="OnboardingNext" xml:space="preserve"><value>Next</value></data>
-  <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Keep accounts easy to find by grouping related entries and marking the ones you use most as favorites.</value></data>
+  <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Group your accounts so they are easier to find.</value></data>
   <data name="OnboardingOrganizeAccountsTitle" xml:space="preserve"><value>Organize with groups and favorites</value></data>
   <data name="OnboardingQuickUnlockDescription" xml:space="preserve"><value>Use platform biometric quick unlock when available. Your master password remains the recovery method.</value></data>
   <data name="OnboardingQuickUnlockTitle" xml:space="preserve"><value>Set up quick unlock</value></data>
@@ -425,4 +425,44 @@ Keep an additional recovery copy in a separate safe location, and check that you
   <data name="FaqIconPackFileExtension" xml:space="preserve"><value>.otphicons</value></data>
   <data name="ScanQr" xml:space="preserve"><value>Scan QR code</value></data>
   <data name="UploadQrImage" xml:space="preserve"><value>Upload QR code image</value></data>
+  <data name="ImportResultTitle" xml:space="preserve"><value>Import result</value></data>
+  <data name="ImportResultComplete" xml:space="preserve"><value>Import complete</value></data>
+  <data name="ImportResultQrTitle" xml:space="preserve"><value>QR import result</value></data>
+  <data name="ImportResultQrComplete" xml:space="preserve"><value>QR import complete</value></data>
+  <data name="ImportResultAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="ImportResultUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="ImportResultKeptBoth" xml:space="preserve"><value>Kept both</value></data>
+  <data name="ImportResultUnchanged" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="ImportResultSkipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="ImportResultFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="ImportResultSaved" xml:space="preserve"><value>Accounts were imported successfully.</value></data>
+  <data name="ImportResultNoChanges" xml:space="preserve"><value>No accounts changed.</value></data>
+  <data name="ImportResultFailures" xml:space="preserve"><value>Some accounts could not be imported.</value></data>
+  <data name="ImportResultNextBatch" xml:space="preserve"><value>QR {0:N0} of {1:N0}. Scan the next QR code.</value></data>
+  <data name="SetupExistingBackup" xml:space="preserve"><value>Existing backup</value></data>
+  <data name="SetupPasswordWarning" xml:space="preserve"><value>OTP Harbor cannot reset a forgotten master password.</value></data>
+  <data name="CreateVault" xml:space="preserve"><value>Create encrypted vault</value></data>
+  <data name="SetupBackupAdvice" xml:space="preserve"><value>After setup, create an encrypted backup and store its password separately.</value></data>
+  <data name="InitialRestoreTitle" xml:space="preserve"><value>Restore encrypted backup</value></data>
+  <data name="InitialRestoreSetupDetail" xml:space="preserve"><value>Choose an OTP Harbor backup file, then enter the password that protects it.</value></data>
+  <data name="InitialRestoreMasterPasswordHelp" xml:space="preserve"><value>Enter the master password used when this backup was created. If it meets the current requirements, it will also unlock this device’s vault.</value></data>
+  <data name="InitialRestoreExportPasswordHelp" xml:space="preserve"><value>Enter the password used to encrypt this backup. If it meets the current requirements, it will also unlock this device’s vault.</value></data>
+  <data name="InitialRestoreNewPasswordHelp" xml:space="preserve"><value>The backup was unlocked. Choose a master password for this device that meets the current requirements.</value></data>
+  <data name="InitialRestoreConfirmation" xml:space="preserve"><value>Restore the accounts in this backup to a new vault on this device?</value></data>
+  <data name="ImportResultSkippedDuplicateEntries" xml:space="preserve"><value>Skipped because an earlier entry in this file matched the account ({0:N0}).</value></data>
+  <data name="ImportResultSkippedExistingConflicts" xml:space="preserve"><value>Skipped to keep the existing vault accounts ({0:N0}).</value></data>
+  <data name="ImportResultSkippedByReview" xml:space="preserve"><value>Skipped by your choices in conflict review ({0:N0}).</value></data>
+  <data name="ImportReviewNewVaultBackupTitle" xml:space="preserve"><value>Review backup</value></data>
+  <data name="ImportReviewNewVaultBackupDescription" xml:space="preserve"><value>Review the accounts before creating the vault. For entries that differ, choose which version to restore.</value></data>
+  <data name="ImportReviewEarlierBackupMatch" xml:space="preserve"><value>Matches an earlier backup entry</value></data>
+  <data name="ImportReviewEarlierBackupMatchDescription" xml:space="preserve"><value>An earlier entry in this backup matches this account.</value></data>
+  <data name="AccountLayout" xml:space="preserve"><value>Account layout</value></data>
+  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Expanded</value></data>
+  <data name="CompactAccountLayout" xml:space="preserve"><value>Compact</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>Next</value></data>
+  <data name="CreatePasswordHeading" xml:space="preserve"><value>Create your master password</value></data>
+  <data name="VaultSetupHeading" xml:space="preserve"><value>Set up your secure vault</value></data>
+  <data name="VaultSetupIntro" xml:space="preserve"><value>Create a master password or restore an existing backup.</value></data>
+  <data name="UnlockTitle" xml:space="preserve"><value>Unlock OTP Harbor</value></data>
+  <data name="UnlockDescription" xml:space="preserve"><value>Enter your master password to open the encrypted local vault.</value></data>
 </root>

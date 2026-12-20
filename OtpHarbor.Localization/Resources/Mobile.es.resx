@@ -84,7 +84,6 @@
   <data name="ConfirmPassword" xml:space="preserve"><value>Confirmar contraseña maestra</value></data>
   <data name="ConflictAccount" xml:space="preserve"><value>Cuenta</value></data>
   <data name="CopyCode" xml:space="preserve"><value>Copiar código</value></data>
-  <data name="CreateVault" xml:space="preserve"><value>Crear almacén cifrado</value></data>
   <data name="CurrentAccountFormat" xml:space="preserve"><value>Actual: {0}</value></data>
   <data name="CurrentPassword" xml:space="preserve"><value>Contraseña maestra actual</value></data>
   <data name="CurrentPasswordRequired" xml:space="preserve"><value>Introduce tu contraseña maestra actual.</value></data>
@@ -154,6 +153,8 @@
   <data name="NoImportIdentical" xml:space="preserve"><value>Todas las cuentas son idénticas. No hay nada que importar.</value></data>
   <data name="NoImportTitle" xml:space="preserve"><value>Sin importación</value></data>
   <data name="NoSearchResults" xml:space="preserve"><value>No hay cuentas coincidentes.</value></data>
+  <data name="NoMatchesInScope" xml:space="preserve"><value>No hay coincidencias en {0}.</value></data>
+  <data name="SearchAllAccounts" xml:space="preserve"><value>Buscar en todas las cuentas</value></data>
   <data name="NotNow" xml:space="preserve"><value>Ahora no</value></data>
   <data name="Or" xml:space="preserve"><value>o</value></data>
   <data name="Override" xml:space="preserve"><value>Reemplazar</value></data>
@@ -174,24 +175,6 @@
   <data name="QrDisplayFailed" xml:space="preserve"><value>No se pudo mostrar el código QR de la cuenta de forma segura.</value></data>
   <data name="QrImportCancelled" xml:space="preserve"><value>Importación QR cancelada. No se modificó ninguna cuenta.</value></data>
   <data name="QrImportChangedAccounts" xml:space="preserve"><value>Elija una acción para cada cuenta modificada. Los valores secretos nunca se muestran.</value></data>
-  <data name="FileImportResultTitle" xml:space="preserve"><value>Importación completada</value></data>
-  <data name="FileImportResultSubtitle" xml:space="preserve"><value>Archivo de cuentas importado</value></data>
-  <data name="ImportAccountsAdded" xml:space="preserve"><value>Cuentas añadidas</value></data>
-  <data name="ImportAccountsOverwritten" xml:space="preserve"><value>Cuentas sobrescritas</value></data>
-  <data name="ImportAccountsUnchanged" xml:space="preserve"><value>Cuentas existentes sin cambios</value></data>
-  <data name="ImportResultDone" xml:space="preserve"><value>Listo</value></data>
-  <data name="QrResultAdded" xml:space="preserve"><value>Añadidas</value></data>
-  <data name="QrResultUpdated" xml:space="preserve"><value>Actualizadas</value></data>
-  <data name="QrResultKeptBoth" xml:space="preserve"><value>Ambas conservadas</value></data>
-  <data name="QrResultUnchanged" xml:space="preserve"><value>Sin cambios</value></data>
-  <data name="QrResultSkipped" xml:space="preserve"><value>Omitidas</value></data>
-  <data name="QrResultFailed" xml:space="preserve"><value>Fallidas</value></data>
-  <data name="QrResultComplete" xml:space="preserve"><value>Importación QR completada</value></data>
-  <data name="QrResultSaved" xml:space="preserve"><value>Las cuentas se importaron correctamente.</value></data>
-  <data name="QrResultNoChanges" xml:space="preserve"><value>No se modificó ninguna cuenta.</value></data>
-  <data name="QrResultFailures" xml:space="preserve"><value>No se pudieron importar todas las cuentas.</value></data>
-  <data name="QrResultNextBatch" xml:space="preserve"><value>QR {0:N0} de {1:N0}. Escanea el siguiente código QR.</value></data>
-  <data name="QrImportResultTitle" xml:space="preserve"><value>Resultado de la importación QR</value></data>
   <data name="QrImportReviewSummary" xml:space="preserve"><value>{0} cuentas: {1} nuevas, {2} sin cambios, {3} modificadas.</value></data>
   <data name="QrImportReviewTitle" xml:space="preserve"><value>Revisar importación QR</value></data>
   <data name="QrInvalid" xml:space="preserve"><value>Este código QR no contiene una cuenta TOTP compatible.</value></data>
@@ -216,16 +199,13 @@
   <data name="SetUpFirstAccount" xml:space="preserve"><value>Configure su primera cuenta</value></data>
   <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>No se pudo guardar este ajuste.</value></data>
-  <data name="SetupDescription" xml:space="preserve"><value>Cree una contraseña maestra para cifrar su almacén local. OTP Harbor no puede restablecerla si la olvida. Después, cree una copia de seguridad cifrada y guarde su contraseña por separado.</value></data>
   <data name="SetupFailed" xml:space="preserve"><value>No se pudo configurar el almacén cifrado.</value></data>
-  <data name="SetupTitle" xml:space="preserve"><value>Proteja su autenticador</value></data>
   <data name="ShowIssuerLogoDescription" xml:space="preserve"><value>Mostrar una tesela de marca o de marcador junto a cada cuenta.</value></data>
   <data name="ShowQr" xml:space="preserve"><value>Mostrar código QR</value></data>
   <data name="Skip" xml:space="preserve"><value>Conservar</value></data>
   <data name="SkipAll" xml:space="preserve"><value>Conservar todas</value></data>
   <data name="Starting" xml:space="preserve"><value>Cargando…</value></data>
   <data name="StartupFailed" xml:space="preserve"><value>OTP Harbor no pudo iniciarse de forma segura. Sus datos cifrados no se modificaron.</value></data>
-  <data name="UnlockDescription" xml:space="preserve"><value>Introduzca su contraseña maestra para abrir el almacén local cifrado.</value></data>
   <data name="UnlockFailed" xml:space="preserve"><value>No se pudo desbloquear el almacén de forma segura.</value></data>
   <data name="UnlockMethodChangeFailed" xml:space="preserve"><value>No se pudo cambiar el método de desbloqueo de forma segura.</value></data>
   <data name="UnlockMethodChanged" xml:space="preserve"><value>Método de desbloqueo cambiado.</value></data>
@@ -233,7 +213,6 @@
   <data name="UnlockMethodPasswordPrompt" xml:space="preserve"><value>Confirme su identidad para cambiar el método de desbloqueo.</value></data>
   <data name="UnlockMethodTitle" xml:space="preserve"><value>Método de desbloqueo</value></data>
   <data name="UnlockRejected" xml:space="preserve"><value>La contraseña maestra no fue aceptada.</value></data>
-  <data name="UnlockTitle" xml:space="preserve"><value>Desbloquear OTP Harbor</value></data>
   <data name="UnlockWithBiometrics" xml:space="preserve"><value>Biometría fuerte</value></data>
   <data name="UnlockWithDevicePin" xml:space="preserve"><value>Bloqueo del dispositivo (PIN, patrón o contraseña)</value></data>
   <data name="UnlockWithPassword" xml:space="preserve"><value>Contraseña maestra</value></data>
@@ -258,8 +237,27 @@
   <data name="InitialNoAppLockNotRecommended" xml:space="preserve"><value>No recomendado</value></data>
   <data name="AppLockPlatformRecoveryRequired" xml:space="preserve"><value>No se pudo usar la autenticación configurada del dispositivo. Introduce tu contraseña maestra para autorizar la desactivación o cancela para mantener el bloqueo de la app.</value></data>
   <data name="AccountTimeRemaining" xml:space="preserve"><value>Tiempo restante {0} s</value></data>
-  <data name="AccountLayout" xml:space="preserve"><value>Diseño de cuentas</value></data>
-  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Ampliado</value></data>
-  <data name="CompactAccountLayout" xml:space="preserve"><value>Compacto</value></data>
-  <data name="NextAccountToken" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="OnboardingAddTitle" xml:space="preserve"><value>Añadir cuentas</value></data>
+  <data name="OnboardingOrganizeTitle" xml:space="preserve"><value>Organizar cuentas</value></data>
+  <data name="OnboardingImportTitle" xml:space="preserve"><value>Importar desde una aplicación</value></data>
+  <data name="OnboardingContinue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="OnboardingImportDetail" xml:space="preserve"><value>Google Authenticator, Aegis, 2FAS y más</value></data>
+  <data name="OnboardingSampleWork" xml:space="preserve"><value>Trabajo</value></data>
+  <data name="OnboardingPersonalizeDetail" xml:space="preserve"><value>Elige cómo se muestran las cuentas.</value></data>
+  <data name="OnboardingSystemTheme" xml:space="preserve"><value>Sistema</value></data>
+  <data name="OnboardingProtectTitle" xml:space="preserve"><value>Seguridad y copias de seguridad</value></data>
+  <data name="OnboardingBiometricTitle" xml:space="preserve"><value>Desbloqueo biométrico rápido</value></data>
+  <data name="OnboardingBiometricDetail" xml:space="preserve"><value>Disponible en dispositivos compatibles.</value></data>
+  <data name="OnboardingBackupDetail" xml:space="preserve"><value>Configura más adelante las copias de seguridad cifradas automáticas en Datos y copias de seguridad.</value></data>
+  <data name="OnboardingImportImage" xml:space="preserve"><value>Importar imagen QR</value></data>
+  <data name="OnboardingSamplePrivate" xml:space="preserve"><value>Personal</value></data>
+  <data name="OnboardingMasterPasswordProtection" xml:space="preserve"><value>Protección con contraseña maestra</value></data>
+  <data name="OnboardingEncryptedVault" xml:space="preserve"><value>Bóveda local cifrada</value></data>
+  <data name="OnboardingNextTokenHelp" xml:space="preserve"><value>Muestra el siguiente código durante los últimos 10 segundos.</value></data>
+  <data name="OnboardingSetUpVault" xml:space="preserve"><value>Continuar con la configuración de la bóveda</value></data>
+  <data name="LockScreenDeviceDescription" xml:space="preserve"><value>Usa el bloqueo de pantalla del dispositivo para abrir la bóveda local cifrada.</value></data>
+  <data name="LockScreenBiometricDescription" xml:space="preserve"><value>Usa la biometría fuerte para abrir la bóveda local cifrada.</value></data>
+  <data name="LockScreenDeviceAction" xml:space="preserve"><value>Usar el bloqueo de pantalla</value></data>
+  <data name="LockScreenBiometricAction" xml:space="preserve"><value>Usar biometría fuerte</value></data>
+  <data name="LockScreenPasswordAction" xml:space="preserve"><value>Usar la contraseña maestra</value></data>
 </root>

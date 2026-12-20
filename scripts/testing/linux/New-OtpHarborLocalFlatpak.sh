@@ -4,8 +4,8 @@ set -euo pipefail
 if [[ ${1:-} == --help ]]; then
     cat <<'HELP'
 Usage: bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh [--offline] [--rebuild] [--tag vX.Y.Z]
-Builds a local-validation Flatpak from the current tracked working tree.
-Use git add -N to include new source files without staging their contents.
+Builds a local-validation Flatpak from the working tree, including new,
+non-ignored application source files and resources.
 Use --tag to build an existing stable desktop tag from its archived contents.
 Requires the Flatpak manifest and NuGet source list under packaging/flatpak,
 the manifest's native SDK and runtime, flatpak-builder, ostree, appstreamcli,
@@ -43,10 +43,10 @@ cd -- "$repo"
 
 app=io.github.legends.otp-harbor
 branch=local-validation
-source_root=$repo
 output="$repo/artifacts/flatpak"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/otp-harbor/local-flatpak"
 state=${OTP_HARBOR_FLATPAK_STATE_DIR:-$cache/builder}
+snapshot_helper="$repo/scripts/shared/FlatpakSource.Common.sh"
 
 for tool in flatpak flatpak-builder appstreamcli desktop-file-validate ostree python3 flock; do
     command -v "$tool" >/dev/null || { printf 'Required tool is missing: %s\n' "$tool" >&2; exit 1; }
@@ -81,28 +81,17 @@ cleanup() {
 trap cleanup EXIT
 
 if [[ -n "$tag" ]]; then
-    source_root="$workspace/release"
-    mkdir -- "$source_root"
     git archive --format=tar "$source_commit" > "$workspace/source.tar"
-    tar -xf "$workspace/source.tar" -C "$source_root" packaging/flatpak scripts/shared global.json
     printf 'Validating %s at %s.\n' "$tag" "$source_commit" >&2
 else
-    if [[ -n $(git ls-files --unmerged) ]]; then
-        printf 'Resolve unmerged files before building the local Flatpak.\n' >&2
-        exit 1
-    fi
-    # Hash the bytes that will be built. Ignore timestamps and deleted files.
-    git ls-files --cached --deduplicate -z > "$workspace/tracked"
-    while IFS= read -r -d '' path; do
-        if [[ -L "$path" || -d "$path" ]]; then
-            printf 'Cannot snapshot a tracked symlink or directory: %s\n' "$path" >&2
-            exit 1
-        fi
-        if [[ -f "$path" ]]; then printf '%s\0' "$path"; fi
-    done < "$workspace/tracked" |
-        tar --create --file "$workspace/source.tar" --no-recursion --mtime=@0 \
-            --owner=0 --group=0 --numeric-owner --null --files-from=-
+    source "$snapshot_helper"
+    otp_harbor_flatpak_source_archive "$workspace/source.tar"
 fi
+
+# Use the same snapshot for the recipe, dependency pins, and build sources.
+source_root="$workspace/inputs"
+mkdir -- "$source_root"
+tar -xf "$workspace/source.tar" -C "$source_root" packaging/flatpak scripts/shared global.json
 manifest="$source_root/packaging/flatpak/$app.yml"
 cp -- "$source_root/packaging/flatpak/nuget-sources.json" "$workspace/nuget-sources.json"
 source_hash=$(sha256sum "$workspace/source.tar" | cut -d' ' -f1)
@@ -169,6 +158,7 @@ if [[ $extension_used == yes ]]; then
 fi
 input_hash=$({
     sha256sum "$local_manifest" "$script_dir/New-OtpHarborLocalFlatpak.sh" | cut -d' ' -f1
+    if [[ -z "$tag" ]]; then sha256sum "$snapshot_helper" | cut -d' ' -f1; fi
     printf '%s\n' "$arch" "$runtime_commit" "$sdk_commit" "$extension_commit"
     flatpak --version
     flatpak-builder --version

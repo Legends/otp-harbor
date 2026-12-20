@@ -590,10 +590,13 @@ public sealed class AccountListViewModelTests
     }
 
     [Fact]
-    public async Task SearchText_RanksExactThenPrefixThenPartialMatches()
+    public async Task SearchText_RanksIssuerThenAccountNameThenGroupMatches()
     {
         IReadOnlyList<Account> accounts =
         [
+            new(Guid.NewGuid(), "Grouped example", ValidSecret, "guest", group: new AccountGroup(Guid.NewGuid(), "Git", "#4F6BED")),
+            new(Guid.NewGuid(), "Account prefix", ValidSecret, "git-work"),
+            new(Guid.NewGuid(), "Account exact", ValidSecret, "git"),
             new(Guid.NewGuid(), "DigitalOcean", ValidSecret, "alice"),
             new(Guid.NewGuid(), "GitLab", ValidSecret, "bob"),
             new(Guid.NewGuid(), "Git", ValidSecret, "carol"),
@@ -608,7 +611,7 @@ public sealed class AccountListViewModelTests
         sut.SearchText = "git";
 
         Assert.Equal(
-            ["Git", "GitHub", "GitLab", "DigitalOcean"],
+            ["Git", "GitHub", "GitLab", "DigitalOcean", "Account exact", "Account prefix", "Grouped example"],
             sut.Accounts.Select(account => account.Issuer));
     }
 
@@ -1239,6 +1242,7 @@ public sealed class AccountListViewModelTests
 
         sut.SearchText = "  github\t alice  ";
 
+        Assert.True(sut.HasSearchText);
         var match = Assert.Single(sut.Accounts);
         Assert.Equal("GitHub", match.Issuer);
         Assert.Equal("alice@example.test", match.AccountName);

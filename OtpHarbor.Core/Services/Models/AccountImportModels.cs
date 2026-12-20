@@ -40,6 +40,16 @@ public sealed record AccountImportConflictResolution(
 public sealed record AccountImportResolution(
     IReadOnlyList<AccountImportConflictResolution> Conflicts);
 
+public sealed record NewVaultRestorePlan(IReadOnlyList<Account> Accounts, int ExactDuplicates, int OtherDuplicates)
+{
+    public AccountImportOutcome IncludeSkippedEntries(AccountImportOutcome outcome) => outcome with
+    {
+        Skipped = outcome.Skipped + ExactDuplicates + OtherDuplicates,
+        Unchanged = outcome.Unchanged + ExactDuplicates,
+        SkippedDuplicateEntries = outcome.SkippedDuplicateEntries + OtherDuplicates
+    };
+}
+
 public sealed record AccountImportPreview(
     int TotalCount,
     int ConflictCount,
@@ -68,4 +78,12 @@ public sealed record AccountImportOutcome(
     int Added = 0,
     int Replaced = 0,
     int Skipped = 0,
-    int Failed = 0);
+    int Failed = 0)
+{
+    // Added and Skipped retain their inclusive totals for existing callers.
+    public int KeptBoth { get; init; }
+    public int Unchanged { get; init; }
+    public int SkippedDuplicateEntries { get; init; }
+    public int SkippedExistingConflicts { get; init; }
+    public int SkippedByReview { get; init; }
+}

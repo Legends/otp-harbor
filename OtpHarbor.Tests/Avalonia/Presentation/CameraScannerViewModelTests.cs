@@ -12,6 +12,7 @@ using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Shared.Import;
 using TOTP.Core.Models;
 using TOTP.Infrastructure.Services;
+using TOTP.Localization;
 
 namespace TOTP.Tests.Avalonia.Presentation;
 
@@ -79,6 +80,8 @@ public sealed class CameraScannerViewModelTests
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
         var dialogs = new Mock<IAvaloniaDialogService>(MockBehavior.Strict);
+        dialogs.Setup(value => value.ShowImportResultAsync(It.IsAny<ImportResultPresentation>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
         dialogs.Setup(value => value.ConfirmAsync(It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ConfirmationDialogRequest request, CancellationToken _) =>
             {
@@ -113,6 +116,9 @@ public sealed class CameraScannerViewModelTests
         manager.Verify(value => value.AddNewAsync(It.IsAny<Account>()), accept && !conflict ? Times.Once() : Times.Never());
         manager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), accept && conflict ? Times.Once() : Times.Never());
         manager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), accept && conflict ? Times.Once() : Times.Never());
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.Metrics[conflict ? 1 : 0].Count == "1"),
+            It.IsAny<CancellationToken>()), accept ? Times.Once() : Times.Never());
         dialogs.VerifyNoOtherCalls();
     }
 
@@ -153,7 +159,8 @@ public sealed class CameraScannerViewModelTests
         var imageFactory = new Mock<IAvaloniaQrImageFactory>();
         imageFactory.Setup(value => value.Create(It.IsAny<ReadOnlyMemory<byte>>()))
             .Returns(new AvaloniaQrImageHandle(Mock.Of<IImage>(), lifetime));
-        using var sut = CreateSut(runner.Object, validator.Object, imageFactory.Object, import.Object);
+        var dialogs = new Mock<IAvaloniaDialogService>();
+        using var sut = CreateSut(runner.Object, validator.Object, imageFactory.Object, import.Object, dialogs: dialogs.Object);
         var closeRequested = false;
         AccountImportedEventArgs? importedEvent = null;
         sut.CloseRequested += (_, _) => closeRequested = true;
@@ -163,13 +170,16 @@ public sealed class CameraScannerViewModelTests
 
         Assert.False(sut.IsScanning);
         Assert.True(sut.HasPreview);
-        Assert.Equal(AvaloniaStringKeys.QrAccountAdded, sut.Message);
+        Assert.Empty(sut.Message);
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.Success && result.Metrics[0].Count == "1"),
+            It.IsAny<CancellationToken>()), Times.Once);
         Assert.DoesNotContain("JBSWY", sut.Message, StringComparison.Ordinal);
         Assert.All(encodedFrame, value => Assert.Equal(0, value));
         Assert.True(closeRequested);
         Assert.False(sut.CanRetryCameraScan);
         Assert.Equal(importedAccountId, importedEvent!.AccountId);
-        Assert.Equal(AvaloniaStringKeys.QrAccountAdded, importedEvent.Message);
+        Assert.Empty(importedEvent.Message);
         validator.Verify(value => value.Validate(It.Is<string>(payload => payload.Contains("secret="))), Times.Once);
     }
 
@@ -211,8 +221,8 @@ public sealed class CameraScannerViewModelTests
                 BatchSize: 2)));
         var localization = new Mock<IAvaloniaLocalizationService>();
         localization.Setup(value => value.GetString(It.IsAny<string>()))
-            .Returns((string key) => key == AvaloniaStringKeys.QrBulkImportedMore
-                ? "QR {0}/{1}: {2} imported, {3} unchanged, {4} failed. Continue."
+            .Returns((string key) => key == CommonStringKeys.ImportResultNextBatch
+                ? "QR {0}/{1}. Scan the next QR code."
                 : key);
         var dialogs = new Mock<IAvaloniaDialogService>();
         using var sut = CreateSut(
@@ -226,7 +236,11 @@ public sealed class CameraScannerViewModelTests
 
         await sut.StartAsync();
 
-        Assert.Equal("QR 1/2: 3 imported, 1 unchanged, 0 failed. Continue.", sut.Message);
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.NextBatchText == "QR 1/2. Scan the next QR code."
+                && result.Metrics[0].Count == "2" && result.Metrics[1].Count == "1" && result.Metrics[3].Count == "1"),
+            It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Empty(sut.Message);
         Assert.Equal(importedId, importedEvent!.AccountId);
         Assert.DoesNotContain("synthetic", sut.Message, StringComparison.Ordinal);
         dialogs.Verify(value => value.ConfirmAsync(
@@ -503,7 +517,7 @@ public sealed class CameraScannerViewModelTests
         Assert.False(sut.IsScanning);
         Assert.True(closeRequested);
         Assert.Equal(QrAccountImportStatus.DuplicateUnchanged, completedImport?.Status);
-        Assert.Equal(AvaloniaStringKeys.QrAccountDuplicate, completedImport?.Message);
+        Assert.Empty(completedImport!.Message);
         import.Verify(value => value.ImportWithConflictResolutionAsync(
             It.IsAny<string>(),
             It.IsAny<Func<QrAccountImportPreview, CancellationToken, Task<QrAccountImportResolution?>>>(),

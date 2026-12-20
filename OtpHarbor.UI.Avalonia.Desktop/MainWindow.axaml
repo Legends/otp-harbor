@@ -7,6 +7,7 @@
     xmlns:localization="using:TOTP.Avalonia.Desktop.Localization"
     xmlns:presentation="using:TOTP.Avalonia.Desktop.Presentation"
     xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:sharedStyles="using:TOTP.Avalonia.Shared.Styles"
     x:DataType="presentation:MainWindowViewModel"
     Title="{DynamicResource AppTitle}"
     Width="380"
@@ -17,7 +18,102 @@
     WindowStartupLocation="CenterScreen"
     Icon="avares://TOTP.UI.Avalonia.Desktop/Assets/Icons/app.ico">
 
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://TOTP.UI.Avalonia.Shared/Styles/UnlockScreenArtwork.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="BrushAccountSearchPulsePeak" Color="#005FCC" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BrushAccountSearchPulsePeak" Color="#8AF0FF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="{x:Static sharedStyles:AvaloniaThemeVariants.HighContrast}">
+                    <SolidColorBrush x:Key="BrushAccountSearchPulsePeak" Color="#00FFFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
     <Window.Styles>
+        <Style Selector="Grid.account-card-layout">
+            <Setter Property="MinHeight" Value="68" />
+        </Style>
+        <Style Selector="Grid.account-card-layout.expanded-account">
+            <Setter Property="MinHeight" Value="48" />
+        </Style>
+        <Style Selector="Grid.account-card-layout Path.account-favorite-star">
+            <Setter Property="Fill" Value="{DynamicResource BrushTextSecondary}" />
+        </Style>
+        <Style Selector="Grid.expanded-account Path.account-favorite-star">
+            <Setter Property="Fill" Value="Transparent" />
+        </Style>
+        <Style Selector="Grid.account-card-layout > Button.account-favorite">
+            <Setter Property="Grid.Column" Value="3" />
+        </Style>
+        <Style Selector="Grid.expanded-account > Button.account-favorite">
+            <Setter Property="Grid.Column" Value="4" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style Selector="Grid.account-card-layout > Grid.account-countdown">
+            <Setter Property="Grid.Column" Value="4" />
+        </Style>
+        <Style Selector="Grid.expanded-account > Grid.account-countdown">
+            <Setter Property="Grid.Column" Value="3" />
+        </Style>
+        <Style Selector="Grid.account-card-layout > Border.account-code-band">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.expanded-account > Border.account-code-band">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Grid.account-card-layout > Button.row-code">
+            <Setter Property="Grid.Column" Value="5" />
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Padding" Value="2,2,8,2" />
+        </Style>
+        <Style Selector="Grid.expanded-account > Button.row-code">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="6" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+        <Style Selector="Grid.account-card-layout TextBlock.account-current-code">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="FontSize" Value="20" />
+        </Style>
+        <Style Selector="Grid.expanded-account TextBlock.account-current-code">
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+        <Style Selector="Grid.account-card-layout Grid.account-next-code">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.expanded-account Grid.account-next-code">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+        <Style Selector="Grid.account-card-layout TextBlock.account-next-label">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.expanded-account TextBlock.account-next-label">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Grid.account-card-layout TextBlock.account-next-value">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        </Style>
+        <Style Selector="Grid.expanded-account TextBlock.account-next-value">
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentForeground}" />
+        </Style>
         <Style Selector="shared|ValidationMessage.quick-unlock-message /template/ TextBlock#PART_Message">
             <Setter Property="MaxLines" Value="1" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -39,6 +135,15 @@
                     <KeyFrame Cue="100%">
                         <Setter Property="RotateTransform.Angle" Value="360" />
                     </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="TextBox#AccountSearchBox.search-active /template/ Border#PART_BorderElement">
+            <Style.Animations>
+                <Animation Duration="0:0:3" IterationCount="Infinite" Easing="SineEaseInOut" PlaybackBehavior="OnlyIfVisible">
+                    <KeyFrame Cue="0%"><Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" /></KeyFrame>
+                    <KeyFrame Cue="50%"><Setter Property="BorderBrush" Value="{DynamicResource BrushAccountSearchPulsePeak}" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" /></KeyFrame>
                 </Animation>
             </Style.Animations>
         </Style>
@@ -100,49 +205,40 @@
                 </Transitions>
             </Grid.Transitions>
 
-            <Grid x:Name="DesktopLockScreenArtwork" RowDefinitions="2*,*" ClipToBounds="True"
-                  IsHitTestVisible="False" IsVisible="{Binding IsUnlockVisible}">
-                <Grid ColumnDefinitions="*,2*">
-                    <Path Grid.Column="1" Stretch="Fill" Fill="{DynamicResource BrushBiometricIconPrimary}" Opacity="0.09"
-                          Data="M0,0 H360 V190 C319,97 219,87 127,49 C74,28 32,14 0,0 Z" />
-                    <Path Grid.Column="1" Stretch="Fill" Fill="{DynamicResource BrushAccent}" Opacity="0.14"
-                          Data="M0,0 C81,38 162,36 243,91 C293,124 329,153 360,190 V168 C312,117 281,82 225,61 C150,34 68,19 0,0 Z" />
-                </Grid>
-                <Path Grid.Row="1" Stretch="Fill" Fill="{DynamicResource BrushAccent}" Opacity="0.09"
-                      Data="M0,70 C115,24 169,123 269,108 C326,100 361,67 400,21 V140 H0 Z" />
-                <Path Grid.Row="1" Stretch="Fill" Fill="{DynamicResource BrushBiometricIconPrimary}" Opacity="0.13"
-                      Data="M0,83 C103,47 163,127 255,125 C319,123 361,80 400,40 C354,94 328,128 264,136 C171,144 114,72 0,93 Z" />
-            </Grid>
+            <TemplatedControl x:Name="DesktopLockScreenArtwork" Template="{StaticResource UnlockScreenWaves}"
+                              IsHitTestVisible="False" IsVisible="{Binding IsUnlockVisible}" />
 
-            <!-- Locked and first-run presentation uses the compact authorization gate. -->
+            <!-- The startup and unlock flows share the compact authorization gate. -->
             <ScrollViewer
                 x:Name="AuthorizationScroller"
                 Margin="20,12"
                 HorizontalScrollBarVisibility="Disabled"
-                IsVisible="{Binding !IsShellVisible}"
                 VerticalScrollBarVisibility="Auto">
+                <ScrollViewer.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="!IsShellVisible" />
+                        <Binding Path="!IsPasswordSetupVisible" />
+                    </MultiBinding>
+                </ScrollViewer.IsVisible>
+                <ScrollViewer.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.MergedDictionaries>
+                            <ResourceInclude Source="avares://TOTP.UI.Avalonia.Shared/Styles/VaultSetupTheme.axaml" />
+                        </ResourceDictionary.MergedDictionaries>
+                    </ResourceDictionary>
+                </ScrollViewer.Resources>
                 <StackPanel
-                    MaxWidth="340"
+                    MaxWidth="380"
                     VerticalAlignment="Center"
                     Spacing="12">
                     <StackPanel x:Name="VaultLockHeader" IsVisible="{Binding IsUnlockVisible}"
                                 Spacing="6" Margin="4,0,4,2">
-                        <Grid Width="66" Height="66" HorizontalAlignment="Center" IsHitTestVisible="False">
-                            <Ellipse Fill="{DynamicResource BrushBiometricIconHalo}" />
-                            <Ellipse Margin="7" Fill="{DynamicResource BrushBiometricIconSurface}" />
-                            <Path Width="35" Height="40" Stretch="Uniform" StrokeThickness="1.8"
-                                  Stroke="{DynamicResource BrushBiometricIconPrimary}"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Data="M18,2 L34,8 V18 C34,27 28,34 18,39 C8,34 2,27 2,18 V8 Z" />
-                            <shared:SymbolIcon Kind="Lock" IconSize="20" HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" Foreground="{DynamicResource BrushTextPrimary}" />
-                        </Grid>
-                        <TextBlock Classes="title" TextAlignment="Center" TextWrapping="Wrap"
-                                   Text="{DynamicResource VaultLockedTitle}" />
-                        <TextBlock x:Name="BiometricUnlockHint" Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
+                        <TextBlock Classes="title" FontSize="26" FontWeight="Bold" TextWrapping="Wrap"
+                                   automation:AutomationProperties.HeadingLevel="1" Text="{DynamicResource UnlockTitle}" />
+                        <TextBlock x:Name="BiometricUnlockHint" Classes="secondary" TextWrapping="Wrap"
                                    IsVisible="{Binding IsBiometricUnlockVisible}" Text="{Binding QuickUnlockActionText}" />
-                        <TextBlock x:Name="PasswordUnlockHint" Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
-                                   IsVisible="{Binding !IsBiometricUnlockVisible}" Text="{DynamicResource StartupEnterMasterPassword}" />
+                        <TextBlock x:Name="PasswordUnlockHint" Classes="secondary" TextWrapping="Wrap"
+                                   IsVisible="{Binding !IsBiometricUnlockVisible}" Text="{DynamicResource UnlockDescription}" />
                     </StackPanel>
                     <Border IsVisible="{Binding !IsUnlockVisible}">
                         <shared:NotificationBanner
@@ -158,41 +254,40 @@
 
                     <Border
                         x:Name="UnlockCard"
-                        Padding="6,8"
+                        Padding="12,14"
+                        Background="{DynamicResource VaultSetupCard}" BorderBrush="{DynamicResource VaultSetupOutline}"
+                        BorderThickness="1" CornerRadius="16" BoxShadow="{DynamicResource ElevationCard}"
                         IsVisible="{Binding IsUnlockVisible}">
                         <StackPanel Spacing="12">
-                            <shared:FingerprintIcon x:Name="LockScreenFingerprint" IconSize="66"
-                                                    HorizontalAlignment="Center"
-                                                    IsVisible="{Binding IsBiometricUnlockVisible}" />
                             <Button
                                 x:Name="BiometricUnlockButton"
                                 MinHeight="40"
                                 CornerRadius="20"
                                 HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
                                 VerticalContentAlignment="Center"
                                 Padding="10,8"
+                                Background="{DynamicResource VaultSetupPrimary}"
                                 automation:AutomationProperties.Name="{Binding QuickUnlockActionText}"
-                                Classes="primary biometric-unlock"
+                                Classes="primary"
                                 Command="{Binding QuickUnlockCommand}"
                                 IsEnabled="{Binding IsQuickUnlockAvailable}"
                                 IsVisible="{Binding IsBiometricUnlockVisible}"
                                 ToolTip.Tip="{Binding QuickUnlockActionText}">
-                                <TextBlock Text="{Binding QuickUnlockActionText}"
-                                           Foreground="{DynamicResource BrushTextPrimary}"
-                                           FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <Path Width="21" Height="21" Stretch="Uniform" Data="{StaticResource UnlockFingerprint}"
+                                          Stroke="{DynamicResource BrushOnAccent}" StrokeThickness="2" StrokeLineCap="Round"
+                                          IsVisible="{Binding IsFingerprintUnlockArtworkVisible}" VerticalAlignment="Center" />
+                                    <shared:SymbolIcon Kind="Lock" IconSize="21" Foreground="{DynamicResource BrushOnAccent}"
+                                                       IsVisible="{Binding !IsFingerprintUnlockArtworkVisible}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding QuickUnlockActionText}" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </Grid>
                             </Button>
                             <ProgressBar Height="4" IsIndeterminate="{Binding IsQuickUnlockBusy}"
                                          IsVisible="{Binding IsQuickUnlockBusy}" />
                             <shared:ValidationMessage Classes="quick-unlock-message"
                                                       Severity="Error" Text="{Binding QuickUnlockMessage}" />
-                            <Button x:Name="ShowPasswordUnlockLink" Classes="link" MinHeight="30"
-                                    HorizontalAlignment="Center" VerticalContentAlignment="Center"
-                                    Command="{Binding ShowPasswordUnlockCommand}"
-                                    IsVisible="{Binding IsPasswordUnlockLinkVisible}"
-                                    automation:AutomationProperties.Name="{DynamicResource UseMasterPassword}">
-                                <TextBlock Text="{DynamicResource UseMasterPassword}" TextWrapping="Wrap" />
-                            </Button>
                             <StackPanel x:Name="PasswordUnlockForm" Spacing="6"
                                         IsVisible="{Binding IsPasswordUnlockVisible}">
                                 <Border
@@ -217,7 +312,8 @@
                                     x:Name="MasterPasswordUnlockButton"
                                     Classes="primary wide"
                                     MinHeight="38"
-                                    CornerRadius="8"
+                                    CornerRadius="18"
+                                    Background="{DynamicResource VaultSetupPrimary}"
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center"
                                     Command="{Binding PasswordUnlock.UnlockCommand}"
@@ -227,57 +323,43 @@
                                     <shared:SymbolIconLabel Kind="Lock" IconSize="16" Text="{DynamicResource Unlock}" />
                                 </Button>
                             </StackPanel>
-                            <Button x:Name="ReturnToBiometricUnlockLink" Classes="link" MinHeight="30"
-                                    HorizontalAlignment="Center" VerticalContentAlignment="Center"
-                                    Command="{Binding ReturnToQuickUnlockCommand}"
-                                    IsEnabled="{Binding !PasswordUnlock.IsBusy}"
-                                    IsVisible="{Binding IsReturnToBiometricUnlockVisible}"
-                                    automation:AutomationProperties.Name="{Binding ReturnToQuickUnlockText}">
-                                <shared:SymbolIconLabel Kind="ArrowLeft" IconSize="12"
-                                                        Text="{Binding ReturnToQuickUnlockText}" />
-                            </Button>
                         </StackPanel>
                     </Border>
+                    <StackPanel x:Name="UnlockMethodLinks" IsVisible="{Binding IsUnlockVisible}">
+                        <Button x:Name="ShowPasswordUnlockLink" Classes="link" MinHeight="30"
+                                HorizontalAlignment="Center" VerticalContentAlignment="Center"
+                                Command="{Binding ShowPasswordUnlockCommand}"
+                                IsVisible="{Binding IsPasswordUnlockLinkVisible}"
+                                automation:AutomationProperties.Name="{DynamicResource UseMasterPassword}">
+                            <TextBlock Text="{DynamicResource UseMasterPassword}" TextWrapping="Wrap" TextDecorations="Underline" />
+                        </Button>
+                        <Button x:Name="ReturnToBiometricUnlockLink" Classes="link" MinHeight="30"
+                                HorizontalAlignment="Center" VerticalContentAlignment="Center"
+                                Command="{Binding ReturnToQuickUnlockCommand}"
+                                IsEnabled="{Binding !PasswordUnlock.IsBusy}"
+                                IsVisible="{Binding IsReturnToBiometricUnlockVisible}"
+                                automation:AutomationProperties.Name="{Binding ReturnToQuickUnlockText}">
+                            <shared:SymbolIconLabel Kind="ArrowLeft" IconSize="12"
+                                                    Text="{Binding ReturnToQuickUnlockText}" />
+                        </Button>
+                    </StackPanel>
+                    <Viewbox x:Name="LockScreenShield" Width="140" Height="133" HorizontalAlignment="Center"
+                             IsHitTestVisible="False" IsVisible="{Binding IsUnlockVisible}">
+                        <Grid Width="210" Height="200">
+                            <TemplatedControl Template="{StaticResource UnlockShieldArtwork}" />
+                            <Path x:Name="LockScreenFingerprint" Width="62" Height="62" Stretch="Uniform"
+                                  Data="{StaticResource UnlockFingerprint}" Stroke="White" StrokeThickness="3"
+                                  StrokeLineCap="Round" Margin="0,0,0,14" IsVisible="{Binding IsFingerprintUnlockArtworkVisible}" />
+                            <shared:SymbolIcon x:Name="LockScreenShieldLock" Kind="Lock" IconSize="40" Foreground="White" Margin="0,0,0,14"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               IsVisible="{Binding !IsFingerprintUnlockArtworkVisible}" />
+                        </Grid>
+                    </Viewbox>
 
-                    <Border x:Name="PasswordSetupCard" Classes="unlock-card" IsVisible="{Binding IsPasswordSetupVisible}">
-                        <ContentControl Content="{Binding PasswordSetup}">
-                            <ContentControl.ContentTemplate>
-                                <DataTemplate x:DataType="presentation:PasswordSetupViewModel">
-                                    <StackPanel Spacing="10">
-                                        <TextBlock
-                                            Classes="section-title"
-                                            Text="{DynamicResource CreatePasswordHeading}"
-                                            TextWrapping="Wrap" />
-                                        <TextBlock
-                                            Classes="secondary"
-                                            Text="{DynamicResource PasswordSetupHelp}"
-                                            TextWrapping="Wrap" />
-                                        <shared:RevealableSecretInput
-                                            x:Name="PasswordSetupInput"
-                                            AccessibleName="{DynamicResource NewPassword}"
-                                            HelpText="{DynamicResource PasswordSetupHelp}"
-                                            IsRequired="True"
-                                            PlaceholderText="{DynamicResource NewPassword}"
-                                            Text="{Binding Password, Mode=TwoWay}" />
-                                        <shared:RevealableSecretInput
-                                            AccessibleName="{DynamicResource ConfirmPassword}"
-                                            HelpText="{DynamicResource PasswordSetupHelp}"
-                                            IsRequired="True"
-                                            PlaceholderText="{DynamicResource ConfirmPassword}"
-                                            Text="{Binding ConfirmPassword, Mode=TwoWay}" />
-                                        <shared:ValidationMessage Severity="Error" Text="{Binding Message}" />
-                                        <Button
-                                            Classes="primary wide"
-                                            Command="{Binding ConfigureCommand}"
-                                            Content="{DynamicResource CreateVault}"
-                                            IsDefault="True" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ContentControl.ContentTemplate>
-                        </ContentControl>
-                    </Border>
                 </StackPanel>
             </ScrollViewer>
+
+            <controls:VaultSetupView x:Name="VaultSetupPage" IsVisible="{Binding IsPasswordSetupVisible, FallbackValue=False}" />
 
             <!-- Authorized shell uses the compact toolbar/list/code hierarchy. -->
             <Grid
@@ -345,6 +427,7 @@
                                 Padding="7,2,22,2"
                                 automation:AutomationProperties.Name="{DynamicResource SearchAccounts}"
                                 Classes="search"
+                                Classes.search-active="{Binding AccountList.HasSearchText, FallbackValue=False}"
                                 PlaceholderText="{DynamicResource Search}"
                                 Text="{Binding AccountList.SearchText, Mode=TwoWay}" />
                             <Button
@@ -605,18 +688,20 @@
                                                     <ListBox.ItemTemplate>
                                                         <DataTemplate x:DataType="presentation:AccountListItemViewModel">
                                                             <Border
+                                                                Padding="0"
+                                                                ClipToBounds="True"
                                                                 Classes="account-row-container"
                                                                 Classes.recently-added="{Binding IsRecentlyAdded}">
-                                                                    <Grid
-                                                                        ColumnDefinitions="Auto,*,Auto,Auto,Auto"
-                                                                        RowDefinitions="Auto,Auto"
-                                                                        ColumnSpacing="6">
+                                                                <Grid
+                                                                    Classes="account-card-layout"
+                                                                    Classes.expanded-account="{Binding !$parent[Window].((presentation:MainWindowViewModel)DataContext).UseCompactAccountLayout, FallbackValue=False}"
+                                                                    ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto"
+                                                                    RowDefinitions="*,Auto"
+                                                                    ColumnSpacing="5">
                                                                     <shared:BrandTile
-                                                                        Grid.Row="0"
-                                                                        Grid.RowSpan="2"
                                                                         Grid.Column="0"
                                                                         IsVisible="{Binding ShowIssuerLogo}"
-                                                                        Margin="0,0,6,0"
+                                                                        Margin="8,4,0,4"
                                                                         IconData="{Binding Brand.IconData}"
                                                                         IconImage="{Binding Brand.IconImage}"
                                                                         RuntimeIcon="{Binding Brand.RuntimeIcon}"
@@ -626,134 +711,31 @@
                                                                         Initials="{Binding Brand.Initials}"
                                                                         TileBackground="{Binding Brand.BackgroundBrush}" />
                                                                     <shared:AccountRow
-                                                                        Grid.Row="0"
                                                                         Grid.Column="1"
+                                                                        Margin="3,0"
+                                                                        MinHeight="48"
                                                                         AccountName="{Binding AccountName}"
                                                                         Issuer="{Binding Issuer}" />
-                                                                    <Button
-                                                                        automation:AutomationProperties.Name="{DynamicResource CopyTimedClear}"
-                                                                        Grid.Row="0"
-                                                                        Grid.Column="4"
-                                                                        Classes="row-code"
-                                                                        Command="{Binding CopyCodeCommand}"
-                                                                        CommandParameter="{Binding}"
-                                                                        IsVisible="{Binding HasCode}"
-                                                                        VerticalContentAlignment="Center"
-                                                                        ToolTip.Tip="{DynamicResource CopyTimedClearShortcut}">
-                                                                        <Grid
-                                                                            MinWidth="144"
-                                                                            MinHeight="42"
-                                                                            ColumnDefinitions="34,*"
-                                                                            ColumnSpacing="4">
-                                                                            <Grid
-                                                                                Grid.Column="0"
-                                                                                Width="34"
-                                                                                Height="34"
-                                                                                HorizontalAlignment="Center"
-                                                                                VerticalAlignment="Center">
-                                                                                <shared:CountdownRing
-                                                                                    Maximum="{Binding PeriodSeconds}"
-                                                                                    Value="{Binding RemainingSeconds}"
-                                                                                    IsExpiring="{Binding IsExpiring}"
-                                                                                    TrackBrush="{DynamicResource BrushCountdownTrack}"
-                                                                                    IndicatorBrush="{DynamicResource BrushCountdownIndicator}"
-                                                                                    ExpiringBrush="{DynamicResource BrushCountdownExpiring}"
-                                                                                    StrokeThickness="3" />
-                                                                                <TextBlock
-                                                                                    HorizontalAlignment="Center"
-                                                                                    VerticalAlignment="Center"
-                                                                                    FontSize="11"
-                                                                                    FontWeight="SemiBold"
-                                                                                    Foreground="{DynamicResource BrushTextPrimary}"
-                                                                                    LineHeight="34"
-                                                                                    Text="{Binding RemainingSeconds}"
-                                                                                    TextAlignment="Center">
-                                                                                    <TextBlock.RenderTransform>
-                                                                                        <TranslateTransform Y="1" />
-                                                                                    </TextBlock.RenderTransform>
-                                                                                </TextBlock>
-                                                                            </Grid>
-                                                                            <StackPanel
-                                                                                Grid.Column="1"
-                                                                                IsVisible="{Binding !ShowNextTokenSlot}"
-                                                                                VerticalAlignment="Center"
-                                                                                Spacing="1">
-                                                                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="4">
-                                                                                    <shared:SymbolIcon IconSize="10" Kind="Copy" />
-                                                                                    <TextBlock
-                                                                                        FontFamily="Consolas"
-                                                                                        FontSize="18"
-                                                                                        FontWeight="Bold"
-                                                                                        Text="{Binding DisplayCode}"
-                                                                                        TextWrapping="NoWrap" />
-                                                                                </StackPanel>
-                                                                            </StackPanel>
-                                                                            <StackPanel
-                                                                                Grid.Column="1"
-                                                                                IsVisible="{Binding ShowNextTokenSlot}"
-                                                                                VerticalAlignment="Center"
-                                                                                Spacing="1">
-                                                                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="4">
-                                                                                    <shared:SymbolIcon IconSize="10" Kind="Copy" />
-                                                                                    <TextBlock
-                                                                                        FontFamily="Consolas"
-                                                                                        FontSize="18"
-                                                                                        FontWeight="Bold"
-                                                                                        Text="{Binding DisplayCode}"
-                                                                                        TextWrapping="NoWrap" />
-                                                                                </StackPanel>
-                                                                                <Grid Height="16">
-                                                                                    <TextBlock
-                                                                                        HorizontalAlignment="Right"
-                                                                                        FontFamily="Consolas"
-                                                                                        FontSize="14"
-                                                                                        Foreground="{DynamicResource BrushTextSecondary}"
-                                                                                        IsVisible="{Binding HasVisibleNextCode}"
-                                                                                        Text="{Binding DisplayNextCode}"
-                                                                                        TextWrapping="NoWrap" />
-                                                                                    <TextBlock
-                                                                                        HorizontalAlignment="Right"
-                                                                                        FontFamily="Consolas"
-                                                                                        FontSize="14"
-                                                                                        Foreground="{DynamicResource BrushTextSecondary}"
-                                                                                        IsVisible="{Binding ShowNextTokenPlaceholder}"
-                                                                                        Text="•••• ••••"
-                                                                                        TextWrapping="NoWrap" />
-                                                                                    <TextBlock
-                                                                                        HorizontalAlignment="Right"
-                                                                                        FontSize="9"
-                                                                                        FontWeight="SemiBold"
-                                                                                        Foreground="{DynamicResource BrushCopyConfirmation}"
-                                                                                        Text="{Binding CopyConfirmation}" />
-                                                                                </Grid>
-                                                                            </StackPanel>
-                                                                        </Grid>
-                                                                    </Button>
                                                                     <TextBlock
-                                                                        Grid.Row="0"
                                                                         Grid.Column="2"
                                                                         VerticalAlignment="Center"
                                                                         Classes="secondary"
                                                                         IsVisible="{Binding HasCustomPeriod}"
                                                                         Text="{Binding CustomPeriodLabel}" />
                                                                     <Button
-                                                                        Grid.Row="0"
-                                                                        Grid.Column="3"
                                                                         Width="28"
                                                                         Height="28"
                                                                         MinHeight="28"
                                                                         Padding="5"
                                                                         VerticalAlignment="Center"
+                                                                        VerticalContentAlignment="Center"
                                                                         automation:AutomationProperties.Name="{DynamicResource RemoveFromFavorites}"
-                                                                        Classes="icon account-favorite-selected"
+                                                                            Classes="icon account-favorite account-favorite-selected"
                                                                         Command="{Binding ToggleFavoriteCommand}"
                                                                         CommandParameter="{Binding}"
                                                                         IsVisible="{Binding IsFavorite}"
                                                                         ToolTip.Tip="{DynamicResource RemoveFromFavorites}">
-                                                                        <Viewbox
-                                                                            Width="15"
-                                                                            Height="15"
-                                                                            Stretch="Uniform">
+                                                                        <Viewbox Width="16" Height="16" Stretch="Uniform">
                                                                             <Path
                                                                                 Width="24"
                                                                                 Height="24"
@@ -764,21 +746,113 @@
                                                                         </Viewbox>
                                                                     </Button>
                                                                     <Button
-                                                                        Grid.Row="0"
-                                                                        Grid.Column="3"
                                                                         Width="28"
                                                                         Height="28"
                                                                         MinHeight="28"
                                                                         Padding="5"
                                                                         VerticalAlignment="Center"
+                                                                        VerticalContentAlignment="Center"
                                                                         automation:AutomationProperties.Name="{DynamicResource AddToFavorites}"
-                                                                        Classes="icon"
+                                                                            Classes="icon account-favorite"
                                                                         Command="{Binding ToggleFavoriteCommand}"
                                                                         CommandParameter="{Binding}"
                                                                         IsVisible="{Binding !IsFavorite}"
-                                                                        Opacity="0.55"
                                                                         ToolTip.Tip="{DynamicResource AddToFavorites}">
-                                                                        <shared:SymbolIcon IconSize="15" Kind="Favorite" />
+                                                                        <Viewbox Width="16" Height="16" Stretch="Uniform">
+                                                                            <Path
+                                                                                Classes="account-favorite-star"
+                                                                                Width="24"
+                                                                                Height="24"
+                                                                                Data="M12,2 L15.1,8.3 L22,9.3 L17,14.2 L18.2,21 L12,17.8 L5.8,21 L7,14.2 L2,9.3 L8.9,8.3 Z"
+                                                                                Stroke="{DynamicResource BrushTextSecondary}"
+                                                                                StrokeThickness="1.6" />
+                                                                        </Viewbox>
+                                                                    </Button>
+                                                                    <Grid
+                                                                        Classes="account-countdown"
+                                                                        Width="34"
+                                                                        Height="34"
+                                                                        VerticalAlignment="Center"
+                                                                        IsVisible="{Binding HasCode}">
+                                                                        <shared:CountdownRing
+                                                                            Maximum="{Binding PeriodSeconds}"
+                                                                            Value="{Binding RemainingSeconds}"
+                                                                            IsExpiring="{Binding IsExpiring}"
+                                                                            TrackBrush="{DynamicResource BrushCountdownTrack}"
+                                                                            IndicatorBrush="{DynamicResource BrushCountdownIndicator}"
+                                                                            ExpiringBrush="{DynamicResource BrushCountdownExpiring}"
+                                                                            StrokeThickness="3" />
+                                                                        <TextBlock
+                                                                            HorizontalAlignment="Center"
+                                                                            VerticalAlignment="Center"
+                                                                            FontSize="11"
+                                                                            FontWeight="SemiBold"
+                                                                            Foreground="{DynamicResource BrushTextPrimary}"
+                                                                            LineHeight="34"
+                                                                            Text="{Binding RemainingSeconds}"
+                                                                            TextAlignment="Center">
+                                                                            <TextBlock.RenderTransform>
+                                                                                <TranslateTransform Y="1" />
+                                                                            </TextBlock.RenderTransform>
+                                                                        </TextBlock>
+                                                                    </Grid>
+                                                                    <Border Grid.Row="1" Grid.ColumnSpan="6" Classes="account-code-band" Background="{DynamicResource BrushSurfaceAlternate}" />
+                                                                    <Button
+                                                                        automation:AutomationProperties.Name="{DynamicResource CopyTimedClear}"
+                                                                        Classes="row-code"
+                                                                        Command="{Binding CopyCodeCommand}"
+                                                                        CommandParameter="{Binding}"
+                                                                        HorizontalAlignment="Stretch"
+                                                                        HorizontalContentAlignment="Stretch"
+                                                                        IsVisible="{Binding HasCode}"
+                                                                        VerticalContentAlignment="Center"
+                                                                        ToolTip.Tip="{DynamicResource CopyTimedClearShortcut}">
+                                                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                                                            <TextBlock
+                                                                                Classes="account-current-code"
+                                                                                VerticalAlignment="Center"
+                                                                                FontFamily="Consolas"
+                                                                                FontWeight="Bold"
+                                                                                Text="{Binding DisplayCode}" />
+                                                                            <Grid
+                                                                                Classes="account-next-code"
+                                                                                MinHeight="18"
+                                                                                VerticalAlignment="Center"
+                                                                                IsVisible="{Binding ShowNextTokenSlot}">
+                                                                                <StackPanel IsVisible="{Binding !HasCopyConfirmation}" VerticalAlignment="Center">
+                                                                                    <TextBlock
+                                                                                        Classes="account-next-label"
+                                                                                        HorizontalAlignment="Right"
+                                                                                        FontSize="10"
+                                                                                        Foreground="{DynamicResource BrushTextSecondary}"
+                                                                                        Text="{DynamicResource NextAccountToken}" />
+                                                                                    <TextBlock
+                                                                                        Classes="account-next-value"
+                                                                                        HorizontalAlignment="Right"
+                                                                                        FontFamily="Consolas"
+                                                                                        FontSize="15"
+                                                                                        FontWeight="Normal"
+                                                                                        IsVisible="{Binding HasVisibleNextCode}"
+                                                                                        Text="{Binding DisplayNextCode}" />
+                                                                                    <TextBlock
+                                                                                        HorizontalAlignment="Right"
+                                                                                        FontFamily="Consolas"
+                                                                                        FontSize="15"
+                                                                                        FontWeight="Normal"
+                                                                                        Foreground="{DynamicResource BrushTextSecondary}"
+                                                                                        IsVisible="{Binding ShowNextTokenPlaceholder}"
+                                                                                        Text="{Binding NextCodePlaceholder}" />
+                                                                                </StackPanel>
+                                                                                <TextBlock
+                                                                                    HorizontalAlignment="Right"
+                                                                                    VerticalAlignment="Center"
+                                                                                    FontSize="10"
+                                                                                    FontWeight="SemiBold"
+                                                                                    Foreground="{DynamicResource BrushCopyConfirmation}"
+                                                                                    IsVisible="{Binding HasCopyConfirmation}"
+                                                                                    Text="{Binding CopyConfirmation}" />
+                                                                            </Grid>
+                                                                        </Grid>
                                                                     </Button>
                                                                 </Grid>
                                                             </Border>
@@ -966,10 +1040,10 @@
                                             x:Name="AccountEditorScrollViewer"
                                             Grid.Row="2"
                                             HorizontalScrollBarVisibility="Disabled"
-                                            VerticalScrollBarVisibility="Auto">
+                                            VerticalScrollBarVisibility="Hidden">
                                             <StackPanel
                                                 x:Name="AccountEditorContent"
-                                                Margin="0,10,20,10"
+                                                Margin="0,10"
                                                 Spacing="0">
                                                 <TextBlock
                                                     Margin="0,6,0,6"

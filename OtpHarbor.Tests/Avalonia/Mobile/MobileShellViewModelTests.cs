@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Collections.Specialized;
 using Avalonia.Media;
 using FluentResults;
+using TOTP.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging;
 using Serilog;
@@ -252,7 +253,7 @@ public sealed partial class MobileShellViewModelTests
         await sut.ResolveImportConfirmationAsync(true);
         await importing.WaitAsync(TimeSpan.FromSeconds(3), global::Xunit.TestContext.Current.CancellationToken);
         Assert.Equal(notification, sut.NotificationText);
-        Assert.False(sut.IsQrImportResultVisible);
+        Assert.False(sut.IsImportResultVisible);
         Assert.False(sut.IsImportConfirmationVisible);
         context.AccountManager.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
@@ -472,16 +473,14 @@ public sealed partial class MobileShellViewModelTests
         Assert.False(context.Sut.IsLastOnboardingSlide);
 
         await context.Sut.NextOnboardingAsync();
-        Assert.True(context.Sut.IsOnboardingMoveAccountsVisible);
-
-        await context.Sut.NextOnboardingAsync();
         Assert.True(context.Sut.IsOnboardingOrganizeAccountsVisible);
-
         await context.Sut.NextOnboardingAsync();
-        Assert.True(context.Sut.IsOnboardingIconPackVisible);
-
+        Assert.True(context.Sut.IsOnboardingProtectionVisible);
+        await context.Sut.PreviousOnboardingAsync();
+        Assert.True(context.Sut.IsOnboardingOrganizeAccountsVisible);
         await context.Sut.NextOnboardingAsync();
-        Assert.True(context.Sut.IsOnboardingQuickUnlockVisible);
+        await context.Sut.NextOnboardingAsync();
+        Assert.True(context.Sut.IsOnboardingPreferencesVisible);
         Assert.False(context.Sut.IsFirstOnboardingSlide);
         Assert.True(context.Sut.IsLastOnboardingSlide);
 
@@ -886,6 +885,7 @@ public sealed partial class MobileShellViewModelTests
             .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.Authorization.Setup(value => value.TryUnlockWithPasswordAsync("recovery-password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.Authorization.Setup(value => value.SetAppLockEnabledAsync(true, "recovery-password"))
             .Callback(() => context.SettingsValue.AppLockEnabled = true)
@@ -1305,7 +1305,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: false);
         context.Authorization
             .Setup(value => value.ConfigurePasswordAsync(It.IsAny<string>(), It.IsAny<string>()))
-            .Callback(context.State.Unlock)
+            .Callback(() => { context.State.SetConfiguration(true, PreferredUnlockMethod.Password); context.State.Unlock(); })
             .ReturnsAsync(AuthorizationResult.Success);
         context.QrScanner.Setup(value => value.ScanAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(MobileQrScanResult.Successful(payload));
@@ -1334,7 +1334,7 @@ public sealed partial class MobileShellViewModelTests
         await context.Sut.ImportGoogleQrAsync();
 
         Assert.False(context.Sut.IsImportConfirmationVisible);
-        Assert.True(context.Sut.IsQrImportResultVisible);
+        Assert.True(context.Sut.IsImportResultVisible);
         context.QrImport.Verify(value => value.ImportWithConflictResolutionAsync(
             payload,
             It.IsAny<Func<QrAccountImportPreview, CancellationToken, Task<QrAccountImportResolution?>>>(),
@@ -1498,6 +1498,8 @@ public sealed partial class MobileShellViewModelTests
         context.Sut.SetupPassword = "synthetic password";
         context.Sut.SetupConfirmation = "synthetic password";
         await context.Sut.ConfigureAsync();
+        context.Sut.ChooseInitialMasterPasswordCommand.Execute(null);
+        await WaitUntilAsync(() => !context.Sut.IsBusy);
 
         await context.Sut.ShowSettingsAsync();
 
@@ -1841,6 +1843,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, [account]);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync(It.IsAny<string>()))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.AccountTotp
             .Setup(value => value.GenerateAsync(account.ID))
@@ -2114,6 +2117,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, biometricAvailable: true);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         await context.Sut.InitializeAsync();
         context.Sut.UnlockPassword = "synthetic password";
@@ -2495,6 +2499,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, [work, privateAccount]);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.AccountTotp
             .Setup(value => value.GenerateAsync(It.IsAny<Guid>()))
@@ -2528,10 +2533,13 @@ public sealed partial class MobileShellViewModelTests
     }
 
     [Fact]
-    public async Task SearchText_RanksExactThenPrefixThenPartialMatches()
+    public async Task SearchText_RanksIssuerThenAccountNameThenGroupMatches()
     {
         var accounts = new[]
         {
+            new Account(Guid.NewGuid(), "Grouped example", ValidSecret, "guest", group: new AccountGroup(Guid.NewGuid(), "Git", "#4F6BED")),
+            new Account(Guid.NewGuid(), "Account prefix", ValidSecret, "git-work"),
+            new Account(Guid.NewGuid(), "Account exact", ValidSecret, "git"),
             new Account(Guid.NewGuid(), "DigitalOcean", ValidSecret, "alice"),
             new Account(Guid.NewGuid(), "GitLab", ValidSecret, "bob"),
             new Account(Guid.NewGuid(), "Git", ValidSecret, "carol"),
@@ -2540,6 +2548,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, accounts);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         await context.Sut.InitializeAsync();
         context.Sut.UnlockPassword = "synthetic password";
@@ -2548,13 +2557,13 @@ public sealed partial class MobileShellViewModelTests
         context.Sut.SearchText = "git";
 
         Assert.Equal(
-            ["Git", "GitLab", "GitHub", "DigitalOcean"],
+            ["Git", "GitLab", "GitHub", "DigitalOcean", "Account exact", "Account prefix", "Grouped example"],
             context.Sut.Accounts.Select(account => account.Issuer));
         context.Sut.Dispose();
     }
 
     [Fact]
-    public async Task Groups_FilterAccountsAndSearchReturnsToAllAccounts()
+    public async Task Groups_SearchKeepsTheSelectedGroupAndCanWidenToAllAccounts()
     {
         var group = new AccountGroup(Guid.NewGuid(), "Work", "#4F6BED");
         var first = new Account(
@@ -2573,6 +2582,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, [first, second, ungrouped]);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.AccountTotp
             .Setup(value => value.GenerateAsync(It.IsAny<Guid>()))
@@ -2596,8 +2606,28 @@ public sealed partial class MobileShellViewModelTests
 
         context.Sut.SearchText = "private";
 
+        Assert.True(context.Sut.HasSelectedGroup);
+        Assert.Empty(context.Sut.Accounts);
+        Assert.Equal("No matches in Work.", context.Sut.NoSearchResultsText);
+        var emptyGroup = Assert.Single(context.Sut.VisibleGroups);
+        Assert.True(emptyGroup.IsSelected);
+        Assert.Equal(0, emptyGroup.AccountCount);
+        Assert.True(context.Sut.IsNativeAccountGroupsVisible);
+
+        await context.Sut.ClearSearchAsync();
+        Assert.True(context.Sut.HasSelectedGroup);
+        Assert.Equal(2, context.Sut.Accounts.Count);
+        Assert.Equal(2, Assert.Single(context.Sut.VisibleGroups).AccountCount);
+
+        context.Sut.SearchText = "private";
+        Assert.True(context.Sut.SearchAllAccountsCommand.CanExecute(null));
+        context.Sut.SearchAllAccountsCommand.Execute(null);
         Assert.False(context.Sut.HasSelectedGroup);
+        Assert.Equal("private", context.Sut.SearchText);
         Assert.Equal(ungrouped.ID, Assert.Single(context.Sut.Accounts).Id);
+        Assert.Equal(ungrouped.ID, context.Sut.AccountRevealRequest?.AccountId);
+        Assert.Empty(context.Sut.VisibleGroups);
+        Assert.False(context.Sut.HasAccountNavigationCards);
 
         await context.Sut.ClearSearchAsync();
         Assert.Equal(3, context.Sut.Accounts.Count);
@@ -2649,13 +2679,15 @@ public sealed partial class MobileShellViewModelTests
 
         context.Sut.SearchText = "needle";
 
-        Assert.False(context.Sut.HasSelectedGroup);
-        Assert.Equal(173, context.Sut.Accounts.Count);
+        var betaMatches = accounts.Where(account => account.Group?.Id == beta.Id
+            && account.Issuer.Contains("Needle", StringComparison.Ordinal)).ToArray();
+        Assert.True(context.Sut.HasSelectedGroup);
+        Assert.Equal(betaMatches.Length, context.Sut.Accounts.Count);
         Assert.All(
             context.Sut.Accounts,
             account => Assert.Contains("Needle", account.Issuer, StringComparison.Ordinal));
-        Assert.Equal(accounts[427].ID, context.Sut.Accounts[0].Id);
-        Assert.Equal(accounts[427].ID, context.Sut.AccountRevealRequest?.AccountId);
+        Assert.Equal(betaMatches[0].ID, context.Sut.Accounts[0].Id);
+        Assert.Equal(betaMatches[0].ID, context.Sut.AccountRevealRequest?.AccountId);
         Assert.False(context.Sut.AccountRevealRequest?.Highlight);
         Assert.True(context.Sut.AccountRevealRequest?.AlignToTop);
         var initialReveal = context.Sut.AccountRevealRequest;
@@ -2668,6 +2700,9 @@ public sealed partial class MobileShellViewModelTests
         Assert.Same(initialReveal, context.Sut.AccountRevealRequest);
         Assert.Equal(0, unrelatedCommandNotifications);
 
+        await context.Sut.ClearGroupFilterAsync();
+        Assert.Equal(173, context.Sut.Accounts.Count);
+        Assert.Equal(accounts[427].ID, context.Sut.Accounts[0].Id);
         await context.Sut.ClearSearchAsync();
         await context.Sut.ToggleFavoritesFilterAsync();
 
@@ -2792,6 +2827,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, storedAccounts);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.AccountManager
             .Setup(value => value.GetAllOtpEntriesSortedAsync())
@@ -2857,6 +2893,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, accounts);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.AccountManager
             .Setup(value => value.GetAllOtpEntriesSortedAsync())
@@ -3046,6 +3083,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, [github, microsoft, gitlab]);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.AccountTotp
             .Setup(value => value.GenerateAsync(It.IsAny<Guid>()))
@@ -3567,7 +3605,7 @@ public sealed partial class MobileShellViewModelTests
 
         Assert.False(context.Sut.IsBusy);
         Assert.True(context.Sut.IsSettingsVisible);
-        Assert.False(context.Sut.IsQrImportResultVisible);
+        Assert.False(context.Sut.IsImportResultVisible);
         Assert.Equal(status == MobileQrScanStatus.Failed ? context.Strings.Get(MobileStringKeys.QrScanFailed) : string.Empty,
             context.Sut.NotificationText);
         context.QrScanner.Verify(value => value.PickImageAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -3601,17 +3639,15 @@ public sealed partial class MobileShellViewModelTests
 
         await context.Sut.ScanQrAsync();
 
-        Assert.Equal(
-            context.Strings.Get(MobileStringKeys.QrAccountAdded),
-            context.Sut.QrImportResultText);
-        Assert.True(context.Sut.IsQrImportResultVisible);
+        Assert.Equal("1", context.Sut.ImportResult!.Metrics[0].Count);
+        Assert.True(context.Sut.IsImportResultVisible);
         Assert.Equal(importedId, context.Sut.AccountRevealRequest?.AccountId);
         Assert.Empty(context.Sut.SearchText);
 
-        await context.Sut.DismissQrImportResultAsync();
+        await context.Sut.DismissImportResultAsync();
 
-        Assert.False(context.Sut.IsQrImportResultVisible);
-        Assert.Empty(context.Sut.QrImportResultText);
+        Assert.False(context.Sut.IsImportResultVisible);
+        Assert.Null(context.Sut.ImportResult);
         Assert.Equal(importedId, Assert.Single(sut.Accounts).Id);
         await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
@@ -3649,10 +3685,8 @@ public sealed partial class MobileShellViewModelTests
 
         Assert.Equal(existingId, context.Sut.AccountRevealRequest?.AccountId);
         Assert.Empty(context.Sut.SearchText);
-        Assert.Equal(
-            context.Strings.Get(MobileStringKeys.QrAccountDuplicate),
-            context.Sut.QrImportResultText);
-        Assert.True(context.Sut.IsQrImportResultVisible);
+        Assert.Equal("1", context.Sut.ImportResult!.Metrics[3].Count);
+        Assert.True(context.Sut.IsImportResultVisible);
     }
 
     [Fact]
@@ -3695,14 +3729,14 @@ public sealed partial class MobileShellViewModelTests
         await context.Sut.ScanQrAsync();
 
         Assert.False(context.Sut.IsImportConfirmationVisible);
-        Assert.True(context.Sut.IsQrImportResultVisible);
-        Assert.True(context.Sut.IsQrImportResultSuccess);
-        Assert.Equal(context.Strings.Get(MobileStringKeys.QrResultComplete), context.Sut.QrImportResultTitle);
-        Assert.Equal(context.Strings.Get(MobileStringKeys.QrResultSaved), context.Sut.QrImportResultSubtitle);
-        Assert.Equal(string.Format(CultureInfo.GetCultureInfo("de"), context.Strings.Get(MobileStringKeys.QrResultNextBatch), 1, 2),
-            context.Sut.QrImportNextBatchText);
-        Assert.Equal(["2", "0", "0", "1", "0", "0"], context.Sut.QrImportMetrics.Select(metric => metric.Count));
-        Assert.Equal(context.Strings.Get(MobileStringKeys.QrResultUnchanged), context.Sut.QrImportMetrics[3].Label);
+        Assert.True(context.Sut.IsImportResultVisible);
+        Assert.True(context.Sut.ImportResult!.Success);
+        Assert.Equal(context.Strings.Get(CommonStringKeys.ImportResultQrComplete), context.Sut.ImportResult!.Title);
+        Assert.Equal(context.Strings.Get(CommonStringKeys.ImportResultSaved), context.Sut.ImportResult!.Subtitle);
+        Assert.Equal(string.Format(CultureInfo.GetCultureInfo("de"), context.Strings.Get(CommonStringKeys.ImportResultNextBatch), 1, 2),
+            context.Sut.ImportResult!.NextBatchText);
+        Assert.Equal(["2", "0", "0", "1", "0", "0"], context.Sut.ImportResult!.Metrics.Select(metric => metric.Count));
+        Assert.Equal(context.Strings.Get(CommonStringKeys.ImportResultUnchanged), context.Sut.ImportResult!.Metrics[3].Label);
         context.QrImport.Verify(value => value.ImportWithConflictResolutionAsync(
             payload,
             It.IsAny<Func<QrAccountImportPreview, CancellationToken, Task<QrAccountImportResolution?>>>(),
@@ -3779,10 +3813,8 @@ public sealed partial class MobileShellViewModelTests
             global::Xunit.TestContext.Current.CancellationToken);
 
         Assert.False(context.Sut.IsQrImportResolutionVisible);
-        Assert.True(context.Sut.IsQrImportResultVisible);
-        Assert.Equal(
-            context.Strings.Get(MobileStringKeys.QrAccountUpdated),
-            context.Sut.QrImportResultText);
+        Assert.True(context.Sut.IsImportResultVisible);
+        Assert.Equal("1", context.Sut.ImportResult!.Metrics[1].Count);
     }
 
     [Fact]
@@ -3843,8 +3875,8 @@ public sealed partial class MobileShellViewModelTests
             global::Xunit.TestContext.Current.CancellationToken);
 
         Assert.False(context.Sut.IsQrImportResolutionVisible);
-        Assert.False(context.Sut.IsQrImportResultVisible);
-        Assert.Empty(context.Sut.QrImportResultText);
+        Assert.False(context.Sut.IsImportResultVisible);
+        Assert.Null(context.Sut.ImportResult);
         context.AccountTotp.Verify(value => value.GenerateManyAsync(
             It.Is<IReadOnlyCollection<Guid>>(ids => ids.Contains(existing.ID))), Times.Once);
         await AssertDisplayedCodesKeepRefreshingAsync(sut);
@@ -4275,6 +4307,8 @@ public sealed partial class MobileShellViewModelTests
             It.IsAny<string>(),
             It.IsAny<Stream>(),
             It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal("1", sut.ImportResult!.Metrics[0].Count);
+        await sut.DismissImportResultAsync();
         await sut.ShowAccountsAsync();
         Assert.Equal(importedAccount.ID, Assert.Single(sut.Accounts).Id);
         await AssertDisplayedCodesKeepRefreshingAsync(sut);
@@ -4413,28 +4447,17 @@ public sealed partial class MobileShellViewModelTests
 
         context.ExportService.VerifyAll();
         context.AccountImport.VerifyAll();
-        Assert.Equal(
-            string.Format(context.Strings.Get(MobileStringKeys.AccountFileImported), 1, 0, 0),
-            context.Sut.QrImportResultText);
-        Assert.True(context.Sut.IsQrImportResultVisible);
-        Assert.Equal(context.Strings.Get(MobileStringKeys.FileImportResultTitle), context.Sut.QrImportResultTitle);
-        Assert.True(context.Sut.IsFileImportResult);
-        Assert.Equal(context.Strings.Get(MobileStringKeys.FileImportResultSubtitle), context.Sut.FileImportResultSubtitleText);
-        Assert.Equal(context.Strings.Get(MobileStringKeys.ImportAccountsAdded), context.Sut.ImportAccountsAddedText);
-        Assert.Equal(context.Strings.Get(MobileStringKeys.ImportAccountsOverwritten), context.Sut.ImportAccountsOverwrittenText);
-        Assert.Equal(context.Strings.Get(MobileStringKeys.ImportAccountsUnchanged), context.Sut.ImportAccountsUnchangedText);
-        Assert.Equal(context.Strings.Get(MobileStringKeys.ImportResultDone), context.Sut.ImportResultDismissText);
-        Assert.Equal("1", context.Sut.ImportAccountsAddedCount);
-        Assert.Equal("0", context.Sut.ImportAccountsOverwrittenCount);
-        Assert.Equal("0", context.Sut.ImportAccountsUnchangedCount);
+        Assert.True(context.Sut.IsImportResultVisible);
+        var result = Assert.IsType<TOTP.Avalonia.Shared.Import.ImportResultPresentation>(context.Sut.ImportResult);
+        Assert.Equal(context.Strings.Get(CommonStringKeys.ImportResultComplete), result.Title);
+        Assert.Equal(context.Strings.Get(CommonStringKeys.ImportResultSaved), result.Subtitle);
+        Assert.Equal(["1", "0", "0", "0", "0", "0"], result.Metrics.Select(metric => metric.Count));
         Assert.Empty(context.Sut.NotificationText);
-        Assert.False(context.Sut.IsNativeAccountListVisible);
-        await context.Sut.DismissQrImportResultAsync();
-        Assert.False(context.Sut.IsQrImportResultVisible);
-        Assert.False(context.Sut.IsFileImportResult);
-        Assert.Equal("0", context.Sut.ImportAccountsAddedCount);
-        Assert.Equal(context.Sut.CloseText, context.Sut.ImportResultDismissText);
         Assert.Equal(fromSettings, context.Sut.IsSettingsVisible);
+
+        await context.Sut.DismissImportResultAsync();
+        Assert.False(context.Sut.IsImportResultVisible);
+        Assert.Null(context.Sut.ImportResult);
     }
 
     [Fact]
@@ -4565,15 +4588,10 @@ public sealed partial class MobileShellViewModelTests
             account.ID == currentCollisionId && account.Secret == olderCollision.Secret);
         Assert.DoesNotContain(workingAccounts, account => account.ID == olderCollision.ID);
         Assert.Contains(workingAccounts, account => account.ID == olderNewId);
-        Assert.Equal(
-            string.Format(context.Strings.Get(MobileStringKeys.AccountFileImported), 1, 1, 1),
-            context.Sut.QrImportResultText);
-        Assert.Equal("1", context.Sut.ImportAccountsAddedCount);
-        Assert.Equal("1", context.Sut.ImportAccountsOverwrittenCount);
-        Assert.Equal("1", context.Sut.ImportAccountsUnchangedCount);
-        Assert.True(context.Sut.IsQrImportResultVisible);
+        Assert.Equal(["1", "1", "0", "1", "0", "0"], context.Sut.ImportResult!.Metrics.Select(metric => metric.Count));
+        Assert.True(context.Sut.IsImportResultVisible);
         Assert.Empty(context.Sut.NotificationText);
-        await sut.DismissQrImportResultAsync();
+        await sut.DismissImportResultAsync();
         if (fromSettings) await sut.ShowAccountsAsync();
         await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
@@ -5007,9 +5025,8 @@ public sealed partial class MobileShellViewModelTests
 
         Assert.False(context.Sut.IsBackupConflictResolutionVisible);
         Assert.Empty(context.Sut.BackupImportConflicts);
-        Assert.Equal(
-            string.Format(context.Strings.Get(MobileStringKeys.BackupImported), 1, 1, 2),
-            context.Sut.NotificationText);
+        Assert.Equal(["1", "1", "0", "0", "2", "0"], context.Sut.ImportResult!.Metrics.Select(metric => metric.Count));
+        Assert.Empty(context.Sut.NotificationText);
     }
 
     [Fact]
@@ -5651,6 +5668,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, stored);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         context.AccountManager
             .Setup(value => value.AddNewAsync(It.IsAny<Account>()))
@@ -5684,6 +5702,7 @@ public sealed partial class MobileShellViewModelTests
         var context = CreateContext(isConfigured: true, [original]);
         context.Authorization
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
         Account? updated = null;
         context.AccountManager
@@ -6614,6 +6633,8 @@ public sealed partial class MobileShellViewModelTests
 
         var passwordValidation = new Mock<IPasswordValidationService>();
         passwordValidation.SetupGet(value => value.MinimumLength).Returns(8);
+        passwordValidation.Setup(value => value.IsValidNew(It.IsAny<string?>()))
+            .Returns(new TOTP.Infrastructure.Security.PasswordValidationService().IsValidNew);
 
         var accountManager = new Mock<IAccountManager>();
         accountManager.Setup(value => value.GetAllOtpEntriesSortedAsync())

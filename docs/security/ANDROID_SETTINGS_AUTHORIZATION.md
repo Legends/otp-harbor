@@ -99,6 +99,17 @@ method unchanged; the UI returns to that authoritative selection. Concurrent tap
 do not start another change. A lock cancels the pending operation, and late
 completion cannot show success in the locked UI.
 
+Android waits for OTP Harbor's window to regain focus before opening a strong
+biometric prompt. A device-credential callback can finish while System UI still
+owns focus, so waiting for focus separates the PIN and fingerprint dialogs.
+Cancellation or a focus timeout abandons the request. This affects native prompt
+timing only. The current credential still authorizes the settings mutation, and
+the biometric registration still requires strong biometric verification. The
+vault, wrappers, and recovery data need no migration.
+On a POCO X7 Pro running HyperOS 4.0.2.0, device testing confirmed that OTP
+Harbor regained window focus between the PIN dialog and a clean fingerprint
+dialog during enrollment.
+
 When the current method is the master password, its existing password-entry
 confirmation remains necessary. If current platform verification requires password
 recovery or becomes unavailable, the workflow exposes that password-entry fallback

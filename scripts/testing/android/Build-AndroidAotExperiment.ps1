@@ -18,6 +18,7 @@ $ErrorActionPreference = 'Stop'
 $aotRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
 & (Join-Path $aotRoot 'scripts/validation/Test-AndroidToolchain.ps1')
 $aotPackage = 'io.github.legends.otpharbor.nativeaotprobe'
+$aotProject = Join-Path $aotRoot 'OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $aotRoot "artifacts/android/testing/aot/$Runtime/$Architecture"
 }
@@ -41,7 +42,7 @@ if (-not (Test-Path -LiteralPath $aotPropsPath -PathType Leaf) -or [IO.File]::Re
     [IO.File]::WriteAllText($aotPropsPath, $aotProps)
 }
 $aotArguments = @(
-    'publish', (Join-Path $aotRoot 'OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'),
+    'publish', $aotProject,
     '-c', 'Release', '-nr:false', '--nologo', '-v:minimal',
     '-o', (Join-Path $aotOutput 'publish'), "-p:DirectoryBuildPropsPath=$aotPropsPath",
     "-p:ApplicationId=$aotPackage", '-p:ApplicationVersion=1', '-p:ApplicationDisplayVersion=0.1.0-aot-test',
@@ -64,9 +65,22 @@ try {
     }
     $aotInputs = @($aotPropsPath)
     if ($Runtime -eq 'NativeAOT') { $aotInputs += Join-Path $aotNdk 'source.properties' }
+    $aotBuildAction = $null
+    if ($Runtime -eq 'NativeAOT' -and $Architecture -ne 'universal') {
+        # Restore the complete runtime graph recorded in the lock file before publishing one ABI.
+        $aotArguments += @('--no-restore', '-p:UseCurrentRuntimeIdentifier=false')
+        $aotProperties = @($aotArguments | Where-Object { $_ -like '-p:*' })
+        $aotRestoreArguments = @('restore', $aotProject, '--locked-mode', '--nologo', '-v:minimal',
+            '--configfile', (Join-Path $aotRoot 'NuGet.config'), '-p:Configuration=Release', '-p:RuntimeIdentifier=') + $aotProperties
+        $aotBuildAction = {
+            & dotnet @aotRestoreArguments
+            if ($LASTEXITCODE -ne 0) { throw 'Locked restore for the NativeAOT experiment failed.' }
+            & dotnet @aotArguments
+        }
+    }
     Invoke-OtpHarborCachedBuild -RepositoryRoot $aotRoot -CacheName "Android $Runtime $Architecture experiment" `
         -CommandArguments $aotArguments -OutputPaths @((Join-Path $aotOutput "publish/$aotPackage-Signed.apk")) `
-        -AdditionalInputPaths $aotInputs
+        -AdditionalInputPaths $aotInputs -BuildAction $aotBuildAction
     if ($LASTEXITCODE -ne 0) { throw "The $Runtime experiment build failed." }
 }
 finally { $env:PATH = $aotOriginalPath }

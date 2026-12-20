@@ -1352,7 +1352,7 @@ Targets an Ubuntu VM over SSH. The host can also run PowerShell on Linux. On Win
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-BundlePath` | `string` | No | None declared | When omitted, builds or reuses the tracked working tree bundle under artifacts/flatpak. |
+| `-BundlePath` | `string` | No | None declared | When omitted, builds or reuses a working-tree bundle under `artifacts/flatpak`, including new, non-ignored application source files and resources. |
 | `-ExpectedSha256` | `string` | No | None declared | Pattern `'^[0-9a-fA-F]{64}$'` · Uses the checksum reported by the local builder when building automatically. |
 | `-ExpectedCommit` | `string` | No | None declared | Pattern `'^[0-9a-fA-F]{64}$'` · Uses the commit reported by the local builder when building automatically. |
 | `-VmHost` | `string` | No | None declared |  |

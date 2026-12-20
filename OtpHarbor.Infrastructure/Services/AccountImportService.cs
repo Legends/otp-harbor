@@ -2,6 +2,7 @@ using FluentResults;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TOTP.Core.Models;
+using TOTP.Core.Security;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Core.Services.Models;
 using TOTP.Core.Validation;
@@ -9,10 +10,81 @@ using TOTP.Core.Validation;
 namespace TOTP.Infrastructure.Services;
 
 public sealed class AccountImportService(IAccountManager accountManager,
-    ILogger<AccountImportService>? logger = null) : IAccountImportService
+    ILogger<AccountImportService>? logger = null, AuthorizationState? authorization = null) : IAccountImportService
 {
     private readonly ILogger<AccountImportService> _logger = logger ?? NullLogger<AccountImportService>.Instance;
     private const int MaximumImportAccounts = 10_000;
+
+    public Task<Result<AccountImportPreview>> PreviewNewVaultRestoreAsync(
+        IReadOnlyList<Account> importedAccounts, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(importedAccounts);
+        return Task.Run(() =>
+        {
+            if (!TryValidate(importedAccounts, out var validated))
+                return Result.Fail<AccountImportPreview>("The backup accounts are invalid.");
+
+            var review = ReviewNewVaultBackup(validated, cancellationToken);
+            return Result.Ok(new AccountImportPreview(validated.Count, review.Targets.Count, ImportConflictStrategy.SkipExisting)
+            {
+                Entries = review.Entries,
+                NewCount = validated.Count - review.Targets.Count,
+                InputDuplicateCount = review.Targets.Count,
+                UnchangedCount = review.Targets.Count - review.ChangedConflicts.Count,
+                ChangedConflicts = review.ChangedConflicts
+            });
+        }, cancellationToken);
+    }
+
+    public Task<Result<NewVaultRestorePlan>> PrepareNewVaultRestoreAsync(
+        IReadOnlyList<Account> importedAccounts, AccountImportResolution resolution, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(importedAccounts);
+        ArgumentNullException.ThrowIfNull(resolution);
+        return Task.Run(() =>
+        {
+            if (!TryValidate(importedAccounts, out var validated))
+                return Result.Fail<NewVaultRestorePlan>("The backup accounts are invalid.");
+
+            var review = ReviewNewVaultBackup(validated, cancellationToken);
+            if (!TryValidateResolution(review.ChangedConflicts, resolution, out var decisions)
+                || decisions.Values.Contains(AccountImportConflictAction.KeepBoth))
+                return Result.Fail<NewVaultRestorePlan>("The backup review choices are invalid.");
+
+            var selected = validated.Where((_, index) => !review.Targets.ContainsKey(index)).ToDictionary(account => account.ID);
+            foreach (var decision in decisions.OrderBy(decision => decision.Key))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (decision.Value != AccountImportConflictAction.Replace) continue;
+                var target = review.Targets[decision.Key];
+                var incoming = validated[decision.Key];
+                selected[target] = new Account(target, incoming.Issuer, incoming.Secret, incoming.AccountName, incoming.PeriodSeconds,
+                    isFavorite: incoming.IsFavorite, groups: incoming.Groups, algorithm: incoming.Algorithm, digits: incoming.Digits);
+            }
+
+            if (selected.Values.Select(account => (account.Issuer.ToUpperInvariant(), account.AccountName?.ToUpperInvariant() ?? string.Empty))
+                .Distinct().Count() != selected.Count)
+                return Result.Fail<NewVaultRestorePlan>("The selected backup entries have conflicting account names.");
+
+            return Result.Ok(new NewVaultRestorePlan(selected.Values.ToArray(),
+                review.Targets.Count - review.ChangedConflicts.Count, review.ChangedConflicts.Count));
+        }, cancellationToken);
+    }
+
+    private static NewVaultReview ReviewNewVaultBackup(IReadOnlyList<Account> accounts, CancellationToken cancellationToken)
+    {
+        var review = new NewVaultReview();
+        BuildImportPlan(accounts, [], ImportConflictStrategy.SkipExisting, null,
+            profileAuthoritative: true, cancellationToken, newVaultReview: review);
+        return review;
+    }
+
+    private sealed class NewVaultReview
+    {
+        public List<AccountImportEntryPreview> Entries { get; } = [];
+        public List<AccountImportConflict> ChangedConflicts { get; } = [];
+        public Dictionary<int, Guid> Targets { get; } = [];
+    }
 
     public async Task<Result<AccountImportOutcome>> ImportAsync(
         IReadOnlyList<Account> importedAccounts,
@@ -92,6 +164,9 @@ public sealed class AccountImportService(IAccountManager accountManager,
         bool profileAuthoritative,
         CancellationToken cancellationToken)
     {
+        if (authorization is { IsConfigured: false } or { IsUnlocked: false })
+            return Result.Fail<AccountImportOutcome>("An unlocked vault is required for account import.");
+
         _logger.LogDebug("Account import started. Incoming count: {IncomingCount}; backup restore: {IsBackupRestore}.",
             importedAccounts.Count, profileAuthoritative);
         Result<AccountImportOutcome> result;
@@ -163,20 +238,7 @@ public sealed class AccountImportService(IAccountManager accountManager,
             var changedConflicts = matches
                 .Where(value => value.Existing is not null
                     && !SamePayload(value.Existing, value.Incoming, profileAuthoritative))
-                .Select(value => new AccountImportConflict(
-                    value.ImportIndex,
-                    value.Existing!.Issuer,
-                    value.Existing.AccountName ?? string.Empty,
-                    value.Incoming.Issuer,
-                    value.Incoming.AccountName ?? string.Empty,
-                    !SameIssuer(value.Existing, value.Incoming),
-                    !SameAccountName(value.Existing, value.Incoming),
-                    !SameSecret(value.Existing, value.Incoming),
-                    value.Existing.PeriodSeconds != value.Incoming.PeriodSeconds,
-                    value.Incoming.IsFavorite && !value.Existing.IsFavorite,
-                    GroupsChanged(value.Existing, value.Incoming, profileAuthoritative),
-                    value.Existing.Algorithm != value.Incoming.Algorithm,
-                    value.Existing.Digits != value.Incoming.Digits))
+                .Select(value => CreateConflict(value.ImportIndex, value.Existing!, value.Incoming, profileAuthoritative))
                 .ToList();
             var newCount = validated.Count - unchanged - changedConflicts.Count;
             var inputIds = new HashSet<Guid>();
@@ -202,7 +264,7 @@ public sealed class AccountImportService(IAccountManager accountManager,
             {
                 return Result.Ok(new AccountImportOutcome(
                     AccountImportStatus.Completed,
-                    Skipped: validated.Count));
+                    Skipped: validated.Count) { Unchanged = unchanged, SkippedExistingConflicts = changedConflicts.Count });
             }
 
             var preview = new AccountImportPreview(
@@ -254,7 +316,12 @@ public sealed class AccountImportService(IAccountManager accountManager,
             {
                 return Result.Ok(new AccountImportOutcome(
                     AccountImportStatus.Completed,
-                    Skipped: validated.Count));
+                    Skipped: validated.Count)
+                {
+                    Unchanged = unchanged,
+                    SkippedExistingConflicts = perAccountResolution is null ? changedConflicts.Count : 0,
+                    SkippedByReview = perAccountResolution?.Count ?? 0
+                });
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -308,20 +375,19 @@ public sealed class AccountImportService(IAccountManager accountManager,
                 reviewedTargets),
             cancellationToken).ConfigureAwait(false);
 
-        if (plan.Added == 0 && plan.Replaced == 0)
+        var outcome = new AccountImportOutcome(AccountImportStatus.Completed, plan.Added, plan.Replaced, plan.Skipped)
         {
-            return Result.Ok(new AccountImportOutcome(
-                AccountImportStatus.Completed,
-                Skipped: plan.Skipped));
-        }
+            KeptBoth = plan.KeptBoth,
+            Unchanged = plan.Unchanged,
+            SkippedDuplicateEntries = plan.SkippedDuplicateEntries,
+            SkippedExistingConflicts = plan.SkippedExistingConflicts,
+            SkippedByReview = plan.SkippedByReview
+        };
+        if (plan.Added == 0 && plan.Replaced == 0) return Result.Ok(outcome);
 
         var committed = await accountManager.CommitImportAsync(plan.Accounts).ConfigureAwait(false);
         return committed.IsSuccess
-            ? Result.Ok(new AccountImportOutcome(
-                AccountImportStatus.Completed,
-                plan.Added,
-                plan.Replaced,
-                plan.Skipped))
+            ? Result.Ok(outcome)
             : Result.Fail<AccountImportOutcome>(committed.Errors);
     }
 
@@ -332,13 +398,20 @@ public sealed class AccountImportService(IAccountManager accountManager,
         IReadOnlyDictionary<int, AccountImportConflictAction>? perAccountResolution,
         bool profileAuthoritative,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<int, ReviewedTarget>? reviewedTargets = null)
+        IReadOnlyDictionary<int, ReviewedTarget>? reviewedTargets = null,
+        NewVaultReview? newVaultReview = null)
     {
         var working = existing.ToList();
         var resolvedTargets = new Dictionary<int, Account>();
+        var writtenIds = new HashSet<Guid>();
         var addedCount = 0;
         var replacedCount = 0;
         var skippedCount = 0;
+        var keptBothCount = 0;
+        var unchangedCount = 0;
+        var skippedDuplicateEntries = 0;
+        var skippedExistingConflicts = 0;
+        var skippedByReview = 0;
         for (var importIndex = 0; importIndex < imported.Count; importIndex++)
         {
             var incoming = imported[importIndex];
@@ -356,12 +429,32 @@ public sealed class AccountImportService(IAccountManager accountManager,
                 && perAccountResolution.TryGetValue(importIndex, out var action)
                     ? action
                     : (AccountImportConflictAction?)null;
+            var unchanged = match is not null && SamePayload(match, incoming, profileAuthoritative);
+            if (newVaultReview is not null)
+            {
+                newVaultReview.Entries.Add(PreviewEntry(incoming) with
+                {
+                    ImportIndex = importIndex,
+                    Existing = match is null ? null : PreviewEntry(match),
+                    ExistingIsFromExport = match is not null
+                });
+                if (match is not null)
+                {
+                    newVaultReview.Targets.Add(importIndex, match.ID);
+                    if (!unchanged)
+                        newVaultReview.ChangedConflicts.Add(CreateConflict(importIndex, match, incoming, profileAuthoritative));
+                }
+            }
             if (resolvedAction == AccountImportConflictAction.Skip
-                || match is not null && (SamePayload(match, incoming, profileAuthoritative)
+                || match is not null && (unchanged
                                       || (resolvedAction is null
                                           && strategy == ImportConflictStrategy.SkipExisting)))
             {
                 if (match is not null) resolvedTargets[importIndex] = match;
+                if (resolvedAction == AccountImportConflictAction.Skip) skippedByReview++;
+                else if (unchanged) unchangedCount++;
+                else if (match is not null && writtenIds.Contains(match.ID)) skippedDuplicateEntries++;
+                else skippedExistingConflicts++;
                 skippedCount++;
                 continue;
             }
@@ -384,6 +477,7 @@ public sealed class AccountImportService(IAccountManager accountManager,
                     algorithm: incoming.Algorithm, digits: incoming.Digits);
                 working.Remove(match);
                 working.Add(replacement);
+                writtenIds.Add(replacement.ID);
                 resolvedTargets[importIndex] = replacement;
                 replacedCount++;
             }
@@ -402,8 +496,10 @@ public sealed class AccountImportService(IAccountManager accountManager,
                         algorithm: incoming.Algorithm, digits: incoming.Digits)
                     : CreateKeepBoth(incoming, working);
                 working.Add(added);
+                writtenIds.Add(added.ID);
                 resolvedTargets[importIndex] = added;
                 addedCount++;
+                if (match is not null) keptBothCount++;
             }
         }
 
@@ -411,7 +507,12 @@ public sealed class AccountImportService(IAccountManager accountManager,
             working,
             addedCount,
             replacedCount,
-            skippedCount);
+            skippedCount,
+            keptBothCount,
+            unchangedCount,
+            skippedDuplicateEntries,
+            skippedExistingConflicts,
+            skippedByReview);
     }
 
     private static bool TryValidate(IReadOnlyCollection<Account> imported, out List<Account> validated)
@@ -452,6 +553,12 @@ public sealed class AccountImportService(IAccountManager accountManager,
 
     private static AccountImportEntryPreview PreviewEntry(Account account) =>
         new(account.Issuer, account.AccountName, account.Algorithm, account.Digits, account.PeriodSeconds);
+
+    private static AccountImportConflict CreateConflict(int index, Account existing, Account incoming, bool profileAuthoritative) =>
+        new(index, existing.Issuer, existing.AccountName ?? string.Empty, incoming.Issuer, incoming.AccountName ?? string.Empty,
+            !SameIssuer(existing, incoming), !SameAccountName(existing, incoming), !SameSecret(existing, incoming),
+            existing.PeriodSeconds != incoming.PeriodSeconds, incoming.IsFavorite && !existing.IsFavorite,
+            GroupsChanged(existing, incoming, profileAuthoritative), existing.Algorithm != incoming.Algorithm, existing.Digits != incoming.Digits);
 
     private static Account? FindMatch(Account incoming, IEnumerable<Account> accounts, bool identityOnly = false) =>
         (identityOnly ? null : accounts.FirstOrDefault(account => account.ID == incoming.ID))
@@ -574,7 +681,12 @@ public sealed class AccountImportService(IAccountManager accountManager,
         IReadOnlyCollection<Account> Accounts,
         int Added,
         int Replaced,
-        int Skipped);
+        int Skipped,
+        int KeptBoth,
+        int Unchanged,
+        int SkippedDuplicateEntries,
+        int SkippedExistingConflicts,
+        int SkippedByReview);
 
     private sealed record ReviewedTarget(Guid? AccountId, int? ImportIndex);
 }

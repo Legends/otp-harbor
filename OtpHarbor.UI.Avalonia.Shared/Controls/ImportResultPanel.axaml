@@ -1,0 +1,110 @@
+<UserControl
+    x:Class="TOTP.Avalonia.Shared.Controls.ImportResultPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:Avalonia.Data.Converters"
+    xmlns:icons="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:vm="using:TOTP.Avalonia.Shared.Import"
+    x:Name="ResultPanel"
+    x:DataType="vm:ImportResultPresentation">
+    <UserControl.Styles>
+        <Style Selector="Border.import-result-status">
+            <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
+        </Style>
+        <Style Selector="Border.import-result-status.success, Border.import-result-metric.success Border.metric-tint">
+            <Setter Property="Background" Value="{DynamicResource BrushSuccess}" />
+        </Style>
+        <Style Selector="Border.import-result-status.warning, Border.import-result-metric.warning Border.metric-tint">
+            <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="icons|SymbolIcon.import-result-icon">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        </Style>
+        <Style Selector="Grid.import-result-badge.success icons|SymbolIcon.import-result-icon, Border.import-result-metric.success icons|SymbolIcon.import-result-icon">
+            <Setter Property="Foreground" Value="{DynamicResource BrushSuccess}" />
+        </Style>
+        <Style Selector="Grid.import-result-badge.warning icons|SymbolIcon.import-result-icon, Border.import-result-metric.warning icons|SymbolIcon.import-result-icon">
+            <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="UniformGrid.import-result-metrics">
+            <Setter Property="Columns" Value="6" />
+        </Style>
+        <ContainerQuery Name="ImportResult" Query="max-width:449">
+            <Style Selector="UniformGrid.import-result-metrics">
+                <Setter Property="Columns" Value="3" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+    <Grid RowDefinitions="*,Auto" RowSpacing="18">
+        <ScrollViewer x:Name="ImportResultScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+            <StackPanel Container.Name="ImportResult" Container.Sizing="Width" Spacing="16">
+                <StackPanel Margin="14,16,14,0" Spacing="8">
+                    <Grid Width="60" Height="60" HorizontalAlignment="Center"
+                          Classes="import-result-badge"
+                          Classes.success="{Binding Success}"
+                          Classes.warning="{Binding Warning}">
+                        <Border Background="{DynamicResource BrushSurface}" CornerRadius="30"
+                                BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
+                                BoxShadow="{DynamicResource ElevationCard}" />
+                        <Border Margin="5" CornerRadius="25" Opacity="0.18" Classes="import-result-status"
+                                Classes.success="{Binding Success}"
+                                Classes.warning="{Binding Warning}" />
+                        <icons:SymbolIcon Name="ImportResultStatusIcon" Kind="{Binding Icon}"
+                                          Classes="import-result-icon" IconSize="27"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Text="{Binding Title}" FontSize="23" FontWeight="SemiBold"
+                               TextAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource BrushTextSecondary}"
+                               TextAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+                <Border Name="ImportResultSummary" Margin="12,0"
+                        Background="{DynamicResource BrushSurfaceAlternate}" BorderBrush="{DynamicResource BrushBorder}"
+                        BorderThickness="1" CornerRadius="14" Padding="5">
+                    <ItemsControl ItemsSource="{Binding Metrics}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Name="ImportResultMetricsGrid" Classes="import-result-metrics" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ImportResultMetric">
+                                <Border Classes="import-result-metric" Classes.success="{Binding Success}" Classes.warning="{Binding Warning}"
+                                        Margin="2">
+                                    <Grid>
+                                        <Border Classes="metric-tint" CornerRadius="9" Opacity="0.14" />
+                                        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="4" Margin="4,7">
+                                            <icons:SymbolIcon Kind="{Binding Icon}" IconSize="18" Classes="import-result-icon"
+                                                              HorizontalAlignment="Center" />
+                                            <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="12"
+                                                       Foreground="{DynamicResource BrushTextSecondary}"
+                                                       TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Row="2" Text="{Binding Count}" FontSize="19" FontWeight="SemiBold"
+                                                       TextAlignment="Center" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+                <TextBlock Name="ImportResultSkippedDetails" Margin="14,0" Text="{Binding SkippedDetails}"
+                           IsVisible="{Binding SkippedDetails, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                           Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                <TextBlock Name="ImportResultNextBatch" Margin="14,0" Text="{Binding NextBatchText}"
+                           IsVisible="{Binding NextBatchText, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                           Foreground="{DynamicResource BrushTextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+        <Button x:Name="ImportResultCloseButton" Grid.Row="1" Classes="primary" Margin="12,0,12,14"
+                CornerRadius="12" MinHeight="48" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                Command="{Binding #ResultPanel.CloseCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <icons:SymbolIcon Kind="Check" IconSize="18" Foreground="{DynamicResource BrushOnAccent}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CloseText}" TextWrapping="Wrap" TextAlignment="Center"
+                           VerticalAlignment="Center" Foreground="{DynamicResource BrushOnAccent}" />
+            </StackPanel>
+        </Button>
+    </Grid>
+</UserControl>

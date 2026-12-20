@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StreamGeometry x:Key="UnlockFingerprint">M9,12 C17,4 31,4 39,12 M6,21 C8,13 16,10 24,10 C34,10 41,17 42,25 M8,32 C11,29 10,25 12,22 C15,14 27,13 33,19 C38,24 36,31 41,35 M12,38 C18,33 15,28 18,23 C21,18 28,18 31,24 C33,30 31,36 36,40 M18,42 C24,35 22,30 23,26 C24,24 27,25 27,28 C27,35 26,39 31,44 M23,44 L24,41</StreamGeometry>
+    <ControlTemplate x:Key="UnlockScreenWaves">
+        <Grid>
+            <Path Height="36" VerticalAlignment="Top" Stretch="Fill" IsHitTestVisible="False" Opacity="0.16"
+                  Fill="{DynamicResource BrushBiometricIconPrimary}"
+                  Data="M0,78 C270,83 435,70 605,38 C760,10 856,3 1000,0 L1000,17 C842,17 752,39 638,58 C445,91 238,89 0,78 Z" />
+            <Path Height="92" VerticalAlignment="Bottom" Stretch="Fill" IsHitTestVisible="False" Opacity="0.16"
+                  Fill="{DynamicResource BrushBiometricIconPrimary}"
+                  Data="M0,51 C133,59 273,87 398,79 C602,66 793,8 1000,0 L1000,96 H0 Z" />
+        </Grid>
+    </ControlTemplate>
+    <ControlTemplate x:Key="UnlockShieldArtwork">
+        <Grid>
+            <Ellipse Width="171" Height="171" Margin="0,0,0,14" Fill="{DynamicResource BrushBiometricIconSurface}" Opacity="0.62" />
+            <Ellipse Width="200" Height="182" Margin="0,0,0,14" Stroke="{DynamicResource BrushBiometricIconPrimary}"
+                     StrokeThickness="2" StrokeDashArray="45,17,28,21" Opacity="0.42" />
+            <Ellipse Width="139" Height="13" Margin="0,0,0,2" VerticalAlignment="Bottom" Fill="{DynamicResource BrushBiometricIconPrimary}" Opacity="0.20" />
+            <Path Width="121" Height="133" Stretch="Fill" Margin="0,0,0,13" Data="M60,0 C81,11 105,17 118,20 L118,57 C118,94 92,119 60,132 C28,119 2,94 2,57 L2,20 C15,17 39,11 60,0 Z"
+                  Stroke="{DynamicResource BrushBiometricIconHalo}" StrokeThickness="6" StrokeJoin="Round">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#21DFE7" />
+                        <GradientStop Offset="1" Color="#0058AC" />
+                    </LinearGradientBrush>
+                </Path.Fill>
+            </Path>
+        </Grid>
+    </ControlTemplate>
+</ResourceDictionary>

@@ -12,6 +12,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FluentResults;
+using TOTP.Localization;
 using Moq;
 using TOTP.Avalonia.Mobile.Localization;
 using TOTP.Avalonia.Mobile.Platform;
@@ -49,13 +50,11 @@ public sealed partial class NativeStartupSplashTests
         await context.Model.ShowSettingsAsync();
         await context.Model.ImportQrImageAsync();
         scanner.Verify(service => service.ScanAsync(It.IsAny<CancellationToken>()), Times.Never);
-        Assert.True(context.Model.IsQrImportResultVisible);
-        Assert.True(context.Model.IsBulkQrImportResult);
-        Assert.False(context.Model.IsFileImportResult);
+        Assert.True(context.Model.IsImportResultVisible);
         var strings = new MobileStringCatalog(CultureInfo.GetCultureInfo(culture));
-        Assert.Equal(strings.Get(failed > 0 ? MobileStringKeys.QrResultFailures
-            : added > 0 ? MobileStringKeys.QrResultSaved : MobileStringKeys.QrResultNoChanges),
-            context.Model.QrImportResultSubtitle);
+        Assert.Equal(strings.Get(failed > 0 ? CommonStringKeys.ImportResultFailures
+            : added > 0 ? CommonStringKeys.ImportResultSaved : CommonStringKeys.ImportResultNoChanges),
+            context.Model.ImportResult!.Subtitle);
 
         var view = CreateView(context.Model);
         var window = new Window
@@ -76,21 +75,21 @@ public sealed partial class NativeStartupSplashTests
             Assert.True(surface.TryFindResource("BrushSurface", window.ActualThemeVariant, out var surfaceBrush));
             Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(surfaceBrush).Color,
                 Assert.IsAssignableFrom<ISolidColorBrush>(surface.Background).Color);
-            var qrResult = Assert.Single(surface.GetVisualDescendants().OfType<TOTP.Avalonia.Mobile.Views.QrImportResultContent>());
+            var qrResult = Assert.Single(surface.GetVisualDescendants().OfType<ImportResultPanel>());
             Assert.DoesNotContain(qrResult.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>(),
                 path => !path.GetVisualAncestors().OfType<SymbolIcon>().Any());
-            var summary = Assert.Single(qrResult.GetVisualDescendants().OfType<Border>(), border => border.Name == "QrResultSummary");
+            var summary = Assert.Single(qrResult.GetVisualDescendants().OfType<Border>(), border => border.Name == "ImportResultSummary");
             Assert.True(summary.TryFindResource("BrushSurfaceAlternate", window.ActualThemeVariant, out var summaryBrush));
             Assert.Same(summaryBrush, summary.Background);
-            var icon = Assert.Single(surface.GetVisualDescendants().OfType<SymbolIcon>(), control => control.Name == "QrResultStatusIcon");
+            var icon = Assert.Single(surface.GetVisualDescendants().OfType<SymbolIcon>(), control => control.Name == "ImportResultStatusIcon");
             Assert.Equal(failed > 0 ? SymbolIconKind.Warning : added > 0 ? SymbolIconKind.Check : SymbolIconKind.Information, icon.Kind);
-            var metrics = Assert.Single(surface.GetVisualDescendants().OfType<UniformGrid>(), control => control.Name == "QrResultMetricsGrid");
+            var metrics = Assert.Single(surface.GetVisualDescendants().OfType<UniformGrid>(), control => control.Name == "ImportResultMetricsGrid");
             Assert.Equal(columns, metrics.Columns);
             Assert.Equal(6, metrics.Children.Count);
             var labels = new[]
             {
-                MobileStringKeys.QrResultAdded, MobileStringKeys.QrResultUpdated, MobileStringKeys.QrResultKeptBoth,
-                MobileStringKeys.QrResultUnchanged, MobileStringKeys.QrResultSkipped, MobileStringKeys.QrResultFailed
+                CommonStringKeys.ImportResultAdded, CommonStringKeys.ImportResultUpdated, CommonStringKeys.ImportResultKeptBoth,
+                CommonStringKeys.ImportResultUnchanged, CommonStringKeys.ImportResultSkipped, CommonStringKeys.ImportResultFailed
             };
             var counts = new[] { added, 0, 0, 3, 0, failed };
             for (var i = 0; i < metrics.Children.Count; i++)
@@ -134,8 +133,8 @@ public sealed partial class NativeStartupSplashTests
 
             close.Command!.Execute(null);
             Dispatcher.UIThread.RunJobs();
-            Assert.False(context.Model.IsQrImportResultVisible);
-            Assert.Empty(context.Model.QrImportMetrics);
+            Assert.False(context.Model.IsImportResultVisible);
+            Assert.Null(context.Model.ImportResult);
         }
         finally { window.Close(); }
     }

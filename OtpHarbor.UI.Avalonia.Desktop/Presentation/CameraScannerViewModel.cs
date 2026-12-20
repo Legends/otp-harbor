@@ -7,6 +7,8 @@ using Microsoft.Extensions.Logging;
 using TOTP.Avalonia.Desktop.Platform;
 using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Presentation.Dialogs;
+using TOTP.Avalonia.Shared.Import;
+using TOTP.Localization;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Core.Services.Models;
 using TOTP.Core.Models;
@@ -433,16 +435,35 @@ public sealed class CameraScannerViewModel : INotifyPropertyChanged, IDisposable
             return NotificationSeverity.Error;
         }
 
-        Message = duplicatesOnly ? string.Empty : imported.Value.Status == QrAccountImportStatus.BulkImported
-            ? FormatBulkImportMessage(imported.Value)
-            : _localization.GetString(imported.Value.Status switch
+        var outcome = imported.Value;
+        Message = string.Empty;
+        if (!duplicatesOnly && outcome.Status != QrAccountImportStatus.Cancelled)
+        {
+            try
             {
-                QrAccountImportStatus.Added => AvaloniaStringKeys.QrAccountAdded,
-                QrAccountImportStatus.Updated => AvaloniaStringKeys.QrAccountUpdated,
-                QrAccountImportStatus.KeptBoth => AvaloniaStringKeys.QrAccountKeptBoth,
-                QrAccountImportStatus.DuplicateUnchanged => AvaloniaStringKeys.QrAccountDuplicate,
-                _ => AvaloniaStringKeys.QrImportCancelled
-            });
+                await _dialogs.ShowImportResultAsync(new ImportResultPresentation(
+                    ImportResultSummary.FromQr(outcome), _localization.GetString,
+                    LocalizationCulture.Resolve(_localization.CurrentLanguage?.CultureName)), cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+            catch (Exception)
+            {
+                Message = outcome.Status == QrAccountImportStatus.BulkImported
+                    ? FormatBulkImportMessage(outcome)
+                    : _localization.GetString(outcome.Status switch
+                    {
+                        QrAccountImportStatus.Added => AvaloniaStringKeys.QrAccountAdded,
+                        QrAccountImportStatus.Updated => AvaloniaStringKeys.QrAccountUpdated,
+                        QrAccountImportStatus.KeptBoth => AvaloniaStringKeys.QrAccountKeptBoth,
+                        QrAccountImportStatus.DuplicateUnchanged => AvaloniaStringKeys.QrAccountDuplicate,
+                        _ => AvaloniaStringKeys.QrImportCancelled
+                    });
+            }
+        }
+        else if (!duplicatesOnly)
+        {
+            Message = _localization.GetString(AvaloniaStringKeys.QrImportCancelled);
+        }
         if (imported.Value.Status is QrAccountImportStatus.Added
             or QrAccountImportStatus.Updated
             or QrAccountImportStatus.KeptBoth

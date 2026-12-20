@@ -70,6 +70,15 @@ public sealed class PasswordSetupViewModel : INotifyPropertyChanged
 
     public ICommand ConfigureCommand => _configureCommand;
 
+    internal async Task RunRestoreAsync(Func<Task> restore)
+    {
+        if (IsBusy) return;
+        Clear();
+        IsBusy = true;
+        try { await restore(); }
+        finally { IsBusy = false; }
+    }
+
     public async Task ConfigureAsync()
     {
         if (IsBusy) return;

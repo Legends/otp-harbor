@@ -53,6 +53,7 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\Icons\app.ico" />
     <AvaloniaResource Include="Assets\Icons\app-1024.png" />
+    <AvaloniaResource Include="Assets\Onboarding\*.jpg" />
     <Content Include="Assets\Icons\app-128.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Icons\app-1024.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

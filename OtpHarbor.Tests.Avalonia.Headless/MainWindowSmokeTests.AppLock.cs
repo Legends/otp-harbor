@@ -2,7 +2,11 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Automation;
+using Avalonia.Controls.Shapes;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using TOTP.Avalonia.Desktop;
 using TOTP.Avalonia.Desktop.Localization;
@@ -29,7 +33,8 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(800, 620)]
     public async Task AppLockSettings_KeepLocalizedStateAndActionReachable(int width, int height)
     {
-        var window = new SettingsWindow { Width = width, Height = height };
+        var theme = width == 520 ? ThemeVariant.Light : ThemeVariant.Dark;
+        var window = new SettingsWindow { Width = width, Height = height, RequestedThemeVariant = theme };
         var settings = new TestSettingsService();
         var strings = new AvaloniaStringCatalog();
         var localization = new AvaloniaLocalizationService(window.Resources, strings);
@@ -39,6 +44,7 @@ public sealed partial class MainWindowSmokeTests
             localization, new PasswordValidationService(), settingsService: settings, unattendedUnlock: unattended);
         try
         {
+            window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
             window.Show();
             var tabs = Assert.Single(window.GetVisualDescendants().OfType<TabControl>(), control => control.Classes.Contains("settings-tabs"));
             tabs.SelectedIndex = 2;
@@ -46,11 +52,15 @@ public sealed partial class MainWindowSmokeTests
             host.Content = model;
             window.UpdateLayout();
             var panel = Assert.Single(host.GetVisualDescendants().OfType<Border>(), border => border.Name == "AppLockSettingsPanel");
-            var button = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), value => value.Name == "AppLockToggleButton");
+            var button = Named<ToggleSwitch>(panel, "AppLockToggleButton");
             Assert.Equal("AppLockToggleButton", button.Name);
             Assert.Contains("settings-card", panel.Classes);
             Assert.Same(model.ToggleAppLockCommand, button.Command);
             var scroller = window.FindControl<ScrollViewer>("SecuritySettingsScroll")!;
+            var offTrack = Named<Border>(button, "OuterBorder");
+            var offKnob = Named<Ellipse>(button, "SwitchKnobOff");
+            Assert.True(window.TryFindResource("BrushWarning", theme, out var warningResource));
+            var warningColor = Assert.IsAssignableFrom<ISolidColorBrush>(warningResource).Color;
             foreach (var (enabled, keyringAvailable, description) in new[]
             {
                 (true, true, AvaloniaStringKeys.AppLockEnabledDescription),
@@ -62,6 +72,17 @@ public sealed partial class MainWindowSmokeTests
                 unattended.Availability = keyringAvailable
                     ? PlatformQuickUnlockAvailability.Available : PlatformQuickUnlockAvailability.NotConfigured;
                 await model.RefreshAsync();
+                Assert.Equal(enabled, button.IsChecked);
+                if (!enabled)
+                {
+                    button.BringIntoView();
+                    window.UpdateLayout();
+                    AssertOffColor();
+                    var center = new Point(button.Bounds.Width / 2, button.Bounds.Height / 2);
+                    window.MouseMove(button.TranslatePoint(center, window)!.Value);
+                    Assert.True(button.IsPointerOver);
+                    AssertOffColor();
+                }
                 foreach (var locale in new[] { "en", "de", "fr", "es" })
                 {
                     localization.ApplyCulture(locale);
@@ -85,6 +106,12 @@ public sealed partial class MainWindowSmokeTests
                     foreach (var text in button.GetVisualDescendants().OfType<TextBlock>())
                         Assert.True(text.TextLayout.WidthIncludingTrailingWhitespace <= text.Bounds.Width + 1);
                 }
+            }
+
+            void AssertOffColor()
+            {
+                Assert.Equal(warningColor, Assert.IsAssignableFrom<ISolidColorBrush>(offTrack.BorderBrush).Color);
+                Assert.Equal(warningColor, Assert.IsAssignableFrom<ISolidColorBrush>(offKnob.Fill).Color);
             }
         }
         finally { window.Close(); }
@@ -139,5 +166,6 @@ public sealed partial class MainWindowSmokeTests
         public Task<string?> PromptForPasswordAsync(PasswordDialogRequest request, CancellationToken token = default) => throw new NotSupportedException();
         public Task<ChoiceDialogResult> ChooseAsync(ChoiceDialogRequest request, CancellationToken token = default) => throw new NotSupportedException();
         public Task ShowMessageAsync(MessageDialogRequest request, CancellationToken token = default) => throw new NotSupportedException();
+        public Task ShowImportResultAsync(ImportResultPresentation result, CancellationToken token = default) => throw new NotSupportedException();
     }
 }

@@ -22,7 +22,8 @@ public sealed partial class MobileShellViewModel
     public string CompactAccountLayoutText => Get(MobileStringKeys.CompactAccountLayout);
     public string NextAccountTokenText => Get(MobileStringKeys.NextAccountToken);
 
-    private bool CanSelectAccountLayout() => CanChooseAccountLayout && IsAppearanceSettingsVisible && !IsBusy;
+    private bool CanSelectAccountLayout() => CanChooseAccountLayout
+        && (IsAppearanceSettingsVisible || IsOnboardingPreferencesVisible) && !IsBusy;
 
     private async Task LoadAccountLayoutAsync()
     {

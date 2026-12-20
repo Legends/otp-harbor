@@ -4,7 +4,7 @@ Copies, verifies, and installs an OTP Harbor local-validation Flatpak on the Ubu
 
 .EXAMPLE
 .\scripts\testing\linux\Install-OtpHarborFlatpakOnUbuntuVm.ps1
-Builds or reuses a bundle from the current tracked working tree, then installs it.
+Builds or reuses a bundle from the working tree, including new application source files and resources, then installs it.
 
 .EXAMPLE
 .\scripts\testing\linux\Install-OtpHarborFlatpakOnUbuntuVm.ps1 .\otp-harbor-validation.flatpak

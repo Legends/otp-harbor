@@ -102,17 +102,20 @@ public sealed partial class NativeStartupSplashTests
     }
 
     [AvaloniaTheory]
-    [InlineData(320, true)]
-    [InlineData(390, false)]
-    public async Task MobileAccountRow_ExpandedLayoutPlacesCodesBelowTheHeader(int width, bool showNextToken)
+    [InlineData(320, true, 18, "de-DE", "Nächster Code", "•••• ••••")]
+    [InlineData(390, true, 8, "en-US", "Next", "8765 4321")]
+    [InlineData(390, false, 18, "en-US", "Next", null)]
+    [InlineData(320, false, 8, "en-US", "Next", null)]
+    public async Task MobileAccountRow_ExpandedLayoutPlacesCodesBelowTheHeader(
+        int width, bool showNextToken, int seconds, string culture, string nextLabel, string? visibleNextToken)
     {
         var preference = new Mock<IMobileAccountLayoutPreference>();
         preference.Setup(value => value.ReadExpandedAsync()).ReturnsAsync(true);
-        var context = CreateContext(accountLayoutPreference: preference.Object);
+        var context = CreateContext(culture: culture, accountLayoutPreference: preference.Object);
         context.Preferences.ShowNextToken = showNextToken;
         context.Snapshots.Setup(service => service.LoadAsync()).ReturnsAsync(Result.Ok(new AccountListSnapshot(
             [new AccountListSnapshotItem(Guid.NewGuid(), "Example", "Account", 30, true, [],
-                new TotpGenerationResult("12345678", 8, 30, "87654321"))], new HashSet<Guid>())));
+                new TotpGenerationResult("12345678", seconds, 30, seconds <= 10 ? "87654321" : string.Empty))], new HashSet<Guid>())));
         await context.Model.InitializeAsync();
         var view = new MainView { DataContext = context.Model };
         var window = new Window { Width = width, Height = 680, Content = view };
@@ -131,14 +134,30 @@ public sealed partial class NativeStartupSplashTests
                 text => text.Text == "1234 5678");
             Assert.True(band.IsEffectivelyVisible);
             Assert.Equal(Assert.Single(context.Model.Accounts).RemainingSeconds, ring.Value);
-            Assert.True(ring.IsExpiring);
+            Assert.Equal(seconds <= 10, ring.IsExpiring);
             Assert.True(ring.TranslatePoint(new Point(ring.Bounds.Width, 0), list)!.Value.X
                 <= favorite.TranslatePoint(default, list)!.Value.X);
             Assert.True(ring.TranslatePoint(new Point(0, ring.Bounds.Height), list)!.Value.Y
                 <= band.TranslatePoint(default, list)!.Value.Y);
             Assert.True(token.TextLayout.Width <= token.Bounds.Width + 1);
-            Assert.Equal(showNextToken, band.GetVisualDescendants().OfType<TextBlock>()
-                .Any(text => text.IsEffectivelyVisible && text.Text == "8765 4321"));
+            var otherText = band.GetVisualDescendants().OfType<TextBlock>()
+                .Where(text => text.IsEffectivelyVisible && text != token).ToArray();
+            if (visibleNextToken is null)
+            {
+                Assert.Empty(otherText);
+            }
+            else
+            {
+                Assert.Collection(otherText,
+                    text => Assert.Equal(nextLabel, text.Text),
+                    text => Assert.Equal(visibleNextToken, text.Text));
+                var tokenRight = token.TranslatePoint(new Point(token.TextLayout.Width, 0), band)!.Value.X;
+                Assert.All(otherText, text =>
+                {
+                    Assert.True(tokenRight <= text.TranslatePoint(default, band)!.Value.X);
+                    Assert.True(text.TextLayout.Width <= text.Bounds.Width + 1);
+                });
+            }
         }
         finally { window.Close(); }
     }

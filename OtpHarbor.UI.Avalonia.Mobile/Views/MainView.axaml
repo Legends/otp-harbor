@@ -13,24 +13,46 @@
     Background="{DynamicResource BrushWindowBackground}"
     Focusable="True">
     <UserControl.Styles>
-        <Style Selector="Border#ImportResultDialogSurface">
-            <Setter Property="Padding" Value="18" />
-            <Setter Property="CornerRadius" Value="12" />
-        </Style>
-        <Style Selector="Border#ImportResultDialogSurface.qr-result-card">
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="20" />
-            <Setter Property="BoxShadow" Value="{DynamicResource ElevationCard}" />
-            <Setter Property="ClipToBounds" Value="True" />
-        </Style>
-        <Style Selector="Button#ImportResultDoneButton.qr-result-close">
-            <Setter Property="Margin" Value="14,0,14,14" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="MinHeight" Value="48" />
-        </Style>
         <Style Selector="Border#MobileAppHeader">
             <Setter Property="Padding" Value="20,14" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
         </Style>
+        <Style Selector="Border#MobileAppHeader.vault-setup-header">
+            <Setter Property="Padding" Value="20,8" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Border#MobileAppHeader.unlock-header">
+            <Setter Property="Padding" Value="20,8" />
+            <Setter Property="Background" Value="{DynamicResource BrushWindowBackground}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBlock.app-title">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border#MobileAppHeader.vault-setup-header TextBlock.app-title">
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Image#MobileAppLogo">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+        </Style>
+        <Style Selector="Border#MobileAppHeader.unlock-header TextBlock.app-title">
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Border#MobileAppHeader.unlock-header Image#MobileAppLogo">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+        </Style>
+        <Style Selector="Border#MobileAppHeader.vault-setup-header Image#MobileAppLogo">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+        </Style>
+        <ContainerQuery Name="MobileShell" Query="max-height:490">
+            <Style Selector="Border#MobileAppHeader.vault-setup-header">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
         <Style Selector="Grid#MobileMainContent">
             <Setter Property="Margin" Value="20" />
         </Style>
@@ -71,48 +93,6 @@
                 <Setter Property="Padding" Value="6" />
             </Style>
         </ContainerQuery>
-        <Style Selector="Button.mobile-onboarding-action">
-            <Setter Property="MinWidth" Value="104" />
-            <Setter Property="MinHeight" Value="40" />
-            <Setter Property="Padding" Value="12,4" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushMobileOnboardingAccentText}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushMobileOnboardingAccentText}" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Border
-                        Name="OnboardingButtonBorder"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{TemplateBinding CornerRadius}">
-                        <ContentPresenter
-                            Name="OnboardingButtonContent"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            Padding="{TemplateBinding Padding}"
-                            TextElement.Foreground="{TemplateBinding Foreground}" />
-                    </Border>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-        <Style Selector="Button.mobile-onboarding-action:pointerover">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushMobileOnboardingAccentText}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushMobileOnboardingAccentText}" />
-        </Style>
-        <Style Selector="Button.mobile-onboarding-action:pressed">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushMobileOnboardingAccentText}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushMobileOnboardingAccentText}" />
-        </Style>
         <Style Selector="controls|RevealableSecretInput.unlock-method-attention /template/ TextBox#PART_Input">
             <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
@@ -324,32 +304,33 @@
     </UserControl.Styles>
     <Grid
         Container.Name="MobileShell"
-        Container.Sizing="Width"
+        Container.Sizing="WidthAndHeight"
         RowDefinitions="Auto,*,Auto">
         <Border
             x:Name="MobileAppHeader"
             Grid.Row="0"
-            Background="{DynamicResource BrushSurface}"
-            BorderBrush="{DynamicResource BrushBorder}"
-            BorderThickness="0,0,0,1">
+            Classes.vault-setup-header="{Binding IsSetupVisible}"
+            Classes.unlock-header="{Binding IsUnlockVisible}"
+            BorderBrush="{DynamicResource BrushBorder}">
             <Grid
                 MinHeight="48"
                 ColumnDefinitions="Auto,*,Auto">
+                <Border Width="36" Height="36" CornerRadius="18" Background="White"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                        IsVisible="{Binding IsUnlockVisible}" />
                 <Image
                     x:Name="MobileAppLogo"
                     Grid.Column="0"
-                    Width="32"
-                    Height="32"
                     VerticalAlignment="Center"
                     Source="avares://TOTP.UI.Avalonia.Shared/Assets/Biometric/otp-harbor-mark.png"
                     Stretch="Uniform" />
                 <TextBlock
                     Grid.Column="1"
+                    Classes="app-title"
                     Margin="12,0,0,0"
                     VerticalAlignment="Center"
                     Foreground="{DynamicResource BrushTextPrimary}"
                     FontSize="24"
-                    FontWeight="SemiBold"
                     Text="{Binding AppTitle}" />
                 <Button
                     Grid.Column="2"
@@ -363,23 +344,28 @@
             </Grid>
         </Border>
 
-        <Border
-            x:Name="MobileLockScreenArtwork"
-            Grid.Row="1"
-            Background="{DynamicResource BrushBiometricLockScreenArtwork}"
-            IsHitTestVisible="False"
-            IsVisible="{Binding IsUnlockVisible}" />
-        <Border
-            Grid.Row="1"
-            Background="{DynamicResource BrushBiometricLockScreenOverlay}"
-            IsHitTestVisible="False"
-            IsVisible="{Binding IsUnlockVisible}" />
+        <views:UnlockScreenView x:Name="UnlockScreen" Grid.Row="1" IsVisible="{Binding IsUnlockVisible}" />
+
+        <views:VaultSetupView x:Name="VaultSetupPage" Grid.Row="1">
+            <views:VaultSetupView.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}" FallbackValue="False">
+                    <Binding Path="IsSetupVisible" />
+                    <Binding Path="!IsExternalImportReviewVisible" />
+                </MultiBinding>
+            </views:VaultSetupView.IsVisible>
+        </views:VaultSetupView>
 
         <ScrollViewer
             x:Name="MainScrollViewer"
             Grid.Row="1"
-            IsVisible="{Binding !IsExternalImportReviewVisible}"
             Classes.account-list="{Binding IsAccountListVisible}">
+            <ScrollViewer.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                    <Binding Path="!IsExternalImportReviewVisible" />
+                    <Binding Path="!IsSetupVisible" />
+                    <Binding Path="!IsUnlockVisible" />
+                </MultiBinding>
+            </ScrollViewer.IsVisible>
             <ScrollViewer.Styles>
                 <Style Selector="ScrollViewer.account-list">
                     <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
@@ -389,73 +375,6 @@
                 x:Name="MobileMainContent"
                 MaxWidth="720"
                 HorizontalAlignment="Stretch">
-                <StackPanel
-                    HorizontalAlignment="Stretch"
-                    IsVisible="{Binding IsSetupVisible}"
-                    Spacing="14">
-                    <TextBlock
-                        FontSize="26"
-                        FontWeight="SemiBold"
-                        Text="{Binding SetupTitle}"
-                        TextWrapping="Wrap" />
-                    <TextBlock
-                        Foreground="{DynamicResource BrushTextSecondary}"
-                        Text="{Binding SetupDescription}"
-                        TextWrapping="Wrap" />
-                    <controls:RevealableSecretInput
-                        AccessibleName="{Binding MasterPasswordText}"
-                        PlaceholderText="{Binding MasterPasswordText}"
-                        RevealButtonAccessibleName="{Binding RevealPasswordText}"
-                        RevealButtonHelpText="{Binding RevealPasswordHelpText}"
-                        Text="{Binding SetupPassword, Mode=TwoWay}" />
-                    <controls:RevealableSecretInput
-                        AccessibleName="{Binding ConfirmPasswordText}"
-                        PlaceholderText="{Binding ConfirmPasswordText}"
-                        RevealButtonAccessibleName="{Binding RevealPasswordText}"
-                        RevealButtonHelpText="{Binding RevealPasswordHelpText}"
-                        Text="{Binding SetupConfirmation, Mode=TwoWay}" />
-                    <Button
-                        Classes="wide primary"
-                        Command="{Binding ConfigureCommand}"
-                        Content="{Binding CreateVaultText}" />
-                </StackPanel>
-
-                <StackPanel
-                    HorizontalAlignment="Stretch"
-                    IsVisible="{Binding IsUnlockVisible}"
-                    Spacing="14">
-                    <TextBlock
-                        FontSize="26"
-                        FontWeight="SemiBold"
-                        Text="{Binding UnlockTitle}" />
-                    <TextBlock
-                        Foreground="{DynamicResource BrushTextSecondary}"
-                        Text="{Binding UnlockDescription}"
-                        TextWrapping="Wrap" />
-                    <controls:RevealableSecretInput
-                        AccessibleName="{Binding MasterPasswordText}"
-                        PlaceholderText="{Binding MasterPasswordText}"
-                        RevealButtonAccessibleName="{Binding RevealPasswordText}"
-                        RevealButtonHelpText="{Binding RevealPasswordHelpText}"
-                        Text="{Binding UnlockPassword, Mode=TwoWay}" />
-                    <Button
-                        Classes="wide primary"
-                        Command="{Binding UnlockCommand}"
-                        Content="{Binding UnlockText}" />
-                    <Button
-                        Classes="wide secondary"
-                        Command="{Binding BiometricUnlockCommand}"
-                        MinHeight="68"
-                        HorizontalContentAlignment="Stretch"
-                        VerticalContentAlignment="Center"
-                        IsVisible="{Binding IsDeviceCredentialUnlockVisible}"
-                        ToolTip.Tip="{Binding UnlockWithDevicePinText}">
-                        <TextBlock
-                            Text="{Binding DeviceCredentialUnlockButtonText}"
-                            TextAlignment="Center"
-                            TextWrapping="Wrap" />
-                    </Button>
-                </StackPanel>
 
                 <Grid IsVisible="{Binding IsAccountsVisible}">
                     <Grid
@@ -574,7 +493,7 @@
                                             Classes="favorite-group-card group-card"
                                             Classes.selected="{Binding IsFavoritesFilterSelected}"
                                             CornerRadius="7"
-                                            IsVisible="{Binding HasFavoriteAccounts}">
+                                            IsVisible="{Binding ShowFavoritesTile}">
                                             <ToggleButton
                                                 automation:AutomationProperties.Name="{Binding FavoritesText}"
                                                 Classes="favorites-filter"
@@ -598,11 +517,11 @@
                                                         Grid.Column="2"
                                                         VerticalAlignment="Center"
                                                         FontSize="12"
-                                                        Text="{Binding FavoriteCount}" />
+                                                        Text="{Binding FavoriteTileCount}" />
                                                 </Grid>
                                             </ToggleButton>
                                         </Border>
-                                        <ItemsControl ItemsSource="{Binding Groups}">
+                                        <ItemsControl ItemsSource="{Binding VisibleGroups}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
                                                     <StackPanel Orientation="Horizontal" />
@@ -745,16 +664,18 @@
                             </Border>
                         </ScrollViewer>
 
-                        <TextBlock
-                            Grid.Row="4"
-                            Margin="0,24,0,0"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Top"
-                            Foreground="{DynamicResource BrushTextSecondary}"
-                            IsVisible="{Binding HasNoSearchResults}"
-                            Text="{Binding NoSearchResultsText}"
-                            TextAlignment="Center"
-                            TextWrapping="Wrap" />
+                        <ScrollViewer Grid.Row="4" IsVisible="{Binding HasNoSearchResults}"
+                            HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                            <StackPanel Margin="0,16,0,8" Spacing="8">
+                                <TextBlock Foreground="{DynamicResource BrushTextSecondary}"
+                                    Text="{Binding NoSearchResultsText}" TextAlignment="Center" TextWrapping="Wrap" />
+                                <Button x:Name="SearchAllAccountsButton" Classes="secondary" MinHeight="48"
+                                    Command="{Binding SearchAllAccountsCommand}" IsVisible="{Binding ShowSearchAllAccounts}"
+                                    HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                                    <TextBlock Text="{Binding SearchAllAccountsText}" TextAlignment="Center" TextWrapping="Wrap" />
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
 
                         <ListBox
                             x:Name="AccountList"
@@ -999,27 +920,37 @@
                                                                 FontSize="26"
                                                                 FontWeight="Bold"
                                                                 Text="{Binding DisplayCode}" />
-                                                            <StackPanel Grid.Column="1" IsVisible="{Binding HasVisibleNextCode}" VerticalAlignment="Center">
+                                                            <Grid Grid.Column="1" IsVisible="{Binding ShowNextTokenSlot}" VerticalAlignment="Center">
+                                                                <StackPanel IsVisible="{Binding !HasCopyConfirmation}">
+                                                                    <TextBlock
+                                                                        HorizontalAlignment="Right"
+                                                                        Foreground="{DynamicResource BrushTextSecondary}"
+                                                                        FontSize="10"
+                                                                        Text="{Binding DataContext.NextAccountTokenText, ElementName=Root}" />
+                                                                    <TextBlock
+                                                                        HorizontalAlignment="Right"
+                                                                        Foreground="{DynamicResource BrushAccentForeground}"
+                                                                        FontFamily="Consolas"
+                                                                        FontSize="15"
+                                                                        FontWeight="Bold"
+                                                                        IsVisible="{Binding HasVisibleNextCode}"
+                                                                        Text="{Binding DisplayNextCode}" />
+                                                                    <TextBlock
+                                                                        HorizontalAlignment="Right"
+                                                                        Foreground="{DynamicResource BrushTextSecondary}"
+                                                                        FontFamily="Consolas"
+                                                                        FontSize="15"
+                                                                        FontWeight="Bold"
+                                                                        IsVisible="{Binding ShowNextTokenPlaceholder}"
+                                                                        Text="•••• ••••" />
+                                                                </StackPanel>
                                                                 <TextBlock
-                                                                    HorizontalAlignment="Right"
-                                                                    Foreground="{DynamicResource BrushTextSecondary}"
-                                                                    FontSize="10"
-                                                                    Text="{Binding DataContext.NextAccountTokenText, ElementName=Root}" />
-                                                                <TextBlock
-                                                                    HorizontalAlignment="Right"
-                                                                    Foreground="{DynamicResource BrushAccentForeground}"
-                                                                    FontFamily="Consolas"
-                                                                    FontSize="15"
-                                                                    FontWeight="Bold"
-                                                                    Text="{Binding DisplayNextCode}" />
-                                                            </StackPanel>
-                                                            <TextBlock
-                                                                Grid.Column="1"
-                                                                VerticalAlignment="Center"
-                                                                IsVisible="{Binding HasCopyConfirmation}"
-                                                                Foreground="{DynamicResource BrushCopyConfirmation}"
-                                                                FontSize="11"
-                                                                Text="{Binding CopyConfirmation}" />
+                                                                    VerticalAlignment="Center"
+                                                                    IsVisible="{Binding HasCopyConfirmation}"
+                                                                    Foreground="{DynamicResource BrushCopyConfirmation}"
+                                                                    FontSize="11"
+                                                                    Text="{Binding CopyConfirmation}" />
+                                                            </Grid>
                                                         </Grid>
                                                     </Border>
                                                 </Grid>
@@ -2591,31 +2522,6 @@
             </Grid>
         </Border>
 
-        <!-- Keep the biometric action responsive: its center is exactly in the
-             middle of the lower third of the content area. -->
-        <Grid
-            x:Name="FingerprintUnlockAnchor"
-            Grid.Row="1"
-            Panel.ZIndex="10"
-            IsVisible="{Binding IsFingerprintUnlockVisible}"
-            RowDefinitions="5*,0,*">
-            <Button
-                x:Name="FingerprintUnlockButton"
-                Grid.Row="1"
-                Width="92"
-                Height="92"
-                MinHeight="92"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Padding="10"
-                automation:AutomationProperties.Name="{Binding BiometricUnlockText}"
-                Classes="primary biometric-unlock"
-                Command="{Binding BiometricUnlockCommand}"
-                ToolTip.Tip="{Binding BiometricUnlockText}">
-                <controls:FingerprintIcon IconSize="72" />
-            </Button>
-        </Grid>
-
         <!-- Android native controls always render above Avalonia overlays. Keep account-list
              notifications in this fixed, non-native footer so they remain visible without
              changing the list viewport when a transient message appears. -->
@@ -2670,144 +2576,7 @@
 
         <controls:DeferredContent x:Name="DeferredMobileOnboardingOverlay" IsRequested="{Binding IsOnboardingVisible}" IsVisible="{Binding IsOnboardingVisible}" Grid.RowSpan="3" ZIndex="80">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
-                <Grid
-                    x:Name="MobileOnboardingOverlay"
-
-
-
-                    RowDefinitions="*,Auto" IsVisible="{Binding IsOnboardingVisible}" Grid.RowSpan="3" Panel.ZIndex="80">
-                    <Grid Grid.RowSpan="2">
-                        <Image
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            IsVisible="{Binding IsOnboardingAddAccountsVisible}"
-                            Source="{DynamicResource MobileOnboardingAddAccountsArtwork}"
-                            Stretch="UniformToFill" />
-                        <Image
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            IsVisible="{Binding IsOnboardingMoveAccountsVisible}"
-                            Source="{DynamicResource MobileOnboardingMoveAccountsArtwork}"
-                            Stretch="UniformToFill" />
-                        <Image
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            IsVisible="{Binding IsOnboardingOrganizeAccountsVisible}"
-                            Source="{DynamicResource MobileOnboardingOrganizeAccountsArtwork}"
-                            Stretch="UniformToFill" />
-                        <Image
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            IsVisible="{Binding IsOnboardingIconPackVisible}"
-                            Source="{DynamicResource MobileOnboardingIconPackArtwork}"
-                            Stretch="UniformToFill" />
-                        <Image
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            IsVisible="{Binding IsOnboardingQuickUnlockVisible}"
-                            Source="{DynamicResource MobileOnboardingQuickUnlockArtwork}"
-                            Stretch="UniformToFill" />
-                    </Grid>
-
-                    <ScrollViewer
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Hidden">
-                        <Border
-                            Background="{DynamicResource BrushMobileOnboardingPanel}"
-                            Padding="20,16,20,18">
-                            <StackPanel Spacing="12">
-                                <StackPanel IsVisible="{Binding IsOnboardingAddAccountsVisible}" Spacing="6">
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        FontSize="26"
-                                        FontWeight="SemiBold"
-                                        Text="{Binding OnboardingAddAccountsTitleText}"
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        Text="{Binding OnboardingAddAccountsDescriptionText}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel IsVisible="{Binding IsOnboardingMoveAccountsVisible}" Spacing="6">
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        FontSize="26"
-                                        FontWeight="SemiBold"
-                                        Text="{Binding OnboardingMoveAccountsTitleText}"
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        Text="{Binding OnboardingMoveAccountsDescriptionText}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel IsVisible="{Binding IsOnboardingOrganizeAccountsVisible}" Spacing="6">
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        FontSize="26"
-                                        FontWeight="SemiBold"
-                                        Text="{Binding OnboardingOrganizeAccountsTitleText}"
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        Text="{Binding OnboardingOrganizeAccountsDescriptionText}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel IsVisible="{Binding IsOnboardingIconPackVisible}" Spacing="6">
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        FontSize="26"
-                                        FontWeight="SemiBold"
-                                        Text="{Binding OnboardingIconPackTitleText}"
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        Text="{Binding OnboardingIconPackDescriptionText}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel IsVisible="{Binding IsOnboardingQuickUnlockVisible}" Spacing="6">
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        FontSize="26"
-                                        FontWeight="SemiBold"
-                                        Text="{Binding OnboardingQuickUnlockTitleText}"
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Foreground="{DynamicResource BrushMobileOnboardingForeground}"
-                                        Text="{Binding OnboardingQuickUnlockDescriptionText}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                                    <Button
-                                        x:Name="SkipOnboardingButton"
-                                        Grid.Column="0"
-                                        Classes="mobile-onboarding-action"
-                                        Command="{Binding FinishOnboardingCommand}"
-                                        Content="{Binding OnboardingSkipText}"
-                                        IsVisible="{Binding IsFirstOnboardingSlide}" />
-                                    <Button
-                                        Grid.Column="0"
-                                        Classes="mobile-onboarding-action"
-                                        Command="{Binding PreviousOnboardingCommand}"
-                                        Content="{Binding OnboardingBackText}"
-                                        IsVisible="{Binding !IsFirstOnboardingSlide}" />
-                                    <Button
-                                        Grid.Column="2"
-                                        Classes="mobile-onboarding-action"
-                                        Command="{Binding NextOnboardingCommand}"
-                                        Content="{Binding OnboardingNextText}"
-                                        IsVisible="{Binding !IsLastOnboardingSlide}" />
-                                    <Button
-                                        Grid.Column="2"
-                                        Classes="mobile-onboarding-action"
-                                        Command="{Binding FinishOnboardingCommand}"
-                                        Content="{Binding OnboardingFinishText}"
-                                        IsVisible="{Binding IsLastOnboardingSlide}" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-                    </ScrollViewer>
-                </Grid>
+                <views:MobileOnboardingView />
             </DataTemplate>
         </controls:DeferredContent>
 
@@ -2837,14 +2606,14 @@
             </DataTemplate>
         </controls:DeferredContent>
 
-        <controls:DeferredContent x:Name="DeferredImportProgressOverlay" IsRequested="{Binding IsImportProgressVisible}" IsVisible="{Binding IsImportProgressVisible}" Grid.RowSpan="3" ZIndex="90">
+        <controls:FadingDeferredContent x:Name="DeferredImportProgressOverlay" IsRequested="{Binding IsImportProgressVisible}" Grid.RowSpan="3" ZIndex="90">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
                 <Grid
 
 
                     Background="{DynamicResource BrushOverlayLight}"
 
-                    x:Name="ImportProgressOverlay" IsVisible="{Binding IsImportProgressVisible}" Grid.RowSpan="3" Panel.ZIndex="90">
+                    x:Name="ImportProgressOverlay" Grid.RowSpan="3" Panel.ZIndex="90">
                     <Border
                         MaxWidth="360"
                         Margin="24"
@@ -2868,7 +2637,7 @@
                     </Border>
                 </Grid>
             </DataTemplate>
-        </controls:DeferredContent>
+        </controls:FadingDeferredContent>
 
         <controls:DeferredContent x:Name="DeferredImportFileSummary" IsRequested="{Binding MigrationImport.HasSelectedFile}" IsVisible="{Binding MigrationImport.HasSelectedFile}" Grid.RowSpan="3" ZIndex="100">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
@@ -2883,10 +2652,10 @@
             </DataTemplate>
         </controls:DeferredContent>
 
-        <controls:DeferredContent x:Name="DeferredEncryptedAccountImportPasswordDialog" IsRequested="{Binding IsImportBackupPasswordVisible}" IsVisible="{Binding IsImportBackupPasswordVisible}" Grid.RowSpan="3" ZIndex="100">
+        <controls:FadingDeferredContent x:Name="DeferredEncryptedAccountImportPasswordDialog" IsRequested="{Binding IsImportBackupPasswordVisible}" Grid.RowSpan="3" ZIndex="100">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
                 <Grid x:Name="EncryptedAccountImportPasswordDialog"
-                      Background="{DynamicResource BrushOverlayStrong}"  IsVisible="{Binding IsImportBackupPasswordVisible}" Grid.RowSpan="3" Panel.ZIndex="100">
+                      Background="{DynamicResource BrushOverlayStrong}" Grid.RowSpan="3" Panel.ZIndex="100">
                     <Border x:Name="ImportPasswordDialogSurface" MaxWidth="440" Margin="16" Padding="16" CornerRadius="12" VerticalAlignment="Center"
                             Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
                         <Grid RowDefinitions="*,Auto" RowSpacing="12">
@@ -2895,7 +2664,7 @@
                                     <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding ImportBackupPasswordTitle}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding ImportBackupPasswordHelp}" TextWrapping="Wrap" />
                                     <controls:RevealableSecretInput x:Name="ImportBackupPasswordInput" Text="{Binding ImportPassword, Mode=TwoWay}"
-                                        AccessibleName="{Binding BackupPasswordText}" PlaceholderText="{Binding BackupPasswordText}"
+                                        AccessibleName="{Binding ImportBackupPasswordLabel}" PlaceholderText="{Binding ImportBackupPasswordLabel}"
                                         RevealButtonAccessibleName="{Binding RevealPasswordText}" RevealButtonHelpText="{Binding RevealPasswordHelpText}" />
                                     <controls:ValidationMessage Severity="Error" Text="{Binding ImportBackupPasswordError}" />
                                 </StackPanel>
@@ -2912,15 +2681,14 @@
                     </Border>
                 </Grid>
             </DataTemplate>
-        </controls:DeferredContent>
+        </controls:FadingDeferredContent>
 
-        <controls:DeferredContent x:Name="DeferredImportConfirmation" IsRequested="{Binding IsImportConfirmationVisible}" IsVisible="{Binding IsImportConfirmationVisible}" Grid.RowSpan="3" ZIndex="100">
+        <controls:FadingDeferredContent x:Name="DeferredImportConfirmation" IsRequested="{Binding IsImportConfirmationVisible}" Grid.RowSpan="3" ZIndex="100">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
                 <Grid
 
 
-                    Background="{DynamicResource BrushOverlayStrong}"
-                     IsVisible="{Binding IsImportConfirmationVisible}" Grid.RowSpan="3" Panel.ZIndex="100">
+                    Background="{DynamicResource BrushOverlayStrong}" Grid.RowSpan="3" Panel.ZIndex="100">
                     <Border
                         MaxWidth="420"
                         Margin="24"
@@ -2948,7 +2716,7 @@
                     </Border>
                 </Grid>
             </DataTemplate>
-        </controls:DeferredContent>
+        </controls:FadingDeferredContent>
 
         <controls:DeferredContent x:Name="DeferredQrImportResolution" IsRequested="{Binding IsQrImportResolutionVisible}" IsVisible="{Binding IsQrImportResolutionVisible}" Grid.RowSpan="3" ZIndex="102">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
@@ -3071,70 +2839,21 @@
             </DataTemplate>
         </controls:DeferredContent>
 
-        <controls:DeferredContent x:Name="DeferredQrImportResult" IsRequested="{Binding IsQrImportResultVisible}" IsVisible="{Binding IsQrImportResultVisible}" Grid.RowSpan="3" ZIndex="103">
+        <controls:FadingDeferredContent x:Name="DeferredImportResult" IsRequested="{Binding IsImportResultVisible}" Grid.RowSpan="3" ZIndex="151">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
-                <Grid
-                    Background="{DynamicResource BrushOverlayStrong}"
-                    IsVisible="{Binding IsQrImportResultVisible}">
-                    <Border
-                        x:Name="ImportResultDialogSurface"
-                        Classes.qr-result-card="{Binding !IsFileImportResult}"
-                        MaxWidth="520"
-                        Margin="18"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
-                        automation:AutomationProperties.Name="{Binding QrImportResultTitle}"
-                        Background="{DynamicResource BrushSurface}"
-                        BorderBrush="{DynamicResource BrushBorder}"
-                        BorderThickness="1">
-                        <Grid RowDefinitions="*,Auto" RowSpacing="18">
-                            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
-                                <StackPanel Spacing="18">
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding IsFileImportResult}">
-                                        <Grid Width="36" Height="36" VerticalAlignment="Center" IsVisible="{Binding IsFileImportResult}">
-                                            <Border Background="{DynamicResource BrushSuccess}" CornerRadius="18" Opacity="0.12" />
-                                            <controls:SymbolIcon Kind="Check" IconSize="22" Foreground="{DynamicResource BrushSuccess}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Grid>
-                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding QrImportResultTitle}" TextWrapping="Wrap" />
-                                            <TextBlock FontSize="14" Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding FileImportResultSubtitleText}" TextWrapping="Wrap" IsVisible="{Binding IsFileImportResult}" />
-                                        </StackPanel>
-                                    </Grid>
-                                    <Border x:Name="FileImportResultSummary" Background="{DynamicResource BrushSurfaceAlternate}" CornerRadius="10" Padding="14" IsVisible="{Binding IsFileImportResult}">
-                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
-                                            <TextBlock FontSize="16" Text="{Binding ImportAccountsAddedText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            <TextBlock x:Name="ImportAccountsAddedCount" Grid.Column="1" FontSize="16" Text="{Binding ImportAccountsAddedCount}" FontWeight="SemiBold" Foreground="{DynamicResource BrushSuccess}" VerticalAlignment="Center" />
-                                            <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1" Background="{DynamicResource BrushBorder}" />
-                                            <TextBlock Grid.Row="2" FontSize="16" Text="{Binding ImportAccountsOverwrittenText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            <TextBlock x:Name="ImportAccountsOverwrittenCount" Grid.Row="2" Grid.Column="1" FontSize="16" Text="{Binding ImportAccountsOverwrittenCount}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                            <Border Grid.Row="3" Grid.ColumnSpan="2" Height="1" Background="{DynamicResource BrushBorder}" />
-                                            <TextBlock Grid.Row="4" FontSize="16" Text="{Binding ImportAccountsUnchangedText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            <TextBlock x:Name="ImportAccountsUnchangedCount" Grid.Row="4" Grid.Column="1" FontSize="16" Text="{Binding ImportAccountsUnchangedCount}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </Border>
-                                    <views:QrImportResultContent IsVisible="{Binding !IsFileImportResult}" />
-                                </StackPanel>
-                            </ScrollViewer>
-                            <Button
-                                x:Name="ImportResultDoneButton"
-                                Grid.Row="1"
-                                Classes="wide primary"
-                                Classes.qr-result-close="{Binding !IsFileImportResult}"
-                                Command="{Binding DismissQrImportResultCommand}"
-                                HorizontalContentAlignment="Center"
-                                VerticalContentAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                    <controls:SymbolIcon Kind="Check" IconSize="18" Foreground="{DynamicResource BrushOnAccent}"
-                                                         VerticalAlignment="Center" IsVisible="{Binding !IsFileImportResult}" />
-                                    <TextBlock Text="{Binding ImportResultDismissText}" TextAlignment="Center" TextWrapping="Wrap"
-                                               VerticalAlignment="Center" Foreground="{DynamicResource BrushOnAccent}" />
-                                </StackPanel>
-                            </Button>
-                        </Grid>
+                <Grid Background="{DynamicResource BrushOverlayStrong}">
+                    <Border x:Name="ImportResultDialogSurface"
+                            MaxWidth="520" Margin="18" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            automation:AutomationProperties.Name="{Binding ImportResult.Title}"
+                            Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}"
+                            BorderThickness="1" CornerRadius="20" BoxShadow="{DynamicResource ElevationCard}" ClipToBounds="True">
+                        <controls:ImportResultPanel
+                            CloseCommand="{Binding #ImportResultDialogSurface.((vm:MobileShellViewModel)DataContext).DismissImportResultCommand}"
+                            DataContext="{Binding ImportResult}" />
                     </Border>
                 </Grid>
             </DataTemplate>
-        </controls:DeferredContent>
+        </controls:FadingDeferredContent>
 
         <controls:DeferredContent x:Name="DeferredBackupConflictResolution" IsRequested="{Binding IsBackupConflictResolutionVisible}" IsVisible="{Binding IsBackupConflictResolutionVisible}" Grid.RowSpan="3" ZIndex="100">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
@@ -3562,11 +3281,11 @@
             </DataTemplate>
         </controls:DeferredContent>
 
-        <controls:DeferredContent x:Name="DeferredQuickUnlockOffer" IsRequested="{Binding IsInitialQuickUnlockOfferVisible}" IsVisible="{Binding IsInitialQuickUnlockOfferVisible}" Grid.RowSpan="3" ZIndex="150">
+        <controls:FadingDeferredContent x:Name="DeferredQuickUnlockOffer" IsRequested="{Binding IsInitialQuickUnlockOfferVisible}" Grid.RowSpan="3" ZIndex="150">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
                 <views:InitialAuthenticationSetupView />
             </DataTemplate>
-        </controls:DeferredContent>
+        </controls:FadingDeferredContent>
 
         <Grid
             x:Name="StartupLoadingOverlay"

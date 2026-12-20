@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -87,6 +88,7 @@ public sealed partial class NativeStartupSplashTests
             Dispatcher.UIThread.RunJobs();
             var setup = Assert.Single(view.GetVisualDescendants().OfType<InitialAuthenticationSetupView>());
             var scroller = setup.FindControl<ScrollViewer>("AuthenticationSetupScroll")!;
+            Assert.Equal(ScrollBarVisibility.Hidden, scroller.VerticalScrollBarVisibility);
             Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
             var buttons = new[] { "InitialBiometricChoice", "InitialDeviceLockChoice", "InitialMasterPasswordChoice", "InitialNoAppLockChoice" }
                 .Select(name => setup.FindControl<Button>(name)!).ToArray();

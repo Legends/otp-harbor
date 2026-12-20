@@ -334,7 +334,7 @@
   <data name="OnboardingMoveAccountsDescription" xml:space="preserve"><value>Importa códigos de transferencia de Google Authenticator y otros formatos compatibles, o transfiere todas las cuentas con una copia de seguridad cifrada de OTP Harbor.</value></data>
   <data name="OnboardingMoveAccountsTitle" xml:space="preserve"><value>Transferir cuentas de forma segura</value></data>
   <data name="OnboardingNext" xml:space="preserve"><value>Siguiente</value></data>
-  <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Encuentra tus cuentas fácilmente agrupando las entradas relacionadas y marcando como favoritas las que más utilizas.</value></data>
+  <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Agrupa tus cuentas para encontrarlas con más facilidad.</value></data>
   <data name="OnboardingOrganizeAccountsTitle" xml:space="preserve"><value>Organizar con grupos y favoritos</value></data>
   <data name="OnboardingQuickUnlockDescription" xml:space="preserve"><value>Usa el desbloqueo biométrico de la plataforma cuando esté disponible. Tu contraseña maestra seguirá siendo el método de recuperación.</value></data>
   <data name="OnboardingQuickUnlockTitle" xml:space="preserve"><value>Configurar desbloqueo rápido</value></data>
@@ -425,4 +425,44 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
   <data name="FaqIconPackFileExtension" xml:space="preserve"><value>.otphicons</value></data>
   <data name="ScanQr" xml:space="preserve"><value>Escanear código QR</value></data>
   <data name="UploadQrImage" xml:space="preserve"><value>Subir imagen de código QR</value></data>
+  <data name="ImportResultTitle" xml:space="preserve"><value>Resultado de la importación</value></data>
+  <data name="ImportResultComplete" xml:space="preserve"><value>Importación completada</value></data>
+  <data name="ImportResultQrTitle" xml:space="preserve"><value>Resultado de la importación QR</value></data>
+  <data name="ImportResultQrComplete" xml:space="preserve"><value>Importación QR completada</value></data>
+  <data name="ImportResultAdded" xml:space="preserve"><value>Añadidas</value></data>
+  <data name="ImportResultUpdated" xml:space="preserve"><value>Actualizadas</value></data>
+  <data name="ImportResultKeptBoth" xml:space="preserve"><value>Ambas conservadas</value></data>
+  <data name="ImportResultUnchanged" xml:space="preserve"><value>Sin cambios</value></data>
+  <data name="ImportResultSkipped" xml:space="preserve"><value>Omitidas</value></data>
+  <data name="ImportResultFailed" xml:space="preserve"><value>Fallidas</value></data>
+  <data name="ImportResultSaved" xml:space="preserve"><value>Las cuentas se importaron correctamente.</value></data>
+  <data name="ImportResultNoChanges" xml:space="preserve"><value>No se modificó ninguna cuenta.</value></data>
+  <data name="ImportResultFailures" xml:space="preserve"><value>No se pudieron importar todas las cuentas.</value></data>
+  <data name="ImportResultNextBatch" xml:space="preserve"><value>QR {0:N0} de {1:N0}. Escanea el siguiente código QR.</value></data>
+  <data name="SetupExistingBackup" xml:space="preserve"><value>Copia de seguridad existente</value></data>
+  <data name="SetupPasswordWarning" xml:space="preserve"><value>OTP Harbor no puede restablecer una contraseña maestra olvidada.</value></data>
+  <data name="CreateVault" xml:space="preserve"><value>Crear almacén cifrado</value></data>
+  <data name="SetupBackupAdvice" xml:space="preserve"><value>Después de la configuración, cree una copia de seguridad cifrada y guarde su contraseña por separado.</value></data>
+  <data name="InitialRestoreTitle" xml:space="preserve"><value>Restaurar copia cifrada</value></data>
+  <data name="InitialRestoreSetupDetail" xml:space="preserve"><value>Elija un archivo de copia de seguridad de OTP Harbor e introduzca la contraseña que lo protege.</value></data>
+  <data name="InitialRestoreMasterPasswordHelp" xml:space="preserve"><value>Introduzca la contraseña maestra vigente cuando se creó esta copia. Si cumple los requisitos actuales, también desbloqueará el almacén de este dispositivo.</value></data>
+  <data name="InitialRestoreExportPasswordHelp" xml:space="preserve"><value>Introduzca la contraseña usada para cifrar esta copia. Si cumple los requisitos actuales, también desbloqueará el almacén de este dispositivo.</value></data>
+  <data name="InitialRestoreNewPasswordHelp" xml:space="preserve"><value>La copia se ha desbloqueado. Elija una contraseña maestra para este dispositivo que cumpla los requisitos actuales.</value></data>
+  <data name="InitialRestoreConfirmation" xml:space="preserve"><value>¿Quiere restaurar las cuentas de esta copia en un almacén nuevo en este dispositivo?</value></data>
+  <data name="ImportResultSkippedDuplicateEntries" xml:space="preserve"><value>Se omitieron porque una entrada anterior del archivo coincidía con la cuenta ({0:N0}).</value></data>
+  <data name="ImportResultSkippedExistingConflicts" xml:space="preserve"><value>Se omitieron para conservar las cuentas existentes de la bóveda ({0:N0}).</value></data>
+  <data name="ImportResultSkippedByReview" xml:space="preserve"><value>Se omitieron según tus decisiones al revisar los conflictos ({0:N0}).</value></data>
+  <data name="ImportReviewNewVaultBackupTitle" xml:space="preserve"><value>Revisar la copia de seguridad</value></data>
+  <data name="ImportReviewNewVaultBackupDescription" xml:space="preserve"><value>Revisa las cuentas antes de crear la bóveda. Cuando dos entradas difieran, elige la versión que quieres restaurar.</value></data>
+  <data name="ImportReviewEarlierBackupMatch" xml:space="preserve"><value>Coincide con una entrada anterior</value></data>
+  <data name="ImportReviewEarlierBackupMatchDescription" xml:space="preserve"><value>Una entrada anterior de la copia coincide con esta cuenta.</value></data>
+  <data name="AccountLayout" xml:space="preserve"><value>Diseño de cuentas</value></data>
+  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Ampliado</value></data>
+  <data name="CompactAccountLayout" xml:space="preserve"><value>Compacto</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="CreatePasswordHeading" xml:space="preserve"><value>Crea tu contraseña maestra</value></data>
+  <data name="VaultSetupHeading" xml:space="preserve"><value>Configura tu caja fuerte segura</value></data>
+  <data name="VaultSetupIntro" xml:space="preserve"><value>Crea una contraseña maestra o restaura una copia de seguridad existente.</value></data>
+  <data name="UnlockTitle" xml:space="preserve"><value>Desbloquear OTP Harbor</value></data>
+  <data name="UnlockDescription" xml:space="preserve"><value>Introduzca su contraseña maestra para abrir el almacén local cifrado.</value></data>
 </root>

@@ -51,15 +51,29 @@ public static class RankedTextFilter
         string? query,
         Func<T, int> fieldCountSelector,
         Func<T, int, string?> fieldSelector,
+        CancellationToken cancellationToken = default) =>
+        ApplyTermsByFieldPriority(items, query, fieldCountSelector, fieldSelector, 0, cancellationToken);
+
+    /// <summary>
+    /// Requires every term to match, then ranks by the first matching priority field and its match quality.
+    /// Fields after the priority fields share a fallback tier.
+    /// </summary>
+    public static IReadOnlyList<T> ApplyTermsByFieldPriority<T>(
+        IEnumerable<T>? items,
+        string? query,
+        Func<T, int> fieldCountSelector,
+        Func<T, int, string?> fieldSelector,
+        int prioritizedFieldCount,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(fieldCountSelector);
         ArgumentNullException.ThrowIfNull(fieldSelector);
+        ArgumentOutOfRangeException.ThrowIfNegative(prioritizedFieldCount);
         var source = AsReadOnlyList(items);
         var terms = SplitTerms(query);
         return terms.Length == 0
             ? source
-            : RankIndexedFields(source, terms, fieldCountSelector, fieldSelector, cancellationToken);
+            : RankIndexedFields(source, terms, fieldCountSelector, fieldSelector, cancellationToken, prioritizedFieldCount);
     }
 
     private static IReadOnlyList<T> RankEnumerableFields<T>(
@@ -68,7 +82,7 @@ public static class RankedTextFilter
         Func<T, IEnumerable<string?>> searchableTextSelector,
         CancellationToken cancellationToken)
     {
-        var itemRanks = new MatchRank[source.Count];
+        var itemBuckets = new int[source.Count];
         var termRanks = new MatchRank[terms.Count];
         var counts = new int[3];
         for (var itemIndex = 0; itemIndex < source.Count; itemIndex++)
@@ -77,10 +91,10 @@ public static class RankedTextFilter
             Array.Clear(termRanks);
             foreach (var value in searchableTextSelector(source[itemIndex]))
                 RankValueForTerms(value, terms, termRanks);
-            StoreItemRank(itemRanks, itemIndex, termRanks, counts);
+            StoreItemBucket(itemBuckets, itemIndex, termRanks, counts);
         }
 
-        return MaterializeRanked(source, itemRanks, counts);
+        return MaterializeRanked(source, itemBuckets, counts);
     }
 
     private static IReadOnlyList<T> RankIndexedFields<T>(
@@ -88,84 +102,94 @@ public static class RankedTextFilter
         IReadOnlyList<string> terms,
         Func<T, int> fieldCountSelector,
         Func<T, int, string?> fieldSelector,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        int prioritizedFieldCount = 0)
     {
-        var itemRanks = new MatchRank[source.Count];
+        var itemBuckets = new int[source.Count];
         var termRanks = new MatchRank[terms.Count];
-        var counts = new int[3];
+        var counts = new int[(prioritizedFieldCount + 1) * (int)MatchRank.Exact];
         for (var itemIndex = 0; itemIndex < source.Count; itemIndex++)
         {
             if ((itemIndex & 63) == 0) cancellationToken.ThrowIfCancellationRequested();
             Array.Clear(termRanks);
             var item = source[itemIndex];
             var fieldCount = Math.Max(0, fieldCountSelector(item));
+            var priority = prioritizedFieldCount;
+            var priorityRank = MatchRank.None;
             for (var fieldIndex = 0; fieldIndex < fieldCount; fieldIndex++)
-                RankValueForTerms(fieldSelector(item, fieldIndex), terms, termRanks);
-            StoreItemRank(itemRanks, itemIndex, termRanks, counts);
+            {
+                var fieldRank = RankValueForTerms(fieldSelector(item, fieldIndex), terms, termRanks);
+                if (fieldIndex < priority && fieldRank != MatchRank.None)
+                {
+                    priority = fieldIndex;
+                    priorityRank = fieldRank;
+                }
+            }
+            StoreItemBucket(itemBuckets, itemIndex, termRanks, counts, priority, priorityRank);
         }
 
-        return MaterializeRanked(source, itemRanks, counts);
+        return MaterializeRanked(source, itemBuckets, counts);
     }
 
-    private static void RankValueForTerms(
+    private static MatchRank RankValueForTerms(
         string? value,
         IReadOnlyList<string> terms,
         MatchRank[] termRanks)
     {
-        if (string.IsNullOrEmpty(value)) return;
+        if (string.IsNullOrEmpty(value)) return MatchRank.None;
+        var fieldRank = MatchRank.None;
         for (var index = 0; index < terms.Count; index++)
         {
             if (termRanks[index] == MatchRank.Exact) continue;
             var rank = RankValue(value, terms[index]);
             if (rank > termRanks[index]) termRanks[index] = rank;
+            if (rank > fieldRank) fieldRank = rank;
         }
+        return fieldRank;
     }
 
-    private static void StoreItemRank(
-        MatchRank[] itemRanks,
+    private static void StoreItemBucket(
+        int[] itemBuckets,
         int itemIndex,
         IReadOnlyList<MatchRank> termRanks,
-        int[] counts)
+        int[] counts,
+        int priority = 0,
+        MatchRank priorityRank = MatchRank.None)
     {
         var itemRank = MatchRank.Exact;
         for (var termIndex = 0; termIndex < termRanks.Count; termIndex++)
         {
             if (termRanks[termIndex] == MatchRank.None)
-            {
-                itemRank = MatchRank.None;
-                break;
-            }
+                return;
 
             if (termRanks[termIndex] < itemRank) itemRank = termRanks[termIndex];
         }
 
-        itemRanks[itemIndex] = itemRank;
-        if (itemRank != MatchRank.None) counts[(int)itemRank - 1]++;
+        var rank = priorityRank == MatchRank.None ? itemRank : priorityRank;
+        var bucketIndex = priority * (int)MatchRank.Exact + (int)MatchRank.Exact - (int)rank;
+        counts[bucketIndex]++;
+        itemBuckets[itemIndex] = bucketIndex + 1;
     }
 
     private static IReadOnlyList<T> MaterializeRanked<T>(
         IReadOnlyList<T> source,
-        IReadOnlyList<MatchRank> itemRanks,
+        IReadOnlyList<int> itemBuckets,
         IReadOnlyList<int> counts)
     {
-        var result = new T[counts[0] + counts[1] + counts[2]];
-        var partialIndex = counts[2] + counts[1];
-        var prefixIndex = counts[2];
-        var exactIndex = 0;
+        var resultLength = 0;
+        var offsets = new int[counts.Count];
+        for (var bucketIndex = 0; bucketIndex < counts.Count; bucketIndex++)
+        {
+            offsets[bucketIndex] = resultLength;
+            resultLength += counts[bucketIndex];
+        }
+
+        var result = new T[resultLength];
         for (var index = 0; index < source.Count; index++)
         {
-            switch (itemRanks[index])
-            {
-                case MatchRank.Exact:
-                    result[exactIndex++] = source[index];
-                    break;
-                case MatchRank.Prefix:
-                    result[prefixIndex++] = source[index];
-                    break;
-                case MatchRank.Partial:
-                    result[partialIndex++] = source[index];
-                    break;
-            }
+            var bucket = itemBuckets[index];
+            if (bucket > 0)
+                result[offsets[bucket - 1]++] = source[index];
         }
 
         return result;

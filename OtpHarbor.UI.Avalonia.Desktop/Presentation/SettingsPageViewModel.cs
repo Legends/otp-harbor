@@ -40,6 +40,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
     private bool _openExportFileAfterExport;
     private bool _showIssuerLogo;
     private bool _showNextToken;
+    private bool _useCompactAccountLayout = true;
     private AppLogLevel _minimumLogLevel;
     private LogLevelOption? _selectedLogLevel;
     private bool _isBusy;
@@ -241,6 +242,15 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    public bool UseCompactAccountLayout
+    {
+        get => _useCompactAccountLayout;
+        set
+        {
+            if (SetField(ref _useCompactAccountLayout, value)) QueueAutoSave();
+        }
+    }
+
     public AppLogLevel MinimumLogLevel
     {
         get => _minimumLogLevel;
@@ -280,6 +290,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
             OpenExportFileAfterExport = _settingsService.Current.OpenExportFileAfterExport;
             ShowIssuerLogo = _brandIconPackService?.ShowIssuerLogo ?? true;
             ShowNextToken = _settingsService.Current.ShowNextToken;
+            UseCompactAccountLayout = _appearanceSettingsService?.UseCompactAccountLayout ?? true;
             var themePreference = _appearanceSettingsService?.ThemePreference
                 ?? AppThemePreference.System;
             SelectedTheme = Themes.First(option => option.Preference == themePreference);
@@ -342,8 +353,10 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
                                    && brandResult.IsSuccess
                                    && _appearanceSettingsService is not null
                                    && SelectedTheme is not null
-                ? await _appearanceSettingsService.SetThemePreferenceAsync(
-                    SelectedTheme.Preference)
+                ? UseCompactAccountLayout == _appearanceSettingsService.UseCompactAccountLayout
+                    ? await _appearanceSettingsService.SetThemePreferenceAsync(SelectedTheme.Preference)
+                    : await _appearanceSettingsService.SetAppearancePreferencesAsync(
+                        SelectedTheme.Preference, UseCompactAccountLayout)
                 : FluentResults.Result.Ok();
             if (result.IsSuccess && brandResult.IsSuccess && appearanceResult.IsSuccess)
             {
@@ -368,7 +381,10 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
             if (brandResult.IsFailed && _brandIconPackService is not null)
                 SetField(ref _showIssuerLogo, _brandIconPackService.ShowIssuerLogo, nameof(ShowIssuerLogo));
             if (appearanceResult.IsFailed && _appearanceSettingsService is not null)
+            {
                 RestoreSelectedTheme();
+                SetField(ref _useCompactAccountLayout, _appearanceSettingsService.UseCompactAccountLayout, nameof(UseCompactAccountLayout));
+            }
             ShowTransientMessage(
                 Localize(AvaloniaStringKeys.SettingsSaveFailed),
                 NotificationSeverity.Error);
@@ -379,6 +395,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
             if (_brandIconPackService is not null)
                 SetField(ref _showIssuerLogo, _brandIconPackService.ShowIssuerLogo, nameof(ShowIssuerLogo));
             RestoreSelectedTheme();
+            SetField(ref _useCompactAccountLayout, _appearanceSettingsService?.UseCompactAccountLayout ?? true, nameof(UseCompactAccountLayout));
             ShowTransientMessage(
                 Localize(AvaloniaStringKeys.SettingsSaveFailed),
                 NotificationSeverity.Error);

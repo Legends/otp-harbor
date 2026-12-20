@@ -1,9 +1,12 @@
 using TOTP.Avalonia.Desktop.Presentation.Dialogs;
+using TOTP.Avalonia.Shared.Import;
 
 namespace TOTP.Avalonia.Desktop.Platform;
 
 public interface IAvaloniaDialogService
 {
+    Task ShowImportResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default);
+
     Task<bool> ConfirmImportFileAsync(TOTP.Avalonia.Shared.Import.AuthenticatorImportViewModel model,
         TOTP.Core.Services.Models.AccountImportReadSummary summary, string fileName,
         CancellationToken cancellationToken = default);

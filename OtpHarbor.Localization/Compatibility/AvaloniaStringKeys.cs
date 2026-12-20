@@ -88,6 +88,10 @@ public static class AvaloniaStringKeys
     public const string AppearanceLanguageHelp = nameof(AppearanceLanguageHelp);
     public const string AppearanceThemeHelp = nameof(AppearanceThemeHelp);
     public const string AppearanceAccountDisplay = nameof(AppearanceAccountDisplay);
+    public const string AccountLayout = global::TOTP.Localization.CommonStringKeys.AccountLayout;
+    public const string ExpandedAccountLayout = global::TOTP.Localization.CommonStringKeys.ExpandedAccountLayout;
+    public const string CompactAccountLayout = global::TOTP.Localization.CommonStringKeys.CompactAccountLayout;
+    public const string NextAccountToken = global::TOTP.Localization.CommonStringKeys.NextAccountToken;
     public const string AppearanceQrDisplay = nameof(AppearanceQrDisplay);
     public const string QrPreviewScaleHelp = nameof(QrPreviewScaleHelp);
     public const string QrPreviewScaleRange = nameof(QrPreviewScaleRange);
@@ -120,6 +124,10 @@ public static class AvaloniaStringKeys
     public const string Loading = nameof(Loading);
     public const string StartingSafely = nameof(StartingSafely);
     public const string StartupCreateMasterPassword = nameof(StartupCreateMasterPassword);
+    public const string VaultSetupHeading = global::TOTP.Localization.CommonStringKeys.VaultSetupHeading;
+    public const string UnlockTitle = global::TOTP.Localization.CommonStringKeys.UnlockTitle;
+    public const string UnlockDescription = global::TOTP.Localization.CommonStringKeys.UnlockDescription;
+    public const string VaultSetupIntro = global::TOTP.Localization.CommonStringKeys.VaultSetupIntro;
     public const string StartupEnterMasterPassword = nameof(StartupEnterMasterPassword);
     public const string StartupPreferencesUnavailable = nameof(StartupPreferencesUnavailable);
     public const string StartupFailedSafely = nameof(StartupFailedSafely);
@@ -157,6 +165,36 @@ public static class AvaloniaStringKeys
     public const string OnboardingFinish = global::TOTP.Localization.CommonStringKeys.OnboardingFinish;
     public const string OnboardingPreviewNotice = nameof(OnboardingPreviewNotice);
     public const string OnboardingPreviewFinish = nameof(OnboardingPreviewFinish);
+    public const string DesktopOnboardingAddTitle = nameof(DesktopOnboardingAddTitle);
+    public const string DesktopOnboardingAddIntro = nameof(DesktopOnboardingAddIntro);
+    public const string DesktopOnboardingImportFromApp = nameof(DesktopOnboardingImportFromApp);
+    public const string DesktopOnboardingImportSources = nameof(DesktopOnboardingImportSources);
+    public const string DesktopOnboardingOrganizeTitle = nameof(DesktopOnboardingOrganizeTitle);
+    public const string DesktopOnboardingWork = nameof(DesktopOnboardingWork);
+    public const string DesktopOnboardingPersonal = nameof(DesktopOnboardingPersonal);
+    public const string DesktopOnboardingSecurityTitle = nameof(DesktopOnboardingSecurityTitle);
+    public const string DesktopOnboardingSecurityIntro = nameof(DesktopOnboardingSecurityIntro);
+    public const string DesktopOnboardingPassword = nameof(DesktopOnboardingPassword);
+    public const string DesktopOnboardingVault = nameof(DesktopOnboardingVault);
+    public const string DesktopOnboardingAppearanceIntro = nameof(DesktopOnboardingAppearanceIntro);
+    public const string DesktopOnboardingLayout = nameof(DesktopOnboardingLayout);
+    public const string DesktopOnboardingCompact = nameof(DesktopOnboardingCompact);
+    public const string DesktopOnboardingCompactOption = nameof(DesktopOnboardingCompactOption);
+    public const string DesktopOnboardingComfortable = nameof(DesktopOnboardingComfortable);
+    public const string DesktopOnboardingSystem = nameof(DesktopOnboardingSystem);
+    public const string DesktopOnboardingSampleAccount = nameof(DesktopOnboardingSampleAccount);
+    public const string DesktopOnboardingContinue = nameof(DesktopOnboardingContinue);
+    public const string DesktopOnboardingFinish = nameof(DesktopOnboardingFinish);
+    public const string InitialRestoreTitle = global::TOTP.Localization.CommonStringKeys.InitialRestoreTitle;
+    public const string InitialRestoreSetupDetail = global::TOTP.Localization.CommonStringKeys.InitialRestoreSetupDetail;
+    public const string InitialRestoreMasterPasswordHelp = global::TOTP.Localization.CommonStringKeys.InitialRestoreMasterPasswordHelp;
+    public const string InitialRestoreExportPasswordHelp = global::TOTP.Localization.CommonStringKeys.InitialRestoreExportPasswordHelp;
+    public const string InitialRestoreNewPasswordHelp = global::TOTP.Localization.CommonStringKeys.InitialRestoreNewPasswordHelp;
+    public const string InitialRestoreConfirmation = global::TOTP.Localization.CommonStringKeys.InitialRestoreConfirmation;
+    public const string SetupExistingBackup = global::TOTP.Localization.CommonStringKeys.SetupExistingBackup;
+    public const string SetupPasswordWarning = global::TOTP.Localization.CommonStringKeys.SetupPasswordWarning;
+    public const string SetupBackupAdvice = global::TOTP.Localization.CommonStringKeys.SetupBackupAdvice;
+    public const string InitialRestoreIncomplete = nameof(InitialRestoreIncomplete);
     public const string MasterPassword = nameof(MasterPassword);
     public const string MasterPasswordHelp = nameof(MasterPasswordHelp);
     public const string Unlock = global::TOTP.Localization.CommonStringKeys.Unlock;
@@ -406,11 +444,11 @@ public static class AvaloniaStringKeys
     public const string GeneratedQrTitleFormat = nameof(GeneratedQrTitleFormat);
     public const string QrPrivacyNotice = nameof(QrPrivacyNotice);
     public const string CameraPreview = nameof(CameraPreview);
-    public const string CreatePasswordHeading = nameof(CreatePasswordHeading);
+    public const string CreatePasswordHeading = global::TOTP.Localization.CommonStringKeys.CreatePasswordHeading;
     public const string PasswordSetupHelp = nameof(PasswordSetupHelp);
     public const string NewPassword = global::TOTP.Localization.CommonStringKeys.NewPassword;
     public const string ConfirmPassword = nameof(ConfirmPassword);
-    public const string CreateVault = nameof(CreateVault);
+    public const string CreateVault = global::TOTP.Localization.CommonStringKeys.CreateVault;
     public const string PasswordRequired = nameof(PasswordRequired);
     public const string PasswordMinimumLength = nameof(PasswordMinimumLength);
     public const string PasswordMismatch = nameof(PasswordMismatch);
@@ -790,6 +828,10 @@ public static class AvaloniaStringKeys
         "AppearanceLanguageHelp",
         "AppearanceThemeHelp",
         "AppearanceAccountDisplay",
+        AccountLayout,
+        ExpandedAccountLayout,
+        CompactAccountLayout,
+        NextAccountToken,
         "AppearanceQrDisplay",
         "QrPreviewScaleHelp",
         "QrPreviewScaleRange",
@@ -1206,6 +1248,10 @@ public static class AvaloniaStringKeys
         "ImportReviewDuplicateDescription",
         "ImportReviewDuplicates",
         "ImportReviewEarlierDescription",
+        global::TOTP.Localization.CommonStringKeys.ImportReviewEarlierBackupMatch,
+        global::TOTP.Localization.CommonStringKeys.ImportReviewEarlierBackupMatchDescription,
+        global::TOTP.Localization.CommonStringKeys.ImportReviewNewVaultBackupTitle,
+        global::TOTP.Localization.CommonStringKeys.ImportReviewNewVaultBackupDescription,
         "ImportReviewEarlierExport",
         "ImportReviewExactDuplicate",
         "ImportReviewExcluded",
@@ -1384,6 +1430,36 @@ public static class AvaloniaStringKeys
         "OnboardingOrganizeAccountsDescription",
         "OnboardingOrganizeAccountsTitle",
         "OnboardingPreviewFinish",
+        DesktopOnboardingAddTitle,
+        DesktopOnboardingAddIntro,
+        DesktopOnboardingImportFromApp,
+        DesktopOnboardingImportSources,
+        DesktopOnboardingOrganizeTitle,
+        DesktopOnboardingWork,
+        DesktopOnboardingPersonal,
+        DesktopOnboardingSecurityTitle,
+        DesktopOnboardingSecurityIntro,
+        DesktopOnboardingPassword,
+        DesktopOnboardingVault,
+        DesktopOnboardingAppearanceIntro,
+        DesktopOnboardingLayout,
+        DesktopOnboardingCompact,
+        DesktopOnboardingCompactOption,
+        DesktopOnboardingComfortable,
+        DesktopOnboardingSystem,
+        DesktopOnboardingSampleAccount,
+        DesktopOnboardingContinue,
+        DesktopOnboardingFinish,
+        InitialRestoreTitle,
+        InitialRestoreSetupDetail,
+        InitialRestoreMasterPasswordHelp,
+        InitialRestoreExportPasswordHelp,
+        InitialRestoreNewPasswordHelp,
+        InitialRestoreConfirmation,
+        SetupExistingBackup,
+        SetupPasswordWarning,
+        SetupBackupAdvice,
+        InitialRestoreIncomplete,
         "OnboardingPreviewNotice",
         "OnboardingQuickUnlockDescription",
         "OnboardingQuickUnlockTitle",
@@ -1510,6 +1586,10 @@ public static class AvaloniaStringKeys
         "StartingSafely",
         "StartupCancelled",
         "StartupCreateMasterPassword",
+        VaultSetupHeading,
+        UnlockTitle,
+        UnlockDescription,
+        VaultSetupIntro,
         "StartupEnterMasterPassword",
         "StartupFailedSafely",
         "StartupPreferencesUnavailable",

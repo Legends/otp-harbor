@@ -91,8 +91,6 @@
   <data name="Continue" xml:space="preserve"><value>Continuer</value></data>
   <data name="CopyTimedClear" xml:space="preserve"><value>Copier avec effacement différé</value></data>
   <data name="CopyTimedClearShortcut" xml:space="preserve"><value>Copier avec effacement différé (Ctrl+C)</value></data>
-  <data name="CreatePasswordHeading" xml:space="preserve"><value>Créez votre mot de passe principal</value></data>
-  <data name="CreateVault" xml:space="preserve"><value>Créer un coffre-fort protégé</value></data>
   <data name="CurrentPasswordPrompt" xml:space="preserve"><value>Saisissez votre mot de passe principal actuel pour autoriser son remplacement.</value></data>
   <data name="CustomIconFiles" xml:space="preserve"><value>Fichiers d’icônes SVG et PNG</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Supprimer le compte</value></data>
@@ -258,7 +256,7 @@
   <data name="PasswordPreferred" xml:space="preserve"><value>Le mot de passe principal sera demandé au démarrage. L’inscription au déverrouillage rapide existante est conservée.</value></data>
   <data name="PasswordRequired" xml:space="preserve"><value>Saisissez et confirmez un mot de passe principal.</value></data>
   <data name="PasswordSetupFailed" xml:space="preserve"><value>Le coffre-fort protégé n’a pas pu être créé de manière sécurisée. Aucune donnée existante n’a été remplacée.</value></data>
-  <data name="PasswordSetupHelp" xml:space="preserve"><value>Ce mot de passe chiffre votre coffre-fort local. OTP Harbor ne peut pas le réinitialiser si vous l’oubliez ; choisissez-en donc un dont vous vous souviendrez et gardez-le confidentiel.</value></data>
+  <data name="PasswordSetupHelp" xml:space="preserve"><value>Ce mot de passe chiffre votre coffre-fort local. OTP Harbor ne peut pas le réinitialiser si vous l’oubliez.</value></data>
   <data name="PasswordVerificationFailed" xml:space="preserve"><value>Le mot de passe principal n’a pas pu être vérifié.</value></data>
   <data name="ProviderManagedBackupLocation" xml:space="preserve"><value>Dernière sauvegarde : enregistrée à l’emplacement choisi dans le fournisseur de documents système.</value></data>
   <data name="QrAccountAdded" xml:space="preserve"><value>Compte QR ajouté.</value></data>
@@ -500,4 +498,25 @@
   <data name="ConfirmAppPin" xml:space="preserve"><value>Confirmer le code PIN</value></data>
   <data name="AppPinMismatch" xml:space="preserve"><value>Les codes PIN ne correspondent pas.</value></data>
   <data name="LinuxQuickUnlockUnavailable" xml:space="preserve"><value>L’authentification sécurisée sous Linux nécessite une session de bureau pouvant afficher une invite PolicyKit et un trousseau déverrouillé.</value></data>
+  <data name="DesktopOnboardingAddTitle" xml:space="preserve"><value>Ajouter des comptes</value></data>
+  <data name="DesktopOnboardingAddIntro" xml:space="preserve"><value>Importez vos comptes existants dans OTP Harbor.</value></data>
+  <data name="DesktopOnboardingImportFromApp" xml:space="preserve"><value>Importer depuis une application</value></data>
+  <data name="DesktopOnboardingImportSources" xml:space="preserve"><value>Google Authenticator, Aegis, 2FAS et autres</value></data>
+  <data name="DesktopOnboardingOrganizeTitle" xml:space="preserve"><value>Organiser les comptes</value></data>
+  <data name="DesktopOnboardingWork" xml:space="preserve"><value>Travail</value></data>
+  <data name="DesktopOnboardingPersonal" xml:space="preserve"><value>Personnel</value></data>
+  <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>Sécurité et sauvegardes</value></data>
+  <data name="DesktopOnboardingSecurityIntro" xml:space="preserve"><value>Protégez vos comptes avec un chiffrement local et des sauvegardes restaurables.</value></data>
+  <data name="DesktopOnboardingPassword" xml:space="preserve"><value>Protection par mot de passe principal</value></data>
+  <data name="DesktopOnboardingVault" xml:space="preserve"><value>Coffre local chiffré</value></data>
+  <data name="DesktopOnboardingAppearanceIntro" xml:space="preserve"><value>Choisissez le mode d’affichage des comptes.</value></data>
+  <data name="DesktopOnboardingLayout" xml:space="preserve"><value>Disposition des comptes</value></data>
+  <data name="DesktopOnboardingCompact" xml:space="preserve"><value>Disposition compacte des comptes</value></data>
+  <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>Compacte</value></data>
+  <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Confortable</value></data>
+  <data name="DesktopOnboardingSystem" xml:space="preserve"><value>Système</value></data>
+  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>Test 1Password</value></data>
+  <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Continuer</value></data>
+  <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Continuer vers la configuration du coffre</value></data>
+  <data name="InitialRestoreIncomplete" xml:space="preserve"><value>Le nouveau coffre a été créé, mais la restauration n’a pas abouti. Réessayez dans Données et sauvegarde, dans les paramètres.</value></data>
 </root>

@@ -1,0 +1,89 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="using:System"
+    xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:sharedStyles="using:TOTP.Avalonia.Shared.Styles">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="VaultSetupBackground" Color="#F7FAFC" />
+            <SolidColorBrush x:Key="VaultSetupCard" Color="#FBFDFF" />
+            <SolidColorBrush x:Key="VaultSetupOutline" Color="#B9D2F2" />
+            <SolidColorBrush x:Key="VaultSetupRestore" Color="#F0F6FC" />
+            <SolidColorBrush x:Key="VaultSetupTile" Color="#DFEEFC" />
+            <SolidColorBrush x:Key="VaultSetupAccent" Color="#006FC9" />
+            <SolidColorBrush x:Key="VaultSetupShield" Color="#0068CB" />
+            <SolidColorBrush x:Key="VaultSetupShieldEdge" Color="#87CFFC" />
+            <SolidColorBrush x:Key="VaultSetupWave" Color="#CAE7FC" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FBFDFF" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FBFDFF" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#4A5D72" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#4A5D72" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#4A5D72" />
+            <LinearGradientBrush x:Key="VaultSetupPrimary" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#007BBE" />
+                <GradientStop Offset="1" Color="#0050B9" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="VaultSetupBackground" Color="#0B1927" />
+            <SolidColorBrush x:Key="VaultSetupCard" Color="#102131" />
+            <SolidColorBrush x:Key="VaultSetupOutline" Color="#415C73" />
+            <SolidColorBrush x:Key="VaultSetupRestore" Color="#122435" />
+            <SolidColorBrush x:Key="VaultSetupTile" Color="#19374B" />
+            <SolidColorBrush x:Key="VaultSetupAccent" Color="#31B9FF" />
+            <SolidColorBrush x:Key="VaultSetupShield" Color="#0066B9" />
+            <SolidColorBrush x:Key="VaultSetupShieldEdge" Color="#26A6D0" />
+            <SolidColorBrush x:Key="VaultSetupWave" Color="#064D74" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#102131" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#102131" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#B9C9DB" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#B9C9DB" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#B9C9DB" />
+            <LinearGradientBrush x:Key="VaultSetupPrimary" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#007BBE" />
+                <GradientStop Offset="1" Color="#0050B9" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static sharedStyles:AvaloniaThemeVariants.HighContrast}">
+            <SolidColorBrush x:Key="VaultSetupBackground" Color="Black" />
+            <SolidColorBrush x:Key="VaultSetupCard" Color="Black" />
+            <SolidColorBrush x:Key="VaultSetupOutline" Color="White" />
+            <SolidColorBrush x:Key="VaultSetupRestore" Color="Black" />
+            <SolidColorBrush x:Key="VaultSetupTile" Color="Black" />
+            <SolidColorBrush x:Key="VaultSetupAccent" Color="Cyan" />
+            <SolidColorBrush x:Key="VaultSetupShield" Color="Cyan" />
+            <SolidColorBrush x:Key="VaultSetupShieldEdge" Color="White" />
+            <SolidColorBrush x:Key="VaultSetupWave" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Black" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Black" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="White" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="White" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="White" />
+            <SolidColorBrush x:Key="VaultSetupPrimary" Color="Yellow" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <sys:Double x:Key="TextControlPlaceholderOpacity">1</sys:Double>
+    <ControlTemplate x:Key="VaultSetupWaves">
+        <Canvas IsHitTestVisible="False">
+            <Path IsHitTestVisible="False" Stretch="Fill" Fill="{DynamicResource VaultSetupWave}" Opacity="0.74"
+                  Width="{Binding $parent[Canvas].Bounds.Width}" Height="{Binding $parent[Canvas].Bounds.Height}"
+                  Data="M0,96 C43,60 77,64 135,96 H520 C666,96 720,57 789,30 C857,3 904,0 980,0 V96 Z" />
+            <Path IsHitTestVisible="False" Stretch="Fill" Fill="{DynamicResource VaultSetupBackground}" Opacity="0.52"
+                  Width="{Binding $parent[Canvas].Bounds.Width}" Height="{Binding $parent[Canvas].Bounds.Height}"
+                  Data="M0,100 H703 C810,100 857,26 980,31 V100 Z" />
+        </Canvas>
+    </ControlTemplate>
+    <ControlTemplate x:Key="VaultSetupShieldArt">
+        <Viewbox IsHitTestVisible="False" Stretch="Uniform">
+            <Grid Width="58" Height="60">
+                <Path Data="M32,2 C42,7 55,9 59,16 V33 C59,47 47,57 32,62 C17,57 5,47 5,33 V16 C9,9 22,7 32,2 Z"
+                      Stretch="Fill" Fill="{DynamicResource VaultSetupShieldEdge}" />
+                <Path Data="M32,3 L54,13 V32 C54,44 46,53 32,58 C18,53 10,44 10,32 V13 Z"
+                      Margin="7,5" Stretch="Fill" Fill="{DynamicResource VaultSetupShield}" />
+                <shared:SymbolIcon Kind="Lock" IconSize="25" Foreground="{DynamicResource BrushOnAccent}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Viewbox>
+    </ControlTemplate>
+</ResourceDictionary>

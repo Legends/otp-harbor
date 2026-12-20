@@ -315,7 +315,7 @@ public partial class MainView : UserControl
     private void UpdateImportPasswordDialogInputPane()
     {
         var host = DeferredEncryptedAccountImportPasswordDialog;
-        if (!host.IsContentCreated || !host.IsVisible) return;
+        if (!host.IsContentCreated || !host.IsRequested) return;
         var size = host.Bounds.Size;
         var keyboardOpen = _inputPaneState == InputPaneState.Open && _inputPaneOccludedRect.Height > 0;
         // A resize can precede the input-pane notification. Retain the full height
@@ -340,7 +340,7 @@ public partial class MainView : UserControl
         {
             Dispatcher.UIThread.Post(() =>
             {
-                if (host.IsVisible && _inputPaneState == InputPaneState.Open)
+                if (host.IsRequested && _inputPaneState == InputPaneState.Open)
                     DeferredControl<RevealableSecretInput>(host, "ImportBackupPasswordInput").BringIntoView();
             }, DispatcherPriority.Loaded);
         }

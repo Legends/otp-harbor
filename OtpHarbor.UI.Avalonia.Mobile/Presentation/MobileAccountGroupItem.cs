@@ -19,6 +19,10 @@ public sealed class MobileAccountGroupItem(
     public ICommand SelectCommand { get; } = selectCommand;
     public ICommand EditCommand { get; } = editCommand;
 
+    internal MobileAccountGroupItem WithAccountCount(int count) => count == AccountCount
+        ? this
+        : new MobileAccountGroupItem(Group, count, IsSelected, SelectCommand, EditCommand);
+
     private Color StrongColor => Color.Parse(Group.Color);
 
     public IBrush Background => new SolidColorBrush(Color.FromArgb(

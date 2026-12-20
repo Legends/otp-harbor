@@ -41,6 +41,7 @@ public partial class MainActivity : AvaloniaMainActivity
     private bool _startupSurfaceReady;
 
     internal event Action<int, Result, Intent?>? ActivityResultReceived;
+    internal event Action? WindowFocusGained;
     internal bool IsInternalQrScannerActive { get; set; }
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -126,6 +127,12 @@ public partial class MainActivity : AvaloniaMainActivity
     {
         base.OnActivityResult(requestCode, resultCode, data);
         ActivityResultReceived?.Invoke(requestCode, resultCode, data);
+    }
+
+    public override void OnWindowFocusChanged(bool hasFocus)
+    {
+        base.OnWindowFocusChanged(hasFocus);
+        if (hasFocus) WindowFocusGained?.Invoke();
     }
 
     private bool IsDeviceUnavailable()

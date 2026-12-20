@@ -525,6 +525,12 @@
         <Style Selector="ToggleSwitch.settings-switch:pressed /template/ Border#SwitchKnobBounds">
             <Setter Property="Background" Value="{DynamicResource BrushAccentPressed}" />
         </Style>
+        <Style Selector="ToggleSwitch#AppLockToggleButton:unchecked /template/ Border#OuterBorder">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushWarning}" />
+        </Style>
+        <Style Selector="ToggleSwitch#AppLockToggleButton:unchecked /template/ Ellipse#SwitchKnobOff">
+            <Setter Property="Fill" Value="{DynamicResource BrushWarning}" />
+        </Style>
         <ContainerQuery Name="settings-shell" Query="max-width:720">
             <Style Selector="TabControl#SettingsCategories /template/ Border#SettingsNavigationRail">
                 <Setter Property="MinWidth" Value="144" />
@@ -902,6 +908,23 @@
                                                         <TextBlock Classes="settings-help" Text="{DynamicResource ShowNextTokenHelp}" />
                                                     </StackPanel>
                                                     <ToggleSwitch x:Name="AppearanceNextTokenSwitch" Grid.Column="2" Classes="settings-switch" VerticalAlignment="Center" automation:AutomationProperties.Name="{DynamicResource ShowNextToken}" IsChecked="{Binding ShowNextToken, Mode=TwoWay}" />
+                                                </Grid>
+                                                <Border Height="1" Margin="18,0" Background="{DynamicResource BrushControlBorder}" />
+                                                <Grid Classes="settings-row" ColumnDefinitions="Auto,*">
+                                                    <shared:SymbolIcon Kind="Layers" IconSize="23" VerticalAlignment="Top" />
+                                                    <StackPanel Grid.Column="1" Classes="settings-row-text" Spacing="4">
+                                                        <TextBlock Classes="settings-row-label" TextWrapping="Wrap" Text="{DynamicResource AccountLayout}" />
+                                                        <RadioButton x:Name="AppearanceCompactLayoutChoice" GroupName="DesktopAccountLayout" MinHeight="36"
+                                                            IsChecked="{Binding UseCompactAccountLayout, Mode=TwoWay}" VerticalContentAlignment="Center"
+                                                            automation:AutomationProperties.Name="{DynamicResource CompactAccountLayout}">
+                                                            <TextBlock Text="{DynamicResource CompactAccountLayout}" TextWrapping="Wrap" />
+                                                        </RadioButton>
+                                                        <RadioButton x:Name="AppearanceExpandedLayoutChoice" GroupName="DesktopAccountLayout" MinHeight="36"
+                                                            IsChecked="{Binding !UseCompactAccountLayout, Mode=TwoWay}" VerticalContentAlignment="Center"
+                                                            automation:AutomationProperties.Name="{DynamicResource ExpandedAccountLayout}">
+                                                            <TextBlock Text="{DynamicResource ExpandedAccountLayout}" TextWrapping="Wrap" />
+                                                        </RadioButton>
+                                                    </StackPanel>
                                                 </Grid>
                                                 <Border Height="1" Margin="18,0" Background="{DynamicResource BrushControlBorder}" />
                                                 <Grid x:Name="AppearanceIssuerLogoPanel" Classes="settings-row" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">

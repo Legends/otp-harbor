@@ -1,5 +1,6 @@
 using System.Reflection;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Headless.XUnit;
@@ -11,14 +12,132 @@ using FluentResults;
 using Moq;
 using TOTP.Avalonia.Mobile.Platform;
 using TOTP.Avalonia.Mobile.Views;
+using TOTP.Avalonia.Shared.Controls;
+using TOTP.Core.Enums;
 using TOTP.Core.Models;
+using TOTP.Core.Security.Models;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Core.Services.Models;
+using TOTP.Infrastructure.Security;
 
 namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed partial class NativeStartupSplashTests
 {
+    [AvaloniaFact]
+    public async Task InitialRestore_ResultFadesOverSetupBeforeAuthenticationChoicesAppear()
+    {
+        const string backupPassword = "synthetic restore passphrase";
+        var documents = new Mock<IMobileDocumentService>();
+        documents.Setup(service => service.OpenEncryptedBackupAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MobileReadableDocument(new MemoryStream([1]), "synthetic.otphbp"));
+        var exports = new Mock<IExportService>();
+        var account = new Account(Guid.NewGuid(), "Synthetic", "JBSWY3DPEHPK3PXP");
+        exports.Setup(service => service.ImportFromStreamWithFormatSelectionAsync(It.IsAny<Stream>(), It.IsAny<string>(),
+                It.IsAny<Func<IReadOnlyList<AccountImportFormat>, CancellationToken, Task<AccountImportFormat?>>>(),
+                It.IsAny<Func<AccountImportPasswordRequest, CancellationToken, Task<Result<List<Account>>>>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns((Stream _, string _, Func<IReadOnlyList<AccountImportFormat>, CancellationToken, Task<AccountImportFormat?>> _,
+                Func<AccountImportPasswordRequest, CancellationToken, Task<Result<List<Account>>>> unlock, CancellationToken token) =>
+                unlock(new(false, (_, _) => Task.FromResult(Result.Ok(new List<Account> { account }))), token));
+        var imports = new Mock<IAccountImportService>();
+        imports.Setup(service => service.PreviewNewVaultRestoreAsync(It.IsAny<IReadOnlyList<Account>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Ok(new AccountImportPreview(1, 0, ImportConflictStrategy.SkipExisting) { NewCount = 1 }));
+        imports.Setup(service => service.RestoreBackupWithConflictResolutionAsync(It.IsAny<IReadOnlyList<Account>>(),
+                It.IsAny<Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Ok(new AccountImportOutcome(AccountImportStatus.Completed, Added: 1)));
+        var context = CreateContext(configured: false, documents: documents, exports: exports, imports: imports,
+            passwordValidation: new PasswordValidationService());
+        var model = context.Model;
+        context.Authorization.Setup(service => service.ConfigurePasswordAsync(backupPassword, backupPassword))
+            .Callback(() => { context.State.SetConfiguration(true, PreferredUnlockMethod.Password); context.State.Unlock(); })
+            .ReturnsAsync(AuthorizationResult.Success);
+        context.Settings.Setup(service => service.SaveAsync()).ReturnsAsync(Result.Ok());
+        var view = CreateView(model);
+        var window = new Window { Width = 390, Height = 680, Content = view };
+        window.Styles.Add(new StyleInclude(new Uri("avares://TOTP.Tests.Avalonia.Headless/"))
+        {
+            Source = new Uri("avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml")
+        });
+
+        try
+        {
+            window.Show();
+            await model.InitializeAsync();
+            await model.FinishOnboardingAsync();
+            var password = view.FindControl<FadingDeferredContent>("DeferredEncryptedAccountImportPasswordDialog")!;
+            var confirmation = view.FindControl<FadingDeferredContent>("DeferredImportConfirmation")!;
+            var result = view.FindControl<FadingDeferredContent>("DeferredImportResult")!;
+            var authentication = view.FindControl<FadingDeferredContent>("DeferredQuickUnlockOffer")!;
+            var clockType = typeof(Animatable).Assembly.GetType("Avalonia.Animation.ClockBase", true)!;
+            var clock = Activator.CreateInstance(clockType, nonPublic: true)!;
+            var pulse = clockType.GetMethod("Pulse", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var clockProperty = (AvaloniaProperty)typeof(Animatable)
+                .GetField("ClockProperty", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+            var elapsed = TimeSpan.Zero;
+            var fadedIn = new HashSet<FadingDeferredContent>();
+            var fadedOut = new HashSet<FadingDeferredContent>();
+            foreach (var dialog in new[] { password, confirmation, result, authentication })
+            {
+                dialog.SetValue(clockProperty, clock);
+                dialog.PropertyChanged += (_, change) =>
+                {
+                    if (change.Property == Visual.OpacityProperty && dialog.Opacity is > 0 and < 1)
+                        (dialog.IsRequested ? fadedIn : fadedOut).Add(dialog);
+                };
+            }
+
+            var restoring = model.RestoreInitialBackupAsync();
+            await WaitForAsync(() => password.IsRequested);
+            CompleteFades();
+            Assert.Equal(1, password.Opacity);
+            model.ImportPassword = backupPassword;
+            await model.UnlockImportBackupAsync();
+            await WaitForAsync(() => result.IsRequested && !password.IsRequested);
+            Assert.Empty(model.ImportPassword);
+            Assert.Empty(Assert.Single(password.GetVisualDescendants().OfType<RevealableSecretInput>()).Text);
+            Assert.False(password.IsHitTestVisible);
+            Assert.True(context.State.IsConfigured && context.State.IsUnlocked);
+            Assert.True(model.IsSetupVisible);
+            Assert.False(authentication.IsRequested);
+            Assert.False(confirmation.IsRequested);
+            CompleteFades();
+            Assert.False(password.IsVisible);
+            Assert.False(confirmation.IsVisible);
+            Assert.False(confirmation.IsEnabled);
+
+            await model.DismissImportResultAsync();
+            await restoring.WaitAsync(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken);
+            Assert.True(authentication.IsRequested);
+            Assert.False(model.IsSetupVisible);
+            Assert.False(result.IsHitTestVisible);
+            CompleteFades();
+            Assert.False(result.IsVisible);
+            Assert.Equal(3, fadedIn.Count);
+            Assert.Equal(2, fadedOut.Count);
+
+            void CompleteFades()
+            {
+                // Sample between the endpoints without relying on the render timer.
+                pulse.Invoke(clock, [elapsed]);
+                elapsed += TimeSpan.FromMilliseconds(80);
+                pulse.Invoke(clock, [elapsed]);
+                elapsed += TimeSpan.FromMilliseconds(120);
+                pulse.Invoke(clock, [elapsed]);
+                window.UpdateLayout();
+            }
+        }
+        finally { window.Close(); }
+
+        static async Task WaitForAsync(Func<bool> condition)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(4));
+            while (!condition())
+                await Task.Delay(10, timeout.Token);
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(360, 800, 334, "en")]
     [InlineData(360, 640, 300, "en")]

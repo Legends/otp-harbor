@@ -91,8 +91,6 @@
   <data name="Continue" xml:space="preserve"><value>Continuar</value></data>
   <data name="CopyTimedClear" xml:space="preserve"><value>Copiar con borrado programado</value></data>
   <data name="CopyTimedClearShortcut" xml:space="preserve"><value>Copiar con borrado programado (Ctrl+C)</value></data>
-  <data name="CreatePasswordHeading" xml:space="preserve"><value>Crea tu contraseña maestra</value></data>
-  <data name="CreateVault" xml:space="preserve"><value>Crear caja fuerte protegida</value></data>
   <data name="CurrentPasswordPrompt" xml:space="preserve"><value>Introduce tu contraseña maestra actual para autorizar el cambio.</value></data>
   <data name="CustomIconFiles" xml:space="preserve"><value>Archivos de iconos SVG y PNG</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Eliminar cuenta</value></data>
@@ -258,7 +256,7 @@
   <data name="PasswordPreferred" xml:space="preserve"><value>Se solicitará la contraseña maestra al iniciar. Se conserva la inscripción existente al desbloqueo rápido.</value></data>
   <data name="PasswordRequired" xml:space="preserve"><value>Introduce y confirma una contraseña maestra.</value></data>
   <data name="PasswordSetupFailed" xml:space="preserve"><value>La caja fuerte protegida no se pudo crear de forma segura. No se sustituyeron datos existentes.</value></data>
-  <data name="PasswordSetupHelp" xml:space="preserve"><value>Esta contraseña cifra tu caja fuerte local. OTP Harbor no puede restablecerla si la olvidas, así que elige una que puedas recordar y mantenla en privado.</value></data>
+  <data name="PasswordSetupHelp" xml:space="preserve"><value>Esta contraseña cifra tu caja fuerte local. OTP Harbor no puede restablecerla si la olvidas.</value></data>
   <data name="PasswordVerificationFailed" xml:space="preserve"><value>No se pudo verificar la contraseña maestra.</value></data>
   <data name="ProviderManagedBackupLocation" xml:space="preserve"><value>Última copia: guardada en la ubicación elegida en el proveedor de documentos del sistema.</value></data>
   <data name="QrAccountAdded" xml:space="preserve"><value>Cuenta QR añadida.</value></data>
@@ -500,4 +498,25 @@
   <data name="ConfirmAppPin" xml:space="preserve"><value>Confirmar PIN de la aplicación</value></data>
   <data name="AppPinMismatch" xml:space="preserve"><value>Los PIN no coinciden.</value></data>
   <data name="LinuxQuickUnlockUnavailable" xml:space="preserve"><value>La autenticación segura de Linux requiere una sesión de escritorio que pueda mostrar un diálogo de PolicyKit y un llavero desbloqueado.</value></data>
+  <data name="DesktopOnboardingAddTitle" xml:space="preserve"><value>Añadir cuentas</value></data>
+  <data name="DesktopOnboardingAddIntro" xml:space="preserve"><value>Importa tus cuentas existentes a OTP Harbor.</value></data>
+  <data name="DesktopOnboardingImportFromApp" xml:space="preserve"><value>Importar desde una aplicación</value></data>
+  <data name="DesktopOnboardingImportSources" xml:space="preserve"><value>Google Authenticator, Aegis, 2FAS y más</value></data>
+  <data name="DesktopOnboardingOrganizeTitle" xml:space="preserve"><value>Organizar cuentas</value></data>
+  <data name="DesktopOnboardingWork" xml:space="preserve"><value>Trabajo</value></data>
+  <data name="DesktopOnboardingPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>Seguridad y copias de seguridad</value></data>
+  <data name="DesktopOnboardingSecurityIntro" xml:space="preserve"><value>Protege tus cuentas con cifrado local y copias de seguridad recuperables.</value></data>
+  <data name="DesktopOnboardingPassword" xml:space="preserve"><value>Protección con contraseña maestra</value></data>
+  <data name="DesktopOnboardingVault" xml:space="preserve"><value>Bóveda local cifrada</value></data>
+  <data name="DesktopOnboardingAppearanceIntro" xml:space="preserve"><value>Elige cómo se muestran las cuentas.</value></data>
+  <data name="DesktopOnboardingLayout" xml:space="preserve"><value>Vista de las cuentas</value></data>
+  <data name="DesktopOnboardingCompact" xml:space="preserve"><value>Vista compacta de las cuentas</value></data>
+  <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>Compacta</value></data>
+  <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Cómoda</value></data>
+  <data name="DesktopOnboardingSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>Prueba de 1Password</value></data>
+  <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Continuar a la configuración de la bóveda</value></data>
+  <data name="InitialRestoreIncomplete" xml:space="preserve"><value>Se creó la nueva bóveda, pero la restauración no terminó. Vuelve a intentarlo en Datos y copias de seguridad, en Ajustes.</value></data>
 </root>
