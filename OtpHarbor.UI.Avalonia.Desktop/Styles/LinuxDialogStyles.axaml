@@ -1,0 +1,21 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:controls="using:TOTP.Avalonia.Desktop.Controls">
+    <!-- Some Linux compositors leave owned dialogs without a visible window edge. -->
+    <Style Selector="Border.linux-dialog-outline">
+        <Setter Property="BorderThickness" Value="{DynamicResource DesktopDialogBorderThickness}" />
+    </Style>
+    <Style Selector="Border.linux-dialog-outline, Border.desktop-dialog-outline, Border#ScannerSurface">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushDialogBorderStrong}" />
+    </Style>
+
+    <Style Selector="PopupRoot">
+        <Setter Property="controls:DesktopPopupFrame.UseOpaqueFallback" Value="True" />
+    </Style>
+    <Style Selector="ContextMenu.opaque-popup-frame, MenuFlyoutPresenter.opaque-popup-frame, FlyoutPresenter.opaque-popup-frame, ToolTip.opaque-popup-frame">
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Border.opaque-popup-frame">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+</Styles>

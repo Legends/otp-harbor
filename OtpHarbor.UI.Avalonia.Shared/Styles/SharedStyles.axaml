@@ -168,6 +168,7 @@
                     <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#172033" />
                     <SolidColorBrush x:Key="BrushDialogSurface" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDialogBorder" Color="#A9C3DE" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#70879D" />
                     <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#0B5A91" />
                     <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#F2F3F5" />
                     <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#172033" />
@@ -343,6 +344,7 @@
                     <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#172033" />
                     <SolidColorBrush x:Key="BrushDialogSurface" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDialogBorder" Color="#A9C3DE" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#70879D" />
                     <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#0B5A91" />
                     <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#F2F3F5" />
                     <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#172033" />
@@ -482,6 +484,7 @@
                     <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDialogSurface" Color="#192B52" />
                     <SolidColorBrush x:Key="BrushDialogBorder" Color="#4D6C9A" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#4C78B8" />
                     <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#10243C" />
                     <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#FFFFFF" />
@@ -617,6 +620,7 @@
                     <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDialogSurface" Color="#000000" />
                     <SolidColorBrush x:Key="BrushDialogBorder" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#000000" />
                     <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#FFFFFF" />

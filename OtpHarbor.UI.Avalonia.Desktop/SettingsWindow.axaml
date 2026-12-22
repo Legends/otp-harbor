@@ -19,7 +19,7 @@
     CanResize="True"
     Classes="desktop-frame"
     ShowInTaskbar="False"
-    Topmost="True"
+    Topmost="{OnPlatform Default=True, Linux=False}"
     WindowStartupLocation="Manual">
 
     <Window.KeyBindings>
@@ -808,6 +808,7 @@
                     <TextBlock FontSize="{DynamicResource FontSizeTitle}" FontWeight="Bold" Text="{DynamicResource Settings}" />
                 </Border>
                 <Button
+                    x:Name="CloseSettingsButton"
                     Grid.Column="1"
                     automation:AutomationProperties.Name="{DynamicResource CloseSettings}"
                     Classes="icon"

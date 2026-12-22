@@ -10,65 +10,67 @@
     Width="520"
     WindowDecorations="None"
     Title="{Binding Title}">
-    <Grid Margin="22" RowDefinitions="Auto,Auto" RowSpacing="18">
-        <ScrollViewer
-            x:Name="DialogContentScroll"
-            Grid.Row="0"
-            HorizontalScrollBarVisibility="Disabled"
-            VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="14">
-                <TextBlock Classes="heading" Text="{Binding Title}" TextWrapping="Wrap" />
-                <Border Classes="dialog-message-card">
-                    <TextBlock Text="{Binding Message}" />
-                </Border>
-            </StackPanel>
-        </ScrollViewer>
-        <Grid
-            Grid.Row="1"
-            Classes="dialog-choice-actions"
-            RowDefinitions="Auto,Auto,Auto"
-            RowSpacing="{Binding ActionRowSpacing}"
-            ColumnDefinitions="*,*,*"
-            ColumnSpacing="8">
-            <Button
-                Grid.Column="0"
-                Grid.ColumnSpan="{Binding ActionColumnSpan}"
-                Classes="secondary"
-                automation:AutomationProperties.Name="{Binding CancelText}"
-                Command="{Binding CancelCommand}"
-                IsCancel="True">
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    Text="{Binding CancelText}"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
-            </Button>
-            <Button
-                Grid.Column="{Binding SecondaryColumn}"
-                Grid.Row="{Binding SecondaryRow}"
-                Grid.ColumnSpan="{Binding ActionColumnSpan}"
-                automation:AutomationProperties.Name="{Binding SecondaryText}"
-                Command="{Binding SecondaryCommand}">
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    Text="{Binding SecondaryText}"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
-            </Button>
-            <Button
-                Grid.Column="{Binding PrimaryColumn}"
-                Grid.Row="{Binding PrimaryRow}"
-                Grid.ColumnSpan="{Binding ActionColumnSpan}"
-                Classes="primary"
-                automation:AutomationProperties.Name="{Binding PrimaryText}"
-                Command="{Binding PrimaryCommand}"
-                IsDefault="True">
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    Text="{Binding PrimaryText}"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
-            </Button>
+    <Border Classes="linux-dialog-outline">
+        <Grid Margin="22" RowDefinitions="Auto,Auto" RowSpacing="18">
+            <ScrollViewer
+                x:Name="DialogContentScroll"
+                Grid.Row="0"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="14">
+                    <TextBlock Classes="heading" Text="{Binding Title}" TextWrapping="Wrap" />
+                    <Border Classes="dialog-message-card">
+                        <TextBlock Text="{Binding Message}" />
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+            <Grid
+                Grid.Row="1"
+                Classes="dialog-choice-actions"
+                RowDefinitions="Auto,Auto,Auto"
+                RowSpacing="{Binding ActionRowSpacing}"
+                ColumnDefinitions="*,*,*"
+                ColumnSpacing="8">
+                <Button
+                    Grid.Column="0"
+                    Grid.ColumnSpan="{Binding ActionColumnSpan}"
+                    Classes="secondary"
+                    automation:AutomationProperties.Name="{Binding CancelText}"
+                    Command="{Binding CancelCommand}"
+                    IsCancel="True">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Text="{Binding CancelText}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </Button>
+                <Button
+                    Grid.Column="{Binding SecondaryColumn}"
+                    Grid.Row="{Binding SecondaryRow}"
+                    Grid.ColumnSpan="{Binding ActionColumnSpan}"
+                    automation:AutomationProperties.Name="{Binding SecondaryText}"
+                    Command="{Binding SecondaryCommand}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Text="{Binding SecondaryText}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </Button>
+                <Button
+                    Grid.Column="{Binding PrimaryColumn}"
+                    Grid.Row="{Binding PrimaryRow}"
+                    Grid.ColumnSpan="{Binding ActionColumnSpan}"
+                    Classes="primary"
+                    automation:AutomationProperties.Name="{Binding PrimaryText}"
+                    Command="{Binding PrimaryCommand}"
+                    IsDefault="True">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Text="{Binding PrimaryText}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </Button>
+            </Grid>
         </Grid>
-    </Grid>
+    </Border>
 </Window>

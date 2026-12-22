@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using TOTP.Avalonia.Desktop.Controls;
 
 namespace TOTP.Avalonia.Desktop.Dialogs;
 
@@ -9,6 +10,7 @@ public partial class CameraScannerDialogWindow : Window
     public CameraScannerDialogWindow()
     {
         InitializeComponent();
+        DesktopWindowFrame.Attach(this, ScannerSurface);
         Opened += (_, _) => OpenQrImageButton.Focus();
     }
 

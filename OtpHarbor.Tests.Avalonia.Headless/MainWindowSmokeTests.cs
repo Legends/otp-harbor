@@ -2430,9 +2430,10 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(window.TryFindResource("DesktopDialogBorderThickness", theme, out var themeOutline));
                 Assert.Equal(Assert.IsType<Thickness>(themeOutline), frame.BorderThickness);
                 Assert.Equal(window.CornerRadius, frame.CornerRadius);
-                Assert.Equal(
-                    theme == ThemeVariant.Dark ? Color.Parse("#4D6C9A") : Color.Parse("#A9C3DE"),
-                    Assert.IsType<SolidColorBrush>(frame.BorderBrush).Color);
+                var borderBrushKey = OperatingSystem.IsLinux() ? "BrushDialogBorderStrong" : "BrushDialogBorder";
+                Assert.True(window.TryFindResource(borderBrushKey, theme, out var themeBorder));
+                Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(themeBorder).Color,
+                    Assert.IsAssignableFrom<ISolidColorBrush>(frame.BorderBrush).Color);
                 var glyph = Assert.IsAssignableFrom<Geometry>(trash.RenderedGeometry);
                 var glyphCenter = trash.TranslatePoint(glyph.Bounds.Center, badge);
                 Assert.NotNull(glyphCenter);
@@ -3664,7 +3665,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.True(window.Height <= screen.WorkingArea.Height / scale * .8);
             Assert.Equal(WindowStartupLocation.Manual, window.WindowStartupLocation);
             Assert.InRange(Math.Abs(window.Position.Y + window.Height * scale / 2 - (screen.WorkingArea.Y + screen.WorkingArea.Height / 2.0)), 0, 1);
-            Assert.True(window.Topmost);
+            Assert.Equal(!OperatingSystem.IsLinux(), window.Topmost);
             Assert.Equal(WindowDecorations.None, window.WindowDecorations);
             Assert.Empty(window.GetVisualDescendants().OfType<ProductTitleBar>());
             var settingsTabs = Assert.Single(

@@ -5,19 +5,21 @@ using Microsoft.Extensions.Logging;
 
 namespace TOTP.Platform.Linux.Security;
 
-// pkcheck delegates the prompt to the user's registered desktop agent.
 public sealed class LinuxSystemAuthentication(ILogger<LinuxSystemAuthentication> logger) : ILinuxPamAuthenticationRuntime
 {
     public const string Action = "io.github.legends.otp-harbor.unlock";
+    private readonly bool _isFlatpak = OperatingSystem.IsLinux() && File.Exists("/.flatpak-info");
     public bool IsPlatformSupported => OperatingSystem.IsLinux();
-    public bool IsConfigured => IsPlatformSupported && File.Exists("/usr/bin/pkcheck") &&
-        File.Exists("/usr/share/polkit-1/actions/io.github.legends.otp-harbor.policy");
+    public bool IsConfigured => IsPlatformSupported && (_isFlatpak
+        ? FlatpakPolicyKit.IsConfigured
+        : File.Exists("/usr/bin/pkcheck") && File.Exists("/usr/share/polkit-1/actions/io.github.legends.otp-harbor.policy"));
 
     public async Task<LinuxPamAuthenticationStatus> AuthenticateAsync(CancellationToken cancellationToken = default)
     {
         if (!IsConfigured) return LinuxPamAuthenticationStatus.NotConfigured;
         try
         {
+            if (_isFlatpak) return await FlatpakPolicyKit.AuthenticateAsync(cancellationToken);
             var subject = await GetSubjectAsync(cancellationToken);
             return await RequireChallengeAsync(interactive => CheckAsync(subject, interactive, cancellationToken));
         }
@@ -52,6 +54,7 @@ public sealed class LinuxSystemAuthentication(ILogger<LinuxSystemAuthentication>
 
     internal async Task<bool> IsChallengeAvailableAsync(CancellationToken cancellationToken)
     {
+        if (_isFlatpak) return await FlatpakPolicyKit.IsChallengeAvailableAsync(cancellationToken);
         var subject = await GetSubjectAsync(cancellationToken);
         return await CheckAsync(subject, interactive: false, cancellationToken) == 2;
     }

@@ -7,5 +7,7 @@
     Width="520" MaxHeight="640" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
     Classes="dialog" Background="{DynamicResource BrushDialogSurface}"
     WindowDecorations="None" WindowStartupLocation="CenterOwner">
-    <controls:ImportResultPanel x:Name="ResultPanel" />
+    <Border Classes="linux-dialog-outline">
+        <controls:ImportResultPanel x:Name="ResultPanel" />
+    </Border>
 </Window>

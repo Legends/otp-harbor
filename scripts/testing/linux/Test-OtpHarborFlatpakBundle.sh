@@ -2,15 +2,25 @@
 set -euo pipefail
 
 if [[ ${1:-} == --help ]]; then
-    printf 'Usage: bash %s BUNDLE [--lint]\n' "${BASH_SOURCE[0]}"
+    printf 'Usage: bash %s BUNDLE [--lint] [--system-authentication]\n' "${BASH_SOURCE[0]}"
     exit 0
 fi
-if (( $# < 1 || $# > 2 )) || [[ ! -f "$1" || ( $# == 2 && $2 != --lint ) ]]; then
-    printf 'Provide a Flatpak bundle and optionally --lint. See --help.\n' >&2
+if (( $# < 1 )) || [[ ! -f "$1" ]]; then
+    printf 'Provide a Flatpak bundle. See --help.\n' >&2
     exit 2
 fi
 
 bundle=$(realpath -- "$1")
+shift
+lint=false
+system_authentication=false
+for option in "$@"; do
+    case "$option" in
+        --lint) lint=true ;;
+        --system-authentication) system_authentication=true ;;
+        *) printf 'Unknown option %s. See --help.\n' "$option" >&2; exit 2 ;;
+    esac
+done
 app=io.github.legends.otp-harbor
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
@@ -48,7 +58,7 @@ if [[ -e "$files/bin/secret-tool" || -L "$files/bin/secret-tool" ]]; then
     exit 1
 fi
 
-python3 - "$app" "$checkout" "$desktop" "$metainfo" "$icon" <<'PY'
+python3 - "$app" "$checkout" "$desktop" "$metainfo" "$icon" "$system_authentication" <<'PY'
 import configparser
 import json
 import struct
@@ -56,18 +66,23 @@ import sys
 from pathlib import Path
 from xml.etree import ElementTree
 
-app, checkout, desktop, metainfo, icon = sys.argv[1:]
+app, checkout, desktop, metainfo, icon, system_authentication = sys.argv[1:]
 root = Path(checkout)
 metadata = configparser.ConfigParser(interpolation=None)
+metadata.optionxform = str
 metadata.read(root / "metadata", encoding="utf-8")
 context = dict(metadata["Context"])
 sockets = set(context.pop("sockets").strip(";").split(";"))
 # Older Flatpak emits x11 alongside fallback-x11 in the exported metadata.
 if sockets - {"x11"} != {"wayland", "fallback-x11"} or context != {"shared": "ipc;", "devices": "dri;"}:
     raise SystemExit("Bundle context differs from the upstream permission policy.")
-for section in ("Session Bus Policy", "System Bus Policy", "Environment"):
+for section in ("Session Bus Policy", "Environment"):
     if section in metadata and metadata[section]:
         raise SystemExit(f"Unexpected Flatpak overrides in [{section}].")
+expected_system_bus = {"org.freedesktop.PolicyKit1": "talk"} if system_authentication == "true" else {}
+system_bus = dict(metadata["System Bus Policy"]) if "System Bus Policy" in metadata else {}
+if system_bus != expected_system_bus:
+    raise SystemExit("Bundle system bus access differs from the requested PolicyKit mode.")
 if metadata["Application"]["name"] != app or metadata["Application"]["command"] != "otp-harbor":
     raise SystemExit("Incorrect Flatpak app ID or launcher.")
 
@@ -91,7 +106,7 @@ PY
 
 desktop-file-validate "$desktop"
 appstreamcli validate --no-net --pedantic "$metainfo"
-if [[ ${2:-} == --lint ]]; then
+if [[ $lint == true ]]; then
     flatpak run --command=flatpak-builder-lint --filesystem="$scratch:ro" org.flatpak.Builder appstream "$metainfo"
 fi
 printf 'Verified %s at %s\n' "$ref" "$commit"

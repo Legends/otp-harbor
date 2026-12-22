@@ -25,6 +25,18 @@ public sealed class LinuxAuthenticationRuntimeTests
     }
 
     [Theory]
+    [InlineData(true, false, false, false, 0)]
+    [InlineData(false, true, false, false, 2)]
+    [InlineData(false, false, false, false, 1)]
+    [InlineData(false, false, true, false, 3)]
+    [InlineData(true, false, false, true, 1)]
+    [InlineData(true, true, false, false, 1)]
+    public void FlatpakPolkit_MapsHostResult(bool authorized, bool challenge, bool dismissed, bool temporary, int expected)
+    {
+        Assert.Equal(expected, FlatpakPolicyKit.GetCheckResult(authorized, challenge, dismissed, temporary));
+    }
+
+    [Theory]
     [InlineData(3, 0)]
     [InlineData(1, 19)]
     [InlineData(2, 19)]

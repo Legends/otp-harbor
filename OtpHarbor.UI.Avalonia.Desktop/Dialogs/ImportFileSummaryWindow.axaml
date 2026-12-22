@@ -4,5 +4,7 @@
     x:DataType="import:AuthenticatorImportViewModel" Classes="dialog" Title="{Binding Title}"
     Width="520" MaxHeight="640" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
     Background="{DynamicResource BrushDialogSurface}" WindowDecorations="None" WindowStartupLocation="CenterOwner">
-    <controls:ImportFileSummaryPanel x:Name="SummaryPanel" />
+    <Border Classes="linux-dialog-outline">
+        <controls:ImportFileSummaryPanel x:Name="SummaryPanel" />
+    </Border>
 </Window>

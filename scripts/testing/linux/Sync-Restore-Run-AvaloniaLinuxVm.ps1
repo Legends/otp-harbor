@@ -360,27 +360,18 @@ DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet restore \
     --tl:off \
     --verbosity minimal
 
-export DISPLAY="${DISPLAY:-:0}"
 if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "$XDG_RUNTIME_DIR/bus" ]]; then
     export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
 fi
-if [[ -z "${XAUTHORITY:-}" && -f "$HOME/.Xauthority" ]]; then
-    export XAUTHORITY="$HOME/.Xauthority"
-fi
 
-if [[ -z "${XAUTHORITY:-}" || ! -r "$XAUTHORITY" ]]; then
-    xwayland_authority="$(
-        find "$XDG_RUNTIME_DIR" -maxdepth 1 -type f \
-            -name '.mutter-Xwaylandauth.*' -user "$user_id" \
-            -printf '%T@ %p\n' 2>/dev/null |
-            sort -nr |
-            head -n 1 |
-            cut -d ' ' -f 2-
-    )"
-    if [[ -n "$xwayland_authority" ]]; then
-        export XAUTHORITY="$xwayland_authority"
-    fi
+session_environment=$(systemctl --user show-environment)
+if ! grep -Eq '^(DISPLAY|WAYLAND_DISPLAY)=.+' <<<"$session_environment"; then
+    printf 'Sign in to the Ubuntu desktop session before launching OTP Harbor.\n' >&2
+    exit 1
 fi
+while IFS= read -r entry; do
+    case "$entry" in XDG_DATA_HOME=*|XDG_STATE_HOME=*) export "$entry" ;; esac
+done <<<"$session_environment"
 
 source "$target_root/scripts/shared/Build.Common.sh"
 otp_harbor_cached_build "$target_root" 'Linux VM desktop' "$target_root/OtpHarbor.UI.Avalonia.Desktop/bin/$configuration" -- \
@@ -390,9 +381,12 @@ otp_harbor_cached_build "$target_root" 'Linux VM desktop' "$target_root/OtpHarbo
     -p:IncludeSourceRevisionInInformationalVersion=false
 app=$(python3 "$target_root/scripts/testing/linux/register-avalonia-vm-desktop.py" "$configuration" "$DOTNET_ROOT")
 
-printf 'Starting OTP Harbor (%s) on display %s...\n' "$configuration" "$DISPLAY"
+printf 'Starting OTP Harbor (%s) in the Ubuntu desktop session...\n' "$configuration"
+# A display connection alone leaves the process in the SSH login scope,
+# where PolicyKit cannot use the desktop authentication agent for unlock.
 set +e
-"$app"
+systemd-run --user --quiet --collect --wait --service-type=exec --description='OTP Harbor deployed desktop' \
+    --working-directory="$target_root" --setenv="DOTNET_ROOT=$DOTNET_ROOT" "$app"
 app_exit_code=$?
 set -e
 

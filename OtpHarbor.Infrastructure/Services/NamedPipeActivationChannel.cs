@@ -46,14 +46,13 @@ public sealed class NamedPipeActivationListener(string pipeName) : IActivationLi
     private const int MaximumPayloadBytes = 32 * 1024;
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     private readonly CancellationTokenSource _lifetime = new();
-    private bool _started;
+    private Task? _listening;
 
     public void Start(Action<ApplicationActivationRequest> onActivation)
     {
         ArgumentNullException.ThrowIfNull(onActivation);
-        if (_started) throw new InvalidOperationException("The activation listener can only be started once.");
-        _started = true;
-        _ = ListenAsync(onActivation, _lifetime.Token);
+        if (_listening is not null) throw new InvalidOperationException("The activation listener can only be started once.");
+        _listening = ListenAsync(onActivation, _lifetime.Token);
     }
 
     private async Task ListenAsync(
@@ -64,20 +63,20 @@ public sealed class NamedPipeActivationListener(string pipeName) : IActivationLi
         {
             try
             {
-                await using var server = new NamedPipeServerStream(
+                using var server = new NamedPipeServerStream(
                     pipeName,
                     PipeDirection.In,
                     1,
                     PipeTransmissionMode.Byte,
                     PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-                await server.WaitForConnectionAsync(cancellationToken);
+                await server.WaitForConnectionAsync(cancellationToken).ConfigureAwait(false);
                 var header = new byte[6];
-                await server.ReadExactlyAsync(header, cancellationToken);
+                await server.ReadExactlyAsync(header, cancellationToken).ConfigureAwait(false);
                 var payloadLength = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(2));
                 if (payloadLength is < 0 or > MaximumPayloadBytes) continue;
                 var payloadBytes = new byte[payloadLength];
                 if (payloadLength > 0)
-                    await server.ReadExactlyAsync(payloadBytes, cancellationToken);
+                    await server.ReadExactlyAsync(payloadBytes, cancellationToken).ConfigureAwait(false);
                 var payload = payloadLength == 0
                     ? null
                     : StrictUtf8.GetString(payloadBytes);
@@ -101,6 +100,14 @@ public sealed class NamedPipeActivationListener(string pipeName) : IActivationLi
     public void Dispose()
     {
         _lifetime.Cancel();
-        _lifetime.Dispose();
+        try
+        {
+            // Release the socket before the startup coordinator gives another process ownership.
+            _listening?.GetAwaiter().GetResult();
+        }
+        finally
+        {
+            _lifetime.Dispose();
+        }
     }
 }

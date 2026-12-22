@@ -201,7 +201,7 @@ public static class AvaloniaCompositionRoot
         services.AddSingleton<IUiScheduler>(provider =>
             provider.GetRequiredService<AvaloniaUiScheduler>());
         services.AddSingleton<AppLifetime, AvaloniaApplicationLifetime>();
-        services.AddSingleton<IActivationListener>(
+        services.AddSingleton<IActivationListener>(_ =>
             new NamedPipeActivationListener(DesktopInstanceIdentity.PipeName));
         services.AddSingleton<AvaloniaClipboardAccessor>();
         services.AddSingleton<AvaloniaWindowCoordinator>();
