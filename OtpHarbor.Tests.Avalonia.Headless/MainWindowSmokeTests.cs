@@ -2591,7 +2591,8 @@ public sealed partial class MainWindowSmokeTests
             var title = Assert.Single(titleBar.GetVisualDescendants().OfType<TextBlock>());
             Assert.Equal("OTP Harbor", title.Text);
             Assert.True(title.TextLayout.Width <= title.Bounds.Width);
-            var buttons = titleBar.GetVisualDescendants().OfType<Button>().ToArray();
+            var buttons = titleBar.GetVisualDescendants().OfType<Button>()
+                .Where(button => button.IsEffectivelyVisible).ToArray();
             Assert.Equal(2, buttons.Length);
             Assert.Contains("titlebar-minimize", buttons[0].Classes);
             Assert.Contains("titlebar-close", buttons[1].Classes);
@@ -2811,7 +2812,8 @@ public sealed partial class MainWindowSmokeTests
             Assert.All(
                 new Control[] { languageSelector, settingsButton, sortButton },
                 control => Assert.Equal(new Thickness(0), control.Margin));
-            Assert.Equal(2, titleBar.GetVisualDescendants().OfType<Button>().Count());
+            Assert.Equal(2, titleBar.GetVisualDescendants().OfType<Button>()
+                .Count(button => button.IsEffectivelyVisible));
             Assert.Equal(
                 Application.Current!.Resources[AvaloniaStringKeys.Language],
                 AutomationProperties.GetName(languageSelector));
@@ -3451,7 +3453,10 @@ public sealed partial class MainWindowSmokeTests
             var favoriteOrigin = favorite.TranslatePoint(default, row)!.Value;
             Assert.Equal(34, countdown.Bounds.Width, precision: 2);
             Assert.Equal(60, countdown.Maximum);
-            Assert.True(identity.Bounds.Width >= 52);
+            var issuer = Assert.Single(identity.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text == account.Issuer);
+            Assert.True(issuer.IsEffectivelyVisible);
+            Assert.All(issuer.TextLayout.TextLines, line => Assert.False(line.HasCollapsed));
             Assert.True(codeBlock.TextLayout.Width <= codeBlock.Bounds.Width + 1);
             Assert.InRange(codeOrigin.X + codeBlock.Bounds.Width, 0, row.Bounds.Width);
             Assert.Equal(expanded, codeBand.IsEffectivelyVisible);

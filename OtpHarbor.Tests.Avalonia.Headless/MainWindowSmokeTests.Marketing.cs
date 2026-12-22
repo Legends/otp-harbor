@@ -44,13 +44,17 @@ public sealed partial class MainWindowSmokeTests
             host.Content = model;
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            foreach (var name in new[] { "ImportAccountsCard", "BackupsSettingsCard", "AutomaticBackupLocationSection" })
+            var scroll = Named<ScrollViewer>(host, "DataBackupSettingsScroll");
+            Assert.True(Named<Border>(host, "BackupsSettingsCard").IsEffectivelyVisible);
+            foreach (var name in new[] { "ImportAccountsCard", "EncryptedBackupExportPanel", "AutomaticBackupLocationSection" })
             {
                 var control = Named<Control>(host, name);
                 Assert.True(control.IsEffectivelyVisible);
-                var position = control.TranslatePoint(default, window)!.Value;
-                Assert.InRange(position.Y, 0, window.Height);
-                Assert.True(position.Y + control.Bounds.Height <= window.Height);
+                control.BringIntoView();
+                window.UpdateLayout();
+                var position = control.TranslatePoint(default, scroll)!.Value;
+                Assert.InRange(position.Y, -1, scroll.Viewport.Height);
+                Assert.InRange(position.Y + control.Bounds.Height, 0, scroll.Viewport.Height + 1);
             }
             Assert.False(model.IsAutomaticBackupConfigured);
             Assert.Equal(0, backups.ConfigureCalls);
@@ -58,6 +62,8 @@ public sealed partial class MainWindowSmokeTests
             var output = Environment.GetEnvironmentVariable("OTP_HARBOR_MARKETING_OUTPUT");
             if (!string.IsNullOrWhiteSpace(output))
             {
+                scroll.Offset = default;
+                window.UpdateLayout();
                 var directory = Path.Combine(output, dark ? "dark" : "light");
                 Directory.CreateDirectory(directory);
                 var frame = window.FindControl<Border>("SettingsWindowFrame")!;
