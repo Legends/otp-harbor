@@ -1,0 +1,109 @@
+<UserControl
+    x:Class="TOTP.Avalonia.Mobile.Views.UnlockScreenView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:automation="using:Avalonia.Automation"
+    xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:vm="using:TOTP.Avalonia.Mobile.Presentation"
+    x:DataType="vm:MobileShellViewModel"
+    Background="{DynamicResource VaultSetupBackground}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://TOTP.UI.Avalonia.Shared/Styles/VaultSetupTheme.axaml" />
+                <ResourceInclude Source="avares://TOTP.UI.Avalonia.Shared/Styles/UnlockScreenArtwork.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.unlock-primary">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Background" Value="{DynamicResource VaultSetupPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VaultSetupAccent}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button#PasswordUnlockButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource VaultSetupTile}" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        </Style>
+        <ContainerQuery Name="UnlockViewport" Query="max-height:460">
+            <Style Selector="Viewbox#UnlockArtwork"><Setter Property="IsVisible" Value="False" /></Style>
+            <Style Selector="StackPanel.unlock-content"><Setter Property="Margin" Value="16,12" /></Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+    <Grid Container.Name="UnlockViewport" Container.Sizing="Height" ClipToBounds="True">
+        <TemplatedControl Template="{StaticResource UnlockScreenWaves}" IsHitTestVisible="False" />
+        <ScrollViewer x:Name="UnlockScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Classes="unlock-content" MaxWidth="480" Margin="16,36,16,24" Spacing="20">
+                <StackPanel Spacing="8" Margin="4,0">
+                    <TextBlock FontSize="30" FontWeight="Bold" TextWrapping="Wrap" Text="{Binding UnlockTitle}"
+                               automation:AutomationProperties.HeadingLevel="1" />
+                    <TextBlock FontSize="16" Foreground="{DynamicResource BrushTextSecondary}"
+                               TextWrapping="Wrap" Text="{Binding UnlockDescription}" />
+                </StackPanel>
+                <Border Background="{DynamicResource VaultSetupCard}" BorderBrush="{DynamicResource VaultSetupOutline}"
+                        BorderThickness="1" CornerRadius="16" BoxShadow="{DynamicResource ElevationCard}" Padding="12,22">
+                    <Grid>
+                        <StackPanel x:Name="UnlockPasswordForm" Spacing="16" IsVisible="{Binding IsUnlockPasswordEntryVisible}">
+                            <controls:RevealableSecretInput AccessibleName="{Binding MasterPasswordText}"
+                                PlaceholderText="{Binding MasterPasswordText}"
+                                RevealButtonAccessibleName="{Binding RevealPasswordText}"
+                                RevealButtonHelpText="{Binding RevealPasswordHelpText}"
+                                Text="{Binding UnlockPassword, Mode=TwoWay}" />
+                            <Button x:Name="PasswordUnlockButton" Classes="wide primary unlock-primary"
+                                    Command="{Binding UnlockCommand}" Content="{Binding UnlockText}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding !IsUnlockPasswordEntryVisible}">
+                            <Button x:Name="ScreenLockUnlockButton" Classes="wide primary unlock-primary" MinHeight="68"
+                                    Command="{Binding BiometricUnlockCommand}" IsVisible="{Binding IsDeviceCredentialUnlockVisible}"
+                                    automation:AutomationProperties.Name="{Binding PlatformUnlockActionText}">
+                                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12">
+                                    <controls:SymbolIcon Kind="Lock" IconSize="30" VerticalAlignment="Center"
+                                                         Foreground="{DynamicResource BrushOnAccent}" />
+                                    <Border Grid.Column="1" Width="1" Margin="0,3" Background="{DynamicResource BrushOnAccent}" Opacity="0.6" />
+                                    <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding PlatformUnlockActionText}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding InitialDeviceLockDescription}" TextWrapping="Wrap" FontSize="14" FontWeight="Normal" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button x:Name="FingerprintUnlockButton" Classes="wide primary unlock-primary" MinHeight="52"
+                                    Command="{Binding BiometricUnlockCommand}" IsVisible="{Binding IsFingerprintUnlockVisible}"
+                                    automation:AutomationProperties.Name="{Binding PlatformUnlockActionText}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <Path Width="30" Height="30" Stretch="Uniform" Data="{StaticResource UnlockFingerprint}"
+                                          Stroke="{DynamicResource BrushOnAccent}" StrokeThickness="2" StrokeLineCap="Round" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding PlatformUnlockActionText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Button x:Name="UnlockAlternativeButton" Classes="link" HorizontalAlignment="Center" MinHeight="44"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        IsVisible="{Binding IsBiometricUnlockVisible}" Command="{Binding ToggleUnlockPasswordCommand}">
+                    <TextBlock Text="{Binding UnlockAlternativeText}" TextDecorations="Underline" FontSize="16"
+                               Foreground="{DynamicResource VaultSetupAccent}" TextWrapping="Wrap" TextAlignment="Center" />
+                </Button>
+                <Viewbox x:Name="UnlockArtwork" IsHitTestVisible="False" Width="194" Height="184" HorizontalAlignment="Center">
+                    <Grid Width="210" Height="200">
+                        <TemplatedControl Template="{StaticResource UnlockShieldArtwork}" />
+                        <controls:SymbolIcon Kind="Lock" IconSize="40" IsVisible="{Binding IsUnlockPasswordEntryVisible}"
+                                             Foreground="{StaticResource BrushUnlockArtworkGlyph}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,14" />
+                        <Grid IsVisible="{Binding !IsUnlockPasswordEntryVisible}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,14">
+                            <Path Width="62" Height="62" Stretch="Uniform" Data="{StaticResource UnlockFingerprint}"
+                                  Stroke="{StaticResource BrushUnlockArtworkGlyph}" StrokeThickness="3" StrokeLineCap="Round" />
+                            <controls:SymbolIcon Kind="Lock" IconSize="22" IsVisible="{Binding IsDeviceCredentialUnlockVisible}"
+                                                 Foreground="{StaticResource BrushUnlockArtworkGlyph}" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,-12" />
+                        </Grid>
+                    </Grid>
+                </Viewbox>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

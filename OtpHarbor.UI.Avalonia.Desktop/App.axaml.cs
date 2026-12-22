@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Microsoft.Extensions.DependencyInjection;
 using TOTP.Avalonia.Shared.Appearance;
 using TOTP.Avalonia.Desktop.Platform;
@@ -23,6 +24,8 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        if (OperatingSystem.IsLinux())
+            Styles.Add((IStyle)AvaloniaXamlLoader.Load(new Uri("avares://TOTP.UI.Avalonia.Desktop/Styles/LinuxDialogStyles.axaml")));
     }
 
     public override void OnFrameworkInitializationCompleted()

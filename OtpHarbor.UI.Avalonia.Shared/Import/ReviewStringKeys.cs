@@ -86,6 +86,10 @@ public static class ReviewStringKeys
     public const string StepImport = global::TOTP.Localization.CommonStringKeys.ImportReviewStepImport;
     public const string EarlierExport = global::TOTP.Localization.CommonStringKeys.ImportReviewEarlierExport;
     public const string EarlierDescription = global::TOTP.Localization.CommonStringKeys.ImportReviewEarlierDescription;
+    public const string NewVaultBackupTitle = global::TOTP.Localization.CommonStringKeys.ImportReviewNewVaultBackupTitle;
+    public const string NewVaultBackupDescription = global::TOTP.Localization.CommonStringKeys.ImportReviewNewVaultBackupDescription;
+    public const string EarlierBackupMatch = global::TOTP.Localization.CommonStringKeys.ImportReviewEarlierBackupMatch;
+    public const string EarlierBackupMatchDescription = global::TOTP.Localization.CommonStringKeys.ImportReviewEarlierBackupMatchDescription;
     public static string Category(ImportReviewCategory category) => category switch
     {
         ImportReviewCategory.All => All, ImportReviewCategory.Ready => Ready, ImportReviewCategory.Conflicts => Conflicts,
@@ -98,6 +102,7 @@ public static class ReviewStringKeys
     public static IReadOnlyList<string> AllKeys { get; } =
     [
         ExcludedTrashed, BackupChoicesHelp, ImportNewOne, ImportNewMany, OnlyDuplicates, EarlierExport, EarlierDescription,
+        NewVaultBackupTitle, NewVaultBackupDescription, EarlierBackupMatch, EarlierBackupMatchDescription,
         StepSource, StepExport, StepReview, StepImport, ExcludedNonOtp, Changes, FieldIssuer, FieldAccount, FieldSecret,
         FieldAlgorithm, FieldDigits, FieldPeriod, FieldFavorite, FieldGroups, Breadcrumb, Title, Description, Summary, Total,
         Ready, Conflicts, Duplicates, Unsupported, Invalid, All, ImportCount, ImportOne, Unresolved, UnresolvedOne,

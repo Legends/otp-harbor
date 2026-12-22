@@ -1,0 +1,78 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Moq;
+using TOTP.Avalonia.Desktop.Dialogs;
+using TOTP.Avalonia.Desktop.Platform;
+using TOTP.Avalonia.Shared.Controls;
+using TOTP.Avalonia.Shared.Import;
+using TOTP.Infrastructure.Services;
+using TOTP.Localization;
+
+namespace TOTP.Tests.Avalonia.Headless;
+
+public sealed class ImportResultWindowTests
+{
+    [AvaloniaTheory]
+    [InlineData(384, 340, 3, "de")]
+    [InlineData(900, 760, 6, "fr")]
+    public async Task DesktopImportResult_UsesSharedMetricsAndKeepsCloseReachable(
+        int width, int height, int columns, string locale)
+    {
+        var culture = CultureInfo.GetCultureInfo(locale);
+        var catalog = new LocalizationCatalog();
+        var result = new ImportResultPresentation(new ImportResultSummary(12, 3, 2, 4, 5, 1)
+        {
+            SkippedDuplicateEntries = 2,
+            SkippedExistingConflicts = 1,
+            SkippedByReview = 2
+        },
+            key => catalog.Get(key, culture), culture);
+        var owner = new Window { Width = width, Height = height };
+        var windows = new AvaloniaWindowCoordinator();
+        windows.RegisterMainWindow(owner);
+        var dialogs = new AvaloniaDialogService(windows, new AvaloniaActivityMonitor(Mock.Of<IActivityHeartbeat>()));
+        ImportResultWindow? dialog = null;
+        try
+        {
+            owner.Show();
+            var showing = dialogs.ShowImportResultAsync(result, TestContext.Current.CancellationToken);
+            Dispatcher.UIThread.RunJobs();
+            dialog = Assert.IsType<ImportResultWindow>(windows.CurrentActivationTarget);
+            dialog.UpdateLayout();
+            var panel = Assert.Single(dialog.GetVisualDescendants().OfType<ImportResultPanel>());
+            var metrics = Assert.Single(panel.GetVisualDescendants().OfType<UniformGrid>());
+            Assert.Equal(columns, metrics.Columns);
+            Assert.Equal(6, metrics.Children.Count);
+            Assert.Equal(new[] { "12", "3", "2", "4", "5", "1" },
+                metrics.Children.Select(cell => cell.GetVisualDescendants().OfType<TextBlock>().Last().Text));
+            Assert.Equal(SymbolIconKind.Warning, panel.FindControl<SymbolIcon>("ImportResultStatusIcon")!.Kind);
+            var reasons = panel.FindControl<TextBlock>("ImportResultSkippedDetails")!;
+            Assert.True(reasons.IsEffectivelyVisible);
+            Assert.Equal(string.Join(Environment.NewLine,
+                string.Format(culture, catalog.Get(CommonStringKeys.ImportResultSkippedDuplicateEntries, culture), 2),
+                string.Format(culture, catalog.Get(CommonStringKeys.ImportResultSkippedExistingConflicts, culture), 1),
+                string.Format(culture, catalog.Get(CommonStringKeys.ImportResultSkippedByReview, culture), 2)), reasons.Text);
+            reasons.BringIntoView();
+            dialog.UpdateLayout();
+            var close = panel.FindControl<Button>("ImportResultCloseButton")!;
+            var closeOrigin = close.TranslatePoint(default, dialog)!.Value;
+            Assert.InRange(closeOrigin.Y, 0, dialog.Bounds.Height - close.Bounds.Height + 1);
+            Assert.True(close.Bounds.Height >= 48);
+            Assert.Equal(VerticalAlignment.Center, close.VerticalContentAlignment);
+            close.Command!.Execute(null);
+            await showing;
+            Assert.False(dialog.IsVisible);
+        }
+        finally
+        {
+            if (dialog?.IsVisible == true) dialog.Close();
+            owner.Close();
+        }
+    }
+}

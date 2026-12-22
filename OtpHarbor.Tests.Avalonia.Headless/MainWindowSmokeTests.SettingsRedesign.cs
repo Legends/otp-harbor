@@ -23,6 +23,37 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed partial class MainWindowSmokeTests
 {
+    [AvaloniaFact]
+    public void Appearance_AccountLayoutChoicesSwitchBetweenCompactAndExpanded()
+    {
+        var window = new SettingsWindow { Width = 520, Height = 480 };
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        using var settings = new SettingsPageViewModel(new TestSettingsService(), localization);
+        try
+        {
+            window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
+            window.Show();
+            Named<TabControl>(window, "SettingsCategories").SelectedIndex = 0;
+            Named<ContentControl>(window, "AppearanceSettingsHost").Content = settings;
+            window.UpdateLayout();
+            var compact = Named<RadioButton>(window, "AppearanceCompactLayoutChoice");
+            var expanded = Named<RadioButton>(window, "AppearanceExpandedLayoutChoice");
+            Assert.True(compact.IsChecked);
+            Assert.False(expanded.IsChecked);
+
+            expanded.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+            Assert.False(settings.UseCompactAccountLayout);
+            Assert.False(compact.IsChecked);
+            compact.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+            Assert.True(settings.UseCompactAccountLayout);
+            Assert.False(expanded.IsChecked);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(520, 480)]
     [InlineData(960, 820)]

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
@@ -13,6 +14,8 @@ using FluentResults;
 using Moq;
 using SkiaSharp;
 using TOTP.Avalonia.Mobile.Platform;
+using TOTP.Avalonia.Shared.Controls;
+using TOTP.Localization;
 using TOTP.Core.Models;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Core.Services.Models;
@@ -42,13 +45,13 @@ public sealed partial class NativeStartupSplashTests
         var imports = new Mock<IAccountImportService>();
         imports.Setup(service => service.ImportWithConflictResolutionAsync(It.IsAny<IReadOnlyList<Account>>(),
                 It.IsAny<Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Ok(new AccountImportOutcome(AccountImportStatus.Completed, added, 35, 7)));
+            .ReturnsAsync(Result.Ok(new AccountImportOutcome(AccountImportStatus.Completed, added + 2, 35, 7) { KeptBoth = 2, Unchanged = 4 }));
         var context = CreateContext(culture: culture, documents: documents, exports: exports, imports: imports);
         context.Settings.Setup(service => service.SaveAsync()).ReturnsAsync(Result.Ok());
         await context.Model.InitializeAsync();
         await context.Model.ShowSettingsAsync();
         await context.Model.ImportAccountFileAsync();
-        Assert.True(context.Model.IsFileImportResult);
+        Assert.True(context.Model.IsImportResultVisible);
         var view = CreateView(context.Model);
         var window = new Window { Width = width, Height = height, Content = view,
             RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
@@ -60,7 +63,7 @@ public sealed partial class NativeStartupSplashTests
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             var surface = Assert.Single(view.GetVisualDescendants().OfType<Border>(), control => control.Name == "ImportResultDialogSurface");
-            var summary = Assert.Single(surface.GetVisualDescendants().OfType<Border>(), control => control.Name == "FileImportResultSummary");
+            var summary = Assert.Single(surface.GetVisualDescendants().OfType<Border>(), control => control.Name == "ImportResultSummary");
             var done = Assert.Single(surface.GetVisualDescendants().OfType<Button>());
             var doneOrigin = done.TranslatePoint(default, window)!.Value;
             Assert.InRange(doneOrigin.Y, 0, height - done.Bounds.Height);
@@ -68,28 +71,27 @@ public sealed partial class NativeStartupSplashTests
             Assert.True(done.Bounds.Width >= summary.Bounds.Width - 1);
             Assert.Equal(VerticalAlignment.Center, done.VerticalContentAlignment);
             var doneLabel = Assert.Single(done.GetVisualDescendants().OfType<TextBlock>());
-            Assert.Equal(context.Model.ImportResultDismissText, doneLabel.Text);
-            var rowGrid = Assert.IsType<Grid>(summary.Child);
-            foreach (var (row, label, count) in new[]
+            Assert.Equal(context.Model.ImportResult!.CloseText, doneLabel.Text);
+            Assert.Single(surface.GetVisualDescendants().OfType<ImportResultPanel>());
+            var metrics = Assert.Single(summary.GetVisualDescendants().OfType<UniformGrid>());
+            var expected = new[] { added.ToString("N0", CultureInfo.GetCultureInfo(culture)), "35", "2", "4", "3", "0" };
+            Assert.Equal(6, metrics.Children.Count);
+            for (var index = 0; index < expected.Length; index++)
             {
-                (0, context.Model.ImportAccountsAddedText, added.ToString("N0", CultureInfo.GetCultureInfo(culture))),
-                (2, context.Model.ImportAccountsOverwrittenText, "35"),
-                (4, context.Model.ImportAccountsUnchangedText, "7")
-            })
-            {
-                var title = Assert.Single(rowGrid.Children.OfType<TextBlock>(), value => Grid.GetRow(value) == row && Grid.GetColumn(value) == 0);
-                var number = Assert.Single(rowGrid.Children.OfType<TextBlock>(), value => Grid.GetRow(value) == row && Grid.GetColumn(value) == 1);
-                Assert.Equal(label, title.Text);
-                Assert.Equal(count, number.Text);
-                Assert.True(title.Bounds.Right < number.Bounds.Left);
-                Assert.True(title.Bounds.Height >= title.TextLayout.Height - 1);
-                Assert.True(number.Bounds.Right <= rowGrid.Bounds.Width + 1);
+                var cell = metrics.Children[index].GetVisualDescendants().OfType<TextBlock>().ToArray();
+                Assert.Equal(context.Model.ImportResult!.Metrics[index].Label, cell[0].Text);
+                Assert.Equal(expected[index], cell[1].Text);
+                Assert.All(cell, text =>
+                {
+                    Assert.True(text.Bounds.Width >= text.TextLayout.Width - 1);
+                    Assert.True(text.Bounds.Height >= text.TextLayout.Height - 1);
+                });
             }
             var body = Assert.Single(surface.GetVisualDescendants().OfType<ScrollViewer>());
             body.ScrollToEnd();
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
-            var lastCount = rowGrid.Children.OfType<TextBlock>().Single(value => value.Name == "ImportAccountsUnchangedCount");
+            var lastCount = metrics.Children[^1].GetVisualDescendants().OfType<TextBlock>().Last();
             var lastOrigin = lastCount.TranslatePoint(default, body)!.Value;
             Assert.True(lastOrigin.Y >= 0 && lastOrigin.Y + lastCount.Bounds.Height <= body.Bounds.Height + 1);
             body.ScrollToHome();
@@ -114,15 +116,15 @@ public sealed partial class NativeStartupSplashTests
             await context.Model.SelectLanguageAsync(nextCulture);
             window.UpdateLayout();
             Assert.Equal(nextCulture, context.Preferences.CultureName);
-            Assert.Equal(added.ToString("N0", CultureInfo.GetCultureInfo(nextCulture)), context.Model.ImportAccountsAddedCount);
-            Assert.Equal(context.Model.ImportAccountsAddedCount, rowGrid.Children.OfType<TextBlock>().Single(value => value.Name == "ImportAccountsAddedCount").Text);
-            Assert.Equal(context.Model.ImportAccountsAddedText, rowGrid.Children.OfType<TextBlock>().Single(value => Grid.GetRow(value) == 0 && Grid.GetColumn(value) == 0).Text);
-            Assert.Equal(context.Model.ImportResultDismissText, doneLabel.Text);
+            Dispatcher.UIThread.RunJobs();
+            var firstMetric = metrics.Children[0].GetVisualDescendants().OfType<TextBlock>().ToArray();
+            Assert.Equal(added.ToString("N0", CultureInfo.GetCultureInfo(nextCulture)), firstMetric[1].Text);
+            Assert.Equal(new LocalizationCatalog().Get(CommonStringKeys.ImportResultAdded, CultureInfo.GetCultureInfo(nextCulture)), firstMetric[0].Text);
+            Assert.Equal(context.Model.ImportResult!.CloseText, doneLabel.Text);
             done.Command!.Execute(null);
             Dispatcher.UIThread.RunJobs();
-            Assert.False(context.Model.IsQrImportResultVisible);
-            Assert.False(context.Model.IsFileImportResult);
-            Assert.Equal("0", context.Model.ImportAccountsAddedCount);
+            Assert.False(context.Model.IsImportResultVisible);
+            Assert.Null(context.Model.ImportResult);
         }
         finally { window.Close(); }
     }

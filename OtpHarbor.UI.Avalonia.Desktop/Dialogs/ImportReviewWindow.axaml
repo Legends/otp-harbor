@@ -3,5 +3,7 @@
     xmlns:review="using:TOTP.Avalonia.Shared.Import" xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
     x:DataType="review:ImportReviewViewModel" Width="1240" Height="800" MinWidth="360" MinHeight="540"
     Background="{DynamicResource BrushBackground}" Title="{Binding Title}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-    <controls:ImportReviewPanel />
+    <Border Classes="linux-dialog-outline">
+        <controls:ImportReviewPanel />
+    </Border>
 </Window>

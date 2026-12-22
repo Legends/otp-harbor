@@ -80,6 +80,17 @@ accounts between a phone and laptop; organizing generic account cards into group
 protected folders; importing a local pack of generic account icons; and quick unlock with a
 fingerprint, secure vault, and key.
 
+The December 2026 redesign uses separate light and dark JPEGs for the Adding accounts
+and Security and backups slides on desktop and mobile. The desktop JPEGs are crops
+from illustrations supplied by the maintainer. The mobile variants include artwork
+based on a maintainer-supplied reference for the Adding accounts slide. The eight
+JPEGs were visually reviewed for third-party marks and personal data. Desktop
+Organizing accounts uses the previously reviewed shared PNGs with generic account
+tiles and folders.
+
+The Android import review uses three XML drawables made from geometric primitives
+for its chevron, information icon, and switch track.
+
 ## Language flags
 
 `en.png` and `de.png` were rendered inside the project workspace on 2026-08-29 from geometric primitives. `fr.png` and `es.png` were rendered on 2026-09-03 by [`Generate-AdditionalLanguageFlags.ps1`](../../scripts/assets/Generate-AdditionalLanguageFlags.ps1), also from geometric primitives. They do not derive from downloaded image files:
@@ -225,6 +236,14 @@ account data. They are retained solely to exercise the offline Google Authentica
 | `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png` | `66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4` |
 | `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
 | `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app.ico` | `7a71a423982499c438177e3b58126f003c3ece9a66cb2b91c07dc50a812ab81e` |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg` | `397306b7e7e11b6ba3b9a5a5ef3dba5430015d4e4bb96347e3d4b9c49590cc6c` |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/adding-light.jpg` | `0e733db66c942e6c24485e375282e0c0bc2f524afb2b0d0034c53c83d67ffe16` |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg` | `aa6af6d963fce0fb1a03daa167756e63597a193bed74e4f7b2e9cbdabd1725c0` |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/security-light.jpg` | `b92e7303028fc02979edec2c025ca8a2c57e5b5d482132d42694e2be17dc91cf` |
+| `OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/adding-dark.jpg` | `110c3dfc4c692526ebbd072411dcbb450b4ba2ccbc196d5e4313cede850b2188` |
+| `OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/adding-light.jpg` | `3dc7a98e97d4c9c1a6778675374a0d7e9a19cc6eabb5d3687baafec5c00d569e` |
+| `OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/security-dark.jpg` | `230c7308fbc60052bf16629b543577b9111ddda7494aeb897696500563039fd2` |
+| `OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/security-light.jpg` | `41190a5a7aa428f5fae152d2c1eade0c378edbcb61fd6184a26933244c232b73` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/en.png` | `1c2bcc20e5985e5f03a3a440f198b5d08a4ac609e9cebba00b639b0e50fba8fc` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/de.png` | `2c8f253f3401d18df0a47bd7906102cf78ea7e4a2caac9e4c6f4efebc906de0a` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png` | `b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340` |

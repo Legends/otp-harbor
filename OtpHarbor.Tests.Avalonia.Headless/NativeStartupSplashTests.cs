@@ -339,7 +339,8 @@ public sealed partial class NativeStartupSplashTests : IDisposable
         Mock<IMobileDocumentService>? documents = null, Mock<IExportService>? exports = null,
         Mock<IAccountImportService>? imports = null, IMobileQrScanner? qrScanner = null,
         IQrPayloadValidator? qrValidator = null, IQrAccountImportService? qrImport = null,
-        IMobileAccountLayoutPreference? accountLayoutPreference = null)
+        IMobileAccountLayoutPreference? accountLayoutPreference = null, IAppearanceSettingsService? appearance = null,
+        IPasswordValidationService? passwordValidation = null)
     {
         var state = new AuthorizationState();
         state.SetConfiguration(configured, method);
@@ -356,12 +357,13 @@ public sealed partial class NativeStartupSplashTests : IDisposable
         var snapshots = new Mock<IAccountListSnapshotService>();
         snapshots.Setup(service => service.LoadAsync()).ReturnsAsync(Result.Ok(CreateSnapshot()));
         var model = new MobileShellViewModel(authorization.Object,
-            Mock.Of<IPasswordValidationService>(), Mock.Of<IAccountManager>(), Mock.Of<IAccountTotpService>(),
+            passwordValidation ?? Mock.Of<IPasswordValidationService>(), Mock.Of<IAccountManager>(), Mock.Of<IAccountTotpService>(),
             Mock.Of<IAsyncClipboardService>(), qrScanner ?? Mock.Of<IMobileQrScanner>(), qrValidator ?? Mock.Of<IQrPayloadValidator>(),
             qrImport ?? Mock.Of<IQrAccountImportService>(), Mock.Of<IAccountQrCodeService>(), Mock.Of<IMobileQrImageFactory>(),
             documents?.Object ?? Mock.Of<IMobileDocumentService>(), exports?.Object ?? Mock.Of<IExportService>(), imports?.Object ?? Mock.Of<IAccountImportService>(),
             settings.Object, Mock.Of<IPlatformApplicationPaths>(), new MobileStringCatalog(CultureInfo.GetCultureInfo(culture)),
-            TimeProvider.System, accountListSnapshots: snapshots.Object, accountLayoutPreference: accountLayoutPreference);
+            TimeProvider.System, accountListSnapshots: snapshots.Object, accountLayoutPreference: accountLayoutPreference,
+            appearanceSettingsService: appearance);
         model.DeferAutomaticBiometricUnlockUntilStartupSurfaceReady();
         _models.Add(model);
         return new Context(model, state, authorization, settings, preferences, snapshots);

@@ -14,29 +14,31 @@
     WindowDecorations="None"
     WindowStartupLocation="CenterOwner"
     Title="{Binding Title}">
-    <Grid RowDefinitions="Auto,*">
-        <controls:ProductTitleBar
-            ShowIcon="False"
-            TitlePadding="8,0,0,0"
-            Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
-        <Grid Grid.Row="1" Margin="12" RowDefinitions="*,Auto">
-            <Border
-            Background="{DynamicResource BrushQrBackground}"
-            BorderBrush="{DynamicResource BrushBorder}"
-            BorderThickness="1"
-            CornerRadius="6"
-            Padding="12">
-            <Image
-                automation:AutomationProperties.Name="{DynamicResource GeneratedQr}"
-                Source="{Binding Image}"
-                Stretch="Uniform" />
-        </Border>
-            <shared:ValidationMessage
-                Grid.Row="1"
-                Margin="0,8,0,0"
-                Severity="Warning"
-                Text="{DynamicResource QrPrivacyNotice}"
-                TextAlignment="Center" />
+    <Border Classes="linux-dialog-outline">
+        <Grid RowDefinitions="Auto,*">
+            <controls:ProductTitleBar
+                ShowIcon="False"
+                TitlePadding="8,0,0,0"
+                Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <Grid Grid.Row="1" Margin="12" RowDefinitions="*,Auto">
+                <Border
+                Background="{DynamicResource BrushQrBackground}"
+                BorderBrush="{DynamicResource BrushBorder}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12">
+                <Image
+                    automation:AutomationProperties.Name="{DynamicResource GeneratedQr}"
+                    Source="{Binding Image}"
+                    Stretch="Uniform" />
+            </Border>
+                <shared:ValidationMessage
+                    Grid.Row="1"
+                    Margin="0,8,0,0"
+                    Severity="Warning"
+                    Text="{DynamicResource QrPrivacyNotice}"
+                    TextAlignment="Center" />
+            </Grid>
         </Grid>
-    </Grid>
+    </Border>
 </Window>

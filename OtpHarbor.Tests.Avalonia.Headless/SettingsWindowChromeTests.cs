@@ -14,13 +14,38 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed class SettingsWindowChromeTests
 {
+    [AvaloniaFact]
+    public async Task SettingsRemainsModalWithoutStayingAboveOtherLinuxWindows()
+    {
+        var owner = new Window();
+        var settings = new SettingsWindow();
+        try
+        {
+            owner.Show();
+            var dialog = settings.ShowDialog(owner);
+
+            Assert.Same(owner, settings.Owner);
+            Assert.False(dialog.IsCompleted);
+            Assert.Equal(!OperatingSystem.IsLinux(), settings.Topmost);
+
+            settings.Close();
+            await dialog;
+        }
+        finally
+        {
+            settings.Close();
+            owner.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(1)]
     [InlineData(1.25)]
     [InlineData(2.5)]
-    public void RoundedFrame_HasOneOutlineAndTransparentCornersAfterResize(double scaling)
+    public void Frame_HasOnePlatformOutlineAfterResize(double scaling)
     {
         var window = new SettingsWindow();
+        const int radius = 6;
         try
         {
             window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
@@ -43,13 +68,13 @@ public sealed class SettingsWindowChromeTests
                 window.Height = size.Height;
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                Assert.Equal(new CornerRadius(6), window.CornerRadius);
+                Assert.Equal(new CornerRadius(radius), window.CornerRadius);
                 Assert.Equal(window.CornerRadius, frame.CornerRadius);
                 Assert.Equal(size, frame.Bounds.Size);
                 Assert.Null(frame.Clip);
                 var clip = Assert.IsType<RectangleGeometry>(surface.Clip);
                 Assert.Equal(new Rect(surface.Bounds.Size), clip.Rect);
-                Assert.Equal(window.CornerRadius.TopLeft - frame.BorderThickness.Left, clip.RadiusX);
+                Assert.Equal(Math.Max(0, radius - frame.BorderThickness.Left), clip.RadiusX);
                 Assert.Equal(clip.RadiusX, clip.RadiusY);
                 foreach (var point in new[] { new Point(1, 1), new Point(clip.Rect.Width - 1, 1),
                              new Point(1, clip.Rect.Height - 1), new Point(clip.Rect.Width - 1, clip.Rect.Height - 1) })
@@ -78,7 +103,7 @@ public sealed class SettingsWindowChromeTests
     [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
-    public void AppDrawnWindowsUseTheSameThemeRadius(bool transparent)
+    public void AppDrawnWindowsUseThePlatformRadius(bool transparent)
     {
         var windows = new (Window Window, string FrameName)[]
         {
@@ -144,10 +169,20 @@ public sealed class SettingsWindowChromeTests
 
             using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
             bitmap.Render(window);
-            Assert.Equal(255, Alpha(bitmap, new PixelPoint(1, 1)));
-            Assert.Equal(255, Alpha(bitmap, new PixelPoint(width - 2, height - 2)));
+            using var encoded = new MemoryStream();
+            bitmap.Save(encoded, new PngBitmapEncoderOptions());
+            using var pixels = SKBitmap.Decode(encoded.ToArray());
+            var outline = Assert.IsAssignableFrom<ISolidColorBrush>(frame.BorderBrush).Color;
+            var expected = new SKColor(outline.R, outline.G, outline.B, outline.A);
+            Assert.Equal(expected, pixels.GetPixel(0, 0));
+            Assert.Equal(expected, pixels.GetPixel(width - 1, 0));
+            Assert.Equal(expected, pixels.GetPixel(0, height - 1));
+            Assert.Equal(expected, pixels.GetPixel(width - 1, height - 1));
         }
-        finally { window.Close(); }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static void AssertCornerOutline(Border frame, Bitmap bitmap, double scaling)

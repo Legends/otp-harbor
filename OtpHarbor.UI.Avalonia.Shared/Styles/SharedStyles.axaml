@@ -168,12 +168,13 @@
                     <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#172033" />
                     <SolidColorBrush x:Key="BrushDialogSurface" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDialogBorder" Color="#A9C3DE" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#70879D" />
                     <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#0B5A91" />
-                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#F8FAFC" />
+                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#F2F3F5" />
                     <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#172033" />
-                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#D7E1EB" />
-                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#E5EEF6" />
-                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#D6E4EF" />
+                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#CAD2DE" />
+                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#E3E8EF" />
+                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#D4DDE8" />
                     <SolidColorBrush x:Key="BrushRecentAccountHighlight" Color="#FABD62" />
                     <SolidColorBrush x:Key="BrushToastBackground" Color="#F7F8FC" />
                     <SolidColorBrush x:Key="BrushToastForeground" Color="#172033" />
@@ -343,12 +344,13 @@
                     <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#172033" />
                     <SolidColorBrush x:Key="BrushDialogSurface" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDialogBorder" Color="#A9C3DE" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#70879D" />
                     <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#0B5A91" />
-                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#F8FAFC" />
+                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#F2F3F5" />
                     <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#172033" />
-                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#D7E1EB" />
-                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#E5EEF6" />
-                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#D6E4EF" />
+                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#CAD2DE" />
+                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#E3E8EF" />
+                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#D4DDE8" />
                     <SolidColorBrush x:Key="BrushRecentAccountHighlight" Color="#FABD62" />
                     <SolidColorBrush x:Key="BrushToastBackground" Color="#F7F8FC" />
                     <SolidColorBrush x:Key="BrushToastForeground" Color="#172033" />
@@ -482,12 +484,13 @@
                     <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDialogSurface" Color="#192B52" />
                     <SolidColorBrush x:Key="BrushDialogBorder" Color="#4D6C9A" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#4C78B8" />
                     <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#7D7FF4" />
+                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#10243C" />
                     <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#9899FF" />
-                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#9193FF" />
-                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#6A6CDF" />
+                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#304B6D" />
+                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#213A57" />
+                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#2B4767" />
                     <SolidColorBrush x:Key="BrushRecentAccountHighlight" Color="#FFD166" />
                     <SolidColorBrush x:Key="BrushToastBackground" Color="#243C63" />
                     <SolidColorBrush x:Key="BrushToastForeground" Color="#FFFFFF" />
@@ -617,6 +620,7 @@
                     <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDialogSurface" Color="#000000" />
                     <SolidColorBrush x:Key="BrushDialogBorder" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#000000" />
                     <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#FFFFFF" />
@@ -912,10 +916,12 @@
     <Style Selector="Button.titlebar-close:pointerover">
         <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
         <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
     </Style>
     <Style Selector="Button.titlebar-close:pressed">
         <Setter Property="Background" Value="{DynamicResource BrushDangerPressed}" />
         <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
     </Style>
     <Style Selector="Button.row-code">
         <Setter Property="MinHeight" Value="28" />
@@ -1237,6 +1243,44 @@
     </Style>
     <Style Selector="ProgressBar.account-countdown.expiring">
         <Setter Property="Foreground" Value="{DynamicResource BrushCountdownExpiring}" />
+    </Style>
+    <Style Selector=":is(Control).onboarding-slide">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Control).onboarding-slide.current">
+        <Setter Property="IsVisible" Value="True" />
+        <Style.Animations>
+            <Animation Duration="0:0:0.22">
+                <Animation.Easing><QuadraticEaseOut /></Animation.Easing>
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="RadioButton.onboarding-step-action">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter x:Name="PART_ContentPresenter"
+                    Content="{TemplateBinding Content}"
+                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}"
+                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.onboarding-step-action:pointerover, RadioButton.onboarding-step-action:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
     </Style>
     <Style Selector="Button:focus-visible">
         <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />

@@ -290,24 +290,59 @@ public sealed partial class MainWindowViewModelTests
         Assert.True(sut.IsFirstOnboardingSlide);
         Assert.False(sut.IsLastOnboardingSlide);
 
-        await sut.NextOnboardingAsync();
-        Assert.True(sut.IsOnboardingMoveAccountsVisible);
-
-        await sut.NextOnboardingAsync();
+        Assert.False(sut.SelectOnboardingStepCommand.CanExecute(-1));
+        Assert.False(sut.SelectOnboardingStepCommand.CanExecute(4));
+        Assert.True(sut.SelectOnboardingStepCommand.CanExecute(2));
+        sut.SelectOnboardingStepCommand.Execute(2);
+        Assert.True(sut.IsOnboardingSecurityVisible);
+        await sut.PreviousOnboardingAsync();
         Assert.True(sut.IsOnboardingOrganizeAccountsVisible);
 
-        await sut.NextOnboardingAsync();
-        Assert.True(sut.IsOnboardingIconPackVisible);
-
-        await sut.NextOnboardingAsync();
-        Assert.True(sut.IsOnboardingQuickUnlockVisible);
+        sut.SelectOnboardingStepCommand.Execute(3);
+        Assert.True(sut.IsOnboardingAppearanceVisible);
         Assert.False(sut.IsFirstOnboardingSlide);
         Assert.True(sut.IsLastOnboardingSlide);
 
-        await sut.FinishOnboardingAsync();
+        await sut.CompleteOnboardingAsync();
 
         Assert.False(sut.IsOnboardingVisible);
         Assert.True(sut.IsPasswordSetupVisible);
+        Assert.False(sut.SelectOnboardingStepCommand.CanExecute(0));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FirstRunAppearance_SavesChosenPreferencesOrKeepsSetupPending(bool canSave)
+    {
+        var coordinator = new Mock<IAvaloniaStartupCoordinator>();
+        coordinator.Setup(value => value.InitializeAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(AvaloniaStartupOutcome.ReadyForPasswordSetup);
+        var settings = new AppSettings { ShowNextToken = true };
+        var settingsService = new Mock<ISettingsService>();
+        settingsService.SetupGet(service => service.Current).Returns(settings);
+        settingsService.Setup(service => service.SaveAsync()).ReturnsAsync(canSave ? Result.Ok() : Result.Fail("Write failed"));
+        var appearance = new Mock<IAppearanceSettingsService>();
+        appearance.Setup(service => service.SetAppearancePreferencesAsync(AppThemePreference.Dark, true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Ok());
+        using var sut = CreateSut(coordinator.Object, Mock.Of<IAuthorizationService>(), settingsService: settingsService.Object,
+            appearanceSettings: appearance.Object);
+
+        await sut.InitializeAsync();
+        await sut.CompleteOnboardingAsync();
+        settingsService.Verify(service => service.SaveAsync(), Times.Never);
+        for (var index = 0; index < 3; index++) await sut.NextOnboardingAsync();
+        sut.OnboardingDarkTheme = true;
+        sut.OnboardingCompact = true;
+        sut.OnboardingShowNextToken = false;
+        await sut.CompleteOnboardingAsync();
+
+        Assert.Equal(!canSave, settings.ShowNextToken);
+        Assert.Equal(canSave, sut.IsPasswordSetupVisible);
+        Assert.Equal(!canSave, sut.IsOnboardingVisible);
+        Assert.Equal(!canSave, sut.ShowOnboardingSaveError);
+        appearance.Verify(service => service.SetAppearancePreferencesAsync(AppThemePreference.Dark, true, It.IsAny<CancellationToken>()),
+            canSave ? Times.Once() : Times.Never());
     }
 
     [Fact]
@@ -1058,7 +1093,7 @@ public sealed partial class MainWindowViewModelTests
     }
 
     [Fact]
-    public async Task ScanQrAsync_WhenAccountIsUnchangedDuplicate_ShowsSkippedMessageWithoutReloadingList()
+    public async Task ScanQrAsync_WhenAccountIsUnchangedDuplicate_ShowsResultWithoutReloadingList()
     {
         const string payload = "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP";
         var coordinator = new Mock<IAvaloniaStartupCoordinator>();
@@ -1084,7 +1119,8 @@ public sealed partial class MainWindowViewModelTests
                 Guid.NewGuid(),
                 "Example",
                 "alice")));
-        using var scanner = CreateCameraScanner(runner.Object, validator.Object, import.Object);
+        var resultDialogs = new Mock<IAvaloniaDialogService>();
+        using var scanner = CreateCameraScanner(runner.Object, validator.Object, import.Object, resultDialogs.Object);
         var scannerDialogs = new Mock<IAvaloniaCameraScannerDialogService>();
         scannerDialogs.Setup(value => value.ShowAsync(
                 scanner,
@@ -1099,11 +1135,15 @@ public sealed partial class MainWindowViewModelTests
             cameraScanner: scanner);
         await sut.InitializeAsync();
         accounts.Invocations.Clear();
+        var previousNotice = sut.AccountList.Notification.Text;
 
         await sut.ScanQrAsync();
 
-        Assert.Equal(AvaloniaStringKeys.QrAccountDuplicate, sut.AccountList.Notification.Text);
-        Assert.Equal(NotificationSeverity.Information, sut.AccountList.Notification.Severity);
+        resultDialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<TOTP.Avalonia.Shared.Import.ImportResultPresentation>(result => result.Metrics[3].Count == "1"
+                && result.Metrics[4].Count == "0"),
+            It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(previousNotice, sut.AccountList.Notification.Text);
         accounts.Verify(
             value => value.GetAllOtpEntriesSortedAsync(),
             Times.Never);
@@ -1172,7 +1212,8 @@ public sealed partial class MainWindowViewModelTests
         AuthorizationSettingsViewModel? authorizationSettings = null,
         ISettingsService? settingsService = null,
         DiagnosticsViewModel? diagnostics = null,
-        SettingsPageViewModel? settingsPage = null) =>
+        SettingsPageViewModel? settingsPage = null,
+        IAppearanceSettingsService? appearanceSettings = null) =>
         new(
             coordinator,
             authorization,
@@ -1199,7 +1240,8 @@ public sealed partial class MainWindowViewModelTests
             settingsNotificationDuration: settingsNotificationDuration,
             onboardingPreviewOptions: onboardingPreviewOptions,
             dialogs: dialogs,
-            legacyVaultRecovery: legacyVaultRecovery);
+            legacyVaultRecovery: legacyVaultRecovery,
+            appearanceSettings: appearanceSettings);
 
     private static async Task WaitUntilAsync(Func<bool> predicate)
     {
@@ -1209,12 +1251,12 @@ public sealed partial class MainWindowViewModelTests
         Assert.True(predicate());
     }
 
-    private sealed class TestStorageFile(string name) : INativeStorageFile
+    private sealed class TestStorageFile(string name, byte[]? content = null) : INativeStorageFile
     {
         public string Name { get; } = name;
         public string? LocalPath => null;
         public Task<Stream> OpenReadAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<Stream>(new MemoryStream());
+            Task.FromResult<Stream>(new MemoryStream(content ?? [], writable: false));
         public Task<Stream> OpenWriteAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<Stream>(new MemoryStream());
         public Task DeleteAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
@@ -1281,7 +1323,8 @@ public sealed partial class MainWindowViewModelTests
     private static CameraScannerViewModel CreateCameraScanner(
         IQrScannerRunner? runner = null,
         IQrPayloadValidator? validator = null,
-        IQrAccountImportService? import = null) =>
+        IQrAccountImportService? import = null,
+        IAvaloniaDialogService? dialogs = null) =>
         new(
             runner ?? Mock.Of<IQrScannerRunner>(),
             Mock.Of<IQrImageDecoder>(),
@@ -1291,7 +1334,7 @@ public sealed partial class MainWindowViewModelTests
             Mock.Of<IUiScheduler>(),
             NullLogger<CameraScannerViewModel>.Instance,
             import ?? Mock.Of<IQrAccountImportService>(),
-            Mock.Of<IAvaloniaDialogService>(),
+            dialogs ?? Mock.Of<IAvaloniaDialogService>(),
             CreateLocalization());
 
     private static UpdateCheckViewModel CreateUpdateCheck()

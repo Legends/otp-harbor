@@ -3,9 +3,9 @@ set -euo pipefail
 
 if [[ ${1:-} == --help ]]; then
     cat <<'HELP'
-Usage: bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh [--offline] [--rebuild] [--tag vX.Y.Z]
-Builds a local-validation Flatpak from the current tracked working tree.
-Use git add -N to include new source files without staging their contents.
+Usage: bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh [--offline] [--rebuild] [--tag vX.Y.Z] [--system-authentication]
+Builds a local-validation Flatpak from the working tree, including new,
+non-ignored application source files and resources.
 Use --tag to build an existing stable desktop tag from its archived contents.
 Requires the Flatpak manifest and NuGet source list under packaging/flatpak,
 the manifest's native SDK and runtime, flatpak-builder, ostree, appstreamcli,
@@ -13,17 +13,20 @@ desktop-file-validate, and Python 3. Outputs bundle metadata as JSON.
 Use --offline to require previously downloaded sources and --rebuild to rerun
 Flatpak Builder even when a verified bundle already exists. Set
 OTP_HARBOR_FLATPAK_STATE_DIR to reuse an existing Flatpak Builder cache.
+Use --system-authentication to include host PolicyKit access in a local test bundle.
 HELP
     exit 0
 fi
 
 download_option=--disable-updates
 rebuild=false
+system_authentication=false
 tag=
 while (( $# )); do
     case "$1" in
         --offline) download_option=--disable-download ;;
         --rebuild) rebuild=true ;;
+        --system-authentication) system_authentication=true ;;
         --tag)
             if [[ -n "$tag" || ! ${2:-} =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
                 printf 'Expected one stable desktop tag such as v3.1.0.\n' >&2
@@ -43,10 +46,10 @@ cd -- "$repo"
 
 app=io.github.legends.otp-harbor
 branch=local-validation
-source_root=$repo
 output="$repo/artifacts/flatpak"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/otp-harbor/local-flatpak"
 state=${OTP_HARBOR_FLATPAK_STATE_DIR:-$cache/builder}
+snapshot_helper="$repo/scripts/shared/FlatpakSource.Common.sh"
 
 for tool in flatpak flatpak-builder appstreamcli desktop-file-validate ostree python3 flock; do
     command -v "$tool" >/dev/null || { printf 'Required tool is missing: %s\n' "$tool" >&2; exit 1; }
@@ -81,28 +84,17 @@ cleanup() {
 trap cleanup EXIT
 
 if [[ -n "$tag" ]]; then
-    source_root="$workspace/release"
-    mkdir -- "$source_root"
     git archive --format=tar "$source_commit" > "$workspace/source.tar"
-    tar -xf "$workspace/source.tar" -C "$source_root" packaging/flatpak scripts/shared global.json
     printf 'Validating %s at %s.\n' "$tag" "$source_commit" >&2
 else
-    if [[ -n $(git ls-files --unmerged) ]]; then
-        printf 'Resolve unmerged files before building the local Flatpak.\n' >&2
-        exit 1
-    fi
-    # Hash the bytes that will be built. Ignore timestamps and deleted files.
-    git ls-files --cached --deduplicate -z > "$workspace/tracked"
-    while IFS= read -r -d '' path; do
-        if [[ -L "$path" || -d "$path" ]]; then
-            printf 'Cannot snapshot a tracked symlink or directory: %s\n' "$path" >&2
-            exit 1
-        fi
-        if [[ -f "$path" ]]; then printf '%s\0' "$path"; fi
-    done < "$workspace/tracked" |
-        tar --create --file "$workspace/source.tar" --no-recursion --mtime=@0 \
-            --owner=0 --group=0 --numeric-owner --null --files-from=-
+    source "$snapshot_helper"
+    otp_harbor_flatpak_source_archive "$workspace/source.tar"
 fi
+
+# Use the same snapshot for the recipe, dependency pins, and build sources.
+source_root="$workspace/inputs"
+mkdir -- "$source_root"
+tar -xf "$workspace/source.tar" -C "$source_root" packaging/flatpak scripts/shared global.json
 manifest="$source_root/packaging/flatpak/$app.yml"
 cp -- "$source_root/packaging/flatpak/nuget-sources.json" "$workspace/nuget-sources.json"
 source_hash=$(sha256sum "$workspace/source.tar" | cut -d' ' -f1)
@@ -122,13 +114,13 @@ sdk_commit=$(flatpak info --arch="$arch" --show-commit "$sdk" "$platform")
 extension_location=$(flatpak info --arch="$arch" --show-location "$extension" "$platform" 2>/dev/null || true)
 local_manifest="$workspace/$app.json"
 extension_used=$(python3 - "$workspace/upstream.json" "$local_manifest" "$source_hash" \
-    "$source_root/global.json" "$rid" "$extension_location" <<'PY'
+    "$source_root/global.json" "$rid" "$extension_location" "$system_authentication" <<'PY'
 import json
 import re
 import sys
 from pathlib import Path
 
-original, destination, source_hash, sdk_policy, rid, extension_location = sys.argv[1:]
+original, destination, source_hash, sdk_policy, rid, extension_location, system_authentication = sys.argv[1:]
 manifest = json.loads(Path(original).read_text(encoding="utf-8"))
 module = next(module for module in manifest["modules"] if module["name"] == "otp-harbor")
 sources = module["sources"]
@@ -158,6 +150,8 @@ if not use_extension:
     })
 
 manifest["appstream-compose"] = False
+if system_authentication == "true":
+    manifest["finish-args"].append("--system-talk-name=org.freedesktop.PolicyKit1")
 Path(destination).write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")
 print("yes" if use_extension else "no")
 PY
@@ -169,6 +163,7 @@ if [[ $extension_used == yes ]]; then
 fi
 input_hash=$({
     sha256sum "$local_manifest" "$script_dir/New-OtpHarborLocalFlatpak.sh" | cut -d' ' -f1
+    if [[ -z "$tag" ]]; then sha256sum "$snapshot_helper" | cut -d' ' -f1; fi
     printf '%s\n' "$arch" "$runtime_commit" "$sdk_commit" "$extension_commit"
     flatpak --version
     flatpak-builder --version
@@ -200,7 +195,8 @@ appstreamcli compose --no-net --prefix / --origin "$app" --result-root "$files" 
     --data-dir "$files/share/app-info/xmls" --icons-dir "$files/share/app-info/icons/flatpak" \
     --components "$app,$app.desktop" "$files" >&2
 flatpak-builder "${builder_options[@]}" --finish-only --repo="$export_repo" "$build" "$local_manifest" >&2
-flatpak build-bundle --arch="$arch" "$export_repo" "$workspace/$filename" "$app" "$branch" >&2
+flatpak build-bundle --arch="$arch" --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+    "$export_repo" "$workspace/$filename" "$app" "$branch" >&2
 
 ref="app/$app/$arch/$branch"
 commit=$(ostree --repo="$export_repo" rev-parse "$ref")

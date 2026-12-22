@@ -52,6 +52,18 @@ public partial class ProductTitleBar : UserControl
         set => SetValue(ShowMinimizeButtonProperty, value);
     }
 
+    public bool ShowLockButton
+    {
+        get => GetValue(ShowLockButtonProperty);
+        set => SetValue(ShowLockButtonProperty, value);
+    }
+
+    public ICommand? LockCommand
+    {
+        get => GetValue(LockCommandProperty);
+        set => SetValue(LockCommandProperty, value);
+    }
+
     public Thickness TitlePadding
     {
         get => GetValue(TitlePaddingProperty);
@@ -75,18 +87,6 @@ public partial class ProductTitleBar : UserControl
             window.BeginMoveDrag(e);
             e.Handled = true;
         }
-    }
-
-    public bool ShowLockButton
-    {
-        get => GetValue(ShowLockButtonProperty);
-        set => SetValue(ShowLockButtonProperty, value);
-    }
-
-    public ICommand? LockCommand
-    {
-        get => GetValue(LockCommandProperty);
-        set => SetValue(LockCommandProperty, value);
     }
 
     private void ToggleMaximizedState(Window window)

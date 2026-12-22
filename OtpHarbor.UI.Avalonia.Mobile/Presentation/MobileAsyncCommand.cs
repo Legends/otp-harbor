@@ -40,7 +40,6 @@ internal sealed class MobileAsyncCommand(
 internal sealed class MobileAsyncCommand<T>(
     Func<T, Task> execute,
     Func<T, bool> canExecute) : ICommand
-    where T : class
 {
     private int _isExecuting;
 

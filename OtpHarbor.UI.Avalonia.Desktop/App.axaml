@@ -13,6 +13,12 @@
             </FluentTheme.Palettes>
         </FluentTheme>
         <StyleInclude Source="avares://TOTP.UI.Avalonia.Shared/Styles/SharedStyles.axaml" />
+        <Style Selector="Window.camera-scanner">
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+        <Style Selector="Border#ScannerSurface">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        </Style>
         <Style Selector="shared|ValidationMessage">
             <Setter Property="behaviors:ErrorVisibility.RevealOnError" Value="True" />
         </Style>

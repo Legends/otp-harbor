@@ -48,8 +48,11 @@ public partial class MainView
             Dispatcher.UIThread.Post(UpdateImportPasswordDialogInputPane, DispatcherPriority.Loaded);
         DeferredEncryptedAccountImportPasswordDialog.PropertyChanged += (_, change) =>
         {
-            if (change.Property == IsVisibleProperty && change.NewValue is false)
+            if (change.Property == DeferredContent.IsRequestedProperty && change.NewValue is false)
+            {
                 _importDialogViewport = default;
+                if (DeferredEncryptedAccountImportPasswordDialog.IsKeyboardFocusWithin) Focus();
+            }
         };
         DeferredEncryptedAccountImportPasswordDialog.SizeChanged += (_, _) =>
             UpdateImportPasswordDialogInputPane();
@@ -118,7 +121,7 @@ public partial class MainView
                 DeferredEncryptedAccountImportPasswordDialog,
                 DeferredImportConfirmation,
                 DeferredQrImportResolution,
-                DeferredQrImportResult,
+                DeferredImportResult,
                 DeferredBackupConflictResolution,
                 DeferredAccountBrandIconPickerModalOverlay,
                 DeferredAccountEditorExitModalOverlay,

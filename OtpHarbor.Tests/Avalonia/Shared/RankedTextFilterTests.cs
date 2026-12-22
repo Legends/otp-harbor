@@ -69,6 +69,35 @@ public sealed class RankedTextFilterTests
     }
 
     [Fact]
+    public void ApplyTermsByFieldPriority_RanksTheFirstMatchingFieldAndAllowsTermsAcrossFields()
+    {
+        SearchItem[] items =
+        [
+            new("Group match", "guest", "git alice"),
+            new("Account match", "git alice", "work"),
+            new("DigitalOcean", "alice", "work"),
+            new("GitLab", "git alice", "work"),
+            new("Git", "guest", "alice"),
+            new("GitHub", "guest", "work")
+        ];
+
+        var result = RankedTextFilter.ApplyTermsByFieldPriority(
+            items,
+            "git alice",
+            static _ => 3,
+            static (item, index) => index switch
+            {
+                0 => item.DisplayName,
+                1 => item.Id,
+                _ => item.FileName
+            },
+            prioritizedFieldCount: 2,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal([items[4], items[3], items[2], items[1], items[0]], result);
+    }
+
+    [Fact]
     public void ApplyTerms_IndexedFieldsVisitsEachFieldOncePerItem()
     {
         var items = Enumerable.Range(0, 600)

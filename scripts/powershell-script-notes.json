@@ -189,6 +189,22 @@
       "FfmpegExecutable": "When omitted, uses FFmpeg from PATH or the user's OTP Harbor tools directory."
     }
   },
+  "scripts/testing/linux/New-OtpHarborLocalFlatpak.ps1": {
+    "platform": "Windows → Linux",
+    "notes": "Runs the [local Flatpak builder](../packaging/flatpak/README.md#local-validation) in WSL on Windows or directly on Linux. It prints the absolute path under `artifacts/flatpak` after verifying the bundle. Copy the file to the target Linux machine and install it with `flatpak install --user --or-update --bundle /path/to/bundle.flatpak`. Run it with `flatpak run --branch=local-validation io.github.legends.otp-harbor`. The target needs the matching architecture and the Freedesktop runtime, which it can download from Flathub when needed.",
+    "parameters": {
+      "WslDistribution": "Uses the default WSL distribution when omitted on Windows.",
+      "Offline": "Requires all inputs to be available in the builder cache.",
+      "Rebuild": "Runs Flatpak Builder even when a verified bundle exists.",
+      "Tag": "Uses the current working tree when omitted.",
+      "SystemAuthentication": "Adds optional host PolicyKit access to a local test bundle. Install the host policy separately.",
+      "PassThru": "Returns the verified path, SHA-256, and OSTree commit."
+    },
+    "examples": [
+      "./scripts/testing/linux/New-OtpHarborLocalFlatpak.ps1",
+      "./scripts/testing/linux/New-OtpHarborLocalFlatpak.ps1 -WslDistribution Ubuntu-24.04 -Offline"
+    ]
+  },
   "scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1": {
     "platform": "Windows → Linux",
     "notes": "Opens the deployed build in the signed-in desktop session. To deploy a fresh build, use Sync-Restore-Run-AvaloniaLinuxVm.ps1."

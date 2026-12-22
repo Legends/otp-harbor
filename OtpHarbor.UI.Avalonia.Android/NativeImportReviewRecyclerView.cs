@@ -52,11 +52,7 @@ internal sealed class NativeImportReviewRecyclerView : RecyclerView
     private void SetReview(ImportReviewViewModel? review)
     {
         if (ReferenceEquals(_review, review)) return;
-        if (_review is not null)
-        {
-            _review.MobileItems.CollectionChanged -= ItemsChanged;
-            _review.PropertyChanged -= ReviewChanged;
-        }
+        DetachReview();
         StopScroll();
         _review = review;
         if (review is not null)
@@ -67,6 +63,14 @@ internal sealed class NativeImportReviewRecyclerView : RecyclerView
         SetBackgroundColor(NativeAccountPalette.Current.Window);
         _adapter.Submit(review);
         ScrollToPosition(0);
+    }
+
+    private void DetachReview()
+    {
+        if (_review is not { } review) return;
+        _review = null;
+        review.MobileItems.CollectionChanged -= ItemsChanged;
+        review.PropertyChanged -= ReviewChanged;
     }
 
     private void ItemsChanged(object? sender, NotifyCollectionChangedEventArgs args)
@@ -93,13 +97,13 @@ internal sealed class NativeImportReviewRecyclerView : RecyclerView
     public void DisposeHost()
     {
         if (_disposed) return;
+        _disposed = true;
         _shell.PropertyChanged -= ShellChanged;
         if (global::Avalonia.Application.Current is { } application)
             application.ActualThemeVariantChanged -= ThemeChanged;
-        SetReview(null);
-        _disposed = true;
+        // Avalonia can destroy the Java view before it calls this managed cleanup.
+        DetachReview();
         _adapter.Clear();
-        SetAdapter(null);
         Dispose();
     }
 

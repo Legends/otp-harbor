@@ -132,7 +132,11 @@ foreach ($requiredText in @(
 $approvedDesktopAssets = @(
     'Icons/app-1024.png',
     'Icons/app-128.png',
-    'Icons/app.ico'
+    'Icons/app.ico',
+    'Onboarding/adding-dark.jpg',
+    'Onboarding/adding-light.jpg',
+    'Onboarding/security-dark.jpg',
+    'Onboarding/security-light.jpg'
 )
 $desktopAssetsRoot = Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Desktop/Assets'
 $actualDesktopAssets = @(Get-ChildItem -LiteralPath $desktopAssetsRoot -Recurse -File |
@@ -149,7 +153,12 @@ if ($unexpectedAssets.Count -gt 0 -or $missingAssets.Count -gt 0) {
     throw "Shipped desktop assets differ from the reviewed allowlist. Unexpected: $($unexpectedAssets -join ', '); missing: $($missingAssets -join ', ')"
 }
 
-$approvedAndroidDrawables = @('splash_screen.xml')
+$approvedAndroidDrawables = @(
+    'import_review_chevron.xml',
+    'import_review_info.xml',
+    'import_review_switch_track.xml',
+    'splash_screen.xml'
+)
 $androidDrawablesRoot = Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Android/Resources/drawable'
 $actualAndroidDrawables = @(Get-ChildItem -LiteralPath $androidDrawablesRoot -Recurse -File |
     ForEach-Object {

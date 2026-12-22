@@ -108,7 +108,7 @@ Turning off App Lock retains an existing Linux PIN enrollment as a companion ent
 
 This keeps the on-disk authorization envelope and portable backups compatible with existing readers. Older builds can still use the standard automatic-unlock entry. An older build that already replaced a PIN wrapper requires one last enrollment. Tests cover a successful restart and restore without a PIN setup prompt, a wrong recovery password, key revocation failure and retry, and rejection of the old automatic-unlock envelope after revocation.
 
-**System authentication.** The native DEB installs the polkit action. For a source checkout, install the action once in the Linux guest. For the portable archive use the same command with `linux-auth/` as the source directory.
+**Native system authentication.** The native DEB installs the polkit action. For a source checkout, install the action once in the Linux guest. For the portable archive use the same command with `linux-auth/` as the source directory.
 
 ```sh
 sudo install -o root -g root -m 0644 packaging/linux/auth/io.github.legends.otp-harbor.policy /usr/share/polkit-1/actions/
@@ -121,13 +121,19 @@ Linux keyring lookups recognize both the original OTP Harbor application attribu
 
 The availability check uses a noninteractive PolicyKit request. A challenge result makes the method selectable. Enrollment and unlock still require a fresh interactive challenge. An installed keyring package alone does not establish that the current session can access an unlocked keyring or display the prompt. Autologin can leave the keyring locked, and a minimal window manager session may lack an authentication agent. Quick-unlock diagnostics record only availability statuses, provider identifiers, exception types, and PolicyKit exit codes. The check leaves the stored authorization envelope and keyring data format unchanged. The PolicyKit regression matrix covers denied and silent grants, a successful challenge, cancellation, and an unavailable interactive agent.
 
+**Optional Flatpak system authentication.** A local build with the PolicyKit permission can request a fresh challenge for the separately installed host action. The app identifies the caller by the unique name of its filtered system-bus connection. PolicyKit owns the prompt and receives the system password. OTP Harbor receives the authorization result and retrieves the keyring wrapping key after success. The prior master-password recovery wrapper and existing vault formats remain compatible. This gates unlock in OTP Harbor. Software executing inside the same app sandbox and able to use its unlocked secret store is within the existing keyring trust boundary. The normal Flatpak uses only the existing Secret portal for optional unattended unlock. See [local setup and validation](../../packaging/flatpak/README.md#optional-policykit-unlock).
+
+On Linux, Settings stays modal to the main window and uses the normal window
+stacking layer. This lets the desktop place PolicyKit and keyring prompts above
+Settings during changes to the unlock method.
+
 **Dedicated fingerprint profile.** On native Linux-PAM distributions with an enrolled reader, `pam_fprintd.so`, and `pam_unix.so`, an administrator can opt into the supplied app-specific profile. Its module names avoid distro-specific include files. Check the reader with `fprintd-verify` first. From source, run the following command only when there is no existing local profile. The DEB ships this example at `/opt/totp-manager/otp-harbor.pam`. The portable archive includes `linux-auth/otp-harbor`.
 
 ```sh
 sudo sh -c 'test ! -e /etc/pam.d/otp-harbor && install -o root -g root -m 0644 packaging/linux/auth/otp-harbor /etc/pam.d/otp-harbor'
 ```
 
-Restart the app after host setup. An explicit PAM profile takes precedence for new system-auth enrollments. Existing enrollments retain their original provider. The direct PAM adapter rejects password and PIN conversations. Administrators can supply a presence-only profile for locally enrolled hardware. A VM without a reader should use polkit or the app PIN. Host PAM and polkit integration is intended for native packages.
+Restart the app after host setup. An explicit PAM profile takes precedence for new system-auth enrollments on the native build. Existing enrollments retain their original provider. The direct PAM adapter rejects password and PIN conversations. Administrators can supply a presence-only profile for locally enrolled hardware. A VM without a reader should use polkit or the app PIN.
 
 ## Compatibility
 

@@ -18,7 +18,6 @@ internal sealed class AsyncCommand(Func<Task> execute, Func<bool> canExecute) : 
 }
 
 internal sealed class AsyncCommand<T>(Func<T, Task> execute, Func<T, bool> canExecute) : ICommand
-    where T : class
 {
     public event EventHandler? CanExecuteChanged;
 

@@ -5,6 +5,8 @@ using FluentResults;
 using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Platform;
 using TOTP.Avalonia.Desktop.Presentation.Dialogs;
+using TOTP.Avalonia.Shared.Import;
+using TOTP.Localization;
 using TOTP.Core.Backup;
 using TOTP.Core.Common;
 using TOTP.Core.Models;
@@ -14,7 +16,7 @@ using TOTP.Core.Services.Models;
 
 namespace TOTP.Avalonia.Desktop.Presentation;
 
-public sealed class NativeFilePickerViewModel : INotifyPropertyChanged, IDisposable
+public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly IAvaloniaFilePicker _filePicker;
     private readonly IExportService _exportService;
@@ -522,9 +524,14 @@ public sealed class NativeFilePickerViewModel : INotifyPropertyChanged, IDisposa
         async Task ShowOlderVaultOutcomeAsync(
             AccountImportOutcome outcome, CancellationToken token)
         {
+            if (outcome.Status == AccountImportStatus.Completed)
+            {
+                await ShowCompletedImportAsync(outcome, token);
+                return;
+            }
+
             var message = OutcomeMessage(outcome);
-            var severity = outcome.Status == AccountImportStatus.Completed
-                ? NotificationSeverity.Success : NotificationSeverity.Warning;
+            const NotificationSeverity severity = NotificationSeverity.Warning;
             try
             {
                 await _dialogs.ShowMessageAsync(new MessageDialogRequest(
@@ -603,19 +610,10 @@ public sealed class NativeFilePickerViewModel : INotifyPropertyChanged, IDisposa
             }
 
             var outcome = importResult.Value;
-            if (IsNothingToImport(outcome))
+            if (outcome.Status == AccountImportStatus.Completed)
             {
-                var message = Localized(AvaloniaStringKeys.ImportNothingToImport, outcome.Skipped);
-                if (imported.Value.Summary is { NonOtpCount: > 0 } summary)
-                    message += Environment.NewLine + TOTP.Avalonia.Shared.Import.ImportReviewFormatter.Format(
-                        _localization.GetString, new AccountImportPreview(imported.Value.Accounts.Count, outcome.Skipped, ConflictStrategy), summary);
-                await _dialogs.ShowMessageAsync(new MessageDialogRequest(
-                    Localized(isBackupRestore
-                        ? AvaloniaStringKeys.RestoreBackup
-                        : AvaloniaStringKeys.ImportAccounts),
-                    message,
-                    NotificationSeverity.Information,
-                    Localized(AvaloniaStringKeys.Ok)));
+                if (outcome.Added + outcome.Replaced > 0) AccountsChanged?.Invoke(this, EventArgs.Empty);
+                await ShowCompletedImportAsync(outcome, lifetime.Token);
             }
             else if (outcome.Status == AccountImportStatus.Cancelled)
             {
@@ -623,16 +621,8 @@ public sealed class NativeFilePickerViewModel : INotifyPropertyChanged, IDisposa
             }
             else
             {
-                SetMessage(
-                    OutcomeMessage(outcome),
-                    outcome.Status == AccountImportStatus.Completed
-                        ? NotificationSeverity.Success
-                        : NotificationSeverity.Error);
+                SetMessage(OutcomeMessage(outcome), NotificationSeverity.Error);
             }
-            if (outcome.Status == AccountImportStatus.Completed
-                && outcome.Added + outcome.Replaced > 0)
-                AccountsChanged?.Invoke(this, EventArgs.Empty);
-
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception)
@@ -987,24 +977,36 @@ public sealed class NativeFilePickerViewModel : INotifyPropertyChanged, IDisposa
         return (result.Value, result.Successes.OfType<AccountImportReadSummary>().FirstOrDefault());
     }
 
-    private async Task<Result<List<Account>>> UnlockImportedBackupAsync(AccountImportPasswordRequest request, CancellationToken token)
+    private Task<Result<List<Account>>> UnlockImportedBackupAsync(AccountImportPasswordRequest request, CancellationToken token) =>
+        PromptForBackupPasswordAsync(request, token);
+
+    private async Task<Result<List<Account>>> PromptForBackupPasswordAsync(
+        AccountImportPasswordRequest request, CancellationToken token, Action<string>? acceptedPassword = null)
     {
         EndImportProgress();
         Result<List<Account>>? validated = null;
+        var helpKey = acceptedPassword is null
+            ? request.UsesMasterPassword ? FileImportStringKeys.SnapshotPasswordHelp : FileImportStringKeys.BackupPasswordHelp
+            : request.UsesMasterPassword ? AvaloniaStringKeys.InitialRestoreMasterPasswordHelp : AvaloniaStringKeys.InitialRestoreExportPasswordHelp;
         var password = await _dialogs.PromptForPasswordAsync(new PasswordDialogRequest(
-            Localized(TOTP.Avalonia.Shared.Import.FileImportStringKeys.BackupPasswordTitle),
-            Localized(request.UsesMasterPassword ? TOTP.Avalonia.Shared.Import.FileImportStringKeys.SnapshotPasswordHelp
-                : TOTP.Avalonia.Shared.Import.FileImportStringKeys.BackupPasswordHelp),
-            Localized(AvaloniaStringKeys.UnlockBackup), Localized(AvaloniaStringKeys.Cancel),
+            Localized(FileImportStringKeys.BackupPasswordTitle), Localized(helpKey),
+            Localized(acceptedPassword is null ? AvaloniaStringKeys.UnlockBackup : AvaloniaStringKeys.RestoreBackup),
+            Localized(AvaloniaStringKeys.Cancel),
             Localized(AvaloniaStringKeys.ImportPasswordRequired), Localized(AvaloniaStringKeys.BackupValidationFailed),
             async (candidate, validationToken) =>
             {
                 validated = await request.TryReadAsync(candidate, validationToken);
                 return validated.IsSuccess ? null : Localized(AvaloniaStringKeys.BackupWrongPasswordOrModified);
             }), token);
-        var accepted = password is not null && validated is { IsSuccess: true };
-        password = null;
-        return accepted ? validated! : Result.Fail<List<Account>>(new AccountImportReadCancelled());
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            if (password is null || validated is not { IsSuccess: true })
+                return Result.Fail<List<Account>>(new AccountImportReadCancelled());
+            acceptedPassword?.Invoke(password);
+            return validated;
+        }
+        finally { password = null; }
     }
 
     private async Task ReviewBlockedFileAsync(AccountImportReadSummary summary, string fileName, CancellationToken cancellationToken)
@@ -1111,12 +1113,22 @@ public sealed class NativeFilePickerViewModel : INotifyPropertyChanged, IDisposa
                 newAccountCount)) + review;
     }
 
-    private static bool IsNothingToImport(AccountImportOutcome outcome) =>
-        outcome.Status == AccountImportStatus.Completed
-        && outcome.Added == 0
-        && outcome.Replaced == 0
-        && outcome.Skipped > 0
-        && outcome.Failed == 0;
+    private async Task ShowCompletedImportAsync(AccountImportOutcome outcome, CancellationToken token)
+    {
+        EndImportProgress();
+        try
+        {
+            await _dialogs.ShowImportResultAsync(new ImportResultPresentation(
+                ImportResultSummary.FromAccounts(outcome), _localization.GetString,
+                LocalizationCulture.Resolve(_localization.CurrentLanguage?.CultureName)), token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            SetMessage(OutcomeMessage(outcome),
+                outcome.Failed > 0 ? NotificationSeverity.Warning : NotificationSeverity.Success);
+        }
+    }
 
     private IReadOnlyList<ImportStrategyOption> CreateConflictStrategies() =>
     [

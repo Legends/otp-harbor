@@ -30,6 +30,7 @@ public sealed class AccountImportServiceTests
             }, TestContext.Current.CancellationToken);
         Assert.True(result.IsSuccess);
         Assert.Equal(2, result.Value.Added);
+        Assert.Equal(1, result.Value.KeptBoth);
         Assert.Equal(0, result.Value.Skipped);
         Assert.NotNull(written);
         Assert.Equal(3, written.Count);
@@ -151,6 +152,46 @@ public sealed class AccountImportServiceTests
     }
 
     [Fact]
+    public async Task NewVaultRestoreReview_ResolvesRepeatedEntriesInBackupOrderWithoutVaultAccess()
+    {
+        var first = new Account(Guid.NewGuid(), "Example", "JBSWY3DPEHPK3PXP", "demo");
+        var second = new Account(Guid.NewGuid(), "Example", "KRSXG5DSNFXGOIDB", "demo", 60, algorithm: "SHA512", digits: 8);
+        var third = new Account(Guid.NewGuid(), "Example", first.Secret, "demo", 45);
+        var manager = new Mock<IAccountManager>(MockBehavior.Strict);
+        var service = new AccountImportService(manager.Object);
+        Account[] backup = [first, second, third, first];
+        var token = TestContext.Current.CancellationToken;
+
+        var preview = (await service.PreviewNewVaultRestoreAsync(backup, token)).Value;
+        Assert.Equal(1, preview.NewCount);
+        Assert.Equal(3, preview.InputDuplicateCount);
+        Assert.Equal(1, preview.UnchangedCount);
+        Assert.Equal(new[] { 1, 2 }, preview.ChangedConflicts.Select(conflict => conflict.ImportIndex));
+        Assert.True(preview.ChangedConflicts[0].SecretChanged && preview.ChangedConflicts[0].AlgorithmChanged);
+        Assert.DoesNotContain(first.Secret, System.Text.Json.JsonSerializer.Serialize(preview));
+
+        var keepSecond = new AccountImportResolution([new(2, AccountImportConflictAction.Skip), new(1, AccountImportConflictAction.Replace)]);
+        var plan = (await service.PrepareNewVaultRestoreAsync(backup, keepSecond, token)).Value;
+        var selected = Assert.Single(plan.Accounts);
+        Assert.Equal(first.ID, selected.ID);
+        Assert.Equal(second.Secret, selected.Secret);
+        Assert.Equal(second.PeriodSeconds, selected.PeriodSeconds);
+        Assert.Equal(second.Algorithm, selected.Algorithm);
+        Assert.Equal(second.Digits, selected.Digits);
+        var outcome = plan.IncludeSkippedEntries(new AccountImportOutcome(AccountImportStatus.Completed, Added: 1));
+        Assert.Equal(1, outcome.Added);
+        Assert.Equal(3, outcome.Skipped);
+        Assert.Equal(1, outcome.Unchanged);
+        Assert.Equal(2, outcome.SkippedDuplicateEntries);
+
+        var illegal = new AccountImportResolution([new(1, AccountImportConflictAction.KeepBoth), new(2, AccountImportConflictAction.Skip)]);
+        Assert.True((await service.PrepareNewVaultRestoreAsync(backup, illegal, token)).IsFailed);
+        var exact = new AccountImportResolution([.. keepSecond.Conflicts, new(3, AccountImportConflictAction.Replace)]);
+        Assert.True((await service.PrepareNewVaultRestoreAsync(backup, exact, token)).IsFailed);
+        manager.VerifyNoOtherCalls();
+    }
+
+    [Fact]
     public async Task ImportAsync_DuplicatesWithinTheFileAreVisibleBeforeAnyWrite()
     {
         var accounts = new Mock<IAccountManager>();
@@ -194,6 +235,31 @@ public sealed class AccountImportServiceTests
         Assert.True(result.IsSuccess);
         Assert.Equal(AccountImportStatus.InvalidTargets, result.Value.Status);
         accounts.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Restore_ReportsWhetherAConflictWasSkippedByReviewOrStrategy(bool reviewed)
+    {
+        var existing = new Account(Guid.NewGuid(), "Synthetic", "JBSWY3DPEHPK3PXP", "sample");
+        var incoming = new Account(existing.ID, existing.Issuer, existing.Secret, existing.AccountName, 60);
+        var accounts = new Mock<IAccountManager>(MockBehavior.Strict);
+        accounts.Setup(service => service.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        var service = new AccountImportService(accounts.Object);
+        var token = TestContext.Current.CancellationToken;
+
+        var result = reviewed
+            ? await service.RestoreBackupWithConflictResolutionAsync([incoming], (preview, _) =>
+                Task.FromResult<AccountImportResolution?>(new([new(Assert.Single(preview.ChangedConflicts).ImportIndex, AccountImportConflictAction.Skip)])), token)
+            : await service.RestoreBackupAsync([incoming], ImportConflictStrategy.SkipExisting, (_, _) => Task.FromResult(true), token);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(1, result.Value.Skipped);
+        Assert.Equal(0, result.Value.Unchanged);
+        Assert.Equal(0, result.Value.SkippedDuplicateEntries);
+        Assert.Equal(reviewed ? 1 : 0, result.Value.SkippedByReview);
+        Assert.Equal(reviewed ? 0 : 1, result.Value.SkippedExistingConflicts);
     }
 
     [Fact]
@@ -668,6 +734,7 @@ public sealed class AccountImportServiceTests
         Assert.Equal(1, result.Value.Added);
         Assert.Equal(1, result.Value.Replaced);
         Assert.Equal(2, result.Value.Skipped);
+        Assert.Equal(2, result.Value.Unchanged);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
         accounts.Verify(value => value.CommitImportAsync(
             It.Is<IReadOnlyCollection<Account>>(batch =>
@@ -789,6 +856,7 @@ public sealed class AccountImportServiceTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(1, result.Value.Skipped);
+        Assert.Equal(0, result.Value.Unchanged);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
     }
 

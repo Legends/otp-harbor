@@ -21,7 +21,8 @@ public sealed class DesktopUnlockInteractionTests
         Assert.Equal("{Binding QuickUnlockCommand}", biometric.Attribute("Command")?.Value);
         Assert.Equal("{Binding IsQuickUnlockAvailable}", biometric.Attribute("IsEnabled")?.Value);
         Assert.Equal("{Binding QuickUnlockActionText}", biometric.Attribute(automation + "AutomationProperties.Name")?.Value);
-        Assert.Equal("{Binding IsBiometricUnlockVisible}", Named("LockScreenFingerprint").Attribute("IsVisible")?.Value);
+        Assert.Equal("{Binding IsFingerprintUnlockArtworkVisible}", Named("LockScreenFingerprint").Attribute("IsVisible")?.Value);
+        Assert.Equal("{Binding !IsFingerprintUnlockArtworkVisible}", Named("LockScreenShieldLock").Attribute("IsVisible")?.Value);
         Assert.Equal("{Binding IsBiometricUnlockVisible}", Named("BiometricUnlockHint").Attribute("IsVisible")?.Value);
         Assert.Equal("{Binding !IsBiometricUnlockVisible}", Named("PasswordUnlockHint").Attribute("IsVisible")?.Value);
         var passwordLink = Named("ShowPasswordUnlockLink");
@@ -39,10 +40,10 @@ public sealed class DesktopUnlockInteractionTests
         var card = Named("UnlockCard");
         Assert.Equal("{Binding IsUnlockVisible}", card.Attribute("IsVisible")?.Value);
         Assert.Equal("{Binding IsUnlockVisible}", Named("VaultLockHeader").Attribute("IsVisible")?.Value);
-        Assert.Equal("{Binding IsUnlockVisible}", Named("DesktopLockScreenArtwork").Attribute("IsVisible")?.Value);
-        Assert.Equal("False", Named("DesktopLockScreenArtwork").Attribute("IsHitTestVisible")?.Value);
-        Assert.DoesNotContain(Named("DesktopLockScreenArtwork").Descendants(),
-            element => element.Name.LocalName == "FingerprintIcon");
+        var shield = Named("LockScreenShield");
+        Assert.Equal("{Binding IsUnlockVisible}", shield.Attribute("IsVisible")?.Value);
+        Assert.Equal("False", shield.Attribute("IsHitTestVisible")?.Value);
+        Assert.Contains(shield, Named("LockScreenFingerprint").Ancestors());
 
         var password = Named("PasswordUnlockInput");
         var passwordForm = Named("PasswordUnlockForm");
@@ -69,7 +70,10 @@ public sealed class DesktopUnlockInteractionTests
         Assert.DoesNotContain(biometric, message.Ancestors());
 
         var scroller = Named("AuthorizationScroller");
-        Assert.Equal("{Binding !IsShellVisible}", scroller.Attribute("IsVisible")?.Value);
+        var visibility = scroller.Element(avalonia + "ScrollViewer.IsVisible")!.Element(avalonia + "MultiBinding")!;
+        Assert.Equal("{x:Static BoolConverters.And}", visibility.Attribute("Converter")?.Value);
+        Assert.Equal(new[] { "!IsShellVisible", "!IsPasswordSetupVisible" },
+            visibility.Elements(avalonia + "Binding").Select(binding => binding.Attribute("Path")?.Value));
         Assert.Equal("Auto", scroller.Attribute("VerticalScrollBarVisibility")?.Value);
         Assert.Equal("540", document.Root?.Attribute("MinHeight")?.Value);
 

@@ -25,11 +25,12 @@ This packages tracked and unignored files from the current Windows working
 tree, transfers them over SSH to the VM-local repository, restores the Avalonia
 project, and starts it in the Ubuntu desktop session. Build outputs, IDE and
 Codex state, Git metadata, Flatpak builder caches, and `artifacts` are excluded.
-The temporary archive is removed after
-synchronization. The runner discovers the active GNOME/Wayland, Xwayland, or
-XFCE session and forwards its display, authorization, D-Bus, and runtime
-environment to the application. It derives the product version from the latest
-reachable semantic Git tag and adds `+local` to the informational version. The
+The temporary archive is removed after synchronization. The runner starts the
+application through the signed-in desktop user's systemd service manager, where
+the app can request the desktop's PolicyKit prompt. On the Ubuntu VM, use the
+local graphical console when testing Linux secure authentication. The runner
+derives the product version from the latest reachable semantic Git tag and adds
+`+local` to the informational version. The
 support report therefore identifies the release baseline without pretending
 that the working-tree build is a published package. Git is discovered from
 `PATH`, a standalone per-user or machine installation, or a Visual Studio

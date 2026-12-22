@@ -51,13 +51,41 @@ public static class MobileStringKeys
     public const string OnboardingBack = global::TOTP.Localization.CommonStringKeys.OnboardingBack;
     public const string OnboardingNext = global::TOTP.Localization.CommonStringKeys.OnboardingNext;
     public const string OnboardingFinish = global::TOTP.Localization.CommonStringKeys.OnboardingFinish;
-    public const string SetupTitle = nameof(SetupTitle);
-    public const string SetupDescription = nameof(SetupDescription);
+    public const string OnboardingAddTitle = nameof(OnboardingAddTitle);
+    public const string OnboardingOrganizeTitle = nameof(OnboardingOrganizeTitle);
+    public const string OnboardingImportTitle = nameof(OnboardingImportTitle);
+    public const string OnboardingContinue = nameof(OnboardingContinue);
+    public const string OnboardingImportDetail = nameof(OnboardingImportDetail);
+    public const string OnboardingSampleWork = nameof(OnboardingSampleWork);
+    public const string OnboardingPersonalizeDetail = nameof(OnboardingPersonalizeDetail);
+    public const string OnboardingSystemTheme = nameof(OnboardingSystemTheme);
+    public const string OnboardingProtectTitle = nameof(OnboardingProtectTitle);
+    public const string OnboardingBiometricTitle = nameof(OnboardingBiometricTitle);
+    public const string OnboardingBiometricDetail = nameof(OnboardingBiometricDetail);
+    public const string OnboardingBackupDetail = nameof(OnboardingBackupDetail);
+    public const string OnboardingImportImage = nameof(OnboardingImportImage);
+    public const string OnboardingSamplePrivate = nameof(OnboardingSamplePrivate);
+    public const string OnboardingMasterPasswordProtection = nameof(OnboardingMasterPasswordProtection);
+    public const string OnboardingEncryptedVault = nameof(OnboardingEncryptedVault);
+    public const string OnboardingNextTokenHelp = nameof(OnboardingNextTokenHelp);
+    public const string OnboardingSetUpVault = nameof(OnboardingSetUpVault);
+    public const string InitialRestoreTitle = global::TOTP.Localization.CommonStringKeys.InitialRestoreTitle;
+    public const string InitialRestoreSetupDetail = global::TOTP.Localization.CommonStringKeys.InitialRestoreSetupDetail;
+    public const string InitialRestoreMasterPasswordHelp = global::TOTP.Localization.CommonStringKeys.InitialRestoreMasterPasswordHelp;
+    public const string InitialRestoreExportPasswordHelp = global::TOTP.Localization.CommonStringKeys.InitialRestoreExportPasswordHelp;
+    public const string InitialRestoreNewPasswordHelp = global::TOTP.Localization.CommonStringKeys.InitialRestoreNewPasswordHelp;
+    public const string InitialRestoreConfirmation = global::TOTP.Localization.CommonStringKeys.InitialRestoreConfirmation;
+    public const string SetupTitle = global::TOTP.Localization.CommonStringKeys.VaultSetupHeading;
+    public const string SetupDescription = global::TOTP.Localization.CommonStringKeys.VaultSetupIntro;
+    public const string CreatePasswordHeading = global::TOTP.Localization.CommonStringKeys.CreatePasswordHeading;
+    public const string SetupPasswordWarning = global::TOTP.Localization.CommonStringKeys.SetupPasswordWarning;
+    public const string SetupExistingBackup = global::TOTP.Localization.CommonStringKeys.SetupExistingBackup;
+    public const string SetupBackupAdvice = global::TOTP.Localization.CommonStringKeys.SetupBackupAdvice;
     public const string MasterPassword = nameof(MasterPassword);
     public const string ConfirmPassword = nameof(ConfirmPassword);
     public const string RevealPassword = nameof(RevealPassword);
     public const string RevealPasswordHelp = nameof(RevealPasswordHelp);
-    public const string CreateVault = nameof(CreateVault);
+    public const string CreateVault = global::TOTP.Localization.CommonStringKeys.CreateVault;
     public const string PasswordRequired = nameof(PasswordRequired);
     public const string PasswordMinimumLength = nameof(PasswordMinimumLength);
     public const string PasswordMismatch = nameof(PasswordMismatch);
@@ -71,8 +99,13 @@ public static class MobileStringKeys
     public const string PasswordChanged = nameof(PasswordChanged);
     public const string SetupFailed = nameof(SetupFailed);
     public const string ExistingVaultConflict = nameof(ExistingVaultConflict);
-    public const string UnlockTitle = nameof(UnlockTitle);
-    public const string UnlockDescription = nameof(UnlockDescription);
+    public const string UnlockTitle = global::TOTP.Localization.CommonStringKeys.UnlockTitle;
+    public const string UnlockDescription = global::TOTP.Localization.CommonStringKeys.UnlockDescription;
+    public const string LockScreenDeviceDescription = nameof(LockScreenDeviceDescription);
+    public const string LockScreenBiometricDescription = nameof(LockScreenBiometricDescription);
+    public const string LockScreenDeviceAction = nameof(LockScreenDeviceAction);
+    public const string LockScreenBiometricAction = nameof(LockScreenBiometricAction);
+    public const string LockScreenPasswordAction = nameof(LockScreenPasswordAction);
     public const string Unlock = global::TOTP.Localization.CommonStringKeys.Unlock;
     public const string UnlockRejected = nameof(UnlockRejected);
     public const string UnlockFailed = nameof(UnlockFailed);
@@ -197,14 +230,16 @@ public static class MobileStringKeys
     public const string GroupColorPurple = global::TOTP.Localization.CommonStringKeys.GroupColorPurple;
     public const string SearchResultsFormat = global::TOTP.Localization.CommonStringKeys.SearchResultsFormat;
     public const string NoSearchResults = nameof(NoSearchResults);
+    public const string NoMatchesInScope = nameof(NoMatchesInScope);
+    public const string SearchAllAccounts = nameof(SearchAllAccounts);
     public const string AccountSwipeHint = nameof(AccountSwipeHint);
     public const string ScanQr = global::TOTP.Localization.CommonStringKeys.ScanQr;
     public const string UploadQrImage = global::TOTP.Localization.CommonStringKeys.UploadQrImage;
     public const string AccountTimeRemaining = nameof(AccountTimeRemaining);
-    public const string AccountLayout = nameof(AccountLayout);
-    public const string ExpandedAccountLayout = nameof(ExpandedAccountLayout);
-    public const string CompactAccountLayout = nameof(CompactAccountLayout);
-    public const string NextAccountToken = nameof(NextAccountToken);
+    public const string AccountLayout = global::TOTP.Localization.CommonStringKeys.AccountLayout;
+    public const string ExpandedAccountLayout = global::TOTP.Localization.CommonStringKeys.ExpandedAccountLayout;
+    public const string CompactAccountLayout = global::TOTP.Localization.CommonStringKeys.CompactAccountLayout;
+    public const string NextAccountToken = global::TOTP.Localization.CommonStringKeys.NextAccountToken;
     public const string QrScannerUnavailable = nameof(QrScannerUnavailable);
     public const string QrScanFailed = nameof(QrScanFailed);
     public const string QrScanRetryAfterUnlock = nameof(QrScanRetryAfterUnlock);
@@ -227,24 +262,6 @@ public static class MobileStringKeys
     public const string QrSkipAccountAutomationFormat = nameof(QrSkipAccountAutomationFormat);
     public const string QrReplaceAccountAutomationFormat = nameof(QrReplaceAccountAutomationFormat);
     public const string QrKeepBothAccountAutomationFormat = nameof(QrKeepBothAccountAutomationFormat);
-    public const string QrResultAdded = nameof(QrResultAdded);
-    public const string QrResultUpdated = nameof(QrResultUpdated);
-    public const string QrResultKeptBoth = nameof(QrResultKeptBoth);
-    public const string QrResultUnchanged = nameof(QrResultUnchanged);
-    public const string QrResultSkipped = nameof(QrResultSkipped);
-    public const string QrResultFailed = nameof(QrResultFailed);
-    public const string QrResultComplete = nameof(QrResultComplete);
-    public const string QrResultSaved = nameof(QrResultSaved);
-    public const string QrResultNoChanges = nameof(QrResultNoChanges);
-    public const string QrResultFailures = nameof(QrResultFailures);
-    public const string QrResultNextBatch = nameof(QrResultNextBatch);
-    public const string QrImportResultTitle = nameof(QrImportResultTitle);
-    public const string FileImportResultTitle = nameof(FileImportResultTitle);
-    public const string FileImportResultSubtitle = nameof(FileImportResultSubtitle);
-    public const string ImportAccountsAdded = nameof(ImportAccountsAdded);
-    public const string ImportAccountsOverwritten = nameof(ImportAccountsOverwritten);
-    public const string ImportAccountsUnchanged = nameof(ImportAccountsUnchanged);
-    public const string ImportResultDone = nameof(ImportResultDone);
     public const string Close = global::TOTP.Localization.CommonStringKeys.Close;
     public const string ShowQr = nameof(ShowQr);
     public const string DismissQr = nameof(DismissQr);
@@ -808,6 +825,10 @@ public static class MobileStringKeys
         "ImportReviewDuplicateDescription",
         "ImportReviewDuplicates",
         "ImportReviewEarlierDescription",
+        global::TOTP.Localization.CommonStringKeys.ImportReviewEarlierBackupMatch,
+        global::TOTP.Localization.CommonStringKeys.ImportReviewEarlierBackupMatchDescription,
+        global::TOTP.Localization.CommonStringKeys.ImportReviewNewVaultBackupTitle,
+        global::TOTP.Localization.CommonStringKeys.ImportReviewNewVaultBackupDescription,
         "ImportReviewEarlierExport",
         "ImportReviewExactDuplicate",
         "ImportReviewExcluded",
@@ -957,6 +978,7 @@ public static class MobileStringKeys
         "NoImportIdentical",
         "NoImportTitle",
         "NoSearchResults",
+        "NoMatchesInScope",
         "NotNow",
         "Ok",
         "OnboardingAddAccountsDescription",
@@ -993,24 +1015,6 @@ public static class MobileStringKeys
         "QrDisplayFailed",
         "QrImportCancelled",
         "QrImportChangedAccounts",
-        "QrResultAdded",
-        "QrResultUpdated",
-        "QrResultKeptBoth",
-        "QrResultUnchanged",
-        "QrResultSkipped",
-        "QrResultFailed",
-        "QrResultComplete",
-        "QrResultSaved",
-        "QrResultNoChanges",
-        "QrResultFailures",
-        "QrResultNextBatch",
-        "QrImportResultTitle",
-        FileImportResultTitle,
-        FileImportResultSubtitle,
-        ImportAccountsAdded,
-        ImportAccountsOverwritten,
-        ImportAccountsUnchanged,
-        ImportResultDone,
         "QrImportReviewSummary",
         "QrImportReviewTitle",
         "QrInvalid",
@@ -1039,6 +1043,7 @@ public static class MobileStringKeys
         "SearchAccounts",
         "SearchBrandIcons",
         "SearchResultsFormat",
+        "SearchAllAccounts",
         "Secret",
         "SecretField",
         "SecretInvalid",
@@ -1049,9 +1054,37 @@ public static class MobileStringKeys
         "SetUpFirstAccount",
         "Settings",
         "SettingsSaveFailed",
-        "SetupDescription",
+        SetupDescription,
+        CreatePasswordHeading,
         "SetupFailed",
-        "SetupTitle",
+        "OnboardingAddTitle",
+        "OnboardingOrganizeTitle",
+        "OnboardingImportTitle",
+        "OnboardingContinue",
+        "OnboardingImportDetail",
+        "OnboardingSampleWork",
+        "OnboardingPersonalizeDetail",
+        "OnboardingSystemTheme",
+        "OnboardingProtectTitle",
+        "OnboardingBiometricTitle",
+        "OnboardingBiometricDetail",
+        "OnboardingBackupDetail",
+        "OnboardingImportImage",
+        "OnboardingSamplePrivate",
+        "OnboardingMasterPasswordProtection",
+        "OnboardingEncryptedVault",
+        "OnboardingNextTokenHelp",
+        "OnboardingSetUpVault",
+        "InitialRestoreTitle",
+        "InitialRestoreSetupDetail",
+        "InitialRestoreMasterPasswordHelp",
+        "InitialRestoreExportPasswordHelp",
+        "InitialRestoreNewPasswordHelp",
+        "InitialRestoreConfirmation",
+        "SetupPasswordWarning",
+        "SetupExistingBackup",
+        "SetupBackupAdvice",
+        SetupTitle,
         "ShowIssuerLogo",
         "ShowIssuerLogoDescription",
         "ShowNextToken",
@@ -1104,6 +1137,11 @@ public static class MobileStringKeys
         "TotpSha512",
         "Unlock",
         "UnlockDescription",
+        nameof(LockScreenDeviceDescription),
+        nameof(LockScreenBiometricDescription),
+        nameof(LockScreenDeviceAction),
+        nameof(LockScreenBiometricAction),
+        nameof(LockScreenPasswordAction),
         "UnlockFailed",
         "UnlockMethodChangeFailed",
         "UnlockMethodChanged",

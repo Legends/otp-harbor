@@ -29,7 +29,9 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     private readonly AsyncCommand _initializeCommand;
     private readonly AsyncCommand _previousOnboardingCommand;
     private readonly AsyncCommand _nextOnboardingCommand;
+    private readonly AsyncCommand<int> _selectOnboardingStepCommand;
     private readonly AsyncCommand _finishOnboardingCommand;
+    private readonly AsyncCommand _completeOnboardingCommand;
     private readonly AsyncCommand _lockCommand;
     private readonly AsyncCommand _showAccountsCommand;
     private readonly AsyncCommand _showToolsCommand;
@@ -94,7 +96,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         TimeSpan? settingsNotificationDuration = null,
         OnboardingPreviewOptions? onboardingPreviewOptions = null,
         IAvaloniaDialogService? dialogs = null,
-        ILegacyVaultRecoveryService? legacyVaultRecovery = null)
+        ILegacyVaultRecoveryService? legacyVaultRecovery = null,
+        IAppearanceSettingsService? appearanceSettings = null)
     {
         _startupCoordinator = startupCoordinator ?? throw new ArgumentNullException(nameof(startupCoordinator));
         _authorizationService = authorizationService ?? throw new ArgumentNullException(nameof(authorizationService));
@@ -131,6 +134,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         _cameraScannerDialogs = cameraScannerDialogs
             ?? throw new ArgumentNullException(nameof(cameraScannerDialogs));
         _settingsService = settingsService;
+        _appearanceSettings = appearanceSettings;
         _sessionLockPolicy = sessionLockPolicy;
         _idleLockPolicy = idleLockPolicy;
         _uiScheduler = uiScheduler;
@@ -149,13 +153,19 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         _initializeCommand = new AsyncCommand(InitializeAsync, () => !_isBusy);
         _previousOnboardingCommand = new AsyncCommand(
             PreviousOnboardingAsync,
-            () => IsOnboardingVisible && !IsFirstOnboardingSlide);
+            () => IsOnboardingVisible && !IsFirstOnboardingSlide && !IsSavingOnboarding);
         _nextOnboardingCommand = new AsyncCommand(
             NextOnboardingAsync,
-            () => IsOnboardingVisible && !IsLastOnboardingSlide);
+            () => CanSelectOnboardingStep(OnboardingSlideIndex + 1));
+        _selectOnboardingStepCommand = new AsyncCommand<int>(SelectOnboardingStepAsync, CanSelectOnboardingStep);
         _finishOnboardingCommand = new AsyncCommand(
             FinishOnboardingAsync,
-            () => IsOnboardingVisible);
+            () => IsOnboardingVisible && !IsSavingOnboarding);
+        _completeOnboardingCommand = new AsyncCommand(
+            CompleteOnboardingAsync,
+            () => IsOnboardingVisible && IsLastOnboardingSlide && !IsSavingOnboarding);
+        _restoreInitialBackupCommand = new AsyncCommand(RestoreInitialBackupAsync, CanRestoreInitialBackup);
+        PasswordSetup.PropertyChanged += PasswordSetupPropertyChanged;
         _lockCommand = new AsyncCommand(
             LockAsync,
             () => _isShellVisible && !_isSettingsVisible && AuthorizationSettings.IsAppLockEnabled);
@@ -264,6 +274,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     public ICommand NextOnboardingCommand => _nextOnboardingCommand;
 
+    public ICommand SelectOnboardingStepCommand => _selectOnboardingStepCommand;
+
     public ICommand FinishOnboardingCommand => _finishOnboardingCommand;
 
     public ICommand LockCommand => _lockCommand;
@@ -332,15 +344,12 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         ? AvaloniaStringKeys.ReturnToLinuxQuickUnlock
         : AvaloniaStringKeys.ReturnToQuickUnlock);
 
-    public string QuickUnlockChoiceText => _localization.GetString(OperatingSystem.IsLinux()
-        ? AvaloniaStringKeys.SecurityLinuxQuickUnlockTitle
-        : AvaloniaStringKeys.EnableQuickUnlock);
-
     public string VaultLockedQuickUnlockText => _localization.GetString(OperatingSystem.IsLinux()
         ? AvaloniaStringKeys.VaultLockedLinuxQuickUnlock
         : AvaloniaStringKeys.VaultLockedQuickUnlock);
 
     public bool IsBiometricUnlockVisible => IsQuickUnlockVisible && IsQuickUnlockAvailable && !IsPasswordUnlockVisible;
+    public bool IsFingerprintUnlockArtworkVisible => IsBiometricUnlockVisible && !PinPreferred && !OperatingSystem.IsLinux();
     public bool IsPasswordUnlockLinkVisible => IsQuickUnlockVisible && !IsPasswordUnlockVisible;
     public bool IsReturnToBiometricUnlockVisible => IsQuickUnlockVisible && IsQuickUnlockAvailable && IsPasswordUnlockVisible;
 
@@ -386,6 +395,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         get => _isOnboardingVisible;
         private set
         {
+            if (value && !_isOnboardingVisible) ResetOnboardingAppearance();
             if (!SetField(ref _isOnboardingVisible, value)) return;
             NotifyOnboardingCommands();
         }
@@ -396,13 +406,12 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         get => _onboardingSlideIndex;
         private set
         {
-            var normalized = Math.Clamp(value, 0, 4);
+            var normalized = Math.Clamp(value, 0, 3);
             if (!SetField(ref _onboardingSlideIndex, normalized)) return;
             OnPropertyChanged(nameof(IsOnboardingAddAccountsVisible));
-            OnPropertyChanged(nameof(IsOnboardingMoveAccountsVisible));
             OnPropertyChanged(nameof(IsOnboardingOrganizeAccountsVisible));
-            OnPropertyChanged(nameof(IsOnboardingIconPackVisible));
-            OnPropertyChanged(nameof(IsOnboardingQuickUnlockVisible));
+            OnPropertyChanged(nameof(IsOnboardingSecurityVisible));
+            OnPropertyChanged(nameof(IsOnboardingAppearanceVisible));
             OnPropertyChanged(nameof(IsFirstOnboardingSlide));
             OnPropertyChanged(nameof(IsLastOnboardingSlide));
             NotifyOnboardingCommands();
@@ -410,18 +419,21 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     }
 
     public bool IsOnboardingAddAccountsVisible => OnboardingSlideIndex == 0;
-    public bool IsOnboardingMoveAccountsVisible => OnboardingSlideIndex == 1;
-    public bool IsOnboardingOrganizeAccountsVisible => OnboardingSlideIndex == 2;
-    public bool IsOnboardingIconPackVisible => OnboardingSlideIndex == 3;
-    public bool IsOnboardingQuickUnlockVisible => OnboardingSlideIndex == 4;
+    public bool IsOnboardingOrganizeAccountsVisible => OnboardingSlideIndex == 1;
+    public bool IsOnboardingSecurityVisible => OnboardingSlideIndex == 2;
+    public bool IsOnboardingAppearanceVisible => OnboardingSlideIndex == 3;
     public bool IsFirstOnboardingSlide => OnboardingSlideIndex == 0;
-    public bool IsLastOnboardingSlide => OnboardingSlideIndex == 4;
+    public bool IsLastOnboardingSlide => IsOnboardingAppearanceVisible;
     public bool IsOnboardingPreview => _onboardingPreviewResumeState is not null;
 
     public bool IsPasswordSetupVisible
     {
         get => _isPasswordSetupVisible;
-        private set => SetField(ref _isPasswordSetupVisible, value);
+        private set
+        {
+            if (SetField(ref _isPasswordSetupVisible, value))
+                _restoreInitialBackupCommand.NotifyCanExecuteChanged();
+        }
     }
 
     public bool IsShellVisible
@@ -591,6 +603,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         PrepareForShutdown();
         PasswordUnlock.Unlocked -= OnUnlocked;
         PasswordSetup.Configured -= OnConfigured;
+        PasswordSetup.PropertyChanged -= PasswordSetupPropertyChanged;
         CameraScanner.AccountImported -= OnAccountImported;
         NativeFilePicker.AccountsChanged -= OnAccountsChanged;
         SettingsPage.SettingsSaved -= OnSettingsSaved;
@@ -618,7 +631,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         if (_shutdownPrepared) return;
         _shutdownPrepared = true;
 
-        _initialQuickUnlockLifetime?.Cancel();
+        NativeFilePicker.CancelPendingImports();
         _authorizationService.Lock();
         AccountList.Clear();
         PasswordSetup.Clear();
@@ -673,7 +686,19 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         }
         StatusText = _localization.GetString(AvaloniaStringKeys.VaultConfigured);
         StatusSeverity = NotificationSeverity.Success;
-        await OfferInitialQuickUnlockAsync();
+        try
+        {
+            await _authorizationService.CompleteInitialQuickUnlockSetupAsync(null, _lifetime.Token);
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            if (!_disposed && !_shutdownPrepared && IsShellVisible && _authorizationService.State.IsUnlocked)
+            {
+                StatusText = _localization.GetString(AvaloniaStringKeys.QuickUnlockEnrollmentFailed);
+                StatusSeverity = NotificationSeverity.Warning;
+            }
+        }
         if (IsShellVisible) StartAutomaticUpdateCheck();
     }
 
@@ -703,6 +728,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     private void OnSettingsSaved(object? sender, EventArgs e)
     {
+        OnPropertyChanged(nameof(UseCompactAccountLayout));
         AccountList.NotifySettingsChanged();
         Diagnostics.RefreshSummaryLabels();
     }
@@ -727,23 +753,26 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         return Task.CompletedTask;
     }
 
-    public Task PreviousOnboardingAsync()
-    {
-        if (IsOnboardingVisible && !IsFirstOnboardingSlide)
-            OnboardingSlideIndex--;
-        return Task.CompletedTask;
-    }
+    public Task PreviousOnboardingAsync() => SelectOnboardingStepAsync(OnboardingSlideIndex - 1);
 
-    public Task NextOnboardingAsync()
+    public Task NextOnboardingAsync() => SelectOnboardingStepAsync(OnboardingSlideIndex + 1);
+
+    private bool CanSelectOnboardingStep(int index) => IsOnboardingVisible && !IsSavingOnboarding && index is >= 0 and <= 3;
+
+    private Task SelectOnboardingStepAsync(int index)
     {
-        if (IsOnboardingVisible && !IsLastOnboardingSlide)
-            OnboardingSlideIndex++;
+        if (CanSelectOnboardingStep(index)) OnboardingSlideIndex = index;
         return Task.CompletedTask;
     }
 
     public Task FinishOnboardingAsync()
     {
-        if (!IsOnboardingVisible) return Task.CompletedTask;
+        if (IsOnboardingVisible && !IsSavingOnboarding) CloseOnboarding();
+        return Task.CompletedTask;
+    }
+
+    private void CloseOnboarding()
+    {
         IsOnboardingVisible = false;
         if (_onboardingPreviewResumeState is { } resumeState)
         {
@@ -760,10 +789,9 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
             IsSearchVisible = resumeState.SearchVisible;
             StatusText = resumeState.StatusText;
             StatusSeverity = resumeState.StatusSeverity;
-            return Task.CompletedTask;
+            return;
         }
         IsPasswordSetupVisible = true;
-        return Task.CompletedTask;
     }
 
     private void ShowOnboardingPreview()
@@ -797,7 +825,6 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     private void ApplyLockedUiState()
     {
-        _initialQuickUnlockLifetime?.Cancel();
         NativeFilePicker.CancelPendingImports();
         var availabilityRevision = InvalidateQuickUnlockAvailability();
         CaptureResumeState();
@@ -1138,6 +1165,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     private void NotifyUnlockMethodVisibility()
     {
         OnPropertyChanged(nameof(IsBiometricUnlockVisible));
+        OnPropertyChanged(nameof(IsFingerprintUnlockArtworkVisible));
         OnPropertyChanged(nameof(IsPasswordUnlockLinkVisible));
         OnPropertyChanged(nameof(IsReturnToBiometricUnlockVisible));
         NotifyQuickUnlockCommands();
@@ -1147,7 +1175,6 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     {
         OnPropertyChanged(nameof(QuickUnlockActionText));
         OnPropertyChanged(nameof(ReturnToQuickUnlockText));
-        OnPropertyChanged(nameof(QuickUnlockChoiceText));
         OnPropertyChanged(nameof(VaultLockedQuickUnlockText));
     }
 
@@ -1191,7 +1218,9 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     {
         _previousOnboardingCommand?.NotifyCanExecuteChanged();
         _nextOnboardingCommand?.NotifyCanExecuteChanged();
+        _selectOnboardingStepCommand?.NotifyCanExecuteChanged();
         _finishOnboardingCommand?.NotifyCanExecuteChanged();
+        _completeOnboardingCommand?.NotifyCanExecuteChanged();
     }
 
     private void OnPropertyChanged(string propertyName) =>

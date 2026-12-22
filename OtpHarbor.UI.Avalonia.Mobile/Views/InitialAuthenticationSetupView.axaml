@@ -73,7 +73,7 @@
         </Style>
     </UserControl.Styles>
     <Grid Background="{DynamicResource BrushWindowBackground}">
-        <ScrollViewer x:Name="AuthenticationSetupScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+        <ScrollViewer x:Name="AuthenticationSetupScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden"
                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center">
             <StackPanel x:Name="AuthenticationSetupContent" MaxWidth="540" Margin="22,24,22,28" HorizontalAlignment="Stretch" Spacing="12">
                 <Grid ColumnDefinitions="36,*" ColumnSpacing="12" Margin="0,0,0,2">

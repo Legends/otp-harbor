@@ -45,6 +45,60 @@ The master-password and session-only App PIN paths work independently of the
 desktop keyring. Earlier enrollments keep their existing references and key
 encoding across the upgrade from `secret-tool` to direct `libsecret` calls.
 
+### Optional PolicyKit unlock
+
+For local testing, build an opt-in bundle and the separate Debian host policy
+from Linux or WSL. The bundle adds system-bus access to PolicyKit alone. The
+policy package registers a separate action so it can coexist with the native
+OTP Harbor installer.
+
+```bash
+metadata=$(bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh --system-authentication)
+bundle="artifacts/flatpak/$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$metadata")"
+bash scripts/testing/linux/Test-OtpHarborFlatpakBundle.sh "$bundle" --system-authentication
+policy=$(bash scripts/testing/linux/New-OtpHarborPolkitPackage.sh)
+printf 'Flatpak %s\nHost policy %s\n' "$bundle" "$policy"
+```
+
+On Ubuntu, Debian, or antiX, install the printed `.deb` with `sudo apt install`
+using its local path. Install the `.flatpak` as your regular user. Sign in to an
+active local desktop session with a PolicyKit agent and Secret portal. Use a
+test vault, leave **App Lock** enabled, and select **Linux secure authentication**
+in **Settings → Security**. Verify that the host authentication dialog appears
+in front of Settings on antiX/IceWM, and that any subsequent keyring prompt is
+accessible. Verify that restarting the app shows a fresh host prompt, that
+completing it opens the vault, and that cancelling it leaves the vault locked
+with master-password recovery available. The host
+policy ships as XML inside the architecture-independent `.deb` and can be
+installed by an administrator on other PolicyKit-based distributions.
+
+Run these checks from the same graphical session that launches OTP Harbor if
+the setting shows that Linux secure authentication is unavailable.
+
+```bash
+app=io.github.legends.otp-harbor
+flatpak info --user --show-permissions "$app//local-validation"
+pkaction --action-id "$app.flatpak.unlock"
+gdbus call --session --dest org.freedesktop.portal.Desktop \
+  --object-path /org/freedesktop/portal/desktop \
+  --method org.freedesktop.DBus.Properties.Get org.freedesktop.portal.Secret version
+```
+
+- The Flatpak should show `org.freedesktop.PolicyKit1=talk` under
+  `[System Bus Policy]`. To replace a regular local bundle in the same user
+  installation, close OTP Harbor and run
+  `flatpak install --user --reinstall --bundle "$bundle"` with the opt-in file.
+- `pkaction` should print `io.github.legends.otp-harbor.flatpak.unlock`. If the
+  action is missing, verify that `sudo apt install "$policy"` completed on the
+  host and rerun `pkaction`.
+- The Secret portal version should be at least `1`. `ServiceUnknown` means the
+  desktop portal service is unavailable on the session bus. Check the host's
+  `xdg-desktop-portal` package and its Secret backend, such as `gnome-keyring`.
+  Sign out and back in after installing the missing components. The
+  [portal configuration guide](https://flatpak.github.io/xdg-desktop-portal/docs/configuration-file.html)
+  covers backend selection when the desktop portal is present and the Secret
+  interface is missing.
+
 ## Submission preparation
 
 ### Before releasing the desktop tag

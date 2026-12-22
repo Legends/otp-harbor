@@ -76,6 +76,7 @@ public sealed partial class MobileShellViewModel :
     private readonly MobileAsyncCommand _initializeCommand;
     private readonly MobileAsyncCommand _previousOnboardingCommand;
     private readonly MobileAsyncCommand _nextOnboardingCommand;
+    private readonly MobileAsyncCommand<int> _selectOnboardingStepCommand;
     private readonly MobileAsyncCommand _finishOnboardingCommand;
     private readonly MobileAsyncCommand _configureCommand;
     private readonly MobileAsyncCommand _unlockCommand;
@@ -139,7 +140,7 @@ public sealed partial class MobileShellViewModel :
     private readonly MobileAsyncCommand _keepBothAllQrConflictsCommand;
     private readonly MobileAsyncCommand _confirmQrImportResolutionCommand;
     private readonly MobileAsyncCommand _cancelQrImportResolutionCommand;
-    private readonly MobileAsyncCommand _dismissQrImportResultCommand;
+    private readonly MobileAsyncCommand _dismissImportResultCommand;
     private readonly MobileAsyncCommand _dismissQrCommand;
     private readonly MobileAsyncCommand _exportBackupCommand;
     private readonly MobileAsyncCommand _configureAutomaticBackupCommand;
@@ -262,9 +263,6 @@ public sealed partial class MobileShellViewModel :
     private string _editorPeriodMessage = string.Empty;
     private bool _isQrImportResolutionVisible;
     private string _qrImportResolutionText = string.Empty;
-    private bool _isQrImportResultVisible;
-    private AccountImportOutcome? _fileImportResult;
-    private string _qrImportResultText = string.Empty;
     private MobileQrImageHandle? _qrImage;
     private string _backupPassword = string.Empty;
     private string _backupPasswordConfirmation = string.Empty;
@@ -289,6 +287,7 @@ public sealed partial class MobileShellViewModel :
     private long? _backgroundedAtTimestamp;
     private ITimer? _backgroundLockTimer;
     private bool _automaticBiometricUnlockPending;
+    private bool _showUnlockPasswordEntry;
     private bool _startupSurfaceReady = true;
     private bool _isAccountListScrolling;
     private bool _isFavoriteUpdateInProgress;
@@ -373,13 +372,29 @@ public sealed partial class MobileShellViewModel :
         _nextOnboardingCommand = new MobileAsyncCommand(
             NextOnboardingAsync,
             () => IsOnboardingVisible && !IsLastOnboardingSlide && !IsBusy);
+        _selectOnboardingStepCommand = new MobileAsyncCommand<int>(SelectOnboardingStepAsync, CanSelectOnboardingStep);
         _finishOnboardingCommand = new MobileAsyncCommand(
             FinishOnboardingAsync,
             () => IsOnboardingVisible && !IsBusy);
-        _configureCommand = new MobileAsyncCommand(ConfigureAsync, () => IsSetupVisible && !IsBusy);
+        _configureCommand = new MobileAsyncCommand(ConfigureAsync,
+            () => IsSetupVisible && (!IsBusy || IsInitialRestorePasswordSetupVisible));
+        _restoreInitialBackupCommand = new MobileAsyncCommand(RestoreInitialBackupAsync, CanRestoreInitialBackup);
+        CancelInitialRestorePasswordSetupCommand = new MobileAsyncCommand(() =>
+        {
+            _initialRestoreNewPassword?.TrySetResult(null);
+            return Task.CompletedTask;
+        }, () => IsInitialRestorePasswordSetupVisible);
         _unlockCommand = new MobileAsyncCommand(
             UnlockAsync,
             () => IsUnlockVisible && !IsBusy && UnlockPassword.Length > 0);
+        ToggleUnlockPasswordCommand = new MobileAsyncCommand(() =>
+        {
+            _showUnlockPasswordEntry = !_showUnlockPasswordEntry;
+            if (_showUnlockPasswordEntry) _automaticBiometricUnlockPending = false;
+            else UnlockPassword = string.Empty;
+            NotifyPlatformUnlockVisibilityChanged();
+            return Task.CompletedTask;
+        }, () => IsBiometricUnlockVisible && !IsBusy);
         _biometricUnlockCommand = new MobileAsyncCommand(
             BiometricUnlockAsync,
             () => IsBiometricUnlockVisible && !IsBusy);
@@ -473,10 +488,13 @@ public sealed partial class MobileShellViewModel :
             () => HasGroupEditorSearchText && IsGroupEditorVisible && !IsBusy);
         _toggleFavoritesFilterCommand = new MobileAsyncCommand(
             ToggleFavoritesFilterAsync,
-            () => HasFavoriteAccounts && IsAccountListVisible && !IsBusy);
+            () => (HasFavoriteAccounts || IsFavoritesFilterSelected) && IsAccountListVisible && !IsBusy);
         _clearGroupFilterCommand = new MobileAsyncCommand(
             ClearGroupFilterAsync,
             () => HasSelectedGroup && IsAccountListVisible && !IsBusy);
+        _searchAllAccountsCommand = new MobileAsyncCommand(
+            SearchAllAccountsAsync,
+            () => ShowSearchAllAccounts && IsAccountListVisible && !IsBusy);
         _beginAddGroupCommand = new MobileAsyncCommand(
             BeginAddGroupAsync,
             () => IsAccountListVisible && _allAccounts.Count > 0 && !IsBusy);
@@ -570,9 +588,9 @@ public sealed partial class MobileShellViewModel :
         _cancelQrImportResolutionCommand = new MobileAsyncCommand(
             CancelQrImportResolutionAsync,
             () => IsQrImportResolutionVisible);
-        _dismissQrImportResultCommand = new MobileAsyncCommand(
-            DismissQrImportResultAsync,
-            () => IsQrImportResultVisible);
+        _dismissImportResultCommand = new MobileAsyncCommand(
+            DismissImportResultAsync,
+            () => IsImportResultVisible);
         _dismissQrCommand = new MobileAsyncCommand(
             DismissQrAsync,
             () => HasQrImage);
@@ -581,7 +599,7 @@ public sealed partial class MobileShellViewModel :
             () => IsSettingsVisible && !IsBusy);
         _configureAutomaticBackupCommand = new MobileAsyncCommand(
             ConfigureAutomaticBackupAsync,
-            () => IsBackupSettingsVisible && !IsBusy && _automaticBackup is not null);
+            CanConfigureAutomaticBackup);
         _automaticBackupNowCommand = new MobileAsyncCommand(
             AutomaticBackupNowAsync,
             () => IsBackupSettingsVisible
@@ -602,7 +620,7 @@ public sealed partial class MobileShellViewModel :
             () => IsMiscSettingsVisible && !IsBusy && _gitHubIssueReporter is not null);
         _importBackupCommand = new MobileAsyncCommand(
             ImportBackupAsync,
-            () => IsSettingsVisible && !IsBusy);
+            CanImportEncryptedBackup);
         _importAccountFileCommand = new MobileAsyncCommand(
             ImportAccountFileAsync,
             CanImportAccountFile);
@@ -625,7 +643,7 @@ public sealed partial class MobileShellViewModel :
             () => ResolveImportConfirmationAsync(false),
             () => IsImportConfirmationVisible);
         UnlockImportBackupCommand = new MobileAsyncCommand(UnlockImportBackupAsync,
-            () => IsImportBackupPasswordVisible && !_isImportBackupUnlockBusy);
+            () => IsImportBackupPasswordVisible && _importBackupUnlockAttempt is null);
         CancelImportBackupUnlockCommand = new MobileAsyncCommand(() =>
         {
             _importBackupPasswordCompletion?.TrySetResult(Result.Fail<List<Account>>(new AccountImportReadCancelled()));
@@ -658,13 +676,13 @@ public sealed partial class MobileShellViewModel :
             () => IsSettingsVisible && !IsBusy);
         _selectSystemThemeCommand = new MobileAsyncCommand(
             () => SelectThemeAsync(AppThemePreference.System),
-            () => IsSettingsVisible && !IsBusy && _appearanceSettingsService is not null);
+            CanSelectTheme);
         _selectDarkThemeCommand = new MobileAsyncCommand(
             () => SelectThemeAsync(AppThemePreference.Dark),
-            () => IsSettingsVisible && !IsBusy && _appearanceSettingsService is not null);
+            CanSelectTheme);
         _selectLightThemeCommand = new MobileAsyncCommand(
             () => SelectThemeAsync(AppThemePreference.Light),
-            () => IsSettingsVisible && !IsBusy && _appearanceSettingsService is not null);
+            CanSelectTheme);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -698,6 +716,7 @@ public sealed partial class MobileShellViewModel :
     public ICommand InitializeCommand => _initializeCommand;
     public ICommand PreviousOnboardingCommand => _previousOnboardingCommand;
     public ICommand NextOnboardingCommand => _nextOnboardingCommand;
+    public ICommand SelectOnboardingStepCommand => _selectOnboardingStepCommand;
     public ICommand FinishOnboardingCommand => _finishOnboardingCommand;
     public ICommand ConfigureCommand => _configureCommand;
     public ICommand UnlockCommand => _unlockCommand;
@@ -769,7 +788,7 @@ public sealed partial class MobileShellViewModel :
     public ICommand KeepBothAllQrConflictsCommand => _keepBothAllQrConflictsCommand;
     public ICommand ConfirmQrImportResolutionCommand => _confirmQrImportResolutionCommand;
     public ICommand CancelQrImportResolutionCommand => _cancelQrImportResolutionCommand;
-    public ICommand DismissQrImportResultCommand => _dismissQrImportResultCommand;
+    public ICommand DismissImportResultCommand => _dismissImportResultCommand;
     public ICommand DismissQrCommand => _dismissQrCommand;
     public ICommand ExportBackupCommand => _exportBackupCommand;
     public ICommand ConfigureAutomaticBackupCommand => _configureAutomaticBackupCommand;
@@ -853,42 +872,21 @@ public sealed partial class MobileShellViewModel :
     public bool IsSetupVisible => _screen == MobileScreen.Setup;
     public bool IsUnlockVisible => _screen == MobileScreen.Unlock;
     public bool IsAccountsVisible => _screen == MobileScreen.Accounts;
-    public int OnboardingSlideIndex
-    {
-        get => _onboardingSlideIndex;
-        private set
-        {
-            var clamped = Math.Clamp(value, 0, 4);
-            if (!SetField(ref _onboardingSlideIndex, clamped)) return;
-            OnPropertyChanged(nameof(IsOnboardingAddAccountsVisible));
-            OnPropertyChanged(nameof(IsOnboardingMoveAccountsVisible));
-            OnPropertyChanged(nameof(IsOnboardingOrganizeAccountsVisible));
-            OnPropertyChanged(nameof(IsOnboardingIconPackVisible));
-            OnPropertyChanged(nameof(IsOnboardingQuickUnlockVisible));
-            OnPropertyChanged(nameof(IsFirstOnboardingSlide));
-            OnPropertyChanged(nameof(IsLastOnboardingSlide));
-            NotifyCommands();
-        }
-    }
-    public bool IsOnboardingAddAccountsVisible => OnboardingSlideIndex == 0;
-    public bool IsOnboardingMoveAccountsVisible => OnboardingSlideIndex == 1;
-    public bool IsOnboardingOrganizeAccountsVisible => OnboardingSlideIndex == 2;
-    public bool IsOnboardingIconPackVisible => OnboardingSlideIndex == 3;
-    public bool IsOnboardingQuickUnlockVisible => OnboardingSlideIndex == 4;
-    public bool IsFirstOnboardingSlide => OnboardingSlideIndex == 0;
-    public bool IsLastOnboardingSlide => OnboardingSlideIndex == 4;
     public bool IsAccountListVisible => IsAccountsVisible
+        && !IsInitialQuickUnlockOfferVisible
         && !IsSettingsVisible
         && !IsEditorVisible
         && !IsGroupEditorVisible
         && !IsExternalImportReviewVisible;
     public bool CanHandleSystemBack =>
-        IsInitialQuickUnlockOfferVisible || IsAccountBrandIconPickerVisible || IsSettingsVisible || IsEditorVisible
-        || IsImportBackupPasswordVisible || IsImportConfirmationVisible
+        IsOnboardingVisible && !IsFirstOnboardingSlide
+        || IsInitialQuickUnlockOfferVisible || IsAccountBrandIconPickerVisible || IsSettingsVisible || IsEditorVisible
+        || IsImportBackupPasswordVisible || IsImportConfirmationVisible || IsInitialRestorePasswordSetupVisible
+        || IsImportResultVisible
         || ExternalImportReview is not null
         || MigrationImport.HasSelectedFile || MigrationImport.HasFormatChoice;
-    public bool IsNativeAccountListVisible => IsAccountListVisible
-        && HasAccounts
+    public bool IsNativeAccountListVisible => CanShowNativeAccountSurfaces && HasAccounts;
+    private bool CanShowNativeAccountSurfaces => IsAccountListVisible
         && !MigrationImport.HasSelectedFile
         && !MigrationImport.HasFormatChoice
         && !IsImportBackupPasswordVisible
@@ -896,11 +894,11 @@ public sealed partial class MobileShellViewModel :
         && !IsImportConfirmationVisible
         && !IsBackupConflictResolutionVisible
         && !IsQrImportResolutionVisible
-        && !IsQrImportResultVisible
+        && !IsImportResultVisible
         && !IsInitialQuickUnlockOfferVisible
         && (!IsDeleteConfirmationVisible || _usesNativeDeleteConfirmation);
     public bool IsNativeAccountGroupsVisible =>
-        IsNativeAccountListVisible && HasAccountNavigationCards;
+        CanShowNativeAccountSurfaces && HasAccountNavigationCards;
 
     private void MigrationImportPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -957,7 +955,7 @@ public sealed partial class MobileShellViewModel :
     public bool HasFavoriteAccounts => FavoriteCount > 0;
     public bool IsFavoritesFilterSelected => _showFavoritesOnly;
     public bool HasGroups => Groups.Count > 0;
-    public bool HasAccountNavigationCards => HasFavoriteAccounts || HasGroups;
+    public bool HasAccountNavigationCards => ShowFavoritesTile || VisibleGroups.Count > 0;
     public bool HasSelectedGroup => _selectedGroupId.HasValue;
     public bool HasActiveAccountFilter =>
         HasSearchText || IsFavoritesFilterSelected || HasSelectedGroup;
@@ -975,6 +973,12 @@ public sealed partial class MobileShellViewModel :
         IsBiometricUnlockVisible && IsBiometricUnlockSelected;
     public bool IsDeviceCredentialUnlockVisible =>
         IsBiometricUnlockVisible && IsDeviceCredentialUnlockSelected;
+    public bool IsUnlockPasswordEntryVisible => !IsBiometricUnlockVisible || _showUnlockPasswordEntry;
+    public ICommand ToggleUnlockPasswordCommand { get; }
+    public string UnlockAlternativeText => IsUnlockPasswordEntryVisible
+        ? PlatformUnlockActionText : Get(MobileStringKeys.LockScreenPasswordAction);
+    public string PlatformUnlockActionText => Get(IsDeviceCredentialUnlockSelected
+        ? MobileStringKeys.LockScreenDeviceAction : MobileStringKeys.LockScreenBiometricAction);
     public bool IsBiometricSetupAvailable =>
         IsSettingsVisible && IsAppLockEnabled && IsBiometricAvailable && !IsBiometricEnabled;
     public bool IsBiometricUnavailable => IsSettingsVisible && !IsBiometricAvailable;
@@ -1019,22 +1023,6 @@ public sealed partial class MobileShellViewModel :
     {
         get => _qrImportResolutionText;
         private set => SetField(ref _qrImportResolutionText, value);
-    }
-    public bool IsQrImportResultVisible
-    {
-        get => _isQrImportResultVisible;
-        private set
-        {
-            if (!SetField(ref _isQrImportResultVisible, value)) return;
-            OnPropertyChanged(nameof(IsNativeAccountListVisible));
-            OnPropertyChanged(nameof(IsNativeAccountGroupsVisible));
-            NotifyCommands();
-        }
-    }
-    public string QrImportResultText
-    {
-        get => _qrImportResultText;
-        private set => SetField(ref _qrImportResultText, value);
     }
     public bool IsImportConfirmationVisible
     {
@@ -1295,22 +1283,15 @@ public sealed partial class MobileShellViewModel :
         get => _searchText;
         set
         {
-            var hadEffectiveSearch = _searchText.Trim().Length > 0;
+            var hadEffectiveSearch = HasEffectiveAccountSearch;
             var previousFirstAccountId = Accounts.FirstOrDefault()?.Id;
             if (!SetField(ref _searchText, value ?? string.Empty)) return;
-            if (_searchText.Length > 0 && _selectedGroupId.HasValue)
-            {
-                _selectedGroupId = null;
-                RefreshGroups();
-                OnPropertyChanged(nameof(HasSelectedGroup));
-                _clearGroupFilterCommand.NotifyCanExecuteChanged();
-            }
             OnPropertyChanged(nameof(HasSearchText));
             OnPropertyChanged(nameof(HasActiveAccountFilter));
             _clearSearchCommand.NotifyCanExecuteChanged();
             ApplyAccountFilter(notifyCommands: false);
             var firstAccount = Accounts.FirstOrDefault();
-            if (_searchText.Trim().Length > 0
+            if (HasEffectiveAccountSearch
                 && firstAccount is not null
                 && (!hadEffectiveSearch || previousFirstAccountId != firstAccount.Id))
             {
@@ -1366,7 +1347,7 @@ public sealed partial class MobileShellViewModel :
 
     public Task ToggleFavoritesFilterAsync()
     {
-        if (!HasFavoriteAccounts) return Task.CompletedTask;
+        if (!HasFavoriteAccounts && !IsFavoritesFilterSelected) return Task.CompletedTask;
         _showFavoritesOnly = !_showFavoritesOnly;
         _selectedGroupId = null;
         RefreshGroups();
@@ -2054,32 +2035,18 @@ public sealed partial class MobileShellViewModel :
     public string StartingText => Get(MobileStringKeys.Starting);
     public string AppTitle => Get(MobileStringKeys.AppTitle);
     public string RetryText => Get(MobileStringKeys.Retry);
-    public string OnboardingAddAccountsTitleText =>
-        Get(MobileStringKeys.OnboardingAddAccountsTitle);
-    public string OnboardingAddAccountsDescriptionText =>
-        Get(MobileStringKeys.OnboardingAddAccountsDescription);
-    public string OnboardingMoveAccountsTitleText =>
-        Get(MobileStringKeys.OnboardingMoveAccountsTitle);
-    public string OnboardingMoveAccountsDescriptionText =>
-        Get(MobileStringKeys.OnboardingMoveAccountsDescription);
-    public string OnboardingOrganizeAccountsTitleText =>
-        Get(MobileStringKeys.OnboardingOrganizeAccountsTitle);
-    public string OnboardingOrganizeAccountsDescriptionText =>
-        Get(MobileStringKeys.OnboardingOrganizeAccountsDescription);
-    public string OnboardingIconPackTitleText =>
-        Get(MobileStringKeys.OnboardingIconPackTitle);
-    public string OnboardingIconPackDescriptionText =>
-        Get(MobileStringKeys.OnboardingIconPackDescription);
-    public string OnboardingQuickUnlockTitleText =>
-        Get(MobileStringKeys.OnboardingQuickUnlockTitle);
-    public string OnboardingQuickUnlockDescriptionText =>
-        Get(MobileStringKeys.OnboardingQuickUnlockDescription);
+    public string OnboardingAddAccountsTitleText => Get(MobileStringKeys.OnboardingAddTitle);
+    public string OnboardingOrganizeAccountsTitleText => Get(MobileStringKeys.OnboardingOrganizeTitle);
     public string OnboardingSkipText => Get(MobileStringKeys.OnboardingSkip);
     public string OnboardingBackText => Get(MobileStringKeys.OnboardingBack);
-    public string OnboardingNextText => Get(MobileStringKeys.OnboardingNext);
-    public string OnboardingFinishText => Get(MobileStringKeys.OnboardingFinish);
+    public string OnboardingNextText => Get(MobileStringKeys.OnboardingContinue);
+    public string OnboardingFinishText => Get(MobileStringKeys.OnboardingSetUpVault);
     public string SetupTitle => Get(MobileStringKeys.SetupTitle);
     public string SetupDescription => Get(MobileStringKeys.SetupDescription);
+    public string SetupPasswordHeadingText => Get(MobileStringKeys.CreatePasswordHeading);
+    public string SetupPasswordWarningText => Get(MobileStringKeys.SetupPasswordWarning);
+    public string SetupExistingBackupText => Get(MobileStringKeys.SetupExistingBackup);
+    public string SetupBackupAdviceText => Get(MobileStringKeys.SetupBackupAdvice);
     public string MasterPasswordText => Get(MobileStringKeys.MasterPassword);
     public string ConfirmPasswordText => Get(MobileStringKeys.ConfirmPassword);
     public string ChangeMasterPasswordText => Get(MobileStringKeys.ChangeMasterPassword);
@@ -2091,7 +2058,8 @@ public sealed partial class MobileShellViewModel :
     public string RevealPasswordHelpText => Get(MobileStringKeys.RevealPasswordHelp);
     public string CreateVaultText => Get(MobileStringKeys.CreateVault);
     public string UnlockTitle => Get(MobileStringKeys.UnlockTitle);
-    public string UnlockDescription => Get(MobileStringKeys.UnlockDescription);
+    public string UnlockDescription => Get(IsUnlockPasswordEntryVisible ? MobileStringKeys.UnlockDescription
+        : IsDeviceCredentialUnlockSelected ? MobileStringKeys.LockScreenDeviceDescription : MobileStringKeys.LockScreenBiometricDescription);
     public string UnlockText => Get(MobileStringKeys.Unlock);
     public string AccountsTitle => Get(MobileStringKeys.AccountsTitle);
     public string NoAccountsText => Get(MobileStringKeys.NoAccounts);
@@ -2251,7 +2219,9 @@ public sealed partial class MobileShellViewModel :
     public string GroupNameText => Get(MobileStringKeys.GroupName);
     public string GroupColorText => Get(MobileStringKeys.GroupColor);
     public string GroupAccountsText => Get(MobileStringKeys.GroupAccounts);
-    public string NoSearchResultsText => Get(MobileStringKeys.NoSearchResults);
+    public string NoSearchResultsText => HasEffectiveAccountSearch && SearchScopeName is { } scope
+        ? string.Format(Get(MobileStringKeys.NoMatchesInScope), scope)
+        : Get(MobileStringKeys.NoSearchResults);
     public string AccountSwipeHintText => Get(MobileStringKeys.AccountSwipeHint);
     public string ScanQrText => Get(MobileStringKeys.ScanQr);
     public string FormatAccountTimeRemaining(int seconds) =>
@@ -2265,9 +2235,6 @@ public sealed partial class MobileShellViewModel :
     public string QrImportReviewTitle => Get(MobileStringKeys.QrImportReviewTitle);
     public string QrImportChangedAccountsText =>
         Get(MobileStringKeys.QrImportChangedAccounts);
-    public string QrImportResultTitle => Get(IsFileImportResult
-        ? MobileStringKeys.FileImportResultTitle
-        : IsQrImportResultSuccess ? MobileStringKeys.QrResultComplete : MobileStringKeys.QrImportResultTitle);
     public string ImportCancelText => Get(MobileStringKeys.ImportCancel);
     public string CloseText => Get(MobileStringKeys.Close);
     public string KeepBothAllText => Get(MobileStringKeys.KeepBothAll);
@@ -2419,17 +2386,15 @@ public sealed partial class MobileShellViewModel :
     public string RestoreAccountAutomationFormat =>
         Get(MobileStringKeys.RestoreAccountAutomationFormat);
 
-    public Task PreviousOnboardingAsync()
-    {
-        if (IsOnboardingVisible && !IsFirstOnboardingSlide)
-            OnboardingSlideIndex--;
-        return Task.CompletedTask;
-    }
+    public Task PreviousOnboardingAsync() => SelectOnboardingStepAsync(OnboardingSlideIndex - 1);
 
-    public Task NextOnboardingAsync()
+    public Task NextOnboardingAsync() => SelectOnboardingStepAsync(OnboardingSlideIndex + 1);
+
+    private bool CanSelectOnboardingStep(int index) => IsOnboardingVisible && !IsBusy && index is >= 0 and <= 3;
+
+    private Task SelectOnboardingStepAsync(int index)
     {
-        if (IsOnboardingVisible && !IsLastOnboardingSlide)
-            OnboardingSlideIndex++;
+        if (CanSelectOnboardingStep(index)) OnboardingSlideIndex = index;
         return Task.CompletedTask;
     }
 
@@ -2638,68 +2603,86 @@ public sealed partial class MobileShellViewModel :
 
     public async Task ConfigureAsync()
     {
-        if (!IsSetupVisible || IsBusy) return;
+        if (!IsSetupVisible || (IsBusy && !IsInitialRestorePasswordSetupVisible)) return;
+        if (!TryTakeSetupPassword(out var password)) return;
 
-        var password = SetupPassword;
+        if (_initialRestoreNewPassword is { } restore)
+        {
+            restore.TrySetResult(password);
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            if (!await ConfigureInitialVaultAsync(password)) return;
+            ShowInitialQuickUnlockOffer();
+            SetScreen(MobileScreen.Accounts);
+        }
+        finally
+        {
+            password = string.Empty;
+            IsBusy = false;
+        }
+    }
+
+    private bool TryTakeSetupPassword(out string password)
+    {
+        password = string.Empty;
+        var candidate = SetupPassword;
         var confirmation = SetupConfirmation;
-
-        if (string.IsNullOrWhiteSpace(password)
-            || string.IsNullOrWhiteSpace(confirmation))
+        if (string.IsNullOrWhiteSpace(candidate) || string.IsNullOrWhiteSpace(confirmation))
         {
             SetupPassword = string.Empty;
             SetupConfirmation = string.Empty;
             SetError(MobileStringKeys.PasswordRequired);
-            return;
+            return false;
         }
 
-        if (password.Length < _passwordValidation.MinimumLength)
+        if (candidate.Length < _passwordValidation.MinimumLength)
         {
             SetupPassword = string.Empty;
             SetupConfirmation = string.Empty;
             SetNotification(
-                string.Format(
-                    Get(MobileStringKeys.PasswordMinimumLength),
-                    _passwordValidation.MinimumLength),
+                string.Format(Get(MobileStringKeys.PasswordMinimumLength), _passwordValidation.MinimumLength),
                 NotificationSeverity.Error);
-            return;
+            return false;
         }
 
-        if (!string.Equals(password, confirmation, StringComparison.Ordinal))
+        if (!string.Equals(candidate, confirmation, StringComparison.Ordinal))
         {
             SetError(MobileStringKeys.PasswordMismatch);
-            return;
+            return false;
         }
 
         SetupPassword = string.Empty;
         SetupConfirmation = string.Empty;
-        IsBusy = true;
+        ClearNotification();
+        password = candidate;
+        return true;
+    }
+
+    private async Task<bool> ConfigureInitialVaultAsync(string password)
+    {
         try
         {
-            var result = await _authorization.ConfigurePasswordAsync(password, confirmation);
+            var result = await _authorization.ConfigurePasswordAsync(password, password);
             if (result != AuthorizationResult.Success)
             {
                 SetError(result == AuthorizationResult.ExistingVaultConflict
                     ? MobileStringKeys.ExistingVaultConflict
                     : MobileStringKeys.SetupFailed);
-                return;
+                return false;
             }
 
             // Recheck capabilities after password setup, when the activity is ready.
             await RefreshUnlockMethodAvailabilityAsync();
-            if (_disposed || !_authorization.State.IsUnlocked) return;
-            SetScreen(MobileScreen.Accounts);
-            ApplyBiometricEnrollmentOutcome(null);
-            IsInitialQuickUnlockOfferVisible = true;
+            return !_disposed && _authorization.State.IsConfigured && _authorization.State.IsUnlocked;
         }
         catch (Exception)
         {
             SetError(MobileStringKeys.SetupFailed);
-        }
-        finally
-        {
-            password = string.Empty;
-            confirmation = string.Empty;
-            IsBusy = false;
+            return false;
         }
     }
 
@@ -3236,7 +3219,7 @@ public sealed partial class MobileShellViewModel :
 
     public async Task ShowSettingsAsync()
     {
-        if (!IsAccountsVisible || IsSettingsVisible || IsEditorVisible || IsBusy)
+        if (!IsAccountListVisible || IsBusy)
             return;
 
         _isSettingsVisible = true;
@@ -3292,6 +3275,16 @@ public sealed partial class MobileShellViewModel :
 
     public async Task<bool> TryHandleBackNavigationAsync()
     {
+        if (IsOnboardingVisible && !IsFirstOnboardingSlide)
+        {
+            if (!IsBusy) await PreviousOnboardingAsync();
+            return true;
+        }
+        if (IsImportResultVisible)
+        {
+            await DismissImportResultAsync();
+            return true;
+        }
         if (IsInitialQuickUnlockOfferVisible)
         {
             await CompleteInitialQuickUnlockChoiceAsync(null);
@@ -3320,6 +3313,11 @@ public sealed partial class MobileShellViewModel :
         if (IsImportConfirmationVisible)
         {
             await ResolveImportConfirmationAsync(false);
+            return true;
+        }
+        if (_initialRestoreNewPassword is { } restore)
+        {
+            restore.TrySetResult(null);
             return true;
         }
         if (ExternalImportReview is { } review)
@@ -3500,9 +3498,8 @@ public sealed partial class MobileShellViewModel :
 
     private async Task ScanQrCoreAsync(bool fromSettings, bool imageOnly = false)
     {
-        if (fromSettings
-            ? !IsSettingsVisible || IsBusy
-            : !CanEditAccounts())
+        if (!_authorization.State.IsConfigured || !_authorization.State.IsUnlocked
+            || (fromSettings ? !IsSettingsVisible || IsBusy : !CanEditAccounts()))
         {
             return;
         }
@@ -3558,47 +3555,24 @@ public sealed partial class MobileShellViewModel :
 
             var outcome = imported.Value;
             payload = null;
-            string? resultText = null;
             switch (outcome.Status)
             {
                 case QrAccountImportStatus.Added:
-                    ClearAccountFiltersForReveal();
-                    await LoadAccountsAsync(outcome.AccountId);
-                    RequestAccountReveal(outcome.AccountId);
-                    resultText = Get(MobileStringKeys.QrAccountAdded);
-                    break;
                 case QrAccountImportStatus.Updated:
-                    ClearAccountFiltersForReveal();
-                    await LoadAccountsAsync(outcome.AccountId);
-                    RequestAccountReveal(outcome.AccountId);
-                    resultText = Get(MobileStringKeys.QrAccountUpdated);
-                    break;
                 case QrAccountImportStatus.KeptBoth:
-                    ClearAccountFiltersForReveal();
-                    await LoadAccountsAsync(outcome.AccountId);
-                    RequestAccountReveal(outcome.AccountId);
-                    resultText = Get(MobileStringKeys.QrAccountKeptBoth);
-                    break;
-                case QrAccountImportStatus.Skipped:
-                    resultText = Get(MobileStringKeys.QrAccountSkipped);
-                    break;
                 case QrAccountImportStatus.DuplicateUnchanged:
                     ClearAccountFiltersForReveal();
                     await LoadAccountsAsync(outcome.AccountId);
                     RequestAccountReveal(outcome.AccountId);
-                    resultText = Get(MobileStringKeys.QrAccountDuplicate);
                     break;
                 case QrAccountImportStatus.Cancelled:
                     return;
-                case QrAccountImportStatus.BulkImported:
-                    if (outcome.ImportedCount > 0)
-                        await LoadAccountsAsync(outcome.AccountId);
-                    ShowImportResult(string.Empty, qrOutcome: outcome);
+                case QrAccountImportStatus.BulkImported when outcome.ImportedCount > 0:
+                    await LoadAccountsAsync(outcome.AccountId);
                     break;
             }
 
-            if (!string.IsNullOrWhiteSpace(resultText))
-                ShowImportResult(resultText, qrOutcome: outcome);
+            ShowImportResult(ImportResultSummary.FromQr(outcome));
         }
         catch (OperationCanceledException)
         {
@@ -3667,7 +3641,7 @@ public sealed partial class MobileShellViewModel :
 
     public async Task ConfigureAutomaticBackupAsync()
     {
-        if (_automaticBackup is null || !IsBackupSettingsVisible || IsBusy) return;
+        if (!CanConfigureAutomaticBackup() || _automaticBackup is null) return;
 
         IsBusy = true;
         using var operation = BeginSensitiveOperation();
@@ -3854,7 +3828,7 @@ public sealed partial class MobileShellViewModel :
 
     public async Task ImportBackupAsync()
     {
-        if (!IsSettingsVisible || IsBusy) return;
+        if (!CanImportEncryptedBackup()) return;
 
         var password = ImportPassword;
         ImportPassword = string.Empty;
@@ -3876,6 +3850,7 @@ public sealed partial class MobileShellViewModel :
                 SetError(MobileStringKeys.BackupImportRejected);
                 return;
             }
+            operation.Token.ThrowIfCancellationRequested();
             BeginImportProgress(MobileStringKeys.ImportingAccounts);
             if (!_authorization.State.IsUnlocked || !IsSettingsVisible)
             {
@@ -3911,50 +3886,14 @@ public sealed partial class MobileShellViewModel :
                 return;
             }
 
-            if (decoded.Value.Count == 0)
-            {
-                SetNotification(
-                    Get(MobileStringKeys.BackupContainsNoAccounts),
-                    NotificationSeverity.Information);
-                return;
-            }
-
-            var imported = await _accountImport.RestoreBackupWithConflictResolutionAsync(
-                decoded.Value,
-                (preview, token) => ResolveBackupImportAsync(preview, token),
-                operation.Token);
-            if (imported.IsFailed)
-            {
-                SetError(MobileStringKeys.BackupImportFailed);
-                return;
-            }
-
-            var outcome = imported.Value;
-            if (outcome.Status == AccountImportStatus.Cancelled)
-            {
-                SetNotification(
-                    Get(MobileStringKeys.BackupImportCancelled),
-                    NotificationSeverity.Information);
-                return;
-            }
-
-            if (outcome.Status != AccountImportStatus.Completed || outcome.Failed > 0)
-            {
-                SetError(MobileStringKeys.BackupImportFailed);
-                return;
-            }
-
-            if (outcome.Added == 0 && outcome.Replaced == 0)
-                return;
-
-            await LoadAccountsAsync();
-            SetNotification(
-                string.Format(
-                    Get(MobileStringKeys.BackupImported),
-                    outcome.Added,
-                    outcome.Replaced,
-                    outcome.Skipped),
-                NotificationSeverity.Success);
+            if (!HasBackupAccounts(decoded.Value)) return;
+            var outcome = await RestoreBackupAccountsAsync(decoded.Value,
+                (preview, token) => ResolveBackupImportAsync(preview, token), operation.Token);
+            if (outcome is null) return;
+            if (outcome.Added + outcome.Replaced > 0) await LoadAccountsAsync();
+            operation.Token.ThrowIfCancellationRequested();
+            ClearNotification();
+            ShowImportResult(ImportResultSummary.FromAccounts(outcome));
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {
@@ -3973,6 +3912,34 @@ public sealed partial class MobileShellViewModel :
             IsBusy = false;
             TryStartAutomaticBiometricUnlock();
         }
+    }
+
+    private bool HasBackupAccounts(IReadOnlyList<Account> accounts)
+    {
+        if (accounts.Count > 0) return true;
+        SetNotification(Get(MobileStringKeys.BackupContainsNoAccounts), NotificationSeverity.Information);
+        return false;
+    }
+
+    private async Task<AccountImportOutcome?> RestoreBackupAccountsAsync(
+        IReadOnlyList<Account> accounts,
+        Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>> resolve,
+        CancellationToken token)
+    {
+        var imported = await _accountImport.RestoreBackupWithConflictResolutionAsync(accounts, resolve, token);
+        if (imported.IsSuccess && imported.Value.Status == AccountImportStatus.Cancelled)
+        {
+            SetNotification(Get(MobileStringKeys.BackupImportCancelled), NotificationSeverity.Information);
+            return null;
+        }
+
+        if (imported.IsFailed || imported.Value.Status != AccountImportStatus.Completed)
+        {
+            SetError(MobileStringKeys.BackupImportFailed);
+            return null;
+        }
+
+        return imported.Value;
     }
 
     public async Task ExportDiagnosticLogAsync()
@@ -4129,7 +4096,8 @@ public sealed partial class MobileShellViewModel :
                 {
                     EndImportProgress();
                     return MigrationImport.ChooseDetectedFormatAsync(formats, document.Name, token);
-                }, ShowImportBackupPasswordAsync, operation.Token);
+                }, (request, token) => ShowImportBackupPasswordAsync(request, token, isInitialRestore: false),
+                operation.Token);
             if (decoded.IsFailed && decoded.Errors.OfType<AccountImportReadCancelled>().Any()) return;
             if (decoded.IsSuccess && decoded.Value.Count == 0
                 && decoded.Successes.OfType<AccountImportReadSummary>().FirstOrDefault() is { TrashedCount: > 0 })
@@ -4178,23 +4146,16 @@ public sealed partial class MobileShellViewModel :
                 return;
             }
 
-            if (outcome.Status != AccountImportStatus.Completed || outcome.Failed > 0)
+            if (outcome.Status != AccountImportStatus.Completed)
             {
                 SetError(MobileStringKeys.AccountFileImportFailed);
                 return;
             }
 
-            if (outcome.Added == 0 && outcome.Replaced == 0) return;
-
-            await LoadAccountsAsync();
+            if (outcome.Added + outcome.Replaced > 0) await LoadAccountsAsync();
+            operation.Token.ThrowIfCancellationRequested();
             ClearNotification();
-            ShowImportResult(
-                string.Format(
-                    Get(MobileStringKeys.AccountFileImported),
-                    outcome.Added,
-                    outcome.Replaced,
-                    outcome.Skipped),
-                fileOutcome: outcome);
+            ShowImportResult(ImportResultSummary.FromAccounts(outcome));
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {
@@ -4217,8 +4178,7 @@ public sealed partial class MobileShellViewModel :
 
     public async Task SelectThemeAsync(AppThemePreference preference)
     {
-        if (!IsSettingsVisible
-            || IsBusy
+        if (!CanSelectTheme()
             || _appearanceSettingsService is null
             || _appearanceSettingsService.ThemePreference == preference)
         {
@@ -4434,9 +4394,10 @@ public sealed partial class MobileShellViewModel :
         return Task.CompletedTask;
     }
 
-    public Task DismissQrImportResultAsync()
+    public Task DismissImportResultAsync()
     {
-        ClearImportResult();
+        ShowImportResult(null);
+        _initialRestoreResultDismissed?.TrySetResult();
         return Task.CompletedTask;
     }
 
@@ -5141,8 +5102,8 @@ public sealed partial class MobileShellViewModel :
             var wasFilteringFavorites = _showFavoritesOnly;
             account.UpdateFavorite(isFavorite);
             RefreshFavoriteState();
-            if (wasFilteringFavorites)
-                ApplyAccountFilter(account.Id);
+            if (wasFilteringFavorites || HasEffectiveAccountSearch)
+                ApplyAccountFilter(wasFilteringFavorites ? account.Id : null, notifyCommands: wasFilteringFavorites);
         }
         catch (Exception)
         {
@@ -5192,6 +5153,7 @@ public sealed partial class MobileShellViewModel :
     {
         _automaticBiometricUnlockPending = false;
         CloseAccountBrandIconPicker();
+        if (_isInitialRestoreReadingBackup) _sensitiveOperationLifetime?.Cancel();
         if (!_authorization.State.IsUnlocked || _disposed) return;
 
         // A brief background trip can leave the same native rows on screen without another layout.
@@ -5270,9 +5232,10 @@ public sealed partial class MobileShellViewModel :
         ClearPasswordInputs();
         Accounts.Clear();
         Groups.Clear();
+        VisibleGroups = [];
         _authorization.Lock();
         CancelQrImportReview();
-        ClearImportResult();
+        ShowImportResult(null);
         CompleteImportConfirmation(false);
         CompleteBackupConflictResolution(null);
     }
@@ -5337,7 +5300,7 @@ public sealed partial class MobileShellViewModel :
         _allAccounts.Clear();
         _allAccounts.AddRange(refreshedAccounts);
 
-        if (_showFavoritesOnly
+        if (_showFavoritesOnly && !HasEffectiveAccountSearch
             && selectedId.HasValue
             && _allAccounts.FirstOrDefault(account => account.Id == selectedId.Value)?.IsFavorite != true)
         {
@@ -5418,7 +5381,7 @@ public sealed partial class MobileShellViewModel :
         _allAccounts.Clear();
         _allAccounts.AddRange(refreshedAccounts);
 
-        if (_showFavoritesOnly
+        if (_showFavoritesOnly && !HasEffectiveAccountSearch
             && selectedId.HasValue
             && _allAccounts.FirstOrDefault(account => account.Id == selectedId.Value)?.IsFavorite != true)
         {
@@ -5481,7 +5444,7 @@ public sealed partial class MobileShellViewModel :
         {
             RepositionAccountByIssuer(item);
         }
-        if (_showFavoritesOnly && !account.IsFavorite)
+        if (_showFavoritesOnly && !HasEffectiveAccountSearch && !account.IsFavorite)
             _showFavoritesOnly = false;
         RefreshFavoriteState();
         ApplyAccountFilter(account.ID);
@@ -5519,12 +5482,8 @@ public sealed partial class MobileShellViewModel :
         bool notifyCommands = true)
     {
         var selectedId = preferredSelection ?? SelectedAccount?.Id;
-        var candidates = _allAccounts.Where(account =>
-            (!_showFavoritesOnly || account.IsFavorite)
-            && (!_selectedGroupId.HasValue
-                || account.Groups.Any(group => group.Id == _selectedGroupId)));
-        var matches = RankedTextFilter.ApplyTerms(
-            candidates,
+        var queryMatches = RankedTextFilter.ApplyTermsByFieldPriority(
+            _allAccounts,
             SearchText,
             static account => 2 + account.Groups.Count,
             static (account, index) => index switch
@@ -5532,7 +5491,10 @@ public sealed partial class MobileShellViewModel :
                 0 => account.Issuer,
                 1 => account.AccountName,
                 _ => account.Groups[index - 2].Name
-            });
+            },
+            prioritizedFieldCount: 2);
+        var matches = ApplySearchScope(queryMatches);
+        UpdateSearchTiles(queryMatches);
 
         var visibleSequenceChanged = _accounts.Count != matches.Count;
         for (var index = 0; !visibleSequenceChanged && index < matches.Count; index++)
@@ -5548,6 +5510,9 @@ public sealed partial class MobileShellViewModel :
         OnPropertyChanged(nameof(IsNativeAccountGroupsVisible));
         OnPropertyChanged(nameof(HasNoAccounts));
         OnPropertyChanged(nameof(HasNoSearchResults));
+        OnPropertyChanged(nameof(NoSearchResultsText));
+        OnPropertyChanged(nameof(ShowSearchAllAccounts));
+        _searchAllAccountsCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(SearchResultSummary));
         var previousSelection = SelectedAccount;
         SelectedAccount = selectedId.HasValue
@@ -5871,7 +5836,6 @@ public sealed partial class MobileShellViewModel :
 
     private void LockCore()
     {
-        IsInitialQuickUnlockOfferVisible = false;
         if (_disposed || !IsAppLockEnabled) return;
         CloseAccountBrandIconPicker();
         CapturePostUnlockNavigation();
@@ -5887,6 +5851,7 @@ public sealed partial class MobileShellViewModel :
         ClearGroupEditor();
         IsGroupEditorVisible = false;
         IsDeleteConfirmationVisible = false;
+        ShowImportResult(null);
         ClearPasswordInputs();
         SelectedAccount = null;
         Accounts.Clear();
@@ -5894,14 +5859,17 @@ public sealed partial class MobileShellViewModel :
         _hasLoadedAccounts = false;
         OnPropertyChanged(nameof(IsInitialAccountLoadComplete));
         Groups.Clear();
-        SearchText = string.Empty;
+        VisibleGroups = [];
         _showFavoritesOnly = false;
         _selectedGroupId = null;
+        SearchText = string.Empty;
         RefreshFavoriteState();
         _isSettingsVisible = false;
         OnPropertyChanged(nameof(HasAccounts));
         OnPropertyChanged(nameof(HasNoAccounts));
         OnPropertyChanged(nameof(HasNoSearchResults));
+        OnPropertyChanged(nameof(NoSearchResultsText));
+        OnPropertyChanged(nameof(ShowSearchAllAccounts));
         IsBiometricEnrollmentVisible = false;
         ClearNotification();
         SetScreen(_authorization.State.IsConfigured
@@ -6357,10 +6325,12 @@ public sealed partial class MobileShellViewModel :
     private void RefreshFavoriteState()
     {
         _favoriteCount = _allAccounts.Count(account => account.IsFavorite);
-        if (_showFavoritesOnly && !HasFavoriteAccounts)
+        if (_showFavoritesOnly && !HasFavoriteAccounts && !HasEffectiveAccountSearch)
             _showFavoritesOnly = false;
         OnPropertyChanged(nameof(FavoriteCount));
         OnPropertyChanged(nameof(HasFavoriteAccounts));
+        OnPropertyChanged(nameof(FavoriteTileCount));
+        OnPropertyChanged(nameof(ShowFavoritesTile));
         OnPropertyChanged(nameof(IsFavoritesFilterSelected));
         OnPropertyChanged(nameof(HasAccountNavigationCards));
         OnPropertyChanged(nameof(IsNativeAccountGroupsVisible));
@@ -6399,17 +6369,18 @@ public sealed partial class MobileShellViewModel :
     }
 
     private bool CanImportAccountFile() =>
-        _authorization.State.IsUnlocked
+        _authorization.State.IsConfigured && _authorization.State.IsUnlocked
         && !IsBusy
         && (IsSettingsVisible || CanEditAccounts());
 
     private bool CanEditAccounts() =>
-        IsAccountListVisible
+        _authorization.State.IsConfigured && _authorization.State.IsUnlocked
+        && IsAccountListVisible
         && !IsBusy
         && !_isFavoriteUpdateInProgress
         && !IsDeleteConfirmationVisible
         && !IsQrImportResolutionVisible
-        && !IsQrImportResultVisible;
+        && !IsImportResultVisible;
 
     private async Task<QrAccountImportResolution?> ResolveQrImportAsync(
         QrAccountImportPreview preview,
@@ -6457,34 +6428,26 @@ public sealed partial class MobileShellViewModel :
         NotifyQrImportSelectionChanged();
     }
 
-    private void ShowImportResult(string text, AccountImportOutcome? fileOutcome = null,
-        QrAccountImportOutcome? qrOutcome = null)
-    {
-        _fileImportResult = fileOutcome;
-        _qrImportSummary = qrOutcome is { Status: QrAccountImportStatus.BulkImported }
-            ? new QrImportSummary(qrOutcome.AddedCount, qrOutcome.UpdatedCount, qrOutcome.KeptBothCount,
-                qrOutcome.DuplicateCount, qrOutcome.SkippedCount, qrOutcome.FailedCount,
-                qrOutcome.BatchIndex + 1, qrOutcome.BatchSize)
-            : null;
-        _qrImportSucceeded = qrOutcome is { ImportedCount: > 0 }
-            or { Status: QrAccountImportStatus.Added or QrAccountImportStatus.Updated or QrAccountImportStatus.KeptBoth };
-        QrImportResultText = text;
-        NotifyImportResultChanged();
-        IsQrImportResultVisible = true;
-    }
-
     private TaskCompletionSource<Result<List<Account>>>? _importBackupPasswordCompletion;
     private AccountImportPasswordRequest? _pendingImportBackupPassword;
     private CancellationToken _importBackupPasswordToken;
-    private bool _isImportBackupUnlockBusy;
+    private TaskCompletionSource? _importBackupUnlockAttempt;
+    private bool _isInitialRestorePasswordPrompt;
     private string _importBackupPasswordError = string.Empty;
     public ICommand UnlockImportBackupCommand { get; }
     public ICommand CancelImportBackupUnlockCommand { get; }
     public bool IsImportBackupPasswordVisible => _importBackupPasswordCompletion is not null;
     public string ImportBackupPasswordTitle => Get(FileImportStringKeys.BackupPasswordTitle);
-    public string ImportBackupPasswordHelp => Get(_pendingImportBackupPassword?.UsesMasterPassword == true
-        ? FileImportStringKeys.SnapshotPasswordHelp : FileImportStringKeys.BackupPasswordHelp);
-    public string ImportBackupUnlockText => Get(MobileStringKeys.Unlock);
+    public string ImportBackupPasswordHelp => Get((_isInitialRestorePasswordPrompt, _pendingImportBackupPassword?.UsesMasterPassword) switch
+    {
+        (true, true) => MobileStringKeys.InitialRestoreMasterPasswordHelp,
+        (true, _) => MobileStringKeys.InitialRestoreExportPasswordHelp,
+        (_, true) => FileImportStringKeys.SnapshotPasswordHelp,
+        _ => FileImportStringKeys.BackupPasswordHelp
+    });
+    public string ImportBackupPasswordLabel => _pendingImportBackupPassword?.UsesMasterPassword == true
+        ? MasterPasswordText : BackupPasswordText;
+    public string ImportBackupUnlockText => Get(_isInitialRestorePasswordPrompt ? MobileStringKeys.ImportBackup : MobileStringKeys.Unlock);
     public string ImportBackupPasswordError => _importBackupPasswordError.Length == 0 ? string.Empty : Get(_importBackupPasswordError);
 
     private void NotifyImportBackupPassword()
@@ -6494,6 +6457,7 @@ public sealed partial class MobileShellViewModel :
         OnPropertyChanged(nameof(IsNativeAccountGroupsVisible));
         OnPropertyChanged(nameof(CanHandleSystemBack));
         OnPropertyChanged(nameof(ImportBackupPasswordHelp));
+        OnPropertyChanged(nameof(ImportBackupPasswordLabel));
         OnPropertyChanged(nameof(ImportBackupPasswordTitle));
         OnPropertyChanged(nameof(ImportBackupUnlockText));
         OnPropertyChanged(nameof(ImportBackupPasswordError));
@@ -6501,12 +6465,14 @@ public sealed partial class MobileShellViewModel :
         ((MobileAsyncCommand)CancelImportBackupUnlockCommand).NotifyCanExecuteChanged();
     }
 
-    private async Task<Result<List<Account>>> ShowImportBackupPasswordAsync(AccountImportPasswordRequest request, CancellationToken token)
+    private async Task<Result<List<Account>>> ShowImportBackupPasswordAsync(
+        AccountImportPasswordRequest request, CancellationToken token, bool isInitialRestore)
     {
         EndImportProgress();
         var completion = new TaskCompletionSource<Result<List<Account>>>(TaskCreationOptions.RunContinuationsAsynchronously);
         _pendingImportBackupPassword = request;
         _importBackupPasswordToken = token;
+        _isInitialRestorePasswordPrompt = isInitialRestore;
         _importBackupPasswordCompletion = completion;
         _importBackupPasswordError = string.Empty;
         ImportPassword = string.Empty;
@@ -6515,9 +6481,12 @@ public sealed partial class MobileShellViewModel :
         try { return await completion.Task; }
         finally
         {
+            // The import reader owns the encrypted bytes until the last password attempt finishes.
+            if (_importBackupUnlockAttempt is { } attempt) await attempt.Task;
             _importBackupPasswordCompletion = null;
             _pendingImportBackupPassword = null;
             _importBackupPasswordToken = default;
+            _isInitialRestorePasswordPrompt = false;
             _importBackupPasswordError = string.Empty;
             ImportPassword = string.Empty;
             NotifyImportBackupPassword();
@@ -6526,22 +6495,26 @@ public sealed partial class MobileShellViewModel :
 
     public async Task UnlockImportBackupAsync()
     {
-        if (_pendingImportBackupPassword is not { } request || _importBackupPasswordCompletion is not { } completion || _isImportBackupUnlockBusy) return;
+        if (_pendingImportBackupPassword is not { } request
+            || _importBackupPasswordCompletion is not { Task.IsCompleted: false } completion
+            || _importBackupUnlockAttempt is not null) return;
         var token = _importBackupPasswordToken;
         var password = ImportPassword;
         ImportPassword = string.Empty;
         if (string.IsNullOrWhiteSpace(password))
         {
-            _importBackupPasswordError = MobileStringKeys.BackupPasswordRequired;
+            _importBackupPasswordError = request.UsesMasterPassword
+                ? MobileStringKeys.PasswordRequired : MobileStringKeys.BackupPasswordRequired;
             NotifyImportBackupPassword();
             return;
         }
-        _isImportBackupUnlockBusy = true;
+        var attempt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _importBackupUnlockAttempt = attempt;
         NotifyImportBackupPassword();
         try
         {
             var result = await request.TryReadAsync(password, token);
-            if (!ReferenceEquals(completion, _importBackupPasswordCompletion)) return;
+            if (completion.Task.IsCompleted) return;
             if (result.IsSuccess) completion.TrySetResult(result);
             else _importBackupPasswordError = FileImportStringKeys.BackupUnlockFailed;
         }
@@ -6550,7 +6523,8 @@ public sealed partial class MobileShellViewModel :
         finally
         {
             password = string.Empty;
-            _isImportBackupUnlockBusy = false;
+            _importBackupUnlockAttempt = null;
+            attempt.TrySetResult();
             NotifyImportBackupPassword();
         }
     }
@@ -7001,6 +6975,11 @@ public sealed partial class MobileShellViewModel :
         OnPropertyChanged(nameof(IsBiometricUnlockVisible));
         OnPropertyChanged(nameof(IsFingerprintUnlockVisible));
         OnPropertyChanged(nameof(IsDeviceCredentialUnlockVisible));
+        OnPropertyChanged(nameof(IsUnlockPasswordEntryVisible));
+        OnPropertyChanged(nameof(UnlockDescription));
+        OnPropertyChanged(nameof(UnlockAlternativeText));
+        OnPropertyChanged(nameof(PlatformUnlockActionText));
+        ((MobileAsyncCommand)ToggleUnlockPasswordCommand).NotifyCanExecuteChanged();
     }
 
     private void ResetPendingUnlockMethodChange()
@@ -7066,12 +7045,15 @@ public sealed partial class MobileShellViewModel :
     private void SetScreen(MobileScreen screen)
     {
         if (_screen == screen) return;
+        if (screen == MobileScreen.Unlock) _showUnlockPasswordEntry = false;
         _screen = screen;
         OnPropertyChanged(nameof(IsStartingVisible));
         OnPropertyChanged(nameof(IsOnboardingVisible));
+        OnPropertyChanged(nameof(IsOnboardingPreferencesVisible));
         OnPropertyChanged(nameof(IsSetupVisible));
         OnPropertyChanged(nameof(IsUnlockVisible));
         OnPropertyChanged(nameof(IsAccountsVisible));
+        OnPropertyChanged(nameof(IsInitialQuickUnlockOfferVisible));
         OnPropertyChanged(nameof(IsManualLockVisible));
         NotifyUnlockedSectionChanged();
         NotifyPlatformUnlockVisibilityChanged();
@@ -7241,9 +7223,12 @@ public sealed partial class MobileShellViewModel :
         _initializeCommand.NotifyCanExecuteChanged();
         _previousOnboardingCommand.NotifyCanExecuteChanged();
         _nextOnboardingCommand.NotifyCanExecuteChanged();
+        _selectOnboardingStepCommand.NotifyCanExecuteChanged();
         _finishOnboardingCommand.NotifyCanExecuteChanged();
         _configureCommand.NotifyCanExecuteChanged();
+        _restoreInitialBackupCommand.NotifyCanExecuteChanged();
         _unlockCommand.NotifyCanExecuteChanged();
+        ((MobileAsyncCommand)ToggleUnlockPasswordCommand).NotifyCanExecuteChanged();
         _biometricUnlockCommand.NotifyCanExecuteChanged();
         _beginBiometricEnrollmentCommand.NotifyCanExecuteChanged();
         _beginDeviceCredentialEnrollmentCommand.NotifyCanExecuteChanged();
@@ -7275,6 +7260,7 @@ public sealed partial class MobileShellViewModel :
         _clearGroupEditorSearchCommand.NotifyCanExecuteChanged();
         _toggleFavoritesFilterCommand.NotifyCanExecuteChanged();
         _clearGroupFilterCommand.NotifyCanExecuteChanged();
+        _searchAllAccountsCommand.NotifyCanExecuteChanged();
         _beginAddGroupCommand.NotifyCanExecuteChanged();
         _saveGroupCommand.NotifyCanExecuteChanged();
         _cancelGroupEditCommand.NotifyCanExecuteChanged();
@@ -7306,7 +7292,7 @@ public sealed partial class MobileShellViewModel :
         _keepBothAllQrConflictsCommand.NotifyCanExecuteChanged();
         _confirmQrImportResolutionCommand.NotifyCanExecuteChanged();
         _cancelQrImportResolutionCommand.NotifyCanExecuteChanged();
-        _dismissQrImportResultCommand.NotifyCanExecuteChanged();
+        _dismissImportResultCommand.NotifyCanExecuteChanged();
         _dismissQrCommand.NotifyCanExecuteChanged();
         _exportBackupCommand.NotifyCanExecuteChanged();
         _configureAutomaticBackupCommand.NotifyCanExecuteChanged();
@@ -7363,21 +7349,28 @@ public sealed partial class MobileShellViewModel :
         nameof(AppTitle),
         nameof(RetryText),
         nameof(OnboardingAddAccountsTitleText),
-        nameof(OnboardingAddAccountsDescriptionText),
-        nameof(OnboardingMoveAccountsTitleText),
-        nameof(OnboardingMoveAccountsDescriptionText),
         nameof(OnboardingOrganizeAccountsTitleText),
-        nameof(OnboardingOrganizeAccountsDescriptionText),
-        nameof(OnboardingIconPackTitleText),
-        nameof(OnboardingIconPackDescriptionText),
-        nameof(OnboardingQuickUnlockTitleText),
-        nameof(OnboardingQuickUnlockDescriptionText),
         nameof(OnboardingSkipText),
         nameof(OnboardingBackText),
         nameof(OnboardingNextText),
         nameof(OnboardingFinishText),
+        nameof(OnboardingOrganizeAccountsDescriptionText),
+        nameof(OnboardingIntakeFeatures),
+        nameof(OnboardingExampleGroups),
+        nameof(OnboardingSecurityFeatures),
+        nameof(OnboardingPersonalizeDetailText),
+        nameof(OnboardingNextTokenHelpText),
+        nameof(OnboardingSystemThemeText),
+        nameof(OnboardingProtectTitleText),
+        nameof(InitialRestoreTitleText),
+        nameof(InitialRestoreSetupDetailText),
+        nameof(InitialRestoreNewPasswordHelpText),
         nameof(SetupTitle),
         nameof(SetupDescription),
+        nameof(SetupPasswordHeadingText),
+        nameof(SetupPasswordWarningText),
+        nameof(SetupExistingBackupText),
+        nameof(SetupBackupAdviceText),
         nameof(MasterPasswordText),
         nameof(ConfirmPasswordText),
         nameof(ChangeMasterPasswordText),
@@ -7390,6 +7383,8 @@ public sealed partial class MobileShellViewModel :
         nameof(CreateVaultText),
         nameof(UnlockTitle),
         nameof(UnlockDescription),
+        nameof(UnlockAlternativeText),
+        nameof(PlatformUnlockActionText),
         nameof(UnlockText),
         nameof(AccountsTitle),
         nameof(NoAccountsText),
@@ -7535,6 +7530,7 @@ public sealed partial class MobileShellViewModel :
         nameof(GroupDeletePrompt),
         nameof(SearchResultSummary),
         nameof(NoSearchResultsText),
+        nameof(SearchAllAccountsText),
         nameof(AccountSwipeHintText),
         nameof(ScanQrText),
         nameof(ImportExportText),
@@ -7544,18 +7540,7 @@ public sealed partial class MobileShellViewModel :
         nameof(ImportGoogleQrDescriptionText),
         nameof(QrImportReviewTitle),
         nameof(QrImportChangedAccountsText),
-        nameof(QrImportResultTitle),
-        nameof(QrImportResultSubtitle),
-        nameof(QrImportNextBatchText),
-        nameof(QrImportMetrics),
-        nameof(FileImportResultSubtitleText),
-        nameof(ImportAccountsAddedText),
-        nameof(ImportAccountsOverwrittenText),
-        nameof(ImportAccountsUnchangedText),
-        nameof(ImportResultDismissText),
-        nameof(ImportAccountsAddedCount),
-        nameof(ImportAccountsOverwrittenCount),
-        nameof(ImportAccountsUnchangedCount),
+        nameof(ImportResult),
         nameof(ImportCancelText),
         nameof(CloseText),
         nameof(KeepBothAllText),
@@ -7613,7 +7598,8 @@ public sealed partial class MobileShellViewModel :
         nameof(ResetBrandIconsText),
         nameof(ShowIssuerLogoText),
         nameof(ShowIssuerLogoDescriptionText),
-        nameof(ImportBackupPasswordTitle), nameof(ImportBackupPasswordHelp), nameof(ImportBackupUnlockText), nameof(ImportBackupPasswordError),
+        nameof(ImportBackupPasswordTitle), nameof(ImportBackupPasswordHelp), nameof(ImportBackupPasswordLabel),
+        nameof(ImportBackupUnlockText), nameof(ImportBackupPasswordError),
         nameof(ImportConfirmationTitle),
         nameof(ConfirmImportText),
         nameof(BackupConflictResolutionTitle),

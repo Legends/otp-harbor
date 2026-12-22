@@ -66,8 +66,9 @@ cd /mnt/e/Repos/OTP-Harbor
 ### 1. Build, install, and run the local Flatpak
 
 The [Flatpak builder](testing/linux/New-OtpHarborLocalFlatpak.sh) builds or
-reuses the bundle from the current tracked working tree. It saves the bundle
-under `artifacts/flatpak`. Set up the SDK and runtime from the
+reuses the bundle from the working tree. It automatically includes new,
+non-ignored application source files and resources. It saves the bundle under
+`artifacts/flatpak`. Set up the SDK and runtime from the
 [Flatpak manifest](../packaging/flatpak/io.github.legends.otp-harbor.yml) first.
 The install uses the existing runtime and launches the `local-validation`
 branch after the install succeeds.

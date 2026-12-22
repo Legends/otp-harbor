@@ -1,0 +1,13 @@
+<Window x:Class="TOTP.Avalonia.Desktop.Dialogs.ImportResultWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:import="using:TOTP.Avalonia.Shared.Import"
+    x:DataType="import:ImportResultPresentation" Title="{Binding Title}"
+    Width="520" MaxHeight="640" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+    Classes="dialog" Background="{DynamicResource BrushDialogSurface}"
+    WindowDecorations="None" WindowStartupLocation="CenterOwner">
+    <Border Classes="linux-dialog-outline">
+        <controls:ImportResultPanel x:Name="ResultPanel" />
+    </Border>
+</Window>

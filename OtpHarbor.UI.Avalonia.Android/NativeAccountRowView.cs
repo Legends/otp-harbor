@@ -547,16 +547,16 @@ internal sealed class NativeAccountRowView : View
 
         var left = card.Left + Dp(12);
         var right = card.Right - Dp(12);
-        var secondary = account.HasCopyConfirmation || account.HasVisibleNextCode;
+        var showSecondary = account.ShowNextTokenSlot;
         var availableWidth = right - left;
-        var secondaryWidth = secondary ? Dp(NativeTextSizing.ExpandedNextTokenWidthDp(availableWidth / _density)) : 0;
+        var secondaryWidth = showSecondary ? Dp(NativeTextSizing.ExpandedNextTokenWidthDp(availableWidth / _density)) : 0;
         var centerY = (codeTop + card.Bottom) / 2f;
         _text.SetTypeface(ExpandedCodeTypeface);
         _text.Color = palette.Code;
-        SetFittedTextSize(_displayCode, 28, 16, availableWidth - secondaryWidth - (secondary ? Dp(8) : 0));
+        SetFittedTextSize(_displayCode, 28, 16, availableWidth - secondaryWidth - (showSecondary ? Dp(8) : 0));
         canvas.DrawText(_displayCode, left, centerY - (_text.Ascent() + _text.Descent()) / 2f, _text);
 
-        if (!secondary) return;
+        if (!showSecondary) return;
         _text.TextAlign = Paint.Align.Right;
         _text.SetTypeface(Typeface.Default);
         if (account.HasCopyConfirmation)
@@ -573,9 +573,12 @@ internal sealed class NativeAccountRowView : View
             _text.TextSize = ResponsiveSp(10);
             canvas.DrawText(Ellipsize(label, secondaryWidth), right, codeTop + Dp(15), _text);
             _text.SetTypeface(ExpandedCodeTypeface);
-            _text.Color = palette.Accent;
-            SetFittedTextSize(_displayNextCode, 16, 11, secondaryWidth);
-            canvas.DrawText(_displayNextCode, right, codeTop + Dp(33), _text);
+            var nextCode = account.HasVisibleNextCode ? _displayNextCode : PlaceholderForDigits(_rawCode.Length);
+            _text.Color = account.HasVisibleNextCode ? palette.Accent : palette.Secondary;
+            if (account.ShowNextTokenPlaceholder) _text.Alpha = 150;
+            SetFittedTextSize(nextCode, 16, 11, secondaryWidth);
+            canvas.DrawText(nextCode, right, codeTop + Dp(33), _text);
+            _text.Alpha = 255;
         }
         _text.TextAlign = Paint.Align.Left;
     }

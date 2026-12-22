@@ -91,8 +91,6 @@
   <data name="Continue" xml:space="preserve"><value>Weiter</value></data>
   <data name="CopyTimedClear" xml:space="preserve"><value>Kopieren und zeitgesteuert löschen</value></data>
   <data name="CopyTimedClearShortcut" xml:space="preserve"><value>Kopieren und zeitgesteuert löschen (Strg+C)</value></data>
-  <data name="CreatePasswordHeading" xml:space="preserve"><value>Master-Passwort erstellen</value></data>
-  <data name="CreateVault" xml:space="preserve"><value>Geschützten Tresor erstellen</value></data>
   <data name="CurrentPasswordPrompt" xml:space="preserve"><value>Gib dein aktuelles Master-Passwort ein, um die Passwortänderung zu autorisieren.</value></data>
   <data name="CustomIconFiles" xml:space="preserve"><value>SVG- und PNG-Symboldateien</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Konto löschen</value></data>
@@ -258,7 +256,7 @@
   <data name="PasswordPreferred" xml:space="preserve"><value>Beim Start wird das Master-Passwort angefordert. Die vorhandene Schnellentsperrung bleibt registriert.</value></data>
   <data name="PasswordRequired" xml:space="preserve"><value>Geben Sie ein Master-Passwort ein und bestätigen Sie es.</value></data>
   <data name="PasswordSetupFailed" xml:space="preserve"><value>Der geschützte Tresor konnte nicht sicher erstellt werden. Vorhandene Daten wurden nicht ersetzt.</value></data>
-  <data name="PasswordSetupHelp" xml:space="preserve"><value>Dieses Passwort verschlüsselt Ihren lokalen Tresor. OTP Harbor kann es nicht zurücksetzen, wenn Sie es vergessen. Wählen Sie daher eines, an das Sie sich erinnern können, und halten Sie es geheim.</value></data>
+  <data name="PasswordSetupHelp" xml:space="preserve"><value>Dieses Passwort verschlüsselt Ihren lokalen Tresor. OTP Harbor kann es nicht zurücksetzen, wenn Sie es vergessen.</value></data>
   <data name="PasswordVerificationFailed" xml:space="preserve"><value>Das Master-Passwort konnte nicht bestätigt werden.</value></data>
   <data name="ProviderManagedBackupLocation" xml:space="preserve"><value>Letzte Sicherung: am im Systemdialog gewählten Speicherort gespeichert.</value></data>
   <data name="QrAccountAdded" xml:space="preserve"><value>QR-Konto hinzugefügt.</value></data>
@@ -500,4 +498,25 @@
   <data name="ConfirmAppPin" xml:space="preserve"><value>App-PIN bestätigen</value></data>
   <data name="AppPinMismatch" xml:space="preserve"><value>Die PINs stimmen nicht überein.</value></data>
   <data name="LinuxQuickUnlockUnavailable" xml:space="preserve"><value>Die sichere Linux-Authentifizierung erfordert eine Desktop-Sitzung, die einen PolicyKit-Dialog anzeigen kann, und einen entsperrten Schlüsselbund.</value></data>
+  <data name="DesktopOnboardingAddTitle" xml:space="preserve"><value>Konten hinzufügen</value></data>
+  <data name="DesktopOnboardingAddIntro" xml:space="preserve"><value>Importieren Sie Ihre bestehenden Konten in OTP Harbor.</value></data>
+  <data name="DesktopOnboardingImportFromApp" xml:space="preserve"><value>Aus App importieren</value></data>
+  <data name="DesktopOnboardingImportSources" xml:space="preserve"><value>Google Authenticator, Aegis, 2FAS und weitere</value></data>
+  <data name="DesktopOnboardingOrganizeTitle" xml:space="preserve"><value>Konten organisieren</value></data>
+  <data name="DesktopOnboardingWork" xml:space="preserve"><value>Arbeit</value></data>
+  <data name="DesktopOnboardingPersonal" xml:space="preserve"><value>Privat</value></data>
+  <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>Sicherheit und Backups</value></data>
+  <data name="DesktopOnboardingSecurityIntro" xml:space="preserve"><value>Schützen Sie Ihre Konten mit lokaler Verschlüsselung und wiederherstellbaren Backups.</value></data>
+  <data name="DesktopOnboardingPassword" xml:space="preserve"><value>Schutz durch Masterpasswort</value></data>
+  <data name="DesktopOnboardingVault" xml:space="preserve"><value>Verschlüsselter lokaler Tresor</value></data>
+  <data name="DesktopOnboardingAppearanceIntro" xml:space="preserve"><value>Wählen Sie, wie Konten angezeigt werden.</value></data>
+  <data name="DesktopOnboardingLayout" xml:space="preserve"><value>Kontodarstellung</value></data>
+  <data name="DesktopOnboardingCompact" xml:space="preserve"><value>Kompakte Kontodarstellung</value></data>
+  <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Komfortabel</value></data>
+  <data name="DesktopOnboardingSystem" xml:space="preserve"><value>System</value></data>
+  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>1Password-Test</value></data>
+  <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Weiter</value></data>
+  <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Weiter zur Tresoreinrichtung</value></data>
+  <data name="InitialRestoreIncomplete" xml:space="preserve"><value>Der neue Tresor wurde erstellt, aber die Wiederherstellung wurde nicht abgeschlossen. Versuchen Sie es unter „Daten und Backup“ in den Einstellungen erneut.</value></data>
 </root>

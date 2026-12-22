@@ -19,7 +19,7 @@ internal static class AccountListFilter
                     || account.Groups.Any(group => group.Id == groupId)))
             .ToArray();
 
-        return RankedTextFilter.ApplyTerms(
+        return RankedTextFilter.ApplyTermsByFieldPriority(
             candidates,
             searchText,
             static account => 2 + account.Groups.Count,
@@ -28,6 +28,7 @@ internal static class AccountListFilter
                 0 => account.Issuer,
                 1 => account.AccountName,
                 _ => account.Groups[index - 2].Name
-            });
+            },
+            prioritizedFieldCount: 2);
     }
 }

@@ -2,6 +2,7 @@ using FluentResults;
 using Moq;
 using TOTP.Avalonia.Mobile.Localization;
 using TOTP.Avalonia.Mobile.Presentation;
+using TOTP.Core.Backup;
 using TOTP.Core.Enums;
 using TOTP.Core.Models;
 using TOTP.Core.Security.Models;
@@ -11,9 +12,12 @@ namespace TOTP.Tests.Avalonia.Mobile;
 public sealed partial class MobileShellViewModelTests
 {
     [Fact]
-    public async Task FirstPasswordSetup_OffersAuthenticationBeforeLoadingAccounts()
+    public async Task FirstPasswordSetup_OffersAuthenticationThenLoadsAccountsWithoutBackupSetup()
     {
-        var context = CreateContext(isConfigured: false, biometricAvailable: true);
+        var backup = new Mock<IAutomaticBackupCoordinator>();
+        backup.SetupGet(value => value.Status).Returns(AutomaticBackupStatus.NotConfigured);
+        backup.Setup(value => value.InitializeAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Result.Ok());
+        var context = CreateContext(isConfigured: false, biometricAvailable: true, automaticBackup: backup.Object);
         using var sut = context.Sut;
         context.Authorization.Setup(value => value.ConfigurePasswordAsync("synthetic setup", "synthetic setup"))
             .Callback(() => { context.State.SetConfiguration(true, PreferredUnlockMethod.Password); context.State.Unlock(); })
@@ -34,10 +38,14 @@ public sealed partial class MobileShellViewModelTests
         Assert.False(sut.IsNativeAccountGroupsVisible);
         context.AccountManager.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Never);
         sut.SkipInitialQuickUnlockCommand.Execute(null);
-        Assert.False(sut.IsInitialQuickUnlockOfferVisible);
+        Assert.False(sut.IsAccountListVisible);
         accounts.SetResult(Result.Ok<IReadOnlyList<Account>>([]));
         await WaitUntilAsync(() => !sut.IsBusy);
+        Assert.False(sut.IsInitialQuickUnlockOfferVisible);
+        Assert.True(sut.IsAccountListVisible);
         Assert.True(sut.HasNoAccounts);
+        Assert.False(sut.ConfigureAutomaticBackupCommand.CanExecute(null));
+        backup.Verify(value => value.ConfigureAsync(It.IsAny<CancellationToken>()), Times.Never);
         context.AccountManager.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Once);
     }
 

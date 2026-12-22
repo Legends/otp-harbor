@@ -2,7 +2,26 @@ namespace TOTP.Localization;
 
 public static class CommonStringKeys
 {
+    public const string VaultSetupHeading = nameof(VaultSetupHeading);
+    public const string UnlockTitle = nameof(UnlockTitle);
+    public const string UnlockDescription = nameof(UnlockDescription);
+    public const string VaultSetupIntro = nameof(VaultSetupIntro);
+    public const string CreatePasswordHeading = nameof(CreatePasswordHeading);
+    public const string AccountLayout = nameof(AccountLayout);
+    public const string ExpandedAccountLayout = nameof(ExpandedAccountLayout);
+    public const string CompactAccountLayout = nameof(CompactAccountLayout);
+    public const string NextAccountToken = nameof(NextAccountToken);
     public const string ScanQr = nameof(ScanQr);
+    public const string InitialRestoreTitle = nameof(InitialRestoreTitle);
+    public const string InitialRestoreSetupDetail = nameof(InitialRestoreSetupDetail);
+    public const string InitialRestoreMasterPasswordHelp = nameof(InitialRestoreMasterPasswordHelp);
+    public const string InitialRestoreExportPasswordHelp = nameof(InitialRestoreExportPasswordHelp);
+    public const string InitialRestoreNewPasswordHelp = nameof(InitialRestoreNewPasswordHelp);
+    public const string InitialRestoreConfirmation = nameof(InitialRestoreConfirmation);
+    public const string SetupExistingBackup = nameof(SetupExistingBackup);
+    public const string SetupPasswordWarning = nameof(SetupPasswordWarning);
+    public const string CreateVault = nameof(CreateVault);
+    public const string SetupBackupAdvice = nameof(SetupBackupAdvice);
     public const string UploadQrImage = nameof(UploadQrImage);
     public const string FaqImportIconPacksIntro = nameof(FaqImportIconPacksIntro);
     public const string FaqImportIconPacksStepsTitle = nameof(FaqImportIconPacksStepsTitle);
@@ -84,6 +103,27 @@ public static class CommonStringKeys
     public const string ChooseCustomIcon = nameof(ChooseCustomIcon);
     public const string ClearPeriod = nameof(ClearPeriod);
     public const string ClearSearch = nameof(ClearSearch);
+    public const string ImportResultTitle = nameof(ImportResultTitle);
+    public const string ImportResultComplete = nameof(ImportResultComplete);
+    public const string ImportResultQrTitle = nameof(ImportResultQrTitle);
+    public const string ImportResultQrComplete = nameof(ImportResultQrComplete);
+    public const string ImportResultAdded = nameof(ImportResultAdded);
+    public const string ImportResultUpdated = nameof(ImportResultUpdated);
+    public const string ImportResultKeptBoth = nameof(ImportResultKeptBoth);
+    public const string ImportResultUnchanged = nameof(ImportResultUnchanged);
+    public const string ImportResultSkipped = nameof(ImportResultSkipped);
+    public const string ImportResultFailed = nameof(ImportResultFailed);
+    public const string ImportResultSaved = nameof(ImportResultSaved);
+    public const string ImportResultNoChanges = nameof(ImportResultNoChanges);
+    public const string ImportResultFailures = nameof(ImportResultFailures);
+    public const string ImportResultNextBatch = nameof(ImportResultNextBatch);
+    public const string ImportResultSkippedDuplicateEntries = nameof(ImportResultSkippedDuplicateEntries);
+    public const string ImportResultSkippedExistingConflicts = nameof(ImportResultSkippedExistingConflicts);
+    public const string ImportResultSkippedByReview = nameof(ImportResultSkippedByReview);
+    public const string ImportReviewNewVaultBackupTitle = nameof(ImportReviewNewVaultBackupTitle);
+    public const string ImportReviewNewVaultBackupDescription = nameof(ImportReviewNewVaultBackupDescription);
+    public const string ImportReviewEarlierBackupMatch = nameof(ImportReviewEarlierBackupMatch);
+    public const string ImportReviewEarlierBackupMatchDescription = nameof(ImportReviewEarlierBackupMatchDescription);
     public const string Close = nameof(Close);
     public const string CodeCopied = nameof(CodeCopied);
     public const string ConfigureAutomaticBackup = nameof(ConfigureAutomaticBackup);
@@ -414,6 +454,25 @@ public static class CommonStringKeys
 
     public static IReadOnlyList<string> All { get; } =
     [
+        VaultSetupHeading,
+        UnlockTitle,
+        UnlockDescription,
+        VaultSetupIntro,
+        CreatePasswordHeading,
+        AccountLayout,
+        ExpandedAccountLayout,
+        CompactAccountLayout,
+        NextAccountToken,
+        InitialRestoreTitle,
+        InitialRestoreSetupDetail,
+        InitialRestoreMasterPasswordHelp,
+        InitialRestoreExportPasswordHelp,
+        InitialRestoreNewPasswordHelp,
+        InitialRestoreConfirmation,
+        SetupExistingBackup,
+        SetupPasswordWarning,
+        CreateVault,
+        SetupBackupAdvice,
         AppLockEnabled,
         AppLockTitle,
         AppLockDisabledDescription,
@@ -485,6 +544,27 @@ public static class CommonStringKeys
         ChooseCustomIcon,
         ClearPeriod,
         ClearSearch,
+        ImportResultTitle,
+        ImportResultComplete,
+        ImportResultQrTitle,
+        ImportResultQrComplete,
+        ImportResultAdded,
+        ImportResultUpdated,
+        ImportResultKeptBoth,
+        ImportResultUnchanged,
+        ImportResultSkipped,
+        ImportResultFailed,
+        ImportResultSaved,
+        ImportResultNoChanges,
+        ImportResultFailures,
+        ImportResultNextBatch,
+        ImportResultSkippedDuplicateEntries,
+        ImportResultSkippedExistingConflicts,
+        ImportResultSkippedByReview,
+        ImportReviewNewVaultBackupTitle,
+        ImportReviewNewVaultBackupDescription,
+        ImportReviewEarlierBackupMatch,
+        ImportReviewEarlierBackupMatchDescription,
         Close,
         CodeCopied,
         ConfigureAutomaticBackup,

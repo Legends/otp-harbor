@@ -53,13 +53,12 @@ public sealed partial class MobileShellViewModel
 
     public bool IsInitialQuickUnlockOfferVisible
     {
-        get => _isInitialQuickUnlockOfferVisible;
+        get => IsAccountsVisible && _isInitialQuickUnlockOfferVisible;
         private set
         {
             if (!SetField(ref _isInitialQuickUnlockOfferVisible, value)) return;
             OnPropertyChanged(nameof(CanHandleSystemBack));
-            OnPropertyChanged(nameof(IsNativeAccountListVisible));
-            OnPropertyChanged(nameof(IsNativeAccountGroupsVisible));
+            NotifyUnlockedSectionChanged();
             NotifySensitiveAuthenticationCommands();
         }
     }
@@ -163,7 +162,6 @@ public sealed partial class MobileShellViewModel
         if (!IsInitialQuickUnlockOfferVisible || IsBusy || !_authorization.State.IsUnlocked) return;
         if (method == PreferredUnlockMethod.PlatformQuickUnlock && !IsBiometricAvailable
             || method == PreferredUnlockMethod.PlatformDeviceCredential && !IsDeviceCredentialAvailable) return;
-        IsInitialQuickUnlockOfferVisible = false;
         IsBusy = true;
         using var operation = BeginSensitiveOperation();
         try
@@ -193,8 +191,9 @@ public sealed partial class MobileShellViewModel
         {
             if (!operation.IsCancellationRequested && !_disposed && _authorization.State.IsUnlocked)
             {
-                try { await LoadAccountsAsync(); }
-                catch (Exception) { SetError(MobileStringKeys.LoadingAccountsFailed); }
+                await LoadInitialAccountsAsync();
+                IsInitialQuickUnlockOfferVisible = false;
+                ResumeCodeRefreshIfStopped();
             }
             EndSensitiveOperation(operation);
             IsBusy = false;

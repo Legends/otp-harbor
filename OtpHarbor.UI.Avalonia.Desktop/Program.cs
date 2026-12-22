@@ -49,7 +49,7 @@ internal static class Program
         try
         {
             using var instance = new SingleInstanceCoordinator(
-                new NamedMutexInstanceLock(DesktopInstanceIdentity.MutexName),
+                DesktopInstanceIdentity.CreateLock(),
                 new NamedPipeActivationDispatcher(DesktopInstanceIdentity.PipeName));
             var activationRequest = ResolveActivationRequest(args);
             var outcome = instance.Start(activationRequest);

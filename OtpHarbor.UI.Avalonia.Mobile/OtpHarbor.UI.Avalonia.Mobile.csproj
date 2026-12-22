@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AvaloniaResource Include="Assets\Onboarding\*.jpg" />
     <AvaloniaResource Include="..\OtpHarbor.UI.Avalonia.Desktop\Assets\Icons\app-1024.png"
                       Link="Assets\app-1024.png" />
   </ItemGroup>

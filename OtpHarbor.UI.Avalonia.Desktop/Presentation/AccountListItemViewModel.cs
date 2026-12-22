@@ -76,6 +76,8 @@ public sealed class AccountListItemViewModel(
         ? _nextCode
         : _nextCode.Insert(_nextCode.Length / 2, " ");
 
+    public string NextCodePlaceholder => Code.Length == 8 ? "•••• ••••" : "••• •••";
+
     public bool HasVisibleNextCode => _showNextToken
         && !HasCopyConfirmation
         && _nextCode.Length > 0
@@ -256,6 +258,7 @@ public sealed class AccountListItemViewModel(
         OnPropertyChanged(nameof(Code));
         OnPropertyChanged(nameof(DisplayCode));
         OnPropertyChanged(nameof(DisplayNextCode));
+        OnPropertyChanged(nameof(NextCodePlaceholder));
         OnPropertyChanged(nameof(HasCode));
         OnPropertyChanged(nameof(RemainingSeconds));
         OnPropertyChanged(nameof(PeriodSeconds));

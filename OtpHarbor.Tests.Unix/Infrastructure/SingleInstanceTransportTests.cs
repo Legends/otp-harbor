@@ -1,5 +1,6 @@
 using TOTP.Core.Platform;
 using TOTP.Infrastructure.Services;
+using TOTP.Platform.Linux;
 
 namespace TOTP.Tests.Unix.Infrastructure;
 
@@ -56,5 +57,47 @@ public sealed class SingleInstanceTransportTests
                 TimeSpan.FromSeconds(2),
                 TestContext.Current.CancellationToken);
         }
+    }
+
+    [Fact]
+    public async Task LinuxSharedDirectory_RedirectsAnotherLaunchAndAllowsRestart()
+    {
+        if (!OperatingSystem.IsLinux()) return;
+
+        var directory = Directory.CreateTempSubdirectory("otp-instance-");
+        var pipePath = Path.Combine(directory.FullName, "activation");
+        var request = ApplicationActivationRequest.ActivateMainWindow();
+        try
+        {
+            using (var primary = CreateCoordinator())
+            {
+                Assert.Equal(SingleInstanceOutcome.Primary, primary.Start(request));
+                using (var earlyLaunch = CreateCoordinator())
+                    Assert.Equal(SingleInstanceOutcome.ActivationFailed, earlyLaunch.Start(request));
+
+                var received = new TaskCompletionSource<ApplicationActivationRequest>(
+                    TaskCreationOptions.RunContinuationsAsynchronously);
+                using (var listener = new NamedPipeActivationListener(pipePath))
+                {
+                    listener.Start(activation => received.TrySetResult(activation));
+                    using var secondary = CreateCoordinator();
+                    Assert.Equal(SingleInstanceOutcome.ActivationRedirected, secondary.Start(request));
+                    Assert.Equal(request, await received.Task.WaitAsync(
+                        TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken));
+                }
+
+                Assert.False(Path.Exists(pipePath));
+            }
+
+            using var restarted = CreateCoordinator();
+            Assert.Equal(SingleInstanceOutcome.Primary, restarted.Start(request));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+
+        SingleInstanceCoordinator CreateCoordinator() =>
+            new(new LinuxDirectoryInstanceLock(directory.FullName), new NamedPipeActivationDispatcher(pipePath));
     }
 }

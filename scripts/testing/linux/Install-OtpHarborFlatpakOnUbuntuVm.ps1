@@ -4,7 +4,7 @@ Copies, verifies, and installs an OTP Harbor local-validation Flatpak on the Ubu
 
 .EXAMPLE
 .\scripts\testing\linux\Install-OtpHarborFlatpakOnUbuntuVm.ps1
-Builds or reuses a bundle from the current tracked working tree, then installs it.
+Builds or reuses a bundle from the working tree, including new application source files and resources, then installs it.
 
 .EXAMPLE
 .\scripts\testing\linux\Install-OtpHarborFlatpakOnUbuntuVm.ps1 .\otp-harbor-validation.flatpak
@@ -32,35 +32,14 @@ if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host 
 if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
 if (-not $BundlePath) {
-    $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
-    Push-Location -LiteralPath $repositoryRoot
-    try {
-        $buildScript = './scripts/testing/linux/New-OtpHarborLocalFlatpak.sh'
-        if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
-            $buildResult = & wsl --exec bash $buildScript
-        } else {
-            $buildResult = & bash $buildScript
-        }
-        if ($LASTEXITCODE -ne 0) {
-            throw "Local Flatpak build failed with exit code $LASTEXITCODE."
-        }
-    } finally {
-        Pop-Location
-    }
-
-    $built = $buildResult | ConvertFrom-Json
-    if ($built.file -cnotmatch '^otp-harbor-local-validation-[0-9a-f]{64}\.flatpak$' -or
-        $built.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $built.commit -cnotmatch '^[0-9a-f]{64}$') {
-        throw 'The local Flatpak build returned invalid bundle metadata.'
-    }
-    if (($ExpectedSha256 -and $ExpectedSha256 -ine $built.sha256) -or
-        ($ExpectedCommit -and $ExpectedCommit -ine $built.commit)) {
+    $built = & (Join-Path $PSScriptRoot 'New-OtpHarborLocalFlatpak.ps1') -PassThru
+    if (($ExpectedSha256 -and $ExpectedSha256 -ine $built.Sha256) -or
+        ($ExpectedCommit -and $ExpectedCommit -ine $built.Commit)) {
         throw 'The built Flatpak does not match the requested checksum or commit.'
     }
-    $BundlePath = Join-Path (Join-Path $repositoryRoot 'artifacts/flatpak') $built.file
-    $ExpectedSha256 = $built.sha256
-    $ExpectedCommit = $built.commit
-    Write-Host "Local Flatpak bundle: $BundlePath"
+    $BundlePath = $built.Path
+    $ExpectedSha256 = $built.Sha256
+    $ExpectedCommit = $built.Commit
 }
 
 if (-not (Test-Path -LiteralPath $BundlePath -PathType Leaf) -or

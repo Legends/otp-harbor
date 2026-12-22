@@ -9,8 +9,10 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public static class HeadlessTestApplication
 {
+    internal static AvaloniaHeadlessPlatformOptions PlatformOptions { get; } = new() { UseHeadlessDrawing = false };
+
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UseSkia()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+            .UseHeadless(PlatformOptions);
 }

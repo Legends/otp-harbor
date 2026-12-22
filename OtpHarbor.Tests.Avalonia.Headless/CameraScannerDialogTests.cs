@@ -114,7 +114,7 @@ public sealed class CameraScannerDialogTests
                 var header = window.FindControl<Grid>("ScannerHeader")!;
                 var footer = window.FindControl<Border>("ScannerFooter")!;
                 AssertPalette("BrushWindowBackground", surface.Background);
-                AssertPalette("BrushBorder", surface.BorderBrush);
+                AssertPalette(OperatingSystem.IsLinux() ? "BrushDialogBorderStrong" : "BrushBorder", surface.BorderBrush);
                 AssertPalette("BrushTitleBarBackground", header.Background);
                 AssertPalette("BrushSurface", footer.Background);
                 AssertPalette("BrushBorder", footer.BorderBrush);
@@ -274,7 +274,7 @@ public sealed class CameraScannerDialogTests
             window.Show();
             var surface = window.FindControl<Border>("ScannerSurface")!;
             Assert.Equal(new CornerRadius(5), window.CornerRadius);
-            Assert.Equal(new CornerRadius(5), surface.CornerRadius);
+            Assert.Equal(window.CornerRadius, surface.CornerRadius);
             Assert.Equal(new CornerRadius(5), window.FindControl<Border>("ScannerFooter")!.CornerRadius);
             foreach (var size in new[] { new Size(560, 420), new Size(420, 320), new Size(820, 480) })
             {
@@ -292,7 +292,7 @@ public sealed class CameraScannerDialogTests
                     new Point(1, 1), new Point(size.Width - 1, 1),
                     new Point(1, size.Height - 1), new Point(size.Width - 1, size.Height - 1)
                 })
-                    Assert.False(clip.FillContains(point), $"Corner {point} is included in {clip.Rect} with radius {clip.RadiusX}/{clip.RadiusY}");
+                    Assert.False(clip.FillContains(point));
                 Assert.True(clip.FillContains(new Point(size.Width / 2, size.Height / 2)));
             }
 

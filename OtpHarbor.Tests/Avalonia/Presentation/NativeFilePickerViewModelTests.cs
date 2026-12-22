@@ -289,6 +289,9 @@ public sealed partial class NativeFilePickerViewModelTests
             recovery.Object, TestContext.Current.CancellationToken);
 
         Assert.Equal(OlderVaultReviewOutcome.ReviewedWithoutChanges, changed);
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.Metrics[3].Count == "1"),
+            It.IsAny<CancellationToken>()), Times.Once);
         dialogs.Verify(value => value.ChooseAsync(
             It.IsAny<ChoiceDialogRequest>(), It.IsAny<CancellationToken>()), Times.Never);
         dialogs.Verify(value => value.ConfirmAsync(
@@ -780,7 +783,7 @@ public sealed partial class NativeFilePickerViewModelTests
             transientMessageDuration: TimeSpan.FromMilliseconds(20),
             cameraScanner: cameraScanner);
 
-        var notice = await WaitForTransientNoticeAsync(sut.Notification, sut.ImportGoogleQrAsync);
+        await sut.ImportGoogleQrAsync();
 
         picker.Verify(value => value.PickQrImageAsync(It.IsAny<CancellationToken>()), Times.Once);
         runner.Verify(value => value.RunAsync(
@@ -788,8 +791,9 @@ public sealed partial class NativeFilePickerViewModelTests
             It.IsAny<Action<byte[]>>(),
             It.IsAny<Action>(),
             It.IsAny<Action>()), Times.Never);
-        Assert.Equal(NotificationSeverity.Success, notice.Severity);
-        Assert.Contains("2", notice.Text, StringComparison.Ordinal);
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.Success && result.Metrics[0].Count == "2"),
+            It.IsAny<CancellationToken>()), Times.Once);
         Assert.Empty(sut.Message);
     }
 
@@ -897,7 +901,10 @@ public sealed partial class NativeFilePickerViewModelTests
         accounts.Verify(value => value.CommitImportAsync(It.Is<IReadOnlyCollection<Account>>(batch =>
             batch.Count == 1 && batch.Single().Secret == imported.Secret)), Times.Once);
         Assert.Equal(1, changed);
-        Assert.Contains("1 added", sut.Message, StringComparison.OrdinalIgnoreCase);
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.Success && result.Metrics[0].Count == "1"),
+            It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Empty(sut.Message);
     }
 
     [Fact]
@@ -1012,10 +1019,9 @@ public sealed partial class NativeFilePickerViewModelTests
         await sut.RestoreEncryptedBackupAsync();
 
         Assert.Equal(ImportConflictStrategy.SkipExisting, sut.ConflictStrategy);
-        dialogs.Verify(value => value.ShowMessageAsync(
-            It.Is<MessageDialogRequest>(request =>
-                request.Title == "Restore backup"
-                && request.Message.Contains("nothing to import", StringComparison.OrdinalIgnoreCase)),
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => !result.Success && result.Metrics[3].Count == "0"
+                && result.Metrics[4].Count == "1"),
             It.IsAny<CancellationToken>()), Times.Once);
         dialogs.Verify(value => value.ConfirmAsync(
             It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1079,7 +1085,10 @@ public sealed partial class NativeFilePickerViewModelTests
 
         await sut.ImportAsync();
 
-        Assert.Contains("1 added", sut.Message, StringComparison.OrdinalIgnoreCase);
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.Success && result.Metrics[0].Count == "1"),
+            It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Empty(sut.Message);
         Assert.Equal(1, changed);
         dialogs.Verify(value => value.ConfirmImportFileAsync(It.IsAny<AuthenticatorImportViewModel>(), It.IsAny<AccountImportReadSummary>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         dialogs.Verify(value => value.ReviewImportAsync(It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1183,8 +1192,10 @@ public sealed partial class NativeFilePickerViewModelTests
             && batch.Count(account => account.AccountName != null
                 && account.AccountName.StartsWith("new-", StringComparison.Ordinal)) == 12)),
             Times.Once);
-        Assert.Contains("12 added", sut.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("5 skipped", sut.Message, StringComparison.OrdinalIgnoreCase);
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.Metrics[0].Count == "12"
+                && result.Metrics[3].Count == "5" && result.Metrics[4].Count == "0"),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -1254,7 +1265,9 @@ public sealed partial class NativeFilePickerViewModelTests
             batch.Count == 1
             && batch.Single().ID == id
             && batch.Single().Secret == incoming.Secret)), Times.Once);
-        Assert.Contains("1 replaced", sut.Message, StringComparison.OrdinalIgnoreCase);
+        dialogs.Verify(value => value.ShowImportResultAsync(
+            It.Is<ImportResultPresentation>(result => result.Metrics[1].Count == "1"),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

@@ -20,22 +20,25 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
     private IReadOnlyList<ReviewRow> _visibleRows = [];
 
     public ImportReviewViewModel(AccountImportPreview preview, AccountImportReadSummary? summary,
-        string sourceName, string fileName, Func<string, string> localize, bool allowKeepBoth = true)
+        string sourceName, string fileName, Func<string, string> localize, bool allowKeepBoth = true, bool isNewVaultBackup = false)
     {
         _localize = localize;
         _summary = summary;
+        IsNewVaultBackup = isNewVaultBackup;
         SourceName = Safe(sourceName);
         FileName = Safe(fileName);
         Actions = Enum.GetValues<AccountImportConflictAction>().Where(action => allowKeepBoth || action != AccountImportConflictAction.KeepBoth)
             .Select(action => new ActionOption(this, action)).ToArray();
+        var conflicts = preview.ChangedConflicts.ToDictionary(conflict => conflict.ImportIndex);
         Rows = preview.Entries.Select((entry, index) => new ReviewRow(this, entry,
             entry.ImportIndex < 0 ? index : entry.ImportIndex,
-            preview.ChangedConflicts.FirstOrDefault(conflict => conflict.ImportIndex == (entry.ImportIndex < 0 ? index : entry.ImportIndex)))).ToArray();
+            conflicts.GetValueOrDefault(entry.ImportIndex < 0 ? index : entry.ImportIndex))).ToArray();
         Categories = Enum.GetValues<ImportReviewCategory>().Select(category => new CategoryOption(this, category)).ToArray();
         // Review screens with actual conflicts should start with those requiring a decision.
         // Mixed imports without conflicts still need to show their entries and exclusions.
-        _category = Categories.Single(option => option.Category ==
-            (UnresolvedCount > 0 ? ImportReviewCategory.Conflicts : ImportReviewCategory.All));
+        var initialCategory = UnresolvedCount > 0 ? ImportReviewCategory.Conflicts
+            : IsNewVaultBackup && DuplicateCount > 0 ? ImportReviewCategory.Duplicates : ImportReviewCategory.All;
+        _category = Categories.Single(option => option.Category == initialCategory);
         _visibleRows = Rows.Where(row => _category.Category == ImportReviewCategory.All || row.Category == _category.Category)
             .OrderByDescending(row => row.IsConflict).ThenByDescending(row => row.Category == ImportReviewCategory.Duplicates).ToArray();
         MobileItems.Add(this);
@@ -59,6 +62,7 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
     public ICommand FilterCommand { get; }
     public string SourceName { get; }
     public string FileName { get; }
+    public bool IsNewVaultBackup { get; }
     public string SourceAndFile => Format(ReviewStringKeys.Identity, SourceName, FileName);
     public string StepsText => Text(ReviewStringKeys.Steps);
     public string StepSourceText => Text(ReviewStringKeys.StepSource);
@@ -67,13 +71,14 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
     public string StepImportText => Text(ReviewStringKeys.StepImport);
     public int TotalCount => Math.Max(Rows.Count, _summary?.SupportedCount ?? 0) + UnsupportedCount + InvalidCount;
     public int ReadyCount => Rows.Count(row => row.Category == ImportReviewCategory.Ready);
-    public int ConflictCount => Rows.Count(row => row.IsConflict);
+    public int ConflictCount => Rows.Count(row => row.Category == ImportReviewCategory.Conflicts);
     public int DuplicateCount => Rows.Count(row => row.Category == ImportReviewCategory.Duplicates);
     public int UnsupportedCount => (_summary?.UnsupportedCount ?? 0) + (_summary?.NonOtpCount ?? 0) + (_summary?.TrashedCount ?? 0);
     public int InvalidCount => _summary?.InvalidCount ?? 0;
     public int UnresolvedCount => Rows.Count(row => row.IsConflict && row.SelectedAction is null);
     public bool HasUnresolvedConflicts => UnresolvedCount > 0;
-    public int ImportCount => ReadyCount + Rows.Count(row => row.IsConflict && row.SelectedAction?.Action is AccountImportConflictAction.Replace or AccountImportConflictAction.KeepBoth);
+    public int ImportCount => ReadyCount + Rows.Count(row => row.Category == ImportReviewCategory.Conflicts
+        && row.SelectedAction?.Action is AccountImportConflictAction.Replace or AccountImportConflictAction.KeepBoth);
     public bool CanImport => !_completed && InvalidCount == 0 && (_summary?.UnsupportedCount ?? 0) == 0 && !HasUnresolvedConflicts && ImportCount > 0;
     public string ImportText
     {
@@ -92,6 +97,7 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
                 return remaining == 1
                     ? Format(ReviewStringKeys.UnresolvedOne, ConflictsText)
                     : Format(ReviewStringKeys.Unresolved, remaining, ConflictsText);
+            if (IsNewVaultBackup) return Text(ReviewStringKeys.NewVaultBackupDescription);
             return CanImport ? ReadyText : HasExcluded ? ExcludedText : Rows.Count == 0 ? NoResultsText : Text(ReviewStringKeys.DuplicateDescription);
         }
     }
@@ -105,8 +111,8 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
     public bool ShowBulkResolution => !_completed && SelectedCategory.Category == ImportReviewCategory.Conflicts && ConflictCount > 0;
     public bool ShowBulkOptions => ShowBulkResolution && ApplyToAll;
     public string Breadcrumb => Text(ReviewStringKeys.Breadcrumb);
-    public string Title => Text(ReviewStringKeys.Title);
-    public string Description => Text(ReviewStringKeys.Description);
+    public string Title => Text(IsNewVaultBackup ? ReviewStringKeys.NewVaultBackupTitle : ReviewStringKeys.Title);
+    public string Description => Text(IsNewVaultBackup ? ReviewStringKeys.NewVaultBackupDescription : ReviewStringKeys.Description);
     public string SummaryTitle => Text(ReviewStringKeys.Summary);
     public string TotalText => Text(ReviewStringKeys.Total);
     public string ReadyText => Text(ReviewStringKeys.Ready);
@@ -122,7 +128,7 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
     public string CancelText => Text(ReviewStringKeys.Cancel);
     public string AccountText => Text(ReviewStringKeys.Account);
     public string IssueText => Text(ReviewStringKeys.Issue);
-    public string ExistingText => Text(ReviewStringKeys.Existing);
+    public string ExistingText => Text(IsNewVaultBackup ? ReviewStringKeys.EarlierExport : ReviewStringKeys.Existing);
     public string IncomingText => Text(ReviewStringKeys.Incoming);
     public string ActionText => Text(ReviewStringKeys.Action);
     public string NoResultsText => Text(ReviewStringKeys.NoResults);
@@ -172,7 +178,7 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
         {
             if (!ShowBulkOptions || value is null || _bulkAction == value || !Actions.Contains(value)) return;
             _bulkAction = value;
-            foreach (var row in Rows.Where(row => row.IsConflict))
+            foreach (var row in Rows.Where(row => row.Category == ImportReviewCategory.Conflicts))
                 row.SetAction(value);
             Notify();
         }
@@ -263,11 +269,20 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
         private ActionOption? _action;
         private bool _expanded;
         public ReviewRow(ImportReviewViewModel owner, AccountImportEntryPreview entry, int importIndex, AccountImportConflict? conflict)
-        { _owner = owner; _entry = entry; ImportIndex = importIndex; _conflict = conflict; _expanded = conflict is not null; }
+        {
+            _owner = owner;
+            _entry = entry;
+            ImportIndex = importIndex;
+            _conflict = conflict;
+            _expanded = conflict is not null;
+            if (MatchesEarlierBackupEntry && IsConflict)
+                _action = Actions.Single(option => option.Action == AccountImportConflictAction.Skip);
+        }
         public event PropertyChangedEventHandler? PropertyChanged;
         public int ImportIndex { get; }
         public string GroupName => "import-review-" + ImportIndex.ToString(CultureInfo.InvariantCulture);
         public bool IsConflict => _conflict is not null;
+        public bool MatchesEarlierBackupEntry => _owner.IsNewVaultBackup && _entry.ExistingIsFromExport;
         public bool IsExpanded
         {
             get => _expanded;
@@ -278,7 +293,9 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
             }
         }
-        public ImportReviewCategory Category => IsConflict ? ImportReviewCategory.Conflicts : _entry.Existing is not null ? ImportReviewCategory.Duplicates : ImportReviewCategory.Ready;
+        public ImportReviewCategory Category => IsConflict && !MatchesEarlierBackupEntry
+            ? ImportReviewCategory.Conflicts
+            : _entry.Existing is not null ? ImportReviewCategory.Duplicates : ImportReviewCategory.Ready;
         public string Issuer => Safe(_entry.Issuer);
         public string AccountName => Safe(_entry.AccountName);
         public string Identity => _owner.Format(ReviewStringKeys.Identity, Issuer, AccountName);
@@ -306,12 +323,14 @@ public sealed class ImportReviewViewModel : INotifyPropertyChanged
                     existing.PeriodSeconds != _entry.PeriodSeconds, incoming)
             ]);
         }
-        public string IssueText => _owner.Text(!IsConflict ? Category == ImportReviewCategory.Duplicates ? ReviewStringKeys.ExactDuplicate : ReviewStringKeys.NewAccount
+        public string IssueText => _owner.Text(MatchesEarlierBackupEntry ? ReviewStringKeys.EarlierBackupMatch
+            : !IsConflict ? Category == ImportReviewCategory.Duplicates ? ReviewStringKeys.ExactDuplicate : ReviewStringKeys.NewAccount
             : _conflict!.SecretChanged ? ReviewStringKeys.SecretDiffers
             : _conflict.IssuerChanged && _conflict.AccountNameChanged ? ReviewStringKeys.LabelDiffers
             : _conflict.IssuerChanged ? ReviewStringKeys.IssuerDiffers
             : _conflict.AccountNameChanged ? ReviewStringKeys.AccountNameDiffers : ReviewStringKeys.ParametersDiffer);
-        public string IssueDescription => _owner.Text(_entry.ExistingIsFromExport ? ReviewStringKeys.EarlierDescription : IsConflict ? _conflict!.SecretChanged ? ReviewStringKeys.SecretDescription : ReviewStringKeys.ChangeDescription
+        public string IssueDescription => _owner.Text(MatchesEarlierBackupEntry ? ReviewStringKeys.EarlierBackupMatchDescription
+            : _entry.ExistingIsFromExport ? ReviewStringKeys.EarlierDescription : IsConflict ? _conflict!.SecretChanged ? ReviewStringKeys.SecretDescription : ReviewStringKeys.ChangeDescription
             : Category == ImportReviewCategory.Duplicates ? ReviewStringKeys.DuplicateDescription : ReviewStringKeys.ReadyDescription);
         public string ChangedFieldsText
         {

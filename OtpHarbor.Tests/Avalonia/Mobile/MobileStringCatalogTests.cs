@@ -279,33 +279,45 @@ public sealed class MobileStringCatalogTests
     [Theory]
     [InlineData(
         "en",
-        "Create a master password to encrypt your local vault. OTP Harbor cannot reset it if you forget it. After setup, create an encrypted backup and store its password separately.",
+        "Create a master password or restore an existing backup.",
+        "OTP Harbor cannot reset a forgotten master password.",
+        "After setup, create an encrypted backup and store its password separately.",
         "No accounts yet. Add one manually, scan a QR code, or use Settings → Data & backup → Import accounts.",
         "Set up your first account")]
     [InlineData(
         "de",
-        "Erstellen Sie ein Masterpasswort, um Ihren lokalen Tresor zu verschlüsseln. OTP Harbor kann es nicht zurücksetzen, wenn Sie es vergessen. Erstellen Sie anschließend eine verschlüsselte Sicherung und bewahren Sie deren Passwort getrennt auf.",
+        "Erstellen Sie ein Master-Passwort oder stellen Sie eine vorhandene Sicherung wieder her.",
+        "OTP Harbor kann ein vergessenes Masterpasswort nicht zurücksetzen.",
+        "Erstellen Sie nach der Einrichtung eine verschlüsselte Sicherung und bewahren Sie deren Passwort getrennt auf.",
         "Noch keine Konten. Fügen Sie eines manuell hinzu, scannen Sie einen QR-Code oder verwenden Sie Einstellungen → Daten & Backup → Konten importieren.",
         "Erstes Konto einrichten")]
     [InlineData(
         "fr",
-        "Créez un mot de passe principal pour chiffrer votre coffre-fort local. OTP Harbor ne peut pas le réinitialiser si vous l’oubliez. Créez ensuite une sauvegarde chiffrée et conservez son mot de passe séparément.",
+        "Créez un mot de passe principal ou restaurez une sauvegarde existante.",
+        "OTP Harbor ne peut pas réinitialiser un mot de passe principal oublié.",
+        "Après la configuration, créez une sauvegarde chiffrée et conservez son mot de passe séparément.",
         "Aucun compte. Ajoutez-en un manuellement, scannez un code QR ou utilisez Paramètres → Données et sauvegarde → Importer des comptes.",
         "Configurez votre premier compte")]
     [InlineData(
         "es",
-        "Cree una contraseña maestra para cifrar su almacén local. OTP Harbor no puede restablecerla si la olvida. Después, cree una copia de seguridad cifrada y guarde su contraseña por separado.",
+        "Crea una contraseña maestra o restaura una copia de seguridad existente.",
+        "OTP Harbor no puede restablecer una contraseña maestra olvidada.",
+        "Después de la configuración, cree una copia de seguridad cifrada y guarde su contraseña por separado.",
         "Aún no hay cuentas. Añada una manualmente, escanee un código QR o use Ajustes → Datos y copias de seguridad → Importar cuentas.",
         "Configure su primera cuenta")]
     public void Get_OnboardingExplainsPasswordRecoveryAndFirstAccountOptions(
         string cultureName,
         string expectedSetupDescription,
+        string expectedPasswordWarning,
+        string expectedBackupAdvice,
         string expectedEmptyState,
         string expectedFirstAccountHeading)
     {
         var catalog = new MobileStringCatalog(CultureInfo.GetCultureInfo(cultureName));
 
         Assert.Equal(expectedSetupDescription, catalog.Get(MobileStringKeys.SetupDescription));
+        Assert.Equal(expectedPasswordWarning, catalog.Get(MobileStringKeys.SetupPasswordWarning));
+        Assert.Equal(expectedBackupAdvice, catalog.Get(MobileStringKeys.SetupBackupAdvice));
         Assert.Equal(expectedEmptyState, catalog.Get(MobileStringKeys.NoAccounts));
         Assert.Equal(expectedFirstAccountHeading, catalog.Get(MobileStringKeys.SetUpFirstAccount));
     }

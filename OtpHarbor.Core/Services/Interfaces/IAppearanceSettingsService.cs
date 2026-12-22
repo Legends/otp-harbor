@@ -11,8 +11,14 @@ public interface IAppearanceSettingsService
     event EventHandler? PreferenceChanged;
 
     AppThemePreference ThemePreference { get; }
+    bool UseCompactAccountLayout { get; }
 
     Task<Result> SetThemePreferenceAsync(
         AppThemePreference preference,
+        CancellationToken cancellationToken = default);
+
+    Task<Result> SetAppearancePreferencesAsync(
+        AppThemePreference theme,
+        bool useCompactAccountLayout,
         CancellationToken cancellationToken = default);
 }

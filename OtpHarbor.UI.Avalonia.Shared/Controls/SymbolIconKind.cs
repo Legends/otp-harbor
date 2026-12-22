@@ -56,5 +56,6 @@ public enum SymbolIconKind
     Warning,
     People,
     EqualsSign,
-    SkipForward
+    SkipForward,
+    Document
 }

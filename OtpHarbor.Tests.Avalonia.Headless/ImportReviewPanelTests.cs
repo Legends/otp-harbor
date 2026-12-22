@@ -21,6 +21,97 @@ namespace TOTP.Tests.Avalonia.Headless;
 public sealed class ImportReviewPanelTests
 {
     [AvaloniaTheory]
+    [InlineData(false, 1050)]
+    [InlineData(false, 640)]
+    [InlineData(true, 390)]
+    public void FirstRunBackupReview_AllowsChangingTheDuplicateAction(bool mobile, int width)
+    {
+        var catalog = new AvaloniaStringCatalog();
+        var entry = new AccountImportEntryPreview("Example", "demo", "SHA1", 6, 30) { ImportIndex = 0 };
+        var model = new ImportReviewViewModel(new(2, 1, ImportConflictStrategy.SkipExisting)
+        {
+            Entries = [entry, entry with { ImportIndex = 1, Existing = entry, ExistingIsFromExport = true, PeriodSeconds = 60 }],
+            ChangedConflicts = [new(1, "Example", "demo", "Example", "demo", false, false, false, true)]
+        }, null, "OTP Harbor", "synthetic.otphbp", key => catalog.Get(key, CultureInfo.GetCultureInfo("en")),
+            allowKeepBoth: false, isNewVaultBackup: true);
+        UserControl panel = mobile ? new ImportReviewMobilePage() : new ImportReviewPanel();
+        panel.DataContext = model;
+        var window = new Window { Width = width, Height = 820, Content = panel };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var duplicate = Assert.Single(model.VisibleRows);
+            Assert.True(duplicate.IsSkip);
+            if (!mobile && width >= 900)
+            {
+                var combo = Assert.Single(panel.GetVisualDescendants().OfType<ComboBox>(), box => box.IsEffectivelyVisible);
+                combo.SelectedItem = duplicate.Actions.Single(option => option.Action == AccountImportConflictAction.Replace);
+            }
+            else
+            {
+                var replace = Assert.Single(panel.GetVisualDescendants().OfType<RadioButton>(), button =>
+                    button.IsEffectivelyVisible && button.GetVisualDescendants().OfType<TextBlock>().Any(label => label.Text == duplicate.ReplaceText));
+                replace.IsChecked = true;
+            }
+            Assert.True(duplicate.IsReplace);
+            Assert.Equal(1, model.ImportCount);
+            Assert.Equal(new AccountImportConflictResolution(1, AccountImportConflictAction.Replace),
+                Assert.Single(model.CreateResolution()!.Conflicts));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(580, 600, "de")]
+    [InlineData(760, 690, "en")]
+    [InlineData(420, 480, "fr")]
+    public void DesktopConflictReview_LeavesRoomForRowsWhenBulkChoicesAreVisible(int width, int height, string language)
+    {
+        var catalog = new AvaloniaStringCatalog();
+        var culture = CultureInfo.GetCultureInfo(language);
+        var entries = Enumerable.Range(0, 1200).Select(index =>
+        {
+            var existing = new AccountImportEntryPreview("Demo", $"sample-{index}@example.invalid", "SHA1", 6, 30);
+            return existing with { ImportIndex = index, Existing = existing, PeriodSeconds = index < 5 ? 60 : 30 };
+        }).ToArray();
+        var conflicts = entries.Take(5).Select(entry => new AccountImportConflict(entry.ImportIndex,
+            entry.Issuer, entry.AccountName!, entry.Issuer, entry.AccountName!, false, false, false, true)).ToArray();
+        var model = new ImportReviewViewModel(new(1200, 1200, ImportConflictStrategy.SkipExisting)
+        {
+            Entries = entries, ChangedConflicts = conflicts, UnchangedCount = 1195
+        }, null, "OTP Harbor", "synthetic.otphbp", key => catalog.Get(key, culture));
+        var panel = new ImportReviewPanel { DataContext = model };
+        var window = new Window { Width = width, Height = height, Content = panel };
+
+        try
+        {
+            window.Show();
+            model.ApplyToAll = true;
+            window.UpdateLayout();
+            Assert.Equal(5, model.VisibleRows.Count);
+            var search = panel.FindControl<TextBox>("ReviewSearch")!;
+            var header = panel.FindControl<ScrollViewer>("ReviewHeaderScroll")!;
+            var choice = Assert.Single(panel.GetVisualDescendants().OfType<ComboBox>(), box => box.Classes.Contains("review-bulk-action"));
+            var list = Assert.Single(panel.GetVisualDescendants().OfType<ListBox>(), item => item.IsEffectivelyVisible);
+            var listScroll = Assert.Single(list.GetVisualDescendants().OfType<ScrollViewer>());
+            var warning = Assert.Single(panel.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("import-review-status"));
+
+            Assert.InRange(search.Bounds.Height, 32, 38);
+            Assert.InRange(header.Bounds.Height, 1, 140);
+            Assert.True(list.Bounds.Height >= 120, $"Account list height was {list.Bounds.Height} at {width}×{height}.");
+            Assert.True(listScroll.Extent.Height > listScroll.Viewport.Height);
+            Assert.True(choice.TranslatePoint(new Point(0, choice.Bounds.Height), panel)!.Value.Y <= list.TranslatePoint(default, panel)!.Value.Y);
+            Assert.True(list.TranslatePoint(new Point(0, list.Bounds.Height), panel)!.Value.Y <= warning.TranslatePoint(default, panel)!.Value.Y);
+            list.ScrollIntoView(4);
+            window.UpdateLayout();
+            Assert.True(listScroll.Offset.Y > 0);
+            Assert.False(model.ImportCommand.CanExecute(null));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
     [InlineData(false, 1000)]
     [InlineData(true, 320)]
     [InlineData(true, 360)]

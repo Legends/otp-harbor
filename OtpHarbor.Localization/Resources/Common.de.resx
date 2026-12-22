@@ -334,7 +334,7 @@
   <data name="OnboardingMoveAccountsDescription" xml:space="preserve"><value>Importiere Übertragungs-Codes aus Google Authenticator und andere unterstützte Formate oder übertrage alle Konten mit einer verschlüsselten OTP-Harbor-Sicherung.</value></data>
   <data name="OnboardingMoveAccountsTitle" xml:space="preserve"><value>Konten sicher übertragen</value></data>
   <data name="OnboardingNext" xml:space="preserve"><value>Weiter</value></data>
-  <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Halte deine Konten übersichtlich, indem du zusammengehörige Einträge gruppierst und häufig verwendete Konten als Favoriten markierst.</value></data>
+  <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Gruppieren Sie Ihre Konten, um sie leichter zu finden.</value></data>
   <data name="OnboardingOrganizeAccountsTitle" xml:space="preserve"><value>Mit Gruppen und Favoriten organisieren</value></data>
   <data name="OnboardingQuickUnlockDescription" xml:space="preserve"><value>Verwende die biometrische Schnellentsperrung der Plattform, sofern verfügbar. Dein Master-Passwort bleibt die Wiederherstellungsmethode.</value></data>
   <data name="OnboardingQuickUnlockTitle" xml:space="preserve"><value>Schnellentsperrung einrichten</value></data>
@@ -425,4 +425,44 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
   <data name="FaqIconPackFileExtension" xml:space="preserve"><value>.otphicons</value></data>
   <data name="ScanQr" xml:space="preserve"><value>QR-Code scannen</value></data>
   <data name="UploadQrImage" xml:space="preserve"><value>QR-Code-Bild hochladen</value></data>
+  <data name="ImportResultTitle" xml:space="preserve"><value>Importergebnis</value></data>
+  <data name="ImportResultComplete" xml:space="preserve"><value>Import abgeschlossen</value></data>
+  <data name="ImportResultQrTitle" xml:space="preserve"><value>Ergebnis des QR-Imports</value></data>
+  <data name="ImportResultQrComplete" xml:space="preserve"><value>QR-Import abgeschlossen</value></data>
+  <data name="ImportResultAdded" xml:space="preserve"><value>Hinzugefügt</value></data>
+  <data name="ImportResultUpdated" xml:space="preserve"><value>Aktualisiert</value></data>
+  <data name="ImportResultKeptBoth" xml:space="preserve"><value>Beide behalten</value></data>
+  <data name="ImportResultUnchanged" xml:space="preserve"><value>Unverändert</value></data>
+  <data name="ImportResultSkipped" xml:space="preserve"><value>Übersprungen</value></data>
+  <data name="ImportResultFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="ImportResultSaved" xml:space="preserve"><value>Die Konten wurden erfolgreich importiert.</value></data>
+  <data name="ImportResultNoChanges" xml:space="preserve"><value>Es wurden keine Konten geändert.</value></data>
+  <data name="ImportResultFailures" xml:space="preserve"><value>Einige Konten konnten nicht importiert werden.</value></data>
+  <data name="ImportResultNextBatch" xml:space="preserve"><value>QR-Code {0:N0} von {1:N0}. Scannen Sie den nächsten QR-Code.</value></data>
+  <data name="SetupExistingBackup" xml:space="preserve"><value>Vorhandene Sicherung</value></data>
+  <data name="SetupPasswordWarning" xml:space="preserve"><value>OTP Harbor kann ein vergessenes Masterpasswort nicht zurücksetzen.</value></data>
+  <data name="CreateVault" xml:space="preserve"><value>Verschlüsselten Tresor erstellen</value></data>
+  <data name="SetupBackupAdvice" xml:space="preserve"><value>Erstellen Sie nach der Einrichtung eine verschlüsselte Sicherung und bewahren Sie deren Passwort getrennt auf.</value></data>
+  <data name="InitialRestoreTitle" xml:space="preserve"><value>Verschlüsselte Sicherung wiederherstellen</value></data>
+  <data name="InitialRestoreSetupDetail" xml:space="preserve"><value>Wählen Sie eine OTP-Harbor-Sicherungsdatei aus und geben Sie anschließend das zugehörige Passwort ein.</value></data>
+  <data name="InitialRestoreMasterPasswordHelp" xml:space="preserve"><value>Geben Sie das Masterpasswort ein, das beim Erstellen dieser Sicherung gültig war. Wenn es die aktuellen Anforderungen erfüllt, entsperrt es auch den Tresor auf diesem Gerät.</value></data>
+  <data name="InitialRestoreExportPasswordHelp" xml:space="preserve"><value>Geben Sie das Passwort ein, mit dem diese Sicherung verschlüsselt wurde. Wenn es die aktuellen Anforderungen erfüllt, entsperrt es auch den Tresor auf diesem Gerät.</value></data>
+  <data name="InitialRestoreNewPasswordHelp" xml:space="preserve"><value>Die Sicherung wurde entsperrt. Wählen Sie für dieses Gerät ein Masterpasswort, das die aktuellen Anforderungen erfüllt.</value></data>
+  <data name="InitialRestoreConfirmation" xml:space="preserve"><value>Möchten Sie die Konten aus dieser Sicherung in einem neuen Tresor auf diesem Gerät wiederherstellen?</value></data>
+  <data name="ImportResultSkippedDuplicateEntries" xml:space="preserve"><value>Übersprungen, weil ein früherer Eintrag in dieser Datei zum Konto passte ({0:N0}).</value></data>
+  <data name="ImportResultSkippedExistingConflicts" xml:space="preserve"><value>Zum Beibehalten der vorhandenen Konten im Tresor übersprungen ({0:N0}).</value></data>
+  <data name="ImportResultSkippedByReview" xml:space="preserve"><value>Aufgrund Ihrer Auswahl bei der Konfliktprüfung übersprungen ({0:N0}).</value></data>
+  <data name="ImportReviewNewVaultBackupTitle" xml:space="preserve"><value>Sicherung prüfen</value></data>
+  <data name="ImportReviewNewVaultBackupDescription" xml:space="preserve"><value>Prüfen Sie die Konten, bevor Sie den Tresor erstellen. Wählen Sie bei abweichenden Einträgen die Version aus, die wiederhergestellt werden soll.</value></data>
+  <data name="ImportReviewEarlierBackupMatch" xml:space="preserve"><value>Entspricht einem früheren Sicherungseintrag</value></data>
+  <data name="ImportReviewEarlierBackupMatchDescription" xml:space="preserve"><value>Ein früherer Eintrag in dieser Sicherung entspricht diesem Konto.</value></data>
+  <data name="AccountLayout" xml:space="preserve"><value>Kontolayout</value></data>
+  <data name="ExpandedAccountLayout" xml:space="preserve"><value>Erweitert</value></data>
+  <data name="CompactAccountLayout" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>Nächster Code</value></data>
+  <data name="CreatePasswordHeading" xml:space="preserve"><value>Master-Passwort erstellen</value></data>
+  <data name="VaultSetupHeading" xml:space="preserve"><value>Richten Sie Ihren sicheren Tresor ein</value></data>
+  <data name="VaultSetupIntro" xml:space="preserve"><value>Erstellen Sie ein Master-Passwort oder stellen Sie eine vorhandene Sicherung wieder her.</value></data>
+  <data name="UnlockTitle" xml:space="preserve"><value>OTP Harbor entsperren</value></data>
+  <data name="UnlockDescription" xml:space="preserve"><value>Geben Sie Ihr Masterpasswort ein, um den verschlüsselten lokalen Tresor zu öffnen.</value></data>
 </root>

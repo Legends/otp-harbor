@@ -11,6 +11,7 @@ namespace TOTP.Avalonia.Android;
 internal sealed class AndroidBiometricPrompt : IAndroidBiometricPrompt
 {
     private const int SecurityUpdateRequiredErrorCode = 15;
+    private static readonly TimeSpan WindowFocusTimeout = TimeSpan.FromSeconds(2);
 
     private readonly Context _context;
     private readonly AndroidActivityProvider _activityProvider;
@@ -52,6 +53,11 @@ internal sealed class AndroidBiometricPrompt : IAndroidBiometricPrompt
                 PlatformQuickUnlockStatus.NotAvailable);
         }
 
+        // A successful device credential callback can arrive while System UI still owns focus.
+        if (mode == AndroidQuickUnlockMode.StrongBiometric
+            && !await WaitForWindowFocusAsync(activity, cancellationToken))
+            return AndroidBiometricPromptResult.Failed(PlatformQuickUnlockStatus.Cancelled);
+
         var completion = new TaskCompletionSource<AndroidBiometricPromptResult>(
             TaskCreationOptions.RunContinuationsAsynchronously);
         BiometricPrompt? prompt = null;
@@ -61,7 +67,12 @@ internal sealed class AndroidBiometricPrompt : IAndroidBiometricPrompt
 
         activity.RunOnUiThread(() =>
         {
-            if (completion.Task.IsCompleted) return;
+            if (completion.Task.IsCompleted || cancellationToken.IsCancellationRequested) return;
+            if (mode == AndroidQuickUnlockMode.StrongBiometric && !activity.HasWindowFocus)
+            {
+                completion.TrySetResult(AndroidBiometricPromptResult.Failed(PlatformQuickUnlockStatus.Cancelled));
+                return;
+            }
             try
             {
                 var executor = activity.MainExecutor
@@ -120,6 +131,31 @@ internal sealed class AndroidBiometricPrompt : IAndroidBiometricPrompt
             prompt?.Dispose();
             callback?.Dispose();
             negativeButton?.Dispose();
+        }
+    }
+
+    private static async Task<bool> WaitForWindowFocusAsync(MainActivity activity, CancellationToken cancellationToken)
+    {
+        var focused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnWindowFocused() => focused.TrySetResult();
+
+        activity.WindowFocusGained += OnWindowFocused;
+        try
+        {
+            activity.RunOnUiThread(() =>
+            {
+                if (activity.HasWindowFocus) OnWindowFocused();
+            });
+            await focused.Task.WaitAsync(WindowFocusTimeout, cancellationToken);
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
+        finally
+        {
+            activity.WindowFocusGained -= OnWindowFocused;
         }
     }
 

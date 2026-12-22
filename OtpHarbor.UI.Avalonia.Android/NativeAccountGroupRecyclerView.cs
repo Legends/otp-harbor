@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows.Input;
 using Android.Content;
@@ -45,7 +44,6 @@ internal sealed class NativeAccountGroupRecyclerView : RecyclerView
         VerticalScrollBarEnabled = false;
         OverScrollMode = OverScrollMode.IfContentScrolls;
 
-        _viewModel.Groups.CollectionChanged += GroupsChanged;
         _viewModel.PropertyChanged += ViewModelPropertyChanged;
         _adapter.ReplaceAll(CaptureRows());
         HandleRevealRequest(_viewModel.GroupRevealRequest);
@@ -63,19 +61,15 @@ internal sealed class NativeAccountGroupRecyclerView : RecyclerView
     {
         if (_disposed) return;
         _disposed = true;
-        _viewModel.Groups.CollectionChanged -= GroupsChanged;
         _viewModel.PropertyChanged -= ViewModelPropertyChanged;
-        _adapter.ReplaceAll([]);
         Dispose();
     }
 
-    private void GroupsChanged(object? sender, NotifyCollectionChangedEventArgs args) =>
-        ScheduleSubmit();
-
     private void ViewModelPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if (args.PropertyName is nameof(MobileShellViewModel.FavoriteCount)
-            or nameof(MobileShellViewModel.HasFavoriteAccounts)
+        if (args.PropertyName is nameof(MobileShellViewModel.VisibleGroups)
+            or nameof(MobileShellViewModel.FavoriteTileCount)
+            or nameof(MobileShellViewModel.ShowFavoritesTile)
             or nameof(MobileShellViewModel.IsFavoritesFilterSelected)
             or nameof(MobileShellViewModel.FavoritesText)
             or nameof(MobileShellViewModel.EditGroupText))
@@ -112,18 +106,18 @@ internal sealed class NativeAccountGroupRecyclerView : RecyclerView
 
     private NativeAccountGroupRow[] CaptureRows()
     {
-        var count = _viewModel.Groups.Count + (_viewModel.HasFavoriteAccounts ? 1 : 0);
+        var count = _viewModel.VisibleGroups.Count + (_viewModel.ShowFavoritesTile ? 1 : 0);
         var rows = new List<NativeAccountGroupRow>(count);
-        if (_viewModel.HasFavoriteAccounts)
+        if (_viewModel.ShowFavoritesTile)
         {
             rows.Add(NativeAccountGroupRow.Favorites(
                 _viewModel.FavoritesText,
-                _viewModel.FavoriteCount,
+                _viewModel.FavoriteTileCount,
                 _viewModel.IsFavoritesFilterSelected,
                 _viewModel.ToggleFavoritesFilterCommand));
         }
 
-        rows.AddRange(_viewModel.Groups.Select(NativeAccountGroupRow.FromGroup));
+        rows.AddRange(_viewModel.VisibleGroups.Select(NativeAccountGroupRow.FromGroup));
         return rows.ToArray();
     }
 }

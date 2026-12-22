@@ -91,8 +91,6 @@
   <data name="Continue" xml:space="preserve"><value>Continue</value></data>
   <data name="CopyTimedClear" xml:space="preserve"><value>Copy with timed clear</value></data>
   <data name="CopyTimedClearShortcut" xml:space="preserve"><value>Copy with timed clear (Ctrl+C)</value></data>
-  <data name="CreatePasswordHeading" xml:space="preserve"><value>Create your master password</value></data>
-  <data name="CreateVault" xml:space="preserve"><value>Create protected vault</value></data>
   <data name="CurrentPasswordPrompt" xml:space="preserve"><value>Enter your current master password to authorize password rotation.</value></data>
   <data name="CustomIconFiles" xml:space="preserve"><value>SVG and PNG icon files</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>Delete account</value></data>
@@ -258,7 +256,7 @@
   <data name="PasswordPreferred" xml:space="preserve"><value>Master password will be requested at startup. Existing quick-unlock enrollment is retained.</value></data>
   <data name="PasswordRequired" xml:space="preserve"><value>Enter and confirm a master password.</value></data>
   <data name="PasswordSetupFailed" xml:space="preserve"><value>The protected vault could not be created safely. No existing data was replaced.</value></data>
-  <data name="PasswordSetupHelp" xml:space="preserve"><value>This password encrypts your local vault. OTP Harbor cannot reset it if you forget it, so choose one you can remember and keep it private.</value></data>
+  <data name="PasswordSetupHelp" xml:space="preserve"><value>This password encrypts your local vault. OTP Harbor cannot reset it if you forget it.</value></data>
   <data name="PasswordVerificationFailed" xml:space="preserve"><value>The master password could not be verified.</value></data>
   <data name="ProviderManagedBackupLocation" xml:space="preserve"><value>Last backup: saved to the location selected in the system document provider.</value></data>
   <data name="QrAccountAdded" xml:space="preserve"><value>QR account added.</value></data>
@@ -500,4 +498,25 @@
   <data name="ConfirmAppPin" xml:space="preserve"><value>Confirm app PIN</value></data>
   <data name="AppPinMismatch" xml:space="preserve"><value>The PINs do not match.</value></data>
   <data name="LinuxQuickUnlockUnavailable" xml:space="preserve"><value>Linux secure authentication requires a desktop session that can show a PolicyKit prompt and an unlocked keyring.</value></data>
+  <data name="DesktopOnboardingAddTitle" xml:space="preserve"><value>Adding accounts</value></data>
+  <data name="DesktopOnboardingAddIntro" xml:space="preserve"><value>Import your existing accounts into OTP Harbor.</value></data>
+  <data name="DesktopOnboardingImportFromApp" xml:space="preserve"><value>Import from app</value></data>
+  <data name="DesktopOnboardingImportSources" xml:space="preserve"><value>Google Authenticator, Aegis, 2FAS, and more</value></data>
+  <data name="DesktopOnboardingOrganizeTitle" xml:space="preserve"><value>Organizing accounts</value></data>
+  <data name="DesktopOnboardingWork" xml:space="preserve"><value>Work</value></data>
+  <data name="DesktopOnboardingPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>Security and backups</value></data>
+  <data name="DesktopOnboardingSecurityIntro" xml:space="preserve"><value>Protect your accounts with local encryption and recoverable backups.</value></data>
+  <data name="DesktopOnboardingPassword" xml:space="preserve"><value>Master password protection</value></data>
+  <data name="DesktopOnboardingVault" xml:space="preserve"><value>Encrypted local vault</value></data>
+  <data name="DesktopOnboardingAppearanceIntro" xml:space="preserve"><value>Choose how accounts are displayed.</value></data>
+  <data name="DesktopOnboardingLayout" xml:space="preserve"><value>Account layout</value></data>
+  <data name="DesktopOnboardingCompact" xml:space="preserve"><value>Compact account layout</value></data>
+  <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>Compact</value></data>
+  <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="DesktopOnboardingSystem" xml:space="preserve"><value>System</value></data>
+  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>1Password Test</value></data>
+  <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Continue to vault setup</value></data>
+  <data name="InitialRestoreIncomplete" xml:space="preserve"><value>The new vault was created, but the restore did not finish. Use Data &amp; backup in Settings to retry the restore.</value></data>
 </root>

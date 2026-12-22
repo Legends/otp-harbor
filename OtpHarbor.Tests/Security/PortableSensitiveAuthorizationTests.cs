@@ -276,17 +276,35 @@ public sealed partial class PortableSensitiveAuthorizationTests
         context.PasswordLifecycle.VerifyNoOtherCalls();
     }
 
-    [Fact]
-    public async Task ChangeUnlockMethod_AuthorizesWithCurrentMethodAndEnrollsRequestedMethod()
+    [Theory]
+    [InlineData(PreferredUnlockMethod.PlatformQuickUnlock, PreferredUnlockMethod.PlatformDeviceCredential)]
+    [InlineData(PreferredUnlockMethod.PlatformDeviceCredential, PreferredUnlockMethod.PlatformQuickUnlock)]
+    public async Task ChangeUnlockMethod_VerifiesCurrentMethodOnceBeforeEnrollingRequestedMethod(
+        PreferredUnlockMethod current, PreferredUnlockMethod requested)
     {
-        using var context = new Context();
-        Assert.Equal(AuthorizationResult.Success,
-            await context.Create().ConfigureUnlockMethodWithPlatformAsync(PreferredUnlockMethod.PlatformDeviceCredential,
-                PreferredUnlockMethod.PlatformQuickUnlock, TestContext.Current.CancellationToken));
-        Assert.Equal(PreferredUnlockMethod.PlatformDeviceCredential, context.State.PreferredUnlockMethod);
+        using var context = new Context(current);
+        var token = TestContext.Current.CancellationToken;
+        var currentMethodVerified = false;
+        context.Session.Setup(value => value.TryUnlockWithPlatformAsync(It.IsAny<CancellationToken>()))
+            .Callback(() => currentMethodVerified = true)
+            .ReturnsAsync(Result.Ok(AuthorizationResult.Success));
+        context.Enrollment.Setup(value => value.EnableWithAuthenticatedKeyAsync(It.IsAny<ReadOnlyMemory<byte>>(),
+                requested, It.IsAny<CancellationToken>()))
+            .Callback(() =>
+            {
+                Assert.True(currentMethodVerified);
+                Assert.Equal(current, context.State.PreferredUnlockMethod);
+                context.SessionState = new(true, true, true, false, requested);
+            })
+            .ReturnsAsync(Result.Ok());
+
+        var result = await context.Create().ConfigureUnlockMethodWithPlatformAsync(requested, current, token);
+
+        Assert.Equal(AuthorizationResult.Success, result);
+        Assert.Equal(requested, context.State.PreferredUnlockMethod);
         context.Session.Verify(value => value.TryUnlockWithPlatformAsync(It.IsAny<CancellationToken>()), Times.Once);
         context.Enrollment.Verify(value => value.EnableWithAuthenticatedKeyAsync(It.IsAny<ReadOnlyMemory<byte>>(),
-            PreferredUnlockMethod.PlatformDeviceCredential, It.IsAny<CancellationToken>()), Times.Once);
+            It.IsAny<PreferredUnlockMethod>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]

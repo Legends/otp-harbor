@@ -6,7 +6,7 @@ using Avalonia.Metadata;
 namespace TOTP.Avalonia.Shared.Controls;
 
 /// <summary>Creates and retains a view on first use or during idle preloading.</summary>
-public sealed class DeferredContent : Decorator
+public class DeferredContent : Decorator
 {
     public static readonly StyledProperty<bool> IsRequestedProperty =
         AvaloniaProperty.Register<DeferredContent, bool>(nameof(IsRequested));

@@ -31,12 +31,17 @@ public sealed class LinuxPamQuickUnlockTests
         Assert.Equal(vaultKey, attempt.VaultKey!.Memory.ToArray());
     }
 
-    [Fact]
-    public async Task TryUnlock_WhenPresenceFails_DoesNotReadSecretStore()
+    [Theory]
+    [InlineData(LinuxPamAuthenticationStatus.Failed, PlatformQuickUnlockStatus.VerificationFailed)]
+    [InlineData(LinuxPamAuthenticationStatus.Cancelled, PlatformQuickUnlockStatus.Cancelled)]
+    [InlineData(LinuxPamAuthenticationStatus.NotConfigured, PlatformQuickUnlockStatus.NotConfigured)]
+    [InlineData(LinuxPamAuthenticationStatus.Unavailable, PlatformQuickUnlockStatus.NotAvailable)]
+    public async Task TryUnlock_WhenPresenceDoesNotSucceed_DoesNotReadSecretStore(
+        LinuxPamAuthenticationStatus status, PlatformQuickUnlockStatus expected)
     {
         var authentication = new FakeAuthentication
         {
-            Status = LinuxPamAuthenticationStatus.Failed
+            Status = status
         };
         var store = new FakeSecretStore();
         var sut = CreateSut(authentication, store);
@@ -46,7 +51,7 @@ public sealed class LinuxPamQuickUnlockTests
 
         Assert.True(result.IsSuccess);
         using var attempt = result.Value;
-        Assert.Equal(PlatformQuickUnlockStatus.VerificationFailed, attempt.Status);
+        Assert.Equal(expected, attempt.Status);
         Assert.Equal(0, store.RetrieveCallCount);
     }
 
