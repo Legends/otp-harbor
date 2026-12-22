@@ -102,6 +102,8 @@ c72ba6270d919ddca700570348e56fb59d075101:scripts/testing/fixtures/release-twofas
 
 # Linux libsecret shared-library filename used for native imports.
 8352dc03b80a1a5cb36eff782c89e9347d953bfc:OtpHarbor.Platform.Linux/Security/LinuxLibSecret.cs:generic-api-key:8
+03014bbb9de45e960618ff00633630000e6f7acb:OtpHarbor.Platform.Linux/Security/LinuxLibSecret.cs:generic-api-key:8
 
 # Synthetic key reference used to test rejecting a tampered wrapper before prompting.
 8352dc03b80a1a5cb36eff782c89e9347d953bfc:OtpHarbor.Tests/Platform/Linux/Security/LinuxPamQuickUnlockTests.cs:generic-api-key:61
+03014bbb9de45e960618ff00633630000e6f7acb:OtpHarbor.Tests/Platform/Linux/Security/LinuxPamQuickUnlockTests.cs:generic-api-key:61

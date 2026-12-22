@@ -87,12 +87,12 @@ class GitleaksPolicyTests(unittest.TestCase):
         expected = {row['fingerprint'] for row in findings if row['classification'] in permitted}
         # Reviewed after the historical baseline. The first is a public library
         # name and the second is a synthetic reference rejected before use.
-        expected.update({
-            '8352dc03b80a1a5cb36eff782c89e9347d953bfc:'
+        # PR #93's squash commit retained the exact same lines and context.
+        linux_commits = ('8352dc03b80a1a5cb36eff782c89e9347d953bfc', '03014bbb9de45e960618ff00633630000e6f7acb')
+        expected.update(f'{commit}:{finding}' for commit in linux_commits for finding in (
             'OtpHarbor.Platform.Linux/Security/LinuxLibSecret.cs:generic-api-key:8',
-            '8352dc03b80a1a5cb36eff782c89e9347d953bfc:'
             'OtpHarbor.Tests/Platform/Linux/Security/LinuxPamQuickUnlockTests.cs:generic-api-key:61',
-        })
+        ))
         entries = [line.strip() for line in (ROOT / '.gitleaksignore').read_text().splitlines()
                    if line.strip() and not line.lstrip().startswith('#')]
         for entry in entries:
