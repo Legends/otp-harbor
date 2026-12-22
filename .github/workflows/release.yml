@@ -286,7 +286,8 @@ jobs:
 
   publish_desktop:
     needs: [plan, candidate]
-    if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
+    # Optional skipped ancestors must not suppress a verified candidate's promotion.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge }}
     permissions:
       contents: write
       actions: read
@@ -303,7 +304,7 @@ jobs:
 
   publish_android:
     needs: [plan, candidate]
-    if: inputs.scope != 'desktop' && inputs.mode != 'validate' && !inputs.prepare_bridge
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.scope != 'desktop' && inputs.mode != 'validate' && !inputs.prepare_bridge }}
     permissions:
       contents: write
       actions: read
@@ -320,7 +321,7 @@ jobs:
 
   store:
     needs: [plan, candidate]
-    if: inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile' && !inputs.prepare_bridge
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile' && !inputs.prepare_bridge }}
     permissions:
       contents: read
       actions: read
@@ -380,3 +381,16 @@ jobs:
               summary.write('Store submission ID: ' + jobs['store'].get('outputs', {}).get('submission_id', 'unavailable') + '\n')
               summary.write('Website / project F-Droid: ' + ('refresh requested; external completion pending/unknown' if jobs['refresh']['result'] == 'success' else 'refresh not completed') + '\n')
               summary.write('\nWorkflow success is distinct from distribution success. Store upload/commit is not Store publication. Read retained store-state artifacts for the submission ID and certification status. README refresh explicitly dispatches website/F-Droid reconciliation; their external workflow completion is independently observable.\n\nRecover with release-recovery.yml using the original run, artifact ID and candidate SHA-256. Never rebuild an approved candidate or replace published assets.\n')
+              if jobs['candidate']['result'] == 'success' and plan.get('productionEligible') and not plan.get('prepareBridge'):
+                  expected = []
+                  if plan.get('desktopVersion'):
+                      expected.append('publish_desktop')
+                      if plan.get('storeAction') == 'submit':
+                          expected.append('store')
+                  if plan.get('androidVersion'):
+                      expected.append('publish_android')
+                  skipped = [job for job in expected if jobs[job]['result'] == 'skipped']
+                  if skipped:
+                      message = 'Required release jobs unexpectedly skipped: ' + ', '.join(skipped)
+                      summary.write(f'\n**{message}**\n')
+                      raise SystemExit(message)
