@@ -348,9 +348,9 @@
                         <Grid Width="210" Height="200">
                             <TemplatedControl Template="{StaticResource UnlockShieldArtwork}" />
                             <Path x:Name="LockScreenFingerprint" Width="62" Height="62" Stretch="Uniform"
-                                  Data="{StaticResource UnlockFingerprint}" Stroke="White" StrokeThickness="3"
+                                  Data="{StaticResource UnlockFingerprint}" Stroke="{StaticResource BrushUnlockArtworkGlyph}" StrokeThickness="3"
                                   StrokeLineCap="Round" Margin="0,0,0,14" IsVisible="{Binding IsFingerprintUnlockArtworkVisible}" />
-                            <shared:SymbolIcon x:Name="LockScreenShieldLock" Kind="Lock" IconSize="40" Foreground="White" Margin="0,0,0,14"
+                            <shared:SymbolIcon x:Name="LockScreenShieldLock" Kind="Lock" IconSize="40" Foreground="{StaticResource BrushUnlockArtworkGlyph}" Margin="0,0,0,14"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                IsVisible="{Binding !IsFingerprintUnlockArtworkVisible}" />
                         </Grid>

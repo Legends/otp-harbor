@@ -12,6 +12,9 @@
     x:DataType="vm:MobileShellViewModel"
     Background="{DynamicResource BrushWindowBackground}"
     Focusable="True">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="BrushUnlockLogoBackground" Color="White" />
+    </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="Border#MobileAppHeader">
             <Setter Property="Padding" Value="20,14" />
@@ -315,7 +318,7 @@
             <Grid
                 MinHeight="48"
                 ColumnDefinitions="Auto,*,Auto">
-                <Border Width="36" Height="36" CornerRadius="18" Background="White"
+                <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource BrushUnlockLogoBackground}"
                         HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                         IsVisible="{Binding IsUnlockVisible}" />
                 <Image

@@ -27,7 +27,7 @@
                     <SolidColorBrush x:Key="IntroAccent" Color="#006CEB" />
                     <SolidColorBrush x:Key="IntroPreview" Color="#D9EAFE" />
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-light.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.jpg</Bitmap>
+                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts-light.png</Bitmap>
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-light.jpg</Bitmap>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
@@ -41,7 +41,7 @@
                     <SolidColorBrush x:Key="IntroAccent" Color="#49B9FF" />
                     <SolidColorBrush x:Key="IntroPreview" Color="#132E55" />
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.jpg</Bitmap>
+                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts.png</Bitmap>
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg</Bitmap>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="{x:Static sharedStyles:AvaloniaThemeVariants.HighContrast}">
@@ -55,7 +55,7 @@
                     <SolidColorBrush x:Key="IntroAccent" Color="#00FFFF" />
                     <SolidColorBrush x:Key="IntroPreview" Color="#252525" />
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.jpg</Bitmap>
+                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts.png</Bitmap>
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg</Bitmap>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>

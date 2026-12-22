@@ -94,12 +94,12 @@
                     <Grid Width="210" Height="200">
                         <TemplatedControl Template="{StaticResource UnlockShieldArtwork}" />
                         <controls:SymbolIcon Kind="Lock" IconSize="40" IsVisible="{Binding IsUnlockPasswordEntryVisible}"
-                                             Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,14" />
+                                             Foreground="{StaticResource BrushUnlockArtworkGlyph}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,14" />
                         <Grid IsVisible="{Binding !IsUnlockPasswordEntryVisible}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,14">
                             <Path Width="62" Height="62" Stretch="Uniform" Data="{StaticResource UnlockFingerprint}"
-                                  Stroke="White" StrokeThickness="3" StrokeLineCap="Round" />
+                                  Stroke="{StaticResource BrushUnlockArtworkGlyph}" StrokeThickness="3" StrokeLineCap="Round" />
                             <controls:SymbolIcon Kind="Lock" IconSize="22" IsVisible="{Binding IsDeviceCredentialUnlockVisible}"
-                                                 Foreground="White" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,-12" />
+                                                 Foreground="{StaticResource BrushUnlockArtworkGlyph}" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,-12" />
                         </Grid>
                     </Grid>
                 </Viewbox>

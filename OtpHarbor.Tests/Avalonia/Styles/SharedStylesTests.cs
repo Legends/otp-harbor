@@ -436,7 +436,8 @@ public sealed class SharedStylesTests
                  {
                      "DesktopMainWindow.axaml",
                      "DesktopSettingsWindow.axaml",
-                     "MobileMainView.axaml"
+                     "MobileMainView.axaml",
+                     "MobileUnlockScreenView.axaml"
                  })
         {
             var document = XDocument.Load(Path.Combine(fixtureDirectory, fixtureName));
@@ -823,7 +824,8 @@ public sealed class SharedStylesTests
 
         var selectedFavoriteButton = mainWindow
             .Descendants(avalonia + "Button")
-            .Single(element => element.Attribute("Classes")?.Value == "icon account-favorite-selected");
+            .Single(element => element.Attribute("Classes")?.Value
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains("account-favorite-selected") == true);
         var selectedFavoritePath = selectedFavoriteButton
             .Descendants(avalonia + "Path")
             .Single();
@@ -966,7 +968,7 @@ public sealed class SharedStylesTests
     }
 
     [Fact]
-    public void MobileAccountPresentation_UsesStableSelectionColorAndHairlineCountdown()
+    public void MobileAccountPresentation_BindsTheCountdownRingAndCentersIconActions()
     {
         var viewPath = Path.Combine(
             AppContext.BaseDirectory,
@@ -987,33 +989,16 @@ public sealed class SharedStylesTests
             "Hidden",
             accountList.Attribute("ScrollViewer.VerticalScrollBarVisibility")?.Value);
 
-        var countdown = accountList
-            .Descendants(avalonia + "ProgressBar")
-            .Single(element => element.Attribute("Classes")?.Value == "account-countdown");
-        Assert.Null(countdown.Attribute("Height"));
-
-        var sharedStylesPath = Path.Combine(
-            AppContext.BaseDirectory,
-            "Fixtures",
-            "Avalonia",
-            "SharedStyles.axaml");
-        var sharedStyles = XDocument.Load(sharedStylesPath);
-        var countdownStyle = sharedStyles
-            .Descendants(avalonia + "Style")
-            .Single(element =>
-                element.Attribute("Selector")?.Value == "ProgressBar.account-countdown");
-        Assert.Contains(
-            countdownStyle.Elements(avalonia + "Setter"),
-            setter => setter.Attribute("Property")?.Value == "Height"
-                && setter.Attribute("Value")?.Value == "1");
-        Assert.Contains(
-            countdownStyle.Elements(avalonia + "Setter"),
-            setter => setter.Attribute("Property")?.Value == "MinHeight"
-                && setter.Attribute("Value")?.Value == "0");
-        Assert.Contains(
-            countdownStyle.Elements(avalonia + "Setter"),
-            setter => setter.Attribute("Property")?.Value == "ClipToBounds"
-                && setter.Attribute("Value")?.Value == "True");
+        XNamespace controls = "using:TOTP.Avalonia.Shared.Controls";
+        var countdown = Assert.Single(accountList.Descendants(controls + "CountdownRing"));
+        Assert.Equal("{Binding PeriodSeconds}", countdown.Attribute("Maximum")?.Value);
+        Assert.Equal("{Binding RemainingSeconds}", countdown.Attribute("Value")?.Value);
+        Assert.Equal("{Binding IsExpiring}", countdown.Attribute("IsExpiring")?.Value);
+        Assert.Equal("{DynamicResource BrushCountdownTrack}", countdown.Attribute("TrackBrush")?.Value);
+        Assert.Equal("{DynamicResource BrushDanger}", countdown.Attribute("ExpiringBrush")?.Value);
+        var countdownContainer = Assert.IsType<XElement>(countdown.Parent);
+        Assert.Equal("34", countdownContainer.Attribute("Width")?.Value);
+        Assert.Equal("34", countdownContainer.Attribute("Height")?.Value);
 
         var appPath = Path.Combine(
             AppContext.BaseDirectory,

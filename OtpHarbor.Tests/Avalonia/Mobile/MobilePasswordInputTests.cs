@@ -7,14 +7,11 @@ public sealed class MobilePasswordInputTests
     [Fact]
     public void EveryMaskedInput_UsesLocalizedRevealControl()
     {
-        var document = XDocument.Load(Path.Combine(
-            AppContext.BaseDirectory,
-            "Fixtures",
-            "Avalonia",
-            "MobileMainView.axaml"));
-
-        var revealInputs = document
-            .Descendants()
+        var fixtureDirectory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Avalonia");
+        var elements = new[] { "MobileMainView.axaml", "MobileUnlockScreenView.axaml", "MobileVaultSetupView.axaml" }
+            .SelectMany(file => XDocument.Load(Path.Combine(fixtureDirectory, file)).Descendants())
+            .ToArray();
+        var revealInputs = elements
             .Where(element => element.Name.LocalName == "RevealableSecretInput")
             .ToArray();
 
@@ -25,7 +22,7 @@ public sealed class MobilePasswordInputTests
             Assert.Contains("RevealPasswordHelpText", input.Attribute("RevealButtonHelpText")?.Value);
         });
         Assert.DoesNotContain(
-            document.Descendants(),
+            elements,
             element => element.Attribute("PasswordChar") is not null);
 
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";

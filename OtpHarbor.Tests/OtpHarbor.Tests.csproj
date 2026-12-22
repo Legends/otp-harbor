@@ -70,6 +70,12 @@
     <None Include="..\OtpHarbor.UI.Avalonia.Mobile\Views\MainView.axaml"
           Link="Fixtures\Avalonia\MobileMainView.axaml"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\OtpHarbor.UI.Avalonia.Mobile\Views\UnlockScreenView.axaml"
+          Link="Fixtures\Avalonia\MobileUnlockScreenView.axaml"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\OtpHarbor.UI.Avalonia.Mobile\Views\VaultSetupView.axaml"
+          Link="Fixtures\Avalonia\MobileVaultSetupView.axaml"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\OtpHarbor.UI.Avalonia.Mobile\Views\SensitiveAuthenticationSelector.axaml"
           Link="Fixtures\Avalonia\SensitiveAuthenticationSelector.axaml"
           CopyToOutputDirectory="PreserveNewest" />

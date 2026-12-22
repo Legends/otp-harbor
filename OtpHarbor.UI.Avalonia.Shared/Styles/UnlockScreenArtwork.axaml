@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="BrushUnlockArtworkGlyph" Color="White" />
     <StreamGeometry x:Key="UnlockFingerprint">M9,12 C17,4 31,4 39,12 M6,21 C8,13 16,10 24,10 C34,10 41,17 42,25 M8,32 C11,29 10,25 12,22 C15,14 27,13 33,19 C38,24 36,31 41,35 M12,38 C18,33 15,28 18,23 C21,18 28,18 31,24 C33,30 31,36 36,40 M18,42 C24,35 22,30 23,26 C24,24 27,25 27,28 C27,35 26,39 31,44 M23,44 L24,41</StreamGeometry>
     <ControlTemplate x:Key="UnlockScreenWaves">
         <Grid>

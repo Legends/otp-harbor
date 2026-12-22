@@ -39,7 +39,14 @@ public sealed class DesktopGroupEditorLayoutTests
         var success = footerGrid.Elements(avalonia + "Border").Single();
         Assert.Equal("18", success.Attribute("Width")?.Value);
         Assert.Equal("18", success.Attribute("Height")?.Value);
-        Assert.Equal("{DynamicResource BrushSuccess}", success.Attribute("Background")?.Value);
+        Assert.Equal("account-status-badge", success.Attribute("Classes")?.Value);
+        var sharedStyles = XDocument.Load(Path.Combine(
+            AppContext.BaseDirectory, "Fixtures", "Avalonia", "SharedStyles.axaml"));
+        var badgeStyle = Assert.Single(sharedStyles.Descendants(avalonia + "Style"),
+            style => style.Attribute("Selector")?.Value == "Border.account-status-badge");
+        Assert.Contains(badgeStyle.Elements(avalonia + "Setter"),
+            setter => setter.Attribute("Property")?.Value == "Background"
+                && setter.Attribute("Value")?.Value == "{DynamicResource BrushSuccess}");
     }
 
     [Fact]
