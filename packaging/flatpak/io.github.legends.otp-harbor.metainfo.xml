@@ -29,14 +29,14 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="3.0.11" date="2026-12-22">
+    <release version="3.0.12" date="2026-12-22">
       <description>
         <p>Redesigns desktop onboarding and improves account imports and encrypted backup restoration.</p>
         <p>Adds native Wayland support with X11 fallback and improves Linux window behavior during system authentication.</p>
         <p>Keeps Flatpak launches in one app instance and gives dialogs clear borders on desktops without compositing.</p>
         <p>Keeps password unlock available by allowing the lock screen to scroll in short windows.</p>
       </description>
-      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.11</url>
+      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.12</url>
     </release>
     <release version="3.0.8" date="2026-12-06">
       <description>
