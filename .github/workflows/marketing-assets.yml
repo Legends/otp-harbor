@@ -5,12 +5,14 @@ on:
     paths:
       - 'artifacts/marketing/**'
       - 'scripts/marketing/**'
+      - 'scripts/validation/test_marketing_dependency_usage.py'
       - '.github/workflows/marketing-assets.yml'
   push:
     branches: [master]
     paths:
       - 'artifacts/marketing/**'
       - 'scripts/marketing/**'
+      - 'scripts/validation/test_marketing_dependency_usage.py'
       - '.github/workflows/marketing-assets.yml'
   workflow_dispatch:
 
@@ -35,4 +37,5 @@ jobs:
       - name: Check demo data, image provenance and export constraints
         shell: bash
         run: |
+          "$RUNNER_TEMP/otp-marketing-venv/bin/python" -m unittest discover -s scripts/validation -p test_marketing_dependency_usage.py
           "$RUNNER_TEMP/otp-marketing-venv/bin/python" scripts/marketing/Validate-MarketingAssets.py
