@@ -1,9 +1,11 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 import zipfile
 
@@ -15,6 +17,33 @@ from dotnet_runtime_policy import (
 
 
 class RuntimePolicyTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell release tooling is unavailable")
+    def test_desktop_workflow_passes_each_package_as_one_argument(self):
+        repository = Path(__file__).resolve().parents[2]
+        workflow = (repository / ".github/workflows/reusable-desktop-package.yml").read_text()
+        step = workflow.split("      - name: Audit the runtime in the packaged desktop artifacts\n", 1)[1]
+        run = step.split("\n      - name:", 1)[0].split("        run: |\n", 1)[1]
+        version = "3.0.12"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script = root / "runtime-audit.ps1"
+            script.write_text(textwrap.dedent(run), encoding="utf-8")
+            receiver = root / "scripts/validation/dotnet_runtime_policy.py"
+            receiver.parent.mkdir(parents=True)
+            receiver.write_text("import json, sys\nprint(json.dumps(sys.argv[1:]))\n", encoding="utf-8")
+            for rid, names in (
+                ("win-x64", [f"OTP-Harbor-windows-x64-{version}.zip"]),
+                ("linux-x64", [f"OTP-Harbor-linux-x64-{version}.tar.gz", f"otp-harbor_{version}_amd64.deb"]),
+            ):
+                with self.subTest(rid=rid):
+                    result = subprocess.run(
+                        ["pwsh", "-NoProfile", "-File", str(script)], cwd=root,
+                        env=os.environ | {"RELEASE_RUNTIME": rid, "RELEASE_VERSION": version},
+                        capture_output=True, text=True, check=True,
+                    )
+                    self.assertEqual(["--rid", rid, "--packages", *(f"release-assets/{name}" for name in names)],
+                                     json.loads(result.stdout))
+
     @unittest.skipUnless(sys.platform == "linux", "The SDK resolver runs on Linux")
     def test_linux_launcher_reuses_the_cached_pin_when_path_sdk_is_stale(self):
         root = Path(__file__).resolve().parents[2]

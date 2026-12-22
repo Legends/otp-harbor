@@ -312,14 +312,14 @@ jobs:
           RELEASE_RUNTIME: ${{ matrix.rid }}
           RELEASE_VERSION: ${{ steps.versioning.outputs.release_version }}
         run: |
-          $packages = switch ($env:RELEASE_RUNTIME) {
+          $packages = @(switch ($env:RELEASE_RUNTIME) {
             'win-x64' { "release-assets/OTP-Harbor-windows-x64-$env:RELEASE_VERSION.zip" }
             'linux-x64' {
               "release-assets/OTP-Harbor-linux-x64-$env:RELEASE_VERSION.tar.gz"
               "release-assets/otp-harbor_${env:RELEASE_VERSION}_amd64.deb"
             }
             default { throw 'Missing runtime policy for desktop release platform.' }
-          }
+          })
           python scripts/validation/dotnet_runtime_policy.py --rid $env:RELEASE_RUNTIME --packages @packages
 
       - name: Upload retained native release artifact
