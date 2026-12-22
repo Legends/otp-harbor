@@ -201,12 +201,14 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaTheory]
-    [InlineData(360, 540, true, false, false)]
-    [InlineData(360, 540, true, true, true)]
-    [InlineData(360, 540, false, true, false)]
-    [InlineData(520, 620, true, true, true)]
-    public void LockScreen_FitsWindowWithAvailableUnlockMethods(
-        int width, int height, bool biometricAvailable, bool showPassword, bool darkTheme)
+    [InlineData(360, 540, true, false, false, false)]
+    [InlineData(360, 540, true, true, true, false)]
+    [InlineData(360, 540, false, true, false, false)]
+    [InlineData(520, 620, true, true, true, false)]
+    [InlineData(360, 260, true, true, true, true)]
+    [InlineData(360, 180, false, true, true, true)]
+    public void LockScreen_UnlockActionsFitOrScrollIntoView(
+        int width, int height, bool biometricAvailable, bool showPassword, bool darkTheme, bool needsScroll)
     {
         var window = new MainWindow
         {
@@ -219,6 +221,8 @@ public sealed partial class MainWindowSmokeTests
         {
             window.Show();
             var scroller = Assert.IsType<ScrollViewer>(window.FindControl<ScrollViewer>("AuthorizationScroller"));
+            if (needsScroll)
+                scroller.MaxHeight = height;
             var unlockCard = Assert.IsType<Border>(window.FindControl<Border>("UnlockCard"));
             var header = Named<StackPanel>(window, "VaultLockHeader");
             var biometricHint = Named<TextBlock>(window, "BiometricUnlockHint");
@@ -292,6 +296,21 @@ public sealed partial class MainWindowSmokeTests
 
                 var lastAction = returnLink.IsEffectivelyVisible ? returnLink
                     : showPassword ? masterPasswordButton : passwordLink;
+                if (needsScroll)
+                {
+                    Assert.True(scroller.Extent.Height > scroller.Viewport.Height,
+                        $"Expected '{cultureName}' to scroll (extent {scroller.Extent.Height}, viewport {scroller.Viewport.Height}).");
+                    lastAction.BringIntoView();
+                    window.UpdateLayout();
+                    Assert.True(scroller.Offset.Y > 0);
+                }
+                else
+                {
+                    Assert.True(
+                        scroller.Extent.Height <= scroller.Viewport.Height,
+                        $"Lock screen content for '{cultureName}' exceeds the viewport ({scroller.Extent.Height} > {scroller.Viewport.Height}).");
+                }
+
                 var buttonBottom = lastAction.TranslatePoint(
                     new Point(0, lastAction.Bounds.Height),
                     scroller);
@@ -300,9 +319,6 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(
                     buttonBottom.Value.Y >= 0 && buttonBottom.Value.Y <= scroller.Bounds.Height,
                     $"Combined unlock card for '{cultureName}' ends at {buttonBottom.Value.Y} within a {scroller.Bounds.Height}-pixel viewport (extent {scroller.Extent.Height}, viewport {scroller.Viewport.Height}).");
-                Assert.True(
-                    scroller.Extent.Height <= scroller.Viewport.Height,
-                    $"Lock screen content for '{cultureName}' exceeds the viewport ({scroller.Extent.Height} > {scroller.Viewport.Height}).");
                 Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
                 Assert.Equal(showPassword, passwordInput.IsEffectivelyVisible);
                 Assert.Equal(showPassword, masterPasswordButton.IsEffectivelyVisible);
@@ -317,6 +333,13 @@ public sealed partial class MainWindowSmokeTests
                     Assert.True(biometricLabel.TextLayout.Width <= biometricLabel.Bounds.Width + 1);
                 if (passwordLink.IsEffectivelyVisible)
                     Assert.True(passwordLinkLabel.TextLayout.Width <= passwordLinkLabel.Bounds.Width + 1);
+
+                if (needsScroll)
+                {
+                    var unlockPosition = masterPasswordButton.TranslatePoint(default, scroller)!.Value.Y;
+                    Assert.InRange(unlockPosition, 0, scroller.Bounds.Height - masterPasswordButton.Bounds.Height);
+                    scroller.Offset = default;
+                }
 
                 if (cultureName == "en" && Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
                 {
