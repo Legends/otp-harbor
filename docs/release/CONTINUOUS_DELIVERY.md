@@ -135,6 +135,22 @@ exceptions now clear the local full-history scan. All exceptions bind immutable
 commits, exact paths, detectors and lines. This follow-up does not claim a new hosted
 security pass or authorize production promotion.
 
+### Prepare desktop AppStream metadata
+
+Before a desktop or combined production release, run **Prepare desktop release
+AppStream metadata** on `master`. Choose `auto` to resolve the next patch using
+the production desktop version rules, or enter an explicit version. The workflow
+opens a PR with the AppStream release entry, dated in UTC and linked to the
+planned GitHub tag. Merge the PR through the usual checks. Then dispatch **Release
+OTP Harbor** on the updated `master` with the desktop version shown in the summary.
+
+Preparation uses the protected public metadata environment and creates no release
+or version reservation. Production planning rejects a missing or mismatched
+entry before reserving either version. If another run occupies the planned version
+before dispatch, prepare and merge the new planned entry first. Android-only
+publication, diagnostic validation, and recovery from retained candidates use
+their existing paths.
+
 ## Candidate and authorization boundary
 
 Promotion and Store jobs extract candidate data into `release-input`, outside the

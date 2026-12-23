@@ -1,0 +1,96 @@
+name: Prepare desktop release AppStream metadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      desktop_version:
+        type: string
+        default: auto
+        description: Next desktop patch or explicit X.Y.Z
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: prepare-desktop-appstream
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: public-release-metadata
+    env:
+      METAINFO: packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - name: Resolve the desktop version with production allocation rules
+        id: resolve
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESKTOP_VERSION: ${{ inputs.desktop_version }}
+          LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
+        run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope desktop -DesktopVersion $env:DESKTOP_VERSION -Mode approval
+
+      - name: Generate and validate the versioned AppStream entry
+        id: appstream
+        run: |
+          python scripts/release/shared/release_appstream.py --plan release-plan.json --prepare
+          if git diff --quiet -- "$METAINFO"; then
+            echo 'AppStream already matches the planned desktop version on master.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends appstream
+          appstreamcli validate --no-net "$METAINFO"
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Open or reuse the upstream AppStream pull request
+        if: steps.appstream.outputs.changed == 'true'
+        env:
+          DESKTOP_TAG: ${{ steps.resolve.outputs.desktop_tag }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?The public-release-metadata credential is required to open the AppStream PR.}"
+          branch="automation/desktop-appstream-$DESKTOP_TAG"
+          url=$(gh pr list --repo "$GITHUB_REPOSITORY" --base master --head "$branch" \
+            --json url,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].url // empty')
+          if [[ -z "$url" ]]; then
+            gh auth setup-git
+            remote_status=0
+            git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null || remote_status=$?
+            case "$remote_status" in
+              0)
+                # Resume if an earlier run pushed the branch but could not open its PR.
+                git fetch --no-tags origin "refs/heads/$branch"
+                if [[ $(git diff --name-only HEAD...FETCH_HEAD) != "$METAINFO" ]]; then
+                  echo 'The existing AppStream branch has unexpected changes. Review its diff before opening a PR.' >&2
+                  exit 1
+                fi
+                existing_appstream="$RUNNER_TEMP/${METAINFO##*/}"
+                git show "FETCH_HEAD:$METAINFO" > "$existing_appstream"
+                python scripts/release/shared/release_appstream.py --plan release-plan.json --metainfo "$existing_appstream"
+                appstreamcli validate --no-net "$existing_appstream"
+                ;;
+              2)
+                git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                  commit -m "Prepare AppStream for desktop $DESKTOP_TAG" -- "$METAINFO"
+                git push origin "HEAD:refs/heads/$branch"
+                ;;
+              *) exit "$remote_status" ;;
+            esac
+            url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$branch" \
+              --title "Prepare AppStream for desktop $DESKTOP_TAG" \
+              --body "Record the AppStream entry in the source commit before desktop $DESKTOP_TAG is packaged and tagged.")
+          fi
+          printf 'AppStream PR for desktop %s: %s\n\nAfter it merges, dispatch release.yml on master with desktop_version=%s.\n' \
+            "$DESKTOP_TAG" "$url" "${DESKTOP_TAG#v}" >> "$GITHUB_STEP_SUMMARY"

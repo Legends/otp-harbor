@@ -72,6 +72,15 @@ jobs:
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
+      - name: Require matching desktop AppStream metadata in the release source
+        if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
+        env:
+          DESKTOP_TAG: ${{ steps.resolve.outputs.desktop_tag }}
+        run: |
+          if ! python scripts/release/shared/release_appstream.py --plan release-plan.json; then
+            echo "::error::Prepare the AppStream entry for $DESKTOP_TAG with prepare-desktop-appstream.yml, merge its PR to master, and dispatch from the updated master."
+            exit 1
+          fi
       - name: Reserve candidate versions in immutable workflow evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
