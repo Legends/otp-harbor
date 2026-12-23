@@ -7,3 +7,5 @@ The replacement dataset uses 26 newly coined names. Exact-phrase web searches fo
 Before publishing, a qualified human reviewer must check every name and mark in the relevant jurisdictions and product classes using official trademark registries, including the [USPTO Trademark Search](https://tmsearch.uspto.gov/), [EUIPO eSearch](https://www.euipo.europa.eu/en/search-ip), and other relevant national registries. Record the reviewer, date, scope, results, and any replacements here. Until then, the manifest remains blocked for publication.
 
 On 2026-12-23, the maintainer confirmed local visual review and reported that trademark clearance is pending. Generic transfer, cloud, and folder symbols replace the three provider logos in the candidate import and backup cards. The qualified review of the demo names and marks remains pending.
+
+After reviewing the revised local preview, the maintainer approved website publication. The trademark search evidence remains the preliminary screening documented above.
