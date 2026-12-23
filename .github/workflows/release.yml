@@ -72,6 +72,16 @@ jobs:
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
+      - name: Require matching desktop AppStream metadata in the release source
+        if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
+        env:
+          DESKTOP_TAG: ${{ steps.resolve.outputs.desktop_tag }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
+        run: |
+          if ! python scripts/release/shared/release_appstream.py --plan release-plan.json; then
+            echo "::error::Run Start desktop release on master with scope=$RELEASE_SCOPE and desktop_version=${DESKTOP_TAG#v}. Merging its AppStream PR dispatches the release."
+            exit 1
+          fi
       - name: Reserve candidate versions in immutable workflow evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -286,7 +296,8 @@ jobs:
 
   publish_desktop:
     needs: [plan, candidate]
-    if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
+    # Optional skipped ancestors must not suppress a verified candidate's promotion.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge }}
     permissions:
       contents: write
       actions: read
@@ -303,7 +314,7 @@ jobs:
 
   publish_android:
     needs: [plan, candidate]
-    if: inputs.scope != 'desktop' && inputs.mode != 'validate' && !inputs.prepare_bridge
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.scope != 'desktop' && inputs.mode != 'validate' && !inputs.prepare_bridge }}
     permissions:
       contents: write
       actions: read
@@ -320,7 +331,7 @@ jobs:
 
   store:
     needs: [plan, candidate]
-    if: inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile' && !inputs.prepare_bridge
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile' && !inputs.prepare_bridge }}
     permissions:
       contents: read
       actions: read
@@ -380,3 +391,16 @@ jobs:
               summary.write('Store submission ID: ' + jobs['store'].get('outputs', {}).get('submission_id', 'unavailable') + '\n')
               summary.write('Website / project F-Droid: ' + ('refresh requested; external completion pending/unknown' if jobs['refresh']['result'] == 'success' else 'refresh not completed') + '\n')
               summary.write('\nWorkflow success is distinct from distribution success. Store upload/commit is not Store publication. Read retained store-state artifacts for the submission ID and certification status. README refresh explicitly dispatches website/F-Droid reconciliation; their external workflow completion is independently observable.\n\nRecover with release-recovery.yml using the original run, artifact ID and candidate SHA-256. Never rebuild an approved candidate or replace published assets.\n')
+              if jobs['candidate']['result'] == 'success' and plan.get('productionEligible') and not plan.get('prepareBridge'):
+                  expected = []
+                  if plan.get('desktopVersion'):
+                      expected.append('publish_desktop')
+                      if plan.get('storeAction') == 'submit':
+                          expected.append('store')
+                  if plan.get('androidVersion'):
+                      expected.append('publish_android')
+                  skipped = [job for job in expected if jobs[job]['result'] == 'skipped']
+                  if skipped:
+                      message = 'Required release jobs unexpectedly skipped: ' + ', '.join(skipped)
+                      summary.write(f'\n**{message}**\n')
+                      raise SystemExit(message)

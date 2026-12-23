@@ -155,12 +155,45 @@ class DeliveryContractTests(unittest.TestCase):
         for job in ('publish_desktop', 'publish_android', 'store'):
             section = re.split(r'\n  (?=\S)', release.split('  ' + job + ':\n', 1)[1], maxsplit=1)[0]
             self.assertIn('needs: [plan, candidate]', section)
+            self.assertIn("!cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success'", section)
             self.assertIn("inputs.mode != 'validate'", section)
         promotion = (ROOT / '.github/workflows/reusable-promote.yml').read_text(encoding='utf-8')
         self.assertIn("environment: ${{ inputs.mode == 'automatic' && 'release-automatic' || 'release-production' }}", promotion)
         self.assertIn('Test-CandidateOrigin.ps1', promotion)
         self.assertIn('candidate.plan.mode -cne', promotion)
         self.assertNotIn('--clobber', (ROOT / 'scripts/release/shared/github_release.py').read_text(encoding='utf-8').replace('# No --clobber.', ''))
+
+    def test_release_summary_rejects_only_unexpected_publication_skips(self):
+        release = (ROOT / '.github/workflows/release.yml').read_text(encoding='utf-8')
+        summary = textwrap.dedent(release.split('  summary:\n', 1)[1].split('        run: |\n', 1)[1])
+        for scenario, production, bridge, candidate, desktop, android, store, action, expected in (
+            ('desktop publication skipped', True, False, 'success', 'skipped', None, 'skipped', 'prepare', 'publish_desktop'),
+            ('desktop prepared for Store', True, False, 'success', 'success', None, 'skipped', 'prepare', None),
+            ('requested Store skipped', True, False, 'success', 'success', None, 'skipped', 'submit', 'store'),
+            ('Android publication skipped', True, False, 'success', None, 'skipped', 'skipped', 'prepare', 'publish_android'),
+            ('validation', False, False, 'success', 'skipped', None, 'skipped', 'prepare', None),
+            ('bridge', True, True, 'success', 'skipped', None, 'skipped', 'prepare', None),
+            ('failed candidate', True, False, 'failure', 'skipped', None, 'skipped', 'prepare', None),
+        ):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as directory:
+                report = Path(directory) / 'summary.md'
+                plan = {
+                    'productionEligible': production, 'prepareBridge': bridge, 'storeAction': action,
+                    'desktopVersion': '3.0.12' if desktop else None,
+                    'androidVersion': '3.0.8' if android else None,
+                }
+                results = {
+                    'plan': {'result': 'success', 'outputs': {'plan': json.dumps(plan)}},
+                    'candidate': {'result': candidate},
+                    'publish_desktop': {'result': desktop or 'skipped'},
+                    'publish_android': {'result': android or 'skipped'},
+                    'store': {'result': store}, 'refresh': {'result': 'skipped'},
+                }
+                env = os.environ | {'RELEASE_RESULTS': json.dumps(results), 'GITHUB_STEP_SUMMARY': str(report)}
+                run = subprocess.run([sys.executable, '-c', summary], env=env, capture_output=True, text=True)
+                self.assertEqual(int(expected is not None), run.returncode, run.stderr)
+                if expected:
+                    self.assertIn('Required release jobs unexpectedly skipped: ' + expected, report.read_text())
 
     def test_trigger_propagation_and_concurrency_do_not_depend_on_tag_events(self):
         release = (ROOT / '.github/workflows/release.yml').read_text(encoding='utf-8')

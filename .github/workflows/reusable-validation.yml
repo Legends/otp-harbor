@@ -158,6 +158,10 @@ jobs:
         if: runner.os == 'Linux'
         run: bash scripts/validation/Test-FlatpakSourceSnapshot.sh
 
+      - name: Validate desktop AppStream release preparation
+        if: runner.os == 'Linux'
+        run: python3 -m unittest discover -s scripts/validation -p test_release_appstream.py
+
       - name: Validate release signature verification
         if: runner.os == 'Linux'
         run: python3 -m unittest discover -s scripts/validation -p test_release_ed25519.py

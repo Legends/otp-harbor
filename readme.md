@@ -5,7 +5,7 @@
 <a href="https://apps.microsoft.com/detail/9P31KH5L924P"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get OTP Harbor from the Microsoft Store" width="183"></a>
 
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Android-5C6BC0)](https://github.com/Legends/otp-harbor)
-[![Microsoft Store version](https://img.shields.io/badge/Microsoft%20Store-3.6.65535.0-0078D4?logo=microsoft)](https://apps.microsoft.com/detail/9P31KH5L924P)
+[![Microsoft Store version](https://img.shields.io/badge/Microsoft%20Store-3.9.65535.0-0078D4?logo=microsoft)](https://apps.microsoft.com/detail/9P31KH5L924P)
 [![Desktop Release](https://img.shields.io/github/v/release/Legends/otp-harbor?filter=v%2A&sort=date&label=Desktop&color=blue)](https://github.com/Legends/otp-harbor/releases)
 [![Android Release](https://img.shields.io/github/v/release/Legends/otp-harbor?filter=android-v%2A&sort=date&label=Android&color=green)](https://github.com/Legends/otp-harbor/releases)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE.txt)
@@ -19,13 +19,13 @@
 
 | Platform | Latest stable release | Published (UTC) | Downloads and release information |
 | --- | --- | --- | --- |
-| Desktop / Linux | [v3.0.8](https://github.com/Legends/otp-harbor/releases/tag/v3.0.8) | 2026-12-06 | [Linux tarball](https://github.com/Legends/otp-harbor/releases/download/v3.0.8/OTP-Harbor-linux-x64-3.0.8.tar.gz) · [DEB](https://github.com/Legends/otp-harbor/releases/download/v3.0.8/otp-harbor_3.0.8_amd64.deb) · [Integrity metadata](https://github.com/Legends/otp-harbor/releases/download/v3.0.8/release-artifacts-v2.json) · [Release notes](https://github.com/Legends/otp-harbor/releases/tag/v3.0.8) |
-| Android | [android-v3.0.7](https://github.com/Legends/otp-harbor/releases/tag/android-v3.0.7) | 2026-12-03 | [APK](https://github.com/Legends/otp-harbor/releases/download/android-v3.0.7/OTP-Harbor-android-universal-3.0.7.apk) · [Checksums](https://github.com/Legends/otp-harbor/releases/download/android-v3.0.7/SHA256SUMS) · [Integrity metadata](https://github.com/Legends/otp-harbor/releases/download/android-v3.0.7/release-artifacts-v2.json) · [Release notes](https://github.com/Legends/otp-harbor/releases/tag/android-v3.0.7) |
+| Desktop / Linux | [v3.0.13](https://github.com/Legends/otp-harbor/releases/tag/v3.0.13) | 2026-12-23 | [Linux tarball](https://github.com/Legends/otp-harbor/releases/download/v3.0.13/OTP-Harbor-linux-x64-3.0.13.tar.gz) · [DEB](https://github.com/Legends/otp-harbor/releases/download/v3.0.13/otp-harbor_3.0.13_amd64.deb) · [Integrity metadata](https://github.com/Legends/otp-harbor/releases/download/v3.0.13/release-artifacts-v2.json) · [Release notes](https://github.com/Legends/otp-harbor/releases/tag/v3.0.13) |
+| Android | [android-v3.0.9](https://github.com/Legends/otp-harbor/releases/tag/android-v3.0.9) | 2026-12-23 | [APK](https://github.com/Legends/otp-harbor/releases/download/android-v3.0.9/OTP-Harbor-android-universal-3.0.9.apk) · [Checksums](https://github.com/Legends/otp-harbor/releases/download/android-v3.0.9/SHA256SUMS) · [Integrity metadata](https://github.com/Legends/otp-harbor/releases/download/android-v3.0.9/release-artifacts-v2.json) · [Release notes](https://github.com/Legends/otp-harbor/releases/tag/android-v3.0.9) |
 
 Desktop and Android versions ship independently. This table tracks published stable GitHub releases; Windows availability and updates are managed separately by the Microsoft Store.
 <!-- END GENERATED RELEASES -->
 
-Windows is delivered through the [Microsoft Store](https://apps.microsoft.com/detail/9P31KH5L924P), where OTP Harbor package `3.6.65535.0` is publicly available and Microsoft signs accepted MSIX packages. GitHub release versions and Store approval advance independently.
+Windows is delivered through the [Microsoft Store](https://apps.microsoft.com/detail/9P31KH5L924P), where OTP Harbor package `3.9.65535.0` is publicly available and Microsoft signs accepted MSIX packages. GitHub release versions and Store approval advance independently.
 
 <h3>Desktop app: Light and Dark themes</h3>
 

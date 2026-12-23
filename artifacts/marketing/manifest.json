@@ -835,7 +835,7 @@
     },
     {
       "path": "store/windows/promotional/de-DE/02-account-import.png",
-      "sha256": "49ff985a0d19bdfe90604bbbd202cfb68493cf6ee02d991ea411ef9e9e216043",
+      "sha256": "18e4e0d00a2eb49a7ce1ec314ead5bdc0494f99bd9e81ae4749095fb35dc35be",
       "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "de-DE",
@@ -843,23 +843,23 @@
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "49ff985a0d19bdfe90604bbbd202cfb68493cf6ee02d991ea411ef9e9e216043",
-        "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "18e4e0d00a2eb49a7ce1ec314ead5bdc0494f99bd9e81ae4749095fb35dc35be",
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
         "path": "packaging/windows-store/assets/source/de-DE-campaign/02-account-import.png",
-        "sha256": "49ff985a0d19bdfe90604bbbd202cfb68493cf6ee02d991ea411ef9e9e216043"
+        "sha256": "18e4e0d00a2eb49a7ce1ec314ead5bdc0494f99bd9e81ae4749095fb35dc35be"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
         "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
-        "sha256": "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       }
     },
     {
       "path": "store/windows/promotional/de-DE/03-backup.png",
-      "sha256": "dce53e0ce5b2d72f33f8630f4e86915f85908c98e2f10b78c01a29195a9fe9de",
+      "sha256": "29a34a439347453c2604fd7d69c1a299fb7fa3c9104ee25545b4c9b4e624a629",
       "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "de-DE",
@@ -867,18 +867,18 @@
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "dce53e0ce5b2d72f33f8630f4e86915f85908c98e2f10b78c01a29195a9fe9de",
-        "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "29a34a439347453c2604fd7d69c1a299fb7fa3c9104ee25545b4c9b4e624a629",
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
         "path": "packaging/windows-store/assets/source/de-DE-campaign/03-backup.png",
-        "sha256": "dce53e0ce5b2d72f33f8630f4e86915f85908c98e2f10b78c01a29195a9fe9de"
+        "sha256": "29a34a439347453c2604fd7d69c1a299fb7fa3c9104ee25545b4c9b4e624a629"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
         "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
-        "sha256": "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       }
     },
     {
@@ -1022,7 +1022,7 @@
     },
     {
       "path": "store/windows/promotional/en-US/02-account-import.png",
-      "sha256": "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74",
+      "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40",
       "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "en-US",
@@ -1030,18 +1030,18 @@
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
         "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
-        "sha256": "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration"
     },
     {
       "path": "store/windows/promotional/en-US/03-backup.png",
-      "sha256": "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4",
+      "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00",
       "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "en-US",
@@ -1049,11 +1049,11 @@
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
         "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
-        "sha256": "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration"
@@ -1179,7 +1179,7 @@
     },
     {
       "path": "store/windows/promotional/es-ES/02-account-import.png",
-      "sha256": "5c5326488085b42ae674f2f598bb464a7a197d2a6da7793d10d068311060c2ac",
+      "sha256": "66994020e8bd8f29bee12503dde07196c234d59e938c5976108d2d4267019883",
       "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "es-ES",
@@ -1187,23 +1187,23 @@
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "5c5326488085b42ae674f2f598bb464a7a197d2a6da7793d10d068311060c2ac",
-        "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "66994020e8bd8f29bee12503dde07196c234d59e938c5976108d2d4267019883",
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
         "path": "packaging/windows-store/assets/source/es-ES-campaign/02-account-import.png",
-        "sha256": "5c5326488085b42ae674f2f598bb464a7a197d2a6da7793d10d068311060c2ac"
+        "sha256": "66994020e8bd8f29bee12503dde07196c234d59e938c5976108d2d4267019883"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
         "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
-        "sha256": "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       }
     },
     {
       "path": "store/windows/promotional/es-ES/03-backup.png",
-      "sha256": "b4312537e7dde64f301fe37314f9c3d27133c88905433616d036f9baa35ce820",
+      "sha256": "2174fcab14010e4edca207ddce60cae1088c13846585287bb32f7dee8be0bdb4",
       "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "es-ES",
@@ -1211,18 +1211,18 @@
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "b4312537e7dde64f301fe37314f9c3d27133c88905433616d036f9baa35ce820",
-        "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "2174fcab14010e4edca207ddce60cae1088c13846585287bb32f7dee8be0bdb4",
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
         "path": "packaging/windows-store/assets/source/es-ES-campaign/03-backup.png",
-        "sha256": "b4312537e7dde64f301fe37314f9c3d27133c88905433616d036f9baa35ce820"
+        "sha256": "2174fcab14010e4edca207ddce60cae1088c13846585287bb32f7dee8be0bdb4"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
         "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
-        "sha256": "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       }
     },
     {
@@ -1371,7 +1371,7 @@
     },
     {
       "path": "store/windows/promotional/fr-FR/02-account-import.png",
-      "sha256": "88e453ad9e6cfbf8efaeaa82f57a7b12ff12096b9402fe210efd248ac7720225",
+      "sha256": "871880744cc5c5e55fed328c4cb5481f95272ed771613464d9fe6af548131522",
       "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "fr-FR",
@@ -1379,23 +1379,23 @@
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "88e453ad9e6cfbf8efaeaa82f57a7b12ff12096b9402fe210efd248ac7720225",
-        "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "871880744cc5c5e55fed328c4cb5481f95272ed771613464d9fe6af548131522",
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
         "path": "packaging/windows-store/assets/source/fr-FR-campaign/02-account-import.png",
-        "sha256": "88e453ad9e6cfbf8efaeaa82f57a7b12ff12096b9402fe210efd248ac7720225"
+        "sha256": "871880744cc5c5e55fed328c4cb5481f95272ed771613464d9fe6af548131522"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
         "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
-        "sha256": "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       }
     },
     {
       "path": "store/windows/promotional/fr-FR/03-backup.png",
-      "sha256": "f9f72e5352f25f960ee6ced0f4132acf0b1c6d9150429b0851194c69351aafa6",
+      "sha256": "6676a5fa81868be6572f8e7ecc33ddad7f4689cc2a15f1e3cb3a3c43e1caa57a",
       "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "fr-FR",
@@ -1403,18 +1403,18 @@
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "f9f72e5352f25f960ee6ced0f4132acf0b1c6d9150429b0851194c69351aafa6",
-        "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "6676a5fa81868be6572f8e7ecc33ddad7f4689cc2a15f1e3cb3a3c43e1caa57a",
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
         "path": "packaging/windows-store/assets/source/fr-FR-campaign/03-backup.png",
-        "sha256": "f9f72e5352f25f960ee6ced0f4132acf0b1c6d9150429b0851194c69351aafa6"
+        "sha256": "6676a5fa81868be6572f8e7ecc33ddad7f4689cc2a15f1e3cb3a3c43e1caa57a"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
         "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
-        "sha256": "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       }
     },
     {
@@ -1681,8 +1681,8 @@
       "kind": "website-gallery-data",
       "sourceSha256": [
         "4c2c99d9f63dbd3e137a51f952f6b2f4806d875b7a07c546257fcce7853574eb",
-        "11260fddf2c011f3afd946ff3402e1455d30de2a10f06f6a80d62eb50dcb455f",
-        "b80a0a3361b2dad691549e6dda68acb3eff2a8e593346139d63183549caf2651",
+        "a565afbe1b7e84c1e4c12cdd2e37b09ab729af6db646963758522da87ea4a8e4",
+        "3c6885f847146c766893844ff3aca8d4bbd5a062cb7c58cbac5dcefe6b973b31",
         "82c7670898406dd34d80e170610e37fc43b6d73e22337c156ced7f88f682511b",
         "0e7e3c5c9b44e2bcafa333afaf417d3eab6c40319bb0a49e84a568629b6cd22a",
         "f12e6bb499dacd227b9bffa79122190e06418be5d0496994d4261014cd0455af",
@@ -2230,10 +2230,10 @@
     },
     {
       "path": "website/optimized/previews/desktop/campaign/account-import.webp",
-      "sha256": "c1a0107f55f66bef423033751b90d15ef6ea6602a346951f585d16bda9e86294",
+      "sha256": "3b01b5131ec7a7cf277492458a19b1a4ebb08685b365bdf2eac6cba51ef1c8f4",
       "kind": "website-preview",
       "sourceSha256": [
-        "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "fullPath": "website/optimized/zoom/desktop/campaign/account-import.png",
       "width": 1200,
@@ -2254,10 +2254,10 @@
     },
     {
       "path": "website/optimized/previews/desktop/campaign/backup.webp",
-      "sha256": "6a72da6b62c6617a8ecc01545aed8416c842bbebf56e164b09901b31550126ac",
+      "sha256": "a52f2c9d205bcf720c7c0aaef6dda550912aca2940ee18106cbb033255b2052f",
       "kind": "website-preview",
       "sourceSha256": [
-        "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "fullPath": "website/optimized/zoom/desktop/campaign/backup.png",
       "width": 1200,
@@ -2726,10 +2726,10 @@
     },
     {
       "path": "website/optimized/zoom/desktop/campaign/account-import.png",
-      "sha256": "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74",
+      "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40",
       "kind": "website-windows-store-campaign",
       "sourceSha256": [
-        "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "platform": "desktop",
       "theme": "campaign",
@@ -2739,10 +2739,10 @@
     },
     {
       "path": "website/optimized/zoom/desktop/campaign/account-import.webp",
-      "sha256": "11260fddf2c011f3afd946ff3402e1455d30de2a10f06f6a80d62eb50dcb455f",
+      "sha256": "a565afbe1b7e84c1e4c12cdd2e37b09ab729af6db646963758522da87ea4a8e4",
       "kind": "website-full-lossless",
       "sourceSha256": [
-        "672b19c244b0f0e45d3c4ba0d535374f4a563d01f9cf1509157879e0d066ee74"
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "pngPath": "website/optimized/zoom/desktop/campaign/account-import.png",
       "sourcePath": "store/windows/promotional/en-US/02-account-import.png",
@@ -2782,10 +2782,10 @@
     },
     {
       "path": "website/optimized/zoom/desktop/campaign/backup.png",
-      "sha256": "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4",
+      "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00",
       "kind": "website-windows-store-campaign",
       "sourceSha256": [
-        "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "platform": "desktop",
       "theme": "campaign",
@@ -2795,10 +2795,10 @@
     },
     {
       "path": "website/optimized/zoom/desktop/campaign/backup.webp",
-      "sha256": "b80a0a3361b2dad691549e6dda68acb3eff2a8e593346139d63183549caf2651",
+      "sha256": "3c6885f847146c766893844ff3aca8d4bbd5a062cb7c58cbac5dcefe6b973b31",
       "kind": "website-full-lossless",
       "sourceSha256": [
-        "347dfc2c0334a952bc4b4fff3f62712ca8ad207b9357bffc21550c8a3db665e4"
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "pngPath": "website/optimized/zoom/desktop/campaign/backup.png",
       "sourcePath": "store/windows/promotional/en-US/03-backup.png",
@@ -2975,7 +2975,7 @@
       "caption": "OTP Harbor for Windows"
     }
   ],
-  "publicationStatus": "review required: inspect every image, legal names and app state before publication",
+  "publicationStatus": "approved for website publication",
   "storeRecommendedOrder": [
     {
       "path": "store/windows/screenshots/light/account-list.png",
