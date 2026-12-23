@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -108,6 +110,62 @@ class WorkflowRationalizationTests(unittest.TestCase):
                 self.assertEqual('macos-15', manual[-1]['runner'])
                 if job == 'm3-package-probe':
                     self.assertEqual('osx-arm64', manual[-1]['rid'])
+
+    def test_application_ci_routes_website_prs_using_the_base_revision(self):
+        ci = jobs(read('ci.yml'))
+        scope = ci['version-consistency']
+        self.assertIn("if: github.event_name == 'pull_request'", scope)
+        self.assertIn('git show HEAD^1:scripts/validation/website_pr_scope.py', scope)
+        self.assertIn('website_only=false', scope)
+        required = ci['build-test']
+        self.assertIn("if: ${{ !cancelled() }}", required)
+        self.assertIn("if: needs.version-consistency.result != 'success'", required)
+        self.assertIn("if: needs.version-consistency.outputs.website-only == 'true'\n"
+                      '        uses: ./.github/actions/validate-website', required)
+        self.assertIn("if: needs.version-consistency.outputs.website-only != 'true'\n"
+                      '        uses: ./.github/actions/validate-application', required)
+        self.assertIn("if: needs.version-consistency.outputs.website-only != 'true'", ci['platform-validation'])
+        self.assertIn('uses: ./.github/actions/validate-website', jobs(read('pages.yml'))['build'])
+
+    def test_website_scope_uses_the_merge_diff_and_counts_both_paths_of_a_move(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                subprocess.run(
+                    ['git', '-c', 'commit.gpgsign=false', *args], cwd=root,
+                    check=True, capture_output=True,
+                )
+
+            def scope():
+                return subprocess.check_output(
+                    [sys.executable, ROOT / 'scripts/validation/website_pr_scope.py'],
+                    cwd=root, text=True,
+                ).strip()
+
+            git('init', '-b', 'master')
+            git('config', 'user.name', 'CI test')
+            git('config', 'user.email', 'ci-test@example.invalid')
+            (root / 'OtpHarbor.Core').mkdir()
+            (root / 'OtpHarbor.Core/Application.cs').write_text('class Application {}\n')
+            git('add', '.')
+            git('commit', '-m', 'Base application')
+            git('switch', '-c', 'gallery')
+            (root / 'site').mkdir()
+            (root / 'site/index.html').write_text('<h1>OTP Harbor</h1>\n')
+            git('add', '.')
+            git('commit', '-m', 'Update website')
+            self.assertEqual('false', scope())
+            git('switch', 'master')
+            git('merge', '--no-ff', 'gallery')
+            self.assertEqual('true', scope())
+
+            git('switch', '-c', 'mixed')
+            git('mv', 'OtpHarbor.Core/Application.cs', 'site/Application.cs')
+            git('commit', '-m', 'Move application source')
+            git('switch', 'master')
+            git('merge', '--no-ff', 'mixed')
+            self.assertEqual('false', scope())
 
     def test_candidate_orchestration_has_only_the_direct_release_entry_point(self):
         self.assertFalse((WORKFLOWS / 'build-and-test.yml').exists())
