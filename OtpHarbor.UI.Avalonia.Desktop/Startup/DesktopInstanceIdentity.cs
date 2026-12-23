@@ -1,34 +1,37 @@
-using System.Security.Cryptography;
-using System.Text;
 using TOTP.Core.Platform;
-using TOTP.Infrastructure.Services;
 #if TOTP_PLATFORM_LINUX
 using TOTP.Platform.Linux;
+using TOTP.Platform.Unix;
+#else
+using System.Security.Cryptography;
+using System.Text;
+using TOTP.Infrastructure.Services;
 #endif
 
 namespace TOTP.Avalonia.Desktop.Startup;
 
 internal static class DesktopInstanceIdentity
 {
-    private static readonly string UserScope = CreateUserScope();
-
 #if TOTP_PLATFORM_LINUX
+    private const UnixFileMode PrivateDirectoryMode =
+        UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
     private static readonly string? FlatpakRuntimeDirectory = GetFlatpakRuntimeDirectory();
-#endif
+    private static readonly string InstanceDirectory =
+        FlatpakRuntimeDirectory ?? LinuxDirectoryInstanceLock.NativeInstanceDirectory;
 
-    public static string PipeName =>
-#if TOTP_PLATFORM_LINUX
-        FlatpakRuntimeDirectory is { } directory ? Path.Combine(directory, "otp-harbor.activation") :
-#endif
-        $"totp-manager-avalonia-v2-{UserScope}-activation";
+    public static string PipeName => Path.Combine(InstanceDirectory, "otp-harbor.activation");
 
-    public static IInstanceLock CreateLock() =>
-#if TOTP_PLATFORM_LINUX
-        FlatpakRuntimeDirectory is { } directory ? new LinuxDirectoryInstanceLock(directory) :
-#endif
-        new NamedMutexInstanceLock($"totp-manager-avalonia-v2-{UserScope}-instance");
+    public static IInstanceLock CreateLock()
+    {
+        if (OperatingSystem.IsLinux() && FlatpakRuntimeDirectory is null)
+        {
+            Directory.CreateDirectory(InstanceDirectory, PrivateDirectoryMode);
+            new UnixFileSecurity().RestrictDirectoryToCurrentUser(InstanceDirectory);
+        }
 
-#if TOTP_PLATFORM_LINUX
+        return new LinuxDirectoryInstanceLock(InstanceDirectory);
+    }
+
     private static string? GetFlatpakRuntimeDirectory()
     {
         if (!File.Exists("/.flatpak-info")) return null;
@@ -44,7 +47,13 @@ internal static class DesktopInstanceIdentity
         // Flatpak shares this per-user directory between launches of the same app ID.
         return Path.Combine(runtime, "app", appId);
     }
-#endif
+#else
+    private static readonly string UserScope = CreateUserScope();
+
+    public static string PipeName => $"totp-manager-avalonia-v2-{UserScope}-activation";
+
+    public static IInstanceLock CreateLock() =>
+        new NamedMutexInstanceLock($"totp-manager-avalonia-v2-{UserScope}-instance");
 
     private static string CreateUserScope()
     {
@@ -58,4 +67,5 @@ internal static class DesktopInstanceIdentity
             CryptographicOperations.ZeroMemory(bytes);
         }
     }
+#endif
 }
