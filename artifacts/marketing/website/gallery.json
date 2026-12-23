@@ -2,220 +2,176 @@
   "items": [
     {
       "platform": "desktop",
-      "theme": "dark",
-      "screen": "account-list",
+      "theme": "campaign",
+      "screen": "light-dark",
       "frame": {
-        "src": "assets/marketing/framed/desktop/dark/account-list.png",
-        "width": 1920,
-        "height": 1080
+        "src": "assets/marketing/zoom/desktop/campaign/light-dark.png",
+        "width": 1672,
+        "height": 941
       },
       "full": {
-        "src": "assets/marketing/zoom/desktop/dark/account-list.webp",
-        "width": 2597,
-        "height": 1461
+        "src": "assets/marketing/zoom/desktop/campaign/light-dark.webp",
+        "width": 1672,
+        "height": 941
       },
-      "alt": "OTP Harbor desktop account list in dark theme, with a genuine app capture",
-      "caption": "Account List",
+      "caption": "Light or dark",
+      "alt": "OTP Harbor Windows promotional illustration: Light or dark",
       "preview": {
-        "src": "assets/marketing/previews/desktop/dark/account-list.webp",
+        "src": "assets/marketing/previews/desktop/campaign/light-dark.webp",
         "width": 1200,
         "height": 675
       }
     },
     {
       "platform": "desktop",
-      "theme": "dark",
-      "screen": "account-context-menu",
+      "theme": "campaign",
+      "screen": "account-import",
       "frame": {
-        "src": "assets/marketing/framed/desktop/dark/account-context-menu.png",
-        "width": 1920,
-        "height": 1080
+        "src": "assets/marketing/zoom/desktop/campaign/account-import.png",
+        "width": 1672,
+        "height": 941
       },
       "full": {
-        "src": "assets/marketing/zoom/desktop/dark/account-context-menu.webp",
-        "width": 2597,
-        "height": 1461
+        "src": "assets/marketing/zoom/desktop/campaign/account-import.webp",
+        "width": 1672,
+        "height": 941
       },
-      "alt": "OTP Harbor desktop account context menu in dark theme, with a genuine app capture",
-      "caption": "Account Context Menu",
+      "caption": "Bring your accounts",
+      "alt": "OTP Harbor Windows promotional illustration: Bring your accounts",
       "preview": {
-        "src": "assets/marketing/previews/desktop/dark/account-context-menu.webp",
+        "src": "assets/marketing/previews/desktop/campaign/account-import.webp",
         "width": 1200,
         "height": 675
       }
     },
     {
       "platform": "desktop",
-      "theme": "dark",
+      "theme": "campaign",
+      "screen": "backup",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/backup.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/backup.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Back up on your terms",
+      "alt": "OTP Harbor Windows promotional illustration: Back up on your terms",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/backup.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "icon-pack-builder",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/icon-pack-builder.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/icon-pack-builder.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Customize account icons",
+      "alt": "OTP Harbor Windows promotional illustration: Customize account icons",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/icon-pack-builder.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
       "screen": "settings",
       "frame": {
-        "src": "assets/marketing/framed/desktop/dark/settings.png",
-        "width": 1920,
-        "height": 1080
+        "src": "assets/marketing/zoom/desktop/campaign/settings.png",
+        "width": 1672,
+        "height": 941
       },
       "full": {
-        "src": "assets/marketing/zoom/desktop/dark/settings.webp",
-        "width": 3840,
-        "height": 2160
+        "src": "assets/marketing/zoom/desktop/campaign/settings.webp",
+        "width": 1672,
+        "height": 941
       },
-      "alt": "OTP Harbor desktop settings in dark theme, with a genuine app capture",
-      "caption": "Settings",
+      "caption": "Settings that fit your workflow",
+      "alt": "OTP Harbor Windows promotional illustration: Settings that fit your workflow",
       "preview": {
-        "src": "assets/marketing/previews/desktop/dark/settings.webp",
+        "src": "assets/marketing/previews/desktop/campaign/settings.webp",
         "width": 1200,
         "height": 675
       }
     },
     {
       "platform": "desktop",
-      "theme": "dark",
-      "screen": "data-backup",
+      "theme": "campaign",
+      "screen": "groups-favorites",
       "frame": {
-        "src": "assets/marketing/framed/desktop/dark/data-backup.png",
-        "width": 1920,
-        "height": 1080
+        "src": "assets/marketing/zoom/desktop/campaign/groups-favorites.png",
+        "width": 1672,
+        "height": 941
       },
       "full": {
-        "src": "assets/marketing/zoom/desktop/dark/data-backup.webp",
-        "width": 3840,
-        "height": 2160
+        "src": "assets/marketing/zoom/desktop/campaign/groups-favorites.webp",
+        "width": 1672,
+        "height": 941
       },
-      "alt": "OTP Harbor desktop data & backup in dark theme, with an isolated render of the production Data & backup view using synthetic state",
-      "caption": "Data & Backup",
+      "caption": "Groups and favorites",
+      "alt": "OTP Harbor Windows promotional illustration: Groups and favorites",
       "preview": {
-        "src": "assets/marketing/previews/desktop/dark/data-backup.webp",
+        "src": "assets/marketing/previews/desktop/campaign/groups-favorites.webp",
         "width": 1200,
         "height": 675
       }
     },
     {
       "platform": "desktop",
-      "theme": "dark",
-      "screen": "qr-scanning",
+      "theme": "campaign",
+      "screen": "app-lock",
       "frame": {
-        "src": "assets/marketing/framed/desktop/dark/qr-scanning.png",
-        "width": 1920,
-        "height": 1080
+        "src": "assets/marketing/zoom/desktop/campaign/app-lock.png",
+        "width": 1672,
+        "height": 941
       },
       "full": {
-        "src": "assets/marketing/zoom/desktop/dark/qr-scanning.webp",
-        "width": 3112,
-        "height": 1751
+        "src": "assets/marketing/zoom/desktop/campaign/app-lock.webp",
+        "width": 1672,
+        "height": 941
       },
-      "alt": "OTP Harbor desktop qr scanning in dark theme, with a labeled GitHub demonstration QR in a genuine scanner capture",
-      "caption": "QR Scanning",
+      "caption": "Choose how you unlock",
+      "alt": "OTP Harbor Windows promotional illustration: Choose how you unlock",
       "preview": {
-        "src": "assets/marketing/previews/desktop/dark/qr-scanning.webp",
+        "src": "assets/marketing/previews/desktop/campaign/app-lock.webp",
         "width": 1200,
         "height": 675
       }
     },
     {
       "platform": "desktop",
-      "theme": "light",
-      "screen": "account-list",
+      "theme": "campaign",
+      "screen": "keyboard-shortcuts",
       "frame": {
-        "src": "assets/marketing/framed/desktop/light/account-list.png",
-        "width": 1920,
-        "height": 1080
+        "src": "assets/marketing/zoom/desktop/campaign/keyboard-shortcuts.png",
+        "width": 1672,
+        "height": 941
       },
       "full": {
-        "src": "assets/marketing/zoom/desktop/light/account-list.webp",
-        "width": 2597,
-        "height": 1461
+        "src": "assets/marketing/zoom/desktop/campaign/keyboard-shortcuts.webp",
+        "width": 1672,
+        "height": 941
       },
-      "alt": "OTP Harbor desktop account list in light theme, with a genuine app capture",
-      "caption": "Account List",
+      "caption": "Keyboard shortcuts",
+      "alt": "OTP Harbor Windows promotional illustration: Keyboard shortcuts",
       "preview": {
-        "src": "assets/marketing/previews/desktop/light/account-list.webp",
-        "width": 1200,
-        "height": 675
-      }
-    },
-    {
-      "platform": "desktop",
-      "theme": "light",
-      "screen": "account-context-menu",
-      "frame": {
-        "src": "assets/marketing/framed/desktop/light/account-context-menu.png",
-        "width": 1920,
-        "height": 1080
-      },
-      "full": {
-        "src": "assets/marketing/zoom/desktop/light/account-context-menu.webp",
-        "width": 2521,
-        "height": 1418
-      },
-      "alt": "OTP Harbor desktop account context menu in light theme, with a genuine app capture",
-      "caption": "Account Context Menu",
-      "preview": {
-        "src": "assets/marketing/previews/desktop/light/account-context-menu.webp",
-        "width": 1200,
-        "height": 675
-      }
-    },
-    {
-      "platform": "desktop",
-      "theme": "light",
-      "screen": "settings",
-      "frame": {
-        "src": "assets/marketing/framed/desktop/light/settings.png",
-        "width": 1920,
-        "height": 1080
-      },
-      "full": {
-        "src": "assets/marketing/zoom/desktop/light/settings.webp",
-        "width": 3840,
-        "height": 2160
-      },
-      "alt": "OTP Harbor desktop settings in light theme, with a genuine app capture",
-      "caption": "Settings",
-      "preview": {
-        "src": "assets/marketing/previews/desktop/light/settings.webp",
-        "width": 1200,
-        "height": 675
-      }
-    },
-    {
-      "platform": "desktop",
-      "theme": "light",
-      "screen": "data-backup",
-      "frame": {
-        "src": "assets/marketing/framed/desktop/light/data-backup.png",
-        "width": 1920,
-        "height": 1080
-      },
-      "full": {
-        "src": "assets/marketing/zoom/desktop/light/data-backup.webp",
-        "width": 3840,
-        "height": 2160
-      },
-      "alt": "OTP Harbor desktop data & backup in light theme, with an isolated render of the production Data & backup view using synthetic state",
-      "caption": "Data & Backup",
-      "preview": {
-        "src": "assets/marketing/previews/desktop/light/data-backup.webp",
-        "width": 1200,
-        "height": 675
-      }
-    },
-    {
-      "platform": "desktop",
-      "theme": "light",
-      "screen": "qr-scanning",
-      "frame": {
-        "src": "assets/marketing/framed/desktop/light/qr-scanning.png",
-        "width": 1920,
-        "height": 1080
-      },
-      "full": {
-        "src": "assets/marketing/zoom/desktop/light/qr-scanning.webp",
-        "width": 3112,
-        "height": 1751
-      },
-      "alt": "OTP Harbor desktop qr scanning in light theme, with a labeled GitHub demonstration QR in a genuine scanner capture",
-      "caption": "QR Scanning",
-      "preview": {
-        "src": "assets/marketing/previews/desktop/light/qr-scanning.webp",
+        "src": "assets/marketing/previews/desktop/campaign/keyboard-shortcuts.webp",
         "width": 1200,
         "height": 675
       }

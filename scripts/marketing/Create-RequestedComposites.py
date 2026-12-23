@@ -8,8 +8,8 @@ from pathlib import Path
 import segno
 import zxingcpp
 from PIL import Image, ImageDraw
-from scanner_marketing import desktop_demo_qr_bounds
-from screenshot_cleanup import clean_desktop
+from scanner_marketing import android_demo_qr_bounds, desktop_demo_qr_bounds
+from screenshot_cleanup import clean_android, clean_desktop
 
 
 ROOT = Path(__file__).resolve().parents[2] / "artifacts/marketing"
@@ -46,18 +46,18 @@ def scanner(platform: str, theme: str) -> dict:
     with Image.open(source) as original:
         image, crop = (clean_desktop(original) if platform == "desktop"
                        else (original.convert("RGB"), None))
-    expected = (1220, 2712) if platform == "android" else (1400, 1050)
-    if (image.size != ((1394, 1044) if platform == "desktop" else expected)
-        or (platform == "desktop" and crop != (3, 3, 1397, 1047))):
-        raise ValueError(f"Unexpected {platform} scanner dimensions: {image.size}; update the QR position deliberately")
     qr = qr_image(12 if platform == "android" else 8)
     if platform == "desktop":
+        if crop != (3, 3, 1397, 1047):
+            raise ValueError(f"Unexpected Desktop scanner crop: {crop}")
         art_bounds = desktop_demo_qr_bounds(image.size)
         origin = art_bounds[:2]
         if qr.size != (art_bounds[2] - origin[0], art_bounds[3] - origin[1]):
             raise ValueError('The demo QR no longer fits the Desktop scanner target.')
     else:
-        center = (610, 1359)
+        cleaned, app_crop = clean_android(image)
+        left, top, right, bottom = android_demo_qr_bounds(cleaned.size)
+        center = (app_crop[0] + (left + right) // 2, app_crop[1] + (top + bottom) // 2)
         origin = (center[0] - qr.width // 2, center[1] - qr.height // 2)
     image.paste(qr, origin)
     result = zxingcpp.read_barcode(image)

@@ -208,6 +208,20 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
         }
     }
 
+    foreach ($entry in $marketingManifest.generated | Where-Object kind -eq 'localized-windows-store-campaign') {
+        $culture = [string]$entry.locale
+        $name = [IO.Path]::GetFileName([string]$entry.path)
+        $source = "packaging/windows-store/assets/source/$culture-campaign/$name"
+        if ($culture -cnotin @('en-US', 'de-DE', 'fr-FR', 'es-ES') -or
+            $name -cnotmatch '^0[1-8]-[a-z-]+\.png$' -or
+            $entry.artwork.path -cne $source -or $entry.artwork.sha256 -cne $entry.sha256) {
+            throw "Unexpected source for reviewed Store campaign artwork: $($entry.path)"
+        }
+        if (-not $reviewedAssets.TryAdd($source, [string]$entry.sha256)) {
+            throw "Store campaign source duplicates a reviewed asset path: $source"
+        }
+    }
+
     foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
         foreach ($entry in @($marketingManifest.storeCampaignOrder.$culture)) {
             if (-not ([string]$entry.status).StartsWith('branded', [StringComparison]::Ordinal)) {

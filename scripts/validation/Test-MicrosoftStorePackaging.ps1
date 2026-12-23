@@ -292,16 +292,14 @@ Assert-PngDimensions 'packaging/windows-store/assets/source/store-abstract-backg
 Assert-PngDimensions 'packaging/windows-store/assets/source/store-marketing-screenshot-background.png' 1672 941
 
 $expectedV3Campaign = @(
-    '02-dark-account-list.png',
-    '03-light-dark-themes.png',
-    '04-appearance-settings.png',
-    '05-account-actions.png',
-    '06-quick-unlock.png',
-    '07-qr-import.png',
-    '08-groups-favourites.png',
-    '09-icon-pack.png',
-    '10-backup-restore.png',
-    '11-import-formats.png'
+    '01-light-dark.png',
+    '02-account-import.png',
+    '03-backup.png',
+    '04-icon-pack-builder.png',
+    '05-settings.png',
+    '06-groups-favorites.png',
+    '07-app-lock.png',
+    '08-keyboard-shortcuts.png'
 )
 foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
     $submissionDirectory = Join-Path $repositoryRoot "packaging/windows-store/screenshots/$culture/marketing"
@@ -314,7 +312,7 @@ foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
     foreach ($marketingScreenshot in $expectedV3Campaign) {
         $relativeSubmission = "packaging/windows-store/screenshots/$culture/marketing/$marketingScreenshot"
         $generated = Join-Path $repositoryRoot "artifacts/marketing/store/windows/promotional/$culture/$marketingScreenshot"
-        Assert-PngDimensions $relativeSubmission 1920 1080
+        Assert-PngDimensions $relativeSubmission 1672 941
         if (-not (Test-Path -LiteralPath $generated -PathType Leaf)) {
             throw "Canonical generated Store campaign file is missing: $generated"
         }

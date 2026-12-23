@@ -5,7 +5,9 @@ on:
     branches: [master]
     paths:
       - 'site/**'
+      - 'artifacts/marketing/source/desktop/dark/account-list.png'
       - 'artifacts/marketing/website/**'
+      - 'artifacts/marketing/store/windows/promotional/en-US/**'
       - 'artifacts/marketing/manifest.json'
       - 'scripts/marketing/**'
       - 'scripts/validation/Test-PublicWebsite.ps1'
@@ -125,7 +127,7 @@ jobs:
           cp site/android/index.html site/android/gallery.js artifacts/website/android/
           cp site/android/guide/index.html artifacts/website/android/guide/index.html
           cp site/1b6f7ab9795743588fa8e24157ad1541.txt artifacts/website/
-          cp packaging/windows-store/screenshots/en-US/marketing/02-dark-account-list.png artifacts/website/assets/otp-harbor-totp-authenticator-windows.png
+          cp artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png artifacts/website/assets/otp-harbor-totp-authenticator-windows.png
           cp packaging/android/marketing/en-US/*.png artifacts/website/assets/android/
           cp OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png artifacts/website/assets/app-icon.png
           if [ -f artifacts/marketing/website/gallery.json ] && \
@@ -133,6 +135,9 @@ jobs:
             cp artifacts/marketing/website/gallery.json artifacts/website/assets/marketing/gallery.json
             cp -R artifacts/marketing/website/optimized/. artifacts/website/assets/marketing/
           fi
+          # Keep the existing AppStream screenshot URL usable for already tagged versions.
+          mkdir -p artifacts/website/assets/marketing/zoom/desktop/dark
+          cp artifacts/marketing/source/desktop/dark/account-list.png artifacts/website/assets/marketing/zoom/desktop/dark/account-list.png
           python3 scripts/marketing/Prepare-PublicGallery.py --output artifacts/website
 
       - name: Add verified F-Droid repository and setup page
