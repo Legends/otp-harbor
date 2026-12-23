@@ -21,22 +21,23 @@ For Desktop, capture the fixed-width Windows Debug application at its native siz
 
 The existing `Capture-Desktop.ps1` and `Capture-Android.ps1` remain available as optional reproducible app capture tools. They are not required when the user supplies screenshots. After import, run `./scripts/marketing/Generate-MarketingAssets.ps1` and `./scripts/marketing/Validate-MarketingAssets.ps1`.
 
-`source/desktop/{light,dark}/` and `source/android/{light,dark}/` contain source UI screenshots. The manifest distinguishes live-app captures from the isolated production Data & backup renders with synthetic state. `composites/` contains explicitly labeled designed images, including the Desktop Light/Dark account-list comparison, scanner QR overlays, and transparent Windows Security prompt cutouts. `store/windows/screenshots/` contains Windows-only gallery candidates: when a genuine window capture is below Store dimensions, the generator centers the exact native app pixels on a neutral frame and records `kind: framed-store-screenshot-candidate`, native app bounds and the source crop. `store/windows/promotional/<culture>/` contains the **v3 branded campaign set** in English, German, French and Spanish: ten 1920 × 1080 slides per locale using the existing Store campaign background and app icon. Slides 02–07 feature genuine Desktop captures or documented composites; a rounded corner mask removes only captured pixels beyond the app window border. Slides 08–11 use OTP Harbor's own groups/favourites, icon-pack, backup/migration and Add accounts illustrations. These four are labeled conceptual promotions in `manifest.json`, with no app capture placements. Light is represented in the retained comparison, while Dark leads the campaign. `store/android/` contains eight website campaign images, six phone screenshots, the feature graphic and high-resolution icon derived from the reviewed v3 Android captures. All generated files record source paths and hashes; the validator checks resized capture interiors, illustration provenance and prompt-cutout provenance. `website/optimized/{platform}/{theme}/` contains cleaned app screenshots: Desktop captures are trimmed by three pixels on each edge and gain transparent native corners; Android captures lose only system status and navigation bars. `website/optimized/framed/` contains 18 separate 1920 × 1080 designed presentations using the established blue Windows and Android backgrounds, with Android captures inside a phone frame. The core screens are the main view, Desktop context menu in both themes, and settings; desktop marketing cards show Data & backup and QR scanning; the Android cards show QR scanning and backup/restore. Android backup artwork combines its genuine Settings capture with a labeled OTP Harbor concept illustration. `manifest.json` records source hashes, crops, frame placements, and app pixel provenance. The source scanner captures stay unchanged. Derived Desktop and Android QR-scanning cards contain a visibly labeled `GITHUB DEMO QR` inside the camera area; the code decodes to `https://github.com/Legends/otp-harbor` in both themes. Biometric captures remain excluded from the website gallery.
+`source/desktop/{light,dark}/` and `source/android/{light,dark}/` contain the source UI captures. The manifest distinguishes live-app captures from the isolated production Data & backup renders with synthetic state. `composites/` contains theme comparisons, scanner QR overlays, and transparent Windows Security prompt cutouts. `store/windows/screenshots/` contains genuine comparison candidates. For captures below Store dimensions, the generator centers native app pixels on a neutral frame and records the bounds and source crop.
+
+`store/windows/promotional/<culture>/` contains the branded campaign. The eight English illustrations use the supplied 1672 × 941 originals. The German, French, and Spanish variants follow the same order. The manifest records each localized image and its English reference by hash. `store/android/` contains eight website campaign images, six phone screenshots, the feature graphic, and the high-resolution icon. The website generator crops Android system bars, places the app captures in phone frames, and adds a labeled concept illustration to the Backup and Restore card. Validation checks source and output hashes, crops, frame placements, capture pixels, and QR decoding.
 
 Run `./scripts/marketing/Create-RequestedComposites.ps1` to recreate the four scanner composites and two transparent prompt cutouts. The QR generator encodes exactly `https://legends.github.io/otp-harbor/` and decodes all four results as a check. These are **designed composites**, not genuine camera views or Store screenshots. The transparent cutouts preserve the original Windows Security prompt pixels, while removing the surrounding loading window. The full resolution source stays under `source/`. The Desktop scanner displays a third-party authenticator name, and the Windows Security prompt carries OS branding; both conflict with the fictional-only marketing rule and are **review-only assets**, excluded from published galleries. The Android scanner composites also need manual review before use.
 
-The static website's screenshot gallery loads `website/gallery.json` and `website/optimized/framed/` through the Pages workflow. `Generate-WebsiteShowcase.py` writes the cleaned and framed sets from canonical source captures; `Generate-MarketingAssets.py` invokes it after the other derivatives. Core cards show only plain screen headings, and gallery captions use short titles such as `Account List` and `Settings`; the former `SYNTHETIC DEMO DATA` badge and platform/theme/capture caption suffixes are omitted. The scanner marketing cards retain a `GITHUB DEMO QR` badge to identify their added QR. The Pages workflow copies the gallery only when `manifest.json` says `approved for website publication`, after the human release review; until then the gallery stays hidden. Platform and theme selectors and the image dialog use the site's existing HTML/CSS/JavaScript stack. No source capture is manually copied into `site/`.
+The website gallery opens with the eight English Windows Store illustrations in submission order, beginning with the Light and Dark comparison used for the desktop hero. `Generate-WebsiteShowcase.py` derives previews and pixel-identical full-size WebPs from those illustrations. On Android it builds four cards per theme from the app captures. The account list, Settings, and scanner were refreshed from a Debug build running with synthetic data on an isolated Android 14 emulator. The Android scanner marketing cards identify the overlaid demonstration code with a `GITHUB DEMO QR` badge. Android also retains the theme selector.
+
+Pages loads `website/gallery.json` and the optimized gallery images only after `manifest.json` says `approved for website publication`. The desktop hero and social metadata use the Light and Dark artwork. The published AppStream screenshot URL remains available for earlier release tags.
 
 For a private approval preview, run `./scripts/marketing/Publish-LocalPreview.ps1`. It validates the assets, assembles the same static site into ignored `artifacts/website/`, includes the candidate gallery locally, and starts a server bound to `127.0.0.1:8765`. Review both `http://127.0.0.1:8765/` and `http://127.0.0.1:8765/android/`. The Android page defaults to genuine Dark captures, with a Light switch and keyboard-accessible enlarged viewing. This local preview does not alter the public Pages approval gate or publish any release.
 
-Microsoft's [MSIX screenshot requirements](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/screenshots-and-images) require PNG, at least 1366 × 768 pixels for Desktop, at most 50 MB, and advise against added marketing messages or logos. Use up to ten Desktop images; four or more are recommended. The existing published Store listing uses branded campaign slides, so a matching **v3 campaign candidate set** is generated in `store/windows/promotional/` with actual v3 UI and clearly distinguished conceptual illustrations. These branded files meet the technical dimensions but need manual policy and Partner Center acceptance review before they can replace the published v1/v2 art; prior Store acceptance does not guarantee new acceptance. `storeCampaignOrder` lists ten slides per locale; `01-light-account-list.png` was removed, with Dark shown first. The quick-unlock slide uses the actual Windows Security PIN prompt cutout and explains that fingerprint depends on device support. The QR slide uses the documented website QR composite and labels that code as an example. Slides 08–11 use only repo-owned onboarding artwork and verified feature/format descriptions; format names indicate compatibility and use no third-party logos. The separate `storeUploadOrder` contains conservative gallery candidates: main Light, main Dark, settings Light, settings Dark and account actions. Their app UI was not enlarged, repainted or replaced; a neutral frame brings each file to the size minimum. Captions must be 200 characters or less. The optional `store/windows/icons/otp-harbor-tile-300.png` is generated from the application's 1024-pixel original icon, with its source path and hash recorded in the manifest. Submit nothing without explicit authorization.
+Microsoft's [MSIX screenshot requirements](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/screenshots-and-images) require PNG, at least 1366 × 768 pixels for Desktop, and at most 50 MB. Up to ten Desktop images are supported. `storeCampaignOrder` lists the branded gallery candidates by locale. The campaign uses promotional illustrations and includes third-party marks that need usage-rights review before public distribution. The separate `storeUploadOrder` contains conservative gallery candidates: main Light, main Dark, settings Light, settings Dark and account actions. Their app UI was not enlarged, repainted or replaced; a neutral frame brings each file to the size minimum. Captions must be 200 characters or less. The optional `store/windows/icons/otp-harbor-tile-300.png` is generated from the application's 1024-pixel original icon, with its source path and hash recorded in the manifest. Submit nothing without explicit authorization.
 
-## Refreshing desktop Settings
+## Refreshing desktop Settings captures
 
-Keep `source/desktop/{light,dark}/settings.png` for the Appearance card.
-The desktop gallery merges import and recovery features into one **Data & backup**
-card using `source/desktop/{light,dark}/data-backup.png`; the two former
-`import-formats` and `backup-restore` desktop cards are removed. Android is unchanged.
+Keep `source/desktop/{light,dark}/settings.png` for the genuine desktop capture set.
 The Data & backup sources are isolated renders of the production SettingsWindow
 with synthetic services, recorded explicitly in the manifest; they are not live-app captures.
 To reproduce them without accessing a vault or launching the desktop app:
@@ -48,9 +49,8 @@ Remove-Item Env:OTP_HARBOR_MARKETING_OUTPUT
 ```
 
 Review the outputs before replacing the canonical sources and retain their render
-method in the capture manifest. Generate website derivatives with
-`python scripts/marketing/Generate-WebsiteShowcase.py --platform desktop`.
-The Store **Make it yours** campaign continues using the Dark Appearance capture.
+method in the capture manifest. Update the reviewed Windows Store artwork source to
+change the desktop campaign shown in the website gallery.
 
 Create an isolated environment once using the same pinned dependencies as CI:
 
@@ -116,29 +116,23 @@ are supported. GitHub sanitizes those styles and uses its own themed table
 background and spacing. No separate bordered screenshot files are generated.
 
 Gallery schema version 2 separates `preview` and `full` assets. Cards and the
-build-selected hero use previews; the full assets are prepared after theme previews.
-The `frame` asset retains the reviewed 1920 × 1080 campaign image used to derive
-previews. The `full` asset is a separate lossless WebP in `website/optimized/zoom/`,
-rendered directly from source captures at up to 3840 × 2160. Each frame's scale
-is limited by its original app capture: interface pixels are never upscaled.
-Typography is rendered at the delivery resolution. Preview and Store assets
-remain unchanged. Reviewed PNG originals remain available beside delivery WebPs.
-The 18 full images total 29,378,480 bytes instead of 38,309,609 bytes (23.3% less),
-with identical decoded pixels. `Generate-WebsiteShowcase.py --lossless-fulls-only`
-derives these without regenerating PNGs or previews; validation checks every pixel.
+build-selected hero use 1200 × 675 previews. The 16 full-size images are lossless
+WebPs in `website/optimized/zoom/`, with the source PNGs alongside them. Desktop
+uses the native 1672 × 941 Store artwork. Android frames are rendered at up to
+3840 × 2160, with the original capture size limiting the scale of the app UI.
+`Generate-WebsiteShowcase.py --lossless-fulls-only` derives these delivery assets
+from existing PNGs and previews. Validation checks decoded pixel equality.
 Pages runs marketing validation before copying approved assets, selects the hero
 in the generated HTML (without a second JavaScript source swap), and removes the
 Android fallback campaign from approved HTML before browsers discover its PNGs.
 Social-preview PNG URLs and the unapproved fallback remain available.
 
 The shared static loader waits for page load, two animation frames and an idle
-callback (300 ms fallback), then uses two download slots with interleaved Desktop
-Light / Android Dark / Android Light work. On normal desktop connections it also
-finishes initially lazy cards through the queue, so returning to Desktop Dark is
-prepared without loading all five desktop cards during critical rendering. It pauses queued speculative work in
+callback (300 ms fallback), then uses two download slots for Android Dark, Android
+Light, and any remaining Desktop campaign previews. It pauses queued speculative work in
 hidden pages and preempts background requests for user selections. Save-Data,
 2G and devices reporting at most 2 GB memory get no speculative work; 3G gets two
-previews, and mobile viewports get four. Desktop caches all four groups; mobile
+previews, and mobile viewports get four. Desktop can cache all three groups; mobile
 keeps two, with one on the most constrained devices. These limits bound retained
 image nodes, while the browser controls its own decoded-image memory. A complete
 decoded group replaces the previous gallery atomically. Full-size dialogs show a
@@ -190,26 +184,14 @@ zoom. Navigation resets the zoom; ordinary Left/Right still change images.
 Keyboard and focus behavior follow the WAI-ARIA
 [modal dialog guidance](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
-Compression comparison for all 19 images, using Pillow/Lanczos/method 6:
-
-| Asset | Total bytes | Reduction from PNG |
-| --- | ---: | ---: |
-| Original PNGs | 19,370,245 | — |
-| WebP quality 85 | 890,660 | 95.4% |
-| WebP quality 90 | 1,124,234 | 94.2% |
-| **WebP quality 95 (selected)** | **1,583,976** | **91.8%** |
-| WebP quality 100 | 2,120,780 | 89.1% |
-
-Quality 95 preserves small interface detail in visual comparisons without the
-extra 34% payload of quality 100. All four scanner preview QR codes decode to the
-same project demonstration URL. Validation checks dimensions, hashes, provenance,
-visual error against the resized full image, QR decoding, and unchanged README
-capture pixels inside the neutral frame.
+Previews use WebP quality 95 to preserve small interface details. Both Android
+scanner preview QR codes decode to the project repository. Validation checks
+dimensions, hashes, provenance, image quality, and QR decoding.
 
 Install test-only dependencies from
 `scripts/validation/gallery-browser-requirements.txt`, install Playwright Chromium,
 then run `python scripts/validation/test_gallery_browser.py --report gallery-performance.json`.
-Pages runs this test before deployment. It checks all four groups, cached node reuse,
+Pages runs this test before deployment. It checks all three groups, cached node reuse,
 no extra downloads/decoding on repeated switches, the decode barrier, rapid selection,
 retry after failures, hidden-page scheduling, two-worker concurrency, constrained
 budgets, fallbacks, responsive widths, and keyboard/full-resolution dialog behavior.

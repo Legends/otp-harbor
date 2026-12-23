@@ -24,13 +24,16 @@ foreach ($name in @('index.html','styles.css','gallery.js','gallery-runtime.js',
 Copy-Item -LiteralPath (Join-Path $repo 'site/android/index.html') -Destination (Join-Path $resolvedPreview 'android/index.html')
 Copy-Item -LiteralPath (Join-Path $repo 'site/android/gallery.js') -Destination (Join-Path $resolvedPreview 'android/gallery.js')
 Copy-Item -LiteralPath (Join-Path $repo 'site/android/guide/index.html') -Destination (Join-Path $resolvedPreview 'android/guide/index.html')
-Copy-Item -LiteralPath (Join-Path $repo 'packaging/windows-store/screenshots/en-US/marketing/02-dark-account-list.png') -Destination (Join-Path $resolvedPreview 'assets/otp-harbor-totp-authenticator-windows.png')
+Copy-Item -LiteralPath (Join-Path $marketing 'store/windows/promotional/en-US/01-light-dark.png') -Destination (Join-Path $resolvedPreview 'assets/otp-harbor-totp-authenticator-windows.png')
 Copy-Item -Path (Join-Path $repo 'packaging/android/marketing/en-US/*.png') -Destination (Join-Path $resolvedPreview 'assets/android')
 Copy-Item -LiteralPath (Join-Path $repo 'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png') -Destination (Join-Path $resolvedPreview 'assets/app-icon.png')
 
 # The local preview deliberately includes reviewed candidates before the public Pages gate is opened.
 Copy-Item -LiteralPath (Join-Path $marketing 'website/gallery.json') -Destination (Join-Path $resolvedPreview 'assets/marketing/gallery.json')
 Copy-Item -Path (Join-Path $marketing 'website/optimized/*') -Destination (Join-Path $resolvedPreview 'assets/marketing') -Recurse
+$appStreamDirectory = Join-Path $resolvedPreview 'assets/marketing/zoom/desktop/dark'
+New-Item -ItemType Directory -Path $appStreamDirectory -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $marketing 'source/desktop/dark/account-list.png') -Destination $appStreamDirectory
 & $PythonExecutable (Join-Path $PSScriptRoot 'Prepare-PublicGallery.py') --output $resolvedPreview --local-review
 if ($LASTEXITCODE -ne 0) { throw 'Unable to prepare candidate gallery heroes.' }
 

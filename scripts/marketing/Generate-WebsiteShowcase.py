@@ -4,15 +4,17 @@ import argparse
 import hashlib
 import io
 import json
+import shutil
 from pathlib import Path
 
 import segno
 import zxingcpp
 from PIL import Image, ImageDraw, ImageFont, ImageOps
-from scanner_marketing import desktop_demo_qr_bounds
+from scanner_marketing import android_demo_qr_bounds, desktop_demo_qr_bounds
 
 from screenshot_cleanup import DESKTOP_CORNER_RADIUS, clean_android, clean_desktop
 from marketing_environment import require_pinned_dependencies
+from windows_store_campaign import SCREEN_NAMES, OUTPUT_ROOT
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -73,6 +75,33 @@ GALLERY_TITLES = {
     'qr-scanning': 'QR Scanning',
     'backup-restore': 'Backup and Restore',
 }
+
+
+def build_desktop_campaign(manifest, generated):
+    entries = manifest['storeCampaignOrder']['en-US']
+    expected = [OUTPUT_ROOT / 'en-US' / name for name in SCREEN_NAMES]
+    if [Path(entry['path']) for entry in entries] != expected:
+        raise ValueError('The desktop website gallery must follow the English Windows Store campaign order.')
+    hashes = {entry['path']: entry['sha256'] for entry in manifest['generated']}
+    for source_path, entry in zip(expected, entries, strict=True):
+        source = ROOT / source_path
+        if digest(source) != hashes[source_path.as_posix()]:
+            raise ValueError(f'Windows Store artwork does not match the recorded hash: {source_path}')
+        with Image.open(source) as image:
+            width, height = image.size
+        slug = source.stem.split('-', 1)[1]
+        full = OPTIMIZED / 'zoom/desktop/campaign' / f'{slug}.png'
+        full.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, full)
+        generated.append(record(full, 'website-windows-store-campaign', [source],
+                                platform='desktop', theme='campaign', sourcePath=source_path.as_posix(),
+                                width=width, height=height))
+        asset = {'src': 'assets/marketing/' + full.relative_to(OPTIMIZED).as_posix(),
+                 'width': width, 'height': height}
+        caption = entry['caption']
+        yield {'platform': 'desktop', 'theme': 'campaign', 'screen': slug,
+               'frame': asset.copy(), 'full': asset, 'caption': caption,
+               'alt': f'OTP Harbor Windows promotional illustration: {caption}'}
 
 
 def digest(path):
@@ -212,10 +241,8 @@ def add_github_demo_qr(cleaned, platform):
         composite = cleaned.copy()
         bounds = art_bounds = desktop_demo_qr_bounds(cleaned.size)
     else:
-        if cleaned.size != (1220, 2532):
-            raise ValueError('Android scanner dimensions changed; review the QR placement.')
         composite = cleaned.convert('RGB').copy()
-        bounds = (305, 950, 915, 1560)
+        bounds = android_demo_qr_bounds(cleaned.size)
         art_bounds = bounds
     qr = github_demo_qr(bounds[2] - bounds[0])
     composite.paste(qr, bounds[:2])
@@ -328,6 +355,9 @@ def main():
     for platform in ('desktop', 'android'):
         if platform not in platforms:
             gallery.extend(item for item in previous_gallery if item['platform'] == platform)
+            continue
+        if platform == 'desktop':
+            gallery.extend(build_desktop_campaign(manifest, generated))
             continue
         background_path = BACKGROUNDS[platform]
         with Image.open(background_path) as original_background:

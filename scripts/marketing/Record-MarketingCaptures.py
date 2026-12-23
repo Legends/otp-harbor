@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from PIL import Image
+from windows_store_campaign import CAPTURE_ROOT, assert_capture
 
 root = Path(__file__).resolve().parents[2] / "artifacts/marketing"
 manifest_path = root / "manifest.json"
@@ -13,6 +14,14 @@ items = []
 
 for capture in sorted((root / "source").rglob("*.png")):
     relative = capture.relative_to(root).as_posix()
+    if capture.relative_to(root).is_relative_to(CAPTURE_ROOT):
+        prior = previous.get(relative, {})
+        with Image.open(capture) as image:
+            assert_capture(image, capture)
+        if prior.get("sha256") != hashlib.sha256(capture.read_bytes()).hexdigest():
+            raise SystemExit(f"Regenerate the Store campaign to record the changed capture: {relative}")
+        items.append(prior)
+        continue
     parts = capture.relative_to(root / "source").parts
     if len(parts) != 3 or parts[0] not in ("desktop", "android") or parts[1] not in ("light", "dark"):
         raise SystemExit(f"Unexpected capture path: {relative}")

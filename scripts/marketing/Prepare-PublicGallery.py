@@ -25,8 +25,9 @@ def prepare(output, manifest):
         ('desktop', 'index.html', 'hero-product-image', ''),
         ('android', 'android/index.html', 'android-hero-image', '../'),
     ):
+        theme, screen = ('campaign', 'light-dark') if platform == 'desktop' else ('dark', 'account-list')
         item = next(item for item in gallery['items'] if item['platform'] == platform
-                    and item['theme'] == 'dark' and item['screen'] == 'account-list')
+                    and item['theme'] == theme and item['screen'] == screen)
         preview = item['preview']
         if not (output / preview['src']).is_file():
             raise FileNotFoundError(preview['src'])
