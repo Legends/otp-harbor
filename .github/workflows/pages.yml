@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/**'
       - 'artifacts/marketing/source/desktop/dark/account-list.png'
+      - 'artifacts/marketing/source/desktop/store-v3.0.11/en-US/accounts-*.png'
       - 'artifacts/marketing/website/**'
       - 'artifacts/marketing/store/windows/promotional/en-US/**'
       - 'artifacts/marketing/manifest.json'
