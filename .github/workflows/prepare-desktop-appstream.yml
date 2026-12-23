@@ -1,0 +1,142 @@
+name: Start desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        type: choice
+        options: [desktop, all]
+        default: desktop
+        description: Desktop only or desktop and Android
+      desktop_version:
+        type: string
+        default: auto
+        description: Next desktop patch or explicit X.Y.Z
+  pull_request:
+    branches: [master]
+    types: [closed]
+    paths:
+      - packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-desktop-appstream
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: public-release-metadata
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      desktop_tag: ${{ steps.resolve.outputs.desktop_tag }}
+      changed: ${{ steps.appstream.outputs.changed }}
+    env:
+      METAINFO: packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - name: Resolve the desktop version with production allocation rules
+        id: resolve
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESKTOP_VERSION: ${{ inputs.desktop_version }}
+          LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
+        run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope desktop -DesktopVersion $env:DESKTOP_VERSION -Mode approval
+
+      - name: Generate and validate the versioned AppStream entry
+        id: appstream
+        run: |
+          python scripts/release/shared/release_appstream.py --plan release-plan.json --prepare
+          if git diff --quiet -- "$METAINFO"; then
+            echo 'AppStream already matches the planned desktop version on master.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends appstream
+          appstreamcli validate --no-net "$METAINFO"
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Open or reuse the upstream AppStream pull request
+        if: steps.appstream.outputs.changed == 'true'
+        env:
+          DESKTOP_TAG: ${{ steps.resolve.outputs.desktop_tag }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?The public-release-metadata credential is required to open the AppStream PR.}"
+          branch="automation/desktop-release/$RELEASE_SCOPE/$DESKTOP_TAG"
+          url=$(gh pr list --repo "$GITHUB_REPOSITORY" --base master --head "$branch" \
+            --json url,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].url // empty')
+          if [[ -z "$url" ]]; then
+            gh auth setup-git
+            remote_status=0
+            git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null || remote_status=$?
+            case "$remote_status" in
+              0)
+                # Resume if an earlier run pushed the branch but could not open its PR.
+                git fetch --no-tags origin "refs/heads/$branch"
+                if [[ $(git diff --name-only HEAD...FETCH_HEAD) != "$METAINFO" ]]; then
+                  echo 'The existing AppStream branch has unexpected changes. Review its diff before opening a PR.' >&2
+                  exit 1
+                fi
+                existing_appstream="$RUNNER_TEMP/${METAINFO##*/}"
+                git show "FETCH_HEAD:$METAINFO" > "$existing_appstream"
+                python scripts/release/shared/release_appstream.py --plan release-plan.json --metainfo "$existing_appstream"
+                appstreamcli validate --no-net "$existing_appstream"
+                ;;
+              2)
+                git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                  commit -m "Prepare AppStream for desktop $DESKTOP_TAG" -- "$METAINFO"
+                git push origin "HEAD:refs/heads/$branch"
+                ;;
+              *) exit "$remote_status" ;;
+            esac
+            url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$branch" \
+              --title "Prepare AppStream for desktop $DESKTOP_TAG" \
+              --body "Merging this AppStream-only PR starts the $RELEASE_SCOPE release for desktop $DESKTOP_TAG in approval mode.")
+          fi
+          printf 'AppStream PR for desktop %s: %s\n\nMerging the PR starts the %s release in approval mode.\n' \
+            "$DESKTOP_TAG" "$url" "$RELEASE_SCOPE" >> "$GITHUB_STEP_SUMMARY"
+
+  start_release:
+    needs: prepare
+    if: >-
+      !cancelled() && github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master' &&
+      ((github.event_name == 'workflow_dispatch' && needs.prepare.result == 'success' && needs.prepare.outputs.changed == 'false') ||
+       (github.event_name == 'pull_request' && github.event.pull_request.merged == true &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        startsWith(github.head_ref, 'automation/desktop-release/')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merge_commit_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - name: Verify the source and dispatch the protected release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESKTOP_TAG: ${{ needs.prepare.outputs.desktop_tag }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
+        run: python scripts/release/shared/dispatch_appstream_release.py

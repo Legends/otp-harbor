@@ -103,9 +103,11 @@ gdbus call --session --dest org.freedesktop.portal.Desktop \
 
 ### Before releasing the desktop tag
 
-1. Put the upcoming desktop version first under `<releases>` in the metainfo.
-   Include the release date and the desktop GitHub release URL. The manifest
-   publishes the executable with this version. Use the same `vX.Y.Z` for the tag.
+1. Run **Start desktop release** on `master`. Merge its AppStream PR through
+   the usual review and checks. The merge automatically starts **Release OTP
+   Harbor** in approval mode. The release checks that the first AppStream entry
+   matches the desktop version before reserving a candidate. The Flatpak manifest
+   builds the executable with that version from the tagged source.
 2. When dependencies change, refresh `nuget-sources.json` from Linux with
    `python3 scripts/validation/update_flatpak_nuget_sources.py`. Include the
    resulting pins in the release commit along with `global.json` and the
