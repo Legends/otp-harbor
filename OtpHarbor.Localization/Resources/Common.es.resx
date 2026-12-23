@@ -465,4 +465,11 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
   <data name="VaultSetupIntro" xml:space="preserve"><value>Crea una contraseña maestra o restaura una copia de seguridad existente.</value></data>
   <data name="UnlockTitle" xml:space="preserve"><value>Desbloquear OTP Harbor</value></data>
   <data name="UnlockDescription" xml:space="preserve"><value>Introduzca su contraseña maestra para abrir el almacén local cifrado.</value></data>
+  <data name="SessionLogEmpty" xml:space="preserve"><value>Aún no hay entradas de registro para esta sesión.</value></data>
+  <data name="SessionLogLoading" xml:space="preserve"><value>Leyendo el registro de la sesión…</value></data>
+  <data name="SessionLogReadFailed" xml:space="preserve"><value>No se pudo leer el registro de la sesión. Intenta volver a cargarlo.</value></data>
+  <data name="SessionLogReload" xml:space="preserve"><value>Volver a cargar</value></data>
+  <data name="SessionLogTitle" xml:space="preserve"><value>Registro de la sesión actual</value></data>
+  <data name="SessionLogDescription" xml:space="preserve"><value>Consulta las últimas entradas del registro de esta sesión de la aplicación.</value></data>
+  <data name="SessionLogTruncated" xml:space="preserve"><value>Solo se muestra la parte más reciente del archivo de registro actual.</value></data>
 </root>

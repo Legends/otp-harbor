@@ -263,6 +263,12 @@ public sealed partial class MainWindowSmokeTests
                         var presenter = expander.GetVisualDescendants().OfType<ContentPresenter>().Single(value => value.Name == "PART_ContentPresenter" && ReferenceEquals(value.TemplatedParent, expander));
                         Assert.Equal(presenter.Bounds.Width, report.Bounds.Width, 1);
                         AssertSurface(Named<Border>(report, "PART_BorderElement"), "BrushSurfaceAlternate", window, theme);
+                        var text = Named<TextPresenter>(report, "PART_TextPresenter");
+                        var origin = text.TranslatePoint(default, report)!.Value;
+                        Assert.True(origin.X >= 11, $"Report text left inset was {origin.X}.");
+                        Assert.True(origin.Y >= 7, $"Report text top inset was {origin.Y}.");
+                        Assert.True(report.Bounds.Width - origin.X - text.Bounds.Width >= 11,
+                            "Report text must retain a right inset when wrapping.");
                     }
                     header.Focus();
                     window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");

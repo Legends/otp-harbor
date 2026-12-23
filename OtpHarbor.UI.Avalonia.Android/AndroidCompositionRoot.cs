@@ -41,6 +41,7 @@ internal static class AndroidCompositionRoot
         services.AddSingleton<IConfiguration>(configuration);
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IPlatformApplicationPaths>(paths);
+        services.AddSingleton(LoggingConfigurator.SessionLogReader);
         services.AddSingleton<ILogSwitchService>(
             new LogSwitchService(AppLogLevel.Information, isCliOverride: false));
         services.AddLogging(builder => builder

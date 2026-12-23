@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using FluentResults;
@@ -24,6 +25,75 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed partial class MainWindowSmokeTests
 {
+    [AvaloniaTheory]
+    [InlineData(520, 416)]
+    [InlineData(650, 540)]
+    [InlineData(900, 720)]
+    public void SupportDiagnostics_DisplaysAndReloadsTheCurrentSessionLog(int width, int height)
+    {
+        var window = new SettingsWindow { Width = width, Height = height, MinHeight = Math.Min(height, 480) };
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        var reader = new SessionLogTestReader();
+        using var settings = new SettingsPageViewModel(new TestSettingsService(), localization, sessionLogReader: reader);
+        try
+        {
+            window.Show();
+            window.GetVisualDescendants().OfType<TabControl>().Single().SelectedIndex = 4;
+            window.FindControl<ContentControl>("MiscSettingsHost")!.Content = settings;
+            localization.ApplyCulture("de");
+            window.UpdateLayout();
+
+            var panel = Named<SessionLogPanel>(window, "DesktopSessionLogPanel");
+            var expander = panel.FindControl<Expander>("SessionLogExpander")!;
+            var title = panel.FindControl<TextBlock>("SessionLogHeaderTitle")!;
+            var description = panel.FindControl<TextBlock>("SessionLogHeaderDescription")!;
+            var header = expander.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "ExpanderHeader");
+            Assert.Equal("Protokoll der aktuellen Sitzung", title.Text);
+            Assert.Equal("Sieh dir die neuesten Protokolleinträge dieser App-Sitzung an.", description.Text);
+            Assert.True(title.Bounds.Height > 0 && description.Bounds.Height > 0);
+            Assert.InRange(description.TranslatePoint(new Point(description.Bounds.Width, 0), header)!.Value.X,
+                1, header.Bounds.Width);
+            window.RequestedThemeVariant = ThemeVariant.Dark;
+            window.UpdateLayout();
+            var darkBackground = Assert.IsAssignableFrom<ISolidColorBrush>(header.Background).Color;
+            window.RequestedThemeVariant = ThemeVariant.Light;
+            window.UpdateLayout();
+            Assert.NotEqual(darkBackground, Assert.IsAssignableFrom<ISolidColorBrush>(header.Background).Color);
+            expander.SetCurrentValue(Expander.IsExpandedProperty, true);
+            window.UpdateLayout();
+            Assert.True(header.IsChecked);
+            var output = panel.FindControl<SelectableTextBlock>("SessionLogOutput")!;
+            Assert.Equal(reader.Snapshot.Text, output.Text);
+            Assert.Equal(reader.Snapshot.FileName, panel.FindControl<TextBlock>("SessionLogFileName")!.Text);
+
+            var reload = panel.FindControl<Button>("ReloadSessionLogButton")!;
+            reader.Snapshot = new(ReadFailed: true);
+            reload.Command!.Execute(null);
+            Assert.False(output.IsEffectivelyVisible);
+            Assert.Equal("Das Sitzungsprotokoll konnte nicht gelesen werden. Lade es erneut.",
+                panel.FindControl<TextBlock>("SessionLogStatus")!.Text);
+            localization.ApplyCulture("es");
+            Assert.Equal("Volver a cargar", Assert.IsType<SymbolIconLabel>(reload.Content).Text);
+            Assert.Equal("Consulta las últimas entradas del registro de esta sesión de la aplicación.", description.Text);
+
+            reader.Snapshot = new("app20261224.log", string.Join('\n', Enumerable.Repeat(new string('x', 240), 30)), true);
+            reload.Command.Execute(null);
+            window.UpdateLayout();
+            Assert.Equal(reader.Snapshot.Text, output.Text);
+            Assert.Equal(reader.Snapshot.FileName, panel.FindControl<TextBlock>("SessionLogFileName")!.Text);
+            Assert.Equal("Solo se muestra la parte más reciente del archivo de registro actual.",
+                panel.FindControl<TextBlock>("SessionLogStatus")!.Text);
+            var scroll = panel.FindControl<ScrollViewer>("SessionLogScroll")!;
+            Assert.InRange(scroll.Bounds.Height, 1, 320);
+            Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
+            Assert.InRange(output.Bounds.Right, 1, panel.Bounds.Width);
+
+            expander.SetCurrentValue(Expander.IsExpandedProperty, false);
+            Assert.Empty(settings.SessionLog!.LogText);
+        }
+        finally { window.Close(); }
+    }
+
     [AvaloniaTheory]
     [InlineData(520, 416)]
     [InlineData(900, 720)]
@@ -90,14 +160,10 @@ public sealed partial class MainWindowSmokeTests
                 var folder = window.GetVisualDescendants().OfType<Button>().Single(value => value.Name == "OpenLogFolderButton");
                 Assert.Same(settings.EmailDiagnosticLogCommand, email.Command);
                 Assert.Same(settings.OpenLogFolderCommand, folder.Command);
-                Assert.IsType<WrapPanel>(email.Parent);
-                Assert.Same(email.Parent, folder.Parent);
-                AssertContentSized(email);
-                AssertContentSized(folder);
-                if (email.Bounds.Width + email.Margin.Left + email.Margin.Right + folder.Bounds.Width + folder.Margin.Left + folder.Margin.Right
-                    <= ((Control)email.Parent!).Bounds.Width + 1)
-                    Assert.Equal(email.Bounds.Y, folder.Bounds.Y, 1);
-                else Assert.True(folder.Bounds.Y >= email.Bounds.Bottom);
+                var logGrid = Assert.IsType<Grid>(email.Parent);
+                Assert.Same(logGrid, folder.Parent);
+                Assert.True(email.Bounds.Width >= NaturalActionWidth(email) - 1);
+                Assert.True(folder.Bounds.Width >= NaturalActionWidth(folder) - 1);
                 Assert.Contains("secondary", folder.Classes);
                 var page = Named<StackPanel>(window, "SupportSettingsPanel");
                 Assert.Contains(page.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == localization.GetString(AvaloniaStringKeys.SupportDescription));
@@ -120,9 +186,18 @@ public sealed partial class MainWindowSmokeTests
                 picker.SelectedItem = settings.LogLevelOptions.Single(option => option.Level == AppLogLevel.Error);
                 Assert.Equal(AppLogLevel.Error, settings.MinimumLogLevel);
                 Assert.Contains(picker.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == localization.GetString(AvaloniaStringKeys.DiagnosticLogLevelError));
-                Assert.Equal(page.Bounds.Width <= 520 ? 1 : 0, Grid.GetRow(picker));
-                if (page.Bounds.Width <= 520) Assert.Equal(HorizontalAlignment.Left, picker.HorizontalAlignment);
-                Assert.Equal(page.Bounds.Width <= 760 ? 1 : 0, Grid.GetRow((WrapPanel)email.Parent!));
+                var compactLogControls = page.Bounds.Width <= 520;
+                Assert.Equal(compactLogControls ? 1 : 0, Grid.GetRow(picker));
+                Assert.Equal(compactLogControls ? 2 : 1, Grid.GetRow(email));
+                Assert.Equal(compactLogControls ? 3 : 1, Grid.GetRow(folder));
+                Assert.Equal(compactLogControls ? HorizontalAlignment.Stretch : HorizontalAlignment.Left, email.HorizontalAlignment);
+                if (compactLogControls)
+                    Assert.True(folder.Bounds.Y >= email.Bounds.Bottom);
+                else
+                    Assert.Equal(email.Bounds.Y, folder.Bounds.Y, 1);
+                Assert.Same(logGrid, picker.Parent);
+                Assert.InRange(Math.Abs(picker.Bounds.Left - folder.Bounds.Left), 0, 1);
+                Assert.InRange(Math.Abs(picker.Bounds.Right - folder.Bounds.Right), 0, 1);
                 var report = Named<Button>(reportCard, "ReportOnGitHubButton");
                 Assert.Same(settings.ReportOnGitHubCommand, report.Command);
                 Assert.Equal(page.Bounds.Width <= 760 ? 2 : 0, Grid.GetRow(report));

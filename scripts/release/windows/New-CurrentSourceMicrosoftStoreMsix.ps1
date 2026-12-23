@@ -3,10 +3,10 @@
 Builds a Partner Center MSIX from the current OTP Harbor source tree.
 
 .DESCRIPTION
-Resolves the stable release tag and its Microsoft Store package version, then invokes the reviewed
-Store packager with OTP Harbor's reserved Partner Center identity. By default the source tree must
-be clean and an existing tag must point at HEAD. Use -ReleaseTag for a clean commit that has not
-been tagged yet, or -AllowDirtySource for an intentional local test build.
+Uses the latest published desktop tag on GitHub as the version of a local build from the current
+checkout. An explicit -ReleaseTag can select another version. If that tag already exists locally,
+it must point at HEAD. The default destination is artifacts/windows/release/<tag>.
+Use -AllowDirtySource for an intentional local test build with uncommitted changes.
 #>
 [CmdletBinding()]
 param(
@@ -37,27 +37,28 @@ if ([IO.Path]::GetFullPath($gitRoot.Trim()) -cne [IO.Path]::GetFullPath($reposit
 $headCommit = (& git -C $repositoryRoot rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Unable to resolve the current Git commit.' }
 
-if ([string]::IsNullOrWhiteSpace($ReleaseTag)) {
-    $stableTags = @(
-        @(& git -C $repositoryRoot tag --points-at HEAD) |
-            Where-Object { $_ -match '^v\d+\.\d+\.\d+$' }
-    )
-    if ($stableTags.Count -ne 1) {
-        throw 'HEAD must have exactly one stable release tag, or pass -ReleaseTag v<major>.<minor>.<patch>.'
-    }
-    $ReleaseTag = $stableTags[0]
-}
-
-$tagCommit = & git -C $repositoryRoot rev-parse --verify "refs/tags/$ReleaseTag`^{commit}" 2>$null
-$tagExists = $LASTEXITCODE -eq 0
-if ($tagExists -and $tagCommit.Trim() -cne $headCommit) {
-    throw "Release tag $ReleaseTag does not point at the current commit $headCommit."
-}
-
 $sourceStatus = @(& git -C $repositoryRoot status --porcelain --untracked-files=all)
+if ($LASTEXITCODE -ne 0) { throw 'Unable to inspect the source tree status.' }
 $isDirty = $sourceStatus.Count -gt 0
 if ($isDirty -and -not $AllowDirtySource) {
     throw 'The source tree has uncommitted changes. Commit them first or pass -AllowDirtySource for an intentional local test build.'
+}
+
+if ([string]::IsNullOrWhiteSpace($ReleaseTag)) {
+    try {
+        $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/Legends/otp-harbor/releases/latest' -TimeoutSec 30
+    } catch {
+        throw "Could not read the latest OTP Harbor release from GitHub. Try again or supply -ReleaseTag. $($_.Exception.Message)"
+    }
+    if ($release.draft -ne $false -or $release.prerelease -ne $false -or $release.tag_name -cnotmatch '^v\d+\.\d+\.\d+$') {
+        throw 'The latest GitHub release is not a stable OTP Harbor desktop release. Supply -ReleaseTag.'
+    }
+    $ReleaseTag = $release.tag_name
+} else {
+    $tagCommit = & git -C $repositoryRoot rev-parse --verify "refs/tags/$ReleaseTag`^{commit}" 2>$null
+    if ($LASTEXITCODE -eq 0 -and $tagCommit.Trim() -cne $headCommit) {
+        throw "Release tag $ReleaseTag does not point at the current commit $headCommit."
+    }
 }
 
 $versionResolver = Join-Path $PSScriptRoot 'Get-MicrosoftStoreVersion.ps1'
@@ -78,7 +79,7 @@ $packager = Join-Path $PSScriptRoot 'New-MicrosoftStoreMsix.ps1'
     -ProductVersion $productVersion `
     -OutputDirectory $resolvedOutputDirectory
 
-$absoluteOutput = [IO.Path]::GetFullPath((Join-Path $repositoryRoot $resolvedOutputDirectory))
+$absoluteOutput = [IO.Path]::GetFullPath($resolvedOutputDirectory, $repositoryRoot)
 $metadataPath = Join-Path $absoluteOutput 'store-package.json'
 if (-not (Test-Path -LiteralPath $metadataPath -PathType Leaf)) {
     throw 'The Store packager did not produce store-package.json.'

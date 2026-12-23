@@ -1,5 +1,5 @@
 import copy
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
@@ -8,10 +8,12 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 from urllib.error import HTTPError, URLError
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/release/windows"))
 import partner_center as pc
+import partner_center_screenshots as screenshots
 
 
 class FakeStore:
@@ -59,6 +61,125 @@ class FakeStore:
         if self.upload_error:
             raise pc.StoreError("Upload unavailable")
         self.uploads.append(archive.read_bytes())
+
+
+class ScreenshotDraftTests(unittest.TestCase):
+    def test_local_store_campaign_plans_eight_screenshots_per_locale(self):
+        _, campaign = screenshots.load_campaign(ROOT)
+        self.assertEqual(tuple(campaign), screenshots.LOCALES)
+        for locale, assets in campaign.items():
+            with self.subTest(locale=locale):
+                self.assertEqual(len(assets), 8)
+                self.assertTrue(next(iter(assets)).endswith("-01-light-dark.png"))
+                self.assertTrue(next(reversed(assets)).endswith("-08-keyboard-shortcuts.png"))
+
+    def setUp(self):
+        self.store = FakeStore()
+        self.draft = self.store.api("POST", "/submissions")
+        locale = self.draft["listings"]["de-de"]
+        locale["baseListing"]["images"] = [
+            {"id": "41", "fileName": "old.png", "fileStatus": "Uploaded", "imageType": "Screenshot"},
+            {"id": "42", "fileName": "logo.png", "fileStatus": "Uploaded", "imageType": "Icon"},
+        ]
+        locale["platformOverrides"] = {"Windows81": {"description": "Unchanged platform listing"}}
+        self.draft["listings"]["fr-fr"] = copy.deepcopy(locale)
+        self.store.submission = copy.deepcopy(self.draft)
+        self.campaign = {"de-DE": {"01-light-dark.png": (b"reviewed image", "Hell oder dunkel")}}
+
+    def test_selected_desktop_screenshots_replace_in_order_and_preserve_the_draft(self):
+        original_api = self.store.api
+
+        def persist_upload_url(method, suffix="", body=None):
+            result = original_api(method, suffix, body)
+            if method == "PUT":
+                self.store.submission["fileUploadUrl"] = self.draft["fileUploadUrl"]
+            return result
+
+        with patch.object(self.store, "api", side_effect=persist_upload_url):
+            screenshots.stage(self.store, "11", self.campaign, ("de-DE",))
+
+        changed = self.store.submission
+        assets = changed["listings"]["de-de"]["baseListing"]["images"]
+        original = self.draft["listings"]["de-de"]
+        self.assertEqual(assets[0], original["baseListing"]["images"][0] | {"fileStatus": "PendingDelete"})
+        self.assertEqual(assets[1], original["baseListing"]["images"][1])
+        self.assertEqual(assets[2], {"fileName": "01-light-dark.png", "fileStatus": "PendingUpload",
+                                    "imageType": "Screenshot", "description": "Hell oder dunkel"})
+        self.assertEqual(changed["listings"]["fr-fr"], self.draft["listings"]["fr-fr"])
+        self.assertEqual(changed["listings"]["de-de"]["platformOverrides"], original["platformOverrides"])
+        self.assertEqual(changed["applicationPackages"], self.draft["applicationPackages"])
+        self.assertEqual(changed["pricing"], self.draft["pricing"])
+        with zipfile.ZipFile(io.BytesIO(self.store.uploads[0])) as archive:
+            self.assertEqual(archive.namelist(), ["01-light-dark.png"])
+            self.assertEqual(archive.read("01-light-dark.png"), b"reviewed image")
+        self.assertNotIn(("POST", "/submissions/11/commit"), self.store.calls)
+
+    def test_unrelated_pending_upload_leaves_the_draft_and_archive_untouched(self):
+        self.store.submission["applicationPackages"][0]["fileStatus"] = "PendingUpload"
+        original = copy.deepcopy(self.store.submission)
+        with self.assertRaisesRegex(pc.StoreError, "other pending uploads"):
+            screenshots.stage(self.store, "11", self.campaign, ("de-DE",))
+        self.assertEqual(self.store.submission, original)
+        self.assertEqual(self.store.uploads, [])
+        self.assertNotIn(("PUT", "/submissions/11"), self.store.calls)
+
+    def test_upload_stops_if_store_keeps_the_old_screenshot_active(self):
+        original_api = self.store.api
+
+        def keep_old_screenshot(method, suffix="", body=None):
+            result = original_api(method, suffix, body)
+            if method == "PUT":
+                self.store.submission["listings"]["de-de"]["baseListing"]["images"][0]["fileStatus"] = "Uploaded"
+            return result
+
+        with patch.object(self.store, "api", side_effect=keep_old_screenshot):
+            with self.assertRaisesRegex(pc.StoreError, "unexpected draft changes"):
+                screenshots.stage(self.store, "11", self.campaign, ("de-DE",))
+
+        self.assertIn(("PUT", "/submissions/11"), self.store.calls)
+        self.assertEqual(self.store.uploads, [])
+
+    def test_upload_for_one_locale_protects_already_queued_images_for_another(self):
+        self.campaign["fr-FR"] = {"fr-01-light-dark.png": (b"reviewed French image", "Clair ou sombre")}
+        assets = self.store.submission["listings"]["fr-fr"]["baseListing"]["images"]
+        assets.append({"fileName": "fr-01-light-dark.png", "fileStatus": "PendingUpload",
+                       "imageType": "Screenshot", "description": "Clair ou sombre"})
+        original = copy.deepcopy(self.store.submission)
+
+        with self.assertRaisesRegex(pc.StoreError, "other pending uploads"):
+            screenshots.stage(self.store, "11", self.campaign, ("de-DE",))
+
+        self.assertEqual(self.store.submission, original)
+        self.assertEqual(self.store.uploads, [])
+        self.assertNotIn(("PUT", "/submissions/11"), self.store.calls)
+
+    def test_show_draft_prints_only_the_editable_submission_id(self):
+        self.store.calls.clear()
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["partner_center_screenshots.py", "--show-draft"]), \
+                patch.object(screenshots, "Store", return_value=self.store), redirect_stdout(output):
+            screenshots.main()
+
+        self.assertEqual(output.getvalue(), "11\n")
+        self.assertEqual(self.store.calls, [("GET", ""), ("GET", "/submissions/11")])
+
+    def test_show_draft_reports_missing_pending_submission(self):
+        self.store.pending = None
+        self.store.calls.clear()
+        with patch.object(sys, "argv", ["partner_center_screenshots.py", "--show-draft"]), \
+                patch.object(screenshots, "Store", return_value=self.store):
+            with self.assertRaisesRegex(pc.StoreError, "no pending submission"):
+                screenshots.main()
+        self.assertEqual(self.store.calls, [("GET", "")])
+
+    def test_show_draft_rejects_a_submission_in_certification(self):
+        self.store.submission["status"] = "Certification"
+        self.store.calls.clear()
+        with patch.object(sys, "argv", ["partner_center_screenshots.py", "--show-draft"]), \
+                patch.object(screenshots, "Store", return_value=self.store):
+            with self.assertRaisesRegex(pc.StoreError, "not editable"):
+                screenshots.main()
+        self.assertEqual(self.store.calls, [("GET", ""), ("GET", "/submissions/11")])
 
 
 class PartnerCenterTests(unittest.TestCase):

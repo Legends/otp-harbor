@@ -4144,8 +4144,9 @@ public sealed partial class MainWindowSmokeTests
                 panel.GetLogicalDescendants().OfType<Button>(),
                 button => button.Name == "EmailDiagnosticLogButton");
             Assert.DoesNotContain("wide", emailLogButton.Classes);
-            Assert.Equal(HorizontalAlignment.Left, emailLogButton.HorizontalAlignment);
-            Assert.IsType<WrapPanel>(emailLogButton.Parent);
+            var logControls = Assert.IsType<Grid>(emailLogButton.Parent);
+            Assert.Equal("SupportLogControls", logControls.Name);
+            Assert.Same(logControls, loggingPicker.Parent);
             var githubReportButton = Assert.Single(reportPanel.GetLogicalDescendants().OfType<Button>(),
                 button => button.Name == "ReportOnGitHubButton");
             Assert.DoesNotContain("wide", githubReportButton.Classes);

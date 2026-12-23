@@ -465,4 +465,11 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
   <data name="VaultSetupIntro" xml:space="preserve"><value>Créez un mot de passe principal ou restaurez une sauvegarde existante.</value></data>
   <data name="UnlockTitle" xml:space="preserve"><value>Déverrouiller OTP Harbor</value></data>
   <data name="UnlockDescription" xml:space="preserve"><value>Saisissez votre mot de passe principal pour ouvrir le coffre local chiffré.</value></data>
+  <data name="SessionLogEmpty" xml:space="preserve"><value>Aucune entrée de journal n’est encore disponible pour cette session.</value></data>
+  <data name="SessionLogLoading" xml:space="preserve"><value>Lecture du journal de la session…</value></data>
+  <data name="SessionLogReadFailed" xml:space="preserve"><value>Impossible de lire le journal de la session. Réessayez de le recharger.</value></data>
+  <data name="SessionLogReload" xml:space="preserve"><value>Recharger</value></data>
+  <data name="SessionLogTitle" xml:space="preserve"><value>Journal de la session en cours</value></data>
+  <data name="SessionLogDescription" xml:space="preserve"><value>Consultez les dernières entrées du journal de cette session de l’application.</value></data>
+  <data name="SessionLogTruncated" xml:space="preserve"><value>Seule la partie la plus récente du fichier journal actuel est affichée.</value></data>
 </root>

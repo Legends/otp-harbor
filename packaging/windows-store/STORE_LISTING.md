@@ -59,6 +59,17 @@ Available culture folders are `en-US`, `de-DE`, `fr-FR`, and `es-ES`.
 canonical artwork and verifies the submission copies through `Sync-WindowsStoreSubmissionAssets.ps1`.
 The manifest records the source hashes and `storeCampaignOrder`. Review the artwork,
 localized wording, and permission to use any third-party marks before submission.
+For a Store-only refresh, use `python scripts/marketing/Generate-MarketingAssets.py --windows-store-only`
+with the pinned image dependencies, then run `scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1`.
+
+Run `python scripts/release/windows/partner_center_screenshots.py --locale all` to validate
+the upload plan locally. Use `--locale de-DE`, `--locale fr-FR`, `--locale es-ES`, or
+`--locale en-US` to select a listing. With Store credentials, run the uploader with
+`--show-draft` to find the editable submission ID. With explicit authorization, use
+`--draft <submission-id> --apply` to stage the selected gallery in that draft.
+The uploader marks previous desktop screenshots for deletion and verifies the draft
+before uploading the new gallery. Store artwork is delivered separately from the MSIX,
+and submitting the draft requires a separate action.
 
 The illustrations depict sample workflows and synthetic accounts. Genuine screenshot
 candidates are under `artifacts/marketing/store/windows/screenshots/`. The icon-pack

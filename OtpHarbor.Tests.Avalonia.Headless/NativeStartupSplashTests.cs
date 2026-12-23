@@ -1,7 +1,9 @@
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FluentResults;
@@ -329,6 +331,60 @@ public sealed partial class NativeStartupSplashTests : IDisposable
 
     private static Grid Overlay(MainView view) => view.FindControl<Grid>("StartupLoadingOverlay")!;
 
+    [AvaloniaTheory]
+    [InlineData(360, 480)]
+    [InlineData(430, 640)]
+    public async Task MobileSupport_DisplaysTheSessionLogAndClearsItOnBack(int width, int height)
+    {
+        var reader = new SessionLogTestReader();
+        var context = CreateContext(culture: "fr", sessionLogReader: reader);
+        var view = CreateView(context.Model);
+        var window = new Window
+        {
+            Width = width, Height = height, Content = view,
+            RequestedThemeVariant = width == 360 ? ThemeVariant.Light : ThemeVariant.Dark
+        };
+        try
+        {
+            await context.Model.InitializeAsync();
+            window.Show();
+            await context.Model.ShowSettingsAsync();
+            context.Model.ShowMiscSettingsCommand.Execute(null);
+            window.UpdateLayout();
+
+            var panel = view.GetVisualDescendants().OfType<SessionLogPanel>().Single();
+            var expander = panel.FindControl<Expander>("SessionLogExpander")!;
+            var title = panel.FindControl<TextBlock>("SessionLogHeaderTitle")!;
+            var description = panel.FindControl<TextBlock>("SessionLogHeaderDescription")!;
+            var header = expander.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "ExpanderHeader");
+            Assert.Equal("Journal de la session en cours", title.Text);
+            Assert.Equal("Consultez les dernières entrées du journal de cette session de l’application.", description.Text);
+            Assert.True(header.Bounds.Height >= 56);
+            Assert.InRange(description.Bounds.Right, 1, header.Bounds.Width);
+            expander.SetCurrentValue(Expander.IsExpandedProperty, true);
+            window.UpdateLayout();
+            Assert.True(header.IsChecked);
+            var output = panel.FindControl<SelectableTextBlock>("SessionLogOutput")!;
+            Assert.Equal(reader.Snapshot.Text, output.Text);
+
+            reader.Snapshot = new("app20261223.log", string.Join('\n', Enumerable.Repeat(new string('x', 240), 30)));
+            var reload = panel.FindControl<Button>("ReloadSessionLogButton")!;
+            reload.Command!.Execute(null);
+            window.UpdateLayout();
+            Assert.Equal(reader.Snapshot.Text, output.Text);
+            Assert.True(reload.Bounds.Height >= 44);
+            Assert.InRange(panel.Bounds.Width, 1, width);
+            Assert.InRange(output.Bounds.Right, 1, panel.Bounds.Width);
+            var scroll = panel.FindControl<ScrollViewer>("SessionLogScroll")!;
+            Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
+
+            await context.Model.NavigateBackAsync();
+            Assert.False(context.Model.SessionLog!.IsExpanded);
+            Assert.Empty(context.Model.SessionLog.LogText);
+        }
+        finally { window.Close(); }
+    }
+
     private static AccountListSnapshot CreateSnapshot() => new(
         Enumerable.Range(0, 40).Select(index => new AccountListSnapshotItem(
             Guid.NewGuid(), $"Synthetic {index:D2}", "", 30, false, [],
@@ -340,7 +396,7 @@ public sealed partial class NativeStartupSplashTests : IDisposable
         Mock<IAccountImportService>? imports = null, IMobileQrScanner? qrScanner = null,
         IQrPayloadValidator? qrValidator = null, IQrAccountImportService? qrImport = null,
         IMobileAccountLayoutPreference? accountLayoutPreference = null, IAppearanceSettingsService? appearance = null,
-        IPasswordValidationService? passwordValidation = null)
+        IPasswordValidationService? passwordValidation = null, ISessionLogReader? sessionLogReader = null)
     {
         var state = new AuthorizationState();
         state.SetConfiguration(configured, method);
@@ -363,7 +419,7 @@ public sealed partial class NativeStartupSplashTests : IDisposable
             documents?.Object ?? Mock.Of<IMobileDocumentService>(), exports?.Object ?? Mock.Of<IExportService>(), imports?.Object ?? Mock.Of<IAccountImportService>(),
             settings.Object, Mock.Of<IPlatformApplicationPaths>(), new MobileStringCatalog(CultureInfo.GetCultureInfo(culture)),
             TimeProvider.System, accountListSnapshots: snapshots.Object, accountLayoutPreference: accountLayoutPreference,
-            appearanceSettingsService: appearance);
+            appearanceSettingsService: appearance, sessionLogReader: sessionLogReader);
         model.DeferAutomaticBiometricUnlockUntilStartupSurfaceReady();
         _models.Add(model);
         return new Context(model, state, authorization, settings, preferences, snapshots);
