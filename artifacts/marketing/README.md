@@ -27,9 +27,9 @@ The existing `Capture-Desktop.ps1` and `Capture-Android.ps1` remain available as
 
 Run `./scripts/marketing/Create-RequestedComposites.ps1` to recreate the four scanner composites and two transparent prompt cutouts. The QR generator encodes exactly `https://legends.github.io/otp-harbor/` and decodes all four results as a check. These are **designed composites**, not genuine camera views or Store screenshots. The transparent cutouts preserve the original Windows Security prompt pixels, while removing the surrounding loading window. The full resolution source stays under `source/`. The Desktop scanner displays a third-party authenticator name, and the Windows Security prompt carries OS branding; both conflict with the fictional-only marketing rule and are **review-only assets**, excluded from published galleries. The Android scanner composites also need manual review before use.
 
-The website gallery opens with the eight English Windows Store illustrations in submission order, beginning with the Light and Dark comparison used for the desktop hero. `Generate-WebsiteShowcase.py` derives previews and pixel-identical full-size WebPs from those illustrations. On Android it builds four cards per theme from the app captures. The account list, Settings, and scanner were refreshed from a Debug build running with synthetic data on an isolated Android 14 emulator. The Android scanner marketing cards identify the overlaid demonstration code with a `GITHUB DEMO QR` badge. Android also retains the theme selector.
+The website gallery opens with the eight English Windows Store illustrations in submission order, beginning with the Light and Dark comparison. `Generate-WebsiteShowcase.py` derives previews and pixel-identical full-size WebPs from those illustrations. On Android it builds four cards per theme from the app captures. The account list, Settings, and scanner were refreshed from a Debug build running with synthetic data on an isolated Android 14 emulator. The Android scanner marketing cards identify the overlaid demonstration code with a `GITHUB DEMO QR` badge. Android also retains the theme selector.
 
-Pages loads `website/gallery.json` and the optimized gallery images only after `manifest.json` says `approved for website publication`. The desktop hero and social metadata use the Light and Dark artwork. The published AppStream screenshot URL remains available for earlier release tags.
+Pages loads `website/gallery.json` and the optimized gallery images only after `manifest.json` says `approved for website publication`. The desktop hero shows the original English light and dark demo captures side by side. Social metadata uses the Store Light and Dark artwork. The published AppStream screenshot URL remains available for earlier release tags.
 
 For a private approval preview, run `./scripts/marketing/Publish-LocalPreview.ps1`. It validates the assets, assembles the same static site into ignored `artifacts/website/`, includes the candidate gallery locally, and starts a server bound to `127.0.0.1:8765`. Review both `http://127.0.0.1:8765/` and `http://127.0.0.1:8765/android/`. The Android page defaults to genuine Dark captures, with a Light switch and keyboard-accessible enlarged viewing. This local preview does not alter the public Pages approval gate or publish any release.
 
@@ -116,7 +116,9 @@ are supported. GitHub sanitizes those styles and uses its own themed table
 background and spacing. No separate bordered screenshot files are generated.
 
 Gallery schema version 2 separates `preview` and `full` assets. Cards and the
-build-selected hero use 1200 × 675 previews. The 16 full-size images are lossless
+Android hero use 1200 × 675 previews. The desktop hero uses 760 × 1286 native
+captures and limits each to 360 CSS pixels so neither is upscaled at 2× display
+density. The 16 full-size images are lossless
 WebPs in `website/optimized/zoom/`, with the source PNGs alongside them. Desktop
 uses the native 1672 × 941 Store artwork. Android frames are rendered at up to
 3840 × 2160, with the original capture size limiting the scale of the app UI.

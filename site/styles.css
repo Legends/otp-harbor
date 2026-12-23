@@ -45,6 +45,28 @@ a.button:hover, a.button:focus-visible { transform: translateY(-1px); filter: br
 .product-shot img { display: block; width: 100%; height: auto; border-radius: 9px; }
 .product-shot.is-framed { padding: 0; border: 0; background: transparent; border-radius: 18px; overflow: hidden; }
 .product-shot.is-framed img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 18px; }
+.product-shot.desktop-hero {
+  padding: clamp(18px, 4vw, 42px);
+  background: radial-gradient(ellipse at 68% 115%, #1679c9 0%, transparent 58%),
+    radial-gradient(ellipse at 100% 10%, #33247d 0%, transparent 56%), #091c46;
+}
+.desktop-hero-caption {
+  margin-bottom: clamp(14px, 3vw, 28px);
+  font-size: clamp(1.45rem, 3.8vw, 2.85rem);
+  font-weight: 750;
+  line-height: 1.1;
+  text-align: center;
+}
+.desktop-hero-captures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 360px));
+  justify-content: center;
+  gap: clamp(12px, 3vw, 36px);
+}
+.product-shot.desktop-hero .desktop-hero-captures img {
+  border-radius: clamp(5px, 1vw, 10px);
+  box-shadow: 0 12px 30px rgb(3 12 35 / 45%);
+}
 .showcase { margin: 30px 0 110px; scroll-margin-top: 30px; }
 .showcase[hidden] { display: none; }
 .showcase-intro { color: var(--muted); max-width: 720px; }
