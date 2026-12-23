@@ -190,6 +190,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(compactLogControls ? 1 : 0, Grid.GetRow(picker));
                 Assert.Equal(compactLogControls ? 2 : 1, Grid.GetRow(email));
                 Assert.Equal(compactLogControls ? 3 : 1, Grid.GetRow(folder));
+                Assert.Equal(compactLogControls ? HorizontalAlignment.Stretch : HorizontalAlignment.Left, email.HorizontalAlignment);
                 if (compactLogControls)
                     Assert.True(folder.Bounds.Y >= email.Bounds.Bottom);
                 else
