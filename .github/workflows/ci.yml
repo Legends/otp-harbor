@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       flatpak-affected: ${{ steps.scope.outputs.flatpak }}
+      website-only: ${{ steps.scope.outputs.website-only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,20 +43,48 @@ jobs:
             packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'scripts/testing/linux/*Flatpak*.sh' \
             OtpHarbor.UI.Avalonia.Desktop OtpHarbor.Platform.Linux OtpHarbor.Camera.OpenCv)
           if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
+          # Use the policy from the base so this PR cannot change how it is classified.
+          website_only=false
+          if scope_policy=$(git show HEAD^1:scripts/validation/website_pr_scope.py 2>/dev/null); then
+            website_only=$(printf '%s\n' "$scope_policy" | python3 -)
+          fi
+          printf 'website-only=%s\n' "$website_only" >> "$GITHUB_OUTPUT"
 
   build-test:
     needs: version-consistency
-    runs-on: windows-latest
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.version-consistency.outputs.website-only == 'true' && 'ubuntu-latest' || 'windows-latest' }}
     steps:
+      - name: Require successful version and scope checks
+        if: needs.version-consistency.result != 'success'
+        shell: pwsh
+        run: throw 'Version and scope checks must succeed before validation.'
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Validate website and marketing
+        if: needs.version-consistency.outputs.website-only == 'true'
+        uses: ./.github/actions/validate-website
+
+      - name: Validate website workflow, brand assets, and Store packaging policy
+        if: needs.version-consistency.outputs.website-only == 'true'
+        shell: pwsh
+        run: |
+          python -m unittest discover -s scripts/validation -p test_workflow_rationalization.py
+          if ($LASTEXITCODE -ne 0) { throw 'Workflow regression tests failed.' }
+          ./scripts/validation/Test-BrandAssetPolicy.ps1
+          ./scripts/validation/Test-MicrosoftStorePackaging.ps1
+
       - name: Validate application and packaging policy
+        if: needs.version-consistency.outputs.website-only != 'true'
         uses: ./.github/actions/validate-application
 
   platform-validation:
     needs: version-consistency
+    if: needs.version-consistency.outputs.website-only != 'true'
     uses: ./.github/workflows/reusable-validation.yml
     with:
       include_unit: false
