@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using TOTP.Core.Platform;
 using TOTP.Infrastructure.Services;
 using TOTP.Platform.Linux;
@@ -72,6 +73,16 @@ public sealed class SingleInstanceTransportTests
             using (var primary = CreateCoordinator())
             {
                 Assert.Equal(SingleInstanceOutcome.Primary, primary.Start(request));
+
+                var startInfo = new ProcessStartInfo("setsid")
+                {
+                    ArgumentList = { "--wait", "flock", "--nonblock", directory.FullName, "true" }
+                };
+                using var separateSession = Process.Start(startInfo)!;
+                await separateSession.WaitForExitAsync(TestContext.Current.CancellationToken)
+                    .WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+                Assert.Equal(1, separateSession.ExitCode);
+
                 using (var earlyLaunch = CreateCoordinator())
                     Assert.Equal(SingleInstanceOutcome.ActivationFailed, earlyLaunch.Start(request));
 
