@@ -34,6 +34,7 @@ See the [GitHub Actions workflow reference](../GITHUB_ACTIONS_WORKFLOWS.md) for 
 | `.github/actions/validate-application/action.yml` | Shared compilation, policy/localization/vulnerability checks, filtered PR or full tests, actual TRX evidence |
 | `reusable-validation.yml` | Reusable full validation, Android NativeAOT, Unix security, three-platform UI/native/package probes, explicit aggregate gate |
 | `security-audit.yml` | Existing actionlint, dependency review, CodeQL capability detection, secret and dependency scans; reusable for releases |
+| `prepare-desktop-appstream.yml` | Start desktop or combined releases by preparing AppStream and dispatching after its PR merges |
 | `release.yml` | Resolve one source, independent versions, selected preparation, candidate inventory/attestation and independent channel promotion |
 | `reusable-desktop-package.yml` | Existing version-specific Windows/Linux preparation and Store MSIX from the validated Windows payload |
 | `reusable-android-package.yml` | Existing permanent identity, NativeAOT universal APK and pinned production certificate; protected signing credentials |
@@ -54,23 +55,26 @@ The existing required-check configuration was read on
 
 ## Release commands
 
-Start production releases by manually running **Release OTP Harbor** from `master`
-after configuring the production prerequisites below. In GitHub Actions, select
-**Run workflow** and use the inputs from the matching command. Keep `mode=approval`
-and `prepare_bridge=false` for an ordinary release. Approve the protected promotion
-jobs after testing and candidate preparation complete. [Release OTP Harbor](https://github.com/Legends/otp-harbor/actions/workflows/release.yml)
+Start releases from `master` after configuring the prerequisites below. For
+desktop or combined releases, run **Start desktop release** and merge the
+AppStream PR it opens. The merge starts **Release OTP Harbor** in approval mode.
+For Android-only and validation runs, use **Release OTP Harbor** directly.
+Approve protected promotion after candidate preparation and testing complete.
+[Start desktop release](https://github.com/Legends/otp-harbor/actions/workflows/prepare-desktop-appstream.yml)
+[Release OTP Harbor](https://github.com/Legends/otp-harbor/actions/workflows/release.yml)
 
 ### Windows and Linux
 
 ```powershell
-gh workflow run release.yml --repo Legends/otp-harbor --ref master -f scope=desktop -f desktop_version=auto -f mode=approval -f store_action=prepare
+gh workflow run prepare-desktop-appstream.yml --repo Legends/otp-harbor --ref master -f scope=desktop -f desktop_version=auto
 ```
 
 After approval, the workflow publishes the Linux release on GitHub. Download the
 `otp-harbor-microsoft-store-<release-version>` artifact from the run for manual
-Windows submission in Partner Center. If the Store API is provisioned, use
-`store_action=submit` to submit the MSIX after Store approval.
-Store certification can continue after the release workflow finishes.
+Windows submission in Partner Center. For release-time API submission, merge the
+matching AppStream entry through an ordinary PR and run **Release OTP Harbor**
+directly with the explicit desktop version and `store_action=submit`. The Store
+API must be provisioned and requires separate approval.
 [Microsoft Store submission](MICROSOFT_STORE.md)
 
 ### Android only
@@ -87,11 +91,11 @@ separately, wait for the desktop workflow to finish before dispatching Android.
 ### Windows, Linux, and Android together
 
 ```powershell
-gh workflow run release.yml --repo Legends/otp-harbor --ref master -f scope=all -f desktop_version=auto -f android_version=auto -f mode=approval -f store_action=prepare
+gh workflow run prepare-desktop-appstream.yml --repo Legends/otp-harbor --ref master -f scope=all -f desktop_version=auto
 ```
 
-`scope=all` builds both release families from the same commit, with independent
-desktop and Android versions.
+`scope=all` builds both release families from the same commit. The downstream
+release selects the next Android version independently at dispatch.
 
 ### Validation only
 
@@ -137,19 +141,20 @@ security pass or authorize production promotion.
 
 ### Prepare desktop AppStream metadata
 
-Before a desktop or combined production release, run **Prepare desktop release
-AppStream metadata** on `master`. Choose `auto` to resolve the next patch using
-the production desktop version rules, or enter an explicit version. The workflow
-opens a PR with the AppStream release entry, dated in UTC and linked to the
-planned GitHub tag. Merge the PR through the usual checks. Then dispatch **Release
-OTP Harbor** on the updated `master` with the desktop version shown in the summary.
+**Start desktop release** uses the production desktop version rules to select
+the next patch or validate an explicit version. It opens an AppStream-only PR
+with the UTC date and planned release URL. After the usual checks and review,
+merge the PR. The workflow verifies the merged file and automatically dispatches
+**Release OTP Harbor** with the prepared version and chosen scope. If `master`
+already has the exact entry, the starter can dispatch in the initial run.
 
-Preparation uses the protected public metadata environment and creates no release
-or version reservation. Production planning rejects a missing or mismatched
-entry before reserving either version. If another run occupies the planned version
-before dispatch, prepare and merge the new planned entry first. Android-only
-publication, diagnostic validation, and recovery from retained candidates use
-their existing paths.
+Preparation uses the protected public metadata environment. The handoff can
+dispatch the release workflow, which reserves versions and runs its existing
+approval gates. Production planning validates the AppStream entry at the actual
+dispatch commit on `master` before reserving either version. If another run
+occupies the version before dispatch, start a new preparation request. If only
+the handoff fails, rerun it before the version is reserved. Resume a retained
+candidate through the existing recovery workflow.
 
 ## Candidate and authorization boundary
 

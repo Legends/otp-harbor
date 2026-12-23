@@ -76,9 +76,10 @@ jobs:
         if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
         env:
           DESKTOP_TAG: ${{ steps.resolve.outputs.desktop_tag }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
         run: |
           if ! python scripts/release/shared/release_appstream.py --plan release-plan.json; then
-            echo "::error::Prepare the AppStream entry for $DESKTOP_TAG with prepare-desktop-appstream.yml, merge its PR to master, and dispatch from the updated master."
+            echo "::error::Run Start desktop release on master with scope=$RELEASE_SCOPE and desktop_version=${DESKTOP_TAG#v}. Merging its AppStream PR dispatches the release."
             exit 1
           fi
       - name: Reserve candidate versions in immutable workflow evidence

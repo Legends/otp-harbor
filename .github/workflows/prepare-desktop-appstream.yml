@@ -1,16 +1,25 @@
-name: Prepare desktop release AppStream metadata
+name: Start desktop release
 
 on:
   workflow_dispatch:
     inputs:
+      scope:
+        type: choice
+        options: [desktop, all]
+        default: desktop
+        description: Desktop only or desktop and Android
       desktop_version:
         type: string
         default: auto
         description: Next desktop patch or explicit X.Y.Z
+  pull_request:
+    branches: [master]
+    types: [closed]
+    paths:
+      - packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: prepare-desktop-appstream
@@ -18,10 +27,16 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master'
+    if: github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: public-release-metadata
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      desktop_tag: ${{ steps.resolve.outputs.desktop_tag }}
+      changed: ${{ steps.appstream.outputs.changed }}
     env:
       METAINFO: packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
     steps:
@@ -46,6 +61,7 @@ jobs:
           python scripts/release/shared/release_appstream.py --plan release-plan.json --prepare
           if git diff --quiet -- "$METAINFO"; then
             echo 'AppStream already matches the planned desktop version on master.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           sudo apt-get update -qq
@@ -57,11 +73,12 @@ jobs:
         if: steps.appstream.outputs.changed == 'true'
         env:
           DESKTOP_TAG: ${{ steps.resolve.outputs.desktop_tag }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           set -euo pipefail
           : "${GH_TOKEN:?The public-release-metadata credential is required to open the AppStream PR.}"
-          branch="automation/desktop-appstream-$DESKTOP_TAG"
+          branch="automation/desktop-release/$RELEASE_SCOPE/$DESKTOP_TAG"
           url=$(gh pr list --repo "$GITHUB_REPOSITORY" --base master --head "$branch" \
             --json url,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].url // empty')
           if [[ -z "$url" ]]; then
@@ -90,7 +107,36 @@ jobs:
             esac
             url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$branch" \
               --title "Prepare AppStream for desktop $DESKTOP_TAG" \
-              --body "Record the AppStream entry in the source commit before desktop $DESKTOP_TAG is packaged and tagged.")
+              --body "Merging this AppStream-only PR starts the $RELEASE_SCOPE release for desktop $DESKTOP_TAG in approval mode.")
           fi
-          printf 'AppStream PR for desktop %s: %s\n\nAfter it merges, dispatch release.yml on master with desktop_version=%s.\n' \
-            "$DESKTOP_TAG" "$url" "${DESKTOP_TAG#v}" >> "$GITHUB_STEP_SUMMARY"
+          printf 'AppStream PR for desktop %s: %s\n\nMerging the PR starts the %s release in approval mode.\n' \
+            "$DESKTOP_TAG" "$url" "$RELEASE_SCOPE" >> "$GITHUB_STEP_SUMMARY"
+
+  start_release:
+    needs: prepare
+    if: >-
+      !cancelled() && github.repository == 'Legends/otp-harbor' && github.ref == 'refs/heads/master' &&
+      ((github.event_name == 'workflow_dispatch' && needs.prepare.result == 'success' && needs.prepare.outputs.changed == 'false') ||
+       (github.event_name == 'pull_request' && github.event.pull_request.merged == true &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        startsWith(github.head_ref, 'automation/desktop-release/')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merge_commit_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - name: Verify the source and dispatch the protected release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESKTOP_TAG: ${{ needs.prepare.outputs.desktop_tag }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
+        run: python scripts/release/shared/dispatch_appstream_release.py

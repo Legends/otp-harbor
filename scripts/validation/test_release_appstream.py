@@ -1,15 +1,18 @@
 from datetime import date
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / 'scripts/release/shared'
 sys.path.insert(0, str(TOOLS))
+import dispatch_appstream_release as handoff
 import release_appstream as appstream
 
 
@@ -88,6 +91,112 @@ class AppStreamReleaseTests(unittest.TestCase):
         self.assertIn('gh pr create', prepare)
         self.assertNotIn('HEAD:master', prepare)
         self.assertNotIn('uses: ./.github/workflows/reusable-promote.yml', prepare)
+        launch = prepare.split('  start_release:', 1)[1]
+        self.assertIn("needs.prepare.outputs.changed == 'false'", launch)
+        self.assertIn('github.event.pull_request.merged == true', launch)
+        self.assertIn('github.event.pull_request.head.repo.full_name == github.repository', launch)
+        self.assertIn('github.event.pull_request.merge_commit_sha', launch)
+        self.assertIn('GH_TOKEN: ${{ github.token }}', launch)
+        self.assertNotIn('secrets.', launch)
+
+
+class AppStreamHandoffTests(unittest.TestCase):
+    SOURCE = 'a' * 40
+
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(root)
+        appstream.METAINFO.parent.mkdir(parents=True)
+        appstream.METAINFO.write_text(HISTORY, encoding='utf-8')
+        self.summary = root / 'summary.md'
+        self.event = root / 'event.json'
+        self.environ = {'GITHUB_REPOSITORY': handoff.REPOSITORY, 'GITHUB_REF': 'refs/heads/master',
+                        'GITHUB_STEP_SUMMARY': str(self.summary), 'GITHUB_EVENT_PATH': str(self.event)}
+        self.files = [{'filename': appstream.METAINFO.as_posix(), 'status': 'modified'}]
+
+    def merge_event(self, *, action='closed', **overrides):
+        self.event.write_text(json.dumps({'action': action, 'pull_request': {
+            'number': 119, 'merged': True, 'merge_commit_sha': self.SOURCE, 'base': {'ref': 'master'},
+            'head': {'ref': f'{handoff.BRANCH_PREFIX}all/v{CURRENT}', 'repo': {'full_name': handoff.REPOSITORY}},
+            **overrides,
+        }}), encoding='utf-8')
+        return self.environ | {'GITHUB_EVENT_NAME': 'pull_request'}
+
+    def dispatch(self, environment, commands, *, files=None, source=SOURCE):
+        responses = {'gh': json.dumps([self.files if files is None else files]), 'git': source + '\n'}
+
+        def result(args, **options):
+            self.assertTrue(options['text'])
+            commands.append(args)
+            return responses[args[0]]
+
+        with patch.object(handoff.subprocess, 'check_output', side_effect=result), \
+             patch.object(handoff.subprocess, 'run', side_effect=lambda args, **_: commands.append(args)):
+            handoff.dispatch(environment)
+
+    def test_approval_mode_for_both_launch_paths(self):
+        for scope, environment in (
+            ('desktop', self.environ | {'GITHUB_EVENT_NAME': 'workflow_dispatch', 'RELEASE_SCOPE': 'desktop',
+                                       'DESKTOP_TAG': f'v{CURRENT}', 'GITHUB_SHA': self.SOURCE}),
+            ('all', self.merge_event()),
+        ):
+            with self.subTest(scope=scope):
+                commands = []
+                self.dispatch(environment, commands)
+                self.assertEqual(commands[-1], [
+                    'gh', 'workflow', 'run', 'release.yml', '--repo', handoff.REPOSITORY, '--ref', 'master',
+                    '-f', f'scope={scope}', '-f', f'desktop_version={CURRENT}', '-f', 'android_version=auto',
+                    '-f', 'mode=approval', '-f', 'store_action=prepare',
+                ])
+                if scope == 'all':
+                    self.assertIn(f'repos/{handoff.REPOSITORY}/pulls/119/files', commands[0])
+                self.assertIn(f'Started the {scope} release', self.summary.read_text(encoding='utf-8'))
+
+    def test_rejects_unmerged_cross_repo_and_unrelated_branches(self):
+        for overrides in (
+            {'merged': False},
+            {'action': 'edited'},
+            {'base': {'ref': 'feature/review'}},
+            {'head': {'ref': f'{handoff.BRANCH_PREFIX}desktop/v{CURRENT}', 'repo': {'full_name': 'fork/otp-harbor'}}},
+            {'head': {'ref': 'docs/appstream', 'repo': {'full_name': handoff.REPOSITORY}}},
+        ):
+            with self.subTest(overrides=overrides):
+                commands = []
+                with self.assertRaises(ValueError):
+                    self.dispatch(self.merge_event(**overrides), commands)
+                self.assertEqual(commands, [])
+
+    def test_rejects_mobile_scope_and_android_tags(self):
+        for branch in (f'mobile/v{CURRENT}', f'all/android-v{CURRENT}'):
+            with self.subTest(branch=branch):
+                environment = self.merge_event(head={
+                    'ref': handoff.BRANCH_PREFIX + branch, 'repo': {'full_name': handoff.REPOSITORY},
+                })
+                commands = []
+                with self.assertRaisesRegex(ValueError, 'requires desktop or combined scope'):
+                    self.dispatch(environment, commands)
+                self.assertFalse(any(args[:3] == ['gh', 'workflow', 'run'] for args in commands))
+
+    def test_checks_only_appstream_changes_and_exact_merged_source_before_dispatch(self):
+        for options in (
+            {'files': self.files + [{'filename': '.github/workflows/release.yml', 'status': 'modified'}]},
+            {'source': 'b' * 40},
+        ):
+            with self.subTest(options=options):
+                commands = []
+                with self.assertRaises(ValueError):
+                    self.dispatch(self.merge_event(), commands, **options)
+                self.assertFalse(any(args[:3] == ['gh', 'workflow', 'run'] for args in commands))
+
+    def test_checks_the_planned_version_against_appstream_before_dispatch(self):
+        environment = self.merge_event(head={
+            'ref': f'{handoff.BRANCH_PREFIX}all/v{NEXT}', 'repo': {'full_name': handoff.REPOSITORY},
+        })
+        commands = []
+        with self.assertRaisesRegex(ValueError, 'planned desktop version is 3.0.14'):
+            self.dispatch(environment, commands)
+        self.assertFalse(any(args[:3] == ['gh', 'workflow', 'run'] for args in commands))
 
 
 if __name__ == '__main__':
