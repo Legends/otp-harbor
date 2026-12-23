@@ -29,6 +29,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.0.13" date="2026-12-23">
+      <description>
+        <p>Fixes single-instance activation across Linux sessions. Opening OTP Harbor again sends
+          an activation request to the existing instance.</p>
+      </description>
+      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.13</url>
+    </release>
     <release version="3.0.12" date="2026-12-22">
       <description>
         <p>Redesigns desktop onboarding and improves account imports and encrypted backup restoration.</p>
