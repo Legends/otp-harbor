@@ -65,15 +65,19 @@ def assemble(target):
     original = (target / 'index.html').read_bytes()
     assert not module.prepare(target, {'publicationStatus': 'review required'})
     assert original == (target / 'index.html').read_bytes(), 'Unapproved gallery changed HTML'
+    assert not (assets / 'desktop-hero').exists(), 'Unapproved desktop captures were copied'
     # An isolated fixture exercises the approved path without changing real approval metadata.
-    assert module.prepare(target, {'publicationStatus': 'approved for website publication'})
+    manifest = json.loads((ROOT / 'artifacts/marketing/manifest.json').read_text(encoding='utf-8'))
+    manifest['publicationStatus'] = 'approved for website publication'
+    assert module.prepare(target, manifest)
     html = (target / 'index.html').read_text(encoding='utf-8')
     assert 'content="https://legends.github.io/otp-harbor/assets/otp-harbor-totp-authenticator-windows.png"' in html
     assert 'id="android-campaign-legacy"' not in (target / 'android/index.html').read_text(encoding='utf-8')
 
 
-def new_page(browser, width=1440, policy=None, idle=True):
-    page = browser.new_page(viewport={'width': width, 'height': 1000}, reduced_motion='reduce')
+def new_page(browser, width=1440, policy=None, idle=True, device_scale_factor=1):
+    page = browser.new_page(viewport={'width': width, 'height': 1000}, reduced_motion='reduce',
+                            device_scale_factor=device_scale_factor)
     page.add_init_script(INSTRUMENT)
     if policy:
         page.add_init_script('Object.defineProperty(navigator,"connection",{value:' + json.dumps(policy) + '});')
@@ -104,10 +108,25 @@ def wait_for_routes(page, routes, count):
     raise AssertionError(f'Expected {count} intercepted image requests, got {len(routes)}')
 
 
+def desktop_hero_captures(page):
+    captures = page.locator('.desktop-hero-captures img')
+    assert captures.count() == 2
+    for theme, image in zip(('light', 'dark'), captures.all(), strict=True):
+        assert image.get_attribute('src') == f'assets/desktop-hero/accounts-{theme}.png'
+        assert image.evaluate('''async img => {
+            await img.decode();
+            const bounds = img.getBoundingClientRect();
+            return img.complete && img.naturalWidth === 760 && img.naturalHeight === 1286
+                && bounds.width > 0 && bounds.width * devicePixelRatio <= img.naturalWidth
+                && bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth;
+        }'''), f'The {theme} desktop capture is missing, clipped, or upscaled'
+
+
 def desktop(page, url, report):
     requests = []
     page.on('request', lambda req: requests.append(req.url))
     loaded(page, url)
+    desktop_hero_captures(page)
     # All previews, including initially lazy bottom cards, prepare after critical load.
     page.wait_for_function('galleryTest.decode.filter(e=>e.src.includes("/previews/")).length>=16')
     page.locator('#showcase').scroll_into_view_if_needed()
@@ -134,7 +153,9 @@ def desktop(page, url, report):
     assert max(paint_timings) < 100, paint_timings
     assert page.evaluate('''() => { const full=performance.getEntriesByType('resource').filter(e=>e.name.includes('/zoom/')); return full.every(e=>e.startTime>=performance.getEntriesByType('navigation')[0].loadEventEnd); }'''), 'Full-size preparation competed with critical load'
     assert not any('/assets/otp-harbor-totp-authenticator-windows.png' in request for request in requests), 'Fallback hero downloaded'
-    assert len([request for request in requests if '/previews/desktop/campaign/light-dark.webp' in request]) == 1, 'Hero downloaded twice'
+    for theme in ('light', 'dark'):
+        assert len([request for request in requests if f'/desktop-hero/accounts-{theme}.png' in request]) == 1
+    assert len([request for request in requests if '/previews/desktop/campaign/light-dark.webp' in request]) == 1
     assert page.evaluate('''() => {
         const loaded=performance.getEntriesByType('navigation')[0].loadEventEnd;
         return performance.getEntriesByType('resource').filter(e=>e.name.includes('/previews/')&&!e.name.includes('/desktop/campaign/')).every(e=>e.startTime>=loaded);
@@ -142,16 +163,17 @@ def desktop(page, url, report):
     report['desktop'] = page.evaluate('({lcp: galleryTest.lcp, load:performance.getEntriesByType("navigation")[0].loadEventEnd, images:performance.getEntriesByType("resource").filter(e=>/\\.(png|webp)$/.test(e.name)).map(e=>({url:new URL(e.name).pathname,bytes:e.transferSize,duration:e.duration})), decode:galleryTest.decode, switch_ms:performance.getEntriesByName("gallery-switch").map(e=>e.duration)})')
     report['desktop']['paint_switch_ms'] = paint_timings
     page.screenshot(path=str(ROOT / '.codex/gallery-perf/desktop-after.png')) if (ROOT / '.codex/gallery-perf').exists() else None
-    report['desktop']['checks'] = '3 groups, 12 cached switches, no requests/redecode, reused DOM, keyboard/full-size dialog, no duplicate hero'
+    report['desktop']['checks'] = 'native 2× hero captures, 3 groups, 12 cached switches, no requests/redecode, reused DOM, keyboard/full-size dialog'
 
 
 def constrained(browser, url, report):
     results = []
     for width, connection, budget, idle in [(360, {'saveData': True, 'effectiveType': '4g'}, 0, True), (430, {'saveData': False, 'effectiveType': '2g'}, 0, True), (390, {'saveData': False, 'effectiveType': '3g'}, 2, True), (430, {'saveData': False, 'effectiveType': '4g'}, 4, True), (600, {'saveData': False, 'effectiveType': '4g'}, 4, False)]:
-        page = new_page(browser, width, connection, idle)
+        page = new_page(browser, width, connection, idle, device_scale_factor=2)
         requests = []
         page.on('request', lambda req: requests.append(req.url))
         loaded(page, url)
+        desktop_hero_captures(page)
         page.wait_for_timeout(1200)
         alternate = [request for request in requests if '/previews/' in request and '/desktop/campaign/' not in request]
         assert len(alternate) <= budget, (width, alternate)
@@ -743,7 +765,7 @@ def main():
                 if not executable:
                     executable = next((str(path) for path in (Path('C:/Program Files/Google/Chrome/Application/chrome.exe'), Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe')) if path.is_file()), None)
                 browser = playwright.chromium.launch(headless=True, executable_path=executable)
-                page = new_page(browser)
+                page = new_page(browser, device_scale_factor=2)
                 desktop(page, url, report)
                 page.close()
                 constrained(browser, url, report)
