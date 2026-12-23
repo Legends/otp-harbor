@@ -19,6 +19,9 @@ public static class LoggingConfigurator
     private const string LogOutputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}";
     private static readonly SensitiveDataRedactionEnricher RedactionEnricher = new();
     private static readonly RedactingTextFormatter RedactingTextFormatter = new(LogOutputTemplate);
+    private static readonly SessionLogFile SessionLog = new();
+
+    public static ISessionLogReader SessionLogReader => SessionLog;
 
     // Allows other services to check if the user is forcing a specific log level
     public static AppLogLevel? ManualOverrideLevel { get; private set; }
@@ -73,7 +76,7 @@ public static class LoggingConfigurator
                 RedactingTextFormatter,
                 applicationPaths.LogFilePath,
                 rollingInterval: RollingInterval.Day,
-                shared: true))
+                hooks: SessionLog))
             .CreateBootstrapLogger();
 
         if (ManualOverrideLevel.HasValue)
@@ -119,6 +122,13 @@ public static class LoggingConfigurator
     /// </summary>
     public static void Shutdown()
     {
-        Log.CloseAndFlush();
+        try
+        {
+            Log.CloseAndFlush();
+        }
+        finally
+        {
+            SessionLog.Dispose();
+        }
     }
 }

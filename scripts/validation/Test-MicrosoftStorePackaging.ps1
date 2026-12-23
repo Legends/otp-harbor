@@ -149,7 +149,6 @@ if (-not $packager.Contains('--locked-mode -p:NuGetLockFilePath=packages.store-w
 }
 
 foreach ($control in @(
-    "Where-Object { `$_ -match '^v\d+\.\d+\.\d+`$' }",
     'The source tree has uncommitted changes.',
     "-IdentityName 'Legends77.OTPHarbor'",
     "-Publisher 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9'",
@@ -161,6 +160,81 @@ foreach ($control in @(
 )) {
     if (-not $currentSourcePackager.Contains($control, [StringComparison]::Ordinal)) {
         throw "The current-source Store wrapper is missing: $control"
+    }
+}
+
+if ($IsWindows) {
+    & {
+        $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+        $fixture = Join-Path $tempRoot "otp-store-wrapper-$([Guid]::NewGuid().ToString('N'))"
+        $releaseScripts = Join-Path $fixture 'scripts/release/windows'
+        New-Item -ItemType Directory -Path $releaseScripts | Out-Null
+        try {
+            $wrapperName = 'New-CurrentSourceMicrosoftStoreMsix.ps1'
+            Copy-Item -LiteralPath (Join-Path $repositoryRoot "scripts/release/windows/$wrapperName"), $versionResolver -Destination $releaseScripts
+            Set-Content -LiteralPath (Join-Path $fixture '.gitignore') -Value '/artifacts/'
+            Set-Content -LiteralPath (Join-Path $releaseScripts 'New-MicrosoftStoreMsix.ps1') -Value @'
+param($IdentityName, $Publisher, $PublisherDisplayName, $Version, $ProductVersion, $OutputDirectory)
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
+$output = [IO.Path]::GetFullPath($OutputDirectory, $root)
+New-Item -ItemType Directory -Path $output -Force | Out-Null
+$package = Join-Path $output 'test.msix'
+Set-Content -LiteralPath $package -Value $Version
+@{ package = 'test.msix'; sha256 = (Get-FileHash -LiteralPath $package).Hash.ToLowerInvariant() } |
+    ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'store-package.json')
+'@
+            & git -C $fixture init --quiet
+            if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the Store wrapper test checkout.' }
+            & git -C $fixture add -- .
+            if ($LASTEXITCODE -ne 0) { throw 'Could not stage the Store wrapper test checkout.' }
+            & git -C $fixture -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit --quiet -m initial
+            if ($LASTEXITCODE -ne 0) { throw 'Could not commit the Store wrapper test checkout.' }
+            & git -C $fixture tag v3.0.13
+            if ($LASTEXITCODE -ne 0) { throw 'Could not tag the Store wrapper test checkout.' }
+            & git -C $fixture -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit --quiet --allow-empty -m current
+            if ($LASTEXITCODE -ne 0) { throw 'Could not advance the Store wrapper test checkout.' }
+            $source = (& git -C $fixture rev-parse HEAD).Trim()
+
+            $lookup = @{ Tag = 'v3.0.13'; Requests = 0 }
+            function Invoke-RestMethod([string]$Uri, [int]$TimeoutSec) {
+                if ($Uri -cne 'https://api.github.com/repos/Legends/otp-harbor/releases/latest') {
+                    throw 'Unexpected release lookup URL.'
+                }
+                $lookup.Requests++
+                [pscustomobject]@{ tag_name = $lookup.Tag; draft = $false; prerelease = $false }
+            }
+
+            $wrapper = Join-Path $releaseScripts $wrapperName
+            $automatic = & $wrapper
+            if ($automatic.ReleaseTag -cne 'v3.0.13' -or $automatic.StoreVersion -cne '3.13.65535.0' -or
+                $automatic.SourceCommit -cne $source -or $automatic.MsixPath -cne (Join-Path $fixture 'artifacts/windows/release/v3.0.13/test.msix')) {
+                throw 'Default MSIX packaging must use the GitHub version and the current source in the versioned output folder.'
+            }
+            $overrideDirectory = Join-Path $fixture 'artifacts/windows/override'
+            $explicit = & $wrapper -ReleaseTag v3.1.0 -OutputDirectory $overrideDirectory
+            if ($lookup.Requests -ne 1 -or $explicit.StoreVersion -cne '3.1000.65535.0' -or
+                $explicit.MsixPath -cne (Join-Path $overrideDirectory 'test.msix')) {
+                throw 'An explicit version and absolute output override must work without calling GitHub.'
+            }
+            try {
+                & $wrapper -ReleaseTag v3.0.13 | Out-Null
+                throw 'An explicit existing release tag must identify the checkout.'
+            } catch {
+                if ($_.Exception.Message -notlike 'Release tag v3.0.13 does not point at the current commit *') { throw }
+            }
+            $lookup.Tag = 'android-v3.0.13'
+            try {
+                & $wrapper | Out-Null
+                throw 'An Android release must not supply a Windows package version.'
+            } catch {
+                if ($_.Exception.Message -notlike 'The latest GitHub release is not a stable OTP Harbor desktop release.*') { throw }
+            }
+        } finally {
+            $resolvedFixture = (Resolve-Path -LiteralPath $fixture).Path
+            if (-not $resolvedFixture.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase) -or
+                $resolvedFixture -cne $fixture) { throw 'Unexpected Store wrapper test checkout.' }
+            Remove-Item -LiteralPath $resolvedFixture -Recurse -Force
+        }
     }
 }
 
@@ -292,16 +366,14 @@ Assert-PngDimensions 'packaging/windows-store/assets/source/store-abstract-backg
 Assert-PngDimensions 'packaging/windows-store/assets/source/store-marketing-screenshot-background.png' 1672 941
 
 $expectedV3Campaign = @(
-    '02-dark-account-list.png',
-    '03-light-dark-themes.png',
-    '04-appearance-settings.png',
-    '05-account-actions.png',
-    '06-quick-unlock.png',
-    '07-qr-import.png',
-    '08-groups-favourites.png',
-    '09-icon-pack.png',
-    '10-backup-restore.png',
-    '11-import-formats.png'
+    '01-light-dark.png',
+    '02-account-import.png',
+    '03-backup.png',
+    '04-icon-pack-builder.png',
+    '05-settings.png',
+    '06-groups-favorites.png',
+    '07-app-lock.png',
+    '08-keyboard-shortcuts.png'
 )
 foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
     $submissionDirectory = Join-Path $repositoryRoot "packaging/windows-store/screenshots/$culture/marketing"
@@ -314,7 +386,7 @@ foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
     foreach ($marketingScreenshot in $expectedV3Campaign) {
         $relativeSubmission = "packaging/windows-store/screenshots/$culture/marketing/$marketingScreenshot"
         $generated = Join-Path $repositoryRoot "artifacts/marketing/store/windows/promotional/$culture/$marketingScreenshot"
-        Assert-PngDimensions $relativeSubmission 1920 1080
+        Assert-PngDimensions $relativeSubmission 1672 941
         if (-not (Test-Path -LiteralPath $generated -PathType Leaf)) {
             throw "Canonical generated Store campaign file is missing: $generated"
         }

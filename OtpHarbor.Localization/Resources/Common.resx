@@ -465,4 +465,11 @@ Keep an additional recovery copy in a separate safe location, and check that you
   <data name="VaultSetupIntro" xml:space="preserve"><value>Create a master password or restore an existing backup.</value></data>
   <data name="UnlockTitle" xml:space="preserve"><value>Unlock OTP Harbor</value></data>
   <data name="UnlockDescription" xml:space="preserve"><value>Enter your master password to open the encrypted local vault.</value></data>
+  <data name="SessionLogEmpty" xml:space="preserve"><value>No log entries are available for this session yet.</value></data>
+  <data name="SessionLogLoading" xml:space="preserve"><value>Reading the session log…</value></data>
+  <data name="SessionLogReadFailed" xml:space="preserve"><value>Could not read the session log. Try reloading.</value></data>
+  <data name="SessionLogReload" xml:space="preserve"><value>Reload</value></data>
+  <data name="SessionLogTitle" xml:space="preserve"><value>Current Session Log</value></data>
+  <data name="SessionLogDescription" xml:space="preserve"><value>View the latest log entries from this app session.</value></data>
+  <data name="SessionLogTruncated" xml:space="preserve"><value>Only the most recent part of the current log file is shown.</value></data>
 </root>

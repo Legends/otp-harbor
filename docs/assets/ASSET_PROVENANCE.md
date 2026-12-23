@@ -135,16 +135,22 @@ Final generation prompt:
 
 > Use case: ads-marketing. Asset type: reusable 16:9 Microsoft Store marketing screenshot backdrop for OTP Harbor. Preserve the reference image's deep navy, cyan, and violet visual identity, but create a new original campaign composition. Create a premium futuristic cybersecurity backdrop with a calm dark navy text zone across the left 42 percent and an illuminated dimensional product stage across the right 58 percent. Use restrained flowing cyan and violet light ribbons, subtle encrypted-data particles, soft depth, and a polished desktop-software launch aesthetic. Make the center and right suitable for compositing authentic app windows later. Keep an exact landscape 16:9 feel, clean hierarchy, generous safe margins, no critical detail at the edges, a darker upper-left for large white copy, and a brighter right-side halo behind future UI. Background only: no text, letters, numbers, logos, icons, shields, locks, fingerprints, QR codes, app UI, devices, monitors, phones, people, or watermarks.
 
-The v3 marketing generator at
-[`Generate-MarketingAssets.py`](../../scripts/marketing/Generate-MarketingAssets.py)
-deterministically composites the canonical icon, localized campaign copy, genuine v3 captures,
-documented QR/Windows Security composites, and project-owned onboarding illustrations onto that
-background. It creates ten 1920 x 1080 outputs for each supported Store locale (`en-US`, `de-DE`,
-`fr-FR`, and `es-ES`). `Sync-WindowsStoreSubmissionAssets.ps1` copies those 40 files byte-for-byte
-into `packaging/windows-store/screenshots`; Store validation compares every SHA-256 with the
-canonical generated file. The former v2 raw UI sources and five-slide generator were removed so
-they cannot be submitted accidentally. The generated screenshots are Store listing material and
-are not shipped inside the MSIX.
+The English gallery uses eight 1672 × 941 promotional illustrations supplied by the maintainer under `packaging/windows-store/assets/source/en-US-campaign/`. OpenAI's built-in image editor localized those references for German, French, and Spanish. The generator copies each locale's PNGs byte for byte and records the localized artwork and English reference hashes. The sync script verifies all 32 submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
+
+OpenAI’s built-in image generation tool created the backup and group diagrams using the Store backdrop as the palette reference.
+
+> Use case: ads-marketing. Asset type: background illustration for a professional desktop authenticator's Microsoft Store campaign. Use the reference image only for the deep navy background with cobalt and blue-cyan accents, muted indigo allowed sparingly. Draw an enterprise architecture schematic with clean planar geometry, measured thin linework, aligned lanes and a clear visual hierarchy. Make it look like modern software documentation art on a premium release page. Flat, sharp, and orthographic, with pin-sharp azure strokes and selected matte cobalt fills. Add a faint underlying drafting grid and a few very subtle right-angle traces on the right. Keep the upper and left 42 percent nearly solid navy, reserved for real text in later composition. Place the whole diagram within the right 56 percent, centered near 71 percent horizontally and 51 percent vertically. Create a wide 16:9 canvas. Contrast achieved with color and sharp edges. No 3D, perspective, glossy bevels, lighting effects, floating modeled objects, fabric ribbons, bloom, emoji, cartoon style, photography, mascots, screens, application windows, logos, text, letters, numerals or watermark.
+
+The other four cards use the group diagram as their reference for line, color, and composition.
+
+> Use case: ads-marketing. Create a 16:9 technical editorial illustration matching only the STYLE and COLORS of the supplied groups diagram. Its two panels are not a composition reference. Exactly its flat navy-on-cobalt vector drafting style, subtle right-side grid, thin crisp blue and cyan strokes, and very restrained matte fills. Leave the ENTIRE left 45 percent of the image solid deep midnight navy and absolutely empty for typesetting. Every diagram line and icon must be entirely between 48% and 95% of the width, and 16% and 84% of the height. Keep the diagram grouped and visually centered within that right-hand area. No neon glow effects, ribbons, stage, podium, gradient beams, 3D surfaces, reflections, perspectives, mascot, cartoony ornaments, UI window or typography. No readable text. Integrate with the reference visually so the two read as pages from one professionally designed visual system.
+
+- `app-lock` — Show four clean authentication symbols in a precise grouped layout. In the top row, one long rectangular outline contains a sequence of mask dots and a simple key outline, naturally reading as master password. In the lower row, one rectangular group frame holds exactly three equally weighted square cells. The first is a flat tiny keypad represented by nine dots arranged in 3 by 3. The second is a thin-line fingerprint contour. The third is a thin face-recognition scanner outline with framing brackets and a simple face oval contour, with no features or person. A very thin keyline separates the top password row from the three-method device group below. This grouping matters more than decoration. No text anywhere.
+- `account-import` — Show exactly three input rows feeding one account destination on the right, with precise orthogonal connector paths. Top input is a saved QR image represented by a rectangle with a folded image-file corner and a decorative unscannable pixel-matrix. Middle input is live QR scanning represented by four scan-frame corner brackets and a horizontal blue scan line over a different unscannable pixel motif. Bottom input is different authenticator export formats, represented by three overlapping small page outlines with clearly distinct folded corners and geometric line patterns. All three lines converge at a destination with a compact neatly aligned stack of account rows. Use no recognizable provider graphics. The three types must be visually distinct. No readable text or QR payload.
+- `settings` — Create a flat three-band technical schematic of real appearance options on the right. First band: side-by-side miniature abstract lists, one with three dense single rows and one with two taller double rows, depicting compact versus expanded account layout. Second band: two small stacked six-dot code rows with a terse on/off switch outline beside them, representing showing the next code. Third band: a small square pixel motif and a visibly larger square pixel motif linked by a horizontal dimension arrow, representing QR preview scaling. These are diagram symbols without application windows. Keep every band aligned, separated by subtle ruled lines and generous breathing room. No generated text anywhere.
+- `backup` — Show a direct, legible left-to-right transfer in the diagram area. At its left, draw an abstract application data source with three thin rows. In the middle, show one distinct blue document outline with a folded corner and tiny lock line symbol, positioned directly on a single straight arrow with a clear arrowhead moving to the right. At the destination show one larger outline of a secure local directory folder with a small closed lock badge and a reserved slot where the file will land. Make the direction and secure local folder obvious. No circular sync arrows, cloud, drive photo, servers, emergency symbols, or decorative emphasis. No text.
+- `groups-favorites` — Show exactly two separate abstract account-group containers with folder-tab headers, each containing two or three concise account row glyphs. Show ONE highlighted blue account row in transit between the two groups on a straight arrow pointing into the second group, unmistakably conveying reassigning it from the first group to the second. Include a small crisp outline star on one different stationary row to convey marking favorites. No mouse cursor, drag-and-drop gesture, screenshot, window chrome, headlines, or written labels. Use linework and differentiated cyan and muted periwinkle accents so the two groups and one transfer path stand apart.
+- `icon-pack-builder` — Show one easily recognizable vertical account list, made of four wide precisely aligned horizontal rows on the right, with no window frame. At left inside each row, a distinct crisp and fairly large original fictional brand tile is the dominant detail. Design four well differentiated abstract brand marks: a turquoise orbital mark, a periwinkle folded-ribbon monogram shape without letters, a muted emerald segmented hexagon, and a pale azure four-bar motif. Give the four tiles their own matte, restrained colored fills so the difference is obvious, while the list and background stay cobalt/navy. Each row also has two very subtle thin horizontal strokes suggesting the account issuer and detail, with no readable text or OTP digits. The result should read immediately as account rows with custom logos, in the same flat technical campaign style. No recognizable real-world marks, software window, text, or 3D. Use only the four rows, without a network map, shield, lock, cloud, connectors, or additional icons.
 
 ## Light and dark theme showcase draft
 
@@ -191,14 +197,11 @@ source of v3 publication assets.
 
 ## Microsoft Store screenshots
 
-The committed Store upload set under `packaging/windows-store/screenshots/<culture>/marketing`
-contains the 40 synchronized v3 campaign candidates generated from the canonical sources under
-`artifacts/marketing`. Each locale contains the same ten reviewed layouts, beginning with the Dark
-account list. The source captures use deterministic fictional accounts and project-owned geometric
-marks. Slides 08–11 are conceptual promotions built from project-owned onboarding artwork and must
-not be described as literal UI. `artifacts/marketing/manifest.json` records source and derivative
-hashes, crops, placements, locale, and publication status; automated validation does not replace
-the required full-resolution visual and trademark review.
+The review candidates in `packaging/windows-store/screenshots/<culture>/marketing` mirror the
+canonical campaign under `artifacts/marketing`. Each locale opens with an illustrated comparison
+of the light and dark account views. The remaining cards illustrate features and keyboard shortcuts.
+The manifest ties the localized artwork to its English references by hash.
+[Marketing manifest](../../artifacts/marketing/manifest.json)
 
 ## QR import test fixtures
 
@@ -258,6 +261,12 @@ account data. They are retained solely to exercise the offline Google Authentica
 | `scripts/release/windows/installer/InstallerBanner.bmp` | `7ba45f2c67dafb51e370d97cc31ac7555d986703ea1dcada4403b458108e8a58` |
 | `packaging/windows-store/assets/source/store-abstract-background.png` | `9a45a1d07a9b3912af600cd0156847117b2cf2f9367665cf5c439df8324eb102` |
 | `packaging/windows-store/assets/source/store-marketing-screenshot-background.png` | `2a08328ae20abe713330235b08071262ce00827838966cd474009a23b1e2bef4` |
+| `packaging/windows-store/assets/source/store-campaign-account-import.png` | `453ac2f699386234c70f97f3045d936f6293819adb77dd7606944798cd0528fd` |
+| `packaging/windows-store/assets/source/store-campaign-app-lock.png` | `05dc3ad07daad7bbcb80ca54fffa03e959750935f4509f621e3e7553a3f06c9f` |
+| `packaging/windows-store/assets/source/store-campaign-backup.png` | `c3936d24835603cda13363857c580263782fbdbe4948cf73a008714b728107aa` |
+| `packaging/windows-store/assets/source/store-campaign-groups-favorites.png` | `f01d7c52c08300984da6bd13ec96805ae4a8c07415c9d1dc3c6903f98a29a0d1` |
+| `packaging/windows-store/assets/source/store-campaign-icon-pack-builder.png` | `d69db0a0742b976d7fe3d25c7170dd3bb700c27dac3b9584c6ef3d1cb027e3e5` |
+| `packaging/windows-store/assets/source/store-campaign-settings.png` | `621d73b1c22526fe429bb455684de77a52458d5cb116cd149c6403049ea895cd` |
 | `packaging/windows-store/assets/store-super-hero-1920x1080.png` | `1df8efd083a88c7aaef390ec3b5c9774458aa8ff5db8055e188a737a30184a41` |
 | `packaging/windows-store/assets/store-poster-art-720x1080.png` | `ec5893f4574003d64376c18a720596a5a55ff3039d408e52c10665f04d93e65f` |
 | `packaging/windows-store/assets/store-box-art-1080x1080.png` | `243ea8dabc8371a18582aa451fb053b8235b679b670caffa5908350c904248f0` |

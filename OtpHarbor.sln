@@ -39,6 +39,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "root", "root", "{C344A2F9-1
 		AGENTS.md = AGENTS.md
 		.github\workflows\ci.yml = .github\workflows\ci.yml
 		global.json = global.json
+		packaging\flatpak\io.github.legends.otp-harbor.metainfo.xml = packaging\flatpak\io.github.legends.otp-harbor.metainfo.xml
+		packaging\flatpak\io.github.legends.otp-harbor.yml = packaging\flatpak\io.github.legends.otp-harbor.yml
 		readme.md = readme.md
 	EndProjectSection
 EndProject

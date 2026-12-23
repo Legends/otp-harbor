@@ -121,7 +121,7 @@ public sealed class DiagnosticsViewModel : INotifyPropertyChanged, IDisposable
                         snapshot.LogDirectoryConfigured ? AvaloniaStringKeys.Yes : AvaloniaStringKeys.No)));
             if (snapshot.StartupRecords.Count > 0)
             {
-                output.AppendLine(_localization.GetString(AvaloniaStringKeys.DiagnosticStartupStages));
+                output.AppendLine().AppendLine(_localization.GetString(AvaloniaStringKeys.DiagnosticStartupStages));
                 foreach (var record in snapshot.StartupRecords)
                 {
                     output.AppendLine(Localized(
@@ -138,7 +138,7 @@ public sealed class DiagnosticsViewModel : INotifyPropertyChanged, IDisposable
             if (_capabilities is not null)
             {
                 var capabilities = await _capabilities.CaptureAsync();
-                output.AppendLine(_localization.GetString(
+                output.AppendLine().AppendLine(_localization.GetString(
                     AvaloniaStringKeys.DiagnosticPlatformCapabilities));
                 foreach (var capability in capabilities)
                     output.AppendLine(Localized(

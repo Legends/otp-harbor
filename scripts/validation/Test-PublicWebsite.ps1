@@ -59,8 +59,8 @@ if (-not $pagesWorkflow.Contains('cp packaging/android/marketing/en-US/*.png art
 }
 if (-not $compactIndex.Contains('id="showcase"', [StringComparison]::Ordinal) -or
     -not $compactIndex.Contains('id="showcase-dialog"', [StringComparison]::Ordinal) -or
-    -not $compactIndex.Contains('src="gallery-runtime.js?v=4"', [StringComparison]::Ordinal) -or
-    -not $compactAndroidIndex.Contains('src="../gallery-runtime.js?v=4"', [StringComparison]::Ordinal) -or
+    -not $compactIndex.Contains('src="gallery-runtime.js?v=5"', [StringComparison]::Ordinal) -or
+    -not $compactAndroidIndex.Contains('src="../gallery-runtime.js?v=5"', [StringComparison]::Ordinal) -or
     -not $galleryScript.Contains("platform: 'desktop'", [StringComparison]::Ordinal) -or
     -not $pagesWorkflow.Contains('cp -R artifacts/marketing/website/optimized/. artifacts/website/assets/marketing/', [StringComparison]::Ordinal) -or
     -not $pagesWorkflow.Contains('Prepare-PublicGallery.py --output artifacts/website', [StringComparison]::Ordinal) -or
@@ -70,8 +70,8 @@ if (-not $compactIndex.Contains('id="showcase"', [StringComparison]::Ordinal) -o
 if (-not $compactIndex.Contains('id="showcase-platform-label">Platform</span>', [StringComparison]::Ordinal) -or
     -not $compactIndex.Contains('id="showcase-theme-label">Theme</span>', [StringComparison]::Ordinal) -or
     -not $compactIndex.Contains('data-gallery-platform="desktop" aria-pressed="true"', [StringComparison]::Ordinal) -or
-    -not $compactIndex.Contains('data-gallery-theme="dark" aria-pressed="true"', [StringComparison]::Ordinal)) {
-    throw 'Gallery controls must be labeled and default to Desktop Dark.'
+    -not $compactIndex.Contains('data-gallery-theme-control hidden', [StringComparison]::Ordinal)) {
+    throw 'Gallery controls must be labeled and start with the Desktop campaign selected.'
 }
 foreach ($feature in @('requestIdleCallback', "window.addEventListener('load'", 'image.decode()',
     "image.loading = 'lazy'", "record.status === 'ready'", "connection?.saveData", 'document.hidden',
@@ -85,7 +85,7 @@ if ($galleryRuntime -match 'hero\.src\s*=') {
 }
 Read-RequiredFile 'scripts/validation/test_gallery_browser.py' | Out-Null
 
-$preferredImageRelativePath = 'packaging/windows-store/screenshots/en-US/marketing/02-dark-account-list.png'
+$preferredImageRelativePath = 'artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png'
 $preferredImageUrl = 'https://legends.github.io/otp-harbor/assets/otp-harbor-totp-authenticator-windows.png'
 $preferredImagePath = Join-Path $repositoryRoot $preferredImageRelativePath
 if (-not (Test-Path -LiteralPath $preferredImagePath -PathType Leaf)) {
@@ -100,8 +100,8 @@ $preferredImageWidth = [BitConverter]::ToInt32(
     [byte[]]($preferredImageBytes[19], $preferredImageBytes[18], $preferredImageBytes[17], $preferredImageBytes[16]), 0)
 $preferredImageHeight = [BitConverter]::ToInt32(
     [byte[]]($preferredImageBytes[23], $preferredImageBytes[22], $preferredImageBytes[21], $preferredImageBytes[20]), 0)
-if ($preferredImageWidth -ne 1920 -or $preferredImageHeight -ne 1080) {
-    throw "The preferred search-preview image must be 1920x1080; found ${preferredImageWidth}x${preferredImageHeight}."
+if ($preferredImageWidth -ne 1672 -or $preferredImageHeight -ne 941) {
+    throw "The preferred search-preview image must match the Windows Store artwork at 1672x941; found ${preferredImageWidth}x${preferredImageHeight}."
 }
 
 foreach ($requiredText in @(

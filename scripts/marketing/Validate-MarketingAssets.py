@@ -3,9 +3,10 @@ import argparse, hashlib, json, re, sys, zipfile
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageOps, ImageStat
 import zxingcpp
-from scanner_marketing import desktop_demo_qr_bounds
+from scanner_marketing import android_demo_qr_bounds, desktop_demo_qr_bounds
 from screenshot_cleanup import rounded_alpha, clean_desktop
 from marketing_environment import require_pinned_dependencies
+import windows_store_campaign
 ROOT=Path(__file__).resolve().parents[2]/'artifacts/marketing'
 def normalized_text_sha256(path):
     text=path.read_text(encoding='utf-8').replace('\r\n','\n').replace('\r','\n')
@@ -56,6 +57,10 @@ if args.require_captures:
         for theme in ('light','dark'):
             assert (ROOT/'source'/platform/theme/'account-list.png').is_file(),f'Missing {platform} {theme} account list'
 for path in files:
+    if path.relative_to(ROOT).is_relative_to(windows_store_campaign.CAPTURE_ROOT):
+        with Image.open(path) as capture:
+            windows_store_campaign.assert_capture(capture, path)
+        continue
     assert path.parent.name in ('light','dark')
     assert path.parent.parent.name in ('desktop','android')
     with Image.open(path) as source_image:
@@ -81,6 +86,11 @@ app_icon=ROOT.parents[1]/'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.pn
 source_hashes.add(hashlib.sha256(app_icon.read_bytes()).hexdigest())
 campaign_background=ROOT.parents[1]/'packaging/windows-store/assets/source/store-marketing-screenshot-background.png'
 source_hashes.add(hashlib.sha256(campaign_background.read_bytes()).hexdigest())
+source_hashes.update(
+    file_sha256(ROOT.parents[1] / windows_store_campaign.artwork_path(culture, name))
+    for culture in windows_store_campaign.CAPTIONS
+    for name in windows_store_campaign.SCREEN_NAMES
+)
 android_background=ROOT.parents[1]/'packaging/android/marketing/source/android-marketing-background.png'
 source_hashes.add(hashlib.sha256(android_background.read_bytes()).hexdigest())
 onboarding_root=ROOT.parents[1]/'OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding'
@@ -114,7 +124,7 @@ for item in manifest['generated']:
         assert path.suffix=='.webp' and item['path'].startswith('website/optimized/previews/')
         with Image.open(path) as image, Image.open(full) as original:
             assert image.format=='WEBP' and image.size==(1200,675) and not image.getexif()
-            assert original.size==(1920,1080) and path.stat().st_size<full.stat().st_size
+            assert abs(original.width/original.height-16/9)<.002 and path.stat().st_size<full.stat().st_size
             expected=original.convert('RGB').resize(image.size,Image.Resampling.LANCZOS)
             # Catch accidental palette/resize/quality regressions, not just metadata drift.
             difference=ImageChops.difference(image.convert('RGB'),expected)
@@ -122,6 +132,10 @@ for item in manifest['generated']:
             if path.stem=='qr-scanning':
                 result=zxingcpp.read_barcode(image)
                 assert result and result.text=='https://github.com/Legends/otp-harbor',f'Preview QR cannot be scanned: {path}'
+    if item['kind']=='website-windows-store-campaign':
+        source=ROOT/item['sourcePath']
+        assert source.parent==ROOT/windows_store_campaign.OUTPUT_ROOT/'en-US'
+        assert item['sourceSha256']==[file_sha256(source)] and path.read_bytes()==source.read_bytes()
     if item['kind']=='cleaned-website-capture':
         capture=ROOT/item['sourcePath']
         left,top,right,bottom=item['sourceCrop']
@@ -143,7 +157,7 @@ for item in manifest['generated']:
             expected=original.crop((left,top,right,bottom)).convert('RGB')
             assert composite.size==expected.size
             if item['platform']=='android':
-                assert (x1,y1,x2,y2)==(305,950,915,1560) and art_bounds==(x1,y1,x2,y2)
+                assert (x1,y1,x2,y2)==art_bounds==android_demo_qr_bounds(expected.size)
             else:
                 assert (x1,y1,x2,y2)==art_bounds==desktop_demo_qr_bounds(expected.size)
             difference=ImageChops.difference(composite.convert('RGB'),expected)
@@ -207,50 +221,6 @@ for item in manifest['generated']:
         assert item['sourcePath']=='OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
         with Image.open(path) as image:
             assert image.size==(300,300) and image.mode=='RGBA',f'Invalid Store app icon: {path}'
-    if item['kind']=='designed-store-campaign':
-        assert item['path'].startswith('store/windows/promotional/') and path.suffix.lower()=='.png'
-        assert item['locale'] in ('en-US','de-DE','fr-FR','es-ES')
-        assert path.stat().st_size<=50_000_000
-        assert item['backgroundPath']=='packaging/windows-store/assets/source/store-marketing-screenshot-background.png'
-        with Image.open(path) as output:
-            assert output.size==(1920,1080)
-            if path.name=='07-qr-import.png':
-                placements=item['appCapturePlacements']
-                assert [placement['sourcePath'] for placement in placements]==[
-                    f'composites/desktop/scanner-website-qr-{theme}.png' for theme in ('light','dark')]
-                assert placements[0]['appBounds'][0]+placements[0]['appBounds'][2]<=placements[1]['appBounds'][0]
-                for placement in placements:
-                    x,y,width,height=placement['appBounds']
-                    qr=zxingcpp.read_barcode(output.crop((x,y,x+width,y+height)))
-                    assert qr and qr.text=='https://legends.github.io/otp-harbor/',f'Store demo QR cannot be scanned: {path}'
-            for placement in item['appCapturePlacements']:
-                capture=ROOT/placement['sourcePath']
-                assert capture.is_file() and capture.parent.name in ('dark','light','desktop')
-                left,top,right,bottom=placement['sourceCrop']
-                x,y,width,height=placement['appBounds']
-                with Image.open(capture) as original:
-                    expected=original.crop((left,top,right,bottom)).convert('RGB').resize((width,height),Image.Resampling.LANCZOS)
-                actual=output.crop((x,y,x+width,y+height)).convert('RGB')
-                if 'cornerMaskRadius' in placement:
-                    mask=Image.new('L',(width,height))
-                    ImageDraw.Draw(mask).rounded_rectangle((0,0,width-1,height-1),radius=placement['cornerMaskRadius'],fill=255)
-                    if placement.get('sourceAlphaPreserved'):
-                        with Image.open(capture) as original:
-                            alpha=original.crop((left,top,right,bottom)).convert('RGBA').getchannel('A').resize((width,height),Image.Resampling.LANCZOS)
-                        assert alpha.getextrema()!=(255,255) and placement['cornerMaskRadius']==0
-                        mask=alpha.point(lambda value:255 if value==255 else 0)
-                    difference=ImageChops.difference(actual,expected)
-                    assert not ImageChops.multiply(difference,mask.convert('RGB')).getbbox(),f'Campaign changed interior app pixels: {path}'
-                else:
-                    assert actual.tobytes()==expected.tobytes(),f'Campaign changed app pixels: {path}'
-            for placement in item.get('illustrationPlacements',[]):
-                illustration=ROOT.parents[1]/placement['sourcePath']
-                assert illustration.parent==onboarding_root and illustration.name in onboarding_art
-                assert illustration.is_file()
-                x,y,width,height=placement['bounds']
-                with Image.open(illustration) as original:
-                    assert width<=original.width and height<=original.height,f'Illustration upscaled: {path}'
-                assert 0<=x<x+width<=1920 and 0<=y<y+height<=1080
     if item['kind']=='android-store-website-campaign':
         assert item['path'].startswith('store/android/website-campaign/en-US/')
         source=ROOT/item['sourcePath']
@@ -329,22 +299,7 @@ for item in manifest.get('storeRecommendedOrder',[]):
     assert item['path'].startswith('store/windows/screenshots/') and len(item['caption'])<=200
     assert item['status'] in ('ready for manual review','awaiting eligible genuine capture')
 assert len(manifest.get('storeUploadOrder',[]))<=10
-for culture,items in manifest.get('storeCampaignOrder',{}).items():
-    assert culture in ('en-US','de-DE','fr-FR','es-ES') and len(items)==10
-    if args.require_captures:
-        assert all(item['status'].startswith('branded') for item in items),f'Incomplete Store campaign: {culture}'
-    assert items[0]['path'].endswith('/02-dark-account-list.png')
-    assert items[1]['path'].endswith('/03-light-dark-themes.png')
-    assert [Path(item['path']).name for item in items[6:10]]==[
-        '08-groups-favourites.png','09-icon-pack.png','10-backup-restore.png','11-import-formats.png']
-    assert not (ROOT/f'store/windows/promotional/{culture}/01-light-account-list.png').exists()
-    for item in items:
-        assert len(item['caption'])<=200
-        assert item['status'] in ('branded composite candidate; manual and Partner Center review required','awaiting genuine Dark settings capture')
-        assert (ROOT/item['path']).is_file() if item['status'].startswith('branded') else not (ROOT/item['path']).exists()
-    with Image.open(ROOT/f'store/windows/promotional/{culture}/07-qr-import.png') as qr_slide:
-        result=zxingcpp.read_barcode(qr_slide)
-        assert result and result.text=='https://legends.github.io/otp-harbor/',f'Campaign QR cannot be scanned: {culture}'
+windows_store_campaign.validate(ROOT, manifest)
 expected_android_campaign=[
     '01-dark-account-list.png','02-dark-settings.png','03-dark-qr-scanning.png',
     '04-dark-backup-restore.png','05-light-account-list.png','06-light-settings.png',
@@ -366,28 +321,30 @@ if gallery_path.exists():
     gallery=json.loads(gallery_path.read_text(encoding='utf-8'))
     assert gallery.get('schemaVersion')==2,'Gallery requires separate preview/full assets'
     expected_gallery={
-        ('desktop','dark'):['account-list','account-context-menu','settings','data-backup','qr-scanning'],
-        ('desktop','light'):['account-list','account-context-menu','settings','data-backup','qr-scanning'],
+        ('desktop','campaign'):[Path(name).stem.split('-',1)[1] for name in windows_store_campaign.SCREEN_NAMES],
         ('android','dark'):['account-list','settings','qr-scanning','backup-restore'],
         ('android','light'):['account-list','settings','qr-scanning','backup-restore'],
     }
     expected_titles={
         'account-list':'Account List',
-        'account-context-menu':'Account Context Menu',
         'settings':'Settings',
-        'data-backup':'Data & Backup',
         'qr-scanning':'QR Scanning',
         'backup-restore':'Backup and Restore',
     }
     for (platform,theme),screens in expected_gallery.items():
         actual=[item['screen'] for item in gallery['items'] if item['platform']==platform and item['theme']==theme]
         assert actual==screens,f'Unexpected {platform} {theme} gallery order: {actual}'
+    desktop_captions=dict(zip(expected_gallery[('desktop','campaign')], windows_store_campaign.CAPTIONS['en-US'], strict=True))
+    assert {(item['platform'],item['theme']) for item in gallery['items']}==expected_gallery.keys()
     for item in gallery['items']:
         assert item['alt'] and item['caption'] and item['platform'] in ('desktop','android')
-        assert item['theme'] in ('light','dark')
         assert 'src' not in item,'Ambiguous legacy gallery source'
-        assert item['caption']==expected_titles[item['screen']],f'Unexpected gallery title: {item}'
-        for kind,folder,suffix,dimensions in (('preview','previews','.webp',(1200,675)),('frame','framed','.png',(1920,1080)),('full','zoom','.webp',None)):
+        desktop=item['platform']=='desktop'
+        captions=desktop_captions if desktop else expected_titles
+        assert item['caption']==captions[item['screen']],f'Unexpected gallery title: {item}'
+        frame_folder,frame_size=('zoom',(1672,941)) if desktop else ('framed',(1920,1080))
+        full_size=frame_size if desktop else None
+        for kind,folder,suffix,dimensions in (('preview','previews','.webp',(1200,675)),('frame',frame_folder,'.png',frame_size),('full','zoom','.webp',full_size)):
             asset=item[kind]
             expected=f'assets/marketing/{folder}/{item["platform"]}/{item["theme"]}/{item["screen"]}{suffix}'
             assert asset['src']==expected
@@ -395,10 +352,12 @@ if gallery_path.exists():
             assert image_path.is_file(),f'Gallery image is missing: {image_path}'
             with Image.open(image_path) as image:
                 assert image.size==(asset['width'],asset['height'])
+                if suffix=='.webp':
+                    assert image.format=='WEBP'
                 if dimensions:
                     assert image.size==dimensions
                 else:
-                    assert image.format=='WEBP' and 1920<=image.width<=3840 and 1080<=image.height<=2160
+                    assert 1920<=image.width<=3840 and 1080<=image.height<=2160
                     assert abs(image.width/image.height-16/9)<.002
 tracked_generated={item['path'] for item in manifest['generated']}
 for folder in ('composites','store/windows/screenshots','store/windows/icons','store/windows/promotional','store/android','website/optimized'):

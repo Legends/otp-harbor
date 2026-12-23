@@ -52,23 +52,23 @@ release; and the fourth is `0`. For example, `v2.0.0-rc14` becomes `2.0.14.0`, `
 `2.0.65535.0`, and the next patch preview `v2.0.1-rc1` becomes `2.1.1.0`. This keeps previews below
 their matching stable release and later patch releases above it.
 
-For a diagnostic local rebuild of the current clean, tagged source on Windows with the Windows SDK installed,
-run:
+Build a diagnostic MSIX from the current checkout on Windows with the Windows SDK installed.
 
 ```powershell
 .\scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1
 ```
 
-For a clean commit that has not been tagged yet, provide its intended stable tag:
+The script uses the latest published desktop version from GitHub and writes to a versioned folder,
+such as `artifacts/windows/release/v3.0.13`. Set `-ReleaseTag` to choose another stable version or build offline.
+Set `-OutputDirectory` to use another folder under `artifacts`.
 
 ```powershell
-.\scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1 -ReleaseTag v2.0.1
+.\scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1 -ReleaseTag v3.1.0 -OutputDirectory artifacts/windows/local-msix
 ```
 
-The wrapper resolves the Store version, uses the reviewed Partner Center identity, builds directly
-from the current source tree, and verifies the resulting hash. For an intentional local test of
-uncommitted changes, add `-AllowDirtySource`; do not submit that package as a reproducible release
-artifact.
+GitHub supplies the version label. The MSIX contains the current checkout, and the script reports its
+source commit and verifies the resulting hash. Add `-AllowDirtySource` for a local test of uncommitted
+changes. Use the protected release workflow's artifact for Store submission.
 
 The lower-level packager remains a developer/test seam when explicit identity values are required.
 It is not an independently approved production preparation path:
@@ -83,7 +83,7 @@ It is not an independently approved production preparation path:
 ```
 
 The fourth version component is reserved by Microsoft and must remain `0`. The output under
-`artifacts/windows/release` contains:
+the versioned folder under `artifacts/windows/release` contains:
 
 - the unsigned x64 MSIX for Partner Center only;
 - `store-package.json` with the identity, version, distribution policy, and hash; and

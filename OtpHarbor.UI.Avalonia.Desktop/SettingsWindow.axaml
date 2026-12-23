@@ -358,22 +358,25 @@
             <Setter Property="Width" Value="36" /><Setter Property="Height" Value="36" /><Setter Property="CornerRadius" Value="8" />
             <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" /><Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" /><Setter Property="BorderThickness" Value="1" />
         </Style>
-        <Style Selector="ComboBox#MinimumLoggingLevelPicker"><Setter Property="Grid.Column" Value="1" /></Style>
-        <Style Selector="WrapPanel#DiagnosticLogActions"><Setter Property="Grid.Column" Value="2" /></Style>
+        <Style Selector="ComboBox#MinimumLoggingLevelPicker, Button#OpenLogFolderButton"><Setter Property="Grid.Column" Value="1" /></Style>
+        <Style Selector="Button#EmailDiagnosticLogButton, Button#OpenLogFolderButton">
+            <Setter Property="Grid.Row" Value="1" /><Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+        <Style Selector="Button#EmailDiagnosticLogButton"><Setter Property="HorizontalAlignment" Value="Left" /></Style>
         <Style Selector="Button#ReportOnGitHubButton"><Setter Property="Grid.Column" Value="1" /><Setter Property="Grid.RowSpan" Value="2" /><Setter Property="HorizontalAlignment" Value="Right" /></Style>
         <ContainerQuery Name="support-content" Query="max-width:760">
-            <Style Selector="Grid#SupportLogControls"><Setter Property="RowSpacing" Value="12" /></Style>
-            <Style Selector="Grid#SupportLogLevelRow"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
-            <Style Selector="Border#DiagnosticLogActionDivider"><Setter Property="IsVisible" Value="False" /></Style>
-            <Style Selector="WrapPanel#DiagnosticLogActions"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
             <Style Selector="Grid#SupportReportHeading, Border#SupportReportWarning"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
             <Style Selector="Button#ReportOnGitHubButton"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="2" /><Setter Property="Grid.RowSpan" Value="1" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
         </ContainerQuery>
         <ContainerQuery Name="support-content" Query="max-width:520">
-            <Style Selector="Grid#SupportLogLevelRow"><Setter Property="RowSpacing" Value="8" /></Style>
-            <Style Selector="TextBlock#SupportLogLevelLabel"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
-            <Style Selector="ComboBox#MinimumLoggingLevelPicker"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
-            <Style Selector="WrapPanel#DiagnosticLogActions Button"><Setter Property="Margin" Value="0,0,8,8" /></Style>
+            <Style Selector="TextBlock#SupportLogLevelLabel, ComboBox#MinimumLoggingLevelPicker, Button#EmailDiagnosticLogButton, Button#OpenLogFolderButton">
+                <Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="3" />
+            </Style>
+            <Style Selector="ComboBox#MinimumLoggingLevelPicker">
+                <Setter Property="Grid.Row" Value="1" /><Setter Property="Margin" Value="0,8,0,0" />
+            </Style>
+            <Style Selector="Button#EmailDiagnosticLogButton"><Setter Property="Grid.Row" Value="2" /><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+            <Style Selector="Button#OpenLogFolderButton"><Setter Property="Grid.Row" Value="3" /></Style>
         </ContainerQuery>
         <Style Selector="Button#EncryptedBackupExportButton"><Setter Property="Grid.Column" Value="2" /></Style>
         <Style Selector="CheckBox#OpenExportAfterCheckBox"><Setter Property="Grid.Column" Value="3" /><Setter Property="MaxWidth" Value="160" /></Style>
@@ -1459,30 +1462,28 @@
                                                             <TextBlock Classes="settings-help" Text="{DynamicResource SupportLogsHelp}" />
                                                         </StackPanel>
                                                     </Grid>
-                                                    <Grid x:Name="SupportLogControls" ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16">
-                                                        <Grid x:Name="SupportLogLevelRow" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
-                                                            <TextBlock x:Name="SupportLogLevelLabel" Classes="settings-row-label" Text="{DynamicResource LoggingLevel}" VerticalAlignment="Center" />
-                                                            <ComboBox x:Name="MinimumLoggingLevelPicker" Classes="settings-choice" MinWidth="132" MaxWidth="180" MinHeight="40" HorizontalAlignment="Left"
-                                                                      ItemsSource="{Binding LogLevelOptions}" SelectedItem="{Binding SelectedLogLevel, Mode=TwoWay}"
-                                                                      automation:AutomationProperties.Name="{DynamicResource LoggingLevel}">
-                                                                <ComboBox.ItemTemplate><DataTemplate x:DataType="presentation:SettingsPageViewModel+LogLevelOption"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" /></DataTemplate></ComboBox.ItemTemplate>
-                                                            </ComboBox>
-                                                        </Grid>
-                                                        <Border x:Name="DiagnosticLogActionDivider" Grid.Column="1" Width="1" Background="{DynamicResource BrushControlBorder}" />
-                                                        <WrapPanel x:Name="DiagnosticLogActions" Orientation="Horizontal" HorizontalAlignment="Left">
-                                                            <Button x:Name="EmailDiagnosticLogButton" Classes="primary settings-action" MinHeight="40" HorizontalAlignment="Left" Margin="0,0,12,0" Command="{Binding EmailDiagnosticLogCommand}">
-                                                                <shared:SymbolIconLabel Kind="Mail" Text="{DynamicResource EmailDiagnosticLog}" />
-                                                            </Button>
-                                                            <Button x:Name="OpenLogFolderButton" Classes="secondary settings-action" MinHeight="40" HorizontalAlignment="Left" Command="{Binding OpenLogFolderCommand}">
-                                                                <shared:SymbolIconLabel Kind="Folder" Text="{DynamicResource OpenLogFolder}" />
-                                                            </Button>
-                                                        </WrapPanel>
+                                                    <Grid x:Name="SupportLogControls" ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12">
+                                                        <TextBlock x:Name="SupportLogLevelLabel" Classes="settings-row-label" Text="{DynamicResource LoggingLevel}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                        <ComboBox x:Name="MinimumLoggingLevelPicker" Classes="settings-choice" MinWidth="132" MinHeight="40" HorizontalAlignment="Stretch"
+                                                                  ItemsSource="{Binding LogLevelOptions}" SelectedItem="{Binding SelectedLogLevel, Mode=TwoWay}"
+                                                                  automation:AutomationProperties.Name="{DynamicResource LoggingLevel}">
+                                                            <ComboBox.ItemTemplate><DataTemplate x:DataType="presentation:SettingsPageViewModel+LogLevelOption"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" /></DataTemplate></ComboBox.ItemTemplate>
+                                                        </ComboBox>
+                                                        <Button x:Name="EmailDiagnosticLogButton" Classes="primary settings-action" MinHeight="40" VerticalContentAlignment="Center" Command="{Binding EmailDiagnosticLogCommand}">
+                                                            <shared:SymbolIconLabel Kind="Mail" Text="{DynamicResource EmailDiagnosticLog}" />
+                                                        </Button>
+                                                        <Button x:Name="OpenLogFolderButton" Classes="secondary settings-action" MinHeight="40" HorizontalAlignment="Stretch" VerticalContentAlignment="Center" Command="{Binding OpenLogFolderCommand}">
+                                                            <shared:SymbolIconLabel Kind="Folder" Text="{DynamicResource OpenLogFolder}" />
+                                                        </Button>
                                                     </Grid>
                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                                         <shared:SymbolIcon Kind="Information" IconSize="18" VerticalAlignment="Top" Foreground="{DynamicResource BrushTextSecondary}" />
                                                         <TextBlock Grid.Column="1" Classes="settings-help" Text="{DynamicResource SupportLogsNotice}" ToolTip.Tip="{DynamicResource DiagnosticLogSharingNotice}" />
                                                     </Grid>
                                                     <shared:NotificationBanner x:Name="SupportLogActionStatus" Text="{Binding LogFolderNotification.Text}" Severity="{Binding LogFolderNotification.Severity}" IsVisible="{Binding LogFolderNotification.HasMessage}" />
+                                                    <Panel IsVisible="{Binding HasSessionLog}">
+                                                        <shared:SessionLogPanel x:Name="DesktopSessionLogPanel" DataContext="{Binding SessionLog}" />
+                                                    </Panel>
                                                 </StackPanel>
                                             </Border>
                                             <Border x:Name="ProblemReportSettingsPanel" Classes="settings-card">
@@ -1549,7 +1550,7 @@
                                                     <Expander.Header><TextBlock Text="{DynamicResource DiagnosticDetails}" TextWrapping="Wrap" /></Expander.Header>
                                                     <TextBox x:Name="DiagnosticsDetailsText" AcceptsReturn="True" IsReadOnly="True" MinHeight="100"
                                                              HorizontalAlignment="Stretch" Background="{DynamicResource BrushSurfaceAlternate}"
-                                                             Foreground="{DynamicResource BrushTextPrimary}" BorderThickness="0" Padding="0"
+                                                             Foreground="{DynamicResource BrushTextPrimary}" BorderThickness="0" Padding="12,8"
                                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                                              ScrollViewer.VerticalScrollBarVisibility="Hidden"
                                                              automation:AutomationProperties.Name="{DynamicResource DiagnosticDetails}"

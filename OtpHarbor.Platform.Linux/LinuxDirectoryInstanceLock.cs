@@ -15,6 +15,19 @@ public sealed class LinuxDirectoryInstanceLock(string directory) : IInstanceLock
     private bool _attempted;
     private bool _disposed;
 
+    public static string NativeInstanceDirectory
+    {
+        get
+        {
+            // A terminal or transient user service can supply different runtime and temp variables.
+            var userId = GetEffectiveUserId().ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var runtime = Path.Combine("/run/user", userId);
+            return Directory.Exists(runtime)
+                ? Path.Combine(runtime, "otp-harbor-instance")
+                : Path.Combine("/tmp", $"otp-harbor-instance-{userId}");
+        }
+    }
+
     public InstanceLockAcquireResult Acquire()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -45,6 +58,9 @@ public sealed class LinuxDirectoryInstanceLock(string directory) : IInstanceLock
         _disposed = true;
         Interlocked.Exchange(ref _handle, null)?.Dispose();
     }
+
+    [DllImport("libc", EntryPoint = "geteuid")]
+    private static extern uint GetEffectiveUserId();
 
     [DllImport("libc", EntryPoint = "open", SetLastError = true)]
     private static extern int Open([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);

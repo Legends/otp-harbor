@@ -68,11 +68,14 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
         ILogSwitchService? logSwitchService = null,
         IGitHubIssueReporter? gitHubIssueReporter = null,
         StorageLocationsViewModel? storageLocations = null,
-        TOTP.Avalonia.Shared.About.AboutViewModel? about = null)
+        TOTP.Avalonia.Shared.About.AboutViewModel? about = null,
+        ISessionLogReader? sessionLogReader = null)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         StorageLocations = storageLocations;
         About = about;
+        if (sessionLogReader is not null)
+            SessionLog = new(sessionLogReader, Localize);
         _localization = localization;
         _applicationPaths = applicationPaths;
         _folderLauncher = folderLauncher;
@@ -110,6 +113,8 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
     public event EventHandler? SettingsSaved;
     public StorageLocationsViewModel? StorageLocations { get; }
     public TOTP.Avalonia.Shared.About.AboutViewModel? About { get; }
+    public SessionLogViewModel? SessionLog { get; }
+    public bool HasSessionLog => SessionLog is not null;
 
     public IReadOnlyList<LanguageOption> Languages { get; }
     public IReadOnlyList<AppLogLevel> LogLevels { get; }
@@ -418,6 +423,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
         SettingsNotification.Dispose();
         LogFolderNotification.Dispose();
         StorageLocations?.Dispose();
+        if (SessionLog is not null) SessionLog.IsExpanded = false;
     }
 
     private void LocalizationCultureChanged(object? sender, EventArgs args)
@@ -425,6 +431,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
         if (_disposed || _localization is null) return;
         StorageLocations?.RefreshLanguage();
         About?.RefreshLanguage();
+        SessionLog?.RefreshLanguage();
         _logLevelOptions = CreateLogLevelOptions();
         OnPropertyChanged(nameof(LogLevelOptions));
         SetField(ref _selectedLogLevel, LogLevelOptions.FirstOrDefault(option => option.Level == MinimumLogLevel), nameof(SelectedLogLevel));

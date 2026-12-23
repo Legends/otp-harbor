@@ -152,6 +152,13 @@ public static class CommonStringKeys
     public const string DiagnosticLogEmailFailed = nameof(DiagnosticLogEmailFailed);
     public const string DiagnosticLogEmailSubject = nameof(DiagnosticLogEmailSubject);
     public const string DiagnosticLogUnavailable = nameof(DiagnosticLogUnavailable);
+    public const string SessionLogEmpty = nameof(SessionLogEmpty);
+    public const string SessionLogDescription = nameof(SessionLogDescription);
+    public const string SessionLogLoading = nameof(SessionLogLoading);
+    public const string SessionLogReadFailed = nameof(SessionLogReadFailed);
+    public const string SessionLogReload = nameof(SessionLogReload);
+    public const string SessionLogTitle = nameof(SessionLogTitle);
+    public const string SessionLogTruncated = nameof(SessionLogTruncated);
     public const string DiagnosticPortrait = nameof(DiagnosticPortrait);
     public const string DiagnosticSystemSummary = nameof(DiagnosticSystemSummary);
     public const string DisableAutomaticBackup = nameof(DisableAutomaticBackup);
@@ -593,6 +600,13 @@ public static class CommonStringKeys
         DiagnosticLogEmailFailed,
         DiagnosticLogEmailSubject,
         DiagnosticLogUnavailable,
+        SessionLogEmpty,
+        SessionLogDescription,
+        SessionLogLoading,
+        SessionLogReadFailed,
+        SessionLogReload,
+        SessionLogTitle,
+        SessionLogTruncated,
         DiagnosticPortrait,
         DiagnosticSystemSummary,
         DisableAutomaticBackup,

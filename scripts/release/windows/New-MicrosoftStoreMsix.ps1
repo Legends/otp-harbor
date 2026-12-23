@@ -40,7 +40,7 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $releaseFolder = if ($ProductVersion) { "v$ProductVersion" } else { "msix-$Version" }
     $OutputDirectory = "artifacts/windows/release/$releaseFolder"
 }
-$resolvedOutput = [IO.Path]::GetFullPath((Join-Path $repositoryRoot $OutputDirectory))
+$resolvedOutput = [IO.Path]::GetFullPath($OutputDirectory, $repositoryRoot)
 $allowedOutputRoot = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'artifacts')) + [IO.Path]::DirectorySeparatorChar
 if (-not $resolvedOutput.StartsWith($allowedOutputRoot, [StringComparison]::OrdinalIgnoreCase)) {
     throw 'The Store output directory must remain below the repository artifacts directory.'

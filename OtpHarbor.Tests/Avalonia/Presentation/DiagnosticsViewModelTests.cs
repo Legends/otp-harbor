@@ -24,9 +24,14 @@ public sealed class DiagnosticsViewModelTests
             ".NET 10.0",
             true,
             [new StartupDiagnosticRecord(StartupDiagnosticStage.Preferences, 12, true)]));
-        var sut = new DiagnosticsViewModel(
+        var capabilities = new Mock<IPlatformCapabilityReport>();
+        capabilities.Setup(service => service.CaptureAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new PlatformCapability("Camera", PlatformCapabilityStatus.Supported)]);
+        var localization = CreateLocalization("en");
+        using var sut = new DiagnosticsViewModel(
             service.Object,
-            CreateLocalization("en"),
+            localization,
+            capabilities: capabilities.Object,
             transientMessageDuration: TimeSpan.FromMilliseconds(20));
 
         await sut.RefreshAsync();
@@ -34,6 +39,11 @@ public sealed class DiagnosticsViewModelTests
         Assert.Contains("OTP Harbor 1.2.3", sut.SupportInformation, StringComparison.Ordinal);
         Assert.Contains("Platform: Linux", sut.SupportInformation, StringComparison.Ordinal);
         Assert.Contains("Preferences: 12 ms", sut.SupportInformation, StringComparison.Ordinal);
+        var separator = Environment.NewLine + Environment.NewLine;
+        Assert.Contains(separator + localization.GetString(AvaloniaStringKeys.DiagnosticStartupStages),
+            sut.SupportInformation, StringComparison.Ordinal);
+        Assert.Contains(separator + localization.GetString(AvaloniaStringKeys.DiagnosticPlatformCapabilities),
+            sut.SupportInformation, StringComparison.Ordinal);
         Assert.DoesNotContain("\\Users\\", sut.SupportInformation, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("secret", sut.SupportInformation, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(sut.Message);

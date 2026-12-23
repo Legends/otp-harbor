@@ -1,0 +1,66 @@
+<UserControl
+    x:Class="TOTP.Avalonia.Shared.Controls.SessionLogPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:automation="using:Avalonia.Automation"
+    xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:diagnostics="using:TOTP.Avalonia.Shared.Diagnostics"
+    x:DataType="diagnostics:SessionLogViewModel">
+    <UserControl.Styles>
+        <Style Selector="Expander.session-log /template/ ToggleButton#ExpanderHeader">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="MinHeight" Value="56" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Expander.session-log /template/ ToggleButton#ExpanderHeader:pointerover /template/ Border#ToggleButtonBackground">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+        </Style>
+        <Style Selector="Expander.session-log /template/ ToggleButton#ExpanderHeader:pressed /template/ Border#ToggleButtonBackground">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
+        </Style>
+        <Style Selector="Expander.session-log /template/ ToggleButton#ExpanderHeader:focus-visible /template/ Border#ToggleButtonBackground">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
+        </Style>
+    </UserControl.Styles>
+    <Expander x:Name="SessionLogExpander" Classes="session-log" HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Stretch" CornerRadius="12"
+              Background="{DynamicResource BrushSurfaceAlternate}" BorderBrush="{DynamicResource BrushControlBorder}"
+              automation:AutomationProperties.Name="{Binding Title}"
+              IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+        <Expander.Header>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <controls:SymbolIcon Kind="Document" IconSize="26" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource BrushTextPrimary}" />
+                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                    <TextBlock x:Name="SessionLogHeaderTitle" Text="{Binding Title}" TextWrapping="Wrap"
+                               FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" />
+                    <TextBlock x:Name="SessionLogHeaderDescription" Text="{Binding Description}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource BrushTextSecondary}" />
+                </StackPanel>
+            </Grid>
+        </Expander.Header>
+        <StackPanel Spacing="8" Margin="12">
+            <TextBlock x:Name="SessionLogFileName" Text="{Binding FileName}" IsVisible="{Binding HasFileName}"
+                       FontWeight="SemiBold" TextWrapping="Wrap" />
+            <Button x:Name="ReloadSessionLogButton" Classes="secondary" MinHeight="44"
+                    HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                    automation:AutomationProperties.Name="{Binding ReloadLabel}" Command="{Binding ReloadCommand}">
+                <controls:SymbolIconLabel Kind="Refresh" Text="{Binding ReloadLabel}" />
+            </Button>
+            <TextBlock x:Name="SessionLogStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}"
+                       automation:AutomationProperties.LiveSetting="Polite"
+                       Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+            <Border IsVisible="{Binding HasLogText}" Background="{DynamicResource BrushSurfaceAlternate}"
+                    BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" CornerRadius="6">
+                <ScrollViewer x:Name="SessionLogScroll" MaxHeight="320" HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto" automation:AutomationProperties.Name="{Binding Title}">
+                    <SelectableTextBlock x:Name="SessionLogOutput" Text="{Binding LogText}" TextWrapping="Wrap"
+                                         Margin="12,10" FontFamily="monospace" FontSize="13" />
+                </ScrollViewer>
+            </Border>
+        </StackPanel>
+    </Expander>
+</UserControl>

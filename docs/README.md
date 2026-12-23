@@ -13,6 +13,7 @@ This index lists maintained documentation. Git history preserves completed migra
 
 - [Developer guide](DEVELOPMENT.md)
 - [PowerShell script catalog by platform](POWERSHELL_SCRIPTS.md)
+- [OTP Harbor testing and release runbook](testing/TEST_AND_RELEASE_RUNBOOK.md)
 - [Contribution guide](../CONTRIBUTING.md)
 - [Desktop test commands](testing/DESKTOP_APP_TEST_COMMANDS.md)
 - [Executable Store v2-to-v3 upgrade test kit](testing/STORE_V2_V3_UPGRADE.md)

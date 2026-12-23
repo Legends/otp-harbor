@@ -465,4 +465,11 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
   <data name="VaultSetupIntro" xml:space="preserve"><value>Erstellen Sie ein Master-Passwort oder stellen Sie eine vorhandene Sicherung wieder her.</value></data>
   <data name="UnlockTitle" xml:space="preserve"><value>OTP Harbor entsperren</value></data>
   <data name="UnlockDescription" xml:space="preserve"><value>Geben Sie Ihr Masterpasswort ein, um den verschlüsselten lokalen Tresor zu öffnen.</value></data>
+  <data name="SessionLogEmpty" xml:space="preserve"><value>Für diese Sitzung sind noch keine Protokolleinträge verfügbar.</value></data>
+  <data name="SessionLogLoading" xml:space="preserve"><value>Sitzungsprotokoll wird gelesen…</value></data>
+  <data name="SessionLogReadFailed" xml:space="preserve"><value>Das Sitzungsprotokoll konnte nicht gelesen werden. Lade es erneut.</value></data>
+  <data name="SessionLogReload" xml:space="preserve"><value>Neu laden</value></data>
+  <data name="SessionLogTitle" xml:space="preserve"><value>Protokoll der aktuellen Sitzung</value></data>
+  <data name="SessionLogDescription" xml:space="preserve"><value>Sieh dir die neuesten Protokolleinträge dieser App-Sitzung an.</value></data>
+  <data name="SessionLogTruncated" xml:space="preserve"><value>Es wird nur der neueste Teil der aktuellen Protokolldatei angezeigt.</value></data>
 </root>

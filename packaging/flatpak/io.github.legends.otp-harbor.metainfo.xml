@@ -7,8 +7,10 @@
   <name>OTP Harbor</name>
   <summary>Local-first two-factor authenticator for desktop</summary>
   <description>
-    <p>OTP Harbor is an open-source authenticator for time-based one-time passwords (TOTP). Keep your accounts in an encrypted local vault without requiring a cloud account.</p>
-    <p>Add accounts manually or using QR codes, organize accounts, and move between devices with encrypted backups and supported authenticator imports.</p>
+    <p>OTP Harbor is an open-source authenticator for time-based one-time passwords (TOTP). Keep
+      your accounts in an encrypted local vault without requiring a cloud account.</p>
+    <p>Add accounts manually or using QR codes, organize accounts, and move between devices with
+      encrypted backups and supported authenticator imports.</p>
   </description>
   <launchable type="desktop-id">io.github.legends.otp-harbor.desktop</launchable>
   <url type="homepage">https://legends.github.io/otp-harbor/</url>
@@ -21,7 +23,7 @@
   <categories>
     <category>Utility</category>
   </categories>
-  <content_rating type="oars-1.1"/>
+  <content_rating type="oars-1.1" />
   <screenshots>
     <screenshot type="default">
       <caption>Account list in dark theme</caption>
@@ -29,18 +31,31 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="3.0.9" date="2026-12-22">
+    <release version="3.0.13" date="2026-12-23">
       <description>
-        <p>Redesigns desktop onboarding and improves account imports and encrypted backup restoration.</p>
-        <p>Adds native Wayland support with X11 fallback and improves Linux window behavior during system authentication.</p>
-        <p>Keeps Flatpak launches in one app instance and gives dialogs clear borders on desktops without compositing.</p>
+        <p>Fixes single-instance activation across Linux sessions. Opening OTP Harbor again sends
+          an activation request to the existing instance.</p>
       </description>
-      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.9</url>
+      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.13</url>
+    </release>
+    <release version="3.0.12" date="2026-12-22">
+      <description>
+        <p>Redesigns desktop onboarding and improves account imports and encrypted backup
+          restoration.</p>
+        <p>Adds native Wayland support with X11 fallback and improves Linux window behavior during
+          system authentication.</p>
+        <p>Keeps Flatpak launches in one app instance and gives dialogs clear borders on desktops
+          without compositing.</p>
+        <p>Keeps password unlock available by allowing the lock screen to scroll in short windows.</p>
+      </description>
+      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.12</url>
     </release>
     <release version="3.0.8" date="2026-12-06">
       <description>
-        <p>Improves the Settings layout so the German appearance label fits and storage paths stay readable in narrow windows.</p>
-        <p>Aligns the Favorites and groups strip with the account list. Select the active group or Favorites again to show all accounts.</p>
+        <p>Improves the Settings layout so the German appearance label fits and storage paths stay
+          readable in narrow windows.</p>
+        <p>Aligns the Favorites and groups strip with the account list. Select the active group or
+          Favorites again to show all accounts.</p>
       </description>
       <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.8</url>
     </release>

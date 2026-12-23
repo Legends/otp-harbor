@@ -324,11 +324,14 @@ public sealed partial class MobileShellViewModel :
         IGitHubIssueReporter? gitHubIssueReporter = null,
         StorageLocationsViewModel? storageLocations = null,
         TOTP.Avalonia.Shared.About.AboutViewModel? about = null,
-        IMobileAccountLayoutPreference? accountLayoutPreference = null)
+        IMobileAccountLayoutPreference? accountLayoutPreference = null,
+        ISessionLogReader? sessionLogReader = null)
     {
         _authorization = authorization ?? throw new ArgumentNullException(nameof(authorization));
         StorageLocations = storageLocations;
         About = about;
+        if (sessionLogReader is not null)
+            SessionLog = new(sessionLogReader, strings.Get);
         _passwordValidation = passwordValidation
             ?? throw new ArgumentNullException(nameof(passwordValidation));
         _accountManager = accountManager ?? throw new ArgumentNullException(nameof(accountManager));
@@ -749,6 +752,8 @@ public sealed partial class MobileShellViewModel :
     public TOTP.Avalonia.Shared.Import.AuthenticatorImportViewModel MigrationImport { get; }
     public string InfoText => Get(StorageLocationStringKeys.Info);
     public TOTP.Avalonia.Shared.About.AboutViewModel? About { get; }
+    public SessionLogViewModel? SessionLog { get; }
+    public bool HasSessionLog => SessionLog is not null;
     public string InfoDescriptionText => Get(MobileStringKeys.InfoDescription);
     public bool IsInfoSettingsVisible => IsSettingsVisible && _settingsCategory == MobileSettingsCategory.Info;
     public ICommand ShowImportFormatsFaqCommand => _showImportFormatsFaqCommand;
@@ -4215,6 +4220,7 @@ public sealed partial class MobileShellViewModel :
 
     private void NotifySettingsCategoryChanged()
     {
+        CloseSessionLogWhenHidden();
         OnPropertyChanged(nameof(IsSettingsCategoryListVisible));
         OnPropertyChanged(nameof(IsSettingsCategoryDetailVisible));
         OnPropertyChanged(nameof(IsAppearanceSettingsVisible));
@@ -4227,6 +4233,12 @@ public sealed partial class MobileShellViewModel :
         OnPropertyChanged(nameof(IsInfoSettingsVisible));
         OnPropertyChanged(nameof(SettingsCategoryTitle));
         NotifyCommands();
+    }
+
+    private void CloseSessionLogWhenHidden()
+    {
+        if (SessionLog is { IsExpanded: true } log && !IsMiscSettingsVisible)
+            log.IsExpanded = false;
     }
 
     public Task ImportBrandIconsAsync() =>
@@ -5216,6 +5228,7 @@ public sealed partial class MobileShellViewModel :
         _disposed = true;
         MigrationImport.PropertyChanged -= MigrationImportPropertyChanged;
         StorageLocations?.Dispose();
+        if (SessionLog is not null) SessionLog.IsExpanded = false;
         _brandIconResolver.CatalogChanged -= BrandCatalogChanged;
         if (_automaticBackup is not null)
             _automaticBackup.StatusChanged -= AutomaticBackupStatusChanged;
@@ -6866,6 +6879,7 @@ public sealed partial class MobileShellViewModel :
 
     private void NotifyUnlockedSectionChanged()
     {
+        CloseSessionLogWhenHidden();
         OnPropertyChanged(nameof(IsAccountListVisible));
         OnPropertyChanged(nameof(IsNativeAccountListVisible));
         OnPropertyChanged(nameof(IsNativeAccountGroupsVisible));
@@ -7003,6 +7017,7 @@ public sealed partial class MobileShellViewModel :
         ExternalImportReview?.RefreshLanguage();
         StorageLocations?.RefreshLanguage();
         About?.RefreshLanguage();
+        SessionLog?.RefreshLanguage();
         foreach (var propertyName in LocalizedTextProperties)
             OnPropertyChanged(propertyName);
 

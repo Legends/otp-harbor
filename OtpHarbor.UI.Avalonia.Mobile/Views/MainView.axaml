@@ -1320,6 +1320,9 @@
                                                 Kind="Export"
                                                 Text="{Binding ExportDiagnosticLogText}" />
                                         </Button>
+                                        <Panel IsVisible="{Binding HasSessionLog}">
+                                            <controls:SessionLogPanel x:Name="MobileSessionLogPanel" DataContext="{Binding SessionLog}" />
+                                        </Panel>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>

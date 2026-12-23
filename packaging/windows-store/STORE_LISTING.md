@@ -22,22 +22,11 @@ Partner Center approval if a manual update is needed.
 
 ## Partner Center visual assets
 
-### Upcoming v3 artwork
+### Desktop campaign candidates
 
-The current published screenshots below are the older listing set and must not be described as v3. The new localized v3 branded campaign candidates are generated from the canonical marketing assets at `artifacts/marketing/store/windows/promotional/<culture>/` (`en-US`, `de-DE`, `fr-FR`, `es-ES`). Each folder contains ten 1920 × 1080 PNG slides in this order:
-
-1. `02-dark-account-list.png` — Dark theme is the main visual.
-2. `03-light-dark-themes.png` — Light/Dark comparison; retained at the user's request.
-3. `04-appearance-settings.png`
-4. `05-account-actions.png`
-5. `06-quick-unlock.png` — Actual Windows Security prompt cutout, no Loading screen.
-6. `07-qr-import.png` — Documented demonstration composite; example QR opens the project website.
-7. `08-groups-favourites.png` — Designed groups and favourites slide using OTP Harbor's own account-organization onboarding artwork.
-8. `09-icon-pack.png` — Designed icon-pack slide using OTP Harbor's own icon-pack onboarding artwork. It points users to the [OTP Harbor Icon Pack Builder on GitHub](https://github.com/Legends/otp-harbor-icon-pack-builder), explains local pack import, and states that users remain responsible for third-party logo license and trademark compliance. No third-party logos are bundled in the slide.
-9. `10-backup-restore.png` — Designed backup/restore illustration using OTP Harbor's own account-migration artwork.
-10. `11-import-formats.png` — Designed Add accounts illustration and text listing verified import formats, without third-party logos.
-
-Run `scripts/marketing/Generate-MarketingAssets.ps1` to regenerate them. `artifacts/marketing/manifest.json` records source capture and onboarding illustration hashes, crops, app placement, and `storeCampaignOrder`. The Light-only opener `01-light-account-list.png` was removed; the Dark account list leads. These are designed campaign composites like the existing Store gallery, not genuine unedited screenshots. Slides 08–11 are conceptual illustrations, clearly distinguished from the real app captures in 02–07. Slide 11 names supported formats as compatibility information: unencrypted Aegis JSON, unencrypted 2FAS `.2fas`, standard `otpauth://` URI lists in `.txt`, and Google Authenticator QR images; it uses no provider logos. The separate plain screenshot candidates are under `artifacts/marketing/store/windows/screenshots/`. The prompt depicts the user's actual PIN fallback; fingerprint availability depends on the Windows device and is not represented by a fabricated fingerprint screen. Manually review all v3 slides, fictional marks, localized copy, and Partner Center acceptance before replacing the current listing. No v3 listing has been submitted.
+The first localized card compares light and dark using the production Avalonia account window
+with synthetic accounts. The other six cards use original, non-photorealistic illustrations for
+unlock, import, settings, backups, groups and favorites, and the separate icon-pack builder.
 
 In **Store logos / Images for Store display**, upload these files from
 `packaging/windows-store/assets` in the matching square slots:
@@ -59,30 +48,46 @@ Do not upload `assets/source/store-abstract-background.png`; it is only the gene
 to compose the final assets. Poster and box art are primarily used in game-oriented Store layouts,
 but Partner Center accepts them for this app listing and they keep the optional slots polished.
 
-For each localized Store listing, upload its polished 1920 x 1080 campaign set from
-`packaging/windows-store/screenshots/<culture>/marketing` in this order:
+The `en-US`, `de-DE`, `fr-FR`, and `es-ES` galleries each contain eight promotional PNGs under
+`packaging/windows-store/screenshots/<culture>/marketing`. Review them in this order.
 
-1. `02-dark-account-list.png`
-2. `03-light-dark-themes.png`
-3. `04-appearance-settings.png`
-4. `05-account-actions.png`
-5. `06-quick-unlock.png`
-6. `07-qr-import.png`
-7. `08-groups-favourites.png`
-8. `09-icon-pack.png`
-9. `10-backup-restore.png`
-10. `11-import-formats.png`
+1. `01-light-dark.png`
+2. `02-account-import.png`
+3. `03-backup.png`
+4. `04-icon-pack-builder.png`
+5. `05-settings.png`
+6. `06-groups-favorites.png`
+7. `07-app-lock.png`
+8. `08-keyboard-shortcuts.png`
 
-Available culture folders are `en-US`, `de-DE`, `fr-FR`, and `es-ES`.
-[`Generate-MarketingAssets.ps1`](../../scripts/marketing/Generate-MarketingAssets.ps1) creates the
-campaign from canonical v3 captures and then hash-verifies the committed submission copies through
-`Sync-WindowsStoreSubmissionAssets.ps1`. Run it after changing campaign copy or a source capture;
-Store artwork remains outside the MSIX and is validated as a static release asset.
+See `storeCampaignOrder` in the [marketing manifest](../../artifacts/marketing/manifest.json) for localized captions.
+Regenerate on Windows with the pinned image dependencies and
+`python scripts/marketing/Generate-MarketingAssets.py --windows-store-only`, then run
+`scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1` to update the submission copies.
+The generator copies the source PNGs from `packaging/windows-store/assets/source/<culture>-campaign`.
+The manifest records the order, localized captions, artwork hashes, and the English reference used
+for each localized illustration. Store artwork is delivered separately from the MSIX.
 
-These campaign images use the reviewed background, deterministic fictional v3 accounts and
-original geometric marks. Slides 02–07 contain genuine captures or documented composites. Slides
-08–11 are explicitly conceptual OTP Harbor promotions and must not be represented as literal UI.
-The canonical genuine captures remain under `artifacts/marketing/source/desktop`.
+Run `python scripts/release/windows/partner_center_screenshots.py --locale all` to validate the
+upload plan locally. Use `--locale de-DE`, `--locale fr-FR`, `--locale es-ES`, or `--locale en-US`
+to select a listing. Run `python scripts/release/windows/partner_center_screenshots.py --show-draft`
+with your Store credentials to print the numeric editable submission ID. With explicit
+authorization, `--draft <submission-id> --apply` stages the
+selected gallery in an existing editable draft. The uploader marks the selected listing’s previous
+desktop screenshots as `PendingDelete` and verifies that the draft reflects the removal before it
+uploads the new gallery. Committing the submission is a separate step.
+
+The icon-pack slide describes how to build a pack with the separate tool and import it locally.
+Third-party assets remain subject to their own licenses, trademark rights, and terms. Users are
+responsible for compliant use. [OTP Harbor Icon Pack Builder](https://github.com/Legends/otp-harbor-icon-pack-builder)
+
+The 2FAS illustration refers to file-format compatibility. The backup illustration
+shows possible user-selected folder destinations, including locally synced folders. Review the
+depicted third-party marks and applicable usage rights before public distribution.
+[2FAS press kit](https://2fas.com/press-kit/) · [Google product branding](https://about.google/brand-resource-center/products-and-services/) · [Microsoft trademark guidance](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)
+
+The slides are promotional composites. Confirm their suitability against Microsoft's screenshot
+guidance before authorizing an upload. [Microsoft Store screenshot guidance](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/screenshots-and-images)
 
 ## English (en-US)
 
