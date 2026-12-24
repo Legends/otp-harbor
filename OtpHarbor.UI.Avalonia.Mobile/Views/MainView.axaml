@@ -1183,42 +1183,24 @@
                                                 SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}">
                                                 <ComboBox.ItemTemplate>
                                                     <DataTemplate x:DataType="vm:MobileLanguageOption">
-                                                        <Grid
-                                                            VerticalAlignment="Center"
+                                                        <controls:LanguageFlagImage
+                                                            Width="40"
+                                                            Height="30"
                                                             automation:AutomationProperties.Name="{Binding DisplayName}"
-                                                            ToolTip.Tip="{Binding DisplayName}">
-                                                            <controls:LanguageFlagImage
-                                                                Width="40"
-                                                                Height="30"
-                                                                CultureName="{Binding CultureName}"
-                                                                IsVisible="{Binding HasFlag}"
-                                                                Stretch="Uniform" />
-                                                            <TextBlock
-                                                                VerticalAlignment="Center"
-                                                                FontSize="12"
-                                                                IsVisible="{Binding !HasFlag}"
-                                                                Text="{Binding DisplayName}" />
-                                                        </Grid>
+                                                            CultureName="{Binding CultureName}"
+                                                            Stretch="Uniform"
+                                                            ToolTip.Tip="{Binding DisplayName}" />
                                                     </DataTemplate>
                                                 </ComboBox.ItemTemplate>
                                                 <ComboBox.SelectionBoxItemTemplate>
                                                     <DataTemplate x:DataType="vm:MobileLanguageOption">
-                                                        <Grid
-                                                            VerticalAlignment="Center"
+                                                        <controls:LanguageFlagImage
+                                                            Width="40"
+                                                            Height="30"
                                                             automation:AutomationProperties.Name="{Binding DisplayName}"
-                                                            ToolTip.Tip="{Binding DisplayName}">
-                                                            <controls:LanguageFlagImage
-                                                                Width="40"
-                                                                Height="30"
-                                                                CultureName="{Binding CultureName}"
-                                                                IsVisible="{Binding HasFlag}"
-                                                                Stretch="Uniform" />
-                                                            <TextBlock
-                                                                VerticalAlignment="Center"
-                                                                FontSize="12"
-                                                                IsVisible="{Binding !HasFlag}"
-                                                                Text="{Binding DisplayName}" />
-                                                        </Grid>
+                                                            CultureName="{Binding CultureName}"
+                                                            Stretch="Uniform"
+                                                            ToolTip.Tip="{Binding DisplayName}" />
                                                     </DataTemplate>
                                                 </ComboBox.SelectionBoxItemTemplate>
                                             </ComboBox>

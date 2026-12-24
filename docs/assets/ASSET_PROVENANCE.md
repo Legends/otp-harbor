@@ -216,6 +216,10 @@ The manifest ties the localized artwork to its English references by hash.
 only synthetic test accounts. They contain no logo, brand artwork, real OTP secret, or personal
 account data. They are retained solely to exercise the offline Google Authenticator migration parser.
 
+## Simplified Chinese language picker flag
+
+The desktop and Android language pickers use the same 330 × 220 PNG of the flag of the People's Republic of China. Wikimedia Commons identifies the source geometry as public domain. The PNG is bundled for language selection in the app. Article 20 of China's National Flag Law restricts use in trademarks, patented designs, and commercial advertising. [Wikimedia Commons source and licensing](https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg) · [National Flag Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_5e1206b52a484dfdba6ea8b76d75a7f0.html)
+
 ## Reviewed file hashes
 
 | File | SHA-256 |
@@ -257,6 +261,7 @@ account data. They are retained solely to exercise the offline Google Authentica
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/de.png` | `2c8f253f3401d18df0a47bd7906102cf78ea7e4a2caac9e4c6f4efebc906de0a` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png` | `b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/es.png` | `d45958f491e9cf1d10c0e6de74970c5fed11e826e702c14c9009197842e6d1bd` |
+| `OtpHarbor.UI.Avalonia.Shared/Assets/flags/zh-hans.png` | `158c9a3be343371964c0c8f7438e17584f4f57735a1ccaaf1ed27bd9861e4751` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/fingerprint.png` | `8fb24a9f292168bb5cfd696f4d2b476d668445449bc5d0a8474896207d83d503` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-dark.png` | `4af14f62d27b27d68a0c2312c1f40e8a369461e34cbc1ee1d190e55402eae327` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-light.png` | `176bdef9bec8a6596efa256a36e2ad3c87f1a2a298ff9df77d3a02d771590ba4` |

@@ -2020,7 +2020,7 @@ public sealed partial class MainWindowSmokeTests
             new AvaloniaStringCatalog(),
             flags);
         var flagLanguages = localization.SupportedLanguages.Where(option => option.HasFlag).ToArray();
-        Assert.Equal(["en", "de", "fr", "es"], flagLanguages.Select(option => option.CultureName));
+        Assert.Equal(["en", "de", "fr", "es", "zh-Hans"], flagLanguages.Select(option => option.CultureName));
         var images = flagLanguages.Select(option =>
         {
             var image = new Image { DataContext = option };
@@ -2053,7 +2053,7 @@ public sealed partial class MainWindowSmokeTests
     [AvaloniaTheory]
     [InlineData(360)]
     [InlineData(860)]
-    public void ToolbarLanguageSelector_ShowsSimplifiedChineseNameWithoutClipping(int width)
+    public void ToolbarLanguageSelector_ShowsSimplifiedChineseFlagAndAccessibleName(int width)
     {
         var window = new MainWindow { Width = width };
         using var flags = new AvaloniaLanguageFlagProvider();
@@ -2071,15 +2071,16 @@ public sealed partial class MainWindowSmokeTests
 
             var option = Assert.IsType<LanguageOption>(picker.SelectedItem);
             Assert.Equal("zh-Hans", option.CultureName);
-            Assert.False(option.HasFlag);
-            var label = Assert.Single(picker.GetVisualDescendants().OfType<TextBlock>(),
-                text => text.IsEffectivelyVisible && text.Text == "简体中文");
-            Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1,
-                $"The label needs {label.TextLayout.Width} pixels inside {label.Bounds.Width} at window width {width}.");
-            Assert.True(label.TextLayout.Height <= label.Bounds.Height + 1);
-            var origin = label.TranslatePoint(default, picker)!.Value;
-            Assert.InRange(origin.X, 0, picker.Bounds.Width - label.Bounds.Width + 1);
-            Assert.InRange(origin.Y, 0, picker.Bounds.Height - label.Bounds.Height + 1);
+            Assert.True(option.HasFlag);
+            var flag = Assert.Single(picker.GetVisualDescendants().OfType<Image>(), image => image.IsEffectivelyVisible);
+            Assert.Same(option.Icon, flag.Source);
+            Assert.Equal(Stretch.Uniform, flag.Stretch);
+            var flagHost = Assert.IsType<Grid>(flag.GetVisualParent());
+            Assert.Equal("简体中文", AutomationProperties.GetName(flagHost));
+            Assert.Equal("简体中文", ToolTip.GetTip(flagHost));
+            var origin = flag.TranslatePoint(default, picker)!.Value;
+            Assert.InRange(origin.X, 0, picker.Bounds.Width - flag.Bounds.Width + 1);
+            Assert.InRange(origin.Y, 0, picker.Bounds.Height - flag.Bounds.Height + 1);
         }
         finally
         {
@@ -2294,12 +2295,12 @@ public sealed partial class MainWindowSmokeTests
     [AvaloniaFact]
     public void SharedLanguageFlagImage_LoadsEveryMobileLanguageFlag()
     {
-        var flags = new[] { "en", "de", "fr", "es" }
+        var flags = new[] { "en", "de", "fr", "es", "zh-Hans" }
             .Select(cultureName => new LanguageFlagImage { CultureName = cultureName })
             .ToArray();
         var window = new Window
         {
-            Content = new StackPanel { Children = { flags[0], flags[1], flags[2], flags[3] } }
+            Content = new StackPanel { Children = { flags[0], flags[1], flags[2], flags[3], flags[4] } }
         };
 
         try
@@ -2311,7 +2312,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(flag.Source.Size.Width > 0);
                 Assert.True(flag.Source.Size.Height > 0);
             });
-            Assert.Equal(4, flags.Select(flag => flag.Source).Distinct().Count());
+            Assert.Equal(flags.Length, flags.Select(flag => flag.Source).Distinct().Count());
         }
         finally
         {

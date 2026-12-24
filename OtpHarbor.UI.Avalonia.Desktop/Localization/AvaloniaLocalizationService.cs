@@ -23,7 +23,7 @@ public sealed class AvaloniaLocalizationService : IAvaloniaLocalizationService
             CreateLanguage("de", AvaloniaStringKeys.GermanLanguage, flags),
             CreateLanguage("fr", AvaloniaStringKeys.FrenchLanguage, flags),
             CreateLanguage("es", AvaloniaStringKeys.SpanishLanguage, flags),
-            CreateLanguage(LocalizationCulture.SimplifiedChinese.Name, AvaloniaStringKeys.SimplifiedChineseLanguage, null)
+            CreateLanguage(LocalizationCulture.SimplifiedChinese.Name, AvaloniaStringKeys.SimplifiedChineseLanguage, flags)
         ];
         CurrentLanguage = SupportedLanguages[0];
     }
