@@ -111,20 +111,25 @@ class WorkflowRationalizationTests(unittest.TestCase):
                 if job == 'm3-package-probe':
                     self.assertEqual('osx-arm64', manual[-1]['rid'])
 
-    def test_application_ci_routes_website_prs_using_the_base_revision(self):
+    def test_application_ci_routes_focused_checks_using_the_base_revision(self):
         ci = jobs(read('ci.yml'))
         scope = ci['version-consistency']
-        self.assertIn("if: github.event_name == 'pull_request'", scope)
-        self.assertIn('git show HEAD^1:scripts/validation/website_pr_scope.py', scope)
-        self.assertIn('website_only=false', scope)
+        self.assertIn("if: github.event_name == 'pull_request' || github.event_name == 'push'", scope)
+        self.assertIn('git show HEAD^1:scripts/validation/application_ci_scope.py', scope)
+        self.assertIn('validation_scope=application', scope)
         required = ci['build-test']
         self.assertIn("if: ${{ !cancelled() }}", required)
         self.assertIn("if: needs.version-consistency.result != 'success'", required)
-        self.assertIn("if: needs.version-consistency.outputs.website-only == 'true'\n"
+        self.assertIn("if: needs.version-consistency.outputs.validation-scope == 'website'\n"
                       '        uses: ./.github/actions/validate-website', required)
-        self.assertIn("if: needs.version-consistency.outputs.website-only != 'true'\n"
+        self.assertIn("if: needs.version-consistency.outputs.validation-scope == 'appstream'", required)
+        self.assertIn('appstreamcli validate --no-net packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml',
+                      required)
+        full_validation = '''if: ${{ !contains(fromJSON('["website", "appstream"]'), needs.version-consistency.outputs.validation-scope) }}'''
+        self.assertIn(full_validation + '\n'
                       '        uses: ./.github/actions/validate-application', required)
-        self.assertIn("if: needs.version-consistency.outputs.website-only != 'true'", ci['platform-validation'])
+        self.assertIn(full_validation, ci['platform-validation'])
+        self.assertIn("needs.version-consistency.outputs.validation-scope != 'appstream'", ci['flatpak-arm64'])
         self.assertIn('uses: ./.github/actions/validate-website', jobs(read('pages.yml'))['build'])
 
     def test_website_scope_uses_the_merge_diff_and_counts_both_paths_of_a_move(self):
@@ -139,7 +144,7 @@ class WorkflowRationalizationTests(unittest.TestCase):
 
             def scope():
                 return subprocess.check_output(
-                    [sys.executable, ROOT / 'scripts/validation/website_pr_scope.py'],
+                    [sys.executable, ROOT / 'scripts/validation/application_ci_scope.py'],
                     cwd=root, text=True,
                 ).strip()
 
@@ -155,17 +160,17 @@ class WorkflowRationalizationTests(unittest.TestCase):
             (root / 'site/index.html').write_text('<h1>OTP Harbor</h1>\n')
             git('add', '.')
             git('commit', '-m', 'Update website')
-            self.assertEqual('false', scope())
+            self.assertEqual('application', scope())
             git('switch', 'master')
             git('merge', '--no-ff', 'gallery')
-            self.assertEqual('true', scope())
+            self.assertEqual('website', scope())
 
             git('switch', '-c', 'mixed')
             git('mv', 'OtpHarbor.Core/Application.cs', 'site/Application.cs')
             git('commit', '-m', 'Move application source')
             git('switch', 'master')
             git('merge', '--no-ff', 'mixed')
-            self.assertEqual('false', scope())
+            self.assertEqual('application', scope())
 
     def test_candidate_orchestration_has_only_the_direct_release_entry_point(self):
         self.assertFalse((WORKFLOWS / 'build-and-test.yml').exists())

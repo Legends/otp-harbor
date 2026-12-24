@@ -66,6 +66,17 @@ def prepare_release(xml, number, release_date):
     return updated
 
 
+def is_generated_release_update(before, after):
+    if before == after:
+        return False
+    try:
+        first = read_releases(after)[0]
+        release_date = date.fromisoformat(first.get('date', ''))
+        return prepare_release(before, first.get('version', ''), release_date) == after
+    except (ValueError, ET.ParseError):
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
