@@ -3,7 +3,7 @@
 Validates completeness and format safety of every localized resource set.
 
 .DESCRIPTION
-Compares German, French, and Spanish common, desktop, mobile, and updater resources with their invariant catalogs; rejects missing, extra, empty, or duplicate entries and mismatched composite-format placeholders.
+Compares German, French, Spanish, and Simplified Chinese common, desktop, mobile, and updater resources with their invariant catalogs; rejects missing, extra, empty, or duplicate entries and mismatched composite-format placeholders.
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -15,7 +15,7 @@ $groups = [ordered]@{
     Mobile = 'OtpHarbor.Localization/Resources/Mobile'
     Updater = 'OtpHarbor.Localization/Resources/Updater'
 }
-$cultures = @('de', 'fr', 'es')
+$cultures = @('de', 'fr', 'es', 'zh-Hans')
 
 function Read-ResourceMap {
     param([Parameter(Mandatory)][string]$Path)
@@ -66,7 +66,7 @@ foreach ($group in $groups.GetEnumerator()) {
             }
         }
     }
-    Write-Output "$($group.Key) localization is complete for English, German, French, and Spanish ($($base.Count) keys)."
+    Write-Output "$($group.Key) localization is complete for English, German, French, Spanish, and Simplified Chinese ($($base.Count) keys)."
 }
 
 $commonMaps = @{}

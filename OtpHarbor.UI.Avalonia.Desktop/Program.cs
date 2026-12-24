@@ -11,6 +11,7 @@ using Serilog;
 using System.Text.Json;
 using TOTP.Infrastructure.Storage;
 #if TOTP_PLATFORM_LINUX
+using Avalonia.Media;
 using Avalonia.Wayland;
 #endif
 
@@ -97,6 +98,17 @@ internal static class Program
             .UsePlatformDetect();
 #if TOTP_PLATFORM_LINUX
         builder = builder
+            .With(new FontManagerOptions
+            {
+                FontFallbacks =
+                [
+                    new FontFallback
+                    {
+                        FontFamily = new FontFamily("avares://TOTP.UI.Avalonia.Desktop/Assets/Fonts#Harbor Chinese"),
+                        UnicodeRange = UnicodeRange.Parse("U+3000-303F, U+3400-9FFF, U+FF00-FFEF")
+                    }
+                ]
+            })
             .With(new WaylandPlatformOptions
             {
                 AppId = Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "io.github.legends.otp-harbor"

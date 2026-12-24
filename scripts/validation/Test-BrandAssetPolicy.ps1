@@ -130,6 +130,8 @@ foreach ($requiredText in @(
 }
 
 $approvedDesktopAssets = @(
+    'Fonts/HarborChinese-Regular.ttf',
+    'Fonts/OFL-zh-CN.txt',
     'Icons/app-1024.png',
     'Icons/app-128.png',
     'Icons/app.ico',
@@ -298,7 +300,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
 }
 
 $trackedVisualAssets = @($trackedFiles | Where-Object {
-    $_ -match '\.(?:avif|bmp|gif|heic|ico|jpe?g|mkv|mov|mp4|pdf|png|svg|webm|webp)$' -and
+    $_ -match '\.(?:avif|bmp|gif|heic|ico|jpe?g|mkv|mov|mp4|pdf|png|svg|ttf|webm|webp)$' -and
     (Test-Path -LiteralPath (Join-Path $repositoryRoot $_) -PathType Leaf)
 })
 foreach ($relativePath in $trackedVisualAssets) {

@@ -3369,7 +3369,7 @@ public sealed partial class MobileShellViewModel :
 
     public async Task SelectLanguageAsync(string cultureName)
     {
-        if (!IsSettingsVisible || IsBusy) return;
+        if ((!IsSettingsVisible && !IsOnboardingVisible) || IsBusy) return;
 
         var selectedCulture = LocalizationCulture.Resolve(cultureName).Name;
         if (_strings.Culture.Name == selectedCulture)

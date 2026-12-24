@@ -100,6 +100,15 @@ for its chevron, information icon, and switch track.
 - `fr.png` is a project-rendered representation of the public-domain French flag design, used for the French locale.
 - `es.png` is a project-rendered language indicator based on the public-domain Spanish flag layout, used for the Spanish locale.
 
+## Simplified Chinese font
+
+`OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/HarborChinese-Regular.ttf` is a
+regular-weight subset of the [Google Fonts Noto Sans SC distribution](https://github.com/google/fonts/tree/main/ofl/notosanssc).
+The input font SHA-256 was `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`.
+FontTools 4.58.4 instantiated weight 400 and retained the CJK characters in
+the four `.zh-Hans.resx` catalogs and the prior subset. The subset is named Harbor Chinese and is
+distributed with the original [SIL Open Font License 1.1](../../OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/OFL-zh-CN.txt).
+
 ## Windows installer artwork
 
 `scripts/release/windows/installer/InstallerDialog.bmp` and `InstallerBanner.bmp` were rendered in the project workspace on 2026-09-08 from geometric shapes and the reviewed project-owned `app-1024.png`. They provide the branded WiX welcome/license and banner surfaces. No downloaded or third-party artwork is included. Both bitmaps were visually reviewed at their exact Windows Installer dimensions.
@@ -262,6 +271,7 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png` | `b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/es.png` | `d45958f491e9cf1d10c0e6de74970c5fed11e826e702c14c9009197842e6d1bd` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/zh-hans.png` | `158c9a3be343371964c0c8f7438e17584f4f57735a1ccaaf1ed27bd9861e4751` |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/HarborChinese-Regular.ttf` | `151622259a1b2eb19eab3058b57c58e3886ed01a3805e11f3db600e63d57e1cf` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/fingerprint.png` | `8fb24a9f292168bb5cfd696f4d2b476d668445449bc5d0a8474896207d83d503` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-dark.png` | `4af14f62d27b27d68a0c2312c1f40e8a369461e34cbc1ee1d190e55402eae327` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-light.png` | `176bdef9bec8a6596efa256a36e2ad3c87f1a2a298ff9df77d3a02d771590ba4` |

@@ -19,6 +19,7 @@ using TOTP.Avalonia.Mobile.Views;
 using TOTP.Avalonia.Shared.Controls;
 using TOTP.Core.Enums;
 using TOTP.Core.Services.Interfaces;
+using TOTP.Localization;
 
 namespace TOTP.Tests.Avalonia.Headless;
 
@@ -30,6 +31,7 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(390, 740, "en", false)]
     [InlineData(390, 740, "en", true)]
     [InlineData(430, 740, "es", true)]
+    [InlineData(360, 640, "zh-CN", false)]
     public async Task MobileOnboarding_FitsNavigationAndOnlyPreferencesAreInteractive(
         double width, double height, string culture, bool dark)
     {
@@ -62,6 +64,20 @@ public sealed partial class NativeStartupSplashTests
             Dispatcher.UIThread.RunJobs();
             var onboarding = Assert.Single(mainView.GetVisualDescendants().OfType<MobileOnboardingView>());
             Assert.True(onboarding.IsEffectivelyVisible);
+            var languagePicker = onboarding.FindControl<ComboBox>("OnboardingLanguagePicker")!;
+            Assert.True(languagePicker.IsEffectivelyVisible);
+            Assert.True(languagePicker.Bounds.Height >= 44);
+            Assert.Equal(LocalizationCulture.Resolve(culture).Name, context.Model.SelectedLanguage.CultureName);
+            if (culture == "zh-CN")
+            {
+                Assert.Equal("添加账户", context.Model.OnboardingAddAccountsTitleText);
+                Assert.Equal("简体中文", context.Model.SelectedLanguage.DisplayName);
+                await context.Model.SelectLanguageAsync("en");
+                Assert.Equal("Adding accounts", context.Model.OnboardingAddAccountsTitleText);
+                await context.Model.SelectLanguageAsync("zh-CN");
+                Assert.Equal("添加账户", context.Model.OnboardingAddAccountsTitleText);
+                Assert.Equal("zh-Hans", context.Preferences.CultureName);
+            }
             Assert.Equal(Color.Parse(dark ? "#0B1724" : "#F5F9FC"), Assert.IsAssignableFrom<ISolidColorBrush>(onboarding.Background).Color);
             var steps = onboarding.FindControl<Grid>("OnboardingSteps")!;
             var headings = new[] { context.Model.OnboardingAddAccountsTitleText, context.Model.OnboardingOrganizeAccountsTitleText,
