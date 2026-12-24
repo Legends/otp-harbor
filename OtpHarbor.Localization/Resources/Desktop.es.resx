@@ -505,6 +505,8 @@
   <data name="DesktopOnboardingOrganizeTitle" xml:space="preserve"><value>Organizar cuentas</value></data>
   <data name="DesktopOnboardingWork" xml:space="preserve"><value>Trabajo</value></data>
   <data name="DesktopOnboardingPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="DesktopOnboardingProjects" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="DesktopOnboardingShared" xml:space="preserve"><value>Compartido</value></data>
   <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>Seguridad y copias de seguridad</value></data>
   <data name="DesktopOnboardingSecurityIntro" xml:space="preserve"><value>Protege tus cuentas con cifrado local y copias de seguridad recuperables.</value></data>
   <data name="DesktopOnboardingPassword" xml:space="preserve"><value>Protección con contraseña maestra</value></data>
@@ -515,7 +517,7 @@
   <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>Compacta</value></data>
   <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Cómoda</value></data>
   <data name="DesktopOnboardingSystem" xml:space="preserve"><value>Sistema</value></data>
-  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>Prueba de 1Password</value></data>
+  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>Cuenta de ejemplo</value></data>
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Continuar</value></data>
   <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Continuar a la configuración de la bóveda</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>Se creó la nueva bóveda, pero la restauración no terminó. Vuelve a intentarlo en Datos y copias de seguridad, en Ajustes.</value></data>
