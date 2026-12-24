@@ -118,12 +118,13 @@ explicit supported minor/major version. Historical RC/four-part tags remain immu
 new production releases are stable only. Android continues to use `make_latest=false`.
 
 Validation runs use unsigned desktop metadata and the existing test-signed Android
-NativeAOT probe identity. They record intended versions but are explicitly ineligible
-for promotion. Android-only runs keep shared application and security checks
-and Android validation. Linux Unix security and the Windows and Linux Avalonia
-headless UI and package probes run in ordinary CI and in desktop and combined
-release runs. macOS ARM64 has no production distribution and its Unix security,
-Avalonia UI and package probes are available through manual application CI.
+NativeAOT probe identity when Android is selected. They record intended versions
+but are explicitly ineligible for promotion. Release runs keep shared application
+and security checks. Android and combined releases require Android package
+validation. Desktop and combined releases require Linux Unix security, Windows
+and Linux Avalonia headless UI, and their package probes. Ordinary application
+CI runs the Windows, Linux, and Android checks. The macOS ARM64 Unix security,
+Avalonia UI, and package probes are available through manual application CI.
 
 Unsigned validation packaging may continue after a security scan fails so that
 independent packaging diagnostics are available. Candidate creation still fails on
@@ -147,6 +148,10 @@ with the UTC date and planned release URL. After the usual checks and review,
 merge the PR. The workflow verifies the merged file and automatically dispatches
 **Release OTP Harbor** with the prepared version and chosen scope. If `master`
 already has the exact entry, the starter can dispatch in the initial run.
+
+When the PR diff or a single-commit push to `master` adds exactly the generated
+AppStream release entry, application CI uses AppStream schema validation.
+Security audit triggers and release candidate validation retain their own gates.
 
 Preparation uses the protected public metadata environment. The handoff can
 dispatch the release workflow, which reserves versions and runs its existing
