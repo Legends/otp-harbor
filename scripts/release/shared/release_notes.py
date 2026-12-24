@@ -15,7 +15,7 @@ def api(path):
     return json.loads(result.stdout)
 
 
-def render(tag, source, releases, commits, pulls):
+def previous_release_tag(tag, releases):
     family, number = stable_tag(tag)
     previous = []
     for item in releases:
@@ -27,7 +27,19 @@ def render(tag, source, releases, commits, pulls):
             continue
         if item_family == family and item_number < number:
             previous.append((item_number, item['tag_name']))
-    previous_tag = max(previous)[1] if previous else None
+    return max(previous)[1] if previous else None
+
+
+def release_commits(previous_tag, source):
+    if subprocess.check_output(['git', 'rev-parse', '--is-shallow-repository'], text=True).strip() != 'false':
+        raise ValueError('Release notes require complete Git history.')
+    return set(subprocess.check_output(
+        ['git', 'rev-list', f'refs/tags/{previous_tag}..{source}', '--'], text=True
+    ).splitlines())
+
+
+def render(tag, source, releases, commits, pulls):
+    previous_tag = previous_release_tag(tag, releases)
     hidden = {'documentation', 'dependencies', 'ci', 'internal', 'skip-changelog'}
     included = [item for item in pulls if item.get('merged_at') and item.get('merge_commit_sha') in commits
                 and not hidden.intersection(label['name'].lower() for label in item.get('labels', []))]
@@ -51,25 +63,13 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch('[0-9a-f]{40}', args.source):
         raise ValueError('Notes require the immutable source commit.')
-    family, number = stable_tag(args.tag)
+    stable_tag(args.tag)
     if args.validation:
         args.output.write_text(f'Validation candidate for {args.tag} from {args.source}; no production release.\n', encoding='utf-8')
         return
     releases = [item for page in api('releases?per_page=100') for item in page]
-    previous = []
-    for item in releases:
-        try:
-            item_family, item_number = stable_tag(item['tag_name'])
-        except ValueError:
-            continue
-        if not item['draft'] and not item['prerelease'] and item_family == family and item_number < number:
-            previous.append((item_number, item['tag_name']))
-    commits = set()
-    if previous:
-        comparison = api(f"compare/{max(previous)[1]}...{args.source}?per_page=100")
-        commits = {item['sha'] for page in comparison for item in page['commits']}
-        if len(commits) != comparison[0]['total_commits']:
-            raise ValueError('Incomplete release change history.')
+    previous_tag = previous_release_tag(args.tag, releases)
+    commits = release_commits(previous_tag, args.source) if previous_tag else set()
     pulls = [item for page in api('pulls?state=closed&base=master&sort=updated&direction=desc&per_page=100') for item in page]
     args.output.write_text(render(args.tag, args.source, releases, commits, pulls), encoding='utf-8')
 

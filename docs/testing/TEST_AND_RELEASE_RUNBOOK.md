@@ -63,7 +63,9 @@ For a Release build, build and verify the isolated ARM64 test APK, or run the se
 ./scripts/testing/android/Install-AndroidReleasePhone.ps1 -TestStartup
 ```
 
-The APK is written under `artifacts/android/testing/release-phone`. This helper exercises Mono Release and uses the `.releasetest` application ID. For an isolated NativeAOT check, connect one physical USB phone and run [Install-AndroidNativeAotPhone.ps1](../../scripts/testing/Android/Install-AndroidNativeAotPhone.ps1). [NativeAOT device guide](../performance/ANDROID_NATIVEAOT.md)
+The APK is written under `artifacts/android/testing/release-phone`. This helper exercises Mono Release and uses the `.releasetest` application ID. The installer regression tests exercise the installer with synthetic APKs. [Test-AndroidReleaseInstaller.ps1](../../scripts/testing/android/Test-AndroidReleaseInstaller.ps1)
+
+For an isolated NativeAOT check, connect one physical USB phone and run [Install-AndroidNativeAotPhone.ps1](../../scripts/testing/Android/Install-AndroidNativeAotPhone.ps1). [NativeAOT device guide](../performance/ANDROID_NATIVEAOT.md)
 
 For production acceptance, check the APK and signing evidence from the intended Android release and perform an upgrade with the same application ID and signing channel. Use a separate test profile for an F-Droid build with a different signature. [Android signing and device checks](../release/ANDROID.md#verify-startup-on-a-device)
 
@@ -247,7 +249,7 @@ gh workflow run prepare-desktop-appstream.yml --repo Legends/otp-harbor --ref ma
 gh workflow run prepare-desktop-appstream.yml --repo Legends/otp-harbor --ref master -f scope=all -f desktop_version=auto
 ```
 
-Open the AppStream-only PR linked in the starter's summary. Review its version and release URL, wait for the required checks, and merge it. The merge starts **Release OTP Harbor** in approval mode. If the matching AppStream entry is already on `master` and the version is available, the starter can dispatch the release directly.
+Open the AppStream-only PR linked in the starter's summary. Review its version and release URL, wait for the required checks, and merge it. The merge starts **Release OTP Harbor** in approval mode. If the matching AppStream entry is already on `master` and the version is available, the starter can dispatch the release directly. [AppStream preparation and validation](../release/CONTINUOUS_DELIVERY.md#prepare-desktop-appstream-metadata)
 
 The release reserves one source and version plan, runs the validation and security gates, and prepares candidate artifacts. Review the candidate evidence and approve protected signing and promotion when prompted. The ordinary desktop starter uses Store prepare mode. See the [Store release procedure](../release/MICROSOFT_STORE.md) for a separate authorized upload workflow.
 

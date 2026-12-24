@@ -1,3 +1,4 @@
+from contextlib import chdir
 import io
 import json
 from pathlib import Path
@@ -271,6 +272,53 @@ class StoreMonitorTests(unittest.TestCase):
 
 
 class ReleaseNotesTests(unittest.TestCase):
+    def test_notes_read_git_history_at_the_planned_source_without_requesting_a_diff(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            repository = Path(temporary)
+
+            def commit(message):
+                subprocess.run(
+                    ['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                     '-c', 'commit.gpgsign=false', 'commit', '--quiet', '--allow-empty', '-m', message],
+                    check=True, capture_output=True,
+                )
+                return subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+
+            with chdir(repository):
+                subprocess.run(['git', 'init', '--quiet', '-b', 'master'], check=True)
+                base = commit('Previous release')
+                subprocess.run(['git', '-c', 'tag.gpgSign=false', 'tag', 'v3.0.13'], check=True)
+                source = commit('Planned release')
+                later = commit('Later change on master')
+                output = repository / 'notes.md'
+                releases = [dict(tag_name='v3.0.13', draft=False, prerelease=False)]
+                pulls = [
+                    dict(number=index, title=title, merged_at='2026-12-23', merge_commit_sha=sha, labels=[])
+                    for index, (title, sha) in enumerate(
+                        [('Previous feature', base), ('Current feature', source), ('Future feature', later)], 1)
+                ]
+                responses = {
+                    'releases?per_page=100': [releases],
+                    'pulls?state=closed&base=master&sort=updated&direction=desc&per_page=100': [pulls],
+                }
+                with patch.object(release_notes, 'api', side_effect=responses.__getitem__), patch.object(
+                    sys, 'argv', ['release_notes.py', '--tag', 'v3.0.14', '--source', source, '--output', str(output)]
+                ):
+                    release_notes.main()
+                notes = output.read_text(encoding='utf-8')
+                self.assertIn('Current feature', notes)
+                self.assertNotIn('Previous feature', notes)
+                self.assertNotIn('Future feature', notes)
+                self.assertIn('compare/v3.0.13...' + source, notes)
+
+                subprocess.run(
+                    ['git', 'clone', '--quiet', '--depth=1', '--no-local', '.', 'shallow'],
+                    check=True, capture_output=True,
+                )
+            with chdir(repository / 'shallow'):
+                with self.assertRaisesRegex(ValueError, 'complete Git history'):
+                    release_notes.release_commits('v3.0.13', source)
+
     def test_notes_include_declared_merged_changes_and_omit_internal_or_unrelated_changes(self):
         releases = [dict(tag_name='v3.0.5', draft=False, prerelease=False)]
         pulls = [dict(number=1, title='Fix QR import', merged_at='2026-11-28', merge_commit_sha='one', labels=[]),

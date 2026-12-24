@@ -54,6 +54,7 @@ class ScriptContractTests(unittest.TestCase):
 
     def test_integration_gate_requires_the_checks_for_the_selected_scope(self):
         workflow = (ROOT / '.github/workflows/reusable-validation.yml').read_text(encoding='utf-8')
+        self.assertIn("  android-build-test:\n    if: inputs.release_scope != 'desktop'", workflow)
         gate = workflow.split('\n  integration-gate:\n', 1)[1]
         command = textwrap.dedent(re.search(r'^        run: \|\n((?: {10}[^\n]*\n)+)', gate, re.M)[1])
         passed = dict.fromkeys(('build-test', 'android-build-test', 'unix-file-security',
@@ -64,7 +65,9 @@ class ScriptContractTests(unittest.TestCase):
             ('mobile', True, mobile | {'build-test': 'skipped'}, 1),
             ('mobile', True, mobile | {'android-build-test': 'skipped'}, 1),
             ('desktop', True, mobile, 1),
-            ('desktop', True, passed, 0),
+            ('desktop', True, passed | {'android-build-test': 'skipped'}, 0),
+            ('desktop', True, passed | {'android-build-test': 'skipped', 'build-test': 'skipped'}, 1),
+            ('all', True, passed | {'android-build-test': 'skipped'}, 1),
             ('all', False, passed | {'build-test': 'skipped'}, 0),
             ('all', False, passed | {'build-test': 'skipped', 'm3-package-probe': 'skipped'}, 1),
         ):
