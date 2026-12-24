@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -14,6 +15,7 @@ using Avalonia.VisualTree;
 using FluentResults;
 using Moq;
 using TOTP.Avalonia.Desktop.Localization;
+using TOTP.Avalonia.Mobile.Localization;
 using TOTP.Avalonia.Mobile.Platform;
 using TOTP.Avalonia.Mobile.Views;
 using TOTP.Avalonia.Shared.Controls;
@@ -68,14 +70,40 @@ public sealed partial class NativeStartupSplashTests
             Assert.True(languagePicker.IsEffectivelyVisible);
             Assert.True(languagePicker.Bounds.Height >= 44);
             Assert.Equal(LocalizationCulture.Resolve(culture).Name, context.Model.SelectedLanguage.CultureName);
+            var selectedFlag = Assert.Single(languagePicker.GetVisualDescendants().OfType<LanguageFlagImage>(),
+                flag => flag.IsEffectivelyVisible);
+            Assert.Equal(context.Model.SelectedLanguage.CultureName, selectedFlag.CultureName);
+            Assert.NotNull(selectedFlag.Source);
             if (culture == "zh-CN")
             {
                 Assert.Equal("添加账户", context.Model.OnboardingAddAccountsTitleText);
                 Assert.Equal("简体中文", context.Model.SelectedLanguage.DisplayName);
-                await context.Model.SelectLanguageAsync("en");
+                Assert.Equal("简体中文", AutomationProperties.GetName(selectedFlag));
+                languagePicker.IsDropDownOpen = true;
+                Dispatcher.UIThread.RunJobs();
+                var popup = Assert.Single(languagePicker.GetVisualDescendants().OfType<Popup>());
+                var menu = Assert.IsAssignableFrom<Control>(popup.Child);
+                var optionFlags = menu.GetVisualDescendants().OfType<LanguageFlagImage>().ToArray();
+                Assert.Equal(context.Model.Languages.Select(option => option.CultureName), optionFlags.Select(flag => flag.CultureName));
+                Assert.All(optionFlags, flag => Assert.NotNull(flag.Source));
+                var optionNames = menu.GetVisualDescendants().OfType<TextBlock>().ToArray();
+                Assert.Equal(new[] { "English", "Deutsch", "Français", "Español", "简体中文" },
+                    optionNames.Select(name => name.Text));
+                Assert.All(optionNames, name => Assert.True(name.TextLayout.Width <= name.Bounds.Width + 1));
+                languagePicker.IsDropDownOpen = false;
+
+                var previewTitle = onboarding.FindControl<TextBlock>("OnboardingPreviewAccountTitle")!;
+                Assert.Equal("示例账户", previewTitle.Text);
+                Assert.Equal(new[] { "项目", "共享" }, context.Model.OnboardingExampleGroups.Skip(3).Select(group => group.Title));
+                languagePicker.SelectedIndex = 0;
+                Dispatcher.UIThread.RunJobs();
                 Assert.Equal("Adding accounts", context.Model.OnboardingAddAccountsTitleText);
-                await context.Model.SelectLanguageAsync("zh-CN");
+                Assert.Equal("Demo account", previewTitle.Text);
+                Assert.Equal(new[] { "Projects", "Shared" }, context.Model.OnboardingExampleGroups.Skip(3).Select(group => group.Title));
+                languagePicker.SelectedIndex = 4;
+                Dispatcher.UIThread.RunJobs();
                 Assert.Equal("添加账户", context.Model.OnboardingAddAccountsTitleText);
+                Assert.Equal("示例账户", previewTitle.Text);
                 Assert.Equal("zh-Hans", context.Preferences.CultureName);
             }
             Assert.Equal(Color.Parse(dark ? "#0B1724" : "#F5F9FC"), Assert.IsAssignableFrom<ISolidColorBrush>(onboarding.Background).Color);
@@ -111,6 +139,11 @@ public sealed partial class NativeStartupSplashTests
                         AvaloniaStringKeys.OnboardingOrganizeAccountsDescription, CultureInfo.GetCultureInfo(culture));
                     Assert.Equal(expected, description.Text);
                     Assert.True(description.TextLayout.Width <= description.Bounds.Width + 1);
+                    var catalog = new MobileStringCatalog(CultureInfo.GetCultureInfo(culture));
+                    var groupLabels = organizePage.GetVisualDescendants().OfType<TextBlock>()
+                        .Where(text => text.Classes.Contains("label")).Select(text => text.Text);
+                    Assert.Contains(catalog.Get(MobileStringKeys.OnboardingSampleProjects), groupLabels);
+                    Assert.Contains(catalog.Get(MobileStringKeys.OnboardingSampleShared), groupLabels);
                 }
                 if (width == 390 && Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
                 {
@@ -144,6 +177,9 @@ public sealed partial class NativeStartupSplashTests
                     var band = onboarding.FindControl<Border>("OnboardingExpandedCodeBand")!;
                     var timer = onboarding.FindControl<Grid>("OnboardingPreviewCountdown")!;
                     var identity = onboarding.FindControl<StackPanel>("OnboardingPreviewIdentity")!;
+                    var catalog = new MobileStringCatalog(CultureInfo.GetCultureInfo(culture));
+                    var accountTitle = onboarding.FindControl<TextBlock>("OnboardingPreviewAccountTitle")!;
+                    Assert.Equal(catalog.Get(MobileStringKeys.OnboardingSampleAccount), accountTitle.Text);
                     var star = onboarding.FindControl<Control>("OnboardingPreviewFavorite")!;
                     var compactCodes = onboarding.FindControl<StackPanel>("OnboardingCompactCodes")!;
                     Assert.True(band.IsEffectivelyVisible);
@@ -163,6 +199,7 @@ public sealed partial class NativeStartupSplashTests
                     Assert.True(star.Bounds.Right < timer.Bounds.Left + 1);
                     Assert.True(timer.Bounds.Right < compactCodes.Bounds.Left + 1);
                     Assert.True(identity.Bounds.Width > 0);
+                    Assert.True(accountTitle.TextLayout.Width <= accountTitle.Bounds.Width + 1);
                     Assert.True(compactCodes.Bounds.Right <= preview.Bounds.Width + 1);
                     next.IsChecked = true;
                     Assert.Contains(compactCodes.Children.OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == "831 497");

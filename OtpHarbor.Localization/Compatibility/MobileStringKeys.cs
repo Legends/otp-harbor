@@ -43,6 +43,9 @@ public static class MobileStringKeys
     public const string OnboardingMoveAccountsDescription = global::TOTP.Localization.CommonStringKeys.OnboardingMoveAccountsDescription;
     public const string OnboardingOrganizeAccountsTitle = global::TOTP.Localization.CommonStringKeys.OnboardingOrganizeAccountsTitle;
     public const string OnboardingOrganizeAccountsDescription = global::TOTP.Localization.CommonStringKeys.OnboardingOrganizeAccountsDescription;
+    public const string OnboardingSampleProjects = global::TOTP.Localization.CommonStringKeys.OnboardingSampleProjects;
+    public const string OnboardingSampleShared = global::TOTP.Localization.CommonStringKeys.OnboardingSampleShared;
+    public const string OnboardingSampleAccount = global::TOTP.Localization.CommonStringKeys.OnboardingSampleAccount;
     public const string OnboardingIconPackTitle = global::TOTP.Localization.CommonStringKeys.OnboardingIconPackTitle;
     public const string OnboardingIconPackDescription = global::TOTP.Localization.CommonStringKeys.OnboardingIconPackDescription;
     public const string OnboardingQuickUnlockTitle = global::TOTP.Localization.CommonStringKeys.OnboardingQuickUnlockTitle;
@@ -992,6 +995,9 @@ public static class MobileStringKeys
         "OnboardingMoveAccountsTitle",
         "OnboardingNext",
         "OnboardingOrganizeAccountsDescription",
+        OnboardingSampleProjects,
+        OnboardingSampleShared,
+        OnboardingSampleAccount,
         "OnboardingOrganizeAccountsTitle",
         "OnboardingQuickUnlockDescription",
         "OnboardingQuickUnlockTitle",

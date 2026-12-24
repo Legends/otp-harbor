@@ -335,6 +335,9 @@
   <data name="OnboardingMoveAccountsTitle" xml:space="preserve"><value>Move accounts securely</value></data>
   <data name="OnboardingNext" xml:space="preserve"><value>Next</value></data>
   <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Group your accounts so they are easier to find.</value></data>
+  <data name="OnboardingSampleProjects" xml:space="preserve"><value>Projects</value></data>
+  <data name="OnboardingSampleShared" xml:space="preserve"><value>Shared</value></data>
+  <data name="OnboardingSampleAccount" xml:space="preserve"><value>Demo account</value></data>
   <data name="OnboardingOrganizeAccountsTitle" xml:space="preserve"><value>Organize with groups and favorites</value></data>
   <data name="OnboardingQuickUnlockDescription" xml:space="preserve"><value>Use platform biometric quick unlock when available. Your master password remains the recovery method.</value></data>
   <data name="OnboardingQuickUnlockTitle" xml:space="preserve"><value>Set up quick unlock</value></data>

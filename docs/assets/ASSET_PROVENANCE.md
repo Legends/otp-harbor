@@ -101,6 +101,14 @@ order, with short strokes in place of text and no app chrome or brand marks.
 The dark prompt used a navy shell with blue rims and marine-blue arches. The
 light prompt used a white shell with blue trim, ice-blue rows and pale arches.
 
+The desktop Appearance preview uses a transparent backdrop adapted from the
+maintainer's reference with OpenAI's built-in image editor. The prompts isolate
+the overlapping blue arches and shallow ground oval, remove the reference
+account card and interface, and fill the covered parts of the arches. The dark
+variant follows the original navy and cobalt colors. The light variant uses
+icy blue and muted cornflower. The account card and its localized text are
+rendered by Avalonia over both variants.
+
 The Android import review uses three XML drawables made from geometric primitives
 for its chevron, information icon, and switch track.
 
@@ -248,6 +256,8 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 | --- | --- |
 | `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png` | `43a990fa57440c4a86a34a0e087c9f6bd2dc79659b4949635ed8f1d710413277` |
 | `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.png` | `52e448b0a98bbbeb3def6cbfb01dbc47a32ca6ae9b2a485cab108b67e34a1408` |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/appearance-dark.png` | `bdfc7ffab829a7b23f39625dbeab7d92605ae8787b98bb3fa7f34513553a28bb` |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/appearance-light.png` | `4ce025d6f9410a573eb74e3e498355dcb1bbeb77dc2cd766cb490ad363f9322a` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account-light.png` | `837cf96bd4fad3860bb48abc0d78b2d989366b23c4bd57b2dd5e5c4fd9c4ba9e` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account.png` | `569d1f725e159973ae99cac06dfa7326b8037557705bef34fea8001270b805cd` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts-light.png` | `9a63a76b408b204dcd9ca07b5b24f2a285e8200a172189bd70025924aa6484a9` |

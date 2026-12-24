@@ -139,6 +139,8 @@ $approvedDesktopAssets = @(
     'Onboarding/adding-light.jpg',
     'Onboarding/organizing-dark.png',
     'Onboarding/organizing-light.png',
+    'Onboarding/appearance-dark.png',
+    'Onboarding/appearance-light.png',
     'Onboarding/security-dark.jpg',
     'Onboarding/security-light.jpg'
 )

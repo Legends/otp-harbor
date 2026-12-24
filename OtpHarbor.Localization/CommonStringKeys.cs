@@ -396,6 +396,9 @@ public static class CommonStringKeys
     public const string OnboardingMoveAccountsTitle = nameof(OnboardingMoveAccountsTitle);
     public const string OnboardingNext = nameof(OnboardingNext);
     public const string OnboardingOrganizeAccountsDescription = nameof(OnboardingOrganizeAccountsDescription);
+    public const string OnboardingSampleProjects = nameof(OnboardingSampleProjects);
+    public const string OnboardingSampleShared = nameof(OnboardingSampleShared);
+    public const string OnboardingSampleAccount = nameof(OnboardingSampleAccount);
     public const string OnboardingOrganizeAccountsTitle = nameof(OnboardingOrganizeAccountsTitle);
     public const string OnboardingQuickUnlockDescription = nameof(OnboardingQuickUnlockDescription);
     public const string OnboardingQuickUnlockTitle = nameof(OnboardingQuickUnlockTitle);
@@ -856,6 +859,9 @@ public static class CommonStringKeys
         OnboardingMoveAccountsTitle,
         OnboardingNext,
         OnboardingOrganizeAccountsDescription,
+        OnboardingSampleProjects,
+        OnboardingSampleShared,
+        OnboardingSampleAccount,
         OnboardingOrganizeAccountsTitle,
         OnboardingQuickUnlockDescription,
         OnboardingQuickUnlockTitle,
