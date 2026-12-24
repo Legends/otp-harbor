@@ -16,6 +16,12 @@ public sealed class CommonLocalizationTests
     [InlineData("de-AT", "de", "Abbrechen")]
     [InlineData("fr-CA", "fr", "Annuler")]
     [InlineData("es-MX", "es", "Cancelar")]
+    [InlineData("zh", "zh-Hans", "取消")]
+    [InlineData("zh-CN", "zh-Hans", "取消")]
+    [InlineData("zh-SG", "zh-Hans", "取消")]
+    [InlineData("zh-Hans", "zh-Hans", "取消")]
+    [InlineData("zh-Hant", "en", "Cancel")]
+    [InlineData("zh-TW", "en", "Cancel")]
     [InlineData("it-IT", "en", "Cancel")]
     [InlineData("", "en", "Cancel")]
     [InlineData(null, "en", "Cancel")]
@@ -36,6 +42,7 @@ public sealed class CommonLocalizationTests
     [InlineData("de-DE")]
     [InlineData("fr-CA")]
     [InlineData("es-MX")]
+    [InlineData("zh-CN")]
     public void EveryCatalogAndTypedKey_HasCompleteExactLocaleResources(string locale)
     {
         var culture = CultureInfo.GetCultureInfo(locale);
@@ -123,9 +130,9 @@ public sealed class CommonLocalizationTests
         Assert.DoesNotContain(assembly.GetReferencedAssemblies(), name =>
             name.Name!.StartsWith("Avalonia", StringComparison.Ordinal) || name.Name.StartsWith("TOTP.", StringComparison.Ordinal));
         Assert.Equal(4, assembly.GetManifestResourceNames().Length);
-        foreach (var locale in new[] { "de", "fr", "es" })
+        foreach (var culture in LocalizationCulture.Supported.Where(culture => !culture.Equals(LocalizationCulture.English)))
         {
-            var satellite = assembly.GetSatelliteAssembly(CultureInfo.GetCultureInfo(locale));
+            var satellite = assembly.GetSatelliteAssembly(culture);
             Assert.Equal(4, satellite.GetManifestResourceNames().Length);
         }
         Assert.DoesNotContain(typeof(AvaloniaStringCatalog).Assembly.GetManifestResourceNames(), name => name.EndsWith("Localization.Strings.resources", StringComparison.Ordinal));
@@ -137,7 +144,7 @@ public sealed class CommonLocalizationTests
     public async Task CommonLookup_IsSafeForConcurrentCulturesWithoutChangingGlobalCulture()
     {
         var catalog = new LocalizationCatalog();
-        var values = new[] { ("en", "Cancel"), ("de", "Abbrechen"), ("fr", "Annuler"), ("es", "Cancelar") };
+        var values = new[] { ("en", "Cancel"), ("de", "Abbrechen"), ("fr", "Annuler"), ("es", "Cancelar"), ("zh-Hans", "取消") };
         await Task.WhenAll(Enumerable.Range(0, 100).Select(index => Task.Run(() =>
         {
             var (locale, expected) = values[index % values.Length];

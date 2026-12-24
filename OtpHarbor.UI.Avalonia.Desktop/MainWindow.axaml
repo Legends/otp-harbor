@@ -469,14 +469,24 @@
                                 ToolTip.Tip="{DynamicResource Language}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="localization:LanguageOption">
-                                        <Image
-                                            Width="24"
-                                            Height="18"
-                                            Margin="8,0,0,0"
+                                        <Grid
                                             HorizontalAlignment="Center"
-                                            Source="{Binding Icon}"
-                                            Stretch="Uniform"
-                                            ToolTip.Tip="{Binding DisplayName}" />
+                                            VerticalAlignment="Center"
+                                            automation:AutomationProperties.Name="{Binding DisplayName}"
+                                            ToolTip.Tip="{Binding DisplayName}">
+                                            <Image
+                                                Width="24"
+                                                Height="18"
+                                                Margin="8,0,0,0"
+                                                IsVisible="{Binding HasFlag}"
+                                                Source="{Binding Icon}"
+                                                Stretch="Uniform" />
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontSize="10"
+                                                IsVisible="{Binding !HasFlag}"
+                                                Text="{Binding DisplayName}" />
+                                        </Grid>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>

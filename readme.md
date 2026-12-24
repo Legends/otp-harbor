@@ -66,7 +66,7 @@ These are optimized captures from live apps using disposable demo vaults. Each p
 - Account creation, editing, search, deletion, QR import/export, Google Authenticator bulk migration, and local `otpauth://` URI-list import
 - Automatic clipboard clearing and idle/session locking
 - Encrypted `.otphbp` backups, legacy `.totp` import, automatic recovery copies, and restore conflict handling
-- English, German, French, and Spanish UI
+- English, German, French, Spanish, and Simplified Chinese UI
 - Desktop application for Windows and Linux
 - Focused Android app with strong-biometric, device-screen-lock (PIN, pattern, or password), or master-password unlock,
   camera-based QR import, swipe actions, and the

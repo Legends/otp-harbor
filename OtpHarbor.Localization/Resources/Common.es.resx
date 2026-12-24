@@ -356,6 +356,7 @@
   <data name="ShowIssuerLogo" xml:space="preserve"><value>Mostrar el logotipo del emisor</value></data>
   <data name="ShowNextToken" xml:space="preserve"><value>Mostrar el siguiente código</value></data>
   <data name="ShowNextTokenHelp" xml:space="preserve"><value>Muestra el próximo código debajo del actual durante sus últimos cinco segundos.</value></data>
+  <data name="SimplifiedChineseLanguage" xml:space="preserve"><value>简体中文</value></data>
   <data name="SpanishLanguage" xml:space="preserve"><value>Español</value></data>
   <data name="StorageLocationAppearance" xml:space="preserve"><value>Preferencias de apariencia</value></data>
   <data name="StorageLocationAutomaticBackupConfiguration" xml:space="preserve"><value>Configuración de copias de seguridad automáticas</value></data>

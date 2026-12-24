@@ -125,7 +125,7 @@ public sealed partial class MainWindowSmokeTests
             window.Show();
             var tabs = window.FindControl<TabControl>("SettingsCategories")!;
             window.FindControl<ContentControl>("AppearanceSettingsHost")!.Content = settings;
-            foreach (var language in new[] { "en", "de", "fr", "es" })
+            foreach (var language in new[] { "en", "de", "fr", "es", "zh-Hans" })
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             {
                 localization.ApplyCulture(language);

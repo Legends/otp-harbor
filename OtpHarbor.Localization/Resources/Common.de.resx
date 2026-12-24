@@ -356,6 +356,7 @@
   <data name="ShowIssuerLogo" xml:space="preserve"><value>Ausstellerlogo anzeigen</value></data>
   <data name="ShowNextToken" xml:space="preserve"><value>Nächstes Token anzeigen</value></data>
   <data name="ShowNextTokenHelp" xml:space="preserve"><value>Zeigt das kommende Token in den letzten fünf Sekunden unter dem aktuellen Token an.</value></data>
+  <data name="SimplifiedChineseLanguage" xml:space="preserve"><value>简体中文</value></data>
   <data name="SpanishLanguage" xml:space="preserve"><value>Spanisch</value></data>
   <data name="StorageLocationAppearance" xml:space="preserve"><value>Darstellungseinstellungen</value></data>
   <data name="StorageLocationAutomaticBackupConfiguration" xml:space="preserve"><value>Einstellungen für automatische Sicherungen</value></data>

@@ -177,6 +177,7 @@ public static class MobileStringKeys
     public const string GermanLanguage = global::TOTP.Localization.CommonStringKeys.GermanLanguage;
     public const string FrenchLanguage = global::TOTP.Localization.CommonStringKeys.FrenchLanguage;
     public const string SpanishLanguage = global::TOTP.Localization.CommonStringKeys.SpanishLanguage;
+    public const string SimplifiedChineseLanguage = global::TOTP.Localization.CommonStringKeys.SimplifiedChineseLanguage;
     public const string LanguageSaveFailed = nameof(LanguageSaveFailed);
     public const string Appearance = global::TOTP.Localization.CommonStringKeys.Appearance;
     public const string Theme = global::TOTP.Localization.CommonStringKeys.Theme;
@@ -1093,6 +1094,7 @@ public static class MobileStringKeys
         "Skip",
         "SkipAll",
         "SpanishLanguage",
+        SimplifiedChineseLanguage,
         "Starting",
         "StartupFailed",
         "StorageLocationAppearance",
