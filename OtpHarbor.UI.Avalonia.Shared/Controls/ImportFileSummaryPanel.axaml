@@ -4,17 +4,17 @@
     xmlns:controls="using:TOTP.Avalonia.Shared.Controls" x:DataType="import:AuthenticatorImportViewModel"
     automation:AutomationProperties.Name="{Binding Title}">
     <Grid Margin="20" RowDefinitions="*,Auto" RowSpacing="16">
-        <ScrollViewer x:Name="SummaryContentScroll" MaxHeight="360" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+        <ScrollViewer x:Name="SummaryContentScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="16">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                    <controls:SymbolIcon Kind="Information" IconSize="24" VerticalAlignment="Center" />
+                    <controls:SymbolIcon Kind="Information" IconSize="{DynamicResource FontSizeHeading}" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock FontWeight="SemiBold" Text="{Binding SelectedFileName}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedFileName}" />
-                        <TextBlock FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding DetectedFormatText}" TextWrapping="Wrap" />
+                        <TextBlock Classes="heading" Text="{Binding SelectedFileName}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedFileName}" />
+                        <TextBlock FontSize="{DynamicResource FontSizeBody}" Classes="secondary" Text="{Binding DetectedFormatText}" TextWrapping="Wrap" />
                     </StackPanel>
                     <Button Grid.Column="2" Classes="icon" Width="44" Height="44" Padding="0" IsCancel="True"
                             Command="{Binding ClearFileCommand}" ToolTip.Tip="{Binding ClearFileText}" automation:AutomationProperties.Name="{Binding ClearFileText}">
-                        <controls:SymbolIcon Kind="Close" IconSize="16" />
+                        <controls:SymbolIcon Kind="Close" IconSize="{DynamicResource FontSizeHeading}" />
                     </Button>
                 </Grid>
                 <Border BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1,0,0" />

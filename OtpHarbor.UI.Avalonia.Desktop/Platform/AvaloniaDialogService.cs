@@ -19,7 +19,7 @@ public sealed class AvaloniaDialogService(
         {
             var owner = windows.GetRequiredDialogOwner();
             var dialog = new ImportResultWindow { DataContext = result };
-            dialog.FitToOwner(owner);
+            DialogWindowSizing.FitToOwner(dialog, owner);
             using var ownership = windows.RegisterOwnedDialog(dialog);
             using var activity = activityMonitor.Attach(dialog);
             using var cancellation = cancellationToken.Register(() => Dispatcher.UIThread.Post(dialog.Close));
@@ -43,7 +43,7 @@ public sealed class AvaloniaDialogService(
             var owner = windows.GetRequiredDialogOwner();
             var decision = model.WaitForFileReviewAsync(summary, fileName, cancellationToken);
             var dialog = new ImportFileSummaryWindow { DataContext = model };
-            dialog.ConfigureForOwner(owner);
+            DialogWindowSizing.FitToOwner(dialog, owner);
             model.PropertyChanged += StateChanged;
             dialog.Opened += Opened;
             using var ownership = windows.RegisterOwnedDialog(dialog);
@@ -86,7 +86,7 @@ public sealed class AvaloniaDialogService(
         {
             var owner = windows.GetRequiredDialogOwner();
             var dialog = new ImportReviewWindow { DataContext = review };
-            dialog.FitToScreen(owner);
+            DialogWindowSizing.FitToOwner(dialog, owner);
             TOTP.Core.Services.Models.AccountImportResolution? resolution = null;
             review.CloseRequested += Close;
             using var ownership = windows.RegisterOwnedDialog(dialog);

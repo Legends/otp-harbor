@@ -35,27 +35,24 @@
             </Style>
         </ContainerQuery>
     </UserControl.Styles>
-    <Grid RowDefinitions="*,Auto" RowSpacing="18">
-        <ScrollViewer x:Name="ImportResultScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
-            <StackPanel Container.Name="ImportResult" Container.Sizing="Width" Spacing="16">
-                <StackPanel Margin="14,16,14,0" Spacing="8">
-                    <Grid Width="60" Height="60" HorizontalAlignment="Center"
+    <Grid RowDefinitions="*,Auto" RowSpacing="12">
+        <ScrollViewer x:Name="ImportResultScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Container.Name="ImportResult" Container.Sizing="Width" Spacing="12" Margin="0,0,0,4">
+                <StackPanel Margin="14,12,14,0" Spacing="6">
+                    <Grid Width="36" Height="36" HorizontalAlignment="Center"
                           Classes="import-result-badge"
                           Classes.success="{Binding Success}"
                           Classes.warning="{Binding Warning}">
-                        <Border Background="{DynamicResource BrushSurface}" CornerRadius="30"
-                                BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                                BoxShadow="{DynamicResource ElevationCard}" />
-                        <Border Margin="5" CornerRadius="25" Opacity="0.18" Classes="import-result-status"
+                        <Border CornerRadius="18" Opacity="0.18" Classes="import-result-status"
                                 Classes.success="{Binding Success}"
                                 Classes.warning="{Binding Warning}" />
                         <icons:SymbolIcon Name="ImportResultStatusIcon" Kind="{Binding Icon}"
-                                          Classes="import-result-icon" IconSize="27"
+                                          Classes="import-result-icon" IconSize="{DynamicResource FontSizeHeading}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
-                    <TextBlock Text="{Binding Title}" FontSize="23" FontWeight="SemiBold"
+                    <TextBlock Name="ImportResultTitle" Text="{Binding Title}" Classes="heading"
                                TextAlignment="Center" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource BrushTextSecondary}"
+                    <TextBlock Text="{Binding Subtitle}" Classes="secondary" FontSize="{DynamicResource FontSizeBody}"
                                TextAlignment="Center" TextWrapping="Wrap" />
                 </StackPanel>
                 <Border Name="ImportResultSummary" Margin="12,0"
@@ -73,13 +70,13 @@
                                         Margin="2">
                                     <Grid>
                                         <Border Classes="metric-tint" CornerRadius="9" Opacity="0.14" />
-                                        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="4" Margin="4,7">
-                                            <icons:SymbolIcon Kind="{Binding Icon}" IconSize="18" Classes="import-result-icon"
+                                        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="3" Margin="4,6">
+                                            <icons:SymbolIcon Kind="{Binding Icon}" IconSize="{DynamicResource FontSizeBody}" Classes="import-result-icon"
                                                               HorizontalAlignment="Center" />
-                                            <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="12"
+                                            <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="{DynamicResource FontSizeBody}"
                                                        Foreground="{DynamicResource BrushTextSecondary}"
                                                        TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Row="2" Text="{Binding Count}" FontSize="19" FontWeight="SemiBold"
+                                            <TextBlock Grid.Row="2" Text="{Binding Count}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold"
                                                        TextAlignment="Center" TextWrapping="Wrap" />
                                         </Grid>
                                     </Grid>
@@ -90,10 +87,10 @@
                 </Border>
                 <TextBlock Name="ImportResultSkippedDetails" Margin="14,0" Text="{Binding SkippedDetails}"
                            IsVisible="{Binding SkippedDetails, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
-                           Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                           Classes="secondary" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" />
                 <TextBlock Name="ImportResultNextBatch" Margin="14,0" Text="{Binding NextBatchText}"
                            IsVisible="{Binding NextBatchText, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
-                           Foreground="{DynamicResource BrushTextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />
+                           Classes="secondary" FontSize="{DynamicResource FontSizeBody}" TextAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
         </ScrollViewer>
         <Button x:Name="ImportResultCloseButton" Grid.Row="1" Classes="primary" Margin="12,0,12,14"
@@ -101,7 +98,7 @@
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                 Command="{Binding #ResultPanel.CloseCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <icons:SymbolIcon Kind="Check" IconSize="18" Foreground="{DynamicResource BrushOnAccent}" VerticalAlignment="Center" />
+                <icons:SymbolIcon Kind="Check" IconSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushOnAccent}" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding CloseText}" TextWrapping="Wrap" TextAlignment="Center"
                            VerticalAlignment="Center" Foreground="{DynamicResource BrushOnAccent}" />
             </StackPanel>
