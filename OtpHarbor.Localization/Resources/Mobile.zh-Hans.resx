@@ -13,56 +13,56 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
   <data name="AccountDeleteFailed" xml:space="preserve"><value>无法删除账户。</value></data>
-  <data name="AccountFileImportCancelled" xml:space="preserve"><value>已取消从文件导入账户。账户未更改。</value></data>
-  <data name="AccountFileImportFailed" xml:space="preserve"><value>无法安全导入账户文件。现有账户未更改。</value></data>
-  <data name="AccountFileImportRejected" xml:space="preserve"><value>此文件不是受支持的有效导出文件。请选择未加密的 JSON、CSV、TXT 或 2FAS 导出文件，或查看下方的导出帮助。加密的 OTP Harbor 备份需要单独恢复。</value></data>
-  <data name="AccountFileImported" xml:space="preserve"><value>账户文件已导入：添加 {0} 个，覆盖 {1} 个，保留 {2} 个现有账户。</value></data>
+  <data name="AccountFileImportCancelled" xml:space="preserve"><value>已取消导入账户文件。没有账户发生变化。</value></data>
+  <data name="AccountFileImportFailed" xml:space="preserve"><value>无法安全导入账户文件。现有账户仍保持原样。</value></data>
+  <data name="AccountFileImportRejected" xml:space="preserve"><value>此文件不是受支持的有效导出文件。请选择未加密的 JSON、CSV、TXT 或 2FAS 导出文件，或参阅下方的导出帮助。加密的 OTP Harbor 备份需要单独恢复。</value></data>
+  <data name="AccountFileImported" xml:space="preserve"><value>账户文件已导入：已添加 {0} 个，已覆盖 {1} 个，现有账户未更改 {2} 个。</value></data>
   <data name="AccountName" xml:space="preserve"><value>账户名（可选）</value></data>
   <data name="AccountNameField" xml:space="preserve"><value>账户名</value></data>
   <data name="AccountSaveFailed" xml:space="preserve"><value>无法保存账户。</value></data>
   <data name="AccountSavedIconPreferenceFailed" xml:space="preserve"><value>账户已保存，但无法保存其本地图标偏好。</value></data>
-  <data name="AccountSwipeHint" xml:space="preserve"><value>向右滑动可查看二维码或编辑，向左滑动可删除。摄像头也支持导入 Google Authenticator 的转移二维码。</value></data>
+  <data name="AccountSwipeHint" xml:space="preserve"><value>右滑可查看二维码和编辑，左滑可删除。相机也支持导入 Google Authenticator 导出二维码。</value></data>
   <data name="AccountsTitle" xml:space="preserve"><value>账户</value></data>
   <data name="AllowScreenshots" xml:space="preserve"><value>允许截屏</value></data>
-  <data name="AllowScreenshotsHelp" xml:space="preserve"><value>允许在 Android 上截屏及录屏。捕获内容可能暴露账户信息和有效的验证码。</value></data>
-  <data name="AppLockEnabledDescription" xml:space="preserve"><value>打开 OTP Harbor 或在离开应用 30 秒后返回时，需要验证身份。</value></data>
-  <data name="AppearanceSettingsDescription" xml:space="preserve"><value>更改语言、主题和显示偏好。</value></data>
+  <data name="AllowScreenshotsHelp" xml:space="preserve"><value>允许在 Android 上截屏和录屏。捕获内容可能会暴露账户详细信息和当前验证码。</value></data>
+  <data name="AppLockEnabledDescription" xml:space="preserve"><value>打开 OTP Harbor 或离开 30 秒后返回时，需要验证身份。</value></data>
+  <data name="AppearanceSettingsDescription" xml:space="preserve"><value>更改语言、主题和视觉偏好。</value></data>
   <data name="ApplyToAll" xml:space="preserve"><value>应用于全部</value></data>
   <data name="ApplyUnlockMethod" xml:space="preserve"><value>应用</value></data>
   <data name="AuthenticationMethod" xml:space="preserve"><value>身份验证方式</value></data>
-  <data name="AutomaticBackupFolderGuidance" xml:space="preserve"><value>请选择或创建子文件夹，例如“文档/OTP Harbor 备份”。Android 会保护内部存储的根目录，无法选择该目录。</value></data>
+  <data name="AutomaticBackupFolderGuidance" xml:space="preserve"><value>请选择或创建子文件夹，例如 Documents/OTP Harbor Backups。Android 会保护内部存储的根目录，无法直接选择。</value></data>
   <data name="AutomaticBackupFolderGuidanceTitle" xml:space="preserve"><value>选择专用备份文件夹</value></data>
   <data name="BackToSettings" xml:space="preserve"><value>返回设置</value></data>
   <data name="BackupAccountFormat" xml:space="preserve"><value>已导入：{0}</value></data>
-  <data name="BackupConflictResolution" xml:space="preserve"><value>共 {0} 个账户：新增 {1} 个，未更改 {2} 个，需要检查 {3} 个。请选择如何处理每个发生变化的账户。系统会先创建恢复备份。</value></data>
-  <data name="BackupConflictResolutionTitle" xml:space="preserve"><value>处理导入差异</value></data>
-  <data name="BackupContainsNoAccounts" xml:space="preserve"><value>此备份没有可恢复的账户。</value></data>
-  <data name="BackupDescription" xml:space="preserve"><value>导出或恢复加密的 OTP Harbor 备份。默认跳过现有账户，发生变化的匹配账户会在导入前供你检查。</value></data>
-  <data name="BackupExportCleanupFailed" xml:space="preserve"><value>导出失败，且无法移除未写完的文件。请在系统文档提供程序中删除该文件。</value></data>
+  <data name="BackupConflictResolution" xml:space="preserve"><value>共 {0} 个账户：新增 {1} 个、未更改 {2} 个、需要检查 {3} 个。请选择如何处理每个发生变化的账户。系统会先创建恢复备份。</value></data>
+  <data name="BackupConflictResolutionTitle" xml:space="preserve"><value>解决导入差异</value></data>
+  <data name="BackupContainsNoAccounts" xml:space="preserve"><value>此备份不包含可恢复的账户。</value></data>
+  <data name="BackupDescription" xml:space="preserve"><value>导出或恢复加密的 OTP Harbor 备份。默认跳过现有账户，发生变化的匹配账户需在导入前检查。</value></data>
+  <data name="BackupExportCleanupFailed" xml:space="preserve"><value>导出失败，且无法删除不完整的目标文件。请在文档提供程序中删除该文件。</value></data>
   <data name="BackupExportFailed" xml:space="preserve"><value>无法安全导出加密备份。</value></data>
-  <data name="BackupExported" xml:space="preserve"><value>加密备份“{0}”已保存到所选位置。</value></data>
+  <data name="BackupExported" xml:space="preserve"><value>加密备份“{0}”已保存到您选择的位置。</value></data>
   <data name="BackupFileName" xml:space="preserve"><value>otp-harbor-backup-{0}.otphbp</value></data>
-  <data name="BackupImportCancelled" xml:space="preserve"><value>已取消导入备份。账户未更改。</value></data>
-  <data name="BackupImportFailed" xml:space="preserve"><value>无法安全导入加密备份。现有账户均未被覆盖。</value></data>
-  <data name="BackupImportRejected" xml:space="preserve"><value>备份密码错误，或加密备份无效或损坏。</value></data>
-  <data name="BackupImported" xml:space="preserve"><value>备份已导入：添加 {0} 个，覆盖 {1} 个，保留 {2} 个现有账户。</value></data>
+  <data name="BackupImportCancelled" xml:space="preserve"><value>已取消导入备份。没有账户发生变化。</value></data>
+  <data name="BackupImportFailed" xml:space="preserve"><value>无法安全导入加密备份。未覆盖任何现有账户。</value></data>
+  <data name="BackupImportRejected" xml:space="preserve"><value>备份密码不正确，或加密备份无效或已损坏。</value></data>
+  <data name="BackupImported" xml:space="preserve"><value>备份已导入：已添加 {0} 个，已覆盖 {1} 个，现有账户未更改 {2} 个。</value></data>
   <data name="BackupPassword" xml:space="preserve"><value>备份密码</value></data>
   <data name="BackupPasswordMinimumLength" xml:space="preserve"><value>备份密码必须至少包含 {0} 个字符。</value></data>
   <data name="BackupPasswordMismatch" xml:space="preserve"><value>两次输入的备份密码不一致。</value></data>
   <data name="BackupPasswordRequired" xml:space="preserve"><value>请输入备份密码。</value></data>
-  <data name="BackupRetryAfterUnlock" xml:space="preserve"><value>选择文档时 OTP Harbor 已锁定。请解锁后重试。</value></data>
+  <data name="BackupRetryAfterUnlock" xml:space="preserve"><value>选择文档期间 OTP Harbor 已锁定。请解锁后重试。</value></data>
   <data name="BackupSection" xml:space="preserve"><value>备份</value></data>
-  <data name="BackupSettingsDescription" xml:space="preserve"><value>导入账户和 OTP Harbor 加密备份，导出备份并管理自动备份。</value></data>
+  <data name="BackupSettingsDescription" xml:space="preserve"><value>导入账户和加密的 OTP Harbor 备份、导出备份及管理自动备份。</value></data>
   <data name="BackupTitle" xml:space="preserve"><value>备份与恢复</value></data>
-  <data name="BiometricDisabledByPolicy" xml:space="preserve"><value>由于设备安全策略，无法使用生物识别。</value></data>
+  <data name="BiometricDisabledByPolicy" xml:space="preserve"><value>由于设备安全策略，无法使用生物识别访问。</value></data>
   <data name="BiometricEnable" xml:space="preserve"><value>启用生物识别解锁</value></data>
   <data name="BiometricEnableFailed" xml:space="preserve"><value>无法安全启用生物识别解锁。</value></data>
-  <data name="BiometricEnabled" xml:space="preserve"><value>已启用生物识别解锁。仍可通过主密码恢复访问。</value></data>
+  <data name="BiometricEnabled" xml:space="preserve"><value>已启用生物识别解锁。您仍可使用主密码恢复访问。</value></data>
   <data name="BiometricPromptSubtitle" xml:space="preserve"><value>请使用强生物识别验证身份。</value></data>
   <data name="BiometricPromptTitle" xml:space="preserve"><value>解锁 OTP Harbor</value></data>
-  <data name="BiometricRecoveryRequired" xml:space="preserve"><value>请用主密码解锁并恢复生物识别访问。</value></data>
-  <data name="BiometricRetriesExhausted" xml:space="preserve"><value>生物识别已暂时锁定。请使用主密码，或稍后重试。</value></data>
-  <data name="BiometricSetupDescription" xml:space="preserve"><value>使用强生物识别快速解锁。请用当前身份验证方式授权设置。主密码仍用于恢复访问。</value></data>
+  <data name="BiometricRecoveryRequired" xml:space="preserve"><value>请使用主密码解锁并恢复生物识别访问。</value></data>
+  <data name="BiometricRetriesExhausted" xml:space="preserve"><value>生物识别访问已暂时锁定。请使用主密码或稍后重试。</value></data>
+  <data name="BiometricSetupDescription" xml:space="preserve"><value>使用强生物识别快速解锁。请用当前身份验证方式授权此设置。您仍可使用主密码恢复访问。</value></data>
   <data name="BiometricSetupTitle" xml:space="preserve"><value>生物识别解锁</value></data>
   <data name="BiometricUnavailable" xml:space="preserve"><value>此设备不支持强生物识别解锁。</value></data>
   <data name="BiometricUnlock" xml:space="preserve"><value>使用生物识别解锁</value></data>
@@ -72,18 +72,18 @@
   <data name="BrandIcons" xml:space="preserve"><value>图标包</value></data>
   <data name="BrandIconsDescription" xml:space="preserve"><value>第三方图标包和自定义图标由用户导入并保存在本地。OTP Harbor 不提供或分发这些素材。
 
-所有商标、徽标、版权、许可证和使用指南均由各自的权利人负责，并独立于 OTP Harbor 适用。
+所有商标、标志、版权、许可证和使用指南均由各自的权利人负责，并独立于 OTP Harbor 适用。
 
-兼容某个图标包不代表与其提供方或任何商标所有者存在关联、赞助或认可关系。请导入由 OTP Harbor 图标包生成器创建的、不依赖于提供方的 .otphicons 文件。OTP Harbor 会验证整个图标包后再替换已安装的图标包。</value></data>
+兼容某个图标包不代表与其提供方或任何商标权人存在隶属关系，也不代表获得其赞助或背书。请导入使用 OTP Harbor Icon Pack Builder 创建的、与提供方无关的 .otphicons 文件。OTP Harbor 会验证整个图标包，然后才会替换已安装的图标包。</value></data>
   <data name="Change" xml:space="preserve"><value>更改</value></data>
-  <data name="ChangeMasterPasswordDescription" xml:space="preserve"><value>验证当前主密码并选择新密码。账户和已配置的解锁方式仍然可用。</value></data>
+  <data name="ChangeMasterPasswordDescription" xml:space="preserve"><value>请验证当前主密码并设置新密码。账户和已设置的解锁方式仍然可用。</value></data>
   <data name="ChangedFieldsFormat" xml:space="preserve"><value>已更改：{0}</value></data>
   <data name="CloseSettings" xml:space="preserve"><value>关闭设置</value></data>
   <data name="CodeCopyFailed" xml:space="preserve"><value>无法安全复制验证码。</value></data>
   <data name="CodeUnavailable" xml:space="preserve"><value>无法为此账户生成验证码。</value></data>
   <data name="Codes" xml:space="preserve"><value>验证码</value></data>
   <data name="ConfirmBackupPassword" xml:space="preserve"><value>确认备份密码</value></data>
-  <data name="ConfirmAttachedIconPack" xml:space="preserve"><value>要导入附带的 OTP Harbor 图标包吗？</value></data>
+  <data name="ConfirmAttachedIconPack" xml:space="preserve"><value>导入附带的 OTP Harbor 图标包？</value></data>
   <data name="ConfirmImport" xml:space="preserve"><value>导入</value></data>
   <data name="ConfirmPassword" xml:space="preserve"><value>确认主密码</value></data>
   <data name="ConflictAccount" xml:space="preserve"><value>账户</value></data>
@@ -92,36 +92,36 @@
   <data name="CurrentPassword" xml:space="preserve"><value>当前主密码</value></data>
   <data name="CurrentPasswordRequired" xml:space="preserve"><value>请输入当前主密码。</value></data>
   <data name="DeleteAccount" xml:space="preserve"><value>删除</value></data>
-  <data name="DeleteAccountPrompt" xml:space="preserve"><value>要删除“{0}”吗？此操作无法撤销。</value></data>
-  <data name="DeleteAccountWarning" xml:space="preserve"><value>这将永久删除此加密账户条目。</value></data>
+  <data name="DeleteAccountPrompt" xml:space="preserve"><value>删除 {0}？此操作无法撤销。</value></data>
+  <data name="DeleteAccountWarning" xml:space="preserve"><value>这将永久删除加密的账户条目。</value></data>
   <data name="DeleteConfirmTitle" xml:space="preserve"><value>确认删除</value></data>
-  <data name="DeleteGroupPrompt" xml:space="preserve"><value>要删除分组“{0}”吗？其中的账户会保留在保险库中。</value></data>
-  <data name="DeviceAuthenticationPrompt" xml:space="preserve"><value>设备将要求你验证身份。</value></data>
-  <data name="DeviceCredentialPromptSubtitle" xml:space="preserve"><value>使用设备屏幕锁（PIN 码、图案或密码）。</value></data>
+  <data name="DeleteGroupPrompt" xml:space="preserve"><value>删除分组“{0}”？其中的账户会保留在保险库中。</value></data>
+  <data name="DeviceAuthenticationPrompt" xml:space="preserve"><value>设备将提示您验证身份。</value></data>
+  <data name="DeviceCredentialPromptSubtitle" xml:space="preserve"><value>请使用设备的屏幕锁（PIN、图案或密码）。</value></data>
   <data name="DeviceCredentialPromptTitle" xml:space="preserve"><value>解锁 OTP Harbor</value></data>
   <data name="DeviceCredentialUnlockButton" xml:space="preserve"><value>设备屏幕锁
-（PIN 码、图案或密码）</value></data>
-  <data name="DevicePinUnavailable" xml:space="preserve"><value>尚未设置安全的设备屏幕锁（PIN 码、图案或密码）。</value></data>
+（PIN、图案或密码）</value></data>
+  <data name="DevicePinUnavailable" xml:space="preserve"><value>尚未设置安全的设备屏幕锁（PIN、图案或密码）。</value></data>
   <data name="DiagnosticLogEmailChooser" xml:space="preserve"><value>发送诊断日志</value></data>
-  <data name="DiagnosticLogEmailDraftOpened" xml:space="preserve"><value>选择电子邮件应用以检查并发送诊断日志。</value></data>
+  <data name="DiagnosticLogEmailDraftOpened" xml:space="preserve"><value>请选择电子邮件应用，以检查并发送诊断日志。</value></data>
   <data name="DiagnosticLogExportFailed" xml:space="preserve"><value>无法导出诊断日志。</value></data>
   <data name="DiagnosticLogExported" xml:space="preserve"><value>诊断日志已导出。</value></data>
-  <data name="DiagnosticLogSharingNotice" xml:space="preserve"><value>此邮件包含应用、操作系统、运行时、显示、语言和日志级别信息，Android 上还会包含制造商和型号。摘要不含账户数据或设备标识符。日志可能含有系统和文件路径信息。发送前请检查草稿和附件。</value></data>
+  <data name="DiagnosticLogSharingNotice" xml:space="preserve"><value>邮件包含应用、操作系统、运行时、显示、语言和日志级别信息。在 Android 上还包括设备制造商和型号。摘要不包含账户数据或设备标识符。日志可能含有系统及文件路径详细信息。发送前请检查草稿和附件。</value></data>
   <data name="DiscardChanges" xml:space="preserve"><value>放弃更改</value></data>
   <data name="DismissQr" xml:space="preserve"><value>隐藏二维码</value></data>
   <data name="DuplicateAccount" xml:space="preserve"><value>已存在发行方和账户名相同的账户。</value></data>
   <data name="EditAccount" xml:space="preserve"><value>编辑</value></data>
   <data name="EditorAddTitle" xml:space="preserve"><value>添加账户</value></data>
   <data name="EditorEditTitle" xml:space="preserve"><value>编辑账户</value></data>
-  <data name="ExistingVaultConflict" xml:space="preserve"><value>现有加密数据需要原主密码。</value></data>
+  <data name="ExistingVaultConflict" xml:space="preserve"><value>必须使用原主密码才能访问现有的加密数据。</value></data>
   <data name="ExportBackup" xml:space="preserve"><value>导出</value></data>
-  <data name="ExportBackupDescription" xml:space="preserve"><value>创建可移植的密码保护备份。Android 会询问保存位置。请分开保管备份和密码，并通过“导入账户”打开备份。</value></data>
+  <data name="ExportBackupDescription" xml:space="preserve"><value>创建受密码保护的便携备份。Android 将提示选择保存位置。请分别保存备份和密码，并使用“导入账户”打开备份。</value></data>
   <data name="ExportDiagnosticLog" xml:space="preserve"><value>导出诊断日志…</value></data>
   <data name="ExportSection" xml:space="preserve"><value>导出</value></data>
   <data name="Faq" xml:space="preserve"><value>常见问题</value></data>
-  <data name="FaqImportFormatsSupported" xml:space="preserve"><value>“导入账户”支持未加密的 Aegis 或 2FAS 备份、Bitwarden Authenticator 或密码管理器的 JSON 和 CSV（仅 TOTP）、兼容 LastPass 的 JSON、Proton Authenticator v1 JSON、Ente 或纯文本 otpauth:// URI 列表、标准 TOTP 二维码和 Google Authenticator 转移二维码。OTP Harbor 文件：.json、.csv、.txt。2FAS 文件：.2fas。加密的 OTP Harbor .otphbp 备份、旧版 .totp 备份和自动生成的 .otphbackup 备份均可在同一导入工具中打开，系统会提示输入密码。暂不支持加密的其他应用导出文件。</value></data>
-  <data name="FaqSettingsDescription" xml:space="preserve"><value>有关 OTP Harbor 的常见问题解答。</value></data>
-  <data name="FavoriteField" xml:space="preserve"><value>收藏</value></data>
+  <data name="FaqImportFormatsSupported" xml:space="preserve"><value>“导入账户”支持未加密的 Aegis 或 2FAS 备份、Bitwarden Authenticator 或 Password Manager 导出的 JSON 与 CSV（仅 TOTP）、兼容 LastPass 的 JSON、Proton Authenticator v1 JSON、Ente 或普通 otpauth:// URI 列表，以及标准 TOTP 二维码和 Google Authenticator 转移二维码。OTP Harbor 文件扩展名为 .json、.csv、.txt，2FAS 使用 .2fas。同一导入工具也可打开 OTP Harbor 加密备份 .otphbp、旧版 .totp 和自动备份 .otphbackup，并提示输入密码。第三方加密导出文件不受支持。</value></data>
+  <data name="FaqSettingsDescription" xml:space="preserve"><value>关于 OTP Harbor 常见问题的解答。</value></data>
+  <data name="FavoriteField" xml:space="preserve"><value>收藏状态</value></data>
   <data name="FavoriteUpdateFailed" xml:space="preserve"><value>无法更新收藏。</value></data>
   <data name="Favorites" xml:space="preserve"><value>收藏</value></data>
   <data name="GroupMembershipField" xml:space="preserve"><value>分组</value></data>
@@ -130,42 +130,42 @@
   <data name="ImportAccountFile" xml:space="preserve"><value>从其他格式导入账户</value></data>
   <data name="ImportAccountFileDescription" xml:space="preserve"><value>支持的格式：</value></data>
   <data name="ImportBackup" xml:space="preserve"><value>恢复</value></data>
-  <data name="ImportBackupDescription" xml:space="preserve"><value>请选择加密的 OTP Harbor 备份。对于 .otphbp 文件（或旧版 .totp 文件），请输入导出密码。对于自动生成的 .otphbackup 文件，请输入创建备份时使用的主密码。默认跳过现有账户，发生变化的匹配账户需要逐一检查后才会更改。</value></data>
+  <data name="ImportBackupDescription" xml:space="preserve"><value>请选择加密的 OTP Harbor 备份。如果是 .otphbp 文件（或旧版 .totp 文件），请输入导出密码。如果是自动备份 .otphbackup 文件，请输入创建备份时使用的主密码。默认跳过现有账户。更改账户前请逐一检查存在差异的匹配账户。</value></data>
   <data name="ImportCancel" xml:space="preserve"><value>取消导入</value></data>
-  <data name="ImportConfirmation" xml:space="preserve"><value>要导入 {0} 个账户吗？{1} 个匹配的现有账户将保持不变。更改前会创建恢复备份。</value></data>
+  <data name="ImportConfirmation" xml:space="preserve"><value>导入 {0} 个账户？匹配的 {1} 个现有账户将保留原样。应用更改前将创建恢复备份。</value></data>
   <data name="ImportConfirmationTitle" xml:space="preserve"><value>确认导入账户</value></data>
   <data name="ImportExportSettingsDescription" xml:space="preserve"><value>从二维码或受支持的文件导入账户。</value></data>
   <data name="ImportFormatAegis" xml:space="preserve"><value>1. 未加密的 Aegis JSON 导出文件（.json）</value></data>
-  <data name="ImportFormatOtpAuth" xml:space="preserve"><value>3. 每行包含一个标准 otpauth:// TOTP URI 的文本文件（.txt）</value></data>
+  <data name="ImportFormatOtpAuth" xml:space="preserve"><value>3. 每行一个标准 otpauth:// TOTP URI 的文本文件（.txt）</value></data>
   <data name="ImportFormatTwoFas" xml:space="preserve"><value>2. 未加密的 2FAS 备份（.2fas）</value></data>
   <data name="ImportGoogleQr" xml:space="preserve"><value>从 Google Authenticator 导入</value></data>
-  <data name="ImportGoogleQrDescription" xml:space="preserve"><value>扫描 Google Authenticator 转移二维码。对于多个账户或多页的导出文件，请逐个扫描二维码。</value></data>
+  <data name="ImportGoogleQrDescription" xml:space="preserve"><value>扫描 Google Authenticator 转移二维码。对于多个账户和多页的导出文件，请逐个扫描二维码。</value></data>
   <data name="ImportReviewExistingParameters" xml:space="preserve"><value>{0} · {1}
 {2} · {3} 位 · {4} 秒</value></data>
   <data name="ImportSection" xml:space="preserve"><value>导入</value></data>
-  <data name="ImportingBrandIcons" xml:space="preserve"><value>正在导入并验证图标包，可能需要一些时间…</value></data>
+  <data name="ImportingBrandIcons" xml:space="preserve"><value>正在导入并验证图标包。这可能需要一些时间…</value></data>
   <data name="IssuerField" xml:space="preserve"><value>发行方</value></data>
   <data name="IssuerRequired" xml:space="preserve"><value>请输入发行方。</value></data>
-  <data name="KeepAccountAutomationFormat" xml:space="preserve"><value>保留“{0}”的当前版本</value></data>
+  <data name="KeepAccountAutomationFormat" xml:space="preserve"><value>保留 {0} 的当前版本</value></data>
   <data name="KeepBoth" xml:space="preserve"><value>保留两个账户</value></data>
-  <data name="KeepBothAll" xml:space="preserve"><value>全部保留两者</value></data>
+  <data name="KeepBothAll" xml:space="preserve"><value>对所有账户保留两个版本</value></data>
   <data name="LanguageSaveFailed" xml:space="preserve"><value>无法保存语言偏好。</value></data>
-  <data name="LoadingAccountsFailed" xml:space="preserve"><value>无法加载加密账户。</value></data>
+  <data name="LoadingAccountsFailed" xml:space="preserve"><value>无法加载您的加密账户。</value></data>
   <data name="MasterPassword" xml:space="preserve"><value>主密码</value></data>
   <data name="MiscSettingsDescription" xml:space="preserve"><value>报告问题、管理日志和查看应用存储。</value></data>
-  <data name="NoAccounts" xml:space="preserve"><value>还没有账户。可手动添加、扫描二维码，或使用“设置 → 数据与备份 → 导入账户”。</value></data>
+  <data name="NoAccounts" xml:space="preserve"><value>还没有账户。请手动添加、扫描二维码，或使用“设置 → 数据与备份 → 导入账户”。</value></data>
   <data name="NoBrandIconPackInstructions" xml:space="preserve"><value>有关导入说明和更多选项，请前往“设置 → 图标包”。</value></data>
-  <data name="NoBrandIconsMatchSearch" xml:space="preserve"><value>没有与你的搜索条件匹配的图标。</value></data>
-  <data name="NoImportIdentical" xml:space="preserve"><value>所有账户均完全相同，没有可导入的账户。</value></data>
-  <data name="NoImportTitle" xml:space="preserve"><value>未导入</value></data>
+  <data name="NoBrandIconsMatchSearch" xml:space="preserve"><value>没有与搜索条件匹配的图标。</value></data>
+  <data name="NoImportIdentical" xml:space="preserve"><value>所有账户均相同。没有可导入的账户。</value></data>
+  <data name="NoImportTitle" xml:space="preserve"><value>没有导入</value></data>
   <data name="NoSearchResults" xml:space="preserve"><value>没有匹配的账户。</value></data>
-  <data name="NoMatchesInScope" xml:space="preserve"><value>在“{0}”中没有找到匹配项。</value></data>
+  <data name="NoMatchesInScope" xml:space="preserve"><value>“{0}”中没有匹配的账户。</value></data>
   <data name="SearchAllAccounts" xml:space="preserve"><value>搜索所有账户</value></data>
   <data name="NotNow" xml:space="preserve"><value>暂不</value></data>
   <data name="Or" xml:space="preserve"><value>或</value></data>
   <data name="Override" xml:space="preserve"><value>替换</value></data>
   <data name="OverrideAll" xml:space="preserve"><value>全部替换</value></data>
-  <data name="PasswordChangeFailed" xml:space="preserve"><value>无法安全更改主密码。现有访问方式仍然有效。</value></data>
+  <data name="PasswordChangeFailed" xml:space="preserve"><value>无法安全更改主密码。现有访问权限仍然有效。</value></data>
   <data name="PasswordChanged" xml:space="preserve"><value>主密码已更改。</value></data>
   <data name="PasswordMinimumLength" xml:space="preserve"><value>主密码必须至少包含 {0} 个字符。</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>两次输入的密码不一致。</value></data>
@@ -173,36 +173,36 @@
   <data name="PasswordVerificationFailed" xml:space="preserve"><value>无法验证当前主密码。</value></data>
   <data name="PeriodField" xml:space="preserve"><value>时间周期</value></data>
   <data name="QrAccountAdded" xml:space="preserve"><value>已从二维码添加账户。</value></data>
-  <data name="QrAccountDuplicate" xml:space="preserve"><value>此账户已存在，未进行更改。</value></data>
+  <data name="QrAccountDuplicate" xml:space="preserve"><value>此账户已存在，未发生变化。</value></data>
   <data name="QrAccountKeptBoth" xml:space="preserve"><value>已保留两个账户。</value></data>
-  <data name="QrAccountSkipped" xml:space="preserve"><value>已跳过发生变化的账户。</value></data>
-  <data name="QrAccountUpdated" xml:space="preserve"><value>已用二维码中的信息更新现有账户。</value></data>
-  <data name="QrConflictPrompt" xml:space="preserve"><value>“{0}”已存在，但密钥不同。请选择处理方式。</value></data>
+  <data name="QrAccountSkipped" xml:space="preserve"><value>已跳过存在变化的账户。</value></data>
+  <data name="QrAccountUpdated" xml:space="preserve"><value>已使用二维码更新现有账户。</value></data>
+  <data name="QrConflictPrompt" xml:space="preserve"><value>{0} 已存在，但密钥不同。请选择后续操作。</value></data>
   <data name="QrDisplayFailed" xml:space="preserve"><value>无法安全显示账户二维码。</value></data>
-  <data name="QrImportCancelled" xml:space="preserve"><value>已取消导入二维码。账户未更改。</value></data>
-  <data name="QrImportChangedAccounts" xml:space="preserve"><value>请选择如何处理每个发生变化的账户。密钥值始终隐藏。</value></data>
-  <data name="QrImportReviewSummary" xml:space="preserve"><value>共 {0} 个账户：新增 {1} 个，未更改 {2} 个，有变化 {3} 个。</value></data>
-  <data name="QrImportReviewTitle" xml:space="preserve"><value>检查二维码导入</value></data>
-  <data name="QrInvalid" xml:space="preserve"><value>此二维码不包含受支持的 TOTP 账户。</value></data>
-  <data name="QrKeepBothAccountAutomationFormat" xml:space="preserve"><value>保留“{0}”的两个版本</value></data>
-  <data name="QrPrivacyNotice" xml:space="preserve"><value>此二维码包含账户密钥。仅可与可信的身份验证器共享。</value></data>
-  <data name="QrReplaceAccountAutomationFormat" xml:space="preserve"><value>替换“{0}”</value></data>
+  <data name="QrImportCancelled" xml:space="preserve"><value>已取消导入二维码。没有账户发生变化。</value></data>
+  <data name="QrImportChangedAccounts" xml:space="preserve"><value>请选择如何处理各个存在变化的账户。应用始终隐藏密钥值。</value></data>
+  <data name="QrImportReviewSummary" xml:space="preserve"><value>共 {0} 个账户：新增 {1} 个，未更改 {2} 个，已更改 {3} 个。</value></data>
+  <data name="QrImportReviewTitle" xml:space="preserve"><value>检查二维码导入结果</value></data>
+  <data name="QrInvalid" xml:space="preserve"><value>此二维码不是受支持的 TOTP 账户。</value></data>
+  <data name="QrKeepBothAccountAutomationFormat" xml:space="preserve"><value>保留 {0} 的两个版本</value></data>
+  <data name="QrPrivacyNotice" xml:space="preserve"><value>此二维码包含账户密钥。请仅与受信任的身份验证器分享。</value></data>
+  <data name="QrReplaceAccountAutomationFormat" xml:space="preserve"><value>替换 {0}</value></data>
   <data name="QrScanFailed" xml:space="preserve"><value>无法安全扫描二维码。</value></data>
   <data name="QrScanRetryAfterUnlock" xml:space="preserve"><value>扫描时 OTP Harbor 已锁定。请解锁后重新扫描二维码。</value></data>
-  <data name="QrScannerUnavailable" xml:space="preserve"><value>无法扫描二维码。请手动添加账户。</value></data>
-  <data name="QrSkipAccountAutomationFormat" xml:space="preserve"><value>跳过“{0}”</value></data>
-  <data name="QuickUnlockEnabled" xml:space="preserve"><value>快速解锁已启用。仍可使用主密码恢复访问。</value></data>
-  <data name="QuickUnlockNotEnabled" xml:space="preserve"><value>未启用快速解锁。你可以继续使用主密码。</value></data>
-  <data name="RestoreAccountAutomationFormat" xml:space="preserve"><value>使用“{0}”的导入版本</value></data>
+  <data name="QrScannerUnavailable" xml:space="preserve"><value>二维码扫描不可用。请手动添加账户。</value></data>
+  <data name="QrSkipAccountAutomationFormat" xml:space="preserve"><value>跳过 {0}</value></data>
+  <data name="QuickUnlockEnabled" xml:space="preserve"><value>已启用快速解锁。您仍可使用主密码恢复访问。</value></data>
+  <data name="QuickUnlockNotEnabled" xml:space="preserve"><value>未启用快速解锁。您可以继续使用主密码。</value></data>
+  <data name="RestoreAccountAutomationFormat" xml:space="preserve"><value>使用 {0} 的导入版本</value></data>
   <data name="RevealPassword" xml:space="preserve"><value>显示或隐藏密码</value></data>
-  <data name="RevealPasswordHelp" xml:space="preserve"><value>再次选择即可隐藏密码。</value></data>
+  <data name="RevealPasswordHelp" xml:space="preserve"><value>再次选择可隐藏密码。</value></data>
   <data name="SearchAccounts" xml:space="preserve"><value>搜索账户</value></data>
   <data name="SecretField" xml:space="preserve"><value>密钥</value></data>
   <data name="SecretInvalid" xml:space="preserve"><value>请输入有效且非空的 Base32 密钥。</value></data>
-  <data name="SecretOptionalOnEdit" xml:space="preserve"><value>新的 Base32 密钥（留空则保留当前密钥）</value></data>
+  <data name="SecretOptionalOnEdit" xml:space="preserve"><value>新的 Base32 密钥（留空可保留现有密钥）</value></data>
   <data name="SecretRequired" xml:space="preserve"><value>请输入账户密钥。</value></data>
   <data name="SecuritySettingsDescription" xml:space="preserve"><value>配置加密、应用锁和解锁方式。</value></data>
-  <data name="SetUpFirstAccount" xml:space="preserve"><value>设置第一个账户</value></data>
+  <data name="SetUpFirstAccount" xml:space="preserve"><value>设置您的第一个账户</value></data>
   <data name="Settings" xml:space="preserve"><value>设置</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>无法保存此设置。</value></data>
   <data name="SetupFailed" xml:space="preserve"><value>无法配置加密保险库。</value></data>
@@ -211,41 +211,41 @@
   <data name="Skip" xml:space="preserve"><value>保留</value></data>
   <data name="SkipAll" xml:space="preserve"><value>全部保留</value></data>
   <data name="Starting" xml:space="preserve"><value>正在加载…</value></data>
-  <data name="StartupFailed" xml:space="preserve"><value>OTP Harbor 无法安全启动。你的加密数据未更改。</value></data>
+  <data name="StartupFailed" xml:space="preserve"><value>OTP Harbor 无法安全启动。您的加密数据未发生变化。</value></data>
   <data name="UnlockFailed" xml:space="preserve"><value>无法安全解锁保险库。</value></data>
   <data name="UnlockMethodChangeFailed" xml:space="preserve"><value>无法安全更改解锁方式。</value></data>
   <data name="UnlockMethodChanged" xml:space="preserve"><value>解锁方式已更改。</value></data>
-  <data name="UnlockMethodDescription" xml:space="preserve"><value>请选择应用锁的首选解锁方式。始终可使用主密码作为备用方式。</value></data>
+  <data name="UnlockMethodDescription" xml:space="preserve"><value>请选择主要的应用锁验证方式。您始终可以使用主密码作为备用解锁方式。</value></data>
   <data name="UnlockMethodPasswordPrompt" xml:space="preserve"><value>请验证身份以更改解锁方式。</value></data>
   <data name="UnlockMethodTitle" xml:space="preserve"><value>解锁方式</value></data>
-  <data name="UnlockRejected" xml:space="preserve"><value>主密码未通过验证。</value></data>
+  <data name="UnlockRejected" xml:space="preserve"><value>主密码不正确。</value></data>
   <data name="UnlockWithBiometrics" xml:space="preserve"><value>强生物识别</value></data>
-  <data name="UnlockWithDevicePin" xml:space="preserve"><value>设备屏幕锁（PIN 码、图案或密码）</value></data>
+  <data name="UnlockWithDevicePin" xml:space="preserve"><value>设备屏幕锁（PIN、图案或密码）</value></data>
   <data name="UnlockWithPassword" xml:space="preserve"><value>主密码</value></data>
   <data name="UnsavedAccountChangesPrompt" xml:space="preserve"><value>离开前是否保存更改？</value></data>
   <data name="UnsavedAccountChangesTitle" xml:space="preserve"><value>未保存的更改</value></data>
   <data name="UpdateExisting" xml:space="preserve"><value>更新现有账户</value></data>
-  <data name="ViewImportFormatsFaq" xml:space="preserve"><value>这些导入文件应使用什么结构？</value></data>
+  <data name="ViewImportFormatsFaq" xml:space="preserve"><value>这些导入文件应采用什么结构？</value></data>
   <data name="InfoDescription" xml:space="preserve"><value>应用版本、许可证和相关链接。</value></data>
-  <data name="FaqOlderVaultsAnswer" xml:space="preserve"><value>可以，前提是你有受支持的导出文件或备份。在“设置 → 数据与备份 → 导入账户”中选择旧版本生成的文件。OTP Harbor 支持自身的账户导出文件、受密码保护的 .totp 和 .otphbp 备份，以及自动创建的 .otphbackup 快照。加密备份需要输入创建时使用的密码。请保留原始文件，直到核对完导入的账户。如果文件不受支持，请先在旧版应用中打开它并将账户导出为受支持的格式。</value></data>
+  <data name="FaqOlderVaultsAnswer" xml:space="preserve"><value>可以，前提是您有受支持的导出文件或备份。在“设置 → 数据与备份 → 导入账户”中，选择旧版创建的文件。OTP Harbor 支持本应用的账户导出文件、受密码保护的 .totp 和 .otphbp 备份，以及自动创建的 .otphbackup 快照。导入加密备份时，请输入创建备份时使用的密码。在检查导入的账户前，请保留原始文件。如果文件不受支持，请先在旧版应用中打开保险库，再以受支持的格式导出账户。</value></data>
   <data name="InitialAuthenticationTitle" xml:space="preserve"><value>保护保险库</value></data>
-  <data name="InitialAuthenticationDescription" xml:space="preserve"><value>主密码已设置。请选择打开 OTP Harbor 的方式，并妥善保管主密码以备恢复。</value></data>
+  <data name="InitialAuthenticationDescription" xml:space="preserve"><value>主密码已设置。请选择打开 OTP Harbor 的方式，并妥善保管主密码以便恢复访问。</value></data>
   <data name="InitialBiometricDescription" xml:space="preserve"><value>使用指纹或其他强生物识别方式解锁。</value></data>
   <data name="InitialDeviceLockTitle" xml:space="preserve"><value>设备屏幕锁</value></data>
-  <data name="InitialDeviceLockDescription" xml:space="preserve"><value>PIN 码、图案或密码</value></data>
-  <data name="InitialMasterPasswordDescription" xml:space="preserve"><value>每次应用锁定时使用主密码解锁。</value></data>
-  <data name="InitialNoAppLockTitle" xml:space="preserve"><value>不启用应用锁并继续</value></data>
-  <data name="InitialNoAppLockDescription" xml:space="preserve"><value>能使用此已解锁设备的任何人都可以打开 OTP Harbor。保险库仍保持加密，敏感操作仍需授权。</value></data>
-  <data name="InitialAuthenticationSettingsHint" xml:space="preserve"><value>稍后可在“安全”设置中更改此选项。</value></data>
+  <data name="InitialDeviceLockDescription" xml:space="preserve"><value>PIN、图案或密码</value></data>
+  <data name="InitialMasterPasswordDescription" xml:space="preserve"><value>每次应用锁定时均使用主密码。</value></data>
+  <data name="InitialNoAppLockTitle" xml:space="preserve"><value>不使用应用锁，继续</value></data>
+  <data name="InitialNoAppLockDescription" xml:space="preserve"><value>任何能够使用此已解锁设备的人都可以打开 OTP Harbor。保险库仍保持加密，敏感操作仍需授权。</value></data>
+  <data name="InitialAuthenticationSettingsHint" xml:space="preserve"><value>稍后可在安全设置中更改此选项。</value></data>
   <data name="InitialAuthenticationRecommended" xml:space="preserve"><value>推荐</value></data>
   <data name="InitialAuthenticationDefault" xml:space="preserve"><value>默认</value></data>
   <data name="AppLockDeactivateAction" xml:space="preserve"><value>停用</value></data>
   <data name="InitialNoAppLockNotRecommended" xml:space="preserve"><value>不推荐</value></data>
-  <data name="AppLockPlatformRecoveryRequired" xml:space="preserve"><value>无法使用配置的设备身份验证。请输入主密码以授权停用，或取消以保持应用锁启用。</value></data>
+  <data name="AppLockPlatformRecoveryRequired" xml:space="preserve"><value>无法使用已配置的设备身份验证。请输入主密码以授权停用应用锁，或选择取消以保持应用锁启用。</value></data>
   <data name="AccountTimeRemaining" xml:space="preserve"><value>剩余 {0} 秒</value></data>
   <data name="OnboardingAddTitle" xml:space="preserve"><value>添加账户</value></data>
   <data name="OnboardingOrganizeTitle" xml:space="preserve"><value>整理账户</value></data>
-  <data name="OnboardingImportTitle" xml:space="preserve"><value>从应用导入</value></data>
+  <data name="OnboardingImportTitle" xml:space="preserve"><value>从其他应用导入</value></data>
   <data name="OnboardingContinue" xml:space="preserve"><value>继续</value></data>
   <data name="OnboardingImportDetail" xml:space="preserve"><value>Google Authenticator、Aegis、2FAS 等</value></data>
   <data name="OnboardingSampleWork" xml:space="preserve"><value>工作</value></data>
@@ -253,16 +253,16 @@
   <data name="OnboardingSystemTheme" xml:space="preserve"><value>系统</value></data>
   <data name="OnboardingProtectTitle" xml:space="preserve"><value>安全与备份</value></data>
   <data name="OnboardingBiometricTitle" xml:space="preserve"><value>生物识别快速解锁</value></data>
-  <data name="OnboardingBiometricDetail" xml:space="preserve"><value>适用于受支持的设备。</value></data>
-  <data name="OnboardingBackupDetail" xml:space="preserve"><value>稍后可在“数据与备份”中设置加密自动备份。</value></data>
+  <data name="OnboardingBiometricDetail" xml:space="preserve"><value>在受支持的设备上可用。</value></data>
+  <data name="OnboardingBackupDetail" xml:space="preserve"><value>稍后可在“数据与备份”中设置加密的自动备份。</value></data>
   <data name="OnboardingImportImage" xml:space="preserve"><value>导入二维码图片</value></data>
   <data name="OnboardingSamplePrivate" xml:space="preserve"><value>私人</value></data>
   <data name="OnboardingMasterPasswordProtection" xml:space="preserve"><value>主密码保护</value></data>
-  <data name="OnboardingEncryptedVault" xml:space="preserve"><value>本地加密保险库</value></data>
+  <data name="OnboardingEncryptedVault" xml:space="preserve"><value>加密的本地保险库</value></data>
   <data name="OnboardingNextTokenHelp" xml:space="preserve"><value>在最后 10 秒预览下一个验证码。</value></data>
   <data name="OnboardingSetUpVault" xml:space="preserve"><value>继续设置保险库</value></data>
-  <data name="LockScreenDeviceDescription" xml:space="preserve"><value>使用设备屏幕锁打开本地加密保险库。</value></data>
-  <data name="LockScreenBiometricDescription" xml:space="preserve"><value>使用强生物识别打开本地加密保险库。</value></data>
+  <data name="LockScreenDeviceDescription" xml:space="preserve"><value>使用设备屏幕锁打开加密的本地保险库。</value></data>
+  <data name="LockScreenBiometricDescription" xml:space="preserve"><value>使用强生物识别打开加密的本地保险库。</value></data>
   <data name="LockScreenDeviceAction" xml:space="preserve"><value>使用设备屏幕锁</value></data>
   <data name="LockScreenBiometricAction" xml:space="preserve"><value>使用强生物识别</value></data>
   <data name="LockScreenPasswordAction" xml:space="preserve"><value>使用主密码</value></data>

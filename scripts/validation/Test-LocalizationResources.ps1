@@ -15,7 +15,7 @@ $groups = [ordered]@{
     Mobile = 'OtpHarbor.Localization/Resources/Mobile'
     Updater = 'OtpHarbor.Localization/Resources/Updater'
 }
-$cultures = @('de', 'fr', 'es', 'zh-CN')
+$cultures = @('de', 'fr', 'es', 'zh-Hans')
 
 function Read-ResourceMap {
     param([Parameter(Mandatory)][string]$Path)

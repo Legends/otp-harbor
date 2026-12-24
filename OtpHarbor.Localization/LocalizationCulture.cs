@@ -5,31 +5,26 @@ namespace TOTP.Localization;
 public static class LocalizationCulture
 {
     public static CultureInfo English { get; } = CultureInfo.GetCultureInfo("en");
-
-    public static CultureInfo SimplifiedChinese { get; } = CultureInfo.GetCultureInfo("zh-CN");
+    public static CultureInfo SimplifiedChinese { get; } = CultureInfo.GetCultureInfo("zh-Hans");
 
     public static IReadOnlyList<CultureInfo> Supported { get; } = Array.AsReadOnly(
-        new[]
-        {
-            English, CultureInfo.GetCultureInfo("de"), CultureInfo.GetCultureInfo("fr"),
-            CultureInfo.GetCultureInfo("es"), SimplifiedChinese
-        });
+        new[] { English, CultureInfo.GetCultureInfo("de"), CultureInfo.GetCultureInfo("fr"), CultureInfo.GetCultureInfo("es"), SimplifiedChinese });
 
     public static CultureInfo Resolve(CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
-        if (culture.TwoLetterISOLanguageName == "zh")
-        {
-            for (var candidate = culture; !candidate.Equals(CultureInfo.InvariantCulture); candidate = candidate.Parent)
-            {
-                if (candidate.Name == "zh-Hant") return English;
-                if (candidate.Name is "zh-Hans" or "zh-CN") return SimplifiedChinese;
-            }
+        if (culture.Name is "zh" or "zh-CHS")
+            return SimplifiedChinese;
 
-            return culture.Name == "zh" ? SimplifiedChinese : English;
+        for (var candidate = culture; !candidate.Equals(CultureInfo.InvariantCulture); candidate = candidate.Parent)
+        {
+            var supported = Supported.FirstOrDefault(item =>
+                item.Name.Equals(candidate.Name, StringComparison.OrdinalIgnoreCase));
+            if (supported is not null)
+                return supported;
         }
 
-        return Supported.FirstOrDefault(candidate => candidate.Name == culture.TwoLetterISOLanguageName) ?? English;
+        return English;
     }
 
     public static CultureInfo Resolve(string? cultureName)

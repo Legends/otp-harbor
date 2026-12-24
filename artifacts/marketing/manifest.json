@@ -1538,132 +1538,196 @@
       }
     },
     {
-      "path": "store/windows/promotional/mandarin/01-light-dark.png",
-      "sha256": "7464e8097dc1aa3e2b4a91a72eba2e796bb131658882b8c2a054551fa310220e",
-      "kind": "mandarin-windows-store-promotion",
+      "path": "store/windows/promotional/zh-CN/01-light-dark.png",
+      "sha256": "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261",
+      "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "zh-CN",
+      "version": "3.0.11",
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "7464e8097dc1aa3e2b4a91a72eba2e796bb131658882b8c2a054551fa310220e"
+        "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261",
+        "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/01-light-dark.png",
+        "sha256": "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261"
+      },
+      "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
-      "method": "OpenAI built-in image generation",
-      "headline": "\u6d45\u8272\u4e0e\u6df1\u8272\u4e3b\u9898",
-      "subtitle": "\u9009\u62e9\u9002\u5408\u4f60\u7684\u684c\u9762\u5916\u89c2"
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/01-light-dark.png",
+        "sha256": "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
+      }
     },
     {
-      "path": "store/windows/promotional/mandarin/02-account-import.png",
-      "sha256": "b5cace45fdcc3ccd685d43e038dd65898574245f0cf1fd2e89ada6d430043810",
-      "kind": "mandarin-windows-store-promotion",
+      "path": "store/windows/promotional/zh-CN/02-account-import.png",
+      "sha256": "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc",
+      "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "zh-CN",
+      "version": "3.0.11",
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "b5cace45fdcc3ccd685d43e038dd65898574245f0cf1fd2e89ada6d430043810"
+        "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc",
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/02-account-import.png",
+        "sha256": "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc"
+      },
+      "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
-      "method": "OpenAI built-in image generation",
-      "headline": "\u8f7b\u677e\u5bfc\u5165\u8d26\u6237",
-      "subtitle": "\u5c06\u9a8c\u8bc1\u7801\u8d26\u6237\u96c6\u4e2d\u7ba1\u7406"
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
+        "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
+      }
     },
     {
-      "path": "store/windows/promotional/mandarin/03-backup.png",
-      "sha256": "60d7b5f7ed0ca8e11677fd29d9fa09f7a17abe5e122007d3bb64247f9d7d04e9",
-      "kind": "mandarin-windows-store-promotion",
+      "path": "store/windows/promotional/zh-CN/03-backup.png",
+      "sha256": "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36",
+      "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "zh-CN",
+      "version": "3.0.11",
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "60d7b5f7ed0ca8e11677fd29d9fa09f7a17abe5e122007d3bb64247f9d7d04e9"
+        "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36",
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/03-backup.png",
+        "sha256": "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36"
+      },
+      "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
-      "method": "OpenAI built-in image generation",
-      "headline": "\u52a0\u5bc6\u5907\u4efd\u4e0e\u6062\u590d",
-      "subtitle": "\u59a5\u5584\u4fdd\u7ba1\u4f60\u7684\u8d26\u6237"
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
+        "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
+      }
     },
     {
-      "path": "store/windows/promotional/mandarin/04-icon-pack-builder.png",
-      "sha256": "8eae3d08f75168b6b367d00bde870778a2f32f712dcaa8bba8eb41ce87d3ced1",
-      "kind": "mandarin-windows-store-promotion",
+      "path": "store/windows/promotional/zh-CN/04-icon-pack-builder.png",
+      "sha256": "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8",
+      "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "zh-CN",
+      "version": "3.0.11",
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "8eae3d08f75168b6b367d00bde870778a2f32f712dcaa8bba8eb41ce87d3ced1"
+        "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8",
+        "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/04-icon-pack-builder.png",
+        "sha256": "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8"
+      },
+      "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
-      "method": "OpenAI built-in image generation",
-      "headline": "\u81ea\u5b9a\u4e49\u8d26\u6237\u56fe\u6807",
-      "subtitle": "\u7528\u56fe\u6807\u5feb\u901f\u8fa8\u8ba4\u8d26\u6237"
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
+        "sha256": "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
+      }
     },
     {
-      "path": "store/windows/promotional/mandarin/05-settings.png",
-      "sha256": "1295dfed2443e61f49d10233f7e255d7c993b7a9838979fa2f11b42155686e51",
-      "kind": "mandarin-windows-store-promotion",
+      "path": "store/windows/promotional/zh-CN/05-settings.png",
+      "sha256": "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c",
+      "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "zh-CN",
+      "version": "3.0.11",
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "1295dfed2443e61f49d10233f7e255d7c993b7a9838979fa2f11b42155686e51"
+        "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c",
+        "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/05-settings.png",
+        "sha256": "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c"
+      },
+      "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
-      "method": "OpenAI built-in image generation",
-      "headline": "\u6309\u4f60\u7684\u4e60\u60ef\u8bbe\u7f6e",
-      "subtitle": "\u8bed\u8a00\u3001\u4e3b\u9898\u4e0e\u5b89\u5168\u9009\u9879"
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/05-settings.png",
+        "sha256": "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
+      }
     },
     {
-      "path": "store/windows/promotional/mandarin/06-groups-favorites.png",
-      "sha256": "87f47de9f618a1fe22db43f03e686997ac61f7fabb288ec3c714faf5902f561b",
-      "kind": "mandarin-windows-store-promotion",
+      "path": "store/windows/promotional/zh-CN/06-groups-favorites.png",
+      "sha256": "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874",
+      "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "zh-CN",
+      "version": "3.0.11",
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "87f47de9f618a1fe22db43f03e686997ac61f7fabb288ec3c714faf5902f561b"
+        "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874",
+        "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/06-groups-favorites.png",
+        "sha256": "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874"
+      },
+      "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
-      "method": "OpenAI built-in image generation",
-      "headline": "\u5206\u7ec4\u4e0e\u6536\u85cf",
-      "subtitle": "\u5e38\u7528\u8d26\u6237\u4e00\u76ee\u4e86\u7136"
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/06-groups-favorites.png",
+        "sha256": "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
+      }
     },
     {
-      "path": "store/windows/promotional/mandarin/07-app-lock.png",
-      "sha256": "8efcd01c55de5d533a3674ac60df0cfe0e8fac0d2b2fc795fdc2efece220d446",
-      "kind": "mandarin-windows-store-promotion",
+      "path": "store/windows/promotional/zh-CN/07-app-lock.png",
+      "sha256": "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061",
+      "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "zh-CN",
+      "version": "3.0.11",
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "8efcd01c55de5d533a3674ac60df0cfe0e8fac0d2b2fc795fdc2efece220d446"
+        "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061",
+        "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/07-app-lock.png",
+        "sha256": "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061"
+      },
+      "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
-      "method": "OpenAI built-in image generation",
-      "headline": "\u9501\u5b9a\u5e94\u7528",
-      "subtitle": "\u79bb\u5f00\u65f6\u4fdd\u62a4\u4f60\u7684\u8d26\u6237"
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/07-app-lock.png",
+        "sha256": "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
+      }
     },
     {
-      "path": "store/windows/promotional/mandarin/08-keyboard-shortcuts.png",
-      "sha256": "bd68b4fb361f81ed943c056ff5eea2029b0e47d7d7b5d4bd3698d52c23229953",
-      "kind": "mandarin-windows-store-promotion",
+      "path": "store/windows/promotional/zh-CN/08-keyboard-shortcuts.png",
+      "sha256": "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b",
+      "kind": "localized-windows-store-campaign",
       "platform": "desktop",
       "locale": "zh-CN",
+      "version": "3.0.11",
       "width": 1672,
       "height": 941,
       "sourceSha256": [
-        "bd68b4fb361f81ed943c056ff5eea2029b0e47d7d7b5d4bd3698d52c23229953"
+        "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b",
+        "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/08-keyboard-shortcuts.png",
+        "sha256": "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b"
+      },
+      "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
-      "method": "OpenAI built-in image generation",
-      "headline": "\u952e\u76d8\u5feb\u6377\u952e",
-      "subtitle": "\u51cf\u5c11\u9f20\u6807\u64cd\u4f5c"
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
+        "sha256": "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
+      }
     },
     {
       "path": "store/windows/screenshots/dark/account-context-menu.png",
@@ -3324,6 +3388,48 @@
         "caption": "Atajos de teclado",
         "status": "branded Store candidate; review required"
       }
+    ],
+    "zh-CN": [
+      {
+        "path": "store/windows/promotional/zh-CN/01-light-dark.png",
+        "caption": "\u6d45\u8272\u4e0e\u6df1\u8272\u4e3b\u9898",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/02-account-import.png",
+        "caption": "\u5bfc\u5165\u73b0\u6709\u8d26\u6237",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/03-backup.png",
+        "caption": "\u52a0\u5bc6\u5907\u4efd\u4e0e\u6062\u590d",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/04-icon-pack-builder.png",
+        "caption": "\u81ea\u5b9a\u4e49\u8d26\u6237\u56fe\u6807\u3002\u7b2c\u4e09\u65b9\u56fe\u6807\u53d7\u5404\u81ea\u7684\u8bb8\u53ef\u8bc1\u3001\u5546\u6807\u6743\u548c\u4f7f\u7528\u6761\u6b3e\u7ea6\u675f\uff0c\u7528\u6237\u987b\u786e\u4fdd\u5408\u89c4\u4f7f\u7528\u3002",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/05-settings.png",
+        "caption": "\u6309\u4e60\u60ef\u8c03\u6574\u8bbe\u7f6e",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/06-groups-favorites.png",
+        "caption": "\u8d26\u6237\u5206\u7ec4\u4e0e\u6536\u85cf",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/07-app-lock.png",
+        "caption": "\u9009\u62e9\u89e3\u9501\u65b9\u5f0f",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/08-keyboard-shortcuts.png",
+        "caption": "\u952e\u76d8\u5feb\u6377\u952e",
+        "status": "branded Store candidate; review required"
+      }
     ]
   },
   "demoAccountsSha256": "92b200cddf92f7bb75d342ad3acb1890bf93293485c9011ce785a9072de830d3",
@@ -3537,5 +3643,447 @@
   "windowsStoreCampaign": {
     "version": "3.0.11",
     "sourceCommit": "d998944760a4b91020be93fb417df59376d8cd0b"
-  }
+  },
+  "mandarinMarketing": [
+    {
+      "path": "packaging/windows-store/assets/source/zh-CN-campaign/01-light-dark.png",
+      "sha256": "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u6d45\u8272\u4e0e\u6df1\u8272\u4e3b\u9898",
+      "sources": {
+        "artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png": "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/windows/01-light-dark.webp",
+      "sha256": "834be8d361c905d5fed5713fa0650704a1f3e8f36be1e1010d5cb84bc68aadc1",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u6d45\u8272\u4e0e\u6df1\u8272\u4e3b\u9898",
+      "sources": {
+        "packaging/windows-store/assets/source/zh-CN-campaign/01-light-dark.png": "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "packaging/windows-store/assets/source/zh-CN-campaign/02-account-import.png",
+      "sha256": "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u5bfc\u5165\u73b0\u6709\u8d26\u6237",
+      "sources": {
+        "artifacts/marketing/store/windows/promotional/en-US/02-account-import.png": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/windows/02-account-import.webp",
+      "sha256": "9df7dc3ee9b1166a61af664b4fcae37e9925853f0b507026bba4aed5e6198f4d",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u5bfc\u5165\u73b0\u6709\u8d26\u6237",
+      "sources": {
+        "packaging/windows-store/assets/source/zh-CN-campaign/02-account-import.png": "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "packaging/windows-store/assets/source/zh-CN-campaign/03-backup.png",
+      "sha256": "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u52a0\u5bc6\u5907\u4efd\u4e0e\u6062\u590d",
+      "sources": {
+        "artifacts/marketing/store/windows/promotional/en-US/03-backup.png": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/windows/03-backup.webp",
+      "sha256": "688ff3b6996cace08ddcd64001aa2e4013b545c2671ee70806404a8741068908",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u52a0\u5bc6\u5907\u4efd\u4e0e\u6062\u590d",
+      "sources": {
+        "packaging/windows-store/assets/source/zh-CN-campaign/03-backup.png": "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "packaging/windows-store/assets/source/zh-CN-campaign/04-icon-pack-builder.png",
+      "sha256": "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u81ea\u5b9a\u4e49\u8d26\u6237\u56fe\u6807",
+      "sources": {
+        "artifacts/marketing/store/windows/promotional/en-US/04-icon-pack-builder.png": "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/windows/04-icon-pack-builder.webp",
+      "sha256": "2c91c52f21cf3b7b2a7b07965f675ee130c06cc50736acc76c370865be712baf",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u81ea\u5b9a\u4e49\u8d26\u6237\u56fe\u6807",
+      "sources": {
+        "packaging/windows-store/assets/source/zh-CN-campaign/04-icon-pack-builder.png": "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "packaging/windows-store/assets/source/zh-CN-campaign/05-settings.png",
+      "sha256": "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u6309\u4e60\u60ef\u8c03\u6574\u8bbe\u7f6e",
+      "sources": {
+        "artifacts/marketing/store/windows/promotional/en-US/05-settings.png": "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/windows/05-settings.webp",
+      "sha256": "5afc22ccbba7edc59fa99795a25fd2b83eb690eefaaa41bfc74448bd03736956",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u6309\u4e60\u60ef\u8c03\u6574\u8bbe\u7f6e",
+      "sources": {
+        "packaging/windows-store/assets/source/zh-CN-campaign/05-settings.png": "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "packaging/windows-store/assets/source/zh-CN-campaign/06-groups-favorites.png",
+      "sha256": "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u8d26\u6237\u5206\u7ec4\u4e0e\u6536\u85cf",
+      "sources": {
+        "artifacts/marketing/store/windows/promotional/en-US/06-groups-favorites.png": "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/windows/06-groups-favorites.webp",
+      "sha256": "51a2609ecafb07585c292e87701d5dd19e5c73ff068fb6b677ff2d76d7e3e73c",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u8d26\u6237\u5206\u7ec4\u4e0e\u6536\u85cf",
+      "sources": {
+        "packaging/windows-store/assets/source/zh-CN-campaign/06-groups-favorites.png": "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "packaging/windows-store/assets/source/zh-CN-campaign/07-app-lock.png",
+      "sha256": "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u9009\u62e9\u89e3\u9501\u65b9\u5f0f",
+      "sources": {
+        "artifacts/marketing/store/windows/promotional/en-US/07-app-lock.png": "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/windows/07-app-lock.webp",
+      "sha256": "bbce3810d25bbfe33c6b08fc1f3011dd49aef7a50b4a85a561dffd771d825727",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u9009\u62e9\u89e3\u9501\u65b9\u5f0f",
+      "sources": {
+        "packaging/windows-store/assets/source/zh-CN-campaign/07-app-lock.png": "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "packaging/windows-store/assets/source/zh-CN-campaign/08-keyboard-shortcuts.png",
+      "sha256": "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u952e\u76d8\u5feb\u6377\u952e",
+      "sources": {
+        "artifacts/marketing/store/windows/promotional/en-US/08-keyboard-shortcuts.png": "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/windows/08-keyboard-shortcuts.webp",
+      "sha256": "7d8f12d0dfdc71c5b21610cfbf6deaf1b862375b16fc8cb9a2e637af396646b7",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "caption": "\u952e\u76d8\u5feb\u6377\u952e",
+      "sources": {
+        "packaging/windows-store/assets/source/zh-CN-campaign/08-keyboard-shortcuts.png": "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b"
+      },
+      "mirrors": []
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/android/01-dark-account-list.png",
+      "sha256": "35c875b033a0c261e1c831968fd80b9eddd1888973e8a9796a25a6e4c9be5cbe",
+      "locale": "zh-CN",
+      "width": 1920,
+      "height": 1080,
+      "caption": "\u8d26\u6237\u5217\u8868",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/dark/account-list.png": "3287e913f9f2407fc4bffe39baedb8982a0872de3d93c2160158318d4368e9b0"
+      },
+      "mirrors": [
+        "packaging/android/marketing/zh-CN/01-dark-account-list.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/store/android/zh-CN/phoneScreenshots/01-dark-account-list-1080x1920.png",
+      "sha256": "fddab10c99e093c9546ac9648fcf18373a61b685bfe0a049c0f88efa1d383a24",
+      "locale": "zh-CN",
+      "width": 1080,
+      "height": 1920,
+      "caption": "\u8d26\u6237\u5217\u8868",
+      "sources": {
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/dark/account-list.png": "3287e913f9f2407fc4bffe39baedb8982a0872de3d93c2160158318d4368e9b0"
+      },
+      "mirrors": [
+        "fastlane/metadata/android/zh-CN/images/phoneScreenshots/01-dark-account-list-1080x1920.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/android/02-dark-settings.png",
+      "sha256": "e3a9cd8ee854bcf12a10e9eca2914b5428be1b892de759e0d880d3190d58e85e",
+      "locale": "zh-CN",
+      "width": 1920,
+      "height": 1080,
+      "caption": "\u4e2a\u6027\u5316\u8bbe\u7f6e",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/dark/settings.png": "12a3d4fb22f2a7d8224eff0045ee416cd18a46f91f29263b339945a8f14a6fdc"
+      },
+      "mirrors": [
+        "packaging/android/marketing/zh-CN/02-dark-settings.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/store/android/zh-CN/phoneScreenshots/02-dark-settings-1080x1920.png",
+      "sha256": "477f99c731e9ab5ceb65ce1104237ebc786b3500b50acad504d351e61682aaaa",
+      "locale": "zh-CN",
+      "width": 1080,
+      "height": 1920,
+      "caption": "\u4e2a\u6027\u5316\u8bbe\u7f6e",
+      "sources": {
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/dark/settings.png": "12a3d4fb22f2a7d8224eff0045ee416cd18a46f91f29263b339945a8f14a6fdc"
+      },
+      "mirrors": [
+        "fastlane/metadata/android/zh-CN/images/phoneScreenshots/02-dark-settings-1080x1920.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/android/03-dark-qr-scanning.png",
+      "sha256": "72fc5423f5cec11abb859e9eb9b2a931551163f8bfc4383c2298ba0e0cc1c001",
+      "locale": "zh-CN",
+      "width": 1920,
+      "height": 1080,
+      "caption": "\u626b\u63cf\u4e8c\u7ef4\u7801",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/composites/android/dark/scanner-project-repo-qr.png": "5ebf080641bc2889ac7cbb0b921502bdca035a9ac545929f6d36dbc78aa375bc"
+      },
+      "mirrors": [
+        "packaging/android/marketing/zh-CN/03-dark-qr-scanning.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/store/android/zh-CN/phoneScreenshots/03-dark-scanner-1080x1920.png",
+      "sha256": "90f49a4f2da4c7bbc6c26c0edb789021e6676bdc0358370132617476a63b5c86",
+      "locale": "zh-CN",
+      "width": 1080,
+      "height": 1920,
+      "caption": "\u626b\u63cf\u4e8c\u7ef4\u7801",
+      "sources": {
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/dark/scanner.png": "5658634bc9664a35029b67b95c0fb0e2a194899baf26413ff04898de74b4b7dd"
+      },
+      "mirrors": [
+        "fastlane/metadata/android/zh-CN/images/phoneScreenshots/03-dark-scanner-1080x1920.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/android/04-dark-backup-restore.png",
+      "sha256": "9d7b33409783f40375855d5e15b880088f1c947d45a161d99ad9609796780192",
+      "locale": "zh-CN",
+      "width": 1920,
+      "height": 1080,
+      "caption": "\u5907\u4efd\u4e0e\u6062\u590d",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-dark.png": "6ee4e887d9cf3160ef6bac89e501764f8f71e3de7a8a7a72f3dba44c1d1bfa2c"
+      },
+      "mirrors": [
+        "packaging/android/marketing/zh-CN/04-dark-backup-restore.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/android/05-light-account-list.png",
+      "sha256": "441b49b3e406a02c46119caac4db523bd89a85322b4afbb73ecaa567e140a380",
+      "locale": "zh-CN",
+      "width": 1920,
+      "height": 1080,
+      "caption": "\u8d26\u6237\u5217\u8868",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/light/account-list.png": "6306ea43f74a0693850eaf0e2e87f2cb39d114b662e8147eaabb517ba7405fa7"
+      },
+      "mirrors": [
+        "packaging/android/marketing/zh-CN/05-light-account-list.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/store/android/zh-CN/phoneScreenshots/04-light-account-list-1080x1920.png",
+      "sha256": "ce9fa62064369811405833f2cef2a663ecf9a7dcb15200f2633cca19590944a4",
+      "locale": "zh-CN",
+      "width": 1080,
+      "height": 1920,
+      "caption": "\u8d26\u6237\u5217\u8868",
+      "sources": {
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/light/account-list.png": "6306ea43f74a0693850eaf0e2e87f2cb39d114b662e8147eaabb517ba7405fa7"
+      },
+      "mirrors": [
+        "fastlane/metadata/android/zh-CN/images/phoneScreenshots/04-light-account-list-1080x1920.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/android/06-light-settings.png",
+      "sha256": "5dfc6148d616fb98b958e740064574eeeb9aabe5b0d80dd7bf58945e3e5cc4f7",
+      "locale": "zh-CN",
+      "width": 1920,
+      "height": 1080,
+      "caption": "\u4e2a\u6027\u5316\u8bbe\u7f6e",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/light/settings.png": "2a926b14fb0506ba5c90f7fc315d97951ec317fd4230e6708f9c8cccc7ab9ad9"
+      },
+      "mirrors": [
+        "packaging/android/marketing/zh-CN/06-light-settings.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/store/android/zh-CN/phoneScreenshots/05-light-settings-1080x1920.png",
+      "sha256": "8e271a08aec17fa566fe1f241c970c8aa34161eb16056396061ff057b394c7b9",
+      "locale": "zh-CN",
+      "width": 1080,
+      "height": 1920,
+      "caption": "\u4e2a\u6027\u5316\u8bbe\u7f6e",
+      "sources": {
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/light/settings.png": "2a926b14fb0506ba5c90f7fc315d97951ec317fd4230e6708f9c8cccc7ab9ad9"
+      },
+      "mirrors": [
+        "fastlane/metadata/android/zh-CN/images/phoneScreenshots/05-light-settings-1080x1920.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/android/07-light-qr-scanning.png",
+      "sha256": "72fc5423f5cec11abb859e9eb9b2a931551163f8bfc4383c2298ba0e0cc1c001",
+      "locale": "zh-CN",
+      "width": 1920,
+      "height": 1080,
+      "caption": "\u626b\u63cf\u4e8c\u7ef4\u7801",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/composites/android/light/scanner-project-repo-qr.png": "5ebf080641bc2889ac7cbb0b921502bdca035a9ac545929f6d36dbc78aa375bc"
+      },
+      "mirrors": [
+        "packaging/android/marketing/zh-CN/07-light-qr-scanning.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/store/android/zh-CN/phoneScreenshots/06-light-scanner-1080x1920.png",
+      "sha256": "90f49a4f2da4c7bbc6c26c0edb789021e6676bdc0358370132617476a63b5c86",
+      "locale": "zh-CN",
+      "width": 1080,
+      "height": 1920,
+      "caption": "\u626b\u63cf\u4e8c\u7ef4\u7801",
+      "sources": {
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/light/scanner.png": "5658634bc9664a35029b67b95c0fb0e2a194899baf26413ff04898de74b4b7dd"
+      },
+      "mirrors": [
+        "fastlane/metadata/android/zh-CN/images/phoneScreenshots/06-light-scanner-1080x1920.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/website/zh-CN/android/08-light-backup-restore.png",
+      "sha256": "73bde63a9105719e7c416a99b112d85cd7ca543be78c46e2d0164a78feb46086",
+      "locale": "zh-CN",
+      "width": 1920,
+      "height": 1080,
+      "caption": "\u5907\u4efd\u4e0e\u6062\u590d",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-light.png": "cd2d5f84643615916dbfa89c10747eee73797e6a856972038381271d3f86c48f"
+      },
+      "mirrors": [
+        "packaging/android/marketing/zh-CN/08-light-backup-restore.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/store/android/zh-CN/featureGraphic.png",
+      "sha256": "0aa44cbceb416d4cc14beaffc6dc8088a20fdbd9f75aad517db76a836ded2799",
+      "locale": "zh-CN",
+      "width": 1024,
+      "height": 500,
+      "caption": "\u672c\u5730\u53cc\u91cd\u9a8c\u8bc1",
+      "sources": {
+        "packaging/android/marketing/source/android-marketing-background.png": "282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383",
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4",
+        "artifacts/marketing/website/optimized/android/dark/account-list.png": "3287e913f9f2407fc4bffe39baedb8982a0872de3d93c2160158318d4368e9b0"
+      },
+      "mirrors": [
+        "fastlane/metadata/android/zh-CN/images/featureGraphic.png"
+      ]
+    },
+    {
+      "path": "artifacts/marketing/store/android/icon.png",
+      "sha256": "c8f7750514d4b80559617c940799d082cb00a6f6c04ca6ce4a681b7dcae44272",
+      "locale": "zh-CN",
+      "width": 512,
+      "height": 512,
+      "caption": "OTP Harbor",
+      "sources": {
+        "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png": "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4"
+      },
+      "mirrors": [
+        "fastlane/metadata/android/zh-CN/images/icon.png"
+      ]
+    }
+  ]
 }

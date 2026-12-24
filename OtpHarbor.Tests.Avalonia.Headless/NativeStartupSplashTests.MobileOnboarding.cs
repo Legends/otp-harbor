@@ -19,6 +19,7 @@ using TOTP.Avalonia.Mobile.Views;
 using TOTP.Avalonia.Shared.Controls;
 using TOTP.Core.Enums;
 using TOTP.Core.Services.Interfaces;
+using TOTP.Localization;
 
 namespace TOTP.Tests.Avalonia.Headless;
 
@@ -66,7 +67,7 @@ public sealed partial class NativeStartupSplashTests
             var languagePicker = onboarding.FindControl<ComboBox>("OnboardingLanguagePicker")!;
             Assert.True(languagePicker.IsEffectivelyVisible);
             Assert.True(languagePicker.Bounds.Height >= 44);
-            Assert.Equal(culture, context.Model.SelectedLanguage.CultureName);
+            Assert.Equal(LocalizationCulture.Resolve(culture).Name, context.Model.SelectedLanguage.CultureName);
             if (culture == "zh-CN")
             {
                 Assert.Equal("添加账户", context.Model.OnboardingAddAccountsTitleText);
@@ -75,6 +76,7 @@ public sealed partial class NativeStartupSplashTests
                 Assert.Equal("Adding accounts", context.Model.OnboardingAddAccountsTitleText);
                 await context.Model.SelectLanguageAsync("zh-CN");
                 Assert.Equal("添加账户", context.Model.OnboardingAddAccountsTitleText);
+                Assert.Equal("zh-Hans", context.Preferences.CultureName);
             }
             Assert.Equal(Color.Parse(dark ? "#0B1724" : "#F5F9FC"), Assert.IsAssignableFrom<ISolidColorBrush>(onboarding.Background).Color);
             var steps = onboarding.FindControl<Grid>("OnboardingSteps")!;

@@ -2020,7 +2020,9 @@ public sealed partial class MainWindowSmokeTests
             new ResourceDictionary(),
             new AvaloniaStringCatalog(),
             flags);
-        var images = localization.SupportedLanguages.Select(option =>
+        var flagLanguages = localization.SupportedLanguages.Where(option => option.HasFlag).ToArray();
+        Assert.Equal(["en", "de", "fr", "es", "zh-Hans"], flagLanguages.Select(option => option.CultureName));
+        var images = flagLanguages.Select(option =>
         {
             var image = new Image { DataContext = option };
             image.Bind(Image.SourceProperty, new Binding(nameof(LanguageOption.Icon)));
@@ -2042,6 +2044,44 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(image.Source.Size.Height > 0);
             });
             Assert.NotSame(images[0].Source, images[1].Source);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(360)]
+    [InlineData(860)]
+    public void ToolbarLanguageSelector_ShowsSimplifiedChineseFlagAndAccessibleName(int width)
+    {
+        var window = new MainWindow { Width = width };
+        using var flags = new AvaloniaLanguageFlagProvider();
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog(), flags);
+        localization.ApplyCulture("zh-CN");
+        try
+        {
+            window.Show();
+            Named<Grid>(window, "AuthorizedShell").IsVisible = true;
+            var picker = Named<ComboBox>(window, "LanguageSelector");
+            picker.ItemsSource = localization.SupportedLanguages;
+            picker.SelectedItem = localization.CurrentLanguage;
+            window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+
+            var option = Assert.IsType<LanguageOption>(picker.SelectedItem);
+            Assert.Equal("zh-Hans", option.CultureName);
+            Assert.True(option.HasFlag);
+            var flag = Assert.Single(picker.GetVisualDescendants().OfType<Image>(), image => image.IsEffectivelyVisible);
+            Assert.Same(option.Icon, flag.Source);
+            Assert.Equal(Stretch.Uniform, flag.Stretch);
+            var flagHost = Assert.IsType<Grid>(flag.GetVisualParent());
+            Assert.Equal("简体中文", AutomationProperties.GetName(flagHost));
+            Assert.Equal("简体中文", ToolTip.GetTip(flagHost));
+            var origin = flag.TranslatePoint(default, picker)!.Value;
+            Assert.InRange(origin.X, 0, picker.Bounds.Width - flag.Bounds.Width + 1);
+            Assert.InRange(origin.Y, 0, picker.Bounds.Height - flag.Bounds.Height + 1);
         }
         finally
         {
@@ -2256,12 +2296,12 @@ public sealed partial class MainWindowSmokeTests
     [AvaloniaFact]
     public void SharedLanguageFlagImage_LoadsEveryMobileLanguageFlag()
     {
-        var flags = new[] { "en", "de", "fr", "es" }
+        var flags = new[] { "en", "de", "fr", "es", "zh-Hans" }
             .Select(cultureName => new LanguageFlagImage { CultureName = cultureName })
             .ToArray();
         var window = new Window
         {
-            Content = new StackPanel { Children = { flags[0], flags[1], flags[2], flags[3] } }
+            Content = new StackPanel { Children = { flags[0], flags[1], flags[2], flags[3], flags[4] } }
         };
 
         try
@@ -2273,7 +2313,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(flag.Source.Size.Width > 0);
                 Assert.True(flag.Source.Size.Height > 0);
             });
-            Assert.Equal(4, flags.Select(flag => flag.Source).Distinct().Count());
+            Assert.Equal(flags.Length, flags.Select(flag => flag.Source).Distinct().Count());
         }
         finally
         {
@@ -2782,11 +2822,10 @@ public sealed partial class MainWindowSmokeTests
                 "avares://TOTP.UI.Avalonia.Shared/Assets/flags/en.png")));
             Assert.True(AssetLoader.Exists(new Uri(
                 "avares://TOTP.UI.Avalonia.Shared/Assets/flags/de.png")));
-            var languageSelector = Assert.Single(
-                window.GetVisualDescendants().OfType<ComboBox>(),
-                combo => combo.Width == 64
-                    && combo.HorizontalContentAlignment == global::Avalonia.Layout.HorizontalAlignment.Center);
-            Assert.Same(languageSelector, window.FindControl<ComboBox>("LanguageSelector"));
+            var languageSelector = Named<ComboBox>(window, "LanguageSelector");
+            Assert.Equal(64, languageSelector.MinWidth);
+            Assert.Equal(HorizontalAlignment.Center, languageSelector.HorizontalContentAlignment);
+            Assert.Equal(VerticalAlignment.Center, languageSelector.VerticalContentAlignment);
             AssertToolbarAutomationName(window, "AddAccountButton", AvaloniaStringKeys.AddAccount);
             AssertToolbarAutomationName(window, "ToggleSearchButton", AvaloniaStringKeys.SearchAccounts);
             AssertToolbarAutomationName(window, "ManageGroupsButton", AvaloniaStringKeys.CreateGroup);
@@ -3148,9 +3187,9 @@ public sealed partial class MainWindowSmokeTests
             window.Show();
             var picker = Named<ComboBox>(window, "OnboardingLanguagePicker");
             Assert.True(picker.IsEffectivelyVisible && picker.Bounds.Height >= 44);
-            picker.SelectedItem = Assert.Single(localization.SupportedLanguages, option => option.CultureName == "zh-CN");
+            picker.SelectedItem = Assert.Single(localization.SupportedLanguages, option => option.CultureName == "zh-Hans");
             Assert.Equal("添加账户", localization.GetString(AvaloniaStringKeys.DesktopOnboardingAddTitle));
-            await WaitUntilAsync(() => preferences.Current.CultureName == "zh-CN");
+            await WaitUntilAsync(() => preferences.Current.CultureName == "zh-Hans");
         }
         finally
         {

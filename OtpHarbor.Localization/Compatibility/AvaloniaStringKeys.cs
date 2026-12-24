@@ -370,8 +370,8 @@ public static class AvaloniaStringKeys
     public const string EnglishLanguage = global::TOTP.Localization.CommonStringKeys.EnglishLanguage;
     public const string GermanLanguage = global::TOTP.Localization.CommonStringKeys.GermanLanguage;
     public const string FrenchLanguage = global::TOTP.Localization.CommonStringKeys.FrenchLanguage;
-    public const string SimplifiedChineseLanguage = global::TOTP.Localization.CommonStringKeys.SimplifiedChineseLanguage;
     public const string SpanishLanguage = global::TOTP.Localization.CommonStringKeys.SpanishLanguage;
+    public const string SimplifiedChineseLanguage = global::TOTP.Localization.CommonStringKeys.SimplifiedChineseLanguage;
     public const string IdleTimeout = nameof(IdleTimeout);
     public const string IdleTimeoutHelp = nameof(IdleTimeoutHelp);
     public const string AutoLockDisabled = nameof(AutoLockDisabled);
@@ -1583,8 +1583,8 @@ public static class AvaloniaStringKeys
         "SortByAccountNameDescending",
         "SortByIssuer",
         "SortByIssuerDescending",
-        "SimplifiedChineseLanguage",
         "SpanishLanguage",
+        SimplifiedChineseLanguage,
         "StartingSafely",
         "StartupCancelled",
         "StartupCreateMasterPassword",

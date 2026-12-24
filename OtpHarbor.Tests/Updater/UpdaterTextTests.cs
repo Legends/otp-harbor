@@ -43,7 +43,11 @@ public sealed class UpdaterTextTests
         "Aplicando el paquete de actualización firmado y reiniciando la aplicación.",
         "3 archivo(s) en espera",
         "Cerrar")]
-    [InlineData("zh-CN", "正在应用已签名的更新包并重新启动应用。", "3 个文件排队中", "关闭")]
+    [InlineData(
+        "zh-CN",
+        "正在应用已签名的更新包并重新启动应用。",
+        "3 个文件等待处理",
+        "关闭")]
     public void AdditionalCulture_UsesCompleteLocalizedUpdaterMessages(
         string cultureName,
         string expectedDescription,

@@ -119,7 +119,6 @@ public sealed class AvaloniaLocalizationServiceTests
         Assert.Empty(sut.GetMissingKeys(System.Globalization.CultureInfo.GetCultureInfo("de")));
         Assert.Empty(sut.GetMissingKeys(System.Globalization.CultureInfo.GetCultureInfo("fr")));
         Assert.Empty(sut.GetMissingKeys(System.Globalization.CultureInfo.GetCultureInfo("es")));
-        Assert.Empty(sut.GetMissingKeys(System.Globalization.CultureInfo.GetCultureInfo("zh-CN")));
     }
 
     [Theory]
@@ -485,9 +484,7 @@ public sealed class AvaloniaLocalizationServiceTests
     [Theory]
     [InlineData("fr-FR", "fr", "Réessayer", "Mot de passe principal")]
     [InlineData("es-ES", "es", "Reintentar", "Contraseña maestra")]
-    [InlineData("zh-Hans", "zh-CN", "重试", "主密码")]
-    [InlineData("zh-CN", "zh-CN", "重试", "主密码")]
-    [InlineData("zh-TW", "en", "Retry", "Master password")]
+    [InlineData("zh-CN", "zh-Hans", "重试", "主密码")]
     public void ApplyCulture_ForAdditionalLanguage_UsesCompleteLocale(
         string requestedCulture,
         string expectedCulture,

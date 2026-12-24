@@ -31,6 +31,8 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(430, 720, "es", false, 1200)]
     [InlineData(360, 320, "de", false, 1234567)]
     [InlineData(360, 320, "fr", true, 1234567)]
+    [InlineData(360, 320, "zh-Hans", false, 1234567)]
+    [InlineData(430, 800, "zh-Hans", true, 1200)]
     public async Task FileImportResult_RendersStructuredLocalizedCountsAndReachableDone(
         int width, int height, string culture, bool dark, int added)
     {

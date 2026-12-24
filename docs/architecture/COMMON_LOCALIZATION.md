@@ -50,7 +50,7 @@ var backup = desktop.Get("BackupSection", CultureInfo.GetCultureInfo("en"));
 
 `LocalizationCulture.Resolve` maps supported regional cultures such as `de-AT`,
 `fr-CA` and `es-MX` to their neutral translated language. It maps Simplified
-Chinese cultures such as `zh-Hans` and `zh-SG` to the `zh-CN` catalog. Unsupported,
+Chinese cultures such as `zh-CN` and `zh-SG` to the `zh-Hans` catalog. Unsupported,
 blank or invalid culture names resolve to English. Lookup checks the context's
 resources and then common resources; .NET `ResourceManager` supplies English
 fallback. An unknown key returns the key, keeping missing messages visible.
@@ -83,7 +83,7 @@ alias the common constants where applicable.
 1. Put wording shared by multiple presentations in `Resources/Common.resx` and
    add its typed constant to `CommonStringKeys` and its `All` list. Keep a
    context-specific resource only when wording or formatting genuinely differs.
-2. Update the same key in `.de.resx`, `.fr.resx`, `.es.resx` and `.zh-CN.resx` in that group.
+2. Update the same key in `.de.resx`, `.fr.resx`, `.es.resx` and `.zh-Hans.resx` in that group.
    Each group must be complete; English fallback must not hide missing supported
    translations. Preserve composite-format indexes and format specifications.
 3. Add keys to the consuming compatibility facade/expected-key list when that

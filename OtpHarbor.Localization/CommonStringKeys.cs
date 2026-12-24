@@ -417,8 +417,8 @@ public static class CommonStringKeys
     public const string ShowIssuerLogo = nameof(ShowIssuerLogo);
     public const string ShowNextToken = nameof(ShowNextToken);
     public const string ShowNextTokenHelp = nameof(ShowNextTokenHelp);
-    public const string SimplifiedChineseLanguage = nameof(SimplifiedChineseLanguage);
     public const string SpanishLanguage = nameof(SpanishLanguage);
+    public const string SimplifiedChineseLanguage = nameof(SimplifiedChineseLanguage);
     public const string StorageLocationAppearance = nameof(StorageLocationAppearance);
     public const string StorageLocationAutomaticBackupConfiguration = nameof(StorageLocationAutomaticBackupConfiguration);
     public const string StorageLocationAutomaticBackupDestination = nameof(StorageLocationAutomaticBackupDestination);
@@ -877,8 +877,8 @@ public static class CommonStringKeys
         ShowIssuerLogo,
         ShowNextToken,
         ShowNextTokenHelp,
-        SimplifiedChineseLanguage,
         SpanishLanguage,
+        SimplifiedChineseLanguage,
         StorageLocationAppearance,
         StorageLocationAutomaticBackupConfiguration,
         StorageLocationAutomaticBackupDestination,

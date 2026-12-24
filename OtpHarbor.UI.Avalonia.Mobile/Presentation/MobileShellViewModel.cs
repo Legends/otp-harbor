@@ -3372,9 +3372,7 @@ public sealed partial class MobileShellViewModel :
         if ((!IsSettingsVisible && !IsOnboardingVisible) || IsBusy) return;
 
         var selectedCulture = LocalizationCulture.Resolve(cultureName).Name;
-        if (_strings.Culture.Name.Equals(
-                selectedCulture,
-                StringComparison.OrdinalIgnoreCase))
+        if (_strings.Culture.Name == selectedCulture)
         {
             return;
         }

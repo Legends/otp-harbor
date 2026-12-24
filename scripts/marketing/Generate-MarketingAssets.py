@@ -27,8 +27,6 @@ previous_generated=manifest.get('generated',[])
 selected=('desktop','android') if args.platform=='all' else (args.platform,)
 def belongs_to_selected(entry):
     path=entry['path']
-    if Path(path).parent == windows_store_campaign.MANDARIN_ROOT:
-        return False
     return path=='website/gallery.json' or any(path==f'composites/{platform}/light-dark-account-list.png'
         or path.startswith(f'website/optimized/{platform}/')
         or (platform=='desktop' and path.startswith('store/windows/'))

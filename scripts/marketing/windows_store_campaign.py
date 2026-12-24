@@ -10,7 +10,6 @@ from PIL import Image
 VERSION = "3.0.11"
 CAPTURE_ROOT = Path("source/desktop") / f"store-v{VERSION}"
 OUTPUT_ROOT = Path("store/windows/promotional")
-MANDARIN_ROOT = OUTPUT_ROOT / "mandarin"
 ARTWORK_ROOT = Path("packaging/windows-store/assets/source")
 THEME_VIEWS = ("accounts-light", "accounts-dark")
 STATUS = "branded Store candidate; review required"
@@ -44,7 +43,15 @@ CAPTIONS = {
         "Personaliza los iconos. Los iconos de terceros conservan sus licencias, derechos de marca y condiciones de uso. Su uso conforme es tu responsabilidad.",
         "Ajustes a tu medida", "Grupos y favoritos", "Elige cómo desbloquear", "Atajos de teclado",
     ),
+    "zh-CN": (
+        "浅色与深色主题", "导入现有账户", "加密备份与恢复",
+        "自定义账户图标。第三方图标受各自的许可证、商标权和使用条款约束，用户须确保合规使用。",
+        "按习惯调整设置", "账户分组与收藏", "选择解锁方式", "键盘快捷键",
+    ),
 }
+
+# Native captures are available only for locales supported by the app.
+CAPTURE_CULTURES = ("en-US", "de-DE", "fr-FR", "es-ES")
 
 
 def digest(path):
@@ -97,7 +104,7 @@ def approved_gallery(root):
 def import_native_captures(root, manifest, capture_dir, source_commit):
     captures = {entry["path"]: entry for entry in manifest["captures"]
                 if not Path(entry["path"]).is_relative_to(CAPTURE_ROOT)}
-    for culture in CAPTIONS:
+    for culture in CAPTURE_CULTURES:
         for view in THEME_VIEWS:
             source = capture_dir / culture / f"{view}.png"
             relative = CAPTURE_ROOT / culture / source.name
@@ -123,7 +130,7 @@ def generate(root, manifest, source_commit=None, capture_dir=None):
         import_native_captures(root, manifest, capture_dir, source_commit)
 
     generated = [entry for entry in manifest["generated"]
-                 if entry["kind"] != "localized-windows-store-campaign"]
+                 if not entry["path"].startswith(f"{OUTPUT_ROOT.as_posix()}/")]
     order = {culture: [] for culture in CAPTIONS}
     for source, entry, item in plan:
         destination = root / entry["path"]
@@ -164,13 +171,3 @@ def validate(root, manifest):
     for culture in CAPTIONS:
         directory = root / OUTPUT_ROOT / culture
         assert {file.name for file in directory.glob("*.png")} == set(SCREEN_NAMES)
-    mandarin = {path: entry for path, entry in outputs.items()
-                if Path(path).parent == MANDARIN_ROOT}
-    assert set(mandarin) == {(MANDARIN_ROOT / name).as_posix() for name in SCREEN_NAMES}
-    for path, entry in mandarin.items():
-        assert entry["kind"] == "mandarin-windows-store-promotion" and entry["locale"] == "zh-CN"
-        assert entry["visualKind"] == "promotional-illustration"
-        with Image.open(root / path) as image:
-            assert image.format == "PNG" and image.mode == "RGB"
-            assert image.size == (entry["width"], entry["height"]) == (1672, 941)
-            image.verify()

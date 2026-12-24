@@ -3,7 +3,7 @@
 Generates the additional desktop language-flag PNG assets.
 
 .DESCRIPTION
-Draws the reviewed French, Spanish, and Simplified Chinese language indicators with System.Drawing and writes them only to the shared flag asset directory.
+Draws the reviewed French, German, and Spanish flag bitmaps with System.Drawing and writes them only to the desktop flag asset directory. Refuses output paths outside that directory.
 #>
 [CmdletBinding()]
 param(
@@ -69,34 +69,4 @@ New-FlagBitmap -Path (Join-Path $resolvedOutput 'es.png') -Draw {
     }
 }
 
-function New-StarPoints([double]$X, [double]$Y, [double]$Radius, [double]$Angle) {
-    $innerRadius = $Radius * 0.381966
-    foreach ($point in 0..9) {
-        $distance = if ($point % 2 -eq 0) { $Radius } else { $innerRadius }
-        $direction = $Angle + $point * [Math]::PI / 5
-        [Drawing.PointF]::new(
-            $X + $distance * [Math]::Cos($direction),
-            $Y + $distance * [Math]::Sin($direction))
-    }
-}
-
-New-FlagBitmap -Path (Join-Path $resolvedOutput 'zh-cn.png') -Draw {
-    param($graphics)
-    $graphics.Clear([Drawing.ColorTranslator]::FromHtml('#DE2910'))
-    $graphics.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $yellow = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#FFDE00'))
-    try {
-        $graphics.FillPolygon($yellow, [Drawing.PointF[]]@(New-StarPoints 10 10 6 (-[Math]::PI / 2)))
-        $centers = @(@(20, 4), @(24, 8), @(24, 14), @(20, 18))
-        foreach ($center in $centers) {
-            $x, $y = $center
-            $angle = [Math]::Atan2(10 - $y, 10 - $x)
-            $graphics.FillPolygon($yellow, [Drawing.PointF[]]@(New-StarPoints $x $y 2 $angle))
-        }
-    }
-    finally {
-        $yellow.Dispose()
-    }
-}
-
-Write-Output 'Generated reviewed French, Spanish, and Simplified Chinese language indicators.'
+Write-Output 'Generated reviewed French and Spanish language indicators.'

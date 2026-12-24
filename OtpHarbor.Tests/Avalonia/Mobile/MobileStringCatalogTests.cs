@@ -114,7 +114,7 @@ public sealed class MobileStringCatalogTests
     [InlineData("de", "auf GitHub verfügbar", "Lizenzen", "Markenrechten", "du bist")]
     [InlineData("fr", "disponible sur GitHub", "licences", "droits de marque", "vous êtes responsable")]
     [InlineData("es", "disponible en GitHub", "licencias", "derechos de marca", "eres responsable")]
-    [InlineData("zh-CN", "可在 GitHub 上获取", "许可证", "商标权", "你有责任")]
+    [InlineData("zh-CN", "可从 GitHub 获取", "许可证", "商标权", "您有责任")]
     public void Get_IconOnboardingNamesBuilderAndUserResponsibility(
         string cultureName,
         string expectedGitHubAvailability,
