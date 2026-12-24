@@ -84,9 +84,22 @@ The December 2026 redesign uses separate light and dark JPEGs for the Adding acc
 and Security and backups slides on desktop and mobile. The desktop JPEGs are crops
 from illustrations supplied by the maintainer. The mobile variants include artwork
 based on a maintainer-supplied reference for the Adding accounts slide. The eight
-JPEGs were visually reviewed for third-party marks and personal data. Desktop
-Organizing accounts uses the previously reviewed shared PNGs with generic account
-tiles and folders.
+JPEGs were visually reviewed for third-party marks and personal data.
+
+The desktop Organizing Accounts slide uses two transparent PNGs adapted from the
+maintainer-supplied onboarding reference with OpenAI's built-in image editor.
+The edit isolated the laptop, blue backdrop and lock shield, and used a star,
+briefcase, avatar, folder and layers for the example rows. The light variant
+uses the same arrangement in white and blue. Both assets were reviewed for
+third-party marks and personal data. Avalonia renders the Appearance preview
+with a generic example account.
+
+The shared editing prompt asked for the reference's front-facing laptop, five
+account rows, blue silhouette and shield with white padlock on a transparent
+background. It specified a star, briefcase, avatar, folder and layers in that
+order, with short strokes in place of text and no app chrome or brand marks.
+The dark prompt used a navy shell with blue rims and marine-blue arches. The
+light prompt used a white shell with blue trim, ice-blue rows and pale arches.
 
 The Android import review uses three XML drawables made from geometric primitives
 for its chevron, information icon, and switch track.
@@ -233,6 +246,8 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 
 | File | SHA-256 |
 | --- | --- |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png` | `43a990fa57440c4a86a34a0e087c9f6bd2dc79659b4949635ed8f1d710413277` |
+| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.png` | `52e448b0a98bbbeb3def6cbfb01dbc47a32ca6ae9b2a485cab108b67e34a1408` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account-light.png` | `837cf96bd4fad3860bb48abc0d78b2d989366b23c4bd57b2dd5e5c4fd9c4ba9e` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account.png` | `569d1f725e159973ae99cac06dfa7326b8037557705bef34fea8001270b805cd` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts-light.png` | `9a63a76b408b204dcd9ca07b5b24f2a285e8200a172189bd70025924aa6484a9` |

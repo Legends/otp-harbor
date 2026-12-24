@@ -3202,6 +3202,7 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(720, 500, "fr", false)]
     [InlineData(720, 500, "zh-CN", true)]
     [InlineData(1080, 680, "en", false)]
+    [InlineData(1080, 680, "en", true)]
     public void DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(int width, int height, string culture, bool dark)
     {
         var window = new OnboardingWindow { RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
@@ -3233,13 +3234,62 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
                 var codeLocation = code.TranslatePoint(default, layout)!.Value;
                 Assert.True(codeLocation.X + code.Bounds.Width <= layout.Bounds.Width + 1);
-                Assert.Equal(compact ? "177 384" : "183 811", code.Text);
-                Assert.Equal(compact ? 12 : 29, ring.Value);
+                Assert.Equal("738 265", code.Text);
+                Assert.Equal(8, ring.Value);
+                Assert.Equal(compact ? 34 : 52, timer.Bounds.Width);
                 Assert.Equal(localization.GetString(AvaloniaStringKeys.DesktopOnboardingSampleAccount), account.PrimaryText);
+                Assert.Equal("demo@example.test", account.AccountName);
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.DesktopOnboardingComfortable),
+                    AutomationProperties.GetName(Named<RadioButton>(window, "OnboardingComfortableOption")));
                 Assert.Equal(compact, favorite.Bounds.X < timer.Bounds.X);
-                Assert.Equal(compact, favorite.Fill is not null);
+                Assert.True(window.TryFindResource(compact ? "BrushTextSecondary" : "BrushWarning",
+                    window.ActualThemeVariant, out var favoriteBrush));
+                Assert.Same(favoriteBrush, favorite.Fill);
                 Assert.Equal(!compact, codeLocation.Y >= account.Bounds.Bottom);
             }
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(720, 500, "de", true)]
+    [InlineData(1080, 680, "en", true)]
+    [InlineData(720, 500, "zh-CN", false)]
+    public void DesktopOnboardingWindow_ShowsLocalizedGenericGroupsAndOrganizingArt(
+        int width, int height, string culture, bool dark)
+    {
+        var window = new OnboardingWindow
+        {
+            Width = width,
+            Height = height,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        localization.ApplyCulture(culture);
+        try
+        {
+            window.Show();
+            var groups = Named<StackPanel>(window, "OnboardingOrganizePage");
+            var art = Named<Image>(window, "OnboardingOrganizeAccountsSlide");
+            groups.Classes.Add("current");
+            art.Classes.Add("current");
+            window.UpdateLayout();
+
+            var labels = groups.GetVisualDescendants().OfType<TextBlock>()
+                .Where(text => text.Classes.Contains("onboarding-feature-title")).ToArray();
+            var keys = new[] { AvaloniaStringKeys.FavoriteAccounts, AvaloniaStringKeys.DesktopOnboardingWork,
+                AvaloniaStringKeys.DesktopOnboardingPersonal, AvaloniaStringKeys.DesktopOnboardingProjects,
+                AvaloniaStringKeys.DesktopOnboardingShared };
+            Assert.Equal(keys.Select(localization.GetString), labels.Select(label => label.Text));
+            Assert.All(labels, label =>
+            {
+                Assert.True(label.IsEffectivelyVisible);
+                Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1);
+            });
+            Assert.True(art.IsEffectivelyVisible);
+            Assert.Equal(new PixelSize(1080, dark ? 720 : 741), Assert.IsType<Bitmap>(art.Source).PixelSize);
+            var body = Named<ScrollViewer>(window, "OnboardingBodyScroll");
+            Assert.True(body.Extent.Width <= body.Viewport.Width + 1);
         }
         finally { window.Close(); }
     }

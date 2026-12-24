@@ -527,6 +527,8 @@
   <data name="DesktopOnboardingOrganizeTitle" xml:space="preserve"><value>整理账户</value></data>
   <data name="DesktopOnboardingWork" xml:space="preserve"><value>工作</value></data>
   <data name="DesktopOnboardingPersonal" xml:space="preserve"><value>个人</value></data>
+  <data name="DesktopOnboardingProjects" xml:space="preserve"><value>项目</value></data>
+  <data name="DesktopOnboardingShared" xml:space="preserve"><value>共享</value></data>
   <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>安全与备份</value></data>
   <data name="DesktopOnboardingSecurityIntro" xml:space="preserve"><value>使用本地加密和可恢复的备份保护账户。</value></data>
   <data name="DesktopOnboardingPassword" xml:space="preserve"><value>主密码保护</value></data>
@@ -537,7 +539,7 @@
   <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>紧凑</value></data>
   <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>宽松</value></data>
   <data name="DesktopOnboardingSystem" xml:space="preserve"><value>系统</value></data>
-  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>1Password 测试账户</value></data>
+  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>示例账户</value></data>
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>继续</value></data>
   <data name="DesktopOnboardingFinish" xml:space="preserve"><value>继续设置保险库</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>已创建新保险库，但恢复未完成。请在设置的“数据与备份”中重试恢复。</value></data>

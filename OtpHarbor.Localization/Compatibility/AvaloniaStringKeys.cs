@@ -172,6 +172,8 @@ public static class AvaloniaStringKeys
     public const string DesktopOnboardingOrganizeTitle = nameof(DesktopOnboardingOrganizeTitle);
     public const string DesktopOnboardingWork = nameof(DesktopOnboardingWork);
     public const string DesktopOnboardingPersonal = nameof(DesktopOnboardingPersonal);
+    public const string DesktopOnboardingProjects = nameof(DesktopOnboardingProjects);
+    public const string DesktopOnboardingShared = nameof(DesktopOnboardingShared);
     public const string DesktopOnboardingSecurityTitle = nameof(DesktopOnboardingSecurityTitle);
     public const string DesktopOnboardingSecurityIntro = nameof(DesktopOnboardingSecurityIntro);
     public const string DesktopOnboardingPassword = nameof(DesktopOnboardingPassword);
@@ -1438,6 +1440,8 @@ public static class AvaloniaStringKeys
         DesktopOnboardingOrganizeTitle,
         DesktopOnboardingWork,
         DesktopOnboardingPersonal,
+        DesktopOnboardingProjects,
+        DesktopOnboardingShared,
         DesktopOnboardingSecurityTitle,
         DesktopOnboardingSecurityIntro,
         DesktopOnboardingPassword,
