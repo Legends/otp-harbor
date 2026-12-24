@@ -137,7 +137,11 @@ Final generation prompt:
 
 The campaign began with eight 1672 × 941 English promotional illustrations supplied by the maintainer under `packaging/windows-store/assets/source/en-US-campaign/`. OpenAI's built-in image editor created the German, French, and Spanish variants. In all four locales it replaced the 2FAS logo in the import card with a generic transfer glyph and replaced the OneDrive and Google Drive icons in the backup card with generic cloud and folder symbols. Plain-text import labels describe supported formats. The backup artwork depicts user-selected destinations.
 
-The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 32 local submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
+The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 40 local submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
+
+The Simplified Chinese (`zh-CN`) Windows campaign uses the English gallery PNGs as its direct source. OpenAI's built-in image editor cleared the English campaign copy in the text areas. The final cards use those edits within the text areas and set the translated copy in Microsoft YaHei. Validation compares the app previews, icons, diagram artwork, and all other pixels outside those areas against the English masters. The Android set uses project-owned backgrounds, genuine English app captures with synthetic data, and existing onboarding illustrations. The `mandarinMarketing` manifest section records each source, export, and mirror by SHA-256. [Mandarin export inventory](../../artifacts/marketing/README.md#mandarin-marketing-artwork-zh-cn)
+
+The Windows editing prompt asked the image editor to remove the listed campaign headlines, descriptions, or diagram labels on each card, blend those text areas into their adjacent blue backgrounds, and preserve the original framing, app previews, images, icons, diagram lines, colors, and lighting.
 
 OpenAI’s built-in image generation tool created the backup and group diagrams using the Store backdrop as the palette reference.
 

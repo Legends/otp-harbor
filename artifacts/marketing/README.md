@@ -4,7 +4,7 @@ This directory owns **source captures**, generated comparisons, website derivati
 
 ## Current status
 
-The 26-account dataset and 26 original geometric icons are generated and the `.otphicons` pack passes the app's format-v3 importer. The account names are fictional candidates, **not trademark-cleared names**. A preliminary exact-name web search found several collisions in the initial dataset, so it was replaced; see [TRADEMARK_REVIEW.md](TRADEMARK_REVIEW.md). A human must review each revised name and icon against likely marks before public use. The user supplied live-app captures; the canonical source tree now contains matching Light and Dark account lists for both platforms with the revised fictional names. Empty account-editor screens retain the app's ordinary issuer-placeholder examples, as explicitly accepted by the user; no screenshot uses a real service as a demo account or icon. Plain Windows Store gallery candidates and ten branded Dark-led campaign slides in each of four languages are generated from fixed-width app captures and documented composites. Publication remains blocked pending visual and legal review and Store candidate acceptance review.
+The 26-account dataset and 26 original geometric icons are generated and the `.otphicons` pack passes the app's format-v3 importer. The account names are fictional candidates, **not trademark-cleared names**. A preliminary exact-name web search found several collisions in the initial dataset, so it was replaced; see [TRADEMARK_REVIEW.md](TRADEMARK_REVIEW.md). A human must review each revised name and icon against likely marks before public use. The user supplied live-app captures; the canonical source tree now contains matching Light and Dark account lists for both platforms with the revised fictional names. Empty account-editor screens retain the app's ordinary issuer-placeholder examples, as explicitly accepted by the user; no screenshot uses a real service as a demo account or icon. The Windows Store candidates include plain screenshots and eight branded images per campaign locale. Store publication remains subject to visual, legal, and Store acceptance review.
 
 ## Prepare the demo apps
 
@@ -23,7 +23,19 @@ The existing `Capture-Desktop.ps1` and `Capture-Android.ps1` remain available as
 
 `source/desktop/{light,dark}/` and `source/android/{light,dark}/` contain the source UI captures. The manifest distinguishes live-app captures from the isolated production Data & backup renders with synthetic state. `composites/` contains theme comparisons, scanner QR overlays, and transparent Windows Security prompt cutouts. `store/windows/screenshots/` contains genuine comparison candidates. For captures below Store dimensions, the generator centers native app pixels on a neutral frame and records the bounds and source crop.
 
-`store/windows/promotional/<culture>/` contains the branded campaign. The eight English illustrations use the supplied 1672 × 941 originals. The German, French, and Spanish variants follow the same order. The manifest records each localized image and its English reference by hash. `store/android/` contains eight website campaign images, six phone screenshots, the feature graphic, and the high-resolution icon. The website generator crops Android system bars, places the app captures in phone frames, and adds a labeled concept illustration to the Backup and Restore card. Validation checks source and output hashes, crops, frame placements, capture pixels, and QR decoding.
+`store/windows/promotional/<culture>/` contains the branded campaign. The eight English illustrations use the supplied 1672 × 941 originals. The German, French, Spanish, and Simplified Chinese variants follow the same order. The manifest records each localized image and its English reference by hash. `store/android/` contains eight website campaign images, six phone screenshots, the feature graphic, and the high-resolution icon. The website generator crops Android system bars, places the app captures in phone frames, and adds a labeled concept illustration to the Backup and Restore card. Validation checks source and output hashes, crops, frame placements, capture pixels, and QR decoding.
+
+## Mandarin marketing artwork (`zh-CN`)
+
+| Destination | Files |
+| --- | --- |
+| Microsoft Store | [Eight promotional PNGs](../../packaging/windows-store/screenshots/zh-CN/marketing/) and captions in `storeCampaignOrder.zh-CN` |
+| Website and social previews | [Eight Windows WebPs](website/zh-CN/windows/) and [eight Android PNGs](website/zh-CN/android/) |
+| Google Play and F-Droid-compatible tooling | [Six phone PNGs, a feature graphic, and the app icon](../../fastlane/metadata/android/zh-CN/images/) |
+
+The Windows cards use the eight `en-US` promotional cards as masters. Their Chinese headlines, captions, and promotional diagram labels occupy the original text areas. The app previews and artwork outside those areas retain their original pixels. The Android cards use English app previews with fictional data and Chinese preview labels. The app icon is language-neutral. The website files are candidates for the separate website publication review, and live listings need their own approval.
+
+Run `python scripts/marketing/mandarin_marketing.py` with the pinned marketing dependencies and Microsoft YaHei fonts to rebuild the Android artwork, lossless Windows WebPs, and their inventory. The reviewed Windows PNG masters are under `packaging/windows-store/assets/source/zh-CN-campaign/`. Run the Store-only generator and sync to copy those masters into the Store folders. Validation compares the PNGs against the English references outside the localized text areas. [Microsoft Store listing guide](../../packaging/windows-store/STORE_LISTING.md)
 
 Run `./scripts/marketing/Create-RequestedComposites.ps1` to recreate the four scanner composites and two transparent prompt cutouts. The QR generator encodes exactly `https://legends.github.io/otp-harbor/` and decodes all four results as a check. These are **designed composites**, not genuine camera views or Store screenshots. The transparent cutouts preserve the original Windows Security prompt pixels, while removing the surrounding loading window. The full resolution source stays under `source/`. The Desktop scanner displays a third-party authenticator name, and the Windows Security prompt carries OS branding; both conflict with the fictional-only marketing rule and are **review-only assets**, excluded from published galleries. The Android scanner composites also need manual review before use.
 
@@ -71,7 +83,7 @@ changes. Cleanup changes only alpha outside the rounded outline: image dimension
 and every RGB pixel remain intact. Existing transparency survives subsequent
 website and Store compositing. The script records source hashes, regenerates
 derivatives/previews, validates native-pixel preservation and provenance, and
-syncs the four localized campaigns into the local Partner Center submission
+syncs the localized campaigns into the local Partner Center submission
 tree. It resets publication review; it does not publish, submit, restart the app,
 or touch a vault. Omit `-SettingsCornerRadius` when captures already have correct
 transparency. The canonical sources remain reusable for other layouts.
