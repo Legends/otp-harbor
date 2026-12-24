@@ -458,11 +458,12 @@
                             Spacing="4">
                             <ComboBox
                                 x:Name="LanguageSelector"
-                                Width="64"
+                                MinWidth="64"
                                 MinHeight="28"
                                 Margin="0"
                                 Padding="2"
                                 HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
                                 automation:AutomationProperties.Name="{DynamicResource Language}"
                                 ItemsSource="{Binding SettingsPage.Languages}"
                                 SelectedItem="{Binding SettingsPage.SelectedLanguage, Mode=TwoWay}"
