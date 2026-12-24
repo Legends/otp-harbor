@@ -16,7 +16,7 @@ if (-not $PublishDirectory -and -not $AndroidApkPath) {
 
 function Test-ManagedLocalizationBundle([string]$Directory) {
     foreach ($relativePath in @('TOTP.Localization.dll', 'de/TOTP.Localization.resources.dll',
-            'fr/TOTP.Localization.resources.dll', 'es/TOTP.Localization.resources.dll')) {
+            'fr/TOTP.Localization.resources.dll', 'es/TOTP.Localization.resources.dll', 'zh-CN/TOTP.Localization.resources.dll')) {
         $path = Join-Path $Directory $relativePath
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
             throw "Shared localization binary is missing: $path"
@@ -47,7 +47,7 @@ if ($AndroidApkPath) {
                 $stream.CopyTo($buffer)
                 $names = [Text.Encoding]::ASCII.GetString($buffer.ToArray())
                 foreach ($name in @('TOTP.Localization.dll', 'de/TOTP.Localization.resources.dll',
-                        'fr/TOTP.Localization.resources.dll', 'es/TOTP.Localization.resources.dll')) {
+                        'fr/TOTP.Localization.resources.dll', 'es/TOTP.Localization.resources.dll', 'zh-CN/TOTP.Localization.resources.dll')) {
                     if (-not $names.Contains($name)) {
                         throw "The APK assembly store $($store.FullName) is missing $name"
                     }

@@ -87,6 +87,9 @@
   </ItemGroup>
 
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <AvaloniaResource Include="Assets\Fonts\HarborChinese-Regular.ttf" />
+    <None Update="Assets\Fonts\OFL-zh-CN.txt" Link="OFL-zh-CN.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="Avalonia.Wayland" />
     <PackageReference Include="OpenCvSharp4.official.runtime.linux-x64" />
     <ProjectReference Include="..\OtpHarbor.Platform.Linux\OtpHarbor.Platform.Linux.csproj" />

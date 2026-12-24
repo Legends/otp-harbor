@@ -196,12 +196,18 @@
 
     <Grid RowDefinitions="Auto,*,Auto" MaxWidth="440" Margin="16,6">
         <StackPanel Spacing="0" Margin="0,7,0,0">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-                <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource OnboardingLogoBackground}">
-                    <Image Width="35" Height="35" Source="avares://TOTP.UI.Avalonia.Shared/Assets/Biometric/otp-harbor-mark.png" />
-                </Border>
-                <TextBlock FontSize="22" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding AppTitle}" />
-            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource OnboardingLogoBackground}">
+                        <Image Width="35" Height="35" Source="avares://TOTP.UI.Avalonia.Shared/Assets/Biometric/otp-harbor-mark.png" />
+                    </Border>
+                    <TextBlock FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding AppTitle}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <ComboBox x:Name="OnboardingLanguagePicker" Grid.Column="1" MinHeight="44" MaxWidth="148"
+                          VerticalContentAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding !IsBusy}"
+                          ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                          automation:AutomationProperties.Name="{Binding LanguageText}" />
+            </Grid>
             <Grid x:Name="OnboardingSteps" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
                 <RadioButton Classes="onboarding-step-action mobile-step" GroupName="MobileOnboardingSteps"
                     automation:AutomationProperties.Name="{Binding OnboardingAddAccountsTitleText}" IsChecked="{Binding IsOnboardingAddAccountsVisible, Mode=OneWay}"

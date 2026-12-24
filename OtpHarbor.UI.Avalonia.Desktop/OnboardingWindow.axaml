@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:automation="using:Avalonia.Automation"
+    xmlns:localization="using:TOTP.Avalonia.Desktop.Localization"
     xmlns:sys="using:System"
     xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
     xmlns:sharedStyles="using:TOTP.Avalonia.Shared.Styles"
@@ -204,7 +205,7 @@
             <Setter Property="Foreground" Value="{DynamicResource IntroAccent}" />
         </Style>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:880">
-            <Style Selector="Grid.onboarding-steps"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="Grid.Row" Value="1" /></Style>
+            <Style Selector="Grid.onboarding-steps"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="3" /><Setter Property="Grid.Row" Value="1" /></Style>
             <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="34" /></Style>
         </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:650">
@@ -216,11 +217,21 @@
 
     <Grid x:Name="OnboardingSurface" Background="{DynamicResource IntroBackground}" Container.Name="DesktopOnboarding" Container.Sizing="Width"
           RowDefinitions="Auto,*,Auto" ClipToBounds="True">
-        <Grid Classes="onboarding-header" Margin="26,16,26,10" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="22" RowSpacing="10">
+        <Grid Classes="onboarding-header" Margin="26,16,26,10" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="10">
             <StackPanel Orientation="Horizontal" Spacing="9">
                 <Image Width="35" Height="35" Source="avares://TOTP.UI.Avalonia.Desktop/Assets/Icons/app-1024.png" />
                 <TextBlock VerticalAlignment="Center" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource IntroForeground}" Text="{DynamicResource AppTitle}" />
             </StackPanel>
+            <ComboBox x:Name="OnboardingLanguagePicker" Grid.Column="2" MinHeight="44" VerticalContentAlignment="Center"
+                      HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding !IsOnboardingPreview}"
+                      ItemsSource="{Binding SettingsPage.Languages}" SelectedItem="{Binding SettingsPage.SelectedLanguage, Mode=TwoWay}"
+                      automation:AutomationProperties.Name="{DynamicResource Language}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="localization:LanguageOption">
+                        <TextBlock Text="{Binding DisplayName}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
             <Grid x:Name="OnboardingSteps" Classes="onboarding-steps" ColumnDefinitions="*,*,*,*" ColumnSpacing="9" VerticalAlignment="Center">
                 <RadioButton Grid.Column="0" Classes="onboarding-step-action desktop-step" GroupName="DesktopOnboardingSteps"
                     automation:AutomationProperties.Name="{DynamicResource DesktopOnboardingAddTitle}" IsChecked="{Binding IsOnboardingAddAccountsVisible, Mode=OneWay}"

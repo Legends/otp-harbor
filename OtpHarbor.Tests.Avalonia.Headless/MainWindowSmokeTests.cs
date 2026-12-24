@@ -29,6 +29,7 @@ using TOTP.Avalonia.Shared.Styles;
 using TOTP.Avalonia.Desktop.Dialogs;
 using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Controls;
+using TOTP.Avalonia.Desktop.Platform;
 using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Desktop.Presentation.Dialogs;
 using TOTP.Core.Models;
@@ -3128,9 +3129,39 @@ public sealed partial class MainWindowSmokeTests
         finally { window.Close(); }
     }
 
+    [AvaloniaFact]
+    public async Task DesktopOnboardingLanguagePicker_TranslatesAndSavesSimplifiedChinese()
+    {
+        var window = new OnboardingWindow();
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        localization.ApplyCulture("en");
+        var dialogs = new LayoutDialogs();
+        var preferences = new TestSettingsService();
+        using var accounts = new AccountListViewModel(Moq.Mock.Of<IAccountManager>(), Moq.Mock.Of<IAccountTotpService>(),
+            Moq.Mock.Of<IAsyncClipboardService>(), Moq.Mock.Of<IAccountQrCodeService>(),
+            Moq.Mock.Of<IAvaloniaQrImageFactory>(), dialogs, localization, settingsService: preferences);
+        using var shell = CreateStoreShell(accounts, localization, dialogs, preferences);
+        window.DataContext = shell;
+
+        try
+        {
+            window.Show();
+            var picker = Named<ComboBox>(window, "OnboardingLanguagePicker");
+            Assert.True(picker.IsEffectivelyVisible && picker.Bounds.Height >= 44);
+            picker.SelectedItem = Assert.Single(localization.SupportedLanguages, option => option.CultureName == "zh-CN");
+            Assert.Equal("添加账户", localization.GetString(AvaloniaStringKeys.DesktopOnboardingAddTitle));
+            await WaitUntilAsync(() => preferences.Current.CultureName == "zh-CN");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(600, 500, "de", true)]
     [InlineData(720, 500, "fr", false)]
+    [InlineData(720, 500, "zh-CN", true)]
     [InlineData(1080, 680, "en", false)]
     public void DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(int width, int height, string culture, bool dark)
     {

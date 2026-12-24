@@ -26,6 +26,7 @@ using TOTP.Avalonia.Shared.Branding;
 using TOTP.Avalonia.Shared.Presentation;
 using TOTP.Avalonia.Shared.Storage;
 using TOTP.Avalonia.Shared.Import;
+using TOTP.Localization;
 
 namespace TOTP.Avalonia.Mobile.Presentation;
 
@@ -1100,7 +1101,8 @@ public sealed partial class MobileShellViewModel :
         new("en", EnglishLanguageText),
         new("de", GermanLanguageText),
         new("fr", FrenchLanguageText),
-        new("es", SpanishLanguageText)
+        new("es", SpanishLanguageText),
+        new(LocalizationCulture.SimplifiedChinese.Name, Get(MobileStringKeys.SimplifiedChineseLanguage))
     ];
     public IReadOnlyList<AppLogLevel> LogLevels { get; } = Enum.GetValues<AppLogLevel>();
     public AppLogLevel MinimumLogLevel
@@ -1122,7 +1124,7 @@ public sealed partial class MobileShellViewModel :
     {
         get => Languages.First(option => string.Equals(
             option.CultureName,
-            _strings.Culture.TwoLetterISOLanguageName,
+            _strings.Culture.Name,
             StringComparison.OrdinalIgnoreCase));
         set
         {
@@ -3367,16 +3369,10 @@ public sealed partial class MobileShellViewModel :
 
     public async Task SelectLanguageAsync(string cultureName)
     {
-        if (!IsSettingsVisible || IsBusy) return;
+        if ((!IsSettingsVisible && !IsOnboardingVisible) || IsBusy) return;
 
-        var selectedCulture = cultureName.ToLowerInvariant() switch
-        {
-            "de" => "de",
-            "fr" => "fr",
-            "es" => "es",
-            _ => "en"
-        };
-        if (_strings.Culture.TwoLetterISOLanguageName.Equals(
+        var selectedCulture = LocalizationCulture.Resolve(cultureName).Name;
+        if (_strings.Culture.Name.Equals(
                 selectedCulture,
                 StringComparison.OrdinalIgnoreCase))
         {

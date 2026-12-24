@@ -16,6 +16,10 @@ public sealed class CommonLocalizationTests
     [InlineData("de-AT", "de", "Abbrechen")]
     [InlineData("fr-CA", "fr", "Annuler")]
     [InlineData("es-MX", "es", "Cancelar")]
+    [InlineData("zh-CN", "zh-CN", "取消")]
+    [InlineData("zh-Hans", "zh-CN", "取消")]
+    [InlineData("zh-SG", "zh-CN", "取消")]
+    [InlineData("zh-Hant", "en", "Cancel")]
     [InlineData("it-IT", "en", "Cancel")]
     [InlineData("", "en", "Cancel")]
     [InlineData(null, "en", "Cancel")]
@@ -36,6 +40,7 @@ public sealed class CommonLocalizationTests
     [InlineData("de-DE")]
     [InlineData("fr-CA")]
     [InlineData("es-MX")]
+    [InlineData("zh-CN")]
     public void EveryCatalogAndTypedKey_HasCompleteExactLocaleResources(string locale)
     {
         var culture = CultureInfo.GetCultureInfo(locale);
@@ -123,9 +128,9 @@ public sealed class CommonLocalizationTests
         Assert.DoesNotContain(assembly.GetReferencedAssemblies(), name =>
             name.Name!.StartsWith("Avalonia", StringComparison.Ordinal) || name.Name.StartsWith("TOTP.", StringComparison.Ordinal));
         Assert.Equal(4, assembly.GetManifestResourceNames().Length);
-        foreach (var locale in new[] { "de", "fr", "es" })
+        foreach (var culture in LocalizationCulture.Supported.Where(culture => culture != LocalizationCulture.English))
         {
-            var satellite = assembly.GetSatelliteAssembly(CultureInfo.GetCultureInfo(locale));
+            var satellite = assembly.GetSatelliteAssembly(culture);
             Assert.Equal(4, satellite.GetManifestResourceNames().Length);
         }
         Assert.DoesNotContain(typeof(AvaloniaStringCatalog).Assembly.GetManifestResourceNames(), name => name.EndsWith("Localization.Strings.resources", StringComparison.Ordinal));

@@ -101,7 +101,7 @@ for name in onboarding_art:
     source_hashes.add(hashlib.sha256((onboarding_root/name).read_bytes()).hexdigest())
 source_hashes.update(item['sha256'] for item in manifest['generated'] if item['kind'] in (
     'cleaned-website-capture', 'designed-website-campaign', 'designed-website-zoom', 'website-full-lossless',
-    'designed-scanner-qr', 'transparent-biometric-cutout'))
+    'designed-scanner-qr', 'transparent-biometric-cutout', 'mandarin-windows-store-promotion'))
 for item in manifest['generated']:
     path=ROOT/item['path']
     assert path.is_file(),f'Missing generated image: {path}'

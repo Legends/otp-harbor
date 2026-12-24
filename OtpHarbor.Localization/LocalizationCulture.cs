@@ -6,14 +6,30 @@ public static class LocalizationCulture
 {
     public static CultureInfo English { get; } = CultureInfo.GetCultureInfo("en");
 
+    public static CultureInfo SimplifiedChinese { get; } = CultureInfo.GetCultureInfo("zh-CN");
+
     public static IReadOnlyList<CultureInfo> Supported { get; } = Array.AsReadOnly(
-        new[] { English, CultureInfo.GetCultureInfo("de"), CultureInfo.GetCultureInfo("fr"), CultureInfo.GetCultureInfo("es") });
+        new[]
+        {
+            English, CultureInfo.GetCultureInfo("de"), CultureInfo.GetCultureInfo("fr"),
+            CultureInfo.GetCultureInfo("es"), SimplifiedChinese
+        });
 
     public static CultureInfo Resolve(CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
-        return Supported.FirstOrDefault(candidate =>
-            candidate.TwoLetterISOLanguageName.Equals(culture.TwoLetterISOLanguageName, StringComparison.OrdinalIgnoreCase)) ?? English;
+        if (culture.TwoLetterISOLanguageName == "zh")
+        {
+            for (var candidate = culture; !candidate.Equals(CultureInfo.InvariantCulture); candidate = candidate.Parent)
+            {
+                if (candidate.Name == "zh-Hant") return English;
+                if (candidate.Name is "zh-Hans" or "zh-CN") return SimplifiedChinese;
+            }
+
+            return culture.Name == "zh" ? SimplifiedChinese : English;
+        }
+
+        return Supported.FirstOrDefault(candidate => candidate.Name == culture.TwoLetterISOLanguageName) ?? English;
     }
 
     public static CultureInfo Resolve(string? cultureName)

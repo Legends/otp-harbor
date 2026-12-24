@@ -1538,6 +1538,134 @@
       }
     },
     {
+      "path": "store/windows/promotional/mandarin/01-light-dark.png",
+      "sha256": "7464e8097dc1aa3e2b4a91a72eba2e796bb131658882b8c2a054551fa310220e",
+      "kind": "mandarin-windows-store-promotion",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "7464e8097dc1aa3e2b4a91a72eba2e796bb131658882b8c2a054551fa310220e"
+      ],
+      "visualKind": "promotional-illustration",
+      "method": "OpenAI built-in image generation",
+      "headline": "\u6d45\u8272\u4e0e\u6df1\u8272\u4e3b\u9898",
+      "subtitle": "\u9009\u62e9\u9002\u5408\u4f60\u7684\u684c\u9762\u5916\u89c2"
+    },
+    {
+      "path": "store/windows/promotional/mandarin/02-account-import.png",
+      "sha256": "b5cace45fdcc3ccd685d43e038dd65898574245f0cf1fd2e89ada6d430043810",
+      "kind": "mandarin-windows-store-promotion",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "b5cace45fdcc3ccd685d43e038dd65898574245f0cf1fd2e89ada6d430043810"
+      ],
+      "visualKind": "promotional-illustration",
+      "method": "OpenAI built-in image generation",
+      "headline": "\u8f7b\u677e\u5bfc\u5165\u8d26\u6237",
+      "subtitle": "\u5c06\u9a8c\u8bc1\u7801\u8d26\u6237\u96c6\u4e2d\u7ba1\u7406"
+    },
+    {
+      "path": "store/windows/promotional/mandarin/03-backup.png",
+      "sha256": "60d7b5f7ed0ca8e11677fd29d9fa09f7a17abe5e122007d3bb64247f9d7d04e9",
+      "kind": "mandarin-windows-store-promotion",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "60d7b5f7ed0ca8e11677fd29d9fa09f7a17abe5e122007d3bb64247f9d7d04e9"
+      ],
+      "visualKind": "promotional-illustration",
+      "method": "OpenAI built-in image generation",
+      "headline": "\u52a0\u5bc6\u5907\u4efd\u4e0e\u6062\u590d",
+      "subtitle": "\u59a5\u5584\u4fdd\u7ba1\u4f60\u7684\u8d26\u6237"
+    },
+    {
+      "path": "store/windows/promotional/mandarin/04-icon-pack-builder.png",
+      "sha256": "8eae3d08f75168b6b367d00bde870778a2f32f712dcaa8bba8eb41ce87d3ced1",
+      "kind": "mandarin-windows-store-promotion",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "8eae3d08f75168b6b367d00bde870778a2f32f712dcaa8bba8eb41ce87d3ced1"
+      ],
+      "visualKind": "promotional-illustration",
+      "method": "OpenAI built-in image generation",
+      "headline": "\u81ea\u5b9a\u4e49\u8d26\u6237\u56fe\u6807",
+      "subtitle": "\u7528\u56fe\u6807\u5feb\u901f\u8fa8\u8ba4\u8d26\u6237"
+    },
+    {
+      "path": "store/windows/promotional/mandarin/05-settings.png",
+      "sha256": "1295dfed2443e61f49d10233f7e255d7c993b7a9838979fa2f11b42155686e51",
+      "kind": "mandarin-windows-store-promotion",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "1295dfed2443e61f49d10233f7e255d7c993b7a9838979fa2f11b42155686e51"
+      ],
+      "visualKind": "promotional-illustration",
+      "method": "OpenAI built-in image generation",
+      "headline": "\u6309\u4f60\u7684\u4e60\u60ef\u8bbe\u7f6e",
+      "subtitle": "\u8bed\u8a00\u3001\u4e3b\u9898\u4e0e\u5b89\u5168\u9009\u9879"
+    },
+    {
+      "path": "store/windows/promotional/mandarin/06-groups-favorites.png",
+      "sha256": "87f47de9f618a1fe22db43f03e686997ac61f7fabb288ec3c714faf5902f561b",
+      "kind": "mandarin-windows-store-promotion",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "87f47de9f618a1fe22db43f03e686997ac61f7fabb288ec3c714faf5902f561b"
+      ],
+      "visualKind": "promotional-illustration",
+      "method": "OpenAI built-in image generation",
+      "headline": "\u5206\u7ec4\u4e0e\u6536\u85cf",
+      "subtitle": "\u5e38\u7528\u8d26\u6237\u4e00\u76ee\u4e86\u7136"
+    },
+    {
+      "path": "store/windows/promotional/mandarin/07-app-lock.png",
+      "sha256": "8efcd01c55de5d533a3674ac60df0cfe0e8fac0d2b2fc795fdc2efece220d446",
+      "kind": "mandarin-windows-store-promotion",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "8efcd01c55de5d533a3674ac60df0cfe0e8fac0d2b2fc795fdc2efece220d446"
+      ],
+      "visualKind": "promotional-illustration",
+      "method": "OpenAI built-in image generation",
+      "headline": "\u9501\u5b9a\u5e94\u7528",
+      "subtitle": "\u79bb\u5f00\u65f6\u4fdd\u62a4\u4f60\u7684\u8d26\u6237"
+    },
+    {
+      "path": "store/windows/promotional/mandarin/08-keyboard-shortcuts.png",
+      "sha256": "bd68b4fb361f81ed943c056ff5eea2029b0e47d7d7b5d4bd3698d52c23229953",
+      "kind": "mandarin-windows-store-promotion",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "bd68b4fb361f81ed943c056ff5eea2029b0e47d7d7b5d4bd3698d52c23229953"
+      ],
+      "visualKind": "promotional-illustration",
+      "method": "OpenAI built-in image generation",
+      "headline": "\u952e\u76d8\u5feb\u6377\u952e",
+      "subtitle": "\u51cf\u5c11\u9f20\u6807\u64cd\u4f5c"
+    },
+    {
       "path": "store/windows/screenshots/dark/account-context-menu.png",
       "sha256": "897de4477606308c5e06aea80bc3a5e61b3f01fb8cd51ed70192cb850936255a",
       "kind": "framed-store-screenshot-candidate",
