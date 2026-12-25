@@ -104,7 +104,7 @@ public sealed partial class NativeFilePickerViewModel
                 (preview, reviewToken) => ReviewInitialRestoreAsync(preview, fileName, reviewToken), token);
             token.ThrowIfCancellationRequested();
             if (restored.IsFailed || restored.Value.Status != AccountImportStatus.Completed) return false;
-            await ShowCompletedImportAsync(restorePlan?.IncludeSkippedEntries(restored.Value) ?? restored.Value, token);
+            await ShowCompletedImportAsync(restorePlan?.IncludeSkippedEntries(restored.Value) ?? restored.Value, token, isInitialRestore: true);
             return restored.Value.Failed == 0;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return false; }

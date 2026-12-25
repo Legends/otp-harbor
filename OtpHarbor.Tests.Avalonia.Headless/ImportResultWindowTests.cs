@@ -24,6 +24,61 @@ namespace TOTP.Tests.Avalonia.Headless;
 public sealed class ImportResultWindowTests
 {
     [AvaloniaTheory]
+    [InlineData(360, 540, "de", 324, 2)]
+    [InlineData(380, 540, "fr", 342, 2)]
+    [InlineData(380, 540, "fr", 341.6, 2, 1.25)]
+    [InlineData(380, 490, "en", 342, 2, 2.5)]
+    [InlineData(480, 540, "es", 432, 3)]
+    [InlineData(600, 540, "de", 540, 3)]
+    [InlineData(900, 760, "en", 568, 3)]
+    public async Task InitialRestoreResult_FitsInsideMainWindow(
+        int width, int height, string locale, double expectedWidth, int expectedColumns, double scale = 1)
+    {
+        var culture = CultureInfo.GetCultureInfo(locale);
+        var catalog = new LocalizationCatalog();
+        var result = new ImportResultPresentation(new ImportResultSummary(42, 0, 0, 0, 1, 0),
+            key => catalog.Get(key, culture), culture);
+        var owner = new Window { Width = width, Height = height, Position = new PixelPoint(40, 60) };
+        var windows = new AvaloniaWindowCoordinator();
+        windows.RegisterMainWindow(owner);
+        var dialogs = new AvaloniaDialogService(windows, new AvaloniaActivityMonitor(Mock.Of<IActivityHeartbeat>()));
+        ImportResultWindow? dialog = null;
+        try
+        {
+            owner.Show();
+            if (scale != 1) owner.SetRenderScaling(scale);
+            var showing = dialogs.ShowInitialRestoreResultAsync(result, TestContext.Current.CancellationToken);
+            Dispatcher.UIThread.RunJobs();
+            dialog = Assert.IsType<ImportResultWindow>(windows.CurrentActivationTarget);
+            if (scale != 1) dialog.SetRenderScaling(scale);
+            dialog.UpdateLayout();
+
+            Assert.Same(owner, dialog.Owner);
+            Assert.Equal(expectedWidth, dialog.ClientSize.Width, tolerance: 1.0);
+            Assert.True(dialog.ClientSize.Width <= owner.ClientSize.Width * 0.9);
+            var origin = owner.PointToClient(dialog.PointToScreen(default));
+            Assert.InRange(origin.X, 0, owner.ClientSize.Width - dialog.ClientSize.Width);
+            Assert.InRange(origin.Y, 0, owner.ClientSize.Height - dialog.ClientSize.Height);
+            var summary = Assert.Single(dialog.GetVisualDescendants().OfType<UniformGrid>());
+            Assert.Equal(expectedColumns, summary.Columns);
+            Assert.Equal(6, summary.Children.Count);
+            var close = dialog.FindControl<Button>("ImportResultCloseButton")!;
+            AssertContentFits(dialog, summary, close);
+            Assert.True(close.Bounds.Height >= 48);
+            AssertCloseContentCentered(dialog, close);
+
+            close.Command!.Execute(null);
+            await showing;
+            Assert.False(dialog.IsVisible);
+        }
+        finally
+        {
+            if (dialog?.IsVisible == true) dialog.Close();
+            owner.Close();
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData(360, 320, "de", true)]
     [InlineData(360, 320, "es", false)]
     [InlineData(360, 320, "fr", false, false, false, 1, 344)]
@@ -91,15 +146,6 @@ public sealed class ImportResultWindowTests
                 SymbolIconKind.Add, SymbolIconKind.Refresh, SymbolIconKind.Bookmark,
                 SymbolIconKind.Edit, SymbolIconKind.BranchArrows, SymbolIconKind.Warning
             }, metrics.Children.Select(card => AssertIconPadding(card, expectedWidth)));
-            if (success && locale == "de" && expectedWidth == 568)
-            {
-                Assert.All(metrics.Children, card =>
-                {
-                    var label = Assert.Single(card.GetVisualDescendants().OfType<TextBlock>(),
-                        text => text.Classes.Contains("result-metric-label"));
-                    Assert.Single(label.TextLayout.TextLines);
-                });
-            }
             Assert.Equal(success ? SymbolIconKind.Check : SymbolIconKind.Warning,
                 dialog.FindControl<SymbolIcon>("ImportResultStatusIcon")!.Kind);
             Assert.Empty(dialog.GetVisualDescendants().OfType<ScrollViewer>());
@@ -152,7 +198,13 @@ public sealed class ImportResultWindowTests
             AssertInsideDialog(dialog, label);
         });
         foreach (var card in summary.Children)
-            Assert.All(card.GetVisualDescendants().OfType<TextBlock>(), label => AssertInsideContainer(card, label));
+        {
+            var texts = card.GetVisualDescendants().OfType<TextBlock>().ToArray();
+            Assert.All(texts, text => AssertInsideContainer(card, text));
+            var label = Assert.Single(texts, text => text.Classes.Contains("result-metric-label"));
+            var count = Assert.Single(texts, text => text.Classes.Contains("result-metric-count"));
+            Assert.True(label.Bounds.Bottom <= count.Bounds.Top);
+        }
         AssertInsideDialog(dialog, summary);
         AssertInsideDialog(dialog, close);
         var summaryBottom = summary.TranslatePoint(default, dialog)!.Value.Y + summary.Bounds.Height;

@@ -16,15 +16,22 @@ public sealed class AvaloniaDialogService(
 {
     private readonly SemaphoreSlim _dialogGate = new(1, 1);
 
-    public async Task ShowImportResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default)
+    public Task ShowImportResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default) =>
+        ShowImportResultAsync(result, fitToMainWindow: false, cancellationToken);
+
+    public Task ShowInitialRestoreResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default) =>
+        ShowImportResultAsync(result, fitToMainWindow: true, cancellationToken);
+
+    private async Task ShowImportResultAsync(ImportResultPresentation result, bool fitToMainWindow, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);
         await _dialogGate.WaitAsync(cancellationToken);
         try
         {
-            var owner = windows.GetRequiredDialogOwner();
+            var owner = fitToMainWindow ? windows.GetRequiredMainWindow() : windows.GetRequiredDialogOwner();
             var dialog = new ImportResultWindow { DataContext = result };
             dialog.FitToScreen(owner);
+            if (fitToMainWindow) dialog.FitToOwner(owner);
             using var ownership = windows.RegisterOwnedDialog(dialog);
             using var activity = activityMonitor.Attach(dialog);
             using var cancellation = cancellationToken.Register(() => Dispatcher.UIThread.Post(dialog.Close));

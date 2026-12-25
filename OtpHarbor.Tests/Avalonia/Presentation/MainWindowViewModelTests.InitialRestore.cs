@@ -142,7 +142,7 @@ public sealed partial class MainWindowViewModelTests
                 return scenario == "cancel-duplicate-review" ? null : review.CreateResolution();
             });
         string? skippedDetails = null;
-        dialogs.Setup(service => service.ShowImportResultAsync(It.IsAny<ImportResultPresentation>(), It.IsAny<CancellationToken>()))
+        dialogs.Setup(service => service.ShowInitialRestoreResultAsync(It.IsAny<ImportResultPresentation>(), It.IsAny<CancellationToken>()))
             .Callback<ImportResultPresentation, CancellationToken>((result, _) => skippedDetails = result.SkippedDetails)
             .Returns(Task.CompletedTask);
         var preferences = new AppSettings();
@@ -172,6 +172,8 @@ public sealed partial class MainWindowViewModelTests
         if (scenario == "restore-failed")
             Assert.Equal(catalog.Get(AvaloniaStringKeys.InitialRestoreIncomplete, culture), model.StatusText);
         dialogs.Verify(service => service.ConfirmAsync(It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        dialogs.Verify(service => service.ShowInitialRestoreResultAsync(It.IsAny<ImportResultPresentation>(), It.IsAny<CancellationToken>()),
+            shouldCommit && scenario != "restore-failed" ? Times.Once() : Times.Never());
         dialogs.Verify(service => service.ReviewImportAsync(It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()),
             hasDuplicate ? Times.Once() : Times.Never());
         if (hasDuplicate && shouldCommit)

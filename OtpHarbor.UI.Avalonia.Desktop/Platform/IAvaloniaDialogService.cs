@@ -7,6 +7,8 @@ public interface IAvaloniaDialogService
 {
     Task ShowImportResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default);
 
+    Task ShowInitialRestoreResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default);
+
     Task<bool> ConfirmImportFileAsync(TOTP.Avalonia.Shared.Import.AuthenticatorImportViewModel model,
         TOTP.Core.Services.Models.AccountImportReadSummary summary, string fileName,
         CancellationToken cancellationToken = default);
