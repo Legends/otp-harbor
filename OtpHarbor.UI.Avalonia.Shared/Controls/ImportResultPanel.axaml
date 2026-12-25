@@ -48,7 +48,7 @@
         </Style>
         <Style Selector="Button#ImportResultCloseButton"><Setter Property="Margin" Value="12,0,12,14" /></Style>
 
-        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-layout"><Setter Property="RowSpacing" Value="6" /></Style>
+        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-layout"><Setter Property="RowSpacing" Value="4" /></Style>
         <Style Selector="icons|ImportResultPanel.compact ContentControl.import-result-body">
             <Setter Property="Template">
                 <ControlTemplate>
@@ -58,7 +58,7 @@
         </Style>
         <Style Selector="icons|ImportResultPanel.compact StackPanel.import-result-content"><Setter Property="Spacing" Value="4" /></Style>
         <Style Selector="icons|ImportResultPanel.compact Grid.import-result-header">
-            <Setter Property="Margin" Value="12,8,12,0" />
+            <Setter Property="Margin" Value="12,6,12,0" />
             <Setter Property="RowSpacing" Value="2" />
             <Setter Property="ColumnSpacing" Value="8" />
         </Style>
@@ -82,9 +82,10 @@
         <Style Selector="icons|ImportResultPanel.compact TextBlock.desktop-import-result-subtitle">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineHeight" Value="15" />
         </Style>
         <Style Selector="icons|ImportResultPanel.compact Grid.import-result-metric-content">
-            <Setter Property="Margin" Value="1,1" />
+            <Setter Property="Margin" Value="1,0" />
             <Setter Property="RowSpacing" Value="0" />
         </Style>
         <Style Selector="icons|ImportResultPanel.compact TextBlock.import-result-metric-label">
@@ -99,7 +100,7 @@
             <Setter Property="Margin" Value="8,0" />
             <Setter Property="Padding" Value="2" />
         </Style>
-        <Style Selector="icons|ImportResultPanel.compact Button#ImportResultCloseButton"><Setter Property="Margin" Value="8,0,8,8" /></Style>
+        <Style Selector="icons|ImportResultPanel.compact Button#ImportResultCloseButton"><Setter Property="Margin" Value="8,0,8,6" /></Style>
 
         <Style Selector="Border.import-result-status">
             <Setter Property="Background" Value="{DynamicResource BrushAccent}" />

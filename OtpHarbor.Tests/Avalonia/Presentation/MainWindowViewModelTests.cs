@@ -1040,7 +1040,7 @@ public sealed partial class MainWindowViewModelTests
         sut.Diagnostics.Notification.ShowPersistent(
             "Synthetic recoverable error",
             NotificationSeverity.Error);
-        await Task.Delay(100, TestContext.Current.CancellationToken);
+        await WaitUntilAsync(() => !sut.SettingsNotification.HasMessage);
 
         Assert.Empty(sut.SettingsNotification.Text);
         Assert.False(sut.SettingsNotification.HasMessage);

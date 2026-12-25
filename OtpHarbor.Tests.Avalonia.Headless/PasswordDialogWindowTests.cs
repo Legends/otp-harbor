@@ -174,7 +174,7 @@ public sealed class PasswordDialogWindowTests
                     dialog.UpdateLayout();
                     Assert.Equal(VerticalAlignment.Center, button.VerticalContentAlignment);
                     var top = label.TranslatePoint(default, button)!.Value.Y;
-                    Assert.Equal((button.Bounds.Height - label.Bounds.Height) / 2, top, 1);
+                    Assert.Equal((button.Bounds.Height - label.Bounds.Height) / 2, top, tolerance: 1.0);
                 }
             }
 

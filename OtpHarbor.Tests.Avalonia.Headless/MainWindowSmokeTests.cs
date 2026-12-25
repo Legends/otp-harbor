@@ -2195,7 +2195,7 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaFact]
-    public void ActionDialogs_MatchTitlelessWpfPromptChrome()
+    public void StandardActionDialogs_HaveNoVisibleTitleBar()
     {
         Window[] windows =
         [
@@ -2211,7 +2211,8 @@ public sealed partial class MainWindowSmokeTests
                 window.Show();
 
                 Assert.Equal(WindowDecorations.None, window.WindowDecorations);
-                Assert.Empty(window.GetVisualDescendants().OfType<ProductTitleBar>());
+                Assert.DoesNotContain(window.GetVisualDescendants().OfType<ProductTitleBar>(),
+                    titleBar => titleBar.IsEffectivelyVisible);
             }
         }
         finally

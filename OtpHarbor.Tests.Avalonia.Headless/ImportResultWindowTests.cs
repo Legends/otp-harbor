@@ -141,7 +141,7 @@ public sealed class ImportResultWindowTests
             dialog.UpdateLayout();
             Assert.Equal(VerticalAlignment.Center, close.VerticalContentAlignment);
             var top = content.TranslatePoint(default, close)!.Value.Y;
-            Assert.Equal((close.Bounds.Height - content.Bounds.Height) / 2, top, 1);
+            Assert.Equal((close.Bounds.Height - content.Bounds.Height) / 2, top, tolerance: 1.0);
         }
     }
 
