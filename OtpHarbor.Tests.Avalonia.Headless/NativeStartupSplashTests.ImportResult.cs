@@ -98,6 +98,7 @@ public sealed partial class NativeStartupSplashTests
                 });
             }
             var body = Assert.Single(surface.GetVisualDescendants().OfType<ScrollViewer>());
+            Assert.Equal(ScrollBarVisibility.Hidden, body.VerticalScrollBarVisibility);
             body.ScrollToEnd();
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();

@@ -3198,25 +3198,39 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaTheory]
-    [InlineData(600, 500, "de", true)]
-    [InlineData(720, 500, "fr", false)]
-    [InlineData(720, 500, "zh-CN", true)]
-    [InlineData(1080, 680, "en", false)]
-    [InlineData(1080, 680, "en", true)]
-    public void DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(int width, int height, string culture, bool dark)
+    [InlineData(600, 500, "de", true, true)]
+    [InlineData(720, 500, "fr", false, true)]
+    [InlineData(720, 500, "zh-CN", true, true)]
+    [InlineData(900, 500, "fr", false, false)]
+    [InlineData(1080, 680, "en", false, false)]
+    [InlineData(1080, 680, "en", true, false)]
+    public async Task DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(
+        int width, int height, string culture, bool dark, bool artworkBelowOptions)
     {
-        var window = new OnboardingWindow { RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
+        var window = new OnboardingWindow();
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
         localization.ApplyCulture(culture);
+        var dialogs = new LayoutDialogs();
+        var preferences = new TestSettingsService();
+        using var accounts = new AccountListViewModel(Moq.Mock.Of<IAccountManager>(), Moq.Mock.Of<IAccountTotpService>(),
+            Moq.Mock.Of<IAsyncClipboardService>(), Moq.Mock.Of<IAccountQrCodeService>(),
+            Moq.Mock.Of<IAvaloniaQrImageFactory>(), dialogs, localization, settingsService: preferences);
+        using var shell = CreateStoreShell(accounts, localization, dialogs, preferences,
+            TOTP.Avalonia.Desktop.Startup.AvaloniaStartupOutcome.ReadyForPasswordSetup);
+        await shell.InitializeAsync();
+        Assert.True(shell.IsOnboardingVisible);
+        if (dark) shell.OnboardingDarkTheme = true;
+        else shell.OnboardingLightTheme = true;
+        shell.OnboardingShowNextToken = true;
+        window.DataContext = shell;
         try
         {
             window.Show();
             window.MinWidth = Math.Min(window.MinWidth, width);
             window.Width = width;
             window.Height = height;
-            var art = Named<Grid>(window, "OnboardingAppearancePreview");
-            art.Classes.Add("current");
-            Named<StackPanel>(window, "OnboardingAppearancePage").Classes.Add("current");
+            shell.SelectOnboardingStepCommand.Execute(3);
+            var art = Named<Grid>(window, "OnboardingArtworkLayer");
             var card = Named<Border>(window, "OnboardingAccountCard");
             var layout = Assert.IsType<Grid>(card.Child);
             var account = Named<AccountRow>(window, "OnboardingPreviewAccount");
@@ -3230,16 +3244,24 @@ public sealed partial class MainWindowSmokeTests
             var comfortableOption = Named<RadioButton>(window, "OnboardingComfortableOption");
             foreach (var compact in new[] { true, false })
             {
-                layout.Classes.Set("compact", compact);
                 var selected = compact ? compactOption : comfortableOption;
                 var unselected = compact ? comfortableOption : compactOption;
                 selected.IsChecked = true;
-                unselected.IsChecked = false;
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                Assert.True(card.IsEffectivelyVisible && account.Bounds.Width > 0);
+                Assert.Equal(compact, shell.OnboardingCompact);
+                Assert.True(card.IsEffectivelyVisible);
+                Assert.True(account.Bounds.Width >= 60, $"The account label has only {account.Bounds.Width} pixels in the {card.Bounds.Width}-pixel card (compact: {compact}).");
                 Assert.Equal(new PixelSize(960, 690), Assert.IsType<Bitmap>(backdrop.Source).PixelSize);
-                Assert.Equal(width < 650 ? 0 : 1, Grid.GetColumn(Named<Grid>(window, "OnboardingArtworkLayer")));
+                Assert.Equal(artworkBelowOptions ? 1 : 0, Grid.GetRow(art));
+                Assert.Equal(artworkBelowOptions ? 0 : 1, Grid.GetColumn(art));
+                if (artworkBelowOptions)
+                {
+                    card.BringIntoView();
+                    window.UpdateLayout();
+                    var cardLocation = card.TranslatePoint(default, scroller)!.Value;
+                    Assert.InRange(cardLocation.Y, -1, scroller.Viewport.Height - card.Bounds.Height + 1);
+                }
                 Assert.Contains(selected.GetVisualDescendants().OfType<SymbolIcon>(),
                     icon => icon.Kind == SymbolIconKind.Check && icon.IsEffectivelyVisible);
                 Assert.Contains(unselected.GetVisualDescendants().OfType<SymbolIcon>(),

@@ -2746,7 +2746,7 @@
                         CornerRadius="12"
                         Padding="18">
                         <Grid RowDefinitions="*,Auto" RowSpacing="12">
-                            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Spacing="12">
                                     <TextBlock
                                         Classes="heading"
@@ -2874,7 +2874,7 @@
                         CornerRadius="12"
                         Padding="18">
                         <Grid RowDefinitions="*,Auto" RowSpacing="12">
-                            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Spacing="12">
                                     <TextBlock
                                         Classes="heading"
@@ -3159,7 +3159,7 @@
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="22">
-                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                             <StackPanel Spacing="14">
                                 <TextBlock
                                     Classes="heading"
@@ -3202,7 +3202,7 @@
                         Background="{DynamicResource BrushSurface}"
                         CornerRadius="12"
                         Padding="22">
-                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                             <StackPanel Spacing="16">
                                 <TextBlock
                                     Classes="heading"
@@ -3244,7 +3244,7 @@
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="22">
-                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                             <StackPanel Spacing="16">
                                 <TextBlock
                                     Classes="heading"

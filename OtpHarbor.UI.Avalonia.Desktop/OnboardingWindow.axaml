@@ -263,6 +263,15 @@
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:880">
             <Style Selector="Grid.onboarding-steps"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="3" /><Setter Property="Grid.Row" Value="1" /></Style>
             <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="34" /></Style>
+            <Style Selector="Grid.onboarding-body.appearance > Grid.onboarding-copy">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Grid.onboarding-body.appearance > Grid.onboarding-art">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Grid.Row" Value="1" />
+            </Style>
+            <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="400" /></Style>
         </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:650">
             <Style Selector="Grid.onboarding-copy"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
@@ -342,7 +351,8 @@
         </Grid>
 
         <ScrollViewer x:Name="OnboardingBodyScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <Grid Classes="onboarding-body" Margin="26,12,26,14" MaxWidth="1250" ColumnDefinitions="1.08*,*" RowDefinitions="Auto,Auto" ColumnSpacing="22" RowSpacing="14"
+            <Grid Classes="onboarding-body" Classes.appearance="{Binding IsOnboardingAppearanceVisible}"
+                  Margin="26,12,26,14" MaxWidth="1250" ColumnDefinitions="1.08*,*" RowDefinitions="Auto,Auto" ColumnSpacing="22" RowSpacing="14"
                   IsEnabled="{Binding !IsSavingOnboarding}">
                 <Grid Classes="onboarding-copy" VerticalAlignment="Center">
                     <StackPanel x:Name="OnboardingAddPage" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAddAccountsVisible}" Spacing="8">

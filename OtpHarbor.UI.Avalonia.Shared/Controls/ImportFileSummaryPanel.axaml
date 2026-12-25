@@ -4,7 +4,7 @@
     xmlns:controls="using:TOTP.Avalonia.Shared.Controls" x:DataType="import:AuthenticatorImportViewModel"
     automation:AutomationProperties.Name="{Binding Title}">
     <Grid Margin="20" RowDefinitions="*,Auto" RowSpacing="16">
-        <ScrollViewer x:Name="SummaryContentScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="SummaryContentScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="16">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                     <controls:SymbolIcon Kind="Information" IconSize="{DynamicResource FontSizeHeading}" VerticalAlignment="Center" />

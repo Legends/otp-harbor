@@ -36,7 +36,7 @@
         </ContainerQuery>
     </UserControl.Styles>
     <Grid RowDefinitions="*,Auto" RowSpacing="12">
-        <ScrollViewer x:Name="ImportResultScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="ImportResultScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Container.Name="ImportResult" Container.Sizing="Width" Spacing="12" Margin="0,0,0,4">
                 <StackPanel Margin="14,12,14,0" Spacing="6">
                     <Grid Width="36" Height="36" HorizontalAlignment="Center"
