@@ -3175,6 +3175,7 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(1080, 680, 0)]
     [InlineData(600, 500, 1)]
     [InlineData(600, 500, 2)]
+    [InlineData(600, 500, 3)]
     [InlineData(720, 500, 3)]
     [InlineData(1080, 680, 3)]
     public async Task DesktopOnboardingLanguagePicker_UsesFlagsAndKeepsLayoutStable(int width, int height, int step)
@@ -3200,6 +3201,9 @@ public sealed partial class MainWindowSmokeTests
             window.MinWidth = Math.Min(window.MinWidth, width);
             window.Width = width;
             window.Height = height;
+            var finishButton = step == 3 ? Named<Button>(window, "FinishOnboardingButton") : null;
+            if (width == 600 && finishButton is not null)
+                finishButton.MaxWidth = 240; // Exercise a wrapped translation regardless of platform font metrics.
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
             var picker = Named<ComboBox>(window, "OnboardingLanguagePicker");
@@ -3238,6 +3242,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.DoesNotContain(menu.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible);
             picker.IsDropDownOpen = false;
 
+            var finishLabelWrapped = false;
             foreach (var language in localization.SupportedLanguages)
             {
                 picker.SelectedItem = language;
@@ -3256,7 +3261,15 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(initialHeading, heading.TranslatePoint(default, window));
                 Assert.All(steps.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Classes.Contains("onboarding-step-label")),
                     text => Assert.True(text.Bounds.Height >= text.TextLayout.Height - 1));
+                if (finishButton is not null)
+                {
+                    var finishLabel = Assert.Single(finishButton.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible);
+                    Assert.True(finishLabel.Bounds.Height >= finishLabel.TextLayout.Height - 1);
+                    finishLabelWrapped |= finishLabel.TextLayout.TextLines.Count > 1;
+                }
             }
+            if (width == 600 && finishButton is not null)
+                Assert.True(finishLabelWrapped);
             Assert.Equal(chineseHeading, heading.Text);
             await WaitUntilAsync(() => preferences.Current.CultureName == "zh-Hans");
         }
