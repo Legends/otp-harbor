@@ -46,6 +46,10 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(380, 540, "en", false)]
     [InlineData(380, 540, "de", true)]
     [InlineData(380, 490, "en", false)]
+    [InlineData(380, 490, "de", false, 2.5)]
+    [InlineData(380, 490, "fr", false, 2.5)]
+    [InlineData(360, 490, "es", true, 2.5)]
+    [InlineData(380, 490, "zh-Hans", true, 2.5)]
     [InlineData(360, 440, "de", true)]
     [InlineData(360, 440, "fr", false)]
     [InlineData(360, 440, "es", true)]
@@ -54,7 +58,8 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(860, 600, "en", false)]
     [InlineData(540, 720, "en", false)]
     [InlineData(560, 720, "de", true)]
-    public async Task VaultSetup_KeepsAllContentReachableAcrossWindowSizes(int width, int height, string culture, bool dark)
+    public async Task VaultSetup_KeepsAllContentReachableAcrossWindowSizes(
+        int width, int height, string culture, bool dark, double scale = 1)
     {
         var window = new MainWindow
         {
@@ -67,6 +72,7 @@ public sealed partial class MainWindowSmokeTests
             var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
             localization.ApplyCulture(culture);
             window.Show();
+            if (scale != 1) window.SetRenderScaling(scale);
             window.MinHeight = Math.Min(window.MinHeight, height);
             window.Width = width;
             window.Height = height;
@@ -97,10 +103,12 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(startupContent.Bounds.Size, setup.Bounds.Size);
             var scroll = Named<ScrollViewer>(setup, "VaultSetupScroll");
             Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 1);
-            if (height >= 600)
+            Assert.DoesNotContain(scroll.GetVisualDescendants().OfType<ScrollBar>(),
+                scrollbar => scrollbar.Orientation == Orientation.Vertical && scrollbar.IsEffectivelyVisible);
+            if (height >= 490)
                 Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 1,
                     $"Setup content height {scroll.Extent.Height} exceeds viewport height {scroll.Viewport.Height}.");
-            if (height <= 390) Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
+            if (height <= 320) Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
             AssertFits(header);
             Assert.True(form.IsEffectivelyVisible);
             Assert.Contains(header.GetVisualDescendants().OfType<TextBlock>(),
@@ -136,9 +144,8 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(localization.GetString(AvaloniaStringKeys.InitialRestoreTitle),
                 AutomationProperties.GetName(restore));
             Assert.Equal(card.Bounds.Width, restore.Bounds.Width, 1);
-            var advice = Assert.Single(setup.GetVisualDescendants().OfType<TextBlock>(), text =>
+            Assert.DoesNotContain(setup.GetVisualDescendants().OfType<TextBlock>(), text =>
                 text.Text == localization.GetString(AvaloniaStringKeys.SetupBackupAdvice));
-            AssertFits(advice);
             var heading = Assert.Single(header.GetVisualDescendants().OfType<TextBlock>(),
                 text => text.Text == localization.GetString(AvaloniaStringKeys.VaultSetupHeading));
             Assert.Equal(setup.Bounds.Height <= 590 ? 21 : 27, heading.FontSize);
@@ -176,7 +183,6 @@ public sealed partial class MainWindowSmokeTests
             Assert.NotEmpty(passwordSetup.Message);
             AssertFits(Assert.Single(form.GetVisualDescendants().OfType<ValidationMessage>()));
             AssertFits(restore);
-            AssertFits(advice);
             setup.IsVisible = false;
             window.UpdateLayout();
             Assert.Equal(expectedSize, new Size(window.Width, window.Height));

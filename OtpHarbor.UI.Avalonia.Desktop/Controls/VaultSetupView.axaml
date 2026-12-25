@@ -3,7 +3,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:automation="using:Avalonia.Automation"
-    xmlns:converters="using:Avalonia.Data.Converters"
     xmlns:presentation="using:TOTP.Avalonia.Desktop.Presentation"
     xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
     x:DataType="presentation:MainWindowViewModel"
@@ -86,8 +85,8 @@
         </Style>
         <ContainerQuery Name="VaultSetupViewport" Query="max-height:590">
             <Style Selector="StackPanel.vault-setup-body">
-                <Setter Property="Margin" Value="12,10,12,8" />
-                <Setter Property="Spacing" Value="8" />
+                <Setter Property="Margin" Value="12,14,12,12" />
+                <Setter Property="Spacing" Value="14" />
             </Style>
             <Style Selector="Grid.vault-heading">
                 <Setter Property="Margin" Value="3,0" />
@@ -122,7 +121,7 @@
     </UserControl.Styles>
 
     <Grid Container.Name="VaultSetupViewport" Container.Sizing="Height">
-        <ScrollViewer x:Name="VaultSetupScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="VaultSetupScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
             <StackPanel Classes="vault-setup-body" MaxWidth="570">
                 <Grid x:Name="VaultSetupHeader" Classes="vault-heading" ColumnDefinitions="Auto,*">
                     <Viewbox Classes="vault-shield" VerticalAlignment="Center" IsHitTestVisible="False">
@@ -134,11 +133,8 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                     </Viewbox>
-                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                        <TextBlock Classes="vault-setup-heading" Text="{DynamicResource VaultSetupHeading}"
-                                   automation:AutomationProperties.HeadingLevel="1" />
-                        <TextBlock Classes="vault-detail" Text="{DynamicResource VaultSetupIntro}" />
-                    </StackPanel>
+                    <TextBlock Grid.Column="1" Classes="vault-setup-heading" VerticalAlignment="Center"
+                               Text="{DynamicResource VaultSetupHeading}" automation:AutomationProperties.HeadingLevel="1" />
                 </Grid>
 
                 <Border x:Name="VaultSetupPasswordCard" Classes="vault-password-card" CornerRadius="14" BorderThickness="1"
@@ -187,13 +183,6 @@
                     </ContentControl>
                 </Border>
 
-                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
-                    <Border Height="1" Background="{DynamicResource VaultSetupOutline}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Classes="vault-detail" FontWeight="SemiBold" MaxWidth="200"
-                               TextAlignment="Center" Text="{DynamicResource SetupExistingBackup}" />
-                    <Border Grid.Column="2" Height="1" Background="{DynamicResource VaultSetupOutline}" VerticalAlignment="Center" />
-                </Grid>
-
                 <Button x:Name="RestoreInitialBackupButton" Classes="wide vault-restore" MinHeight="44"
                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
                     Command="{Binding RestoreInitialBackupCommand}"
@@ -212,25 +201,13 @@
                     </Grid>
                 </Button>
 
-                <Grid Margin="3,0">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <Grid.IsVisible>
-                            <MultiBinding Converter="{x:Static converters:BoolConverters.And}" FallbackValue="True">
-                                <Binding Path="!NativeFilePicker.IsImportProgressVisible" />
-                                <Binding Path="!NativeFilePicker.Notification.HasMessage" />
-                            </MultiBinding>
-                        </Grid.IsVisible>
-                        <shared:SymbolIcon Kind="Information" IconSize="19" Foreground="{DynamicResource VaultSetupAccent}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1" Classes="vault-detail" Text="{DynamicResource SetupBackupAdvice}" />
-                    </Grid>
-                    <StackPanel Spacing="4">
-                        <StackPanel x:Name="VaultRestoreProgress" IsVisible="{Binding NativeFilePicker.IsImportProgressVisible, FallbackValue=False}" Spacing="4">
-                            <TextBlock Classes="vault-detail" Text="{Binding NativeFilePicker.ImportProgressText}" />
-                            <ProgressBar IsIndeterminate="{Binding NativeFilePicker.IsImportProgressVisible}" />
-                        </StackPanel>
-                        <shared:NotificationBanner Text="{Binding NativeFilePicker.Notification.Text}" Severity="{Binding NativeFilePicker.Notification.Severity}" />
-                    </StackPanel>
-                </Grid>
+                <StackPanel x:Name="VaultRestoreProgress" Margin="3,0" Spacing="4"
+                            IsVisible="{Binding NativeFilePicker.IsImportProgressVisible, FallbackValue=False}">
+                    <TextBlock Classes="vault-detail" Text="{Binding NativeFilePicker.ImportProgressText}" />
+                    <ProgressBar IsIndeterminate="{Binding NativeFilePicker.IsImportProgressVisible}" />
+                </StackPanel>
+                <shared:NotificationBanner Margin="3,0" Text="{Binding NativeFilePicker.Notification.Text}"
+                                           Severity="{Binding NativeFilePicker.Notification.Severity}" />
             </StackPanel>
         </ScrollViewer>
     </Grid>
