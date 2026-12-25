@@ -27,6 +27,8 @@ internal static class DialogWindowSizing
         dialog.MinWidth = Math.Min(MinimumWidth, width);
         dialog.Width = width;
         dialog.MaxWidth = availableWidth;
+        if (dialog.DataContext is PasswordDialogViewModel { IsBackupUnlock: true })
+            dialog.MaxHeight = Math.Max(0, owner.ClientSize.Height - (OwnerMargin * 2));
         if (dialog is ChoiceDialogWindow or ConfirmationDialogWindow)
         {
             dialog.MaxHeight = Math.Max(280, owner.ClientSize.Height - (OwnerMargin * 2));

@@ -997,7 +997,7 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
             {
                 validated = await request.TryReadAsync(candidate, validationToken);
                 return validated.IsSuccess ? null : Localized(AvaloniaStringKeys.BackupWrongPasswordOrModified);
-            }), token);
+            }, IsBackupUnlock: true), token);
         try
         {
             token.ThrowIfCancellationRequested();

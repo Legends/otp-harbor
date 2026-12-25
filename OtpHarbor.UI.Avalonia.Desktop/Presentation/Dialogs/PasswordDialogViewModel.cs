@@ -31,6 +31,7 @@ public sealed class PasswordDialogViewModel : INotifyPropertyChanged, IDisposabl
         RequireConfirmation = request.RequireConfirmation;
         ConfirmationRequiredMessage = request.ConfirmationRequiredMessage;
         MismatchMessage = request.MismatchMessage;
+        IsBackupUnlock = request.IsBackupUnlock;
         _validateAsync = request.ValidateAsync;
         _cancellationToken = cancellationToken;
         _confirmCommand = new AsyncCommand(ConfirmAsync, () => !_isBusy && !_closeRequested);
@@ -49,6 +50,7 @@ public sealed class PasswordDialogViewModel : INotifyPropertyChanged, IDisposabl
     public bool RequireConfirmation { get; }
     public string ConfirmationRequiredMessage { get; }
     public string MismatchMessage { get; }
+    public bool IsBackupUnlock { get; }
 
     public string Password
     {

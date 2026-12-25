@@ -60,6 +60,8 @@ public sealed class ImportResultPresentation(
     public string Subtitle => localize(Warning ? CommonStringKeys.ImportResultFailures
         : Success ? CommonStringKeys.ImportResultSaved : CommonStringKeys.ImportResultNoChanges);
 
+    public string DesktopSubtitle => NextBatchText ?? Subtitle;
+
     public string CloseText => localize(CommonStringKeys.Close);
 
     public string SkippedDetails { get; } = string.Join(Environment.NewLine, new[]

@@ -12,4 +12,5 @@ public sealed record PasswordDialogRequest(
     string ConfirmationRequiredMessage = "",
     string MismatchMessage = "",
     string? InputLabel = null,
-    string? ConfirmationLabel = null);
+    string? ConfirmationLabel = null,
+    bool IsBackupUnlock = false);

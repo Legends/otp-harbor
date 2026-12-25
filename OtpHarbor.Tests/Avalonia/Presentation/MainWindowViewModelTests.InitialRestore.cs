@@ -102,6 +102,7 @@ public sealed partial class MainWindowViewModelTests
                 Assert.Equal(catalog.Get(AvaloniaStringKeys.RestoreBackup, culture), request.ConfirmText);
                 if (request.RequireConfirmation)
                 {
+                    Assert.False(request.IsBackupUnlock);
                     Assert.Equal(catalog.Get(AvaloniaStringKeys.InitialRestoreNewPasswordHelp, culture), request.Message);
                     Assert.NotNull(await request.ValidateAsync(backupPassword, token));
                     if (scenario == "cancel-new-password") return null;
@@ -110,6 +111,8 @@ public sealed partial class MainWindowViewModelTests
                     return replacementPassword;
                 }
 
+                Assert.True(request.IsBackupUnlock);
+                Assert.Equal(catalog.Get(FileImportStringKeys.BackupPasswordTitle, culture), request.Title);
                 Assert.Equal(catalog.Get(AvaloniaStringKeys.InitialRestoreExportPasswordHelp, culture), request.Message);
                 if (scenario == "cancel-backup-password") return null;
                 if (scenario == "wrong-password")

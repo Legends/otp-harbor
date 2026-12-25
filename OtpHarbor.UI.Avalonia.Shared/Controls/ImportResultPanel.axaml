@@ -9,43 +9,97 @@
     x:DataType="vm:ImportResultPresentation">
     <UserControl.Styles>
         <Style Selector="Grid.import-result-layout"><Setter Property="RowSpacing" Value="18" /></Style>
-        <Style Selector="ScrollViewer#ImportResultScroll"><Setter Property="VerticalScrollBarVisibility" Value="Hidden" /></Style>
+        <Style Selector="ContentControl.import-result-body">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter>
+        </Style>
         <Style Selector="StackPanel.import-result-content"><Setter Property="Spacing" Value="16" /></Style>
-        <Style Selector="StackPanel.import-result-header">
+        <Style Selector="Grid.import-result-header">
             <Setter Property="Margin" Value="14,16,14,0" />
-            <Setter Property="Spacing" Value="8" />
+            <Setter Property="RowSpacing" Value="8" />
         </Style>
         <Style Selector="Grid.import-result-badge">
             <Setter Property="Width" Value="60" />
             <Setter Property="Height" Value="60" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
-        <Style Selector="TextBlock.import-result-title"><Setter Property="FontSize" Value="23" /></Style>
+        <Style Selector="TextBlock.import-result-title">
+            <Setter Property="FontSize" Value="23" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.desktop-import-result-subtitle"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="TextBlock.import-result-detail:not(.has-text)"><Setter Property="IsVisible" Value="False" /></Style>
         <Style Selector="Grid.import-result-metric-content">
             <Setter Property="Margin" Value="4,7" />
             <Setter Property="RowSpacing" Value="4" />
         </Style>
-
-        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-layout"><Setter Property="RowSpacing" Value="12" /></Style>
-        <Style Selector="icons|ImportResultPanel.compact ScrollViewer#ImportResultScroll"><Setter Property="VerticalScrollBarVisibility" Value="Auto" /></Style>
-        <Style Selector="icons|ImportResultPanel.compact StackPanel.import-result-content">
-            <Setter Property="Container.Name" Value="CompactImportResult" />
-            <Setter Property="Spacing" Value="12" />
+        <Style Selector="TextBlock.import-result-metric-count"><Setter Property="FontSize" Value="19" /></Style>
+        <Style Selector="Border.import-result-metric"><Setter Property="Margin" Value="2" /></Style>
+        <Style Selector="Border#ImportResultSummary">
+            <Setter Property="Margin" Value="12,0" />
+            <Setter Property="Padding" Value="5" />
         </Style>
-        <Style Selector="icons|ImportResultPanel.compact StackPanel.import-result-header">
-            <Setter Property="Margin" Value="14,12,14,0" />
-            <Setter Property="Spacing" Value="6" />
+        <Style Selector="Button#ImportResultCloseButton"><Setter Property="Margin" Value="12,0,12,14" /></Style>
+
+        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-layout"><Setter Property="RowSpacing" Value="6" /></Style>
+        <Style Selector="icons|ImportResultPanel.compact ContentControl.import-result-body">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="icons|ImportResultPanel.compact StackPanel.import-result-content"><Setter Property="Spacing" Value="4" /></Style>
+        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-header">
+            <Setter Property="Margin" Value="12,8,12,0" />
+            <Setter Property="RowSpacing" Value="2" />
+            <Setter Property="ColumnSpacing" Value="8" />
         </Style>
         <Style Selector="icons|ImportResultPanel.compact Grid.import-result-badge">
             <Setter Property="Width" Value="40" />
             <Setter Property="Height" Value="40" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Grid.RowSpan" Value="2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="icons|ImportResultPanel.compact TextBlock.import-result-title">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="TextAlignment" Value="Left" />
+        </Style>
+        <Style Selector="icons|ImportResultPanel.compact TextBlock.mobile-import-result-text, icons|ImportResultPanel.compact icons|SymbolIcon.import-result-metric-icon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="icons|ImportResultPanel.compact TextBlock.desktop-import-result-subtitle">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="FontSize" Value="12" />
         </Style>
         <Style Selector="icons|ImportResultPanel.compact Grid.import-result-metric-content">
-            <Setter Property="Margin" Value="1,5" />
-            <Setter Property="RowSpacing" Value="3" />
+            <Setter Property="Margin" Value="1,1" />
+            <Setter Property="RowSpacing" Value="0" />
         </Style>
+        <Style Selector="icons|ImportResultPanel.compact TextBlock.import-result-metric-label">
+            <Setter Property="LineHeight" Value="15" />
+        </Style>
+        <Style Selector="icons|ImportResultPanel.compact TextBlock.import-result-metric-count">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style Selector="icons|ImportResultPanel.compact Border.import-result-metric"><Setter Property="Margin" Value="1" /></Style>
+        <Style Selector="icons|ImportResultPanel.compact Border#ImportResultSummary">
+            <Setter Property="Margin" Value="8,0" />
+            <Setter Property="Padding" Value="2" />
+        </Style>
+        <Style Selector="icons|ImportResultPanel.compact Button#ImportResultCloseButton"><Setter Property="Margin" Value="8,0,8,8" /></Style>
 
         <Style Selector="Border.import-result-status">
             <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
@@ -73,16 +127,11 @@
                 <Setter Property="Columns" Value="3" />
             </Style>
         </ContainerQuery>
-        <ContainerQuery Name="CompactImportResult" Query="max-width:292">
-            <Style Selector="UniformGrid.import-result-metrics">
-                <Setter Property="Columns" Value="2" />
-            </Style>
-        </ContainerQuery>
     </UserControl.Styles>
     <Grid RowDefinitions="*,Auto" Classes="import-result-layout">
-        <ScrollViewer x:Name="ImportResultScroll" HorizontalScrollBarVisibility="Disabled">
+        <ContentControl Classes="import-result-body">
             <StackPanel Container.Sizing="Width" Classes="import-result-content">
-                <StackPanel Classes="import-result-header">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Classes="import-result-header">
                     <Grid HorizontalAlignment="Center"
                           Classes="import-result-badge"
                           Classes.success="{Binding Success}"
@@ -97,14 +146,18 @@
                                           Classes="import-result-icon" IconSize="27"
                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
-                    <TextBlock Text="{Binding Title}" Classes="import-result-title" FontWeight="SemiBold"
+                    <TextBlock Classes="import-result-title" Text="{Binding Title}" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="mobile-import-result-text"
+                               Text="{Binding Subtitle}" Foreground="{DynamicResource BrushTextSecondary}"
                                TextAlignment="Center" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource BrushTextSecondary}"
-                               TextAlignment="Center" TextWrapping="Wrap" />
-                </StackPanel>
-                <Border Name="ImportResultSummary" Margin="12,0"
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="desktop-import-result-subtitle"
+                               Text="{Binding DesktopSubtitle}" Foreground="{DynamicResource BrushTextSecondary}"
+                               TextWrapping="Wrap" />
+                </Grid>
+                <Border Name="ImportResultSummary"
                         Background="{DynamicResource BrushSurfaceAlternate}" BorderBrush="{DynamicResource BrushBorder}"
-                        BorderThickness="1" CornerRadius="14" Padding="5">
+                        BorderThickness="1" CornerRadius="14">
                     <ItemsControl ItemsSource="{Binding Metrics}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -113,17 +166,17 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:ImportResultMetric">
-                                <Border Classes="import-result-metric" Classes.success="{Binding Success}" Classes.warning="{Binding Warning}"
-                                        Margin="2">
+                                <Border Classes="import-result-metric" Classes.success="{Binding Success}" Classes.warning="{Binding Warning}">
                                     <Grid>
                                         <Border Classes="metric-tint" CornerRadius="9" Opacity="0.14" />
                                         <Grid RowDefinitions="Auto,*,Auto" Classes="import-result-metric-content">
-                                            <icons:SymbolIcon Kind="{Binding Icon}" IconSize="18" Classes="import-result-icon"
+                                            <icons:SymbolIcon Kind="{Binding Icon}" IconSize="18"
+                                                              Classes="import-result-icon import-result-metric-icon"
                                                               HorizontalAlignment="Center" />
-                                            <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="12"
+                                            <TextBlock Grid.Row="1" Text="{Binding Label}" Classes="import-result-metric-label" FontSize="12"
                                                        Foreground="{DynamicResource BrushTextSecondary}"
                                                        TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Row="2" Text="{Binding Count}" FontSize="19" FontWeight="SemiBold"
+                                            <TextBlock Grid.Row="2" Text="{Binding Count}" Classes="import-result-metric-count" FontWeight="SemiBold"
                                                        TextAlignment="Center" TextWrapping="Wrap" />
                                         </Grid>
                                     </Grid>
@@ -132,15 +185,17 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Border>
-                <TextBlock Name="ImportResultSkippedDetails" Margin="14,0" Text="{Binding SkippedDetails}"
-                           IsVisible="{Binding SkippedDetails, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                <TextBlock Name="ImportResultSkippedDetails" Classes="mobile-import-result-text import-result-detail" Margin="14,0"
+                           Text="{Binding SkippedDetails}"
+                           Classes.has-text="{Binding SkippedDetails, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
                            Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
-                <TextBlock Name="ImportResultNextBatch" Margin="14,0" Text="{Binding NextBatchText}"
-                           IsVisible="{Binding NextBatchText, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                <TextBlock Name="ImportResultNextBatch" Classes="mobile-import-result-text import-result-detail" Margin="14,0"
+                           Text="{Binding NextBatchText}"
+                           Classes.has-text="{Binding NextBatchText, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
                            Foreground="{DynamicResource BrushTextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
-        </ScrollViewer>
-        <Button x:Name="ImportResultCloseButton" Grid.Row="1" Classes="primary" Margin="12,0,12,14"
+        </ContentControl>
+        <Button x:Name="ImportResultCloseButton" Grid.Row="1" Classes="primary"
                 CornerRadius="12" MinHeight="48" HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                 Command="{Binding #ResultPanel.CloseCommand}">
