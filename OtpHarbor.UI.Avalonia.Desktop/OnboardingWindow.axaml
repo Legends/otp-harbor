@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:automation="using:Avalonia.Automation"
+    xmlns:desktop="using:TOTP.Avalonia.Desktop"
     xmlns:localization="using:TOTP.Avalonia.Desktop.Localization"
     xmlns:sys="using:System"
     xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
@@ -260,6 +261,12 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Foreground" Value="{DynamicResource IntroAccent}" />
+        </Style>
+        <Style Selector="TextBlock#OnboardingFinishLabel">
+            <Setter Property="Text" Value="{DynamicResource DesktopOnboardingFinish}" />
+        </Style>
+        <Style Selector="TextBlock#OnboardingFinishLabel.preview">
+            <Setter Property="Text" Value="{DynamicResource OnboardingPreviewFinish}" />
         </Style>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:880">
             <Style Selector="Grid.onboarding-steps"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="3" /><Setter Property="Grid.Row" Value="1" /></Style>
@@ -614,13 +621,26 @@
                         Command="{Binding NextOnboardingCommand}" IsVisible="{Binding !IsLastOnboardingSlide}">
                     <TextBlock Text="{DynamicResource DesktopOnboardingContinue}" TextWrapping="Wrap" TextAlignment="Center" />
                 </Button>
-                <!-- Reserve room for a two-line translation without resizing the viewport. -->
                 <Button x:Name="FinishOnboardingButton" Grid.Column="1" Classes="onboarding-nav main" HorizontalAlignment="Stretch"
-                        MaxWidth="380" MinHeight="58"
+                        MaxWidth="380" automation:AutomationProperties.Name="{Binding #OnboardingFinishLabel.Text}"
                         Command="{Binding CompleteOnboardingCommand}" IsVisible="{Binding IsLastOnboardingSlide}">
                     <Grid>
-                        <TextBlock IsVisible="{Binding !IsOnboardingPreview}" Text="{DynamicResource DesktopOnboardingFinish}" TextWrapping="Wrap" TextAlignment="Center" />
-                        <TextBlock IsVisible="{Binding IsOnboardingPreview}" Text="{DynamicResource OnboardingPreviewFinish}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <!-- Measure all translations at the button's actual width, using the same font as the visible label. -->
+                        <ItemsControl ItemsSource="{x:Static desktop:OnboardingWindow.FinishLabelTranslations}" Opacity="0"
+                                      IsVisible="{Binding !IsOnboardingPreview}" IsHitTestVisible="False"
+                                      automation:AutomationProperties.AccessibilityView="Raw">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><Grid /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="sys:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"
+                                               automation:AutomationProperties.AccessibilityView="Raw" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="OnboardingFinishLabel" Classes.preview="{Binding IsOnboardingPreview}"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                     </Grid>
                 </Button>
             </Grid>

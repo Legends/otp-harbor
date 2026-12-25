@@ -3203,7 +3203,7 @@ public sealed partial class MainWindowSmokeTests
             window.Height = height;
             var finishButton = step == 3 ? Named<Button>(window, "FinishOnboardingButton") : null;
             if (width == 600 && finishButton is not null)
-                finishButton.MaxWidth = 240; // Exercise a wrapped translation regardless of platform font metrics.
+                finishButton.MaxWidth = 155; // Exercise more than two lines even with narrower font metrics.
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
             var picker = Named<ComboBox>(window, "OnboardingLanguagePicker");
@@ -3242,7 +3242,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.DoesNotContain(menu.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible);
             picker.IsDropDownOpen = false;
 
-            var finishLabelWrapped = false;
+            var maximumFinishLabelLines = 0;
             foreach (var language in localization.SupportedLanguages)
             {
                 picker.SelectedItem = language;
@@ -3263,13 +3263,16 @@ public sealed partial class MainWindowSmokeTests
                     text => Assert.True(text.Bounds.Height >= text.TextLayout.Height - 1));
                 if (finishButton is not null)
                 {
-                    var finishLabel = Assert.Single(finishButton.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible);
+                    var finishLabel = Assert.Single(finishButton.GetVisualDescendants().OfType<TextBlock>(),
+                        text => text.IsEffectivelyVisible && AutomationProperties.GetAccessibilityView(text) != AccessibilityView.Raw);
+                    Assert.Equal(localization.GetString(AvaloniaStringKeys.DesktopOnboardingFinish), finishLabel.Text);
+                    Assert.Equal(finishLabel.Text, AutomationProperties.GetName(finishButton));
                     Assert.True(finishLabel.Bounds.Height >= finishLabel.TextLayout.Height - 1);
-                    finishLabelWrapped |= finishLabel.TextLayout.TextLines.Count > 1;
+                    maximumFinishLabelLines = Math.Max(maximumFinishLabelLines, finishLabel.TextLayout.TextLines.Count);
                 }
             }
             if (width == 600 && finishButton is not null)
-                Assert.True(finishLabelWrapped);
+                Assert.True(maximumFinishLabelLines >= 3);
             Assert.Equal(chineseHeading, heading.Text);
             await WaitUntilAsync(() => preferences.Current.CultureName == "zh-Hans");
         }
