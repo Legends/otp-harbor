@@ -3198,25 +3198,39 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaTheory]
-    [InlineData(600, 500, "de", true)]
-    [InlineData(720, 500, "fr", false)]
-    [InlineData(720, 500, "zh-CN", true)]
-    [InlineData(1080, 680, "en", false)]
-    [InlineData(1080, 680, "en", true)]
-    public void DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(int width, int height, string culture, bool dark)
+    [InlineData(600, 500, "de", true, true)]
+    [InlineData(720, 500, "fr", false, true)]
+    [InlineData(720, 500, "zh-CN", true, true)]
+    [InlineData(900, 500, "fr", false, false)]
+    [InlineData(1080, 680, "en", false, false)]
+    [InlineData(1080, 680, "en", true, false)]
+    public async Task DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(
+        int width, int height, string culture, bool dark, bool artworkBelowOptions)
     {
-        var window = new OnboardingWindow { RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
+        var window = new OnboardingWindow();
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
         localization.ApplyCulture(culture);
+        var dialogs = new LayoutDialogs();
+        var preferences = new TestSettingsService();
+        using var accounts = new AccountListViewModel(Moq.Mock.Of<IAccountManager>(), Moq.Mock.Of<IAccountTotpService>(),
+            Moq.Mock.Of<IAsyncClipboardService>(), Moq.Mock.Of<IAccountQrCodeService>(),
+            Moq.Mock.Of<IAvaloniaQrImageFactory>(), dialogs, localization, settingsService: preferences);
+        using var shell = CreateStoreShell(accounts, localization, dialogs, preferences,
+            TOTP.Avalonia.Desktop.Startup.AvaloniaStartupOutcome.ReadyForPasswordSetup);
+        await shell.InitializeAsync();
+        Assert.True(shell.IsOnboardingVisible);
+        if (dark) shell.OnboardingDarkTheme = true;
+        else shell.OnboardingLightTheme = true;
+        shell.OnboardingShowNextToken = true;
+        window.DataContext = shell;
         try
         {
             window.Show();
             window.MinWidth = Math.Min(window.MinWidth, width);
             window.Width = width;
             window.Height = height;
-            var art = Named<Grid>(window, "OnboardingAppearancePreview");
-            art.Classes.Add("current");
-            Named<StackPanel>(window, "OnboardingAppearancePage").Classes.Add("current");
+            shell.SelectOnboardingStepCommand.Execute(3);
+            var art = Named<Grid>(window, "OnboardingArtworkLayer");
             var card = Named<Border>(window, "OnboardingAccountCard");
             var layout = Assert.IsType<Grid>(card.Child);
             var account = Named<AccountRow>(window, "OnboardingPreviewAccount");
@@ -3225,19 +3239,40 @@ public sealed partial class MainWindowSmokeTests
             var ring = Named<CountdownRing>(window, "OnboardingPreviewCountdown");
             var code = Named<TextBlock>(window, "OnboardingPreviewCode");
             var scroller = Named<ScrollViewer>(window, "OnboardingBodyScroll");
+            var backdrop = Named<Image>(window, "OnboardingAppearanceBackdrop");
+            var compactOption = Named<RadioButton>(window, "OnboardingCompactOption");
+            var comfortableOption = Named<RadioButton>(window, "OnboardingComfortableOption");
             foreach (var compact in new[] { true, false })
             {
-                layout.Classes.Set("compact", compact);
+                var selected = compact ? compactOption : comfortableOption;
+                var unselected = compact ? comfortableOption : compactOption;
+                selected.IsChecked = true;
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                Assert.True(card.IsEffectivelyVisible && account.Bounds.Width > 0);
+                Assert.Equal(compact, shell.OnboardingCompact);
+                Assert.True(card.IsEffectivelyVisible);
+                Assert.True(account.Bounds.Width >= 60, $"The account label has only {account.Bounds.Width} pixels in the {card.Bounds.Width}-pixel card (compact: {compact}).");
+                Assert.Equal(new PixelSize(960, 690), Assert.IsType<Bitmap>(backdrop.Source).PixelSize);
+                Assert.Equal(artworkBelowOptions ? 1 : 0, Grid.GetRow(art));
+                Assert.Equal(artworkBelowOptions ? 0 : 1, Grid.GetColumn(art));
+                if (artworkBelowOptions)
+                {
+                    card.BringIntoView();
+                    window.UpdateLayout();
+                    var cardLocation = card.TranslatePoint(default, scroller)!.Value;
+                    Assert.InRange(cardLocation.Y, -1, scroller.Viewport.Height - card.Bounds.Height + 1);
+                }
+                Assert.Contains(selected.GetVisualDescendants().OfType<SymbolIcon>(),
+                    icon => icon.Kind == SymbolIconKind.Check && icon.IsEffectivelyVisible);
+                Assert.Contains(unselected.GetVisualDescendants().OfType<SymbolIcon>(),
+                    icon => icon.Kind == (compact ? SymbolIconKind.Layers : SymbolIconKind.Folder) && icon.IsEffectivelyVisible);
                 Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
                 var codeLocation = code.TranslatePoint(default, layout)!.Value;
                 Assert.True(codeLocation.X + code.Bounds.Width <= layout.Bounds.Width + 1);
                 Assert.Equal("738 265", code.Text);
                 Assert.Equal(8, ring.Value);
-                Assert.Equal(compact ? 34 : 52, timer.Bounds.Width);
-                Assert.Equal(localization.GetString(AvaloniaStringKeys.DesktopOnboardingSampleAccount), account.PrimaryText);
+                Assert.Equal(compact ? 34 : width >= 920 ? 76 : 52, timer.Bounds.Width);
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.OnboardingSampleAccount), account.PrimaryText);
                 Assert.Equal("demo@example.test", account.AccountName);
                 Assert.Equal(localization.GetString(AvaloniaStringKeys.DesktopOnboardingComfortable),
                     AutomationProperties.GetName(Named<RadioButton>(window, "OnboardingComfortableOption")));
@@ -3246,6 +3281,14 @@ public sealed partial class MainWindowSmokeTests
                     window.ActualThemeVariant, out var favoriteBrush));
                 Assert.Same(favoriteBrush, favorite.Fill);
                 Assert.Equal(!compact, codeLocation.Y >= account.Bounds.Bottom);
+                if (!compact && width == 1080 && Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
+                {
+                    Directory.CreateDirectory(directory);
+                    using var frame = window.CaptureRenderedFrame();
+                    Assert.NotNull(frame);
+                    var theme = dark ? "dark" : "light";
+                    frame.Save(System.IO.Path.Combine(directory, $"desktop-appearance-{theme}.png"), new PngBitmapEncoderOptions());
+                }
             }
         }
         finally { window.Close(); }
@@ -3278,8 +3321,8 @@ public sealed partial class MainWindowSmokeTests
             var labels = groups.GetVisualDescendants().OfType<TextBlock>()
                 .Where(text => text.Classes.Contains("onboarding-feature-title")).ToArray();
             var keys = new[] { AvaloniaStringKeys.FavoriteAccounts, AvaloniaStringKeys.DesktopOnboardingWork,
-                AvaloniaStringKeys.DesktopOnboardingPersonal, AvaloniaStringKeys.DesktopOnboardingProjects,
-                AvaloniaStringKeys.DesktopOnboardingShared };
+                AvaloniaStringKeys.DesktopOnboardingPersonal, AvaloniaStringKeys.OnboardingSampleProjects,
+                AvaloniaStringKeys.OnboardingSampleShared };
             Assert.Equal(keys.Select(localization.GetString), labels.Select(label => label.Text));
             Assert.All(labels, label =>
             {
@@ -3302,7 +3345,7 @@ public sealed partial class MainWindowSmokeTests
         {
             window.Show();
             window.UpdateLayout();
-            var artwork = new[] { "OnboardingAddAccountsSlide", "OnboardingOrganizeAccountsSlide", "OnboardingSecuritySlide" }
+            var artwork = new[] { "OnboardingAddAccountsSlide", "OnboardingOrganizeAccountsSlide", "OnboardingSecuritySlide", "OnboardingAppearanceBackdrop" }
                 .Select(name => Assert.IsType<Image>(window.FindControl<Image>(name))).ToArray();
             var light = artwork.Select(image => Assert.IsAssignableFrom<IImage>(image.Source)).ToArray();
             window.RequestedThemeVariant = ThemeVariant.Dark;

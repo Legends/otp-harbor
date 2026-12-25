@@ -77,7 +77,7 @@ public sealed partial class NativeStartupSplashTests
                 Assert.IsAssignableFrom<ISolidColorBrush>(surface.Background).Color);
             var qrResult = Assert.Single(surface.GetVisualDescendants().OfType<ImportResultPanel>());
             Assert.DoesNotContain(qrResult.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>(),
-                path => !path.GetVisualAncestors().OfType<SymbolIcon>().Any());
+                path => !path.GetVisualAncestors().Any(ancestor => ancestor is SymbolIcon or ScrollBar));
             var summary = Assert.Single(qrResult.GetVisualDescendants().OfType<Border>(), border => border.Name == "ImportResultSummary");
             Assert.True(summary.TryFindResource("BrushSurfaceAlternate", window.ActualThemeVariant, out var summaryBrush));
             Assert.Same(summaryBrush, summary.Background);
@@ -105,7 +105,7 @@ public sealed partial class NativeStartupSplashTests
                 });
             }
 
-            var close = Assert.Single(surface.GetVisualDescendants().OfType<Button>());
+            var close = Assert.Single(surface.GetVisualDescendants().OfType<Button>(), button => button.Name == "ImportResultCloseButton");
             Assert.Equal(VerticalAlignment.Center, close.VerticalContentAlignment);
             Assert.True(close.Bounds.Height >= 48);
             var y = close.TranslatePoint(default, window)!.Value.Y;

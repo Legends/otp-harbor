@@ -505,8 +505,6 @@
   <data name="DesktopOnboardingOrganizeTitle" xml:space="preserve"><value>Organizing accounts</value></data>
   <data name="DesktopOnboardingWork" xml:space="preserve"><value>Work</value></data>
   <data name="DesktopOnboardingPersonal" xml:space="preserve"><value>Personal</value></data>
-  <data name="DesktopOnboardingProjects" xml:space="preserve"><value>Projects</value></data>
-  <data name="DesktopOnboardingShared" xml:space="preserve"><value>Shared</value></data>
   <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>Security and backups</value></data>
   <data name="DesktopOnboardingSecurityIntro" xml:space="preserve"><value>Protect your accounts with local encryption and recoverable backups.</value></data>
   <data name="DesktopOnboardingPassword" xml:space="preserve"><value>Master password protection</value></data>
@@ -517,7 +515,6 @@
   <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>Compact</value></data>
   <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Comfortable</value></data>
   <data name="DesktopOnboardingSystem" xml:space="preserve"><value>System</value></data>
-  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>Demo account</value></data>
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Continue</value></data>
   <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Continue to vault setup</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>The new vault was created, but the restore did not finish. Use Data &amp; backup in Settings to retry the restore.</value></data>

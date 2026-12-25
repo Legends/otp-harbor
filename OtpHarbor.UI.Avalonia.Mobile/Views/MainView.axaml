@@ -16,6 +16,10 @@
         <SolidColorBrush x:Key="BrushUnlockLogoBackground" Color="White" />
     </UserControl.Resources>
     <UserControl.Styles>
+        <Style Selector="Grid.mobile-dialog > Border">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
         <Style Selector="Border#MobileAppHeader">
             <Setter Property="Padding" Value="20,14" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
@@ -2647,9 +2651,9 @@
 
         <controls:DeferredContent x:Name="DeferredImportFileSummary" IsRequested="{Binding MigrationImport.HasSelectedFile}" IsVisible="{Binding MigrationImport.HasSelectedFile}" Grid.RowSpan="3" ZIndex="100">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
-                <Grid   Background="{DynamicResource BrushOverlayStrong}"
+                <Grid   Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}"
                        IsVisible="{Binding MigrationImport.HasSelectedFile}" Grid.RowSpan="3" Panel.ZIndex="100">
-                    <Border MaxWidth="600" MaxHeight="640" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                    <Border MaxWidth="600" MaxHeight="640" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                             Background="{DynamicResource BrushDialogSurface}" BorderBrush="{DynamicResource BrushBorder}"
                             BorderThickness="1" CornerRadius="5">
                         <controls:ImportFileSummaryPanel DataContext="{Binding MigrationImport}" />
@@ -2667,7 +2671,7 @@
                         <Grid RowDefinitions="*,Auto" RowSpacing="12">
                             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
                                 <StackPanel Spacing="12">
-                                    <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding ImportBackupPasswordTitle}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="heading" Text="{Binding ImportBackupPasswordTitle}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding ImportBackupPasswordHelp}" TextWrapping="Wrap" />
                                     <controls:RevealableSecretInput x:Name="ImportBackupPasswordInput" Text="{Binding ImportPassword, Mode=TwoWay}"
                                         AccessibleName="{Binding ImportBackupPasswordLabel}" PlaceholderText="{Binding ImportBackupPasswordLabel}"
@@ -2694,10 +2698,9 @@
                 <Grid
 
 
-                    Background="{DynamicResource BrushOverlayStrong}" Grid.RowSpan="3" Panel.ZIndex="100">
+                    Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}" Grid.RowSpan="3" Panel.ZIndex="100">
                     <Border
                         MaxWidth="420"
-                        Margin="24"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
                         automation:AutomationProperties.Name="{Binding ImportConfirmationTitle}"
@@ -2707,7 +2710,7 @@
                         CornerRadius="12"
                         Padding="22">
                         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16" MaxHeight="520">
-                            <TextBlock Grid.Row="0" FontSize="20" FontWeight="SemiBold"
+                            <TextBlock Grid.Row="0" Classes="heading"
                                        Text="{Binding ImportConfirmationTitle}" TextWrapping="Wrap" />
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
                                 <TextBlock Text="{Binding ImportConfirmationText}" TextWrapping="Wrap" />
@@ -2729,12 +2732,11 @@
                 <Grid
 
 
-                    Background="{DynamicResource BrushOverlayStrong}"
+                    Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}"
                      IsVisible="{Binding IsQrImportResolutionVisible}" Grid.RowSpan="3" Panel.ZIndex="102">
                     <Border
                         MaxWidth="560"
                         MaxHeight="720"
-                        Margin="12,18"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
                         automation:AutomationProperties.Name="{Binding QrImportReviewTitle}"
@@ -2743,93 +2745,85 @@
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="18">
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
-                            <TextBlock
-                                Grid.Row="0"
-                                FontSize="20"
-                                FontWeight="SemiBold"
-                                Text="{Binding QrImportReviewTitle}" />
-                            <ScrollViewer Grid.Row="1" MaxHeight="140" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-                                <TextBlock FontSize="13" Foreground="{DynamicResource BrushTextSecondary}"
-                                           Text="{Binding QrImportResolutionText}" TextWrapping="Wrap" />
-                            </ScrollViewer>
-                            <Border
-                                Grid.Row="2"
-                                Background="{DynamicResource BrushSurfaceAlternate}"
-                                CornerRadius="8"
-                                IsVisible="{Binding HasQrImportConflicts}"
-                                Padding="10">
-                                <StackPanel Spacing="4">
+                        <Grid RowDefinitions="*,Auto" RowSpacing="12">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="12">
+                                    <TextBlock
+                                        Classes="heading"
+                                        Text="{Binding QrImportReviewTitle}" TextWrapping="Wrap" />
+                                    <TextBlock FontSize="13" Foreground="{DynamicResource BrushTextSecondary}"
+                                                   Text="{Binding QrImportResolutionText}" TextWrapping="Wrap" />
+                                    <Border
+                                        Background="{DynamicResource BrushSurfaceAlternate}"
+                                        CornerRadius="8"
+                                        IsVisible="{Binding HasQrImportConflicts}"
+                                        Padding="10">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="SemiBold"
+                                                Text="{Binding ApplyToAllText}" />
+                                            <RadioButton
+                                                Command="{Binding SkipAllQrConflictsCommand}"
+                                                Content="{Binding SkipAllText}"
+                                                FontSize="12"
+                                                IsChecked="{Binding IsAllQrConflictsSkipped, Mode=OneWay}" />
+                                            <RadioButton
+                                                Command="{Binding ReplaceAllQrConflictsCommand}"
+                                                Content="{Binding OverrideAllText}"
+                                                FontSize="12"
+                                                IsChecked="{Binding IsAllQrConflictsReplaced, Mode=OneWay}" />
+                                            <RadioButton
+                                                Command="{Binding KeepBothAllQrConflictsCommand}"
+                                                Content="{Binding KeepBothAllText}"
+                                                FontSize="12"
+                                                IsChecked="{Binding IsAllQrConflictsKeptBoth, Mode=OneWay}" />
+                                        </StackPanel>
+                                    </Border>
                                     <TextBlock
                                         FontSize="12"
                                         FontWeight="SemiBold"
-                                        Text="{Binding ApplyToAllText}" />
-                                    <RadioButton
-                                        Command="{Binding SkipAllQrConflictsCommand}"
-                                        Content="{Binding SkipAllText}"
-                                        FontSize="12"
-                                        IsChecked="{Binding IsAllQrConflictsSkipped, Mode=OneWay}" />
-                                    <RadioButton
-                                        Command="{Binding ReplaceAllQrConflictsCommand}"
-                                        Content="{Binding OverrideAllText}"
-                                        FontSize="12"
-                                        IsChecked="{Binding IsAllQrConflictsReplaced, Mode=OneWay}" />
-                                    <RadioButton
-                                        Command="{Binding KeepBothAllQrConflictsCommand}"
-                                        Content="{Binding KeepBothAllText}"
-                                        FontSize="12"
-                                        IsChecked="{Binding IsAllQrConflictsKeptBoth, Mode=OneWay}" />
+                                        IsVisible="{Binding HasQrImportConflicts}"
+                                        Text="{Binding QrImportChangedAccountsText}" />
+                                    <ItemsControl ItemsSource="{Binding QrImportConflicts}" IsVisible="{Binding HasQrImportConflicts}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:QrImportConflictItem">
+                                                <Border
+                                                    BorderBrush="{DynamicResource BrushBorder}"
+                                                    BorderThickness="0,0,0,1"
+                                                    Padding="4,10">
+                                                    <StackPanel Spacing="5">
+                                                        <TextBlock
+                                                            FontSize="13"
+                                                            FontWeight="SemiBold"
+                                                            Text="{Binding DisplayName}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            TextWrapping="Wrap" />
+                                                        <TextBlock
+                                                            FontSize="11"
+                                                            Foreground="{DynamicResource BrushAccent}"
+                                                            Text="{Binding ChangedFieldsText}"
+                                                            TextWrapping="Wrap" />
+                                                        <RadioButton
+                                                            automation:AutomationProperties.Name="{Binding SkipAutomationName}"
+                                                            Content="{Binding DataContext.SkipText, ElementName=Root}"
+                                                            IsChecked="{Binding IsSkipSelected, Mode=TwoWay}" />
+                                                        <RadioButton
+                                                            automation:AutomationProperties.Name="{Binding ReplaceAutomationName}"
+                                                            Content="{Binding DataContext.OverrideText, ElementName=Root}"
+                                                            IsChecked="{Binding IsReplaceSelected, Mode=TwoWay}" />
+                                                        <RadioButton
+                                                            automation:AutomationProperties.Name="{Binding KeepBothAutomationName}"
+                                                            Content="{Binding DataContext.KeepBothText, ElementName=Root}"
+                                                            IsChecked="{Binding IsKeepBothSelected, Mode=TwoWay}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
-                            </Border>
-                            <TextBlock
-                                Grid.Row="3"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                IsVisible="{Binding HasQrImportConflicts}"
-                                Text="{Binding QrImportChangedAccountsText}" />
-                            <ScrollViewer
-                                Grid.Row="4"
-                                MaxHeight="320"
-                                IsVisible="{Binding HasQrImportConflicts}"
-                                VerticalScrollBarVisibility="Hidden">
-                                <ItemsControl ItemsSource="{Binding QrImportConflicts}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:QrImportConflictItem">
-                                            <Border
-                                                BorderBrush="{DynamicResource BrushBorder}"
-                                                BorderThickness="0,0,0,1"
-                                                Padding="4,10">
-                                                <StackPanel Spacing="5">
-                                                    <TextBlock
-                                                        FontSize="13"
-                                                        FontWeight="SemiBold"
-                                                        Text="{Binding DisplayName}"
-                                                        TextTrimming="CharacterEllipsis"
-                                                        TextWrapping="Wrap" />
-                                                    <TextBlock
-                                                        FontSize="11"
-                                                        Foreground="{DynamicResource BrushAccent}"
-                                                        Text="{Binding ChangedFieldsText}"
-                                                        TextWrapping="Wrap" />
-                                                    <RadioButton
-                                                        automation:AutomationProperties.Name="{Binding SkipAutomationName}"
-                                                        Content="{Binding DataContext.SkipText, ElementName=Root}"
-                                                        IsChecked="{Binding IsSkipSelected, Mode=TwoWay}" />
-                                                    <RadioButton
-                                                        automation:AutomationProperties.Name="{Binding ReplaceAutomationName}"
-                                                        Content="{Binding DataContext.OverrideText, ElementName=Root}"
-                                                        IsChecked="{Binding IsReplaceSelected, Mode=TwoWay}" />
-                                                    <RadioButton
-                                                        automation:AutomationProperties.Name="{Binding KeepBothAutomationName}"
-                                                        Content="{Binding DataContext.KeepBothText, ElementName=Root}"
-                                                        IsChecked="{Binding IsKeepBothSelected, Mode=TwoWay}" />
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
                             </ScrollViewer>
-                            <StackPanel Grid.Row="5" Spacing="8">
+                            <StackPanel Grid.Row="1" Spacing="8">
                                 <Button
                                     Classes="wide primary"
                                     Command="{Binding ConfirmQrImportResolutionCommand}"
@@ -2847,9 +2841,9 @@
 
         <controls:FadingDeferredContent x:Name="DeferredImportResult" IsRequested="{Binding IsImportResultVisible}" Grid.RowSpan="3" ZIndex="151">
             <DataTemplate x:DataType="vm:MobileShellViewModel">
-                <Grid Background="{DynamicResource BrushOverlayStrong}">
+                <Grid Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}">
                     <Border x:Name="ImportResultDialogSurface"
-                            MaxWidth="520" Margin="18" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            MaxWidth="520" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                             automation:AutomationProperties.Name="{Binding ImportResult.Title}"
                             Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}"
                             BorderThickness="1" CornerRadius="20" BoxShadow="{DynamicResource ElevationCard}" ClipToBounds="True">
@@ -2866,12 +2860,11 @@
                 <Grid
 
 
-                    Background="{DynamicResource BrushOverlayStrong}"
+                    Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}"
                      IsVisible="{Binding IsBackupConflictResolutionVisible}" Grid.RowSpan="3" Panel.ZIndex="100">
                     <Border
                         MaxWidth="560"
                         MaxHeight="720"
-                        Margin="18"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
                         automation:AutomationProperties.Name="{Binding BackupConflictResolutionTitle}"
@@ -2880,120 +2873,113 @@
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="18">
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
-                            <TextBlock
-                                Grid.Row="0"
-                                FontSize="20"
-                                FontWeight="SemiBold"
-                                Text="{Binding BackupConflictResolutionTitle}" />
-                            <ScrollViewer Grid.Row="1" MaxHeight="140" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-                                <TextBlock FontSize="13" Foreground="{DynamicResource BrushTextSecondary}"
-                                           Text="{Binding BackupConflictResolutionText}" TextWrapping="Wrap" />
-                            </ScrollViewer>
-                            <Border
-                                Grid.Row="2"
-                                Background="{DynamicResource BrushSurfaceAlternate}"
-                                CornerRadius="8"
-                                Padding="10">
-                                <StackPanel Spacing="4">
+                        <Grid RowDefinitions="*,Auto" RowSpacing="12">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="12">
                                     <TextBlock
-                                        FontSize="12"
-                                        FontWeight="SemiBold"
-                                        Text="{Binding ApplyToAllText}" />
-                                    <RadioButton
-                                        automation:AutomationProperties.Name="{Binding SkipAllText}"
-                                        Command="{Binding SkipAllBackupConflictsCommand}"
-                                        Content="{Binding SkipAllText}"
-                                        FontSize="12"
-                                        IsChecked="{Binding IsAllBackupConflictsSkipped, Mode=OneWay}" />
-                                    <RadioButton
-                                        automation:AutomationProperties.Name="{Binding OverrideAllText}"
-                                        Command="{Binding ReplaceAllBackupConflictsCommand}"
-                                        Content="{Binding OverrideAllText}"
-                                        FontSize="12"
-                                        IsChecked="{Binding IsAllBackupConflictsReplaced, Mode=OneWay}" />
+                                        Classes="heading"
+                                        Text="{Binding BackupConflictResolutionTitle}" TextWrapping="Wrap" />
+                                    <TextBlock FontSize="13" Foreground="{DynamicResource BrushTextSecondary}"
+                                                   Text="{Binding BackupConflictResolutionText}" TextWrapping="Wrap" />
+                                    <Border
+                                        Background="{DynamicResource BrushSurfaceAlternate}"
+                                        CornerRadius="8"
+                                        Padding="10">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="SemiBold"
+                                                Text="{Binding ApplyToAllText}" />
+                                            <RadioButton
+                                                automation:AutomationProperties.Name="{Binding SkipAllText}"
+                                                Command="{Binding SkipAllBackupConflictsCommand}"
+                                                Content="{Binding SkipAllText}"
+                                                FontSize="12"
+                                                IsChecked="{Binding IsAllBackupConflictsSkipped, Mode=OneWay}" />
+                                            <RadioButton
+                                                automation:AutomationProperties.Name="{Binding OverrideAllText}"
+                                                Command="{Binding ReplaceAllBackupConflictsCommand}"
+                                                Content="{Binding OverrideAllText}"
+                                                FontSize="12"
+                                                IsChecked="{Binding IsAllBackupConflictsReplaced, Mode=OneWay}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Grid
+                                        ColumnDefinitions="*,84,92"
+                                        Margin="4,0"
+                                        ColumnSpacing="2">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding ConflictAccountText}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Center"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding SkipText}" />
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Center"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding OverrideText}" />
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding BackupImportConflicts}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:BackupImportConflictItem">
+                                                <Border
+                                                    BorderBrush="{DynamicResource BrushBorder}"
+                                                    BorderThickness="0,0,0,1">
+                                                    <Grid
+                                                        MinHeight="88"
+                                                        ColumnDefinitions="*,84,92"
+                                                        ColumnSpacing="2">
+                                                        <StackPanel
+                                                            Margin="4,9"
+                                                            VerticalAlignment="Center"
+                                                            Spacing="3">
+                                                            <TextBlock
+                                                                FontSize="13"
+                                                                FontWeight="SemiBold"
+                                                                MaxLines="2"
+                                                                Text="{Binding CurrentDisplayName}"
+                                                                TextTrimming="CharacterEllipsis"
+                                                                TextWrapping="Wrap" />
+                                                            <TextBlock
+                                                                FontSize="12"
+                                                                Foreground="{DynamicResource BrushTextSecondary}"
+                                                                MaxLines="2"
+                                                                Text="{Binding BackupDisplayName}"
+                                                                TextTrimming="CharacterEllipsis"
+                                                                TextWrapping="Wrap" />
+                                                            <TextBlock
+                                                                FontSize="11"
+                                                                Foreground="{DynamicResource BrushAccent}"
+                                                                Text="{Binding ChangedFieldsText}"
+                                                                TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                        <RadioButton
+                                                            Grid.Column="1"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            automation:AutomationProperties.Name="{Binding KeepAutomationName}"
+                                                            IsChecked="{Binding IsSkipSelected, Mode=TwoWay}" />
+                                                        <RadioButton
+                                                            Grid.Column="2"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            automation:AutomationProperties.Name="{Binding RestoreAutomationName}"
+                                                            IsChecked="{Binding IsReplaceSelected, Mode=TwoWay}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
-                            </Border>
-                            <Grid
-                                Grid.Row="3"
-                                ColumnDefinitions="*,84,92"
-                                Margin="4,0"
-                                ColumnSpacing="2">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    Text="{Binding ConflictAccountText}" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Center"
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    Text="{Binding SkipText}" />
-                                <TextBlock
-                                    Grid.Column="2"
-                                    HorizontalAlignment="Center"
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    Text="{Binding OverrideText}" />
-                            </Grid>
-                            <ScrollViewer
-                                Grid.Row="4"
-                                MaxHeight="320"
-                                VerticalScrollBarVisibility="Hidden">
-                                <ItemsControl ItemsSource="{Binding BackupImportConflicts}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:BackupImportConflictItem">
-                                            <Border
-                                                BorderBrush="{DynamicResource BrushBorder}"
-                                                BorderThickness="0,0,0,1">
-                                                <Grid
-                                                    MinHeight="88"
-                                                    ColumnDefinitions="*,84,92"
-                                                    ColumnSpacing="2">
-                                                    <StackPanel
-                                                        Margin="4,9"
-                                                        VerticalAlignment="Center"
-                                                        Spacing="3">
-                                                        <TextBlock
-                                                            FontSize="13"
-                                                            FontWeight="SemiBold"
-                                                            MaxLines="2"
-                                                            Text="{Binding CurrentDisplayName}"
-                                                            TextTrimming="CharacterEllipsis"
-                                                            TextWrapping="Wrap" />
-                                                        <TextBlock
-                                                            FontSize="12"
-                                                            Foreground="{DynamicResource BrushTextSecondary}"
-                                                            MaxLines="2"
-                                                            Text="{Binding BackupDisplayName}"
-                                                            TextTrimming="CharacterEllipsis"
-                                                            TextWrapping="Wrap" />
-                                                        <TextBlock
-                                                            FontSize="11"
-                                                            Foreground="{DynamicResource BrushAccent}"
-                                                            Text="{Binding ChangedFieldsText}"
-                                                            TextWrapping="Wrap" />
-                                                    </StackPanel>
-                                                    <RadioButton
-                                                        Grid.Column="1"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        automation:AutomationProperties.Name="{Binding KeepAutomationName}"
-                                                        IsChecked="{Binding IsSkipSelected, Mode=TwoWay}" />
-                                                    <RadioButton
-                                                        Grid.Column="2"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        automation:AutomationProperties.Name="{Binding RestoreAutomationName}"
-                                                        IsChecked="{Binding IsReplaceSelected, Mode=TwoWay}" />
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
                             </ScrollViewer>
-                            <Grid Grid.Row="5" ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
                                 <Button
                                     Grid.Column="0"
                                     Classes="wide secondary"
@@ -3017,13 +3003,12 @@
                     x:Name="AccountBrandIconPickerModalOverlay"
 
 
-                    Background="{DynamicResource BrushOverlayStrong}"
+                    Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}"
                      IsVisible="{Binding IsAccountBrandIconPickerVisible}" Grid.RowSpan="3" Panel.ZIndex="104">
                     <Border
                         x:Name="AccountBrandIconPickerSurface"
                         MaxWidth="520"
                         MaxHeight="620"
-                        Margin="12,24"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Top"
                         automation:AutomationProperties.Name="{Binding BrandIconText}"
@@ -3036,9 +3021,8 @@
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <TextBlock
                                     VerticalAlignment="Center"
-                                    FontSize="20"
-                                    FontWeight="SemiBold"
-                                    Text="{Binding BrandIconText}" />
+                                    Classes="heading"
+                                    Text="{Binding BrandIconText}" TextWrapping="Wrap" />
                                 <Button
                                     Grid.Column="1"
                                     Width="48"
@@ -3047,7 +3031,7 @@
                                     automation:AutomationProperties.Name="{Binding CancelText}"
                                     Command="{Binding CloseAccountBrandIconPickerCommand}"
                                     ToolTip.Tip="{Binding CancelText}">
-                                    <controls:SymbolIcon IconSize="20" Kind="Close" />
+                                    <controls:SymbolIcon IconSize="{DynamicResource FontSizeHeading}" Kind="Close" />
                                 </Button>
                             </Grid>
                             <Grid
@@ -3163,11 +3147,10 @@
                     x:Name="AccountEditorExitModalOverlay"
 
 
-                    Background="{DynamicResource BrushOverlayStrong}"
+                    Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}"
                      IsVisible="{Binding IsAccountEditorExitConfirmationVisible}" Grid.RowSpan="3" Panel.ZIndex="103">
                     <Border
                         MaxWidth="420"
-                        Margin="24"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
                         automation:AutomationProperties.Name="{Binding UnsavedAccountChangesTitleText}"
@@ -3176,27 +3159,28 @@
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="22">
-                        <StackPanel Spacing="14">
-                            <TextBlock
-                                FontSize="20"
-                                FontWeight="SemiBold"
-                                Text="{Binding UnsavedAccountChangesTitleText}" />
-                            <TextBlock
-                                Text="{Binding UnsavedAccountChangesPromptText}"
-                                TextWrapping="Wrap" />
-                            <Button
-                                Classes="wide primary"
-                                Command="{Binding SaveAccountAndNavigateBackCommand}"
-                                Content="{Binding SaveText}" />
-                            <Button
-                                Classes="wide secondary"
-                                Command="{Binding DiscardAccountChangesCommand}"
-                                Content="{Binding DiscardChangesText}" />
-                            <Button
-                                Classes="wide secondary"
-                                Command="{Binding CancelAccountNavigationCommand}"
-                                Content="{Binding CancelText}" />
-                        </StackPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="14">
+                                <TextBlock
+                                    Classes="heading"
+                                    Text="{Binding UnsavedAccountChangesTitleText}" TextWrapping="Wrap" />
+                                <TextBlock
+                                    Text="{Binding UnsavedAccountChangesPromptText}"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    Classes="wide primary"
+                                    Command="{Binding SaveAccountAndNavigateBackCommand}"
+                                    Content="{Binding SaveText}" />
+                                <Button
+                                    Classes="wide secondary"
+                                    Command="{Binding DiscardAccountChangesCommand}"
+                                    Content="{Binding DiscardChangesText}" />
+                                <Button
+                                    Classes="wide secondary"
+                                    Command="{Binding CancelAccountNavigationCommand}"
+                                    Content="{Binding CancelText}" />
+                            </StackPanel>
+                        </ScrollViewer>
                     </Border>
                 </Grid>
             </DataTemplate>
@@ -3208,36 +3192,36 @@
                     x:Name="GroupDeleteModalOverlay"
 
 
-                    Background="{DynamicResource BrushOverlayStrong}"
+                    Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}"
                      IsVisible="{Binding IsDeleteGroupConfirmationVisible}" Grid.RowSpan="3" Panel.ZIndex="102">
                     <Border
                         MaxWidth="420"
-                        Margin="24"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
                         automation:AutomationProperties.Name="{Binding DeleteGroupText}"
                         Background="{DynamicResource BrushSurface}"
                         CornerRadius="12"
                         Padding="22">
-                        <StackPanel Spacing="16">
-                            <TextBlock
-                                FontSize="20"
-                                FontWeight="SemiBold"
-                                Text="{Binding DeleteGroupText}" />
-                            <TextBlock Text="{Binding GroupDeletePrompt}" TextWrapping="Wrap" />
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                                <Button
-                                    Grid.Column="0"
-                                    Classes="wide secondary"
-                                    Command="{Binding CancelDeleteGroupCommand}"
-                                    Content="{Binding CancelText}" />
-                                <Button
-                                    Grid.Column="1"
-                                    Classes="wide danger"
-                                    Command="{Binding ConfirmDeleteGroupCommand}"
-                                    Content="{Binding DeleteText}" />
-                            </Grid>
-                        </StackPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="16">
+                                <TextBlock
+                                    Classes="heading"
+                                    Text="{Binding DeleteGroupText}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding GroupDeletePrompt}" TextWrapping="Wrap" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <Button
+                                        Grid.Column="0"
+                                        Classes="wide secondary"
+                                        Command="{Binding CancelDeleteGroupCommand}"
+                                        Content="{Binding CancelText}" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Classes="wide danger"
+                                        Command="{Binding ConfirmDeleteGroupCommand}"
+                                        Content="{Binding DeleteText}" />
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Border>
                 </Grid>
             </DataTemplate>
@@ -3248,11 +3232,10 @@
                 <Grid
 
 
-                    Background="{DynamicResource BrushOverlayStrong}"
+                    Classes="mobile-dialog" ColumnDefinitions="*,18*,*" RowDefinitions="*,18*,*" Background="{DynamicResource BrushOverlayStrong}"
                      IsVisible="{Binding IsSharedDeleteConfirmationVisible}" Grid.RowSpan="3" Panel.ZIndex="101">
                     <Border
                         MaxWidth="420"
-                        Margin="24"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
                         automation:AutomationProperties.Name="{Binding DeleteConfirmTitle}"
@@ -3261,27 +3244,28 @@
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="22">
-                        <StackPanel Spacing="16">
-                            <TextBlock
-                                FontSize="20"
-                                FontWeight="SemiBold"
-                                Text="{Binding DeleteConfirmTitle}" />
-                            <TextBlock
-                                Text="{Binding DeletePrompt}"
-                                TextWrapping="Wrap" />
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                                <Button
-                                    Grid.Column="0"
-                                    Classes="wide secondary"
-                                    Command="{Binding CancelDeleteCommand}"
-                                    Content="{Binding CancelText}" />
-                                <Button
-                                    Grid.Column="1"
-                                    Classes="wide danger"
-                                    Command="{Binding ConfirmDeleteCommand}"
-                                    Content="{Binding DeleteConfirmationActionText}" />
-                            </Grid>
-                        </StackPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="16">
+                                <TextBlock
+                                    Classes="heading"
+                                    Text="{Binding DeleteConfirmTitle}" TextWrapping="Wrap" />
+                                <TextBlock
+                                    Text="{Binding DeletePrompt}"
+                                    TextWrapping="Wrap" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <Button
+                                        Grid.Column="0"
+                                        Classes="wide secondary"
+                                        Command="{Binding CancelDeleteCommand}"
+                                        Content="{Binding CancelText}" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Classes="wide danger"
+                                        Command="{Binding ConfirmDeleteCommand}"
+                                        Content="{Binding DeleteConfirmationActionText}" />
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Border>
                 </Grid>
             </DataTemplate>

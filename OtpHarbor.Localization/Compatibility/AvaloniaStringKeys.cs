@@ -172,8 +172,8 @@ public static class AvaloniaStringKeys
     public const string DesktopOnboardingOrganizeTitle = nameof(DesktopOnboardingOrganizeTitle);
     public const string DesktopOnboardingWork = nameof(DesktopOnboardingWork);
     public const string DesktopOnboardingPersonal = nameof(DesktopOnboardingPersonal);
-    public const string DesktopOnboardingProjects = nameof(DesktopOnboardingProjects);
-    public const string DesktopOnboardingShared = nameof(DesktopOnboardingShared);
+    public const string OnboardingSampleProjects = global::TOTP.Localization.CommonStringKeys.OnboardingSampleProjects;
+    public const string OnboardingSampleShared = global::TOTP.Localization.CommonStringKeys.OnboardingSampleShared;
     public const string DesktopOnboardingSecurityTitle = nameof(DesktopOnboardingSecurityTitle);
     public const string DesktopOnboardingSecurityIntro = nameof(DesktopOnboardingSecurityIntro);
     public const string DesktopOnboardingPassword = nameof(DesktopOnboardingPassword);
@@ -184,7 +184,7 @@ public static class AvaloniaStringKeys
     public const string DesktopOnboardingCompactOption = nameof(DesktopOnboardingCompactOption);
     public const string DesktopOnboardingComfortable = nameof(DesktopOnboardingComfortable);
     public const string DesktopOnboardingSystem = nameof(DesktopOnboardingSystem);
-    public const string DesktopOnboardingSampleAccount = nameof(DesktopOnboardingSampleAccount);
+    public const string OnboardingSampleAccount = global::TOTP.Localization.CommonStringKeys.OnboardingSampleAccount;
     public const string DesktopOnboardingContinue = nameof(DesktopOnboardingContinue);
     public const string DesktopOnboardingFinish = nameof(DesktopOnboardingFinish);
     public const string InitialRestoreTitle = global::TOTP.Localization.CommonStringKeys.InitialRestoreTitle;
@@ -1440,8 +1440,8 @@ public static class AvaloniaStringKeys
         DesktopOnboardingOrganizeTitle,
         DesktopOnboardingWork,
         DesktopOnboardingPersonal,
-        DesktopOnboardingProjects,
-        DesktopOnboardingShared,
+        OnboardingSampleProjects,
+        OnboardingSampleShared,
         DesktopOnboardingSecurityTitle,
         DesktopOnboardingSecurityIntro,
         DesktopOnboardingPassword,
@@ -1452,7 +1452,7 @@ public static class AvaloniaStringKeys
         DesktopOnboardingCompactOption,
         DesktopOnboardingComfortable,
         DesktopOnboardingSystem,
-        DesktopOnboardingSampleAccount,
+        OnboardingSampleAccount,
         DesktopOnboardingContinue,
         DesktopOnboardingFinish,
         InitialRestoreTitle,

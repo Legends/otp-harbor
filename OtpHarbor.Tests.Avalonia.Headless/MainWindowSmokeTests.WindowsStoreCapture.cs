@@ -94,13 +94,14 @@ public sealed partial class MainWindowSmokeTests
     }
 
     private static MainWindowViewModel CreateStoreShell(AccountListViewModel accounts,
-        IAvaloniaLocalizationService localization, LayoutDialogs dialogs, TestSettingsService preferences)
+        IAvaloniaLocalizationService localization, LayoutDialogs dialogs, TestSettingsService preferences,
+        AvaloniaStartupOutcome startupOutcome = AvaloniaStartupOutcome.ReadyUnlocked)
     {
         var authorization = new LayoutAuthorization();
         var validation = new PasswordValidationService();
         var startup = new Mock<IAvaloniaStartupCoordinator>();
         startup.Setup(service => service.InitializeAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(AvaloniaStartupOutcome.ReadyUnlocked);
+            .ReturnsAsync(startupOutcome);
         var picker = Mock.Of<IAvaloniaFilePicker>();
         return new MainWindowViewModel(startup.Object, authorization,
             new PasswordUnlockViewModel(authorization, localization),

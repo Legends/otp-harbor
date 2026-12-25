@@ -56,7 +56,7 @@
         </Style>
     </Window.Styles>
     <Border x:Name="DeleteAccountDialogFrame" Classes="desktop-dialog-outline" Classes.account-delete="{Binding HasAccount}" Padding="22">
-        <Grid Classes="dialog-content" RowDefinitions="Auto,Auto">
+        <Grid Classes="dialog-content" RowDefinitions="*,Auto">
             <ScrollViewer x:Name="DialogContentScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <Panel>
                     <StackPanel Spacing="14" IsVisible="{Binding !HasAccount}">

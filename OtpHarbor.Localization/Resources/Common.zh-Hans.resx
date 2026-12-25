@@ -380,6 +380,9 @@
   <data name="OnboardingMoveAccountsTitle" xml:space="preserve"><value>安全迁移账户</value></data>
   <data name="OnboardingNext" xml:space="preserve"><value>下一步</value></data>
   <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>将账户分组，以便快速找到所需账户。</value></data>
+  <data name="OnboardingSampleProjects" xml:space="preserve"><value>项目</value></data>
+  <data name="OnboardingSampleShared" xml:space="preserve"><value>共享</value></data>
+  <data name="OnboardingSampleAccount" xml:space="preserve"><value>示例账户</value></data>
   <data name="OnboardingOrganizeAccountsTitle" xml:space="preserve"><value>用分组和收藏整理账户</value></data>
   <data name="OnboardingQuickUnlockDescription" xml:space="preserve"><value>在设备支持时，可以通过生物识别快速解锁。您仍可使用主密码恢复访问。</value></data>
   <data name="OnboardingQuickUnlockTitle" xml:space="preserve"><value>设置快速解锁</value></data>

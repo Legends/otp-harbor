@@ -335,6 +335,9 @@
   <data name="OnboardingMoveAccountsTitle" xml:space="preserve"><value>Transferir cuentas de forma segura</value></data>
   <data name="OnboardingNext" xml:space="preserve"><value>Siguiente</value></data>
   <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Agrupa tus cuentas para encontrarlas con más facilidad.</value></data>
+  <data name="OnboardingSampleProjects" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="OnboardingSampleShared" xml:space="preserve"><value>Compartido</value></data>
+  <data name="OnboardingSampleAccount" xml:space="preserve"><value>Cuenta de ejemplo</value></data>
   <data name="OnboardingOrganizeAccountsTitle" xml:space="preserve"><value>Organizar con grupos y favoritos</value></data>
   <data name="OnboardingQuickUnlockDescription" xml:space="preserve"><value>Usa el desbloqueo biométrico de la plataforma cuando esté disponible. Tu contraseña maestra seguirá siendo el método de recuperación.</value></data>
   <data name="OnboardingQuickUnlockTitle" xml:space="preserve"><value>Configurar desbloqueo rápido</value></data>

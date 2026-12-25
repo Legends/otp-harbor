@@ -203,10 +203,29 @@
                     </Border>
                     <TextBlock FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding AppTitle}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <ComboBox x:Name="OnboardingLanguagePicker" Grid.Column="1" MinHeight="44" MaxWidth="148"
-                          VerticalContentAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding !IsBusy}"
+                <ComboBox x:Name="OnboardingLanguagePicker" Grid.Column="1" MinHeight="44" MinWidth="76"
+                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                          VerticalAlignment="Center" IsEnabled="{Binding !IsBusy}"
                           ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
-                          automation:AutomationProperties.Name="{Binding LanguageText}" />
+                          automation:AutomationProperties.Name="{Binding LanguageText}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MobileLanguageOption">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" MinHeight="44"
+                                  automation:AutomationProperties.Name="{Binding DisplayName}">
+                                <controls:LanguageFlagImage Width="32" Height="24" Stretch="Uniform"
+                                    VerticalAlignment="Center" CultureName="{Binding CultureName}" />
+                                <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                    <ComboBox.SelectionBoxItemTemplate>
+                        <DataTemplate x:DataType="vm:MobileLanguageOption">
+                            <controls:LanguageFlagImage Width="32" Height="24" Stretch="Uniform"
+                                CultureName="{Binding CultureName}" ToolTip.Tip="{Binding DisplayName}"
+                                automation:AutomationProperties.Name="{Binding DisplayName}" />
+                        </DataTemplate>
+                    </ComboBox.SelectionBoxItemTemplate>
+                </ComboBox>
             </Grid>
             <Grid x:Name="OnboardingSteps" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
                 <RadioButton Classes="onboarding-step-action mobile-step" GroupName="MobileOnboardingSteps"
@@ -347,11 +366,12 @@
                             <Border x:Name="OnboardingPreviewBrand" Width="36" Height="36"
                                 CornerRadius="18" Background="{DynamicResource OnboardingBadge}"
                                 VerticalAlignment="Center">
-                                <controls:SymbolIcon Kind="Code" Classes="feature-icon" IconSize="21" />
+                                <controls:SymbolIcon Kind="People" Classes="feature-icon" IconSize="21" />
                             </Border>
                             <StackPanel x:Name="OnboardingPreviewIdentity" Grid.Column="1" Spacing="1" Margin="0,6"
                                 VerticalAlignment="Center">
-                                <TextBlock Text="GitHub" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="OnboardingPreviewAccountTitle" Text="{Binding OnboardingSampleAccountText}"
+                                    FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <TextBlock Text="demo@example.invalid" FontSize="14" TextTrimming="CharacterEllipsis"
                                     Foreground="{DynamicResource BrushAccountName}" />
                             </StackPanel>
