@@ -102,6 +102,7 @@ public sealed partial class MainWindowViewModelTests
                 Assert.Equal(catalog.Get(AvaloniaStringKeys.RestoreBackup, culture), request.ConfirmText);
                 if (request.RequireConfirmation)
                 {
+                    Assert.False(request.IsBackupUnlock);
                     Assert.Equal(catalog.Get(AvaloniaStringKeys.InitialRestoreNewPasswordHelp, culture), request.Message);
                     Assert.NotNull(await request.ValidateAsync(backupPassword, token));
                     if (scenario == "cancel-new-password") return null;
@@ -110,6 +111,8 @@ public sealed partial class MainWindowViewModelTests
                     return replacementPassword;
                 }
 
+                Assert.True(request.IsBackupUnlock);
+                Assert.Equal(catalog.Get(FileImportStringKeys.BackupPasswordTitle, culture), request.Title);
                 Assert.Equal(catalog.Get(AvaloniaStringKeys.InitialRestoreExportPasswordHelp, culture), request.Message);
                 if (scenario == "cancel-backup-password") return null;
                 if (scenario == "wrong-password")
@@ -139,7 +142,7 @@ public sealed partial class MainWindowViewModelTests
                 return scenario == "cancel-duplicate-review" ? null : review.CreateResolution();
             });
         string? skippedDetails = null;
-        dialogs.Setup(service => service.ShowImportResultAsync(It.IsAny<ImportResultPresentation>(), It.IsAny<CancellationToken>()))
+        dialogs.Setup(service => service.ShowInitialRestoreResultAsync(It.IsAny<ImportResultPresentation>(), It.IsAny<CancellationToken>()))
             .Callback<ImportResultPresentation, CancellationToken>((result, _) => skippedDetails = result.SkippedDetails)
             .Returns(Task.CompletedTask);
         var preferences = new AppSettings();
@@ -169,6 +172,8 @@ public sealed partial class MainWindowViewModelTests
         if (scenario == "restore-failed")
             Assert.Equal(catalog.Get(AvaloniaStringKeys.InitialRestoreIncomplete, culture), model.StatusText);
         dialogs.Verify(service => service.ConfirmAsync(It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        dialogs.Verify(service => service.ShowInitialRestoreResultAsync(It.IsAny<ImportResultPresentation>(), It.IsAny<CancellationToken>()),
+            shouldCommit && scenario != "restore-failed" ? Times.Once() : Times.Never());
         dialogs.Verify(service => service.ReviewImportAsync(It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()),
             hasDuplicate ? Times.Once() : Times.Never());
         if (hasDuplicate && shouldCommit)

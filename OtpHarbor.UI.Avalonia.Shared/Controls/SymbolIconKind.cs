@@ -57,5 +57,7 @@ public enum SymbolIconKind
     People,
     EqualsSign,
     SkipForward,
-    Document
+    Document,
+    Bookmark,
+    BranchArrows
 }

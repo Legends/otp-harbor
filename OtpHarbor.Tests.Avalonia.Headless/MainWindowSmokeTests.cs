@@ -46,13 +46,20 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(380, 540, "en", false)]
     [InlineData(380, 540, "de", true)]
     [InlineData(380, 490, "en", false)]
+    [InlineData(380, 490, "de", false, 2.5)]
+    [InlineData(380, 490, "fr", false, 2.5)]
+    [InlineData(360, 490, "es", true, 2.5)]
+    [InlineData(380, 490, "zh-Hans", true, 2.5)]
     [InlineData(360, 440, "de", true)]
     [InlineData(360, 440, "fr", false)]
     [InlineData(360, 440, "es", true)]
     [InlineData(360, 390, "fr", false)]
     [InlineData(360, 320, "de", true)]
     [InlineData(860, 600, "en", false)]
-    public async Task VaultSetup_FitsMainWindowWithoutScrolling(int width, int height, string culture, bool dark)
+    [InlineData(540, 720, "en", false)]
+    [InlineData(560, 720, "de", true)]
+    public async Task VaultSetup_KeepsAllContentReachableAcrossWindowSizes(
+        int width, int height, string culture, bool dark, double scale = 1)
     {
         var window = new MainWindow
         {
@@ -65,6 +72,7 @@ public sealed partial class MainWindowSmokeTests
             var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
             localization.ApplyCulture(culture);
             window.Show();
+            if (scale != 1) window.SetRenderScaling(scale);
             window.MinHeight = Math.Min(window.MinHeight, height);
             window.Width = width;
             window.Height = height;
@@ -93,9 +101,15 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(expectedSize, new Size(window.Width, window.Height));
             Assert.Equal(expectedSize, window.ClientSize);
             Assert.Equal(startupContent.Bounds.Size, setup.Bounds.Size);
-            Assert.DoesNotContain(setup.GetVisualDescendants().OfType<ScrollViewer>(),
-                scroll => scroll.FindAncestorOfType<TextBox>() is null);
-            Assert.Equal(setup.Bounds.Height > 295, header.IsEffectivelyVisible);
+            var scroll = Named<ScrollViewer>(setup, "VaultSetupScroll");
+            Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 1);
+            Assert.DoesNotContain(scroll.GetVisualDescendants().OfType<ScrollBar>(),
+                scrollbar => scrollbar.Orientation == Orientation.Vertical && scrollbar.IsEffectivelyVisible);
+            if (height >= 490)
+                Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 1,
+                    $"Setup content height {scroll.Extent.Height} exceeds viewport height {scroll.Viewport.Height}.");
+            if (height <= 320) Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
+            AssertFits(header);
             Assert.True(form.IsEffectivelyVisible);
             Assert.Contains(header.GetVisualDescendants().OfType<TextBlock>(),
                 text => text.Text == localization.GetString(AvaloniaStringKeys.VaultSetupHeading));
@@ -104,7 +118,6 @@ public sealed partial class MainWindowSmokeTests
             Assert.Contains(form.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == warning && text.IsEffectivelyVisible);
             Assert.Same(card, form.Parent);
             Assert.Equal(new CornerRadius(14), card.CornerRadius);
-            AssertFits(card);
             var create = Named<Button>(form, "CreateProtectedVaultButton");
             Assert.Same(passwordSetup.ConfigureCommand, create.Command);
             Assert.True(create.IsDefault);
@@ -114,7 +127,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.All(inputs, input =>
             {
                 AssertFits(input);
-                Assert.InRange(input.Bounds.Height, 32, 40);
+                Assert.InRange(input.Bounds.Height, 40, 45);
                 Assert.Equal(help, input.HelpText);
             });
             inputs[0].FocusInput();
@@ -131,22 +144,15 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(localization.GetString(AvaloniaStringKeys.InitialRestoreTitle),
                 AutomationProperties.GetName(restore));
             Assert.Equal(card.Bounds.Width, restore.Bounds.Width, 1);
-            var advice = Assert.Single(setup.GetVisualDescendants().OfType<TextBlock>(), text =>
+            Assert.DoesNotContain(setup.GetVisualDescendants().OfType<TextBlock>(), text =>
                 text.Text == localization.GetString(AvaloniaStringKeys.SetupBackupAdvice));
-            if (setup.Bounds.Height > 295) AssertFits(advice);
-            else Assert.False(advice.IsEffectivelyVisible);
-
-            if (setup.Bounds.Height > 425)
-            {
-                var body = Assert.IsType<Grid>(card.Parent);
-                var adviceRow = advice.FindAncestorOfType<Grid>()!;
-                var adviceBottom = adviceRow.TranslatePoint(new Point(0, adviceRow.Bounds.Height), body)!.Value.Y;
-                Assert.True(card.Bounds.Top > 0);
-                Assert.Equal(body.Bounds.Height, adviceBottom, 1);
-            }
+            var heading = Assert.Single(header.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text == localization.GetString(AvaloniaStringKeys.VaultSetupHeading));
+            Assert.Equal(setup.Bounds.Height <= 590 ? 21 : 27, heading.FontSize);
 
             foreach (var button in new[] { create, restore })
             {
+                AssertFits(button);
                 AssertCentered(button);
                 var buttonCenter = new Point(button.Bounds.Width / 2, button.Bounds.Height / 2);
                 window.MouseMove(button.TranslatePoint(buttonCenter, window)!.Value);
@@ -163,6 +169,8 @@ public sealed partial class MainWindowSmokeTests
             {
                 window.MouseMove(new Point(1, 1));
                 inputs[0].FocusInput();
+                scroll.ScrollToHome();
+                window.UpdateLayout();
                 Directory.CreateDirectory(directory);
                 using var frame = window.CaptureRenderedFrame();
                 Assert.NotNull(frame);
@@ -175,7 +183,6 @@ public sealed partial class MainWindowSmokeTests
             Assert.NotEmpty(passwordSetup.Message);
             AssertFits(Assert.Single(form.GetVisualDescendants().OfType<ValidationMessage>()));
             AssertFits(restore);
-            if (setup.Bounds.Height > 295) AssertFits(advice);
             setup.IsVisible = false;
             window.UpdateLayout();
             Assert.Equal(expectedSize, new Size(window.Width, window.Height));
@@ -183,9 +190,11 @@ public sealed partial class MainWindowSmokeTests
             void AssertFits(Control control)
             {
                 Assert.True(control.IsEffectivelyVisible && control.Bounds.Height > 0);
-                var location = control.TranslatePoint(default, setup)!.Value;
-                Assert.InRange(location.X, -1, setup.Bounds.Width - control.Bounds.Width + 1);
-                Assert.InRange(location.Y, -1, setup.Bounds.Height - control.Bounds.Height + 1);
+                control.BringIntoView();
+                window.UpdateLayout();
+                var location = control.TranslatePoint(default, scroll)!.Value;
+                Assert.InRange(location.X, -1, scroll.Viewport.Width - control.Bounds.Width + 1);
+                Assert.InRange(location.Y, -1, scroll.Viewport.Height - control.Bounds.Height + 1);
             }
 
             void AssertCentered(Button button)
@@ -2192,7 +2201,7 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaFact]
-    public void ActionDialogs_MatchTitlelessWpfPromptChrome()
+    public void StandardActionDialogs_HaveNoVisibleTitleBar()
     {
         Window[] windows =
         [
@@ -2208,7 +2217,8 @@ public sealed partial class MainWindowSmokeTests
                 window.Show();
 
                 Assert.Equal(WindowDecorations.None, window.WindowDecorations);
-                Assert.Empty(window.GetVisualDescendants().OfType<ProductTitleBar>());
+                Assert.DoesNotContain(window.GetVisualDescendants().OfType<ProductTitleBar>(),
+                    titleBar => titleBar.IsEffectivelyVisible);
             }
         }
         finally

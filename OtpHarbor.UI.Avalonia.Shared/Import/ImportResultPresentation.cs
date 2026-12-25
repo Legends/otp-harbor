@@ -60,6 +60,8 @@ public sealed class ImportResultPresentation(
     public string Subtitle => localize(Warning ? CommonStringKeys.ImportResultFailures
         : Success ? CommonStringKeys.ImportResultSaved : CommonStringKeys.ImportResultNoChanges);
 
+    public string DesktopSubtitle => NextBatchText ?? Subtitle;
+
     public string CloseText => localize(CommonStringKeys.Close);
 
     public string SkippedDetails { get; } = string.Join(Environment.NewLine, new[]
@@ -88,4 +90,14 @@ public sealed class ImportResultPresentation(
         new(localize(key), count.ToString("N0", culture), icon, success && count > 0, warning && count > 0);
 }
 
-public sealed record ImportResultMetric(string Label, string Count, SymbolIconKind Icon, bool Success, bool Warning);
+public sealed record ImportResultMetric(string Label, string Count, SymbolIconKind Icon, bool Success, bool Warning)
+{
+    public SymbolIconKind DesktopIcon => Icon switch
+    {
+        SymbolIconKind.Edit => SymbolIconKind.Refresh,
+        SymbolIconKind.Copy => SymbolIconKind.Bookmark,
+        SymbolIconKind.EqualsSign => SymbolIconKind.Edit,
+        SymbolIconKind.SkipForward => SymbolIconKind.BranchArrows,
+        _ => Icon
+    };
+}

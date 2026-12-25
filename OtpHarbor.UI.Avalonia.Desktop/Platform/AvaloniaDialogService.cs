@@ -1,7 +1,12 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Media;
 using Avalonia.Threading;
 using TOTP.Avalonia.Desktop.Dialogs;
 using TOTP.Avalonia.Desktop.Presentation.Dialogs;
 using TOTP.Avalonia.Shared.Import;
+using TOTP.Avalonia.Shared.Styles;
 
 namespace TOTP.Avalonia.Desktop.Platform;
 
@@ -11,19 +16,27 @@ public sealed class AvaloniaDialogService(
 {
     private readonly SemaphoreSlim _dialogGate = new(1, 1);
 
-    public async Task ShowImportResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default)
+    public Task ShowImportResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default) =>
+        ShowImportResultAsync(result, fitToMainWindow: false, cancellationToken);
+
+    public Task ShowInitialRestoreResultAsync(ImportResultPresentation result, CancellationToken cancellationToken = default) =>
+        ShowImportResultAsync(result, fitToMainWindow: true, cancellationToken);
+
+    private async Task ShowImportResultAsync(ImportResultPresentation result, bool fitToMainWindow, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);
         await _dialogGate.WaitAsync(cancellationToken);
         try
         {
-            var owner = windows.GetRequiredDialogOwner();
+            var owner = fitToMainWindow ? windows.GetRequiredMainWindow() : windows.GetRequiredDialogOwner();
             var dialog = new ImportResultWindow { DataContext = result };
-            dialog.FitToOwner(owner);
+            dialog.FitToScreen(owner);
+            if (fitToMainWindow) dialog.FitToOwner(owner);
             using var ownership = windows.RegisterOwnedDialog(dialog);
             using var activity = activityMonitor.Attach(dialog);
             using var cancellation = cancellationToken.Register(() => Dispatcher.UIThread.Post(dialog.Close));
             cancellationToken.ThrowIfCancellationRequested();
+            using var backdrop = BlurDialogOwner(owner);
             await dialog.ShowDialog(owner);
         }
         finally
@@ -180,6 +193,7 @@ public sealed class AvaloniaDialogService(
             using var activity = activityMonitor.Attach(dialog);
             using var cancellation = cancellationToken.Register(
                 () => Dispatcher.UIThread.Post(() => dialog.Close(false)));
+            using var backdrop = request.IsBackupUnlock ? BlurDialogOwner(owner) : null;
 
             try
             {
@@ -204,6 +218,11 @@ public sealed class AvaloniaDialogService(
             _dialogGate.Release();
         }
     }
+
+    private static IDisposable? BlurDialogOwner(Window owner) =>
+        owner.ActualThemeVariant != AvaloniaThemeVariants.HighContrast && owner.Content is Visual content
+            ? content.SetValue(Visual.EffectProperty, new BlurEffect { Radius = 5 }, BindingPriority.Animation)
+            : null;
 
     public async Task<ChoiceDialogResult> ChooseAsync(
         ChoiceDialogRequest request,

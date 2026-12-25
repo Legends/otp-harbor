@@ -997,7 +997,7 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
             {
                 validated = await request.TryReadAsync(candidate, validationToken);
                 return validated.IsSuccess ? null : Localized(AvaloniaStringKeys.BackupWrongPasswordOrModified);
-            }), token);
+            }, IsBackupUnlock: true), token);
         try
         {
             token.ThrowIfCancellationRequested();
@@ -1113,14 +1113,17 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
                 newAccountCount)) + review;
     }
 
-    private async Task ShowCompletedImportAsync(AccountImportOutcome outcome, CancellationToken token)
+    private async Task ShowCompletedImportAsync(AccountImportOutcome outcome, CancellationToken token, bool isInitialRestore = false)
     {
         EndImportProgress();
         try
         {
-            await _dialogs.ShowImportResultAsync(new ImportResultPresentation(
+            var result = new ImportResultPresentation(
                 ImportResultSummary.FromAccounts(outcome), _localization.GetString,
-                LocalizationCulture.Resolve(_localization.CurrentLanguage?.CultureName)), token);
+                LocalizationCulture.Resolve(_localization.CurrentLanguage?.CultureName));
+            await (isInitialRestore
+                ? _dialogs.ShowInitialRestoreResultAsync(result, token)
+                : _dialogs.ShowImportResultAsync(result, token));
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception)

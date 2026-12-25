@@ -6,26 +6,63 @@
     xmlns:automation="using:Avalonia.Automation"
     xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
     Height="34">
+    <UserControl.Styles>
+        <Style Selector="Border#TitleBarSurface">
+            <Setter Property="Background" Value="{DynamicResource BrushTitleBarBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushTitleBarBorder}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="0,0,4,0" />
+        </Style>
+        <Style Selector="Image#TitleBarLogo">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="12,0,9,0" />
+        </Style>
+        <Style Selector="TextBlock#TitleBarCaption">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector=":is(UserControl).backup-unlock-chrome Border#TitleBarSurface">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0,0,12,0" />
+        </Style>
+        <Style Selector=":is(UserControl).backup-unlock-chrome Image#TitleBarLogo">
+            <Setter Property="Width" Value="23" />
+            <Setter Property="Height" Value="23" />
+            <Setter Property="Margin" Value="23,0,12,0" />
+        </Style>
+        <Style Selector=":is(UserControl).backup-unlock-chrome TextBlock#TitleBarCaption">
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+        <Style Selector=":is(UserControl).backup-unlock-chrome Button.titlebar-close">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Path#TitleBarCloseGlyph">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Stretch" Value="None" />
+        </Style>
+        <Style Selector=":is(UserControl).backup-unlock-chrome Path#TitleBarCloseGlyph">
+            <Setter Property="Width" Value="15" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Stretch" Value="Uniform" />
+        </Style>
+    </UserControl.Styles>
     <Border
-        x:Name="TitleBarSurface"
-        Background="{DynamicResource BrushTitleBarBackground}"
-        BorderBrush="{DynamicResource BrushTitleBarBorder}"
-        BorderThickness="0,0,0,1"
-        Padding="0,0,4,0">
+        x:Name="TitleBarSurface">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto">
             <Border Background="Transparent" PointerPressed="MoveWindow">
                 <Grid ColumnDefinitions="Auto,*">
                     <Image
-                        Width="20"
-                        Height="20"
-                        Margin="12,0,9,0"
+                        x:Name="TitleBarLogo"
                         VerticalAlignment="Center"
                         IsVisible="{Binding ShowIcon, ElementName=Root}"
                         Source="/Assets/Icons/app-1024.png" />
                     <Border Grid.Column="1" Padding="{Binding TitlePadding, ElementName=Root}">
                         <TextBlock
+                            x:Name="TitleBarCaption"
                             VerticalAlignment="Center"
-                            FontSize="13"
                             FontWeight="SemiBold"
                             Foreground="{DynamicResource BrushTitleBarForeground}"
                             Text="{Binding Title, ElementName=Root}"
@@ -67,14 +104,12 @@
                 Classes="titlebar-control titlebar-close"
                 Click="CloseWindow">
                 <Path
-                    Width="12"
-                    Height="13"
+                    x:Name="TitleBarCloseGlyph"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Data="M 1,1.5 L 11,11.5 M 11,1.5 L 1,11.5"
                     Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                    StrokeThickness="1.4"
-                    Stretch="None" />
+                    StrokeThickness="1.4" />
             </Button>
         </Grid>
     </Border>

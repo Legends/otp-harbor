@@ -167,5 +167,6 @@ public sealed partial class MainWindowSmokeTests
         public Task<ChoiceDialogResult> ChooseAsync(ChoiceDialogRequest request, CancellationToken token = default) => throw new NotSupportedException();
         public Task ShowMessageAsync(MessageDialogRequest request, CancellationToken token = default) => throw new NotSupportedException();
         public Task ShowImportResultAsync(ImportResultPresentation result, CancellationToken token = default) => throw new NotSupportedException();
+        public Task ShowInitialRestoreResultAsync(ImportResultPresentation result, CancellationToken token = default) => throw new NotSupportedException();
     }
 }

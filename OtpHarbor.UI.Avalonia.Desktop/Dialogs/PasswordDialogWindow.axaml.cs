@@ -9,7 +9,7 @@ public partial class PasswordDialogWindow : Window
     public PasswordDialogWindow()
     {
         InitializeComponent();
-        DesktopWindowFrame.Attach(this, PasswordDialogFrame);
+        DesktopWindowFrame.Attach(this, PasswordDialogFrame, PasswordDialogSurface);
     }
 
     protected override void OnOpened(EventArgs e)

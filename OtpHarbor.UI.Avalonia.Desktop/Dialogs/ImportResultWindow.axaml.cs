@@ -1,44 +1,47 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using TOTP.Avalonia.Desktop.Controls;
 using TOTP.Avalonia.Desktop.Presentation;
 
 namespace TOTP.Avalonia.Desktop.Dialogs;
 
 public partial class ImportResultWindow : Window
 {
-    private const double OwnerSizeRatio = 0.8;
+    private const double ScreenHorizontalMargin = 24;
+    private const double OwnerWidthRatio = 0.9;
 
     public ImportResultWindow()
     {
         InitializeComponent();
-        ResultPanel.CloseCommand = new AsyncCommand(() =>
+        DesktopWindowFrame.Attach(this, ResultFrame, ResultSurface);
+        ImportResultCloseButton.Command = new AsyncCommand(() =>
         {
             Close();
             return Task.CompletedTask;
         }, () => true);
     }
 
+    internal void FitToScreen(Window owner)
+    {
+        var screen = owner.Screens.ScreenFromWindow(owner) ?? owner.Screens.Primary;
+        if (screen is null) return;
+
+        LimitWidth(Math.Floor(screen.WorkingArea.Width / owner.RenderScaling - ScreenHorizontalMargin));
+    }
+
     internal void FitToOwner(Window owner)
     {
-        var preferredWidth = Width;
-        var preferredMinWidth = MinWidth;
-        var preferredMaxHeight = MaxHeight;
-        ApplyOwnerSize();
-        Opened += (_, _) => owner.SizeChanged += OnOwnerSizeChanged;
-        Closed += (_, _) => owner.SizeChanged -= OnOwnerSizeChanged;
+        var maximumWidthInPixels = Math.Floor(owner.ClientSize.Width * owner.RenderScaling * OwnerWidthRatio);
+        LimitWidth(maximumWidthInPixels / owner.RenderScaling);
+        MaxHeight = Math.Min(MaxHeight, owner.ClientSize.Height);
+    }
 
-        void OnOwnerSizeChanged(object? sender, SizeChangedEventArgs args) => ApplyOwnerSize();
-
-        void ApplyOwnerSize()
-        {
-            var size = owner.ClientSize;
-            if (size.Width <= 0 || size.Height <= 0) return;
-
-            var width = Math.Min(preferredWidth, size.Width * OwnerSizeRatio);
-            MinWidth = Math.Min(preferredMinWidth, width);
-            Width = width;
-            MaxHeight = Math.Min(preferredMaxHeight, size.Height * OwnerSizeRatio);
-        }
+    private void LimitWidth(double availableWidth)
+    {
+        var maximumWidth = Math.Min(MaxWidth, Math.Max(1, availableWidth));
+        MinWidth = Math.Min(MinWidth, maximumWidth);
+        MaxWidth = maximumWidth;
+        Width = Math.Min(Width, maximumWidth);
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
