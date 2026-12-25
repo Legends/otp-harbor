@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -85,7 +86,10 @@ public sealed class PasswordDialogWindowTests
     [AvaloniaTheory]
     [InlineData(328, 380, "fr", false)]
     [InlineData(360, 230, "de", true)]
+    [InlineData(416, 460, "es", true)]
+    [InlineData(360, 380, "zh-Hans", false)]
     [InlineData(520, 460, "en", false)]
+    [InlineData(520, 460, "de", false)]
     [InlineData(520, 460, "de", true)]
     public async Task BackupUnlock_ShowsLocalizedRestorePromptAndKeepsActionsReachable(
         int width, int height, string culture, bool dark)
@@ -98,10 +102,13 @@ public sealed class PasswordDialogWindowTests
         var request = new PasswordDialogRequest(
             title, description, Text(AvaloniaStringKeys.RestoreBackup), Text(AvaloniaStringKeys.Cancel),
             required, Text(AvaloniaStringKeys.BackupValidationFailed), IsBackupUnlock: true);
+        var previousEffect = new BlurEffect { Radius = 1 };
+        var ownerContent = new Border { Effect = previousEffect };
         var owner = new Window
         {
             Width = width + 32,
             Height = height + 32,
+            Content = ownerContent,
             RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
         };
         var windows = new AvaloniaWindowCoordinator();
@@ -114,6 +121,8 @@ public sealed class PasswordDialogWindowTests
             owner.Show();
             var showing = dialogs.PromptForPasswordAsync(request, TestContext.Current.CancellationToken);
             dialog = Assert.IsType<PasswordDialogWindow>(windows.CurrentActivationTarget);
+            Assert.IsType<BlurEffect>(ownerContent.Effect);
+            Assert.NotSame(previousEffect, ownerContent.Effect);
             dialog.RequestedThemeVariant = owner.RequestedThemeVariant;
             new AvaloniaLocalizationService(dialog.Resources, catalog).ApplyCulture(culture);
             Dispatcher.UIThread.RunJobs();
@@ -123,8 +132,14 @@ public sealed class PasswordDialogWindowTests
             var model = Assert.IsType<PasswordDialogViewModel>(dialog.DataContext);
 
             var titleBar = dialog.FindControl<ProductTitleBar>("BackupDialogTitleBar")!;
-            var icon = dialog.FindControl<Border>("BackupDialogIcon")!;
+            var icon = dialog.FindControl<TemplatedControl>("BackupDialogIcon")!;
             Assert.True(titleBar.IsEffectivelyVisible && icon.IsEffectivelyVisible);
+            Assert.Equal(width <= 380 ? 48 : width <= 470 ? 72 : 104, icon.Bounds.Width);
+            var titleSurface = titleBar.FindControl<Border>("TitleBarSurface")!;
+            var titleBackground = Assert.IsAssignableFrom<ISolidColorBrush>(titleSurface.Background);
+            Assert.Equal(0, titleBackground.Color.A);
+            var themeSurface = Assert.IsAssignableFrom<ILinearGradientBrush>(Assert.IsType<Border>(dialog.Content).Background);
+            Assert.Equal(Color.Parse(dark ? "#142136" : "#FBFDFF"), themeSurface.GradientStops[1].Color);
             Assert.Equal(Text(AvaloniaStringKeys.AppTitle), titleBar.Title);
             Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == title);
             Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == description);
@@ -138,21 +153,33 @@ public sealed class PasswordDialogWindowTests
             var scroll = Assert.Single(dialog.GetVisualDescendants().OfType<ScrollViewer>(),
                 viewer => viewer.Content is StackPanel);
             Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 1);
+            Assert.Equal(ScrollBarVisibility.Hidden, scroll.VerticalScrollBarVisibility);
             Assert.Equal(height <= 230, scroll.Extent.Height > scroll.Viewport.Height + 1);
+            if (width == 520) Assert.InRange(dialog.ClientSize.Height, 1, 360);
 
             if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
             {
                 Directory.CreateDirectory(directory);
                 using var frame = dialog.CaptureRenderedFrame();
                 Assert.NotNull(frame);
-                frame.Save(System.IO.Path.Combine(directory, $"backup-unlock-{width}-{height}-{culture}.png"),
+                var theme = dark ? "dark" : "light";
+                frame.Save(System.IO.Path.Combine(directory, $"backup-unlock-{width}-{height}-{culture}-{theme}.png"),
                     new PngBitmapEncoderOptions());
             }
 
             var actions = dialog.GetVisualDescendants().OfType<Button>().Where(button => button.IsCancel || button.IsDefault);
             foreach (var button in actions)
             {
-                var label = Assert.IsType<TextBlock>(button.Content);
+                var content = Assert.IsAssignableFrom<Control>(button.Content);
+                var label = button.IsDefault
+                    ? Assert.Single(content.GetVisualDescendants().OfType<TextBlock>())
+                    : Assert.IsType<TextBlock>(content);
+                if (button.IsDefault)
+                {
+                    var restoreIcon = Assert.Single(content.GetVisualDescendants().OfType<SymbolIcon>());
+                    Assert.True(restoreIcon.IsEffectivelyVisible);
+                    Assert.Equal(SymbolIconKind.BackupRestore, restoreIcon.Kind);
+                }
                 Assert.Equal(Text(button.IsDefault ? AvaloniaStringKeys.RestoreBackup : AvaloniaStringKeys.Cancel), label.Text);
                 button.BringIntoView();
                 dialog.UpdateLayout();
@@ -173,8 +200,8 @@ public sealed class PasswordDialogWindowTests
                 {
                     dialog.UpdateLayout();
                     Assert.Equal(VerticalAlignment.Center, button.VerticalContentAlignment);
-                    var top = label.TranslatePoint(default, button)!.Value.Y;
-                    Assert.Equal((button.Bounds.Height - label.Bounds.Height) / 2, top, tolerance: 1.0);
+                    var top = content.TranslatePoint(default, button)!.Value.Y;
+                    Assert.Equal((button.Bounds.Height - content.Bounds.Height) / 2, top, tolerance: 1.0);
                 }
             }
 
@@ -187,6 +214,7 @@ public sealed class PasswordDialogWindowTests
             Dispatcher.UIThread.RunJobs();
             Assert.False(dialog.IsVisible);
             Assert.Null(await showing);
+            Assert.Same(previousEffect, ownerContent.Effect);
         }
         finally
         {

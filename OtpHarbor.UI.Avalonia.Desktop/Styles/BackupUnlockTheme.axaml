@@ -1,0 +1,87 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
+                    xmlns:sharedStyles="using:TOTP.Avalonia.Shared.Styles">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <LinearGradientBrush x:Key="BackupUnlockSurface" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#E4EFFF" />
+                <GradientStop Offset="0.42" Color="#FBFDFF" />
+                <GradientStop Offset="1" Color="#EDF5FE" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="BackupUnlockOutline" Color="#8CAAD8" />
+            <LinearGradientBrush x:Key="BackupUnlockWave" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#CCDFFF" />
+                <GradientStop Offset="1" Color="#E4DFFD" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="BackupUnlockInput" Color="#F5F9FF" />
+            <SolidColorBrush x:Key="BackupUnlockCancel" Color="#EDF3FC" />
+            <SolidColorBrush x:Key="BackupUnlockHalo" Color="#A8BDED" />
+            <SolidColorBrush x:Key="BackupUnlockHaloAccent" Color="#92C9F5" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <LinearGradientBrush x:Key="BackupUnlockSurface" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#30466A" />
+                <GradientStop Offset="0.23" Color="#142136" />
+                <GradientStop Offset="0.76" Color="#131E31" />
+                <GradientStop Offset="1" Color="#193656" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="BackupUnlockOutline" Color="#788FC7" />
+            <LinearGradientBrush x:Key="BackupUnlockWave" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#173D76" />
+                <GradientStop Offset="0.6" Color="#343782" />
+                <GradientStop Offset="1" Color="#20294A" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="BackupUnlockInput" Color="#192740" />
+            <SolidColorBrush x:Key="BackupUnlockCancel" Color="#24344F" />
+            <SolidColorBrush x:Key="BackupUnlockHalo" Color="#274A99" />
+            <SolidColorBrush x:Key="BackupUnlockHaloAccent" Color="#1F5CAA" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static sharedStyles:AvaloniaThemeVariants.HighContrast}">
+            <SolidColorBrush x:Key="BackupUnlockSurface" Color="Black" />
+            <SolidColorBrush x:Key="BackupUnlockOutline" Color="White" />
+            <SolidColorBrush x:Key="BackupUnlockWave" Color="Transparent" />
+            <SolidColorBrush x:Key="BackupUnlockInput" Color="Black" />
+            <SolidColorBrush x:Key="BackupUnlockCancel" Color="Black" />
+            <SolidColorBrush x:Key="BackupUnlockHalo" Color="Transparent" />
+            <SolidColorBrush x:Key="BackupUnlockHaloAccent" Color="Transparent" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <ControlTemplate x:Key="BackupUnlockArtwork">
+        <Viewbox>
+            <Canvas Width="144" Height="140">
+                <Ellipse Canvas.Left="1" Canvas.Top="43" Width="108" Height="91"
+                         Fill="{DynamicResource BackupUnlockHalo}" Opacity="0.50" />
+                <Ellipse Canvas.Left="30" Canvas.Top="4" Width="104" Height="102"
+                         Fill="{DynamicResource BackupUnlockHaloAccent}" Opacity="0.40" />
+                <Path Data="M36,14 H81 Q87,14 91,19 L111,39 Q114,42 114,48 V109 Q114,124 99,124 H36 Q23,124 23,111 V27 Q23,14 36,14 Z"
+                      Stroke="#91BCFA" StrokeThickness="2">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Offset="0" Color="#78A7EF" />
+                            <GradientStop Offset="0.45" Color="#426CBC" />
+                            <GradientStop Offset="1" Color="#193765" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+                <Path Data="M85,15 V36 Q85,42 91,42 H112 Z" Fill="#84AEF2" Stroke="#A9CDFB" StrokeThickness="1.5" />
+                <Path Data="M54,66 V61 A13,13 0 0 1 80,61 V66" Stroke="#C5E0FF" StrokeThickness="4" />
+                <Rectangle Canvas.Left="48" Canvas.Top="65" Width="38" Height="28" RadiusX="5" RadiusY="5"
+                           Fill="#83AEEF" Stroke="#B8D7FF" StrokeThickness="1.5" />
+                <Path Data="M65,81 A4.3,4.3 0 1 1 70,81 L71,87 H64 Z" Fill="#23467F" />
+                <Path Data="M111,77 C117,80 128,85 138,87 L138,101 C138,118 129,130 111,138 C93,130 84,118 84,101 L84,87 C94,85 105,80 111,77 Z"
+                      Stroke="#62DCFF" StrokeThickness="2.5">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="70%,100%">
+                            <GradientStop Offset="0" Color="#278CE0" />
+                            <GradientStop Offset="1" Color="#083D87" />
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+                <shared:SymbolIcon Canvas.Left="95" Canvas.Top="91" Kind="BackupRestore"
+                                   IconSize="32" Foreground="#A1F1FF" />
+            </Canvas>
+        </Viewbox>
+    </ControlTemplate>
+</ResourceDictionary>

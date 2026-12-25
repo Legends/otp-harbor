@@ -1,7 +1,11 @@
+using Avalonia;
+using Avalonia.Data;
+using Avalonia.Media;
 using Avalonia.Threading;
 using TOTP.Avalonia.Desktop.Dialogs;
 using TOTP.Avalonia.Desktop.Presentation.Dialogs;
 using TOTP.Avalonia.Shared.Import;
+using TOTP.Avalonia.Shared.Styles;
 
 namespace TOTP.Avalonia.Desktop.Platform;
 
@@ -180,6 +184,11 @@ public sealed class AvaloniaDialogService(
             using var activity = activityMonitor.Attach(dialog);
             using var cancellation = cancellationToken.Register(
                 () => Dispatcher.UIThread.Post(() => dialog.Close(false)));
+            using var backdrop = request.IsBackupUnlock
+                && owner.ActualThemeVariant != AvaloniaThemeVariants.HighContrast
+                && owner.Content is Visual ownerContent
+                ? ownerContent.SetValue(Visual.EffectProperty, new BlurEffect { Radius = 5 }, BindingPriority.Animation)
+                : null;
 
             try
             {
