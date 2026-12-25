@@ -26,17 +26,19 @@ public sealed class ImportResultWindowTests
     [AvaloniaTheory]
     [InlineData(360, 320, "de", true)]
     [InlineData(360, 320, "es", false)]
-    [InlineData(360, 320, "fr", false)]
+    [InlineData(360, 320, "fr", false, false, false, 1, 344)]
     [InlineData(360, 320, "zh-Hans", true)]
-    [InlineData(380, 490, "en", false)]
+    [InlineData(380, 490, "en", false, false, true, 2.5)]
+    [InlineData(380, 490, "de", true, false, true, 2.5)]
     [InlineData(900, 760, "fr", false)]
-    [InlineData(420, 320, "de", true, true)]
+    [InlineData(420, 320, "de", true, true, false, 1, 416)]
     [InlineData(900, 760, "de", true, false, true)]
     [InlineData(900, 760, "de", false, false, true)]
     [InlineData(360, 190, "de", true)]
     [InlineData(900, 190, "de", true)]
     public async Task DesktopImportResult_ShowsFullSummaryAndCloseWithoutScrolling(
-        int width, int height, string locale, bool dark, bool qrBatch = false, bool success = false)
+        int width, int height, string locale, bool dark, bool qrBatch = false, bool success = false,
+        double scale = 1, int? availableWidth = null)
     {
         var culture = CultureInfo.GetCultureInfo(locale);
         var catalog = new LocalizationCatalog();
@@ -60,24 +62,44 @@ public sealed class ImportResultWindowTests
         try
         {
             owner.Show();
+            if (availableWidth is { } limit)
+            {
+                var screen = owner.Screens.ScreenFromWindow(owner)!;
+                owner.SetRenderScaling(screen.WorkingArea.Width / (limit + 24d));
+            }
+            else if (scale != 1)
+            {
+                owner.SetRenderScaling(scale);
+            }
             var showing = dialogs.ShowImportResultAsync(result, TestContext.Current.CancellationToken);
             Dispatcher.UIThread.RunJobs();
             dialog = Assert.IsType<ImportResultWindow>(windows.CurrentActivationTarget);
             Assert.IsType<BlurEffect>(ownerContent.Effect);
             Assert.NotSame(originalEffect, ownerContent.Effect);
             dialog.RequestedThemeVariant = theme;
+            if (scale != 1) dialog.SetRenderScaling(scale);
             dialog.UpdateLayout();
-            AssertProportionalWidth(dialog, owner);
-            if (height >= 320)
-                Assert.InRange(dialog.ClientSize.Height, 48, owner.ClientSize.Height + 1);
-            else
-                Assert.True(dialog.ClientSize.Height > owner.ClientSize.Height * 0.8);
+            var expectedWidth = availableWidth ?? 568;
+            Assert.Equal(expectedWidth, dialog.ClientSize.Width, tolerance: 1.0);
             var metrics = Assert.Single(dialog.GetVisualDescendants().OfType<UniformGrid>());
-            Assert.Equal(3, metrics.Columns);
+            Assert.Equal(expectedWidth <= 360 ? 2 : 3, metrics.Columns);
             Assert.Equal(6, metrics.Children.Count);
             Assert.Equal(success ? new[] { "42", "0", "0", "0", "1", "0" } : new[] { "12", "3", "2", "4", "5", "1" },
                 metrics.Children.Select(cell => cell.GetVisualDescendants().OfType<TextBlock>().Last().Text));
-            Assert.All(metrics.Children, cell => Assert.True(Assert.Single(cell.GetVisualDescendants().OfType<SymbolIcon>()).IsEffectivelyVisible));
+            Assert.Equal(new[]
+            {
+                SymbolIconKind.Add, SymbolIconKind.Refresh, SymbolIconKind.Bookmark,
+                SymbolIconKind.Edit, SymbolIconKind.BranchArrows, SymbolIconKind.Warning
+            }, metrics.Children.Select(card => AssertIconPadding(card, expectedWidth)));
+            if (success && locale == "de" && expectedWidth == 568)
+            {
+                Assert.All(metrics.Children, card =>
+                {
+                    var label = Assert.Single(card.GetVisualDescendants().OfType<TextBlock>(),
+                        text => text.Classes.Contains("result-metric-label"));
+                    Assert.Single(label.TextLayout.TextLines);
+                });
+            }
             Assert.Equal(success ? SymbolIconKind.Check : SymbolIconKind.Warning,
                 dialog.FindControl<SymbolIcon>("ImportResultStatusIcon")!.Kind);
             Assert.Empty(dialog.GetVisualDescendants().OfType<ScrollViewer>());
@@ -107,7 +129,7 @@ public sealed class ImportResultWindowTests
             owner.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             dialog.UpdateLayout();
-            AssertProportionalWidth(dialog, owner);
+            Assert.Equal(expectedWidth, dialog.ClientSize.Width, tolerance: 1.0);
             AssertContentFits(dialog, metrics, close);
             close.Command!.Execute(null);
             await showing;
@@ -174,9 +196,25 @@ public sealed class ImportResultWindowTests
         Assert.InRange(origin.Y, -1, container.Bounds.Height - control.Bounds.Height + 1);
     }
 
-    private static void AssertProportionalWidth(Window dialog, Window owner)
+    private static SymbolIconKind AssertIconPadding(Control card, double dialogWidth)
     {
-        Assert.InRange(dialog.ClientSize.Width, Math.Min(520, owner.ClientSize.Width * 0.8) - 1,
-            owner.ClientSize.Width * 0.8 + 1);
+        var tile = Assert.Single(card.GetVisualDescendants().OfType<Grid>(),
+            grid => grid.Classes.Contains("result-card-icon"));
+        var icon = Assert.Single(tile.GetVisualDescendants().OfType<SymbolIcon>());
+        Assert.True(icon.IsEffectivelyVisible);
+        var origin = icon.TranslatePoint(default, tile)!.Value;
+        var minimumIconPadding = dialogWidth > 530 ? 8 : 4;
+        Assert.InRange(origin.X, minimumIconPadding, tile.Bounds.Width - icon.Bounds.Width - minimumIconPadding);
+        Assert.InRange(origin.Y, minimumIconPadding, tile.Bounds.Height - icon.Bounds.Height - minimumIconPadding);
+        var cardInset = tile.TranslatePoint(default, card)!.Value.X;
+        Assert.True(cardInset >= (dialogWidth > 530 ? 13 : 6));
+        if (dialogWidth > 440)
+        {
+            var label = Assert.Single(card.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Classes.Contains("result-metric-label"));
+            var labelInset = label.TranslatePoint(default, card)!.Value.X;
+            Assert.True(labelInset - cardInset - tile.Bounds.Width >= (dialogWidth > 530 ? 10 : 7));
+        }
+        return icon.Kind;
     }
 }

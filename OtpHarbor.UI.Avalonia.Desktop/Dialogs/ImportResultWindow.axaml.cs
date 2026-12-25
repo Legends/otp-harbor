@@ -7,7 +7,7 @@ namespace TOTP.Avalonia.Desktop.Dialogs;
 
 public partial class ImportResultWindow : Window
 {
-    private const double OwnerWidthRatio = 0.8;
+    private const double ScreenHorizontalMargin = 24;
 
     public ImportResultWindow()
     {
@@ -20,25 +20,16 @@ public partial class ImportResultWindow : Window
         }, () => true);
     }
 
-    internal void FitToOwner(Window owner)
+    internal void FitToScreen(Window owner)
     {
-        var preferredWidth = Width;
-        var preferredMinWidth = MinWidth;
-        ApplyOwnerSize();
-        Opened += (_, _) => owner.SizeChanged += OnOwnerSizeChanged;
-        Closed += (_, _) => owner.SizeChanged -= OnOwnerSizeChanged;
+        var screen = owner.Screens.ScreenFromWindow(owner) ?? owner.Screens.Primary;
+        if (screen is null) return;
 
-        void OnOwnerSizeChanged(object? sender, SizeChangedEventArgs args) => ApplyOwnerSize();
-
-        void ApplyOwnerSize()
-        {
-            var ownerWidth = owner.ClientSize.Width;
-            if (ownerWidth <= 0) return;
-
-            var width = Math.Min(preferredWidth, ownerWidth * OwnerWidthRatio);
-            MinWidth = Math.Min(preferredMinWidth, width);
-            Width = width;
-        }
+        var availableWidth = Math.Max(1, Math.Floor(screen.WorkingArea.Width / owner.RenderScaling - ScreenHorizontalMargin));
+        var maximumWidth = Math.Min(MaxWidth, availableWidth);
+        MinWidth = Math.Min(MinWidth, maximumWidth);
+        MaxWidth = maximumWidth;
+        Width = Math.Min(Width, maximumWidth);
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

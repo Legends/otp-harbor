@@ -15,6 +15,7 @@
             <SolidColorBrush x:Key="ImportResultCardOutline" Color="#9EB4D2" />
             <SolidColorBrush x:Key="ImportResultGreen" Color="#168044" />
             <SolidColorBrush x:Key="ImportResultSuccessBadge" Color="#DDF5E6" />
+            <BoxShadows x:Key="ImportResultSuccessGlow">0 0 8 0 #30168044</BoxShadows>
             <SolidColorBrush x:Key="ImportResultSuccessCard" Color="#EAF8F0" />
             <SolidColorBrush x:Key="ImportResultBlue" Color="#2168A0" />
             <SolidColorBrush x:Key="ImportResultViolet" Color="#6C52AB" />
@@ -44,6 +45,7 @@
             <SolidColorBrush x:Key="ImportResultCardOutline" Color="#4A5E7C" />
             <SolidColorBrush x:Key="ImportResultGreen" Color="#55E67E" />
             <SolidColorBrush x:Key="ImportResultSuccessBadge" Color="#197543" />
+            <BoxShadows x:Key="ImportResultSuccessGlow">0 0 17 1 #7055E67E</BoxShadows>
             <SolidColorBrush x:Key="ImportResultSuccessCard" Color="#123A2B" />
             <SolidColorBrush x:Key="ImportResultBlue" Color="#7AC8FF" />
             <SolidColorBrush x:Key="ImportResultViolet" Color="#AF9DFF" />
@@ -69,6 +71,7 @@
             <SolidColorBrush x:Key="ImportResultCardOutline" Color="White" />
             <SolidColorBrush x:Key="ImportResultGreen" Color="Lime" />
             <SolidColorBrush x:Key="ImportResultSuccessBadge" Color="Black" />
+            <BoxShadows x:Key="ImportResultSuccessGlow">0 0 0 0 Transparent</BoxShadows>
             <SolidColorBrush x:Key="ImportResultSuccessCard" Color="Black" />
             <SolidColorBrush x:Key="ImportResultBlue" Color="Cyan" />
             <SolidColorBrush x:Key="ImportResultViolet" Color="White" />

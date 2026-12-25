@@ -24,7 +24,7 @@ public sealed class AvaloniaDialogService(
         {
             var owner = windows.GetRequiredDialogOwner();
             var dialog = new ImportResultWindow { DataContext = result };
-            dialog.FitToOwner(owner);
+            dialog.FitToScreen(owner);
             using var ownership = windows.RegisterOwnedDialog(dialog);
             using var activity = activityMonitor.Attach(dialog);
             using var cancellation = cancellationToken.Register(() => Dispatcher.UIThread.Post(dialog.Close));
