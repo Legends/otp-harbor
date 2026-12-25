@@ -84,30 +84,9 @@ The December 2026 redesign uses separate light and dark JPEGs for the Adding acc
 and Security and backups slides on desktop and mobile. The desktop JPEGs are crops
 from illustrations supplied by the maintainer. The mobile variants include artwork
 based on a maintainer-supplied reference for the Adding accounts slide. The eight
-JPEGs were visually reviewed for third-party marks and personal data.
-
-The desktop Organizing Accounts slide uses two transparent PNGs adapted from the
-maintainer-supplied onboarding reference with OpenAI's built-in image editor.
-The edit isolated the laptop, blue backdrop and lock shield, and used a star,
-briefcase, avatar, folder and layers for the example rows. The light variant
-uses the same arrangement in white and blue. Both assets were reviewed for
-third-party marks and personal data. Avalonia renders the Appearance preview
-with a generic example account.
-
-The shared editing prompt asked for the reference's front-facing laptop, five
-account rows, blue silhouette and shield with white padlock on a transparent
-background. It specified a star, briefcase, avatar, folder and layers in that
-order, with short strokes in place of text and no app chrome or brand marks.
-The dark prompt used a navy shell with blue rims and marine-blue arches. The
-light prompt used a white shell with blue trim, ice-blue rows and pale arches.
-
-The desktop Appearance preview uses a transparent backdrop adapted from the
-maintainer's reference with OpenAI's built-in image editor. The prompts isolate
-the overlapping blue arches and shallow ground oval, remove the reference
-account card and interface, and fill the covered parts of the arches. The dark
-variant follows the original navy and cobalt colors. The light variant uses
-icy blue and muted cornflower. The account card and its localized text are
-rendered by Avalonia over both variants.
+JPEGs were visually reviewed for third-party marks and personal data. Desktop
+Organizing accounts uses the previously reviewed shared PNGs with generic account
+tiles and folders.
 
 The Android import review uses three XML drawables made from geometric primitives
 for its chevron, information icon, and switch track.
@@ -120,15 +99,6 @@ for its chevron, information icon, and switch track.
 - `de.png` is a project-rendered representation of the public-domain German federal flag design, used for the German locale.
 - `fr.png` is a project-rendered representation of the public-domain French flag design, used for the French locale.
 - `es.png` is a project-rendered language indicator based on the public-domain Spanish flag layout, used for the Spanish locale.
-
-## Simplified Chinese font
-
-`OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/HarborChinese-Regular.ttf` is a
-regular-weight subset of the [Google Fonts Noto Sans SC distribution](https://github.com/google/fonts/tree/main/ofl/notosanssc).
-The input font SHA-256 was `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`.
-FontTools 4.58.4 instantiated weight 400 and retained the CJK characters in
-the four `.zh-Hans.resx` catalogs and the prior subset. The subset is named Harbor Chinese and is
-distributed with the original [SIL Open Font License 1.1](../../OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/OFL-zh-CN.txt).
 
 ## Windows installer artwork
 
@@ -167,11 +137,7 @@ Final generation prompt:
 
 The campaign began with eight 1672 × 941 English promotional illustrations supplied by the maintainer under `packaging/windows-store/assets/source/en-US-campaign/`. OpenAI's built-in image editor created the German, French, and Spanish variants. In all four locales it replaced the 2FAS logo in the import card with a generic transfer glyph and replaced the OneDrive and Google Drive icons in the backup card with generic cloud and folder symbols. Plain-text import labels describe supported formats. The backup artwork depicts user-selected destinations.
 
-The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 40 local submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
-
-The Simplified Chinese (`zh-CN`) Windows campaign uses the English gallery PNGs as its direct source. OpenAI's built-in image editor cleared the English campaign copy in the text areas. The final cards use those edits within the text areas and set the translated copy in Microsoft YaHei. Validation compares the app previews, icons, diagram artwork, and all other pixels outside those areas against the English masters. The Android set uses project-owned backgrounds, genuine English app captures with synthetic data, and existing onboarding illustrations. The `mandarinMarketing` manifest section records each source, export, and mirror by SHA-256. [Mandarin export inventory](../../artifacts/marketing/README.md#mandarin-marketing-artwork-zh-cn)
-
-The Windows editing prompt asked the image editor to remove the listed campaign headlines, descriptions, or diagram labels on each card, blend those text areas into their adjacent blue backgrounds, and preserve the original framing, app previews, images, icons, diagram lines, colors, and lighting.
+The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 32 local submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
 
 OpenAI’s built-in image generation tool created the backup and group diagrams using the Store backdrop as the palette reference.
 
@@ -246,18 +212,10 @@ The manifest ties the localized artwork to its English references by hash.
 only synthetic test accounts. They contain no logo, brand artwork, real OTP secret, or personal
 account data. They are retained solely to exercise the offline Google Authenticator migration parser.
 
-## Simplified Chinese language picker flag
-
-The desktop and Android language pickers use the same 330 × 220 PNG of the flag of the People's Republic of China. Wikimedia Commons identifies the source geometry as public domain. The PNG is bundled for language selection in the app. Article 20 of China's National Flag Law restricts use in trademarks, patented designs, and commercial advertising. [Wikimedia Commons source and licensing](https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg) · [National Flag Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_5e1206b52a484dfdba6ea8b76d75a7f0.html)
-
 ## Reviewed file hashes
 
 | File | SHA-256 |
 | --- | --- |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png` | `43a990fa57440c4a86a34a0e087c9f6bd2dc79659b4949635ed8f1d710413277` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.png` | `52e448b0a98bbbeb3def6cbfb01dbc47a32ca6ae9b2a485cab108b67e34a1408` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/appearance-dark.png` | `bdfc7ffab829a7b23f39625dbeab7d92605ae8787b98bb3fa7f34513553a28bb` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/appearance-light.png` | `4ce025d6f9410a573eb74e3e498355dcb1bbeb77dc2cd766cb490ad363f9322a` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account-light.png` | `837cf96bd4fad3860bb48abc0d78b2d989366b23c4bd57b2dd5e5c4fd9c4ba9e` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account.png` | `569d1f725e159973ae99cac06dfa7326b8037557705bef34fea8001270b805cd` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts-light.png` | `9a63a76b408b204dcd9ca07b5b24f2a285e8200a172189bd70025924aa6484a9` |
@@ -295,8 +253,6 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/de.png` | `2c8f253f3401d18df0a47bd7906102cf78ea7e4a2caac9e4c6f4efebc906de0a` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png` | `b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/flags/es.png` | `d45958f491e9cf1d10c0e6de74970c5fed11e826e702c14c9009197842e6d1bd` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/flags/zh-hans.png` | `158c9a3be343371964c0c8f7438e17584f4f57735a1ccaaf1ed27bd9861e4751` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/HarborChinese-Regular.ttf` | `151622259a1b2eb19eab3058b57c58e3886ed01a3805e11f3db600e63d57e1cf` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/fingerprint.png` | `8fb24a9f292168bb5cfd696f4d2b476d668445449bc5d0a8474896207d83d503` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-dark.png` | `4af14f62d27b27d68a0c2312c1f40e8a369461e34cbc1ee1d190e55402eae327` |
 | `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-light.png` | `176bdef9bec8a6596efa256a36e2ad3c87f1a2a298ff9df77d3a02d771590ba4` |

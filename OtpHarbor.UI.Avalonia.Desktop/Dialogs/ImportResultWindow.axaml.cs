@@ -16,6 +16,13 @@ public partial class ImportResultWindow : Window
         }, () => true);
     }
 
+    internal void FitToOwner(Window owner)
+    {
+        DialogWindowSizing.FitToOwner(this, owner);
+        MaxHeight = Math.Clamp(owner.ClientSize.Height - 32, 180, 640);
+        ResultPanel.FindControl<ScrollViewer>("ImportResultScroll")!.MaxHeight = MaxHeight - 80;
+    }
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);

@@ -515,6 +515,7 @@
   <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>Kompakt</value></data>
   <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Komfortabel</value></data>
   <data name="DesktopOnboardingSystem" xml:space="preserve"><value>System</value></data>
+  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>1Password-Test</value></data>
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Weiter</value></data>
   <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Weiter zur Tresoreinrichtung</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>Der neue Tresor wurde erstellt, aber die Wiederherstellung wurde nicht abgeschlossen. Versuchen Sie es unter „Daten und Backup“ in den Einstellungen erneut.</value></data>

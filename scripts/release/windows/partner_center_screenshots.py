@@ -14,7 +14,7 @@ import zipfile
 
 from partner_center import PRODUCT, Store, StoreError
 
-LOCALES = ("en-US", "de-DE", "fr-FR", "es-ES", "zh-CN")
+LOCALES = ("en-US", "de-DE", "fr-FR", "es-ES")
 IDENTITY = "Legends77.OTPHarbor"
 PUBLISHER = "CN=84095A7C-6458-436E-ABF2-DC02311E25F9"
 EDITABLE = "PendingCommit"

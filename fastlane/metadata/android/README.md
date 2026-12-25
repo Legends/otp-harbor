@@ -6,10 +6,8 @@ synthetic-data captures by `scripts/marketing/Generate-MarketingAssets.ps1`; the
 canonical files live under `artifacts/marketing/store/android` and may also be uploaded to Google
 Play.
 
-Listing text is maintained for every language supported by the app. The `zh-CN/images` set provides
-Mandarin marketing copy in Simplified Chinese around genuine English app previews. Its builds and
-provenance are documented in the [marketing asset inventory](../../../artifacts/marketing/README.md).
-Do not add screenshots
+Listing text is maintained for every language supported by the app. English screenshots are shared
+across locales until a complete, reviewed capture set exists for each language. Do not add screenshots
 containing real accounts, OTP seeds, production OTP codes, recovery material, personal notifications,
 or device identifiers. Synthetic test accounts and codes must be visually reviewed before commit.
 

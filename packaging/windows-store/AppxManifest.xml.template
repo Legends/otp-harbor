@@ -26,7 +26,6 @@
     <Resource Language="de" />
     <Resource Language="fr" />
     <Resource Language="es" />
-    <Resource Language="zh-CN" />
   </Resources>
   <Applications>
     <Application

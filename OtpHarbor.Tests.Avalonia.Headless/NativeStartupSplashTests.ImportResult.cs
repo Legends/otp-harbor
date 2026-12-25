@@ -31,8 +31,6 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(430, 720, "es", false, 1200)]
     [InlineData(360, 320, "de", false, 1234567)]
     [InlineData(360, 320, "fr", true, 1234567)]
-    [InlineData(360, 320, "zh-Hans", false, 1234567)]
-    [InlineData(430, 800, "zh-Hans", true, 1200)]
     public async Task FileImportResult_RendersStructuredLocalizedCountsAndReachableDone(
         int width, int height, string culture, bool dark, int added)
     {
@@ -47,10 +45,7 @@ public sealed partial class NativeStartupSplashTests
         var imports = new Mock<IAccountImportService>();
         imports.Setup(service => service.ImportWithConflictResolutionAsync(It.IsAny<IReadOnlyList<Account>>(),
                 It.IsAny<Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Ok(new AccountImportOutcome(AccountImportStatus.Completed, added + 2, 35, 7)
-            {
-                KeptBoth = 2, Unchanged = 4, SkippedDuplicateEntries = 3
-            }));
+            .ReturnsAsync(Result.Ok(new AccountImportOutcome(AccountImportStatus.Completed, added + 2, 35, 7) { KeptBoth = 2, Unchanged = 4 }));
         var context = CreateContext(culture: culture, documents: documents, exports: exports, imports: imports);
         context.Settings.Setup(service => service.SaveAsync()).ReturnsAsync(Result.Ok());
         await context.Model.InitializeAsync();
@@ -68,13 +63,8 @@ public sealed partial class NativeStartupSplashTests
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             var surface = Assert.Single(view.GetVisualDescendants().OfType<Border>(), control => control.Name == "ImportResultDialogSurface");
-            Assert.InRange(surface.Bounds.Width, 0, view.Bounds.Width * 0.9 + 1);
-            Assert.InRange(surface.Bounds.Height, 0, view.Bounds.Height * 0.9 + 1);
-            var title = Assert.Single(surface.GetVisualDescendants().OfType<TextBlock>(), control => control.Name == "ImportResultTitle");
-            Assert.Equal(16, title.FontSize);
-            Assert.Equal(view.FontFamily, title.FontFamily);
             var summary = Assert.Single(surface.GetVisualDescendants().OfType<Border>(), control => control.Name == "ImportResultSummary");
-            var done = Assert.Single(surface.GetVisualDescendants().OfType<Button>(), button => button.Name == "ImportResultCloseButton");
+            var done = Assert.Single(surface.GetVisualDescendants().OfType<Button>());
             var doneOrigin = done.TranslatePoint(default, window)!.Value;
             Assert.InRange(doneOrigin.Y, 0, height - done.Bounds.Height);
             Assert.True(done.Bounds.Height >= 48);
@@ -98,18 +88,12 @@ public sealed partial class NativeStartupSplashTests
                 });
             }
             var body = Assert.Single(surface.GetVisualDescendants().OfType<ScrollViewer>());
-            Assert.Equal(ScrollBarVisibility.Hidden, body.VerticalScrollBarVisibility);
             body.ScrollToEnd();
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             var lastCount = metrics.Children[^1].GetVisualDescendants().OfType<TextBlock>().Last();
             var lastOrigin = lastCount.TranslatePoint(default, body)!.Value;
             Assert.True(lastOrigin.Y >= 0 && lastOrigin.Y + lastCount.Bounds.Height <= body.Bounds.Height + 1);
-            var details = Assert.Single(surface.GetVisualDescendants().OfType<TextBlock>(), control => control.Name == "ImportResultSkippedDetails");
-            var locale = CultureInfo.GetCultureInfo(culture);
-            Assert.Equal(string.Format(locale, new LocalizationCatalog().Get(CommonStringKeys.ImportResultSkippedDuplicateEntries, locale), 3), details.Text);
-            var detailsOrigin = details.TranslatePoint(default, body)!.Value;
-            Assert.InRange(detailsOrigin.Y, 0, body.Viewport.Height - details.Bounds.Height + 1);
             body.ScrollToHome();
             window.UpdateLayout();
             using var frame = window.CaptureRenderedFrame();

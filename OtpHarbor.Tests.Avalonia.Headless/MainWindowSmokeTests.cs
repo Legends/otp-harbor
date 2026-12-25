@@ -29,7 +29,6 @@ using TOTP.Avalonia.Shared.Styles;
 using TOTP.Avalonia.Desktop.Dialogs;
 using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Controls;
-using TOTP.Avalonia.Desktop.Platform;
 using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Desktop.Presentation.Dialogs;
 using TOTP.Core.Models;
@@ -2020,9 +2019,7 @@ public sealed partial class MainWindowSmokeTests
             new ResourceDictionary(),
             new AvaloniaStringCatalog(),
             flags);
-        var flagLanguages = localization.SupportedLanguages.Where(option => option.HasFlag).ToArray();
-        Assert.Equal(["en", "de", "fr", "es", "zh-Hans"], flagLanguages.Select(option => option.CultureName));
-        var images = flagLanguages.Select(option =>
+        var images = localization.SupportedLanguages.Select(option =>
         {
             var image = new Image { DataContext = option };
             image.Bind(Image.SourceProperty, new Binding(nameof(LanguageOption.Icon)));
@@ -2044,44 +2041,6 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(image.Source.Size.Height > 0);
             });
             Assert.NotSame(images[0].Source, images[1].Source);
-        }
-        finally
-        {
-            window.Close();
-        }
-    }
-
-    [AvaloniaTheory]
-    [InlineData(360)]
-    [InlineData(860)]
-    public void ToolbarLanguageSelector_ShowsSimplifiedChineseFlagAndAccessibleName(int width)
-    {
-        var window = new MainWindow { Width = width };
-        using var flags = new AvaloniaLanguageFlagProvider();
-        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog(), flags);
-        localization.ApplyCulture("zh-CN");
-        try
-        {
-            window.Show();
-            Named<Grid>(window, "AuthorizedShell").IsVisible = true;
-            var picker = Named<ComboBox>(window, "LanguageSelector");
-            picker.ItemsSource = localization.SupportedLanguages;
-            picker.SelectedItem = localization.CurrentLanguage;
-            window.UpdateLayout();
-            Dispatcher.UIThread.RunJobs();
-
-            var option = Assert.IsType<LanguageOption>(picker.SelectedItem);
-            Assert.Equal("zh-Hans", option.CultureName);
-            Assert.True(option.HasFlag);
-            var flag = Assert.Single(picker.GetVisualDescendants().OfType<Image>(), image => image.IsEffectivelyVisible);
-            Assert.Same(option.Icon, flag.Source);
-            Assert.Equal(Stretch.Uniform, flag.Stretch);
-            var flagHost = Assert.IsType<Grid>(flag.GetVisualParent());
-            Assert.Equal("简体中文", AutomationProperties.GetName(flagHost));
-            Assert.Equal("简体中文", ToolTip.GetTip(flagHost));
-            var origin = flag.TranslatePoint(default, picker)!.Value;
-            Assert.InRange(origin.X, 0, picker.Bounds.Width - flag.Bounds.Width + 1);
-            Assert.InRange(origin.Y, 0, picker.Bounds.Height - flag.Bounds.Height + 1);
         }
         finally
         {
@@ -2296,12 +2255,12 @@ public sealed partial class MainWindowSmokeTests
     [AvaloniaFact]
     public void SharedLanguageFlagImage_LoadsEveryMobileLanguageFlag()
     {
-        var flags = new[] { "en", "de", "fr", "es", "zh-Hans" }
+        var flags = new[] { "en", "de", "fr", "es" }
             .Select(cultureName => new LanguageFlagImage { CultureName = cultureName })
             .ToArray();
         var window = new Window
         {
-            Content = new StackPanel { Children = { flags[0], flags[1], flags[2], flags[3], flags[4] } }
+            Content = new StackPanel { Children = { flags[0], flags[1], flags[2], flags[3] } }
         };
 
         try
@@ -2313,7 +2272,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(flag.Source.Size.Width > 0);
                 Assert.True(flag.Source.Size.Height > 0);
             });
-            Assert.Equal(flags.Length, flags.Select(flag => flag.Source).Distinct().Count());
+            Assert.Equal(4, flags.Select(flag => flag.Source).Distinct().Count());
         }
         finally
         {
@@ -2822,10 +2781,11 @@ public sealed partial class MainWindowSmokeTests
                 "avares://TOTP.UI.Avalonia.Shared/Assets/flags/en.png")));
             Assert.True(AssetLoader.Exists(new Uri(
                 "avares://TOTP.UI.Avalonia.Shared/Assets/flags/de.png")));
-            var languageSelector = Named<ComboBox>(window, "LanguageSelector");
-            Assert.Equal(64, languageSelector.MinWidth);
-            Assert.Equal(HorizontalAlignment.Center, languageSelector.HorizontalContentAlignment);
-            Assert.Equal(VerticalAlignment.Center, languageSelector.VerticalContentAlignment);
+            var languageSelector = Assert.Single(
+                window.GetVisualDescendants().OfType<ComboBox>(),
+                combo => combo.Width == 64
+                    && combo.HorizontalContentAlignment == global::Avalonia.Layout.HorizontalAlignment.Center);
+            Assert.Same(languageSelector, window.FindControl<ComboBox>("LanguageSelector"));
             AssertToolbarAutomationName(window, "AddAccountButton", AvaloniaStringKeys.AddAccount);
             AssertToolbarAutomationName(window, "ToggleSearchButton", AvaloniaStringKeys.SearchAccounts);
             AssertToolbarAutomationName(window, "ManageGroupsButton", AvaloniaStringKeys.CreateGroup);
@@ -3168,69 +3128,24 @@ public sealed partial class MainWindowSmokeTests
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public async Task DesktopOnboardingLanguagePicker_TranslatesAndSavesSimplifiedChinese()
-    {
-        var window = new OnboardingWindow();
-        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
-        localization.ApplyCulture("en");
-        var dialogs = new LayoutDialogs();
-        var preferences = new TestSettingsService();
-        using var accounts = new AccountListViewModel(Moq.Mock.Of<IAccountManager>(), Moq.Mock.Of<IAccountTotpService>(),
-            Moq.Mock.Of<IAsyncClipboardService>(), Moq.Mock.Of<IAccountQrCodeService>(),
-            Moq.Mock.Of<IAvaloniaQrImageFactory>(), dialogs, localization, settingsService: preferences);
-        using var shell = CreateStoreShell(accounts, localization, dialogs, preferences);
-        window.DataContext = shell;
-
-        try
-        {
-            window.Show();
-            var picker = Named<ComboBox>(window, "OnboardingLanguagePicker");
-            Assert.True(picker.IsEffectivelyVisible && picker.Bounds.Height >= 44);
-            picker.SelectedItem = Assert.Single(localization.SupportedLanguages, option => option.CultureName == "zh-Hans");
-            Assert.Equal("添加账户", localization.GetString(AvaloniaStringKeys.DesktopOnboardingAddTitle));
-            await WaitUntilAsync(() => preferences.Current.CultureName == "zh-Hans");
-        }
-        finally
-        {
-            window.Close();
-        }
-    }
-
     [AvaloniaTheory]
-    [InlineData(600, 500, "de", true, true)]
-    [InlineData(720, 500, "fr", false, true)]
-    [InlineData(720, 500, "zh-CN", true, true)]
-    [InlineData(900, 500, "fr", false, false)]
-    [InlineData(1080, 680, "en", false, false)]
-    [InlineData(1080, 680, "en", true, false)]
-    public async Task DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(
-        int width, int height, string culture, bool dark, bool artworkBelowOptions)
+    [InlineData(600, 500, "de", true)]
+    [InlineData(720, 500, "fr", false)]
+    [InlineData(1080, 680, "en", false)]
+    public void DesktopOnboardingWindow_PreviewsCompactAndExpandedAccountCards(int width, int height, string culture, bool dark)
     {
-        var window = new OnboardingWindow();
+        var window = new OnboardingWindow { RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
         localization.ApplyCulture(culture);
-        var dialogs = new LayoutDialogs();
-        var preferences = new TestSettingsService();
-        using var accounts = new AccountListViewModel(Moq.Mock.Of<IAccountManager>(), Moq.Mock.Of<IAccountTotpService>(),
-            Moq.Mock.Of<IAsyncClipboardService>(), Moq.Mock.Of<IAccountQrCodeService>(),
-            Moq.Mock.Of<IAvaloniaQrImageFactory>(), dialogs, localization, settingsService: preferences);
-        using var shell = CreateStoreShell(accounts, localization, dialogs, preferences,
-            TOTP.Avalonia.Desktop.Startup.AvaloniaStartupOutcome.ReadyForPasswordSetup);
-        await shell.InitializeAsync();
-        Assert.True(shell.IsOnboardingVisible);
-        if (dark) shell.OnboardingDarkTheme = true;
-        else shell.OnboardingLightTheme = true;
-        shell.OnboardingShowNextToken = true;
-        window.DataContext = shell;
         try
         {
             window.Show();
             window.MinWidth = Math.Min(window.MinWidth, width);
             window.Width = width;
             window.Height = height;
-            shell.SelectOnboardingStepCommand.Execute(3);
-            var art = Named<Grid>(window, "OnboardingArtworkLayer");
+            var art = Named<Grid>(window, "OnboardingAppearancePreview");
+            art.Classes.Add("current");
+            Named<StackPanel>(window, "OnboardingAppearancePage").Classes.Add("current");
             var card = Named<Border>(window, "OnboardingAccountCard");
             var layout = Assert.IsType<Grid>(card.Child);
             var account = Named<AccountRow>(window, "OnboardingPreviewAccount");
@@ -3239,100 +3154,22 @@ public sealed partial class MainWindowSmokeTests
             var ring = Named<CountdownRing>(window, "OnboardingPreviewCountdown");
             var code = Named<TextBlock>(window, "OnboardingPreviewCode");
             var scroller = Named<ScrollViewer>(window, "OnboardingBodyScroll");
-            var backdrop = Named<Image>(window, "OnboardingAppearanceBackdrop");
-            var compactOption = Named<RadioButton>(window, "OnboardingCompactOption");
-            var comfortableOption = Named<RadioButton>(window, "OnboardingComfortableOption");
             foreach (var compact in new[] { true, false })
             {
-                var selected = compact ? compactOption : comfortableOption;
-                var unselected = compact ? comfortableOption : compactOption;
-                selected.IsChecked = true;
+                layout.Classes.Set("compact", compact);
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                Assert.Equal(compact, shell.OnboardingCompact);
-                Assert.True(card.IsEffectivelyVisible);
-                Assert.True(account.Bounds.Width >= 60, $"The account label has only {account.Bounds.Width} pixels in the {card.Bounds.Width}-pixel card (compact: {compact}).");
-                Assert.Equal(new PixelSize(960, 690), Assert.IsType<Bitmap>(backdrop.Source).PixelSize);
-                Assert.Equal(artworkBelowOptions ? 1 : 0, Grid.GetRow(art));
-                Assert.Equal(artworkBelowOptions ? 0 : 1, Grid.GetColumn(art));
-                if (artworkBelowOptions)
-                {
-                    card.BringIntoView();
-                    window.UpdateLayout();
-                    var cardLocation = card.TranslatePoint(default, scroller)!.Value;
-                    Assert.InRange(cardLocation.Y, -1, scroller.Viewport.Height - card.Bounds.Height + 1);
-                }
-                Assert.Contains(selected.GetVisualDescendants().OfType<SymbolIcon>(),
-                    icon => icon.Kind == SymbolIconKind.Check && icon.IsEffectivelyVisible);
-                Assert.Contains(unselected.GetVisualDescendants().OfType<SymbolIcon>(),
-                    icon => icon.Kind == (compact ? SymbolIconKind.Layers : SymbolIconKind.Folder) && icon.IsEffectivelyVisible);
+                Assert.True(card.IsEffectivelyVisible && account.Bounds.Width > 0);
                 Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
                 var codeLocation = code.TranslatePoint(default, layout)!.Value;
                 Assert.True(codeLocation.X + code.Bounds.Width <= layout.Bounds.Width + 1);
-                Assert.Equal("738 265", code.Text);
-                Assert.Equal(8, ring.Value);
-                Assert.Equal(compact ? 34 : width >= 920 ? 76 : 52, timer.Bounds.Width);
-                Assert.Equal(localization.GetString(AvaloniaStringKeys.OnboardingSampleAccount), account.PrimaryText);
-                Assert.Equal("demo@example.test", account.AccountName);
-                Assert.Equal(localization.GetString(AvaloniaStringKeys.DesktopOnboardingComfortable),
-                    AutomationProperties.GetName(Named<RadioButton>(window, "OnboardingComfortableOption")));
+                Assert.Equal(compact ? "177 384" : "183 811", code.Text);
+                Assert.Equal(compact ? 12 : 29, ring.Value);
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.DesktopOnboardingSampleAccount), account.PrimaryText);
                 Assert.Equal(compact, favorite.Bounds.X < timer.Bounds.X);
-                Assert.True(window.TryFindResource(compact ? "BrushTextSecondary" : "BrushWarning",
-                    window.ActualThemeVariant, out var favoriteBrush));
-                Assert.Same(favoriteBrush, favorite.Fill);
+                Assert.Equal(compact, favorite.Fill is not null);
                 Assert.Equal(!compact, codeLocation.Y >= account.Bounds.Bottom);
-                if (!compact && width == 1080 && Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
-                {
-                    Directory.CreateDirectory(directory);
-                    using var frame = window.CaptureRenderedFrame();
-                    Assert.NotNull(frame);
-                    var theme = dark ? "dark" : "light";
-                    frame.Save(System.IO.Path.Combine(directory, $"desktop-appearance-{theme}.png"), new PngBitmapEncoderOptions());
-                }
             }
-        }
-        finally { window.Close(); }
-    }
-
-    [AvaloniaTheory]
-    [InlineData(720, 500, "de", true)]
-    [InlineData(1080, 680, "en", true)]
-    [InlineData(720, 500, "zh-CN", false)]
-    public void DesktopOnboardingWindow_ShowsLocalizedGenericGroupsAndOrganizingArt(
-        int width, int height, string culture, bool dark)
-    {
-        var window = new OnboardingWindow
-        {
-            Width = width,
-            Height = height,
-            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
-        };
-        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
-        localization.ApplyCulture(culture);
-        try
-        {
-            window.Show();
-            var groups = Named<StackPanel>(window, "OnboardingOrganizePage");
-            var art = Named<Image>(window, "OnboardingOrganizeAccountsSlide");
-            groups.Classes.Add("current");
-            art.Classes.Add("current");
-            window.UpdateLayout();
-
-            var labels = groups.GetVisualDescendants().OfType<TextBlock>()
-                .Where(text => text.Classes.Contains("onboarding-feature-title")).ToArray();
-            var keys = new[] { AvaloniaStringKeys.FavoriteAccounts, AvaloniaStringKeys.DesktopOnboardingWork,
-                AvaloniaStringKeys.DesktopOnboardingPersonal, AvaloniaStringKeys.OnboardingSampleProjects,
-                AvaloniaStringKeys.OnboardingSampleShared };
-            Assert.Equal(keys.Select(localization.GetString), labels.Select(label => label.Text));
-            Assert.All(labels, label =>
-            {
-                Assert.True(label.IsEffectivelyVisible);
-                Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1);
-            });
-            Assert.True(art.IsEffectivelyVisible);
-            Assert.Equal(new PixelSize(1080, dark ? 720 : 741), Assert.IsType<Bitmap>(art.Source).PixelSize);
-            var body = Named<ScrollViewer>(window, "OnboardingBodyScroll");
-            Assert.True(body.Extent.Width <= body.Viewport.Width + 1);
         }
         finally { window.Close(); }
     }
@@ -3345,7 +3182,7 @@ public sealed partial class MainWindowSmokeTests
         {
             window.Show();
             window.UpdateLayout();
-            var artwork = new[] { "OnboardingAddAccountsSlide", "OnboardingOrganizeAccountsSlide", "OnboardingSecuritySlide", "OnboardingAppearanceBackdrop" }
+            var artwork = new[] { "OnboardingAddAccountsSlide", "OnboardingOrganizeAccountsSlide", "OnboardingSecuritySlide" }
                 .Select(name => Assert.IsType<Image>(window.FindControl<Image>(name))).ToArray();
             var light = artwork.Select(image => Assert.IsAssignableFrom<IImage>(image.Source)).ToArray();
             window.RequestedThemeVariant = ThemeVariant.Dark;

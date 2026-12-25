@@ -30,7 +30,6 @@ jobs:
       - uses: ./.github/actions/validate-application
 
   android-build-test:
-    if: inputs.release_scope != 'desktop'
     name: Android build
     runs-on: windows-2025
 
@@ -462,9 +461,8 @@ jobs:
           INCLUDE_UNIT: ${{ inputs.include_unit }}
           RELEASE_SCOPE: ${{ inputs.release_scope }}
         run: |
-          $required = @()
+          $required = @('android-build-test')
           $optional = @()
-          if ($env:RELEASE_SCOPE -eq 'desktop') { $optional += 'android-build-test' } else { $required += 'android-build-test' }
           if ($env:INCLUDE_UNIT -eq 'true') { $required += 'build-test' } else { $optional += 'build-test' }
           if ($env:RELEASE_SCOPE -eq 'mobile') {
             $optional += @('unix-file-security', 'avalonia-ui-smoke', 'm3-package-probe')

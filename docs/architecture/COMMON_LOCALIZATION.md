@@ -10,7 +10,7 @@ repository today; this change does not introduce one.
 
 ## Resource ownership
 
-All English, German, French, Spanish and Simplified Chinese `.resx` files are under
+All English, German, French and Spanish `.resx` files are under
 [`OtpHarbor.Localization/Resources`](../../OtpHarbor.Localization/Resources).
 
 | Resource group | Purpose |
@@ -48,9 +48,8 @@ var desktop = new LocalizationCatalog(LocalizationScope.Desktop);
 var backup = desktop.Get("BackupSection", CultureInfo.GetCultureInfo("en"));
 ```
 
-`LocalizationCulture.Resolve` maps supported regional cultures such as `de-AT`,
-`fr-CA` and `es-MX` to their neutral translated language. It maps Simplified
-Chinese cultures such as `zh-CN` and `zh-SG` to the `zh-Hans` catalog. Unsupported,
+`LocalizationCulture.Resolve` consistently maps supported regional cultures such
+as `de-AT`, `fr-CA` and `es-MX` to their neutral translated language. Unsupported,
 blank or invalid culture names resolve to English. Lookup checks the context's
 resources and then common resources; .NET `ResourceManager` supplies English
 fallback. An unknown key returns the key, keeping missing messages visible.
@@ -62,12 +61,7 @@ compatibility adapters. Desktop's localization service updates Avalonia dynamic
 resources and raises its existing culture-change event. Mobile retains its
 instance culture and view-model property notifications. `UpdaterText` uses the
 same catalog with the updater context and continues formatting values with the
-caller's current UI culture. Desktop and Android also offer language selection
-during first-run onboarding, before vault setup.
-
-Linux desktop packages embed a compact Simplified Chinese font fallback for
-the characters used in the translated interface. When adding a Chinese character
-to the catalogs, check coverage in the [bundled font](../assets/ASSET_PROVENANCE.md#simplified-chinese-font).
+caller's current UI culture.
 
 `CommonStringKeys` and `UpdaterStringKeys` are defined in the common library.
 Existing `AvaloniaStringKeys` and `MobileStringKeys` types also live there, under
@@ -83,7 +77,7 @@ alias the common constants where applicable.
 1. Put wording shared by multiple presentations in `Resources/Common.resx` and
    add its typed constant to `CommonStringKeys` and its `All` list. Keep a
    context-specific resource only when wording or formatting genuinely differs.
-2. Update the same key in `.de.resx`, `.fr.resx`, `.es.resx` and `.zh-Hans.resx` in that group.
+2. Update the same key in `.de.resx`, `.fr.resx` and `.es.resx` in that group.
    Each group must be complete; English fallback must not hide missing supported
    translations. Preserve composite-format indexes and format specifications.
 3. Add keys to the consuming compatibility facade/expected-key list when that
@@ -105,7 +99,7 @@ or put translated strings back in the UI project assemblies.
 Both solution files include the common library. The Android locked dependency
 graph includes it as an eighth project; it adds no NuGet packages. Normal desktop,
 updater and Android builds must carry `TOTP.Localization.dll` and its German,
-French, Spanish and Simplified Chinese satellite assemblies. Android release checks must also inspect
+French and Spanish satellite assemblies. Android release checks must also inspect
 the assembly store after trimming/AOT; checking that `.resx` source files exist is
 insufficient. Keep updater dependency files alongside the updater executable.
 Build desktop and Android compilations sequentially, or isolate their shared

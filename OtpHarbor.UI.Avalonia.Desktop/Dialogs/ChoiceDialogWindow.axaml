@@ -11,7 +11,7 @@
     WindowDecorations="None"
     Title="{Binding Title}">
     <Border Classes="linux-dialog-outline">
-        <Grid Margin="22" RowDefinitions="*,Auto" RowSpacing="18">
+        <Grid Margin="22" RowDefinitions="Auto,Auto" RowSpacing="18">
             <ScrollViewer
                 x:Name="DialogContentScroll"
                 Grid.Row="0"

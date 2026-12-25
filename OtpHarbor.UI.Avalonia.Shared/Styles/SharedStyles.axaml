@@ -1707,7 +1707,8 @@
         <Setter Property="Padding" Value="16" />
     </Style>
     <Style Selector="Border.dialog-message-card TextBlock">
-        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+        <Setter Property="Width" Value="420" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="TextAlignment" Value="Left" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -2004,6 +2005,10 @@
     <Style Selector="Grid.dialog-choice-actions Button">
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="TextBlock.dialog-description">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="21" />
     </Style>
     <Style Selector="Grid.settings-page TextBlock.page-title">
         <Setter Property="FontSize" Value="20" />

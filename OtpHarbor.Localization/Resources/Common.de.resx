@@ -335,9 +335,6 @@
   <data name="OnboardingMoveAccountsTitle" xml:space="preserve"><value>Konten sicher übertragen</value></data>
   <data name="OnboardingNext" xml:space="preserve"><value>Weiter</value></data>
   <data name="OnboardingOrganizeAccountsDescription" xml:space="preserve"><value>Gruppieren Sie Ihre Konten, um sie leichter zu finden.</value></data>
-  <data name="OnboardingSampleProjects" xml:space="preserve"><value>Projekte</value></data>
-  <data name="OnboardingSampleShared" xml:space="preserve"><value>Geteilt</value></data>
-  <data name="OnboardingSampleAccount" xml:space="preserve"><value>Beispielkonto</value></data>
   <data name="OnboardingOrganizeAccountsTitle" xml:space="preserve"><value>Mit Gruppen und Favoriten organisieren</value></data>
   <data name="OnboardingQuickUnlockDescription" xml:space="preserve"><value>Verwende die biometrische Schnellentsperrung der Plattform, sofern verfügbar. Dein Master-Passwort bleibt die Wiederherstellungsmethode.</value></data>
   <data name="OnboardingQuickUnlockTitle" xml:space="preserve"><value>Schnellentsperrung einrichten</value></data>
@@ -359,7 +356,6 @@
   <data name="ShowIssuerLogo" xml:space="preserve"><value>Ausstellerlogo anzeigen</value></data>
   <data name="ShowNextToken" xml:space="preserve"><value>Nächstes Token anzeigen</value></data>
   <data name="ShowNextTokenHelp" xml:space="preserve"><value>Zeigt das kommende Token in den letzten fünf Sekunden unter dem aktuellen Token an.</value></data>
-  <data name="SimplifiedChineseLanguage" xml:space="preserve"><value>简体中文</value></data>
   <data name="SpanishLanguage" xml:space="preserve"><value>Spanisch</value></data>
   <data name="StorageLocationAppearance" xml:space="preserve"><value>Darstellungseinstellungen</value></data>
   <data name="StorageLocationAutomaticBackupConfiguration" xml:space="preserve"><value>Einstellungen für automatische Sicherungen</value></data>

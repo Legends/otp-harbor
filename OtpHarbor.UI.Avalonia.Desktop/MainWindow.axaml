@@ -458,36 +458,25 @@
                             Spacing="4">
                             <ComboBox
                                 x:Name="LanguageSelector"
-                                MinWidth="64"
+                                Width="64"
                                 MinHeight="28"
                                 Margin="0"
                                 Padding="2"
                                 HorizontalContentAlignment="Center"
-                                VerticalContentAlignment="Center"
                                 automation:AutomationProperties.Name="{DynamicResource Language}"
                                 ItemsSource="{Binding SettingsPage.Languages}"
                                 SelectedItem="{Binding SettingsPage.SelectedLanguage, Mode=TwoWay}"
                                 ToolTip.Tip="{DynamicResource Language}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="localization:LanguageOption">
-                                        <Grid
+                                        <Image
+                                            Width="24"
+                                            Height="18"
+                                            Margin="8,0,0,0"
                                             HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            automation:AutomationProperties.Name="{Binding DisplayName}"
-                                            ToolTip.Tip="{Binding DisplayName}">
-                                            <Image
-                                                Width="24"
-                                                Height="18"
-                                                Margin="8,0,0,0"
-                                                IsVisible="{Binding HasFlag}"
-                                                Source="{Binding Icon}"
-                                                Stretch="Uniform" />
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                FontSize="10"
-                                                IsVisible="{Binding !HasFlag}"
-                                                Text="{Binding DisplayName}" />
-                                        </Grid>
+                                            Source="{Binding Icon}"
+                                            Stretch="Uniform"
+                                            ToolTip.Tip="{Binding DisplayName}" />
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>

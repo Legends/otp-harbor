@@ -49,7 +49,6 @@ public sealed partial class MobileShellViewModel
     public string OnboardingProtectTitleText => Get(MobileStringKeys.OnboardingProtectTitle);
     public string OnboardingOrganizeAccountsDescriptionText => Get(MobileStringKeys.OnboardingOrganizeAccountsDescription);
     public string OnboardingNextTokenHelpText => Get(MobileStringKeys.OnboardingNextTokenHelp);
-    public string OnboardingSampleAccountText => Get(MobileStringKeys.OnboardingSampleAccount);
 
     public IReadOnlyList<OnboardingFeature> OnboardingIntakeFeatures =>
     [
@@ -64,8 +63,8 @@ public sealed partial class MobileShellViewModel
         new(SymbolIconKind.Favorite, FavoritesText, Count: 8),
         new(SymbolIconKind.Folder, Get(MobileStringKeys.OnboardingSampleWork), Count: 12),
         new(SymbolIconKind.People, Get(MobileStringKeys.OnboardingSamplePrivate), Count: 16),
-        new(SymbolIconKind.ImageStack, Get(MobileStringKeys.OnboardingSampleProjects), Count: 4),
-        new(SymbolIconKind.Layers, Get(MobileStringKeys.OnboardingSampleShared), Count: 2)
+        new(SymbolIconKind.Monitor, "Microsoft", Count: 4),
+        new(SymbolIconKind.Code, "GitHub", Count: 2)
     ];
 
     public IReadOnlyList<OnboardingFeature> OnboardingSecurityFeatures =>

@@ -110,8 +110,7 @@ foreach ($control in @(
     '<Resource Language="en" />',
     '<Resource Language="de" />',
     '<Resource Language="fr" />',
-    '<Resource Language="es" />',
-    '<Resource Language="zh-CN" />'
+    '<Resource Language="es" />'
 )) {
     if (-not $manifest.Contains($control, [StringComparison]::Ordinal)) {
         throw "The Store manifest is missing a required desktop-app control: $control"

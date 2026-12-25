@@ -130,17 +130,11 @@ foreach ($requiredText in @(
 }
 
 $approvedDesktopAssets = @(
-    'Fonts/HarborChinese-Regular.ttf',
-    'Fonts/OFL-zh-CN.txt',
     'Icons/app-1024.png',
     'Icons/app-128.png',
     'Icons/app.ico',
     'Onboarding/adding-dark.jpg',
     'Onboarding/adding-light.jpg',
-    'Onboarding/organizing-dark.png',
-    'Onboarding/organizing-light.png',
-    'Onboarding/appearance-dark.png',
-    'Onboarding/appearance-light.png',
     'Onboarding/security-dark.jpg',
     'Onboarding/security-light.jpg'
 )
@@ -214,12 +208,11 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
         }
     }
 
-    $storeCultures = @('en-US', 'de-DE', 'fr-FR', 'es-ES', 'zh-CN')
     foreach ($entry in $marketingManifest.generated | Where-Object kind -eq 'localized-windows-store-campaign') {
         $culture = [string]$entry.locale
         $name = [IO.Path]::GetFileName([string]$entry.path)
         $source = "packaging/windows-store/assets/source/$culture-campaign/$name"
-        if ($culture -cnotin $storeCultures -or
+        if ($culture -cnotin @('en-US', 'de-DE', 'fr-FR', 'es-ES') -or
             $name -cnotmatch '^0[1-8]-[a-z-]+\.png$' -or
             $entry.artwork.path -cne $source -or $entry.artwork.sha256 -cne $entry.sha256) {
             throw "Unexpected source for reviewed Store campaign artwork: $($entry.path)"
@@ -229,7 +222,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
         }
     }
 
-    foreach ($culture in $storeCultures) {
+    foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
         foreach ($entry in @($marketingManifest.storeCampaignOrder.$culture)) {
             if (-not ([string]$entry.status).StartsWith('branded', [StringComparison]::Ordinal)) {
                 continue
@@ -284,27 +277,10 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
             throw "Android store mirror duplicates a reviewed asset path: $relativePath"
         }
     }
-
-    $mandarinPaths = @(
-        '^artifacts/marketing/(?:website/zh-CN/|store/android/(?:zh-CN/|icon\.png$))'
-        '^packaging/(?:android/marketing/zh-CN/|windows-store/assets/source/zh-CN-campaign/)'
-        '^fastlane/metadata/android/zh-CN/images/'
-    ) -join '|'
-    foreach ($entry in @($marketingManifest.mandarinMarketing)) {
-        foreach ($relativePath in @($entry.path) + @($entry.mirrors)) {
-            if ($entry.locale -cne 'zh-CN' -or $relativePath -cnotmatch $mandarinPaths) {
-                throw "Unexpected Mandarin marketing asset path: $relativePath"
-            }
-            if (-not $reviewedAssets.TryAdd($relativePath, [string]$entry.sha256) -and
-                $reviewedAssets[$relativePath] -cne $entry.sha256) {
-                throw "Mandarin marketing asset does not match the reviewed hash: $relativePath"
-            }
-        }
-    }
 }
 
 $trackedVisualAssets = @($trackedFiles | Where-Object {
-    $_ -match '\.(?:avif|bmp|gif|heic|ico|jpe?g|mkv|mov|mp4|pdf|png|svg|ttf|webm|webp)$' -and
+    $_ -match '\.(?:avif|bmp|gif|heic|ico|jpe?g|mkv|mov|mp4|pdf|png|svg|webm|webp)$' -and
     (Test-Path -LiteralPath (Join-Path $repositoryRoot $_) -PathType Leaf)
 })
 foreach ($relativePath in $trackedVisualAssets) {

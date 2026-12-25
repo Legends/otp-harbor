@@ -29,7 +29,7 @@ public sealed class LanguageFlagImage : Image
     private void UpdateSource()
     {
         var cultureName = CultureName?.Trim().ToLowerInvariant();
-        if (cultureName is not ("en" or "de" or "fr" or "es" or "zh-hans"))
+        if (cultureName is not ("en" or "de" or "fr" or "es"))
         {
             Source = null;
             return;

@@ -7,7 +7,6 @@ from scanner_marketing import android_demo_qr_bounds, desktop_demo_qr_bounds
 from screenshot_cleanup import rounded_alpha, clean_desktop
 from marketing_environment import require_pinned_dependencies
 import windows_store_campaign
-import mandarin_marketing
 ROOT=Path(__file__).resolve().parents[2]/'artifacts/marketing'
 def normalized_text_sha256(path):
     text=path.read_text(encoding='utf-8').replace('\r\n','\n').replace('\r','\n')
@@ -301,7 +300,6 @@ for item in manifest.get('storeRecommendedOrder',[]):
     assert item['status'] in ('ready for manual review','awaiting eligible genuine capture')
 assert len(manifest.get('storeUploadOrder',[]))<=10
 windows_store_campaign.validate(ROOT, manifest)
-mandarin_marketing.validate(manifest)
 expected_android_campaign=[
     '01-dark-account-list.png','02-dark-settings.png','03-dark-qr-scanning.png',
     '04-dark-backup-restore.png','05-light-account-list.png','06-light-settings.png',
@@ -362,10 +360,6 @@ if gallery_path.exists():
                     assert 1920<=image.width<=3840 and 1080<=image.height<=2160
                     assert abs(image.width/image.height-16/9)<.002
 tracked_generated={item['path'] for item in manifest['generated']}
-tracked_generated.update(
-    Path(item['path']).relative_to('artifacts/marketing').as_posix()
-    for item in manifest['mandarinMarketing'] if item['path'].startswith('artifacts/marketing/')
-)
 for folder in ('composites','store/windows/screenshots','store/windows/icons','store/windows/promotional','store/android','website/optimized'):
     for path in (ROOT/folder).rglob('*') if (ROOT/folder).exists() else ():
         if path.suffix.lower() not in ('.png','.webp'):
