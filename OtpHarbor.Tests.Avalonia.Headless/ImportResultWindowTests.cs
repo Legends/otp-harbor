@@ -6,7 +6,9 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Moq;
@@ -22,30 +24,35 @@ namespace TOTP.Tests.Avalonia.Headless;
 public sealed class ImportResultWindowTests
 {
     [AvaloniaTheory]
-    [InlineData(360, 320, 3, "de")]
-    [InlineData(360, 320, 3, "es")]
-    [InlineData(360, 320, 3, "fr")]
-    [InlineData(360, 320, 3, "zh-Hans")]
-    [InlineData(380, 490, 3, "en")]
-    [InlineData(384, 340, 3, "de")]
-    [InlineData(900, 760, 6, "fr")]
-    [InlineData(420, 320, 3, "de", true)]
+    [InlineData(360, 320, "de", true)]
+    [InlineData(360, 320, "es", false)]
+    [InlineData(360, 320, "fr", false)]
+    [InlineData(360, 320, "zh-Hans", true)]
+    [InlineData(380, 490, "en", false)]
+    [InlineData(900, 760, "fr", false)]
+    [InlineData(420, 320, "de", true, true)]
+    [InlineData(900, 760, "de", true, false, true)]
+    [InlineData(900, 760, "de", false, false, true)]
+    [InlineData(360, 190, "de", true)]
+    [InlineData(900, 190, "de", true)]
     public async Task DesktopImportResult_ShowsFullSummaryAndCloseWithoutScrolling(
-        int width, int height, int columns, string locale, bool qrBatch = false)
+        int width, int height, string locale, bool dark, bool qrBatch = false, bool success = false)
     {
         var culture = CultureInfo.GetCultureInfo(locale);
         var catalog = new LocalizationCatalog();
-        var result = new ImportResultPresentation(new ImportResultSummary(12, 3, 2, 4, 5, 1)
+        var counts = success ? new ImportResultSummary(42, 0, 0, 0, 1, 0) : new ImportResultSummary(12, 3, 2, 4, 5, 1);
+        var result = new ImportResultPresentation(counts with
         {
-            SkippedDuplicateEntries = 2,
-            SkippedExistingConflicts = 1,
-            SkippedByReview = 2,
+            SkippedByReview = counts.Skipped,
             IsQr = qrBatch,
             Batch = qrBatch ? 1 : 0,
             TotalBatches = qrBatch ? 2 : 0
         },
             key => catalog.Get(key, culture), culture);
-        var owner = new Window { Width = width, Height = height };
+        var theme = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        var originalEffect = new BlurEffect { Radius = 1 };
+        var ownerContent = new Border { Effect = originalEffect };
+        var owner = new Window { Width = width, Height = height, Content = ownerContent, RequestedThemeVariant = theme };
         var windows = new AvaloniaWindowCoordinator();
         windows.RegisterMainWindow(owner);
         var dialogs = new AvaloniaDialogService(windows, new AvaloniaActivityMonitor(Mock.Of<IActivityHeartbeat>()));
@@ -56,33 +63,43 @@ public sealed class ImportResultWindowTests
             var showing = dialogs.ShowImportResultAsync(result, TestContext.Current.CancellationToken);
             Dispatcher.UIThread.RunJobs();
             dialog = Assert.IsType<ImportResultWindow>(windows.CurrentActivationTarget);
+            Assert.IsType<BlurEffect>(ownerContent.Effect);
+            Assert.NotSame(originalEffect, ownerContent.Effect);
+            dialog.RequestedThemeVariant = theme;
             dialog.UpdateLayout();
-            AssertProportionalSize(dialog, owner);
-            var panel = Assert.Single(dialog.GetVisualDescendants().OfType<ImportResultPanel>());
-            var metrics = Assert.Single(panel.GetVisualDescendants().OfType<UniformGrid>());
-            Assert.Equal(columns, metrics.Columns);
+            AssertProportionalWidth(dialog, owner);
+            if (height >= 320)
+                Assert.InRange(dialog.ClientSize.Height, 48, owner.ClientSize.Height + 1);
+            else
+                Assert.True(dialog.ClientSize.Height > owner.ClientSize.Height * 0.8);
+            var metrics = Assert.Single(dialog.GetVisualDescendants().OfType<UniformGrid>());
+            Assert.Equal(3, metrics.Columns);
             Assert.Equal(6, metrics.Children.Count);
-            Assert.Equal(new[] { "12", "3", "2", "4", "5", "1" },
+            Assert.Equal(success ? new[] { "42", "0", "0", "0", "1", "0" } : new[] { "12", "3", "2", "4", "5", "1" },
                 metrics.Children.Select(cell => cell.GetVisualDescendants().OfType<TextBlock>().Last().Text));
-            Assert.Equal(SymbolIconKind.Warning, panel.FindControl<SymbolIcon>("ImportResultStatusIcon")!.Kind);
-            Assert.Empty(panel.GetVisualDescendants().OfType<ScrollViewer>());
-            Assert.Empty(panel.GetVisualDescendants().OfType<ScrollBar>());
-            Assert.False(panel.FindControl<TextBlock>("ImportResultSkippedDetails")!.IsEffectivelyVisible);
-            var subtitle = Assert.Single(panel.GetVisualDescendants().OfType<TextBlock>(),
-                text => text.IsEffectivelyVisible && text.Classes.Contains("desktop-import-result-subtitle"));
+            Assert.All(metrics.Children, cell => Assert.True(Assert.Single(cell.GetVisualDescendants().OfType<SymbolIcon>()).IsEffectivelyVisible));
+            Assert.Equal(success ? SymbolIconKind.Check : SymbolIconKind.Warning,
+                dialog.FindControl<SymbolIcon>("ImportResultStatusIcon")!.Kind);
+            Assert.Empty(dialog.GetVisualDescendants().OfType<ScrollViewer>());
+            Assert.Empty(dialog.GetVisualDescendants().OfType<ScrollBar>());
+            var subtitle = dialog.FindControl<TextBlock>("ImportResultSubtitle")!;
             Assert.Equal(qrBatch
                 ? string.Format(culture, catalog.Get(CommonStringKeys.ImportResultNextBatch, culture), 1, 2)
-                : catalog.Get(CommonStringKeys.ImportResultFailures, culture), subtitle.Text);
+                : catalog.Get(success ? CommonStringKeys.ImportResultSaved : CommonStringKeys.ImportResultFailures, culture),
+                subtitle.Text);
             if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
             {
                 Directory.CreateDirectory(directory);
                 using var frame = dialog.CaptureRenderedFrame();
                 Assert.NotNull(frame);
-                frame.Save(Path.Combine(directory, $"desktop-import-result-{width}-{height}-{locale}.png"), new PngBitmapEncoderOptions());
+                var themeName = dark ? "dark" : "light";
+                frame.Save(Path.Combine(directory, $"desktop-import-result-{width}-{height}-{locale}-{themeName}.png"),
+                    new PngBitmapEncoderOptions());
             }
-            AssertContentFits(dialog, panel);
-            var close = panel.FindControl<Button>("ImportResultCloseButton")!;
+            var close = dialog.FindControl<Button>("ImportResultCloseButton")!;
+            AssertContentFits(dialog, metrics, close);
             Assert.True(close.Bounds.Height >= 48);
+            Assert.IsAssignableFrom<ILinearGradientBrush>(close.Background);
             AssertCloseContentCentered(dialog, close);
 
             owner.Width = 360;
@@ -90,12 +107,12 @@ public sealed class ImportResultWindowTests
             owner.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             dialog.UpdateLayout();
-            AssertProportionalSize(dialog, owner);
-            Assert.Equal(3, metrics.Columns);
-            AssertContentFits(dialog, panel);
+            AssertProportionalWidth(dialog, owner);
+            AssertContentFits(dialog, metrics, close);
             close.Command!.Execute(null);
             await showing;
             Assert.False(dialog.IsVisible);
+            Assert.Same(originalEffect, ownerContent.Effect);
         }
         finally
         {
@@ -104,23 +121,21 @@ public sealed class ImportResultWindowTests
         }
     }
 
-    private static void AssertContentFits(Window dialog, ImportResultPanel panel)
+    private static void AssertContentFits(Window dialog, UniformGrid summary, Button close)
     {
-        Assert.All(panel.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible), label =>
+        Assert.All(dialog.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible), label =>
         {
             Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1, label.Text);
             Assert.True(label.TextLayout.Height <= label.Bounds.Height + 1, label.Text);
             AssertInsideDialog(dialog, label);
         });
-        var body = panel.GetVisualDescendants().OfType<ContentControl>()
-            .Single(control => control.Classes.Contains("import-result-body"));
-        var summary = panel.FindControl<Border>("ImportResultSummary")!;
-        var close = panel.FindControl<Button>("ImportResultCloseButton")!;
+        foreach (var card in summary.Children)
+            Assert.All(card.GetVisualDescendants().OfType<TextBlock>(), label => AssertInsideContainer(card, label));
         AssertInsideDialog(dialog, summary);
         AssertInsideDialog(dialog, close);
-        var summaryBottom = summary.TranslatePoint(default, body)!.Value.Y + summary.Bounds.Height;
-        Assert.True(summaryBottom <= body.Bounds.Height + 1,
-            $"Summary bottom: {summaryBottom}, available height: {body.Bounds.Height}");
+        var summaryBottom = summary.TranslatePoint(default, dialog)!.Value.Y + summary.Bounds.Height;
+        var closeTop = close.TranslatePoint(default, dialog)!.Value.Y;
+        Assert.True(summaryBottom <= closeTop);
     }
 
     private static void AssertCloseContentCentered(Window dialog, Button close)
@@ -152,10 +167,16 @@ public sealed class ImportResultWindowTests
         Assert.InRange(origin.Y, 0, dialog.ClientSize.Height - control.Bounds.Height + 1);
     }
 
-    private static void AssertProportionalSize(Window dialog, Window owner)
+    private static void AssertInsideContainer(Control container, Control control)
+    {
+        var origin = control.TranslatePoint(default, container)!.Value;
+        Assert.InRange(origin.X, -1, container.Bounds.Width - control.Bounds.Width + 1);
+        Assert.InRange(origin.Y, -1, container.Bounds.Height - control.Bounds.Height + 1);
+    }
+
+    private static void AssertProportionalWidth(Window dialog, Window owner)
     {
         Assert.InRange(dialog.ClientSize.Width, Math.Min(520, owner.ClientSize.Width * 0.8) - 1,
             owner.ClientSize.Width * 0.8 + 1);
-        Assert.InRange(dialog.ClientSize.Height, 48, owner.ClientSize.Height * 0.8 + 1);
     }
 }

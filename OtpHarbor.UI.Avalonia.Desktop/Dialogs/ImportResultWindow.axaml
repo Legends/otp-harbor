@@ -1,13 +1,237 @@
 <Window x:Class="TOTP.Avalonia.Desktop.Dialogs.ImportResultWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:automation="using:Avalonia.Automation"
     xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
     xmlns:import="using:TOTP.Avalonia.Shared.Import"
     x:DataType="import:ImportResultPresentation" Title="{Binding Title}"
-    Width="520" MaxHeight="640" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
-    Classes="dialog" Background="{DynamicResource BrushDialogSurface}"
-    WindowDecorations="None" WindowStartupLocation="CenterOwner">
-    <Border Classes="linux-dialog-outline">
-        <controls:ImportResultPanel x:Name="ResultPanel" Classes="compact" />
+    Width="520" MaxHeight="640" Classes="dialog desktop-frame" CornerRadius="16">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="../Styles/VaultDialogTheme.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Window.Styles>
+        <Style Selector="StackPanel.result-content">
+            <Setter Property="Margin" Value="16,18,16,16" />
+            <Setter Property="Spacing" Value="16" />
+        </Style>
+        <Style Selector="Grid.result-header">
+            <Setter Property="Margin" Value="10,0" />
+            <Setter Property="ColumnSpacing" Value="13" />
+        </Style>
+        <Style Selector="Grid.result-status">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+        </Style>
+        <Style Selector="Border.result-status-ring">
+            <Setter Property="CornerRadius" Value="30" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ImportResultBlue}" />
+        </Style>
+        <Style Selector="Border.result-status-tint">
+            <Setter Property="CornerRadius" Value="30" />
+            <Setter Property="Background" Value="{DynamicResource ImportResultBlue}" />
+            <Setter Property="Opacity" Value="0.18" />
+        </Style>
+        <Style Selector="controls|SymbolIcon.result-status-icon">
+            <Setter Property="IconSize" Value="26" />
+            <Setter Property="Foreground" Value="{DynamicResource ImportResultBlue}" />
+        </Style>
+        <Style Selector="Grid.result-status.success Border.result-status-ring">
+            <Setter Property="BorderBrush" Value="{DynamicResource ImportResultGreen}" />
+        </Style>
+        <Style Selector="Grid.result-status.success Border.result-status-tint">
+            <Setter Property="Background" Value="{DynamicResource ImportResultSuccessBadge}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Grid.result-status.success controls|SymbolIcon.result-status-icon">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        </Style>
+        <Style Selector="Grid.result-status.warning Border.result-status-ring">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="Grid.result-status.warning Border.result-status-tint">
+            <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="Grid.result-status.warning controls|SymbolIcon.result-status-icon">
+            <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="TextBlock.result-title">
+            <Setter Property="FontSize" Value="24" />
+        </Style>
+        <Style Selector="TextBlock.result-subtitle">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style Selector="Border.result-card">
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="MinHeight" Value="65" />
+            <Setter Property="Background" Value="{DynamicResource ImportResultCard}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ImportResultCardOutline}" />
+        </Style>
+        <Style Selector="Border.result-card.success">
+            <Setter Property="Background" Value="{DynamicResource ImportResultSuccessCard}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ImportResultGreen}" />
+        </Style>
+        <Style Selector="Border.result-card.warning">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="Border.result-card-tint">
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Opacity" Value="0.12" />
+        </Style>
+        <Style Selector="Border.result-card.warning Border.result-card-tint">
+            <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="Grid.result-card-layout">
+            <Setter Property="Margin" Value="7,6" />
+            <Setter Property="ColumnSpacing" Value="7" />
+        </Style>
+        <Style Selector="Grid.result-card-icon">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Grid.RowSpan" Value="2" />
+        </Style>
+        <Style Selector="controls|SymbolIcon.result-metric-icon">
+            <Setter Property="IconSize" Value="21" />
+            <Setter Property="Foreground" Value="{DynamicResource ImportResultBlue}" />
+        </Style>
+        <Style Selector="controls|SymbolIcon.result-metric-icon[Kind=Add]"><Setter Property="Foreground" Value="{DynamicResource ImportResultGreen}" /></Style>
+        <Style Selector="controls|SymbolIcon.result-metric-icon[Kind=Copy]"><Setter Property="Foreground" Value="{DynamicResource ImportResultViolet}" /></Style>
+        <Style Selector="controls|SymbolIcon.result-metric-icon[Kind=EqualsSign]"><Setter Property="Foreground" Value="{DynamicResource BrushWarning}" /></Style>
+        <Style Selector="controls|SymbolIcon.result-metric-icon[Kind=Warning]"><Setter Property="Foreground" Value="{DynamicResource BrushDanger}" /></Style>
+        <Style Selector="TextBlock.result-metric-label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="16" />
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="TextBlock.result-metric-count">
+            <Setter Property="FontSize" Value="23" />
+            <Setter Property="LineHeight" Value="27" />
+        </Style>
+        <Style Selector="Button#ImportResultCloseButton">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Button#ImportResultCloseButton:not(:pointerover):not(:pressed)">
+            <Setter Property="Background" Value="{DynamicResource ImportResultPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ImportResultBlue}" />
+        </Style>
+        <ContainerQuery Name="ImportResultViewport" Query="max-width:440">
+            <Style Selector="StackPanel.result-content">
+                <Setter Property="Margin" Value="5,8,5,7" />
+                <Setter Property="Spacing" Value="6" />
+            </Style>
+            <Style Selector="Grid.result-header">
+                <Setter Property="Margin" Value="4,0" />
+                <Setter Property="ColumnSpacing" Value="8" />
+            </Style>
+            <Style Selector="Grid.result-status">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+            </Style>
+            <Style Selector="controls|SymbolIcon.result-status-icon"><Setter Property="IconSize" Value="18" /></Style>
+            <Style Selector="TextBlock.result-title"><Setter Property="FontSize" Value="17" /></Style>
+            <Style Selector="TextBlock.result-subtitle">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="LineHeight" Value="15" />
+            </Style>
+            <Style Selector="Border.result-card">
+                <Setter Property="Margin" Value="1,2" />
+                <Setter Property="MinHeight" Value="47" />
+                <Setter Property="CornerRadius" Value="8" />
+            </Style>
+            <Style Selector="Border.result-card-tint"><Setter Property="CornerRadius" Value="7" /></Style>
+            <Style Selector="Grid.result-card-layout">
+                <Setter Property="Margin" Value="1,3" />
+                <Setter Property="ColumnSpacing" Value="4" />
+            </Style>
+            <Style Selector="Grid.result-card-icon">
+                <Setter Property="Width" Value="19" />
+                <Setter Property="Height" Value="19" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.RowSpan" Value="1" />
+            </Style>
+            <Style Selector="controls|SymbolIcon.result-metric-icon"><Setter Property="IconSize" Value="13" /></Style>
+            <Style Selector="TextBlock.result-metric-label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="LineHeight" Value="15" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="TextBlock.result-metric-count">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="LineHeight" Value="19" />
+            </Style>
+            <Style Selector="Button#ImportResultCloseButton"><Setter Property="FontSize" Value="14" /></Style>
+        </ContainerQuery>
+    </Window.Styles>
+    <Border x:Name="ResultFrame" Classes="desktop-dialog-outline"
+            BorderBrush="{DynamicResource ImportResultOutline}">
+        <Grid x:Name="ResultSurface" Background="{DynamicResource VaultDialogSurface}"
+              Container.Name="ImportResultViewport" Container.Sizing="Width">
+            <Path Name="ImportResultWave" Width="177" Height="69" Stretch="Fill"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False"
+                  Fill="{DynamicResource VaultDialogWave}" Data="{StaticResource VaultDialogWaveGeometry}" />
+            <StackPanel Classes="result-content">
+                <Grid Classes="result-header" ColumnDefinitions="Auto,Auto,*">
+                    <Grid Classes="result-status" Classes.success="{Binding Success}" Classes.warning="{Binding Warning}"
+                          VerticalAlignment="Center">
+                        <Border Classes="result-status-tint" />
+                        <Border Classes="result-status-ring" />
+                        <controls:SymbolIcon Name="ImportResultStatusIcon" Kind="{Binding Icon}" Classes="result-status-icon"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Grid.Column="1" Width="1" Background="{DynamicResource ImportResultCardOutline}" />
+                    <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Name="ImportResultTitle" Classes="result-title" Text="{Binding Title}" FontWeight="Bold"
+                                   TextWrapping="Wrap" automation:AutomationProperties.HeadingLevel="1" />
+                        <TextBlock Name="ImportResultSubtitle" Classes="result-subtitle" Text="{Binding DesktopSubtitle}"
+                                   Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+                <ItemsControl Name="ImportResultSummary" ItemsSource="{Binding Metrics}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="import:ImportResultMetric">
+                            <Border Classes="result-card" Classes.success="{Binding Success}" Classes.warning="{Binding Warning}"
+                                    BorderThickness="1">
+                                <Grid>
+                                    <Border Classes="result-card-tint" />
+                                    <Grid Classes="result-card-layout" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto"
+                                          VerticalAlignment="Center">
+                                        <Grid Classes="result-card-icon" VerticalAlignment="Center">
+                                            <Border Background="{Binding #MetricIcon.Foreground}" Opacity="0.16" CornerRadius="6" />
+                                            <controls:SymbolIcon Name="MetricIcon" Classes="result-metric-icon" Kind="{Binding Icon}"
+                                                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <TextBlock Classes="result-metric-label" Text="{Binding Label}"
+                                                   Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="result-metric-count" Text="{Binding Count}"
+                                                   TextWrapping="Wrap" FontWeight="Bold" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="ImportResultCloseButton" Classes="primary"
+                        MinHeight="48" CornerRadius="12" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        automation:AutomationProperties.Name="{Binding CloseText}">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <controls:SymbolIcon Kind="Check" IconSize="18" Foreground="{DynamicResource BrushOnAccent}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding CloseText}" TextWrapping="Wrap" TextAlignment="Center"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource BrushOnAccent}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
     </Border>
 </Window>

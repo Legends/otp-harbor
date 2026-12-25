@@ -20,7 +20,7 @@ public sealed class DialogWindowChromeTests
     {
         (Window Window, int OriginalThickness, string? OriginalBrush)[] dialogs =
         [
-            (new ImportResultWindow(), 0, null),
+            (new ImportResultWindow(), 2, "ImportResultOutline"),
             (new ImportReviewWindow(), 0, null),
             (new ImportFileSummaryWindow(), 0, null),
             (new ChoiceDialogWindow(), 0, null),
@@ -48,7 +48,9 @@ public sealed class DialogWindowChromeTests
                 Assert.Equal(new Thickness(thickness), frame.BorderThickness);
                 if (thickness == 0) continue;
 
-                var key = OperatingSystem.IsLinux() ? "BrushDialogBorderStrong" : originalBrush!;
+                var key = OperatingSystem.IsLinux() && dialog is not ImportResultWindow
+                    ? "BrushDialogBorderStrong"
+                    : originalBrush!;
                 Assert.True(dialog.TryFindResource(key, dialog.ActualThemeVariant, out var resource));
                 var color = Assert.IsAssignableFrom<ISolidColorBrush>(frame.BorderBrush).Color;
                 Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(resource).Color, color);

@@ -1,17 +1,19 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using TOTP.Avalonia.Desktop.Controls;
 using TOTP.Avalonia.Desktop.Presentation;
 
 namespace TOTP.Avalonia.Desktop.Dialogs;
 
 public partial class ImportResultWindow : Window
 {
-    private const double OwnerSizeRatio = 0.8;
+    private const double OwnerWidthRatio = 0.8;
 
     public ImportResultWindow()
     {
         InitializeComponent();
-        ResultPanel.CloseCommand = new AsyncCommand(() =>
+        DesktopWindowFrame.Attach(this, ResultFrame, ResultSurface);
+        ImportResultCloseButton.Command = new AsyncCommand(() =>
         {
             Close();
             return Task.CompletedTask;
@@ -22,7 +24,6 @@ public partial class ImportResultWindow : Window
     {
         var preferredWidth = Width;
         var preferredMinWidth = MinWidth;
-        var preferredMaxHeight = MaxHeight;
         ApplyOwnerSize();
         Opened += (_, _) => owner.SizeChanged += OnOwnerSizeChanged;
         Closed += (_, _) => owner.SizeChanged -= OnOwnerSizeChanged;
@@ -31,13 +32,12 @@ public partial class ImportResultWindow : Window
 
         void ApplyOwnerSize()
         {
-            var size = owner.ClientSize;
-            if (size.Width <= 0 || size.Height <= 0) return;
+            var ownerWidth = owner.ClientSize.Width;
+            if (ownerWidth <= 0) return;
 
-            var width = Math.Min(preferredWidth, size.Width * OwnerSizeRatio);
+            var width = Math.Min(preferredWidth, ownerWidth * OwnerWidthRatio);
             MinWidth = Math.Min(preferredMinWidth, width);
             Width = width;
-            MaxHeight = Math.Min(preferredMaxHeight, size.Height * OwnerSizeRatio);
         }
     }
 

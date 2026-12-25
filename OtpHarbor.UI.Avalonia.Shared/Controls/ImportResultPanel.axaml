@@ -34,7 +34,6 @@
             <Setter Property="Grid.ColumnSpan" Value="2" />
             <Setter Property="TextAlignment" Value="Center" />
         </Style>
-        <Style Selector="TextBlock.desktop-import-result-subtitle"><Setter Property="IsVisible" Value="False" /></Style>
         <Style Selector="TextBlock.import-result-detail:not(.has-text)"><Setter Property="IsVisible" Value="False" /></Style>
         <Style Selector="Grid.import-result-metric-content">
             <Setter Property="Margin" Value="4,7" />
@@ -47,60 +46,6 @@
             <Setter Property="Padding" Value="5" />
         </Style>
         <Style Selector="Button#ImportResultCloseButton"><Setter Property="Margin" Value="12,0,12,14" /></Style>
-
-        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-layout"><Setter Property="RowSpacing" Value="4" /></Style>
-        <Style Selector="icons|ImportResultPanel.compact ContentControl.import-result-body">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
-                </ControlTemplate>
-            </Setter>
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact StackPanel.import-result-content"><Setter Property="Spacing" Value="4" /></Style>
-        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-header">
-            <Setter Property="Margin" Value="12,6,12,0" />
-            <Setter Property="RowSpacing" Value="2" />
-            <Setter Property="ColumnSpacing" Value="8" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-badge">
-            <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="40" />
-            <Setter Property="Grid.ColumnSpan" Value="1" />
-            <Setter Property="Grid.RowSpan" Value="2" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact TextBlock.import-result-title">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
-            <Setter Property="Grid.Row" Value="0" />
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Grid.ColumnSpan" Value="1" />
-            <Setter Property="TextAlignment" Value="Left" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact TextBlock.mobile-import-result-text, icons|ImportResultPanel.compact icons|SymbolIcon.import-result-metric-icon">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact TextBlock.desktop-import-result-subtitle">
-            <Setter Property="IsVisible" Value="True" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="LineHeight" Value="15" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact Grid.import-result-metric-content">
-            <Setter Property="Margin" Value="1,0" />
-            <Setter Property="RowSpacing" Value="0" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact TextBlock.import-result-metric-label">
-            <Setter Property="LineHeight" Value="15" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact TextBlock.import-result-metric-count">
-            <Setter Property="FontSize" Value="16" />
-            <Setter Property="LineHeight" Value="19" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact Border.import-result-metric"><Setter Property="Margin" Value="1" /></Style>
-        <Style Selector="icons|ImportResultPanel.compact Border#ImportResultSummary">
-            <Setter Property="Margin" Value="8,0" />
-            <Setter Property="Padding" Value="2" />
-        </Style>
-        <Style Selector="icons|ImportResultPanel.compact Button#ImportResultCloseButton"><Setter Property="Margin" Value="8,0,8,6" /></Style>
 
         <Style Selector="Border.import-result-status">
             <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
@@ -149,12 +94,9 @@
                     </Grid>
                     <TextBlock Classes="import-result-title" Text="{Binding Title}" FontWeight="SemiBold"
                                VerticalAlignment="Center" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="mobile-import-result-text"
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2"
                                Text="{Binding Subtitle}" Foreground="{DynamicResource BrushTextSecondary}"
                                TextAlignment="Center" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="desktop-import-result-subtitle"
-                               Text="{Binding DesktopSubtitle}" Foreground="{DynamicResource BrushTextSecondary}"
-                               TextWrapping="Wrap" />
                 </Grid>
                 <Border Name="ImportResultSummary"
                         Background="{DynamicResource BrushSurfaceAlternate}" BorderBrush="{DynamicResource BrushBorder}"
@@ -172,7 +114,7 @@
                                         <Border Classes="metric-tint" CornerRadius="9" Opacity="0.14" />
                                         <Grid RowDefinitions="Auto,*,Auto" Classes="import-result-metric-content">
                                             <icons:SymbolIcon Kind="{Binding Icon}" IconSize="18"
-                                                              Classes="import-result-icon import-result-metric-icon"
+                                                              Classes="import-result-icon"
                                                               HorizontalAlignment="Center" />
                                             <TextBlock Grid.Row="1" Text="{Binding Label}" Classes="import-result-metric-label" FontSize="12"
                                                        Foreground="{DynamicResource BrushTextSecondary}"
@@ -186,11 +128,11 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Border>
-                <TextBlock Name="ImportResultSkippedDetails" Classes="mobile-import-result-text import-result-detail" Margin="14,0"
+                <TextBlock Name="ImportResultSkippedDetails" Classes="import-result-detail" Margin="14,0"
                            Text="{Binding SkippedDetails}"
                            Classes.has-text="{Binding SkippedDetails, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
                            Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
-                <TextBlock Name="ImportResultNextBatch" Classes="mobile-import-result-text import-result-detail" Margin="14,0"
+                <TextBlock Name="ImportResultNextBatch" Classes="import-result-detail" Margin="14,0"
                            Text="{Binding NextBatchText}"
                            Classes.has-text="{Binding NextBatchText, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
                            Foreground="{DynamicResource BrushTextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -28,6 +29,7 @@ public sealed class AvaloniaDialogService(
             using var activity = activityMonitor.Attach(dialog);
             using var cancellation = cancellationToken.Register(() => Dispatcher.UIThread.Post(dialog.Close));
             cancellationToken.ThrowIfCancellationRequested();
+            using var backdrop = BlurDialogOwner(owner);
             await dialog.ShowDialog(owner);
         }
         finally
@@ -184,11 +186,7 @@ public sealed class AvaloniaDialogService(
             using var activity = activityMonitor.Attach(dialog);
             using var cancellation = cancellationToken.Register(
                 () => Dispatcher.UIThread.Post(() => dialog.Close(false)));
-            using var backdrop = request.IsBackupUnlock
-                && owner.ActualThemeVariant != AvaloniaThemeVariants.HighContrast
-                && owner.Content is Visual ownerContent
-                ? ownerContent.SetValue(Visual.EffectProperty, new BlurEffect { Radius = 5 }, BindingPriority.Animation)
-                : null;
+            using var backdrop = request.IsBackupUnlock ? BlurDialogOwner(owner) : null;
 
             try
             {
@@ -213,6 +211,11 @@ public sealed class AvaloniaDialogService(
             _dialogGate.Release();
         }
     }
+
+    private static IDisposable? BlurDialogOwner(Window owner) =>
+        owner.ActualThemeVariant != AvaloniaThemeVariants.HighContrast && owner.Content is Visual content
+            ? content.SetValue(Visual.EffectProperty, new BlurEffect { Radius = 5 }, BindingPriority.Animation)
+            : null;
 
     public async Task<ChoiceDialogResult> ChooseAsync(
         ChoiceDialogRequest request,
