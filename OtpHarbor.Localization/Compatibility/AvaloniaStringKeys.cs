@@ -172,6 +172,8 @@ public static class AvaloniaStringKeys
     public const string DesktopOnboardingOrganizeTitle = nameof(DesktopOnboardingOrganizeTitle);
     public const string DesktopOnboardingWork = nameof(DesktopOnboardingWork);
     public const string DesktopOnboardingPersonal = nameof(DesktopOnboardingPersonal);
+    public const string OnboardingSampleProjects = global::TOTP.Localization.CommonStringKeys.OnboardingSampleProjects;
+    public const string OnboardingSampleShared = global::TOTP.Localization.CommonStringKeys.OnboardingSampleShared;
     public const string DesktopOnboardingSecurityTitle = nameof(DesktopOnboardingSecurityTitle);
     public const string DesktopOnboardingSecurityIntro = nameof(DesktopOnboardingSecurityIntro);
     public const string DesktopOnboardingPassword = nameof(DesktopOnboardingPassword);
@@ -182,7 +184,7 @@ public static class AvaloniaStringKeys
     public const string DesktopOnboardingCompactOption = nameof(DesktopOnboardingCompactOption);
     public const string DesktopOnboardingComfortable = nameof(DesktopOnboardingComfortable);
     public const string DesktopOnboardingSystem = nameof(DesktopOnboardingSystem);
-    public const string DesktopOnboardingSampleAccount = nameof(DesktopOnboardingSampleAccount);
+    public const string OnboardingSampleAccount = global::TOTP.Localization.CommonStringKeys.OnboardingSampleAccount;
     public const string DesktopOnboardingContinue = nameof(DesktopOnboardingContinue);
     public const string DesktopOnboardingFinish = nameof(DesktopOnboardingFinish);
     public const string InitialRestoreTitle = global::TOTP.Localization.CommonStringKeys.InitialRestoreTitle;
@@ -371,6 +373,7 @@ public static class AvaloniaStringKeys
     public const string GermanLanguage = global::TOTP.Localization.CommonStringKeys.GermanLanguage;
     public const string FrenchLanguage = global::TOTP.Localization.CommonStringKeys.FrenchLanguage;
     public const string SpanishLanguage = global::TOTP.Localization.CommonStringKeys.SpanishLanguage;
+    public const string SimplifiedChineseLanguage = global::TOTP.Localization.CommonStringKeys.SimplifiedChineseLanguage;
     public const string IdleTimeout = nameof(IdleTimeout);
     public const string IdleTimeoutHelp = nameof(IdleTimeoutHelp);
     public const string AutoLockDisabled = nameof(AutoLockDisabled);
@@ -1437,6 +1440,8 @@ public static class AvaloniaStringKeys
         DesktopOnboardingOrganizeTitle,
         DesktopOnboardingWork,
         DesktopOnboardingPersonal,
+        OnboardingSampleProjects,
+        OnboardingSampleShared,
         DesktopOnboardingSecurityTitle,
         DesktopOnboardingSecurityIntro,
         DesktopOnboardingPassword,
@@ -1447,7 +1452,7 @@ public static class AvaloniaStringKeys
         DesktopOnboardingCompactOption,
         DesktopOnboardingComfortable,
         DesktopOnboardingSystem,
-        DesktopOnboardingSampleAccount,
+        OnboardingSampleAccount,
         DesktopOnboardingContinue,
         DesktopOnboardingFinish,
         InitialRestoreTitle,
@@ -1583,6 +1588,7 @@ public static class AvaloniaStringKeys
         "SortByIssuer",
         "SortByIssuerDescending",
         "SpanishLanguage",
+        SimplifiedChineseLanguage,
         "StartingSafely",
         "StartupCancelled",
         "StartupCreateMasterPassword",

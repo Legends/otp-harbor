@@ -24,6 +24,12 @@ OTP Harbor uses third-party packages under their respective licenses. Those lice
 
 ## Assets
 
+Linux desktop builds embed Harbor Chinese, a regular-weight subset of the
+[Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) font,
+under the SIL Open Font License 1.1. The accompanying
+[`OFL-zh-CN.txt`](OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/OFL-zh-CN.txt)
+contains the upstream copyright and license.
+
 The application icon and locale flags are project-owned or locally rendered from public-domain flag geometry. Provenance and reviewed hashes are recorded in [docs/assets/ASSET_PROVENANCE.md](docs/assets/ASSET_PROVENANCE.md).
 
 OTP Harbor distributions do not bundle third-party service-logo artwork. Users may optionally create a provider-neutral `.otphicons` file with the separate [OTP Harbor Icon Pack Builder](https://github.com/Legends/otp-harbor-icon-pack-builder) and import it into their local application data. Available upstream license, attribution, and provenance records are preserved in the generated pack; see [docs/assets/BRAND_ICONS.md](docs/assets/BRAND_ICONS.md). Project-level licenses do not necessarily grant rights to individual brand marks. Users are responsible for complying with each asset's license, trademark rights, and usage terms. Displayed trademarks remain the property of their respective owners, and their appearance does not imply sponsorship, affiliation, or endorsement.

@@ -5,9 +5,11 @@ using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using System.ComponentModel;
+using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Shared.Styles;
 using TOTP.Core.Enums;
+using TOTP.Localization;
 
 namespace TOTP.Avalonia.Desktop;
 
@@ -20,12 +22,22 @@ public partial class OnboardingWindow : Window
     private const double WorkingAreaMargin = 24;
     private MainWindowViewModel? _viewModel;
 
+    public static IReadOnlyList<string> FinishLabelTranslations { get; } = LoadFinishLabelTranslations();
+
     public OnboardingWindow()
     {
         InitializeComponent();
     }
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
+
+    private static IReadOnlyList<string> LoadFinishLabelTranslations()
+    {
+        var catalog = new AvaloniaStringCatalog();
+        return Array.AsReadOnly(LocalizationCulture.Supported
+            .Select(culture => catalog.Get(AvaloniaStringKeys.DesktopOnboardingFinish, culture))
+            .ToArray());
+    }
 
     protected override void OnOpened(EventArgs e)
     {

@@ -43,6 +43,9 @@ public static class MobileStringKeys
     public const string OnboardingMoveAccountsDescription = global::TOTP.Localization.CommonStringKeys.OnboardingMoveAccountsDescription;
     public const string OnboardingOrganizeAccountsTitle = global::TOTP.Localization.CommonStringKeys.OnboardingOrganizeAccountsTitle;
     public const string OnboardingOrganizeAccountsDescription = global::TOTP.Localization.CommonStringKeys.OnboardingOrganizeAccountsDescription;
+    public const string OnboardingSampleProjects = global::TOTP.Localization.CommonStringKeys.OnboardingSampleProjects;
+    public const string OnboardingSampleShared = global::TOTP.Localization.CommonStringKeys.OnboardingSampleShared;
+    public const string OnboardingSampleAccount = global::TOTP.Localization.CommonStringKeys.OnboardingSampleAccount;
     public const string OnboardingIconPackTitle = global::TOTP.Localization.CommonStringKeys.OnboardingIconPackTitle;
     public const string OnboardingIconPackDescription = global::TOTP.Localization.CommonStringKeys.OnboardingIconPackDescription;
     public const string OnboardingQuickUnlockTitle = global::TOTP.Localization.CommonStringKeys.OnboardingQuickUnlockTitle;
@@ -177,6 +180,7 @@ public static class MobileStringKeys
     public const string GermanLanguage = global::TOTP.Localization.CommonStringKeys.GermanLanguage;
     public const string FrenchLanguage = global::TOTP.Localization.CommonStringKeys.FrenchLanguage;
     public const string SpanishLanguage = global::TOTP.Localization.CommonStringKeys.SpanishLanguage;
+    public const string SimplifiedChineseLanguage = global::TOTP.Localization.CommonStringKeys.SimplifiedChineseLanguage;
     public const string LanguageSaveFailed = nameof(LanguageSaveFailed);
     public const string Appearance = global::TOTP.Localization.CommonStringKeys.Appearance;
     public const string Theme = global::TOTP.Localization.CommonStringKeys.Theme;
@@ -991,6 +995,9 @@ public static class MobileStringKeys
         "OnboardingMoveAccountsTitle",
         "OnboardingNext",
         "OnboardingOrganizeAccountsDescription",
+        OnboardingSampleProjects,
+        OnboardingSampleShared,
+        OnboardingSampleAccount,
         "OnboardingOrganizeAccountsTitle",
         "OnboardingQuickUnlockDescription",
         "OnboardingQuickUnlockTitle",
@@ -1093,6 +1100,7 @@ public static class MobileStringKeys
         "Skip",
         "SkipAll",
         "SpanishLanguage",
+        SimplifiedChineseLanguage,
         "Starting",
         "StartupFailed",
         "StorageLocationAppearance",
