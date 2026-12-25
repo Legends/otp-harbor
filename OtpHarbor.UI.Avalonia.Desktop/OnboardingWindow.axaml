@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:automation="using:Avalonia.Automation"
+    xmlns:localization="using:TOTP.Avalonia.Desktop.Localization"
     xmlns:sys="using:System"
     xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
     xmlns:sharedStyles="using:TOTP.Avalonia.Shared.Styles"
@@ -25,9 +26,14 @@
                     <SolidColorBrush x:Key="IntroBadge" Color="#DCE8F7" />
                     <SolidColorBrush x:Key="IntroHighlight" Color="#E7F1FF" />
                     <SolidColorBrush x:Key="IntroAccent" Color="#006CEB" />
-                    <SolidColorBrush x:Key="IntroPreview" Color="#D9EAFE" />
+                    <LinearGradientBrush x:Key="IntroAccountCard" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#EAF3FF" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="IntroAccountCardBorder" Color="#8BABD0" />
+                    <Bitmap x:Key="IntroAppearanceArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/appearance-light.png</Bitmap>
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-light.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts-light.png</Bitmap>
+                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.png</Bitmap>
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-light.jpg</Bitmap>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
@@ -39,9 +45,14 @@
                     <SolidColorBrush x:Key="IntroBadge" Color="#273D5E" />
                     <SolidColorBrush x:Key="IntroHighlight" Color="#0D2A4F" />
                     <SolidColorBrush x:Key="IntroAccent" Color="#49B9FF" />
-                    <SolidColorBrush x:Key="IntroPreview" Color="#132E55" />
+                    <LinearGradientBrush x:Key="IntroAccountCard" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#17263D" Offset="0" />
+                        <GradientStop Color="#0F1727" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="IntroAccountCardBorder" Color="#6B93C1" />
+                    <Bitmap x:Key="IntroAppearanceArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/appearance-dark.png</Bitmap>
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts.png</Bitmap>
+                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png</Bitmap>
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg</Bitmap>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="{x:Static sharedStyles:AvaloniaThemeVariants.HighContrast}">
@@ -53,9 +64,11 @@
                     <SolidColorBrush x:Key="IntroBadge" Color="#272727" />
                     <SolidColorBrush x:Key="IntroHighlight" Color="#121212" />
                     <SolidColorBrush x:Key="IntroAccent" Color="#00FFFF" />
-                    <SolidColorBrush x:Key="IntroPreview" Color="#252525" />
+                    <SolidColorBrush x:Key="IntroAccountCard" Color="#000000" />
+                    <SolidColorBrush x:Key="IntroAccountCardBorder" Color="#FFFFFF" />
+                    <Bitmap x:Key="IntroAppearanceArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/appearance-dark.png</Bitmap>
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts.png</Bitmap>
+                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png</Bitmap>
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg</Bitmap>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
@@ -103,10 +116,11 @@
             <Setter Property="Background" Value="{DynamicResource IntroBadge}" />
         </Style>
         <Style Selector="RadioButton.desktop-step">
-            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="MinHeight" Value="60" />
             <Setter Property="Padding" Value="3,2" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style Selector="RadioButton.desktop-step:checked Border.onboarding-step-dot">
             <Setter Property="Background" Value="#0069DB" />
@@ -150,39 +164,83 @@
             <Setter Property="BorderThickness" Value="2" />
         </Style>
         <Style Selector="RadioButton.onboarding-choice:disabled"><Setter Property="Opacity" Value="0.55" /></Style>
-        <Style Selector="Grid.account-layout-preview > shared|AccountRow"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
-        <Style Selector="Grid.account-layout-preview.compact > shared|AccountRow"><Setter Property="Grid.ColumnSpan" Value="1" /></Style>
-        <Style Selector="Grid.account-layout-preview > Path.preview-favorite"><Setter Property="Grid.Column" Value="4" /></Style>
+        <Style Selector="RadioButton.theme-choice:checked">
+            <Setter Property="Background" Value="#0069DB" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice">
+            <Setter Property="MinHeight" Value="76" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice Border.layout-selection-mark">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice:checked Border.layout-selection-mark">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice:checked shared|SymbolIcon.layout-option-icon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice Border.preview-choice-sample">
+            <Setter Property="Background" Value="{DynamicResource IntroBadge}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="5,3" />
+        </Style>
+        <Style Selector="Grid.account-layout-preview > shared|AccountRow">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="FontSize" Value="17" />
+        </Style>
+        <Style Selector="Grid.account-layout-preview.compact > shared|AccountRow">
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Grid.account-layout-preview > Path.preview-favorite">
+            <Setter Property="Grid.Column" Value="4" />
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Fill" Value="{DynamicResource BrushWarning}" />
+            <Setter Property="Stroke" Value="{DynamicResource BrushWarning}" />
+        </Style>
         <Style Selector="Grid.account-layout-preview.compact > Path.preview-favorite">
             <Setter Property="Grid.Column" Value="2" />
             <Setter Property="Fill" Value="{DynamicResource BrushTextSecondary}" />
+            <Setter Property="Stroke" Value="{DynamicResource BrushTextSecondary}" />
         </Style>
-        <Style Selector="Grid.account-layout-preview shared|CountdownRing"><Setter Property="Value" Value="29" /></Style>
-        <Style Selector="Grid.account-layout-preview.compact shared|CountdownRing"><Setter Property="Value" Value="12" /></Style>
+        <Style Selector="Grid.account-layout-preview > Grid.preview-timer">
+            <Setter Property="Grid.Column" Value="4" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Width" Value="52" />
+            <Setter Property="Height" Value="52" />
+        </Style>
+        <Style Selector="Grid.account-layout-preview.compact > Grid.preview-timer">
+            <Setter Property="Grid.Column" Value="3" />
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+        </Style>
         <Style Selector="Grid.account-layout-preview > Grid.preview-codes">
             <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.ColumnSpan" Value="5" />
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+            <Setter Property="Grid.ColumnSpan" Value="4" />
         </Style>
         <Style Selector="Grid.account-layout-preview.compact > Grid.preview-codes">
             <Setter Property="Grid.Row" Value="0" />
             <Setter Property="Grid.Column" Value="4" />
             <Setter Property="Grid.ColumnSpan" Value="1" />
-            <Setter Property="Background" Value="Transparent" />
             <Setter Property="Margin" Value="0,0,9,0" />
         </Style>
         <Style Selector="TextBlock.preview-code">
-            <Setter Property="Text" Value="183 811" />
-            <Setter Property="FontSize" Value="25" />
+            <Setter Property="FontSize" Value="30" />
         </Style>
+        <Style Selector="TextBlock.preview-seconds"><Setter Property="FontSize" Value="13" /></Style>
         <Style Selector="Grid.account-layout-preview.compact TextBlock.preview-code">
-            <Setter Property="Text" Value="177 384" />
             <Setter Property="FontSize" Value="20" />
-            <Setter Property="Grid.ColumnSpan" Value="2" />
             <Setter Property="HorizontalAlignment" Value="Right" />
         </Style>
-        <Style Selector="Grid.account-layout-preview.compact StackPanel.preview-next">
-            <Setter Property="Grid.Row" Value="1" />
+        <Style Selector="Grid.account-layout-preview > Grid.preview-codes > StackPanel.preview-next">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Grid.account-layout-preview.compact > Grid.preview-codes > StackPanel.preview-next">
+            <Setter Property="HorizontalAlignment" Value="Right" />
         </Style>
         <Style Selector="Button.onboarding-nav">
             <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -204,23 +262,70 @@
             <Setter Property="Foreground" Value="{DynamicResource IntroAccent}" />
         </Style>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:880">
-            <Style Selector="Grid.onboarding-steps"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="Grid.Row" Value="1" /></Style>
+            <Style Selector="Grid.onboarding-steps"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="3" /><Setter Property="Grid.Row" Value="1" /></Style>
             <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="34" /></Style>
+            <Style Selector="Grid.onboarding-body.appearance > Grid.onboarding-copy">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Grid.onboarding-body.appearance > Grid.onboarding-art">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Grid.Row" Value="1" />
+            </Style>
+            <!-- Reserve room for longer translations when the artwork follows the copy. -->
+            <Style Selector="StackPanel#OnboardingAppearancePage"><Setter Property="MinHeight" Value="390" /></Style>
+            <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="400" /></Style>
         </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:650">
             <Style Selector="Grid.onboarding-copy"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
             <Style Selector="Grid.onboarding-art"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="Grid.Row" Value="1" /><Setter Property="MaxHeight" Value="238" /></Style>
+            <Style Selector="StackPanel#OnboardingAddPage"><Setter Property="MinHeight" Value="290" /></Style>
+            <Style Selector="StackPanel#OnboardingOrganizePage"><Setter Property="MinHeight" Value="360" /></Style>
+            <Style Selector="StackPanel#OnboardingSecurityPage"><Setter Property="MinHeight" Value="340" /></Style>
+            <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="332" /></Style>
             <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="29" /></Style>
+        </ContainerQuery>
+        <ContainerQuery Name="DesktopOnboarding" Query="min-width:920">
+            <Style Selector="Grid.account-layout-preview:not(.compact) > Grid.preview-timer">
+                <Setter Property="Width" Value="76" />
+                <Setter Property="Height" Value="76" />
+            </Style>
+            <Style Selector="Grid.account-layout-preview:not(.compact) TextBlock.preview-seconds"><Setter Property="FontSize" Value="24" /></Style>
+            <Style Selector="Grid.account-layout-preview:not(.compact) TextBlock.preview-code"><Setter Property="FontSize" Value="44" /></Style>
+            <Style Selector="Grid.account-layout-preview:not(.compact) Path.preview-favorite">
+                <Setter Property="Width" Value="24" />
+                <Setter Property="Height" Value="24" />
+            </Style>
         </ContainerQuery>
     </Window.Styles>
 
     <Grid x:Name="OnboardingSurface" Background="{DynamicResource IntroBackground}" Container.Name="DesktopOnboarding" Container.Sizing="Width"
           RowDefinitions="Auto,*,Auto" ClipToBounds="True">
-        <Grid Classes="onboarding-header" Margin="26,16,26,10" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="22" RowSpacing="10">
+        <Grid Classes="onboarding-header" Margin="26,16,26,10" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="10">
             <StackPanel Orientation="Horizontal" Spacing="9">
                 <Image Width="35" Height="35" Source="avares://TOTP.UI.Avalonia.Desktop/Assets/Icons/app-1024.png" />
                 <TextBlock VerticalAlignment="Center" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource IntroForeground}" Text="{DynamicResource AppTitle}" />
             </StackPanel>
+            <ComboBox x:Name="OnboardingLanguagePicker" Grid.Column="2" Width="76" MinHeight="44"
+                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                      HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding !IsOnboardingPreview}"
+                      ItemsSource="{Binding SettingsPage.Languages}" SelectedItem="{Binding SettingsPage.SelectedLanguage, Mode=TwoWay}"
+                      ToolTip.Tip="{Binding SettingsPage.SelectedLanguage.DisplayName}"
+                      automation:AutomationProperties.Name="{DynamicResource Language}">
+                <ComboBox.Styles>
+                    <Style Selector="ComboBoxItem" x:DataType="localization:LanguageOption">
+                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Setter Property="ToolTip.Tip" Value="{Binding DisplayName}" />
+                        <Setter Property="automation:AutomationProperties.Name" Value="{Binding DisplayName}" />
+                    </Style>
+                </ComboBox.Styles>
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="localization:LanguageOption">
+                        <Image Width="32" Height="24" Stretch="Uniform" Source="{Binding Icon}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
             <Grid x:Name="OnboardingSteps" Classes="onboarding-steps" ColumnDefinitions="*,*,*,*" ColumnSpacing="9" VerticalAlignment="Center">
                 <RadioButton Grid.Column="0" Classes="onboarding-step-action desktop-step" GroupName="DesktopOnboardingSteps"
                     automation:AutomationProperties.Name="{DynamicResource DesktopOnboardingAddTitle}" IsChecked="{Binding IsOnboardingAddAccountsVisible, Mode=OneWay}"
@@ -262,9 +367,10 @@
         </Grid>
 
         <ScrollViewer x:Name="OnboardingBodyScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <Grid Classes="onboarding-body" Margin="26,12,26,14" MaxWidth="1250" ColumnDefinitions="1.08*,*" RowDefinitions="Auto,Auto" ColumnSpacing="22" RowSpacing="14"
+            <Grid Classes="onboarding-body" Classes.appearance="{Binding IsOnboardingAppearanceVisible}"
+                  Margin="26,12,26,14" MaxWidth="1250" ColumnDefinitions="1.08*,*" RowDefinitions="Auto,Auto" ColumnSpacing="22" RowSpacing="14"
                   IsEnabled="{Binding !IsSavingOnboarding}">
-                <Grid Classes="onboarding-copy" VerticalAlignment="Center">
+                <Grid Classes="onboarding-copy" VerticalAlignment="Top">
                     <StackPanel x:Name="OnboardingAddPage" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAddAccountsVisible}" Spacing="8">
                         <TextBlock Classes="onboarding-heading" Text="{DynamicResource DesktopOnboardingAddTitle}" />
                         <TextBlock Classes="onboarding-muted onboarding-subtitle" Margin="0,0,0,10" Text="{DynamicResource DesktopOnboardingAddIntro}" />
@@ -322,8 +428,8 @@
                         </Border>
                         <Border Classes="onboarding-feature">
                             <Grid ColumnDefinitions="26,*,Auto" ColumnSpacing="12">
-                                <shared:SymbolIcon Kind="Monitor" Classes="onboarding-feature-icon" IconSize="23" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center" TextWrapping="Wrap" Text="Microsoft" />
+                                <shared:SymbolIcon Kind="ImageStack" Classes="onboarding-feature-icon" IconSize="23" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource OnboardingSampleProjects}" />
                                 <Border Grid.Column="2" Classes="onboarding-badge" VerticalAlignment="Center">
                                     <TextBlock Text="4" HorizontalAlignment="Center" FontWeight="SemiBold" />
                                 </Border>
@@ -331,8 +437,8 @@
                         </Border>
                         <Border Classes="onboarding-feature">
                             <Grid ColumnDefinitions="26,*,Auto" ColumnSpacing="12">
-                                <shared:SymbolIcon Kind="Code" Classes="onboarding-feature-icon" IconSize="23" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center" TextWrapping="Wrap" Text="GitHub" />
+                                <shared:SymbolIcon Kind="Layers" Classes="onboarding-feature-icon" IconSize="23" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource OnboardingSampleShared}" />
                                 <Border Grid.Column="2" Classes="onboarding-badge" VerticalAlignment="Center">
                                     <TextBlock Text="2" HorizontalAlignment="Center" FontWeight="SemiBold" />
                                 </Border>
@@ -376,19 +482,19 @@
                         <TextBlock Classes="onboarding-muted onboarding-subtitle" Margin="0,0,0,4" Text="{DynamicResource DesktopOnboardingAppearanceIntro}" />
                         <TextBlock Classes="onboarding-feature-title" Text="{DynamicResource Theme}" />
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="5">
-                            <RadioButton x:Name="OnboardingLightOption" Grid.Column="0" Classes="onboarding-choice" GroupName="OnboardingTheme" IsChecked="{Binding OnboardingLightTheme, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource ThemeLight}">
+                            <RadioButton x:Name="OnboardingLightOption" Grid.Column="0" Classes="onboarding-choice theme-choice" GroupName="OnboardingTheme" IsChecked="{Binding OnboardingLightTheme, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource ThemeLight}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <shared:SymbolIcon Kind="Sun" IconSize="17" VerticalAlignment="Center" />
                                     <TextBlock Text="{DynamicResource ThemeLight}" VerticalAlignment="Center" TextWrapping="Wrap" />
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="OnboardingDarkOption" Grid.Column="1" Classes="onboarding-choice" GroupName="OnboardingTheme" IsChecked="{Binding OnboardingDarkTheme, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource ThemeDark}">
+                            <RadioButton x:Name="OnboardingDarkOption" Grid.Column="1" Classes="onboarding-choice theme-choice" GroupName="OnboardingTheme" IsChecked="{Binding OnboardingDarkTheme, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource ThemeDark}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <shared:SymbolIcon Kind="Moon" IconSize="17" VerticalAlignment="Center" />
                                     <TextBlock Text="{DynamicResource ThemeDark}" VerticalAlignment="Center" TextWrapping="Wrap" />
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="OnboardingSystemOption" Grid.Column="2" Classes="onboarding-choice" GroupName="OnboardingTheme" IsChecked="{Binding OnboardingSystemTheme, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource DesktopOnboardingSystem}">
+                            <RadioButton x:Name="OnboardingSystemOption" Grid.Column="2" Classes="onboarding-choice theme-choice" GroupName="OnboardingTheme" IsChecked="{Binding OnboardingSystemTheme, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource DesktopOnboardingSystem}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <shared:SymbolIcon Kind="Monitor" IconSize="17" VerticalAlignment="Center" />
                                     <TextBlock Text="{DynamicResource DesktopOnboardingSystem}" VerticalAlignment="Center" TextWrapping="Wrap" />
@@ -397,11 +503,42 @@
                         </Grid>
                         <TextBlock Classes="onboarding-feature-title" Text="{DynamicResource AccountLayout}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="7">
-                            <RadioButton x:Name="OnboardingCompactOption" Grid.Column="0" Classes="onboarding-choice" GroupName="OnboardingLayout" IsChecked="{Binding OnboardingCompact, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource CompactAccountLayout}">
-                                <TextBlock Text="{DynamicResource CompactAccountLayout}" TextWrapping="Wrap" TextAlignment="Center" />
+                            <RadioButton x:Name="OnboardingCompactOption" Grid.Column="0" Classes="onboarding-choice layout-choice" GroupName="OnboardingLayout" IsChecked="{Binding OnboardingCompact, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource CompactAccountLayout}">
+                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <Grid ColumnDefinitions="18,*" ColumnSpacing="7">
+                                        <shared:SymbolIcon Kind="Folder" Classes="layout-option-icon" IconSize="17" Foreground="{DynamicResource IntroAccent}" VerticalAlignment="Center" />
+                                        <Border Classes="layout-selection-mark" Width="18" Height="18" CornerRadius="9" Background="#0069DB" VerticalAlignment="Center">
+                                            <shared:SymbolIcon Kind="Check" IconSize="13" Foreground="White" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource CompactAccountLayout}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Classes="preview-choice-sample">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" MinHeight="29">
+                                            <shared:SymbolIcon Kind="Favorite" IconSize="16" Foreground="{DynamicResource IntroAccent}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="738 265" FontFamily="Consolas" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="OnboardingComfortableOption" Grid.Column="1" Classes="onboarding-choice" GroupName="OnboardingLayout" IsChecked="{Binding OnboardingComfortable, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource ExpandedAccountLayout}">
-                                <TextBlock Text="{DynamicResource ExpandedAccountLayout}" TextWrapping="Wrap" TextAlignment="Center" />
+                            <RadioButton x:Name="OnboardingComfortableOption" Grid.Column="1" Classes="onboarding-choice layout-choice" GroupName="OnboardingLayout" IsChecked="{Binding OnboardingComfortable, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource DesktopOnboardingComfortable}">
+                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <Grid ColumnDefinitions="18,*" ColumnSpacing="7">
+                                        <shared:SymbolIcon Kind="Layers" Classes="layout-option-icon" IconSize="17" Foreground="{DynamicResource IntroAccent}" VerticalAlignment="Center" />
+                                        <Border Classes="layout-selection-mark" Width="18" Height="18" CornerRadius="9" Background="#0069DB" VerticalAlignment="Center">
+                                            <shared:SymbolIcon Kind="Check" IconSize="13" Foreground="White" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource DesktopOnboardingComfortable}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Classes="preview-choice-sample">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                                            <shared:SymbolIcon Kind="People" IconSize="16" Foreground="{DynamicResource IntroAccent}" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{DynamicResource OnboardingSampleAccount}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="738 265" FontFamily="Consolas" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
                             </RadioButton>
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,3,0,0">
@@ -416,44 +553,48 @@
                     </StackPanel>
                 </Grid>
 
-                <Grid x:Name="OnboardingArtworkLayer" Classes="onboarding-art" VerticalAlignment="Center" MaxHeight="395" MinWidth="0">
+                <Grid x:Name="OnboardingArtworkLayer" Classes="onboarding-art" VerticalAlignment="Top" MaxHeight="395" MinWidth="0">
                     <Image x:Name="OnboardingAddAccountsSlide" Stretch="Uniform" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAddAccountsVisible}" Source="{DynamicResource IntroAddingArt}" />
                     <Image x:Name="OnboardingOrganizeAccountsSlide" Stretch="Uniform" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingOrganizeAccountsVisible}" Source="{DynamicResource IntroOrganizingArt}" />
                     <Image x:Name="OnboardingSecuritySlide" Stretch="Uniform" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingSecurityVisible}" Source="{DynamicResource IntroSecurityArt}" />
-                    <Grid x:Name="OnboardingAppearancePreview" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAppearanceVisible}" MinHeight="216" ClipToBounds="True">
-                        <Ellipse Fill="{DynamicResource IntroPreview}" Margin="12,0,0,0" />
-                        <Border x:Name="OnboardingAccountCard" VerticalAlignment="Center" Margin="4,8" MaxWidth="440" ClipToBounds="True"
-                                Background="{DynamicResource BrushDesktopAccountItemBackground}" BorderBrush="{DynamicResource BrushAccountItemBorder}"
-                                BorderThickness="2" CornerRadius="8">
+                    <Grid x:Name="OnboardingAppearancePreview" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAppearanceVisible}"
+                          ColumnDefinitions="6*,88*,6*" MinHeight="216" MaxWidth="548" ClipToBounds="True">
+                        <Image x:Name="OnboardingAppearanceBackdrop" Grid.ColumnSpan="3" Stretch="Uniform" IsHitTestVisible="False"
+                               Source="{DynamicResource IntroAppearanceArt}" />
+                        <Border x:Name="OnboardingAccountCard" Grid.Column="1" VerticalAlignment="Center" Margin="0,26,0,0" MaxWidth="440" ClipToBounds="True"
+                                Background="{DynamicResource IntroAccountCard}" BorderBrush="{DynamicResource IntroAccountCardBorder}"
+                                BorderThickness="1.5" CornerRadius="16">
                             <Grid Classes="account-layout-preview" Classes.compact="{Binding OnboardingCompact}"
-                                  ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="7" IsHitTestVisible="False">
-                                <shared:BrandTile Initials="1T" TileBackground="#3E6010" Margin="8,6,0,6" />
+                                  ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" Margin="12" ColumnSpacing="8" IsHitTestVisible="False">
+                                <Border Background="{DynamicResource IntroBadge}" Width="40" Height="40" CornerRadius="20" VerticalAlignment="Center">
+                                    <shared:SymbolIcon Kind="People" IconSize="24" Foreground="{DynamicResource IntroAccent}" />
+                                </Border>
                                 <shared:AccountRow x:Name="OnboardingPreviewAccount" Grid.Column="1" MinHeight="52"
-                                                   Issuer="{DynamicResource DesktopOnboardingSampleAccount}" AccountName="wendy@example.test" />
-                                <Grid x:Name="OnboardingPreviewTimer" Grid.Column="3" Width="34" Height="34" VerticalAlignment="Center">
-                                    <shared:CountdownRing x:Name="OnboardingPreviewCountdown" Maximum="30" StrokeThickness="3"
+                                                   Issuer="{DynamicResource OnboardingSampleAccount}" AccountName="demo@example.test" />
+                                <Grid x:Name="OnboardingPreviewTimer" Classes="preview-timer" VerticalAlignment="Center">
+                                    <shared:CountdownRing x:Name="OnboardingPreviewCountdown" Value="8" Maximum="30" StrokeThickness="4"
                                                           TrackBrush="{DynamicResource BrushCountdownTrack}"
                                                           IndicatorBrush="{DynamicResource BrushCountdownIndicator}" />
-                                    <TextBlock Text="{Binding #OnboardingPreviewCountdown.Value}" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock Text="{Binding #OnboardingPreviewCountdown.Value, StringFormat='{}{0:00}'}" Classes="preview-seconds" FontWeight="SemiBold"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Grid>
                                 <Path x:Name="OnboardingPreviewFavorite" Classes="preview-favorite"
                                       Data="M12,2 L15.1,8.3 L22,9.3 L17,14.2 L18.2,21 L12,17.8 L5.8,21 L7,14.2 L2,9.3 L8.9,8.3 Z"
-                                      Width="16" Height="16" Stretch="Uniform" StrokeThickness="1.5" Stroke="{DynamicResource BrushTextSecondary}"
-                                      Margin="0,0,8,0" VerticalAlignment="Center" />
+                                      Stretch="Uniform" StrokeThickness="1.5"
+                                      Margin="0,0,6,0" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 <Grid x:Name="OnboardingPreviewCodes" Classes="preview-codes"
-                                      ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                                    <TextBlock x:Name="OnboardingPreviewCode" Classes="preview-code" Margin="8,7"
+                                      RowDefinitions="Auto,Auto">
+                                    <TextBlock x:Name="OnboardingPreviewCode" Classes="preview-code" Text="738 265" Margin="5,4"
                                                FontFamily="Consolas" FontWeight="Bold" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource BrushAccentForeground}" />
-                                    <StackPanel x:Name="OnboardingPreviewNextToken" Classes="preview-next" Grid.Column="1"
-                                                Margin="0,3,8,5" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource IntroForeground}" />
+                                    <StackPanel x:Name="OnboardingPreviewNextToken" Classes="preview-next" Grid.Row="1"
+                                                Margin="5,0,4,6" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center"
                                                 IsVisible="{Binding OnboardingShowNextToken}">
                                         <TextBlock Text="{DynamicResource NextAccountToken}" FontSize="10" FontWeight="SemiBold"
-                                                   HorizontalAlignment="Right" Foreground="{DynamicResource BrushTextSecondary}"
+                                                   VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}"
                                                    IsVisible="{Binding OnboardingComfortable}" />
-                                        <TextBlock Text="••• •••" FontFamily="Consolas" FontSize="15" HorizontalAlignment="Right"
-                                                   Foreground="{DynamicResource BrushTextSecondary}" />
+                                        <TextBlock Text="831 497" FontFamily="Consolas" FontSize="15" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource IntroAccent}" />
                                     </StackPanel>
                                 </Grid>
                             </Grid>

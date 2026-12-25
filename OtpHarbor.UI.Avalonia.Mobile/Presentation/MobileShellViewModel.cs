@@ -26,6 +26,7 @@ using TOTP.Avalonia.Shared.Branding;
 using TOTP.Avalonia.Shared.Presentation;
 using TOTP.Avalonia.Shared.Storage;
 using TOTP.Avalonia.Shared.Import;
+using TOTP.Localization;
 
 namespace TOTP.Avalonia.Mobile.Presentation;
 
@@ -38,6 +39,7 @@ public sealed partial class MobileShellViewModel :
     private static readonly TimeSpan NotificationDuration = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan CopyConfirmationDuration = TimeSpan.FromMilliseconds(1500);
     private static readonly TimeSpan ImportProgressDelay = TimeSpan.FromMilliseconds(1500);
+    private static readonly IReadOnlyList<MobileLanguageOption> LanguageOptions = CreateLanguageOptions();
     private const int BackgroundBrandSearchThreshold = 250;
     private const int FullListCodeRefreshLimit = 50;
     private const int MaximumPendingCustomIconBytes = 1024 * 1024;
@@ -1095,13 +1097,7 @@ public sealed partial class MobileShellViewModel :
     public bool IsGermanLanguageSelected => _strings.Culture.TwoLetterISOLanguageName == "de";
     public bool IsFrenchLanguageSelected => _strings.Culture.TwoLetterISOLanguageName == "fr";
     public bool IsSpanishLanguageSelected => _strings.Culture.TwoLetterISOLanguageName == "es";
-    public IReadOnlyList<MobileLanguageOption> Languages =>
-    [
-        new("en", EnglishLanguageText),
-        new("de", GermanLanguageText),
-        new("fr", FrenchLanguageText),
-        new("es", SpanishLanguageText)
-    ];
+    public IReadOnlyList<MobileLanguageOption> Languages => LanguageOptions;
     public IReadOnlyList<AppLogLevel> LogLevels { get; } = Enum.GetValues<AppLogLevel>();
     public AppLogLevel MinimumLogLevel
     {
@@ -1122,13 +1118,29 @@ public sealed partial class MobileShellViewModel :
     {
         get => Languages.First(option => string.Equals(
             option.CultureName,
-            _strings.Culture.TwoLetterISOLanguageName,
+            _strings.Culture.Name,
             StringComparison.OrdinalIgnoreCase));
         set
         {
             if (value is null) return;
             _ = SelectLanguageAsync(value.CultureName);
         }
+    }
+
+    private static IReadOnlyList<MobileLanguageOption> CreateLanguageOptions()
+    {
+        var catalog = new LocalizationCatalog();
+        MobileLanguageOption Create(string culture, string key) =>
+            new(culture, catalog.Get(key, LocalizationCulture.Resolve(culture)));
+
+        return Array.AsReadOnly(new[]
+        {
+            Create("en", CommonStringKeys.EnglishLanguage),
+            Create("de", CommonStringKeys.GermanLanguage),
+            Create("fr", CommonStringKeys.FrenchLanguage),
+            Create("es", CommonStringKeys.SpanishLanguage),
+            Create(LocalizationCulture.SimplifiedChinese.Name, CommonStringKeys.SimplifiedChineseLanguage)
+        });
     }
     public bool IsSystemThemeSelected =>
         _appearanceSettingsService?.ThemePreference == AppThemePreference.System;
@@ -2185,10 +2197,6 @@ public sealed partial class MobileShellViewModel :
     public string FaqImportFormatsOtpAuthDescriptionText => Get(MobileStringKeys.FaqImportFormatsOtpAuthDescription);
     public string FaqImportFormatsOtpAuthExampleText => Get(MobileStringKeys.FaqImportFormatsOtpAuthExample);
     public string LanguageText => Get(MobileStringKeys.Language);
-    public string EnglishLanguageText => Get(MobileStringKeys.EnglishLanguage);
-    public string GermanLanguageText => Get(MobileStringKeys.GermanLanguage);
-    public string FrenchLanguageText => Get(MobileStringKeys.FrenchLanguage);
-    public string SpanishLanguageText => Get(MobileStringKeys.SpanishLanguage);
     public string AppearanceText => Get(MobileStringKeys.Appearance);
     public string ThemeText => Get(MobileStringKeys.Theme);
     public string ThemeFollowSystemText => Get(MobileStringKeys.ThemeFollowSystem);
@@ -3367,18 +3375,10 @@ public sealed partial class MobileShellViewModel :
 
     public async Task SelectLanguageAsync(string cultureName)
     {
-        if (!IsSettingsVisible || IsBusy) return;
+        if ((!IsSettingsVisible && !IsOnboardingVisible) || IsBusy) return;
 
-        var selectedCulture = cultureName.ToLowerInvariant() switch
-        {
-            "de" => "de",
-            "fr" => "fr",
-            "es" => "es",
-            _ => "en"
-        };
-        if (_strings.Culture.TwoLetterISOLanguageName.Equals(
-                selectedCulture,
-                StringComparison.OrdinalIgnoreCase))
+        var selectedCulture = LocalizationCulture.Resolve(cultureName).Name;
+        if (_strings.Culture.Name == selectedCulture)
         {
             return;
         }
@@ -7038,7 +7038,6 @@ public sealed partial class MobileShellViewModel :
         OnPropertyChanged(nameof(IsGermanLanguageSelected));
         OnPropertyChanged(nameof(IsFrenchLanguageSelected));
         OnPropertyChanged(nameof(IsSpanishLanguageSelected));
-        OnPropertyChanged(nameof(Languages));
         OnPropertyChanged(nameof(SelectedLanguage));
 
         NotifyCommands();
@@ -7372,6 +7371,7 @@ public sealed partial class MobileShellViewModel :
         nameof(OnboardingOrganizeAccountsDescriptionText),
         nameof(OnboardingIntakeFeatures),
         nameof(OnboardingExampleGroups),
+        nameof(OnboardingSampleAccountText),
         nameof(OnboardingSecurityFeatures),
         nameof(OnboardingPersonalizeDetailText),
         nameof(OnboardingNextTokenHelpText),
@@ -7510,10 +7510,6 @@ public sealed partial class MobileShellViewModel :
         nameof(FaqImportFormatsOtpAuthExampleText),
         nameof(SettingsCategoryTitle),
         nameof(LanguageText),
-        nameof(EnglishLanguageText),
-        nameof(GermanLanguageText),
-        nameof(FrenchLanguageText),
-        nameof(SpanishLanguageText),
         nameof(AppearanceText),
         nameof(ThemeText),
         nameof(ThemeFollowSystemText),
