@@ -88,7 +88,6 @@ $reviewedAssets = [ordered]@{
     "OtpHarbor.UI.Avalonia.Shared/Assets/flags/de.png"        = "2c8f253f3401d18df0a47bd7906102cf78ea7e4a2caac9e4c6f4efebc906de0a"
     "OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png"        = "b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340"
     "OtpHarbor.UI.Avalonia.Shared/Assets/flags/es.png"        = "d45958f491e9cf1d10c0e6de74970c5fed11e826e702c14c9009197842e6d1bd"
-    "OtpHarbor.UI.Avalonia.Shared/Assets/flags/zh-hans.png"   = "158c9a3be343371964c0c8f7438e17584f4f57735a1ccaaf1ed27bd9861e4751"
 }
 foreach ($entry in $reviewedAssets.GetEnumerator()) {
     $assetPath = Join-Path $repositoryRoot $entry.Key

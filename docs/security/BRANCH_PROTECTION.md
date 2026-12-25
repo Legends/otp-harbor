@@ -98,7 +98,7 @@ Register-SecretVault -Name SecretStore -ModuleName Microsoft.PowerShell.SecretSt
 - Prevent force-push and branch deletion
 - Require linear history
 
-The build/test workflow reports the required `build-test` check for every pull request targeting a protected branch. Pull requests limited to the public site and the allowlisted marketing inputs run website, browser, brand-asset, and Store policy validation. A pull request or single-commit push to `master` that adds exactly the generated AppStream release entry runs AppStream validation. Other pushes, manual runs, mixed changes, and unrecognized diffs run full application validation. The separate security checks and Store workflow keep their own triggers.
+The build/test workflow reports the required `build-test` check for every pull request targeting a protected branch. Pull requests limited to the public site and the allowlisted marketing inputs run website, browser, brand-asset, and Store policy validation. Mixed changes and an unrecognized scope run full application validation. Pushes to `master` and manual runs also use full application validation. The separate security checks and Store workflow keep their own triggers.
 
 Note:
 - The script auto-detects repository owner type (`Organization` vs personal user).

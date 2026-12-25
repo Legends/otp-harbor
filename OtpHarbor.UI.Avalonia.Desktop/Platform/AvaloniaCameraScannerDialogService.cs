@@ -20,7 +20,6 @@ public sealed class AvaloniaCameraScannerDialogService(
         {
             var owner = windows.GetRequiredDialogOwner();
             var dialog = new CameraScannerDialogWindow { DataContext = scanner };
-            DialogWindowSizing.FitToOwner(dialog, owner);
             EventHandler? opened = null;
             opened = (_, _) => Dispatcher.UIThread.Post(
                 () => scanner.StartCommand.Execute(null),

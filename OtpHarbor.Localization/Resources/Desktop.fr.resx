@@ -515,6 +515,7 @@
   <data name="DesktopOnboardingCompactOption" xml:space="preserve"><value>Compacte</value></data>
   <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Confortable</value></data>
   <data name="DesktopOnboardingSystem" xml:space="preserve"><value>Système</value></data>
+  <data name="DesktopOnboardingSampleAccount" xml:space="preserve"><value>Test 1Password</value></data>
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Continuer</value></data>
   <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Continuer vers la configuration du coffre</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>Le nouveau coffre a été créé, mais la restauration n’a pas abouti. Réessayez dans Données et sauvegarde, dans les paramètres.</value></data>

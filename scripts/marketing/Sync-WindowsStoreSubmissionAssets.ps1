@@ -16,7 +16,7 @@ $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $sourceRoot = (Resolve-Path -LiteralPath (Join-Path $repositoryRoot 'artifacts/marketing/store/windows/promotional')).Path
 $destinationRoot = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'packaging/windows-store/screenshots'))
-$cultures = @('en-US', 'de-DE', 'fr-FR', 'es-ES', 'zh-CN')
+$cultures = @('en-US', 'de-DE', 'fr-FR', 'es-ES')
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $repositoryRoot 'artifacts/marketing/manifest.json') | ConvertFrom-Json
 $hashes = @{}
 $manifest.generated | Where-Object kind -eq 'localized-windows-store-campaign' | ForEach-Object {

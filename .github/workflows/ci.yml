@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       flatpak-affected: ${{ steps.scope.outputs.flatpak }}
-      validation-scope: ${{ steps.scope.outputs.validation-scope }}
+      website-only: ${{ steps.scope.outputs.website-only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,28 +36,24 @@ jobs:
           fetch-depth: 2
       - run: python3 scripts/validation/check_version_consistency.py --verify-sdk
       - id: scope
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        if: github.event_name == 'pull_request'
         shell: bash
-        env:
-          PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
-          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
-            changed=$(git diff --name-only HEAD^1 HEAD -- global.json Directory.Build.props Directory.Packages.props \
-              packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'scripts/testing/linux/*Flatpak*.sh' \
-              OtpHarbor.UI.Avalonia.Desktop OtpHarbor.Platform.Linux OtpHarbor.Camera.OpenCv)
-            if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
-          fi
+          changed=$(git diff --name-only HEAD^1 HEAD -- global.json Directory.Build.props Directory.Packages.props \
+            packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'scripts/testing/linux/*Flatpak*.sh' \
+            OtpHarbor.UI.Avalonia.Desktop OtpHarbor.Platform.Linux OtpHarbor.Camera.OpenCv)
+          if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
           # Use the policy from the base so this PR cannot change how it is classified.
-          validation_scope=application
-          if scope_policy=$(git show HEAD^1:scripts/validation/application_ci_scope.py 2>/dev/null); then
-            validation_scope=$(printf '%s\n' "$scope_policy" | python3 - "$GITHUB_EVENT_NAME" "$PUSH_BEFORE_SHA")
+          website_only=false
+          if scope_policy=$(git show HEAD^1:scripts/validation/website_pr_scope.py 2>/dev/null); then
+            website_only=$(printf '%s\n' "$scope_policy" | python3 -)
           fi
-          printf 'validation-scope=%s\n' "$validation_scope" >> "$GITHUB_OUTPUT"
+          printf 'website-only=%s\n' "$website_only" >> "$GITHUB_OUTPUT"
 
   build-test:
     needs: version-consistency
     if: ${{ !cancelled() }}
-    runs-on: ${{ contains(fromJSON('["website", "appstream"]'), needs.version-consistency.outputs.validation-scope) && 'ubuntu-latest' || 'windows-latest' }}
+    runs-on: ${{ needs.version-consistency.outputs.website-only == 'true' && 'ubuntu-latest' || 'windows-latest' }}
     steps:
       - name: Require successful version and scope checks
         if: needs.version-consistency.result != 'success'
@@ -70,11 +66,11 @@ jobs:
           persist-credentials: false
 
       - name: Validate website and marketing
-        if: needs.version-consistency.outputs.validation-scope == 'website'
+        if: needs.version-consistency.outputs.website-only == 'true'
         uses: ./.github/actions/validate-website
 
       - name: Validate website workflow, brand assets, and Store packaging policy
-        if: needs.version-consistency.outputs.validation-scope == 'website'
+        if: needs.version-consistency.outputs.website-only == 'true'
         shell: pwsh
         run: |
           python -m unittest discover -s scripts/validation -p test_workflow_rationalization.py
@@ -82,23 +78,13 @@ jobs:
           ./scripts/validation/Test-BrandAssetPolicy.ps1
           ./scripts/validation/Test-MicrosoftStorePackaging.ps1
 
-      - name: Validate the generated AppStream release entry
-        if: needs.version-consistency.outputs.validation-scope == 'appstream'
-        shell: bash
-        run: |
-          if ! command -v appstreamcli >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends appstream
-          fi
-          appstreamcli validate --no-net packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
-
       - name: Validate application and packaging policy
-        if: ${{ !contains(fromJSON('["website", "appstream"]'), needs.version-consistency.outputs.validation-scope) }}
+        if: needs.version-consistency.outputs.website-only != 'true'
         uses: ./.github/actions/validate-application
 
   platform-validation:
     needs: version-consistency
-    if: ${{ !contains(fromJSON('["website", "appstream"]'), needs.version-consistency.outputs.validation-scope) }}
+    if: needs.version-consistency.outputs.website-only != 'true'
     uses: ./.github/workflows/reusable-validation.yml
     with:
       include_unit: false
@@ -107,7 +93,7 @@ jobs:
 
   flatpak-arm64:
     needs: version-consistency
-    if: (needs.version-consistency.outputs.flatpak-affected == 'true' && needs.version-consistency.outputs.validation-scope != 'appstream') || (github.event_name == 'workflow_dispatch' && inputs.include_flatpak_arm64)
+    if: needs.version-consistency.outputs.flatpak-affected == 'true' || (github.event_name == 'workflow_dispatch' && inputs.include_flatpak_arm64)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
     steps:

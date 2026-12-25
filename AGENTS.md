@@ -102,17 +102,6 @@ The repository already points toward strict layering, MVVM, DI, and testable wor
 
 Releases, auto-update metadata, signatures, and CI behavior are part of the product. Treat them as product code, not afterthoughts.
 
-## Visual Quality and Image Generation
-
-- Prioritize professional, polished, high-quality visual design.
-- Use the dedicated image-generation tool for photographic, artistic and illustrative assets whenever available.
-- Request the highest available image quality.
-- Do not substitute programmatically drawn SVG, CSS or Python graphics for generated artwork.
-- Use SVG where appropriate for icons and technical diagrams.
-- Inspect generated images and refine visible imperfections.
-- For websites and applications, verify the rendered result for typography, spacing, composition and visual consistency.
-- If image generation is unavailable, report the limitation.
-
 ## Current Repo Shape
 
 ### Project layout

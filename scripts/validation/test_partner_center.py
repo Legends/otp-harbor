@@ -3,7 +3,6 @@ from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
-import re
 import sys
 import tempfile
 import unittest
@@ -62,17 +61,6 @@ class FakeStore:
         if self.upload_error:
             raise pc.StoreError("Upload unavailable")
         self.uploads.append(archive.read_bytes())
-
-
-class ScreenshotCampaignTests(unittest.TestCase):
-    def test_mandarin_campaign_loads_with_localized_captions_in_submission_order(self):
-        version, campaign = screenshots.load_campaign(ROOT)
-        images = campaign['zh-CN']
-        self.assertEqual(len(images), 8)
-        for index, (filename, (_, caption)) in enumerate(images.items(), 1):
-            self.assertRegex(filename, rf'^otp-harbor-{re.escape(version)}-zh-cn-[a-f0-9]{{16}}-{index:02d}-')
-            self.assertRegex(caption, r'[\u4e00-\u9fff]')
-        self.assertEqual(next(iter(images.values()))[1], '浅色与深色主题')
 
 
 class ScreenshotDraftTests(unittest.TestCase):

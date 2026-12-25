@@ -46,10 +46,6 @@ public sealed class ImportResultWindowTests
             dialog = Assert.IsType<ImportResultWindow>(windows.CurrentActivationTarget);
             dialog.UpdateLayout();
             var panel = Assert.Single(dialog.GetVisualDescendants().OfType<ImportResultPanel>());
-            Assert.InRange(dialog.Bounds.Width, 0, owner.ClientSize.Width * 0.9 + 1);
-            Assert.InRange(dialog.Bounds.Height, 0, owner.ClientSize.Height * 0.9 + 1);
-            Assert.Equal(owner.FontFamily, panel.FindControl<TextBlock>("ImportResultTitle")!.FontFamily);
-            Assert.Equal(16, panel.FindControl<SymbolIcon>("ImportResultStatusIcon")!.IconSize);
             var metrics = Assert.Single(panel.GetVisualDescendants().OfType<UniformGrid>());
             Assert.Equal(columns, metrics.Columns);
             Assert.Equal(6, metrics.Children.Count);
@@ -69,12 +65,6 @@ public sealed class ImportResultWindowTests
             Assert.InRange(closeOrigin.Y, 0, dialog.Bounds.Height - close.Bounds.Height + 1);
             Assert.True(close.Bounds.Height >= 48);
             Assert.Equal(VerticalAlignment.Center, close.VerticalContentAlignment);
-            owner.Height = 300;
-            owner.UpdateLayout();
-            Dispatcher.UIThread.RunJobs();
-            dialog.UpdateLayout();
-            Assert.InRange(dialog.Bounds.Height, close.Bounds.Height, owner.ClientSize.Height * 0.9 + 1);
-            Assert.InRange(close.TranslatePoint(default, dialog)!.Value.Y, 0, dialog.Bounds.Height - close.Bounds.Height + 1);
             close.Command!.Execute(null);
             await showing;
             Assert.False(dialog.IsVisible);

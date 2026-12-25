@@ -14,5 +14,4 @@ public interface IAvaloniaLocalizationService
 public sealed record LanguageOption(string CultureName, string DisplayName)
 {
     public IImage? Icon { get; init; }
-    public bool HasFlag => Icon is not null;
 }

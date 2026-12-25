@@ -870,7 +870,7 @@
                                                         <ComboBox.ItemTemplate>
                                                             <DataTemplate x:DataType="localization:LanguageOption">
                                                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                    <Image Width="24" Height="18" IsVisible="{Binding HasFlag}" Source="{Binding Icon}" Stretch="Uniform" />
+                                                                    <Image Width="24" Height="18" Source="{Binding Icon}" Stretch="Uniform" />
                                                                     <TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
                                                                 </StackPanel>
                                                             </DataTemplate>

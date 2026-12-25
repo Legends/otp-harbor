@@ -1212,7 +1212,7 @@ public sealed partial class MobileShellViewModelTests
         await context.Sut.InitializeAsync();
         await context.Sut.ShowSettingsAsync();
 
-        Assert.Equal(["en", "de", "fr", "es", "zh-Hans"],
+        Assert.Equal(["en", "de", "fr", "es"],
             context.Sut.Languages.Select(option => option.CultureName));
         Assert.All(context.Sut.Languages, option => Assert.False(
             string.IsNullOrWhiteSpace(option.DisplayName)));
@@ -2402,7 +2402,6 @@ public sealed partial class MobileShellViewModelTests
     [Theory]
     [InlineData("fr", "Paramètres", true, false)]
     [InlineData("es", "Configuración", false, true)]
-    [InlineData("zh-Hans", "设置", false, false)]
     public async Task SelectLanguageAsync_SupportsAdditionalLanguages(
         string cultureName,
         string expectedSettings,
@@ -2430,7 +2429,6 @@ public sealed partial class MobileShellViewModelTests
 
         Assert.Equal(cultureName, context.SettingsValue.CultureName);
         Assert.Equal(expectedSettings, context.Sut.SettingsText);
-        Assert.Equal(cultureName, context.Sut.SelectedLanguage.CultureName);
         Assert.Equal(expectedFrenchSelection, context.Sut.IsFrenchLanguageSelected);
         Assert.Equal(expectedSpanishSelection, context.Sut.IsSpanishLanguageSelected);
         Assert.False(context.Sut.IsEnglishLanguageSelected);

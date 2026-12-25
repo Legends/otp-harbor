@@ -2,7 +2,6 @@ from datetime import date
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -62,57 +61,6 @@ class AppStreamReleaseTests(unittest.TestCase):
             appstream.prepare_release(HISTORY, '3.0.12', date(2026, 12, 24))
         with self.assertRaisesRegex(ValueError, 'canonical stable'):
             appstream.prepare_release(HISTORY, 'android-v3.0.14', date(2026, 12, 24))
-
-    def test_ci_routes_only_generated_appstream_updates_to_focused_validation(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-
-            def git(*args):
-                return subprocess.check_output(
-                    ['git', '-c', 'user.name=CI test', '-c', 'user.email=ci-test@example.invalid',
-                     '-c', 'commit.gpgsign=false', *args], cwd=root, text=True,
-                ).strip()
-
-            def scope(event, before=''):
-                return subprocess.check_output(
-                    [sys.executable, ROOT / 'scripts/validation/application_ci_scope.py', event, before],
-                    cwd=root, text=True,
-                ).strip()
-
-            git('init', '-q', '-b', 'master')
-            tools = root / 'scripts/release/shared'
-            tools.mkdir(parents=True)
-            for name in ('release_plan.py', 'release_appstream.py'):
-                shutil.copyfile(TOOLS / name, tools / name)
-            metainfo = root / appstream.METAINFO
-            metainfo.parent.mkdir(parents=True)
-            metainfo.write_text(HISTORY, encoding='utf-8')
-            git('add', '.')
-            git('commit', '-qm', 'Published metadata')
-            base = git('rev-parse', 'HEAD')
-            git('switch', '-qc', 'appstream')
-            generated = appstream.prepare_release(HISTORY, NEXT, date(2026, 12, 24))
-            metainfo.write_text(generated, encoding='utf-8')
-            git('commit', '-qam', 'Prepare next AppStream release')
-            self.assertEqual('appstream', scope('push', base))
-            self.assertEqual('application', scope('push', '0' * 40))
-            git('switch', '-q', 'master')
-            git('merge', '-q', '--no-ff', 'appstream')
-            self.assertEqual('appstream', scope('pull_request'))
-
-            parent = git('rev-parse', 'HEAD')
-            newer = appstream.prepare_release(generated, '3.0.15', date(2026, 12, 24))
-            metainfo.write_text(newer.replace('Reviewed release notes.', 'Modified old release notes.'),
-                                encoding='utf-8')
-            git('commit', '-qam', 'Also change historical AppStream metadata')
-            self.assertEqual('application', scope('push', parent))
-            parent = git('rev-parse', 'HEAD')
-            metainfo.write_text(appstream.prepare_release(
-                metainfo.read_text(encoding='utf-8'), '3.0.16', date(2026, 12, 25)), encoding='utf-8')
-            (root / 'application.cs').write_text('class Application {}\n', encoding='utf-8')
-            git('add', '.')
-            git('commit', '-qm', 'Prepare release and update application')
-            self.assertEqual('application', scope('push', parent))
 
     def test_release_plan_check_fails_until_the_file_has_been_prepared(self):
         with tempfile.TemporaryDirectory() as directory:

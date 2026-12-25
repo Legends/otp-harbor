@@ -25,14 +25,24 @@ public sealed class AvaloniaQrPreviewDialogService(
         try
         {
             var owner = windows.GetRequiredDialogOwner();
-            var imageSize = Math.Max(256, requestedImageSize);
+            var screen = owner.Screens.ScreenFromWindow(owner);
+            var screenScale = screen?.Scaling is > 0 ? screen.Scaling : 1;
+            var maximumWidth = screen is null
+                ? 948
+                : (screen.WorkingArea.Width / screenScale) - 64;
+            var maximumHeight = screen is null
+                ? 1020
+                : (screen.WorkingArea.Height / screenScale) - 64;
+            var maximumImageSize = Math.Max(
+                256,
+                Math.Min(maximumWidth - 48, maximumHeight - 120));
+            var imageSize = Math.Clamp(requestedImageSize, 256, maximumImageSize);
             var dialog = new QrPreviewDialogWindow
             {
                 DataContext = new QrPreviewDialogViewModel(title, image),
                 Width = imageSize + 48,
                 Height = imageSize + 120
             };
-            DialogWindowSizing.FitToOwner(dialog, owner);
             lock (_gate) _currentDialog = dialog;
             using var ownership = windows.RegisterOwnedDialog(dialog);
             using var activity = activityMonitor.Attach(dialog);

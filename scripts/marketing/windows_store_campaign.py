@@ -43,15 +43,7 @@ CAPTIONS = {
         "Personaliza los iconos. Los iconos de terceros conservan sus licencias, derechos de marca y condiciones de uso. Su uso conforme es tu responsabilidad.",
         "Ajustes a tu medida", "Grupos y favoritos", "Elige cómo desbloquear", "Atajos de teclado",
     ),
-    "zh-CN": (
-        "浅色与深色主题", "导入现有账户", "加密备份与恢复",
-        "自定义账户图标。第三方图标受各自的许可证、商标权和使用条款约束，用户须确保合规使用。",
-        "按习惯调整设置", "账户分组与收藏", "选择解锁方式", "键盘快捷键",
-    ),
 }
-
-# Native captures are available only for locales supported by the app.
-CAPTURE_CULTURES = ("en-US", "de-DE", "fr-FR", "es-ES")
 
 
 def digest(path):
@@ -104,7 +96,7 @@ def approved_gallery(root):
 def import_native_captures(root, manifest, capture_dir, source_commit):
     captures = {entry["path"]: entry for entry in manifest["captures"]
                 if not Path(entry["path"]).is_relative_to(CAPTURE_ROOT)}
-    for culture in CAPTURE_CULTURES:
+    for culture in CAPTIONS:
         for view in THEME_VIEWS:
             source = capture_dir / culture / f"{view}.png"
             relative = CAPTURE_ROOT / culture / source.name
