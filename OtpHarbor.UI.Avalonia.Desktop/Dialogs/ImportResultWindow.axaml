@@ -8,6 +8,6 @@
     Classes="dialog" Background="{DynamicResource BrushDialogSurface}"
     WindowDecorations="None" WindowStartupLocation="CenterOwner">
     <Border Classes="linux-dialog-outline">
-        <controls:ImportResultPanel x:Name="ResultPanel" />
+        <controls:ImportResultPanel x:Name="ResultPanel" Classes="compact" />
     </Border>
 </Window>
