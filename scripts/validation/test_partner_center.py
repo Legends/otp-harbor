@@ -206,6 +206,26 @@ class PartnerCenterTests(unittest.TestCase):
     def submit(self):
         return pc.submit(self.store, self.package, self.metadata, self.state, self.state_path)
 
+    def test_prepared_candidate_needs_separate_approval_and_can_then_reconcile(self):
+        plan = dict(platforms=["windows"], storeAction="prepare", mode="approval",
+                    candidateId="123-1", sourceCommit="a" * 40)
+        candidate = self.root / "candidate.json"
+        candidate.write_text(json.dumps({"plan": plan, "packages": [{"platform": "windows", "version": self.metadata["version"]}]}))
+        metadata = self.metadata | {"package": self.package.name, "sha256": pc.sha256(self.package)}
+        arguments = ["partner_center.py", "submit", "--candidate", str(candidate), "--digest", "a" * 64,
+                     "--root", str(self.root), "--state", str(self.state_path)]
+        with patch.object(sys, "argv", arguments), patch.object(pc, "verify_candidate"), \
+                patch.object(pc, "check_msix", return_value=metadata), patch.object(pc, "safe_file", return_value=self.package), \
+                patch.object(pc, "Store", return_value=self.store), redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(pc.StoreError, "does not request"):
+                pc.main()
+            arguments[1] = "submit-latest"
+            pc.main()
+            arguments[1] = "reconcile"
+            pc.main()
+            self.assertEqual(1, len(self.store.uploads))
+            self.assertEqual("certification-pending", json.loads(self.state_path.read_text())["state"])
+
     def test_preserves_listing_pricing_and_other_architectures_and_submits(self):
         result = self.submit()
         self.assertEqual("certification-pending", result["state"])

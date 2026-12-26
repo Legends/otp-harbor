@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +16,71 @@ import github_release as publication
 import release_notes
 import verify_legacy_assets
 import store_monitor
+import submit_latest_store as latest_store
+
+
+class LatestStoreTests(unittest.TestCase):
+    def setUp(self):
+        source = "a" * 40
+        self.digest = "b" * 64
+        self.release = dict(tag_name="v3.0.17", published_at="2026-12-26", draft=False, prerelease=False,
+                            body=f"Candidate `123-1` · source `{source}` · SHA-256 `{self.digest}`\n")
+        self.run_info = dict(path=".github/workflows/release.yml", head_branch="master", head_sha=source,
+                             event="workflow_dispatch")
+        self.artifact = dict(id=45, name="release-candidate-123-1", expired=False, workflow_run={"id": 123})
+        self.github = Mock()
+        self.github.tagsource.return_value = source
+
+    def discover(self):
+        self.github.api.side_effect = [
+            [self.release, self.release | {"tag_name": "android-v4.0.0"}, self.release | {"tag_name": "v4.0.0", "draft": True},
+             self.release | {"tag_name": "v4.0.0-rc1"}, self.release | {"tag_name": "v3.0.9"}],
+            self.run_info, {"jobs": [{"name": "publish_desktop / promote", "conclusion": "success"}]},
+            {"artifacts": [self.artifact]},
+        ]
+        return latest_store.latest_desktop(self.github)
+
+    def test_selects_latest_desktop_and_rechecks_approved_identity(self):
+        release = self.discover()
+        self.assertEqual("v3.0.17", release["tag"])
+        plan = dict(sourceCommit=self.run_info["head_sha"], desktopVersion="3.0.17", workflowRunId="123",
+                    workflowRunAttempt="1", mode="approval", productionEligible=True, platforms=["windows"])
+        latest_store.verify_release(release, plan, self.digest)
+        for change in ({"mode": "validate"}, {"mode": "automatic"}, {"prepareBridge": True},
+                       {"desktopVersion": "3.0.18"}, {"workflowRunAttempt": "2"}, {"productionEligible": False}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                latest_store.verify_release(release, plan | change, self.digest)
+        with self.assertRaises(ValueError):
+            latest_store.verify_release(release, plan, "c" * 64)
+
+    def test_expired_artifact_and_moved_tag_stop_without_falling_back(self):
+        self.artifact["expired"] = True
+        with self.assertRaisesRegex(ValueError, "expired"):
+            self.discover()
+        self.github.tagsource.return_value = "b" * 40
+        with self.assertRaisesRegex(ValueError, "source differ"):
+            self.discover()
+
+    def test_dispatch_requires_configuration_and_no_prior_store_state(self):
+        release = self.discover()
+        workflow = {"content": "c3RvcmUtbGF0ZXN0"}
+        variables = {"variables": [{"name": "STORE_TENANT_ID"}, {"name": "STORE_CLIENT_ID"}]}
+        secrets = {"secrets": [{"name": "STORE_CLIENT_SECRET"}]}
+        with patch.object(latest_store.subprocess, "run") as dispatch, patch.object(latest_store, "latest_records") as records:
+            self.github.api.side_effect = [workflow, variables, {"secrets": []}]
+            with self.assertRaisesRegex(ValueError, "STORE_CLIENT_SECRET"):
+                latest_store.request_submission(self.github, release)
+            self.github.api.side_effect = [workflow, variables, secrets]
+            records.return_value = {"123-1": (56, 77, {"state": "submitted"})}
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                latest_store.request_submission(self.github, release)
+            dispatch.assert_not_called()
+            self.github.api.side_effect = [workflow, variables, secrets]
+            records.return_value = {}
+            latest_store.request_submission(self.github, release)
+            dispatch.assert_called_once_with(["gh", "workflow", "run", "release-recovery.yml", "--repo", "Legends/otp-harbor",
+                "--ref", "master", "-f", "target=store-latest", "-f", "original_run_id=123",
+                "-f", "candidate_artifact_id=45", "-f", f"candidate_sha256={self.digest}"], check=True)
 
 
 class GitHubApiTests(unittest.TestCase):

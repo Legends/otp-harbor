@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Retry only the unsuccessful operation
+        description: Recover one channel or request Store approval for the latest desktop release
         type: choice
-        options: [desktop, android, store, store-status, metadata, inspect-desktop]
+        options: [desktop, android, store, store-latest, store-status, metadata, inspect-desktop]
         required: true
       original_run_id:
         description: Original Release OTP Harbor run ID
@@ -76,6 +76,11 @@ jobs:
         run: |
           & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:RECOVERY_TARGET -in @('store-status','inspect-desktop'))
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json
+          if ($env:RECOVERY_TARGET -ceq 'store-latest') {
+            python "$env:GITHUB_WORKSPACE/scripts/release/windows/submit_latest_store.py" --verify-published candidate.json
+            if ($LASTEXITCODE -ne 0) { throw 'The latest desktop release could not be verified.' }
+            "Store approval requested for desktop $($candidate.plan.desktopVersion), candidate $env:CANDIDATE_SHA256." >> $env:GITHUB_STEP_SUMMARY
+          }
           if ($env:RECOVERY_TARGET -ceq 'inspect-desktop') {
             & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-ProductionCandidate.ps1" -Family desktop
             'Immutable desktop candidate, portable trust settings, manifest and feed signatures verified.' >> $env:GITHUB_STEP_SUMMARY
@@ -102,12 +107,12 @@ jobs:
 
   store:
     needs: inspect
-    if: inputs.target == 'store' || inputs.target == 'store-status'
+    if: inputs.target == 'store' || inputs.target == 'store-status' || inputs.target == 'store-latest'
     uses: ./.github/workflows/reusable-store-submission.yml
     secrets:
       STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
     with:
-      action: ${{ inputs.target == 'store-status' && 'reconcile' || 'submit' }}
+      action: ${{ inputs.target == 'store-status' && 'reconcile' || inputs.target == 'store-latest' && 'submit-latest' || 'submit' }}
       mode: ${{ needs.inspect.outputs.mode }}
       run_id: ${{ inputs.original_run_id }}
       artifact_id: ${{ inputs.candidate_artifact_id }}
