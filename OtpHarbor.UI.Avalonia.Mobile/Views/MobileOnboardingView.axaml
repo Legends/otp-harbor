@@ -198,18 +198,23 @@
                     <TextBlock FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding AppTitle}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <ComboBox x:Name="OnboardingLanguagePicker" Grid.Column="1" MinHeight="44" MinWidth="76"
+                          MaxDropDownHeight="264"
                           HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                           VerticalAlignment="Center" IsEnabled="{Binding !IsBusy}"
                           ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
                           automation:AutomationProperties.Name="{Binding LanguageText}">
+                    <ComboBox.Styles>
+                        <Style Selector="ComboBoxItem" x:DataType="vm:MobileLanguageOption">
+                            <Setter Property="MinHeight" Value="44" />
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                            <Setter Property="automation:AutomationProperties.Name" Value="{Binding DisplayName}" />
+                        </Style>
+                    </ComboBox.Styles>
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:MobileLanguageOption">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" MinHeight="44"
-                                  automation:AutomationProperties.Name="{Binding DisplayName}">
-                                <controls:LanguageFlagImage Width="32" Height="24" Stretch="Uniform"
-                                    VerticalAlignment="Center" CultureName="{Binding CultureName}" />
-                                <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" />
-                            </Grid>
+                            <controls:LanguageFlagImage Width="32" Height="24" Stretch="Uniform"
+                                CultureName="{Binding CultureName}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                     <ComboBox.SelectionBoxItemTemplate>
@@ -404,9 +409,7 @@
             </ScrollViewer>
         </Grid>
         <StackPanel Grid.Row="2" Spacing="3">
-            <Grid IsVisible="{Binding IsOnboardingPreferencesVisible}">
-                <controls:NotificationBanner Severity="{Binding NotificationSeverity}" Text="{Binding NotificationText}" IsHitTestVisible="False" />
-            </Grid>
+            <controls:NotificationBanner Severity="{Binding NotificationSeverity}" Text="{Binding NotificationText}" IsHitTestVisible="False" />
             <Button Classes="primary intro-navigation intro-primary" IsVisible="{Binding !IsLastOnboardingSlide}" Command="{Binding NextOnboardingCommand}">
                 <TextBlock Text="{Binding OnboardingNextText}" TextWrapping="Wrap" TextAlignment="Center" />
             </Button>

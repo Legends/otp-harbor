@@ -16,6 +16,7 @@ using FluentResults;
 using Moq;
 using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Mobile.Localization;
+using TOTP.Avalonia.Mobile.Presentation;
 using TOTP.Avalonia.Mobile.Platform;
 using TOTP.Avalonia.Mobile.Views;
 using TOTP.Avalonia.Shared.Controls;
@@ -27,6 +28,88 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed partial class NativeStartupSplashTests
 {
+    [AvaloniaTheory]
+    [InlineData(360, "de", true)]
+    [InlineData(390, "fr", true)]
+    [InlineData(430, "es", true)]
+    [InlineData(360, "zh-Hans", true)]
+    [InlineData(360, "de", false)]
+    public async Task MobileOnboarding_TappingALanguageUpdatesTheCurrentSlide(int width, string culture, bool saveSucceeds)
+    {
+        var context = CreateContext(configured: false);
+        var catalog = new MobileStringCatalog(CultureInfo.GetCultureInfo(culture));
+        var saved = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        context.Settings.Setup(settings => settings.SaveAsync()).Returns(saved.Task);
+        var mainView = CreateView(context.Model);
+        var window = new Window { Width = width, Height = 640, Content = mainView };
+        window.Styles.Add(new StyleInclude(new Uri("avares://TOTP.Tests.Avalonia.Headless/"))
+        {
+            Source = new Uri("avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml")
+        });
+
+        try
+        {
+            window.Show();
+            await context.Model.InitializeAsync();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+
+            var onboarding = Assert.Single(mainView.GetVisualDescendants().OfType<MobileOnboardingView>());
+            var heading = onboarding.FindControl<StackPanel>("OnboardingAddPage")!.Children.OfType<TextBlock>().Single();
+            var picker = onboarding.FindControl<ComboBox>("OnboardingLanguagePicker")!;
+            Assert.Equal("Adding accounts", heading.Text);
+            context.Model.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(MobileShellViewModel.IsBusy) && !context.Model.IsBusy)
+                    finished.TrySetResult();
+            };
+
+            Tap(picker);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Assert.True(picker.IsDropDownOpen);
+            var popup = Assert.Single(picker.GetVisualDescendants().OfType<Popup>());
+            var menu = Assert.IsAssignableFrom<Control>(popup.Child);
+            var option = Assert.Single(menu.GetVisualDescendants().OfType<ComboBoxItem>(),
+                item => item.Content is MobileLanguageOption choice && choice.CultureName == culture);
+            var flag = Assert.Single(option.GetVisualDescendants().OfType<LanguageFlagImage>());
+            Tap(flag);
+
+            context.Settings.Verify(settings => settings.SaveAsync(), Times.Once);
+            Assert.True(context.Model.IsBusy);
+            Assert.Equal(catalog.Get(MobileStringKeys.OnboardingAddTitle), heading.Text);
+            Assert.False(picker.IsDropDownOpen);
+            saved.SetResult(saveSucceeds ? Result.Ok() : Result.Fail("Synthetic preference write failure"));
+            await finished.Task.WaitAsync(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken);
+
+            Assert.Equal(culture, context.Preferences.CultureName);
+            Assert.Equal(0, context.Model.OnboardingSlideIndex);
+            Assert.Equal(catalog.Get(MobileStringKeys.OnboardingAddTitle), heading.Text);
+            Assert.Equal(culture, Assert.IsType<MobileLanguageOption>(picker.SelectedItem).CultureName);
+            var banner = Assert.Single(onboarding.GetVisualDescendants().OfType<NotificationBanner>());
+            Assert.Equal(!saveSucceeds, banner.IsEffectivelyVisible);
+            if (!saveSucceeds)
+                Assert.Equal(catalog.Get(MobileStringKeys.LanguageSaveFailed), banner.Text);
+        }
+        finally
+        {
+            saved.TrySetResult(Result.Ok());
+            window.Close();
+        }
+
+        static void Tap(Control target)
+        {
+            var root = TopLevel.GetTopLevel(target)!;
+            var point = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), root)!.Value;
+            using var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
+            target.RaiseEvent(new PointerPressedEventArgs(target, finger, root, point, 1,
+                new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
+            target.RaiseEvent(new PointerReleasedEventArgs(target, finger, root, point, 2,
+                new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(320, 420, "de", true)]
     [InlineData(360, 640, "fr", false)]
@@ -86,10 +169,11 @@ public sealed partial class NativeStartupSplashTests
                 var optionFlags = menu.GetVisualDescendants().OfType<LanguageFlagImage>().ToArray();
                 Assert.Equal(context.Model.Languages.Select(option => option.CultureName), optionFlags.Select(flag => flag.CultureName));
                 Assert.All(optionFlags, flag => Assert.NotNull(flag.Source));
-                var optionNames = menu.GetVisualDescendants().OfType<TextBlock>().ToArray();
+                var options = menu.GetVisualDescendants().OfType<ComboBoxItem>().ToArray();
                 Assert.Equal(new[] { "English", "Deutsch", "Français", "Español", "简体中文" },
-                    optionNames.Select(name => name.Text));
-                Assert.All(optionNames, name => Assert.True(name.TextLayout.Width <= name.Bounds.Width + 1));
+                    options.Select(AutomationProperties.GetName));
+                Assert.All(options, option => Assert.True(option.Bounds.Height >= 44));
+                Assert.Empty(menu.GetVisualDescendants().OfType<TextBlock>());
                 languagePicker.IsDropDownOpen = false;
 
                 context.Model.SelectOnboardingStepCommand.Execute(3);
