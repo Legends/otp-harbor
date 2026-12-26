@@ -11,7 +11,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-function Test-NativeAotLocalization([IO.Compression.ZipArchiveEntry]$Library) {
+function Test-NativeAotLocalization([IO.Compression.ZipArchiveEntry]$Library, [string]$Abi) {
     # NativeAOT embeds the resource names in the ELF instead of shipping satellite DLLs.
     if ($Library.Length -gt 128MB) { throw "Oversized NativeAOT library: $($Library.FullName)" }
     $bytes = [byte[]]::new([int]$Library.Length)
@@ -23,7 +23,7 @@ function Test-NativeAotLocalization([IO.Compression.ZipArchiveEntry]$Library) {
         foreach ($scope in @('Common', 'Mobile')) {
             $name = "TOTP.Localization.Resources.$scope.$culture.resources"
             if (-not $content.Contains($name, [StringComparison]::Ordinal)) {
-                throw "The NativeAOT library $($Library.FullName) is missing $name."
+                throw "The NativeAOT library for $Abi is missing $scope localization for $culture."
             }
         }
     }
@@ -67,7 +67,7 @@ try {
             throw "The runtime library has an invalid ELF architecture for $payloadAbi."
         }
         if ($Runtime -eq 'NativeAOT') {
-            Test-NativeAotLocalization $payloadRuntime[0]
+            Test-NativeAotLocalization $payloadRuntime[0] $payloadAbi
         }
         elseif (-not ($payloadLibraries | Where-Object { $_.FullName -match "^lib/$payloadAbi/libaot-.+\.dll\.so$" })) {
             throw "The Mono APK has no AOT libraries for $payloadAbi."

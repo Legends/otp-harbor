@@ -66,9 +66,12 @@ function New-PayloadFixture([string]$Name, [string]$Runtime = 'NativeAOT', [swit
     return $path
 }
 
-function Assert-PayloadRejected([string]$Path, [string]$Runtime) {
+function Assert-PayloadRejected([string]$Path, [string]$Runtime, [string]$ExpectedError) {
     try { & $payloadValidator -ApkPath $Path -Runtime $Runtime | Out-Null }
-    catch { return }
+    catch {
+        if ($ExpectedError -and $_.Exception.Message -ne $ExpectedError) { throw }
+        return
+    }
     throw "An invalid $Runtime payload was accepted."
 }
 
@@ -81,8 +84,10 @@ try {
     & $payloadValidator -ApkPath (New-PayloadFixture 'tenth-dex' -DexScenario tenth) -Runtime NativeAOT
     Assert-PayloadRejected (New-PayloadFixture 'wrong-elf' -WrongElf) NativeAOT
     Assert-PayloadRejected (New-PayloadFixture 'missing-x64' -MissingX64) NativeAOT
-    Assert-PayloadRejected (New-PayloadFixture 'missing-mobile' -MissingResource 'x86_64/TOTP.Localization.Resources.Mobile.de.resources') NativeAOT
-    Assert-PayloadRejected (New-PayloadFixture 'missing-common' -MissingResource 'arm64-v8a/TOTP.Localization.Resources.Common.zh-Hans.resources') NativeAOT
+    Assert-PayloadRejected (New-PayloadFixture 'missing-mobile' -MissingResource 'x86_64/TOTP.Localization.Resources.Mobile.es.resources') NativeAOT `
+        'The NativeAOT library for x86_64 is missing Mobile localization for es.'
+    Assert-PayloadRejected (New-PayloadFixture 'missing-common' -MissingResource 'arm64-v8a/TOTP.Localization.Resources.Common.zh-Hans.resources') NativeAOT `
+        'The NativeAOT library for arm64-v8a is missing Common localization for zh-Hans.'
     Assert-PayloadRejected (New-PayloadFixture 'mixed' -MixedRuntime) NativeAOT
     Assert-PayloadRejected $mono NativeAOT
     Assert-PayloadRejected $native Mono

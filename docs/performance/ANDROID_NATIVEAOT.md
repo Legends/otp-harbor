@@ -123,7 +123,7 @@ and x64. Runtime payload checks verify their ELF architecture and reject mixed
 Mono/NativeAOT, missing ABI or empty-library payloads before publication.
 
 The Android SDK forwards the app's own resource assemblies to NativeAOT.
-The `IncludeLocalizationSatellites` target also supplies the linked translations
+The `IncludeNativeAotLocalizationSatellites` target also supplies the translations
 from `TOTP.Localization` for each ABI. The APK validator checks for the Common and
 Mobile resource names for German, Spanish, French and Simplified Chinese in both
 native libraries. To verify the displayed text, switch languages on each onboarding
