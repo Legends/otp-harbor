@@ -517,23 +517,6 @@
             <Setter Property="OnContent" Value="{x:Null}" />
             <Setter Property="OffContent" Value="{x:Null}" />
         </Style>
-        <Style Selector="ToggleSwitch.settings-switch /template/ Border#SwitchKnobBounds">
-            <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-        </Style>
-        <Style Selector="ToggleSwitch.settings-switch /template/ Grid > Grid"><Setter Property="VerticalAlignment" Value="Center" /></Style>
-        <Style Selector="ToggleSwitch.settings-switch:pointerover /template/ Border#SwitchKnobBounds">
-            <Setter Property="Background" Value="{DynamicResource BrushAccentHover}" />
-        </Style>
-        <Style Selector="ToggleSwitch.settings-switch:pressed /template/ Border#SwitchKnobBounds">
-            <Setter Property="Background" Value="{DynamicResource BrushAccentPressed}" />
-        </Style>
-        <Style Selector="ToggleSwitch#AppLockToggleButton:unchecked /template/ Border#OuterBorder">
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushWarning}" />
-        </Style>
-        <Style Selector="ToggleSwitch#AppLockToggleButton:unchecked /template/ Ellipse#SwitchKnobOff">
-            <Setter Property="Fill" Value="{DynamicResource BrushWarning}" />
-        </Style>
         <ContainerQuery Name="settings-shell" Query="max-width:720">
             <Style Selector="TabControl#SettingsCategories /template/ Border#SettingsNavigationRail">
                 <Setter Property="MinWidth" Value="144" />
@@ -690,25 +673,7 @@
         <Style Selector="Button.settings-action">
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
         </Style>
-        <Style Selector="Button.settings-action:pointerover">
-            <Setter Property="Background" Value="{DynamicResource BrushAccentHover}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        </Style>
-        <Style Selector="Button.settings-action:pressed">
-            <Setter Property="Background" Value="{DynamicResource BrushAccentPressed}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        </Style>
-        <Style Selector="Button.settings-action.secondary">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-        </Style>
-        <Style Selector="Button.settings-action.secondary:pointerover"><Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" /></Style>
-        <Style Selector="Button.settings-action.secondary:pressed"><Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" /></Style>
         <Style Selector="Expander.faq-section">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
@@ -1039,10 +1004,10 @@
                                                     </Grid>
                                                 </Border>
                                                 <Grid x:Name="BrandIconActions" Classes.installed="{Binding DataContext.NativeFilePicker.HasImportedBrandIcons, ElementName=SettingsRoot}" Margin="18,16" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
-                                                    <Button x:Name="BrandIconsImportButton" Classes="settings-action" HorizontalAlignment="Stretch" Command="{Binding DataContext.NativeFilePicker.ImportBrandIconsCommand, ElementName=SettingsRoot}">
+                                                    <Button x:Name="BrandIconsImportButton" Classes="primary settings-action" HorizontalAlignment="Stretch" Command="{Binding DataContext.NativeFilePicker.ImportBrandIconsCommand, ElementName=SettingsRoot}">
                                                         <shared:SymbolIconLabel Kind="Import" Text="{DynamicResource ImportIconPackAction}" />
                                                     </Button>
-                                                    <Button x:Name="BrandIconsResetButton" Classes="secondary settings-action" HorizontalAlignment="Stretch" Command="{Binding DataContext.NativeFilePicker.ResetBrandIconsCommand, ElementName=SettingsRoot}" IsVisible="{Binding DataContext.NativeFilePicker.HasImportedBrandIcons, ElementName=SettingsRoot}">
+                                                    <Button x:Name="BrandIconsResetButton" Classes="secondary outline settings-action" HorizontalAlignment="Stretch" Command="{Binding DataContext.NativeFilePicker.ResetBrandIconsCommand, ElementName=SettingsRoot}" IsVisible="{Binding DataContext.NativeFilePicker.HasImportedBrandIcons, ElementName=SettingsRoot}">
                                                         <shared:SymbolIconLabel Kind="Delete" Text="{DynamicResource RemoveIconPackAction}" />
                                                     </Button>
                                                 </Grid>
@@ -1123,7 +1088,7 @@
                                                             <TextBlock Classes="settings-row-label" Text="{DynamicResource AppLockTitle}" />
                                                             <TextBlock Classes="settings-help" Text="{Binding AppLockDescription}" />
                                                         </StackPanel>
-                                                        <controls:CommandToggleSwitch x:Name="AppLockToggleButton" Grid.Column="2" Classes="settings-switch" VerticalAlignment="Center" automation:AutomationProperties.Name="{Binding AppLockActionText}" IsChecked="{Binding IsAppLockEnabled, Mode=OneWay}" Command="{Binding ToggleAppLockCommand}" />
+                                                        <controls:CommandToggleSwitch x:Name="AppLockToggleButton" Grid.Column="2" Classes="settings-switch warning" VerticalAlignment="Center" automation:AutomationProperties.Name="{Binding AppLockActionText}" IsChecked="{Binding IsAppLockEnabled, Mode=OneWay}" Command="{Binding ToggleAppLockCommand}" />
                                                     </Grid>
                                                     <Border Margin="18,0,18,12" Padding="12" CornerRadius="8" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1">
                                                         <StackPanel Spacing="10">
@@ -1157,7 +1122,7 @@
                                                                 </StackPanel>
                                                             </controls:CommandRadioButton>
                                                             <TextBlock Classes="settings-help" Text="{Binding QuickUnlockUnavailableText}" IsVisible="{Binding !IsQuickUnlockAvailable}" />
-                                                            <Button Classes="settings-action" Command="{Binding RefreshCommand}" IsVisible="{Binding ShowQuickUnlockRetry}">
+                                                            <Button Classes="primary settings-action" Command="{Binding RefreshCommand}" IsVisible="{Binding ShowQuickUnlockRetry}">
                                                                 <shared:SymbolIconLabel Kind="Refresh" Text="{DynamicResource Retry}" />
                                                             </Button>
                                                         </StackPanel>
@@ -1184,7 +1149,7 @@
                                                                                 <TextBlock Classes="settings-row-label" Text="{DynamicResource MasterPassword}" />
                                                                                 <TextBlock Classes="settings-help" Text="{DynamicResource SecurityMasterPasswordHelp}" />
                                                                             </StackPanel>
-                                                                            <Button x:Name="MasterPasswordChangeButton" automation:AutomationProperties.Name="{DynamicResource ChangeMasterPassword}" Classes="settings-action security-row-input" Command="{Binding BeginPasswordChangeCommand}" Content="{DynamicResource SecurityChangePasswordAction}" />
+                                                                            <Button x:Name="MasterPasswordChangeButton" automation:AutomationProperties.Name="{DynamicResource ChangeMasterPassword}" Classes="secondary outline settings-action security-row-input" Command="{Binding BeginPasswordChangeCommand}" Content="{DynamicResource SecurityChangePasswordAction}" />
                                                                         </Grid>
                                                                     </DataTemplate>
                                                                 </ContentControl.ContentTemplate>
@@ -1229,8 +1194,8 @@
                                                                                 </Grid>
                                                                                 <Border Height="1" Background="{DynamicResource BrushControlBorder}" />
                                                                                 <WrapPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                                                                                    <Button x:Name="SaveMasterPasswordButton" Classes="settings-action" Margin="0,0,8,8" MinHeight="40" Command="{Binding ChangePasswordCommand}" Content="{DynamicResource SecuritySavePasswordAction}" />
-                                                                                    <Button x:Name="CancelMasterPasswordButton" Classes="secondary settings-action" Margin="0,0,0,8" MinHeight="40" Command="{Binding CancelPasswordChangeCommand}" Content="{DynamicResource Cancel}" />
+                                                                                    <Button x:Name="SaveMasterPasswordButton" Classes="primary settings-action" Margin="0,0,8,8" MinHeight="40" Command="{Binding ChangePasswordCommand}" Content="{DynamicResource SecuritySavePasswordAction}" />
+                                                                                    <Button x:Name="CancelMasterPasswordButton" Classes="secondary outline settings-action" Margin="0,0,0,8" MinHeight="40" Command="{Binding CancelPasswordChangeCommand}" Content="{DynamicResource Cancel}" />
                                                                                 </WrapPanel>
                                                                             </StackPanel>
                                                                         </StackPanel>
@@ -1345,7 +1310,7 @@
                                                         </Grid>
                                                         <StackPanel IsVisible="{Binding HasLastBackupFolder}" Spacing="6">
                                                             <TextBlock Classes="settings-help" Text="{Binding BackupLocationText}" />
-                                                            <Button x:Name="OpenLastBackupFolderButton" Classes="secondary settings-action" HorizontalAlignment="Left" MinHeight="40" Command="{Binding OpenLastBackupFolderCommand}">
+                                                            <Button x:Name="OpenLastBackupFolderButton" Classes="secondary outline settings-action" HorizontalAlignment="Left" MinHeight="40" Command="{Binding OpenLastBackupFolderCommand}">
                                                                 <shared:SymbolIconLabel Kind="Folder" Text="{DynamicResource OpenLastBackupFolder}" />
                                                             </Button>
                                                         </StackPanel>
@@ -1383,7 +1348,7 @@
                                                                         <SelectableTextBlock x:Name="AutomaticBackupFolderPath" Grid.Column="1" Text="{Binding AutomaticBackupFolderPath}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                                     </Grid>
                                                                 </Border>
-                                                                <Button x:Name="ChangeAutomaticBackupFolderButton" Classes="secondary settings-action" HorizontalAlignment="Left" VerticalAlignment="Center" MinHeight="40" Command="{Binding ConfigureAutomaticBackupCommand}">
+                                                                <Button x:Name="ChangeAutomaticBackupFolderButton" Classes="secondary outline settings-action" HorizontalAlignment="Left" VerticalAlignment="Center" MinHeight="40" Command="{Binding ConfigureAutomaticBackupCommand}">
                                                                     <shared:SymbolIconLabel Kind="Folder" Text="{DynamicResource DataBackupChange}" />
                                                                 </Button>
                                                             </Grid>
@@ -1415,7 +1380,7 @@
                                                                         </Grid>
                                                                     </Grid>
                                                                     <TextBlock x:Name="AutomaticBackupHealthFailure" Grid.Row="1" IsVisible="{Binding HasAutomaticBackupFailure}" Text="{Binding AutomaticBackupLastFailureText}" Foreground="{DynamicResource BrushDanger}" TextWrapping="Wrap" />
-                                                                    <Button x:Name="AutomaticBackupNowButton" Classes="secondary settings-action" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" MinHeight="44" Command="{Binding AutomaticBackupNowCommand}">
+                                                                    <Button x:Name="AutomaticBackupNowButton" Classes="secondary outline settings-action" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" MinHeight="44" Command="{Binding AutomaticBackupNowCommand}">
                                                                         <shared:SymbolIconLabel Kind="BackupRestore" Text="{Binding AutomaticBackupActionText}" />
                                                                     </Button>
                                                                 </Grid>
@@ -1472,7 +1437,7 @@
                                                         <Button x:Name="EmailDiagnosticLogButton" Classes="primary settings-action" MinHeight="40" VerticalContentAlignment="Center" Command="{Binding EmailDiagnosticLogCommand}">
                                                             <shared:SymbolIconLabel Kind="Mail" Text="{DynamicResource EmailDiagnosticLog}" />
                                                         </Button>
-                                                        <Button x:Name="OpenLogFolderButton" Classes="secondary settings-action" MinHeight="40" HorizontalAlignment="Stretch" VerticalContentAlignment="Center" Command="{Binding OpenLogFolderCommand}">
+                                                        <Button x:Name="OpenLogFolderButton" Classes="secondary outline settings-action" MinHeight="40" HorizontalAlignment="Stretch" VerticalContentAlignment="Center" Command="{Binding OpenLogFolderCommand}">
                                                             <shared:SymbolIconLabel Kind="Folder" Text="{DynamicResource OpenLogFolder}" />
                                                         </Button>
                                                     </Grid>
@@ -1523,7 +1488,7 @@
                                                         <TextBlock Classes="settings-card-title" Text="{DynamicResource SupportDiagnostics}" TextWrapping="Wrap" />
                                                         <TextBlock Classes="settings-help" Text="{DynamicResource DiagnosticDescription}" TextWrapping="Wrap" />
                                                     </StackPanel>
-                                                    <Button Grid.Column="2" x:Name="RefreshDiagnosticsButton" Classes="icon secondary settings-action" Width="40" Height="40" Padding="0"
+                                                    <Button Grid.Column="2" x:Name="RefreshDiagnosticsButton" Classes="icon secondary outline settings-action" Width="40" Height="40" Padding="0"
                                                             VerticalAlignment="Top" Command="{Binding RefreshCommand}"
                                                             ToolTip.Tip="{DynamicResource RefreshSupportInformation}"
                                                             automation:AutomationProperties.Name="{DynamicResource RefreshSupportInformation}">
@@ -1870,7 +1835,7 @@
                                                         <Button x:Name="AboutInstallUpdateButton" Classes="primary settings-action" HorizontalAlignment="Left" MinHeight="40" Command="{Binding InstallCommand}" IsVisible="{Binding ShowInstallAction}" automation:AutomationProperties.Name="{DynamicResource InstallUpdate}">
                                                             <shared:SymbolIconLabel Kind="Check" Text="{DynamicResource InstallUpdate}" />
                                                         </Button>
-                                                        <Button x:Name="AboutCancelUpdateButton" Classes="secondary settings-action" HorizontalAlignment="Left" MinHeight="40" Command="{Binding CancelCommand}" IsVisible="{Binding ShowCancelAction}" automation:AutomationProperties.Name="{DynamicResource Cancel}">
+                                                        <Button x:Name="AboutCancelUpdateButton" Classes="secondary outline settings-action" HorizontalAlignment="Left" MinHeight="40" Command="{Binding CancelCommand}" IsVisible="{Binding ShowCancelAction}" automation:AutomationProperties.Name="{DynamicResource Cancel}">
                                                             <shared:SymbolIconLabel Kind="Close" Text="{DynamicResource Cancel}" />
                                                         </Button>
                                                     </WrapPanel>
@@ -1905,7 +1870,7 @@
                                                         <TextBlock Classes="settings-card-title" Text="{DynamicResource AboutCreditsTitle}" />
                                                         <TextBlock Classes="settings-help" Text="{DynamicResource AboutCreditsHelp}" />
                                                     </StackPanel>
-                                                    <Button x:Name="AboutViewCreditsButton" Classes="secondary settings-action" MinHeight="40" VerticalAlignment="Center" Command="{Binding CreditsCommand}" automation:AutomationProperties.Name="{DynamicResource AboutViewCredits}">
+                                                    <Button x:Name="AboutViewCreditsButton" Classes="secondary outline settings-action" MinHeight="40" VerticalAlignment="Center" Command="{Binding CreditsCommand}" automation:AutomationProperties.Name="{DynamicResource AboutViewCredits}">
                                                         <shared:SymbolIconLabel Kind="ExternalLink" Text="{DynamicResource AboutViewCredits}" />
                                                     </Button>
                                                 </Grid>

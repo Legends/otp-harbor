@@ -32,18 +32,8 @@
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
-        <Style Selector="Button.account-delete-secondary">
+        <Style Selector="Button.account-delete-secondary:not(:pointerover):not(:pressed):not(:focus-visible)">
             <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-        </Style>
-        <Style Selector="Button.account-delete-secondary:pointerover">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
-        </Style>
-        <Style Selector="Button.account-delete-secondary:pressed">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
-        </Style>
-        <Style Selector="Button.account-delete-confirm:pointerover, Button.account-delete-confirm:pressed">
-            <Setter Property="Background" Value="{DynamicResource BrushDangerPressed}" />
         </Style>
         <Style Selector="StackPanel.dialog-actions.stacked">
             <Setter Property="Orientation" Value="Vertical" />
@@ -152,7 +142,7 @@
                         HorizontalAlignment="Stretch" automation:AutomationProperties.Name="{Binding CancelText}">
                     <shared:SymbolIconLabel Kind="Close" IconSize="{DynamicResource FontSizeBody}" Text="{Binding CancelText}" />
                 </Button>
-                <Button x:Name="ConfirmAccountDeleteButton" Grid.Column="1" Classes="danger account-delete-confirm"
+                <Button x:Name="ConfirmAccountDeleteButton" Grid.Column="1" Classes="danger"
                         Command="{Binding ConfirmCommand}" IsDefault="True"
                         HorizontalAlignment="Stretch" automation:AutomationProperties.Name="{Binding ConfirmText}">
                     <shared:SymbolIconLabel Kind="Delete" IconSize="{DynamicResource FontSizeBody}" Text="{Binding ConfirmText}" />

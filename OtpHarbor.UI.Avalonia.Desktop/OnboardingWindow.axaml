@@ -124,9 +124,9 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style Selector="RadioButton.desktop-step:checked Border.onboarding-step-dot">
-            <Setter Property="Background" Value="#0069DB" />
+            <Setter Property="Background" Value="{DynamicResource BrushButtonPrimary}" />
         </Style>
-        <Style Selector="RadioButton.desktop-step:checked Border.onboarding-step-dot TextBlock"><Setter Property="Foreground" Value="White" /></Style>
+        <Style Selector="RadioButton.desktop-step:checked Border.onboarding-step-dot TextBlock"><Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" /></Style>
         <Style Selector="RadioButton.desktop-step:checked TextBlock.onboarding-step-label">
             <Setter Property="Foreground" Value="{DynamicResource IntroForeground}" />
             <Setter Property="FontWeight" Value="Bold" />
@@ -146,18 +146,20 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="BorderBrush" Value="{DynamicResource IntroBorder}" />
-            <Setter Property="Background" Value="{DynamicResource IntroCard}" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Name="OnboardingChoiceBorder" CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                        <ContentPresenter Name="PART_ContentPresenter" Foreground="{TemplateBinding Foreground}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                             HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="Center" />
                     </Border>
                 </ControlTemplate>
             </Setter>
         </Style>
-        <Style Selector="RadioButton.onboarding-choice:pointerover, RadioButton.onboarding-choice:checked">
+        <Style Selector="RadioButton.onboarding-choice:not(:checked)">
+            <Setter Property="Background" Value="{DynamicResource IntroCard}" />
+        </Style>
+        <Style Selector="RadioButton.onboarding-choice:pointerover:not(:checked), RadioButton.onboarding-choice.layout-choice:checked">
             <Setter Property="Background" Value="{DynamicResource IntroHighlight}" />
             <Setter Property="BorderBrush" Value="{DynamicResource IntroAccent}" />
         </Style>
@@ -165,10 +167,6 @@
             <Setter Property="BorderThickness" Value="2" />
         </Style>
         <Style Selector="RadioButton.onboarding-choice:disabled"><Setter Property="Opacity" Value="0.55" /></Style>
-        <Style Selector="RadioButton.theme-choice:checked">
-            <Setter Property="Background" Value="#0069DB" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
         <Style Selector="RadioButton.layout-choice">
             <Setter Property="MinHeight" Value="76" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -252,11 +250,7 @@
             <Setter Property="CornerRadius" Value="24" />
             <Setter Property="FontSize" Value="16" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Background" Value="#0069DB" />
-            <Setter Property="Foreground" Value="White" />
         </Style>
-        <Style Selector="Button.onboarding-nav.main:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#005BBE" /><Setter Property="Foreground" Value="White" /></Style>
-        <Style Selector="Button.onboarding-nav.main:pressed /template/ ContentPresenter"><Setter Property="Background" Value="#004999" /><Setter Property="Foreground" Value="White" /></Style>
         <Style Selector="Button.onboarding-nav.link">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -514,8 +508,8 @@
                                 <StackPanel Spacing="4" VerticalAlignment="Center">
                                     <Grid ColumnDefinitions="18,*" ColumnSpacing="7">
                                         <shared:SymbolIcon Kind="Folder" Classes="layout-option-icon" IconSize="17" Foreground="{DynamicResource IntroAccent}" VerticalAlignment="Center" />
-                                        <Border Classes="layout-selection-mark" Width="18" Height="18" CornerRadius="9" Background="#0069DB" VerticalAlignment="Center">
-                                            <shared:SymbolIcon Kind="Check" IconSize="13" Foreground="White" />
+                                        <Border Classes="layout-selection-mark" Width="18" Height="18" CornerRadius="9" Background="{DynamicResource BrushButtonPrimary}" VerticalAlignment="Center">
+                                            <shared:SymbolIcon Kind="Check" IconSize="13" Foreground="{DynamicResource BrushOnAccent}" />
                                         </Border>
                                         <TextBlock Grid.Column="1" Text="{DynamicResource CompactAccountLayout}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     </Grid>
@@ -531,8 +525,8 @@
                                 <StackPanel Spacing="4" VerticalAlignment="Center">
                                     <Grid ColumnDefinitions="18,*" ColumnSpacing="7">
                                         <shared:SymbolIcon Kind="Layers" Classes="layout-option-icon" IconSize="17" Foreground="{DynamicResource IntroAccent}" VerticalAlignment="Center" />
-                                        <Border Classes="layout-selection-mark" Width="18" Height="18" CornerRadius="9" Background="#0069DB" VerticalAlignment="Center">
-                                            <shared:SymbolIcon Kind="Check" IconSize="13" Foreground="White" />
+                                        <Border Classes="layout-selection-mark" Width="18" Height="18" CornerRadius="9" Background="{DynamicResource BrushButtonPrimary}" VerticalAlignment="Center">
+                                            <shared:SymbolIcon Kind="Check" IconSize="13" Foreground="{DynamicResource BrushOnAccent}" />
                                         </Border>
                                         <TextBlock Grid.Column="1" Text="{DynamicResource DesktopOnboardingComfortable}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     </Grid>
@@ -617,11 +611,11 @@
             <Grid x:Name="OnboardingNavigation" ColumnDefinitions="*,3*,*" ColumnSpacing="8">
                 <Button x:Name="PreviousOnboardingButton" Classes="onboarding-nav link" HorizontalAlignment="Left"
                         Command="{Binding PreviousOnboardingCommand}" Content="{DynamicResource OnboardingBack}" IsVisible="{Binding !IsFirstOnboardingSlide}" />
-                <Button x:Name="NextOnboardingButton" Grid.Column="1" Classes="onboarding-nav main" HorizontalAlignment="Stretch" MaxWidth="380"
+                <Button x:Name="NextOnboardingButton" Grid.Column="1" Classes="primary onboarding-nav main" HorizontalAlignment="Stretch" MaxWidth="380"
                         Command="{Binding NextOnboardingCommand}" IsVisible="{Binding !IsLastOnboardingSlide}">
                     <TextBlock Text="{DynamicResource DesktopOnboardingContinue}" TextWrapping="Wrap" TextAlignment="Center" />
                 </Button>
-                <Button x:Name="FinishOnboardingButton" Grid.Column="1" Classes="onboarding-nav main" HorizontalAlignment="Stretch"
+                <Button x:Name="FinishOnboardingButton" Grid.Column="1" Classes="primary onboarding-nav main" HorizontalAlignment="Stretch"
                         MaxWidth="380" automation:AutomationProperties.Name="{Binding #OnboardingFinishLabel.Text}"
                         Command="{Binding CompleteOnboardingCommand}" IsVisible="{Binding IsLastOnboardingSlide}">
                     <Grid>

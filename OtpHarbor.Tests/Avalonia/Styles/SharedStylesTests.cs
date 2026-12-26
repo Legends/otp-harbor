@@ -173,7 +173,7 @@ public sealed class SharedStylesTests
             AppContext.BaseDirectory,
             "Fixtures",
             "Avalonia",
-            "SharedStyles.axaml");
+            "ControlStyles.axaml");
         var document = XDocument.Load(sourcePath);
         XNamespace avalonia = "https://github.com/avaloniaui";
 
@@ -220,8 +220,13 @@ public sealed class SharedStylesTests
             "BrushAccentPressed",
             "BrushOnAccent",
             "BrushDanger",
+            "BrushDangerHover",
             "BrushDangerPressed",
             "BrushOnDanger",
+            "BrushWarning",
+            "BrushWarningHover",
+            "BrushWarningPressed",
+            "BrushOnWarning",
             "BrushSuccess",
             "BrushQrBackground",
             "BrushQrForeground",
@@ -235,7 +240,7 @@ public sealed class SharedStylesTests
             "BrushOnboardingCaptionForeground"
         };
 
-        Assert.Equal(4, themeDictionaries.Length);
+        Assert.Equal(3, themeDictionaries.Length);
         Assert.All(themeDictionaries, dictionary =>
         {
             var brushKeys = dictionary
@@ -340,7 +345,7 @@ public sealed class SharedStylesTests
     }
 
     [Fact]
-    public void LightThemesUseTransparentPastelOnboardingPalettes()
+    public void LightFallbackUsesTransparentPastelOnboardingPanels()
     {
         var document = XDocument.Load(Path.Combine(
             AppContext.BaseDirectory,
@@ -349,54 +354,27 @@ public sealed class SharedStylesTests
             "SharedStyles.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
-        var lightDictionaries = document
+        var fallback = document
             .Descendants(avalonia + "ResourceDictionary.ThemeDictionaries")
             .Single()
             .Elements(avalonia + "ResourceDictionary")
-            .Where(dictionary => dictionary.Attribute(xaml + "Key")?.Value is "Default" or "Light")
-            .ToArray();
+            .Single(dictionary => dictionary.Attribute(xaml + "Key")?.Value is "Default");
 
-        Assert.Equal(2, lightDictionaries.Length);
-        Assert.All(lightDictionaries, dictionary =>
+        foreach (var platform in new[] { "Mobile", "Desktop" })
         {
-            var panel = dictionary
+            var panel = fallback
                 .Elements(avalonia + "LinearGradientBrush")
-                .Single(element => GetResourceKey(element) == "BrushMobileOnboardingPanel");
+                .Single(element => GetResourceKey(element) == $"Brush{platform}OnboardingPanel");
             Assert.Equal("50%,0%", panel.Attribute("StartPoint")?.Value);
             Assert.Equal("50%,100%", panel.Attribute("EndPoint")?.Value);
             Assert.All(panel.Elements(avalonia + "GradientStop"), stop =>
                 Assert.True(GetAlpha(stop) < byte.MaxValue));
 
-            var primaryButton = dictionary
-                .Elements(avalonia + "LinearGradientBrush")
-                .Single(element => GetResourceKey(element) == "BrushMobileOnboardingPrimary");
-            Assert.All(primaryButton.Elements(avalonia + "GradientStop"), stop =>
-                Assert.True(GetAlpha(stop) < byte.MaxValue));
-
-            var foreground = dictionary
+            var foreground = fallback
                 .Elements(avalonia + "SolidColorBrush")
-                .Single(element => GetResourceKey(element) == "BrushMobileOnboardingForeground");
+                .Single(element => GetResourceKey(element) == $"Brush{platform}OnboardingForeground");
             Assert.Equal("#1C2944", foreground.Attribute("Color")?.Value);
-
-            var desktopPanel = dictionary
-                .Elements(avalonia + "LinearGradientBrush")
-                .Single(element => GetResourceKey(element) == "BrushDesktopOnboardingPanel");
-            Assert.Equal("50%,0%", desktopPanel.Attribute("StartPoint")?.Value);
-            Assert.Equal("50%,100%", desktopPanel.Attribute("EndPoint")?.Value);
-            Assert.All(desktopPanel.Elements(avalonia + "GradientStop"), stop =>
-                Assert.True(GetAlpha(stop) < byte.MaxValue));
-
-            var desktopPrimaryButton = dictionary
-                .Elements(avalonia + "LinearGradientBrush")
-                .Single(element => GetResourceKey(element) == "BrushDesktopOnboardingPrimary");
-            Assert.All(desktopPrimaryButton.Elements(avalonia + "GradientStop"), stop =>
-                Assert.True(GetAlpha(stop) < byte.MaxValue));
-
-            var desktopForeground = dictionary
-                .Elements(avalonia + "SolidColorBrush")
-                .Single(element => GetResourceKey(element) == "BrushDesktopOnboardingForeground");
-            Assert.Equal("#1C2944", desktopForeground.Attribute("Color")?.Value);
-        });
+        }
 
         static byte GetAlpha(XElement stop)
         {
@@ -462,7 +440,7 @@ public sealed class SharedStylesTests
             "Avalonia");
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
-        var sharedStyles = XDocument.Load(Path.Combine(fixtureDirectory, "SharedStyles.axaml"));
+        var sharedStyles = XDocument.Load(Path.Combine(fixtureDirectory, "ControlStyles.axaml"));
 
         var expectedSetters = new Dictionary<string, IReadOnlyDictionary<string, string>>
         {
@@ -679,7 +657,7 @@ public sealed class SharedStylesTests
         var styles = XDocument.Load(Path.Combine(fixtureDirectory, "SharedStyles.axaml"));
         var light = styles
             .Descendants(avalonia + "ResourceDictionary")
-            .Single(element => GetResourceKeyOrDefault(element) == "Light");
+            .Single(element => GetResourceKeyOrDefault(element) == "Default");
         var dark = styles
             .Descendants(avalonia + "ResourceDictionary")
             .Single(element => GetResourceKeyOrDefault(element) == "Dark");
@@ -767,22 +745,24 @@ public sealed class SharedStylesTests
     }
 
     [Fact]
-    public void MobileDarkTheme_PreservesOriginalNavyAndPurplePalette()
+    public void MobileDarkTheme_UsesTheSharedNavyAndPurplePalette()
     {
-        var sourcePath = Path.Combine(
-            AppContext.BaseDirectory,
-            "Fixtures",
-            "Avalonia",
-            "MobileApp.axaml");
-        var document = XDocument.Load(sourcePath);
+        var fixtureDirectory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Avalonia");
+        var shared = XDocument.Load(Path.Combine(fixtureDirectory, "SharedStyles.axaml"));
+        var mobile = XDocument.Load(Path.Combine(fixtureDirectory, "MobileApp.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
-        var dark = document
+        var dark = shared
+            .Descendants(avalonia + "ResourceDictionary")
+            .Single(element => GetResourceKeyOrDefault(element) == "Dark");
+        var mobileDark = mobile
             .Descendants(avalonia + "ResourceDictionary")
             .Single(element => GetResourceKeyOrDefault(element) == "Dark");
 
         Assert.Equal("#0C1C33", BrushColor(dark, avalonia, "BrushWindowBackground"));
         Assert.Equal("#10213F", BrushColor(dark, avalonia, "BrushSurface"));
         Assert.Equal("#7D7FF4", BrushColor(dark, avalonia, "BrushAccent"));
+        Assert.DoesNotContain(mobileDark.Elements(), element => GetResourceKey(element) is
+            "BrushWindowBackground" or "BrushSurface" or "BrushAccent" or "BrushOnAccent" or "BrushDanger" or "BrushOnDanger");
     }
 
     [Fact]
@@ -796,7 +776,7 @@ public sealed class SharedStylesTests
         var styles = XDocument.Load(Path.Combine(fixtureDirectory, "SharedStyles.axaml"));
         var light = styles
             .Descendants(avalonia + "ResourceDictionary")
-            .Single(element => GetResourceKeyOrDefault(element) == "Light");
+            .Single(element => GetResourceKeyOrDefault(element) == "Default");
         var dark = styles
             .Descendants(avalonia + "ResourceDictionary")
             .Single(element => GetResourceKeyOrDefault(element) == "Dark");
@@ -849,7 +829,7 @@ public sealed class SharedStylesTests
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         var light = styles
             .Descendants(avalonia + "ResourceDictionary")
-            .Single(element => GetResourceKeyOrDefault(element) == "Light");
+            .Single(element => GetResourceKeyOrDefault(element) == "Default");
         var dark = styles
             .Descendants(avalonia + "ResourceDictionary")
             .Single(element => GetResourceKeyOrDefault(element) == "Dark");
@@ -901,7 +881,9 @@ public sealed class SharedStylesTests
         Assert.Equal("{DynamicResource BrushBiometricIconPrimary}", scanLine.Attribute("Background")?.Value);
         Assert.Equal("0", scanLine.Attribute("Opacity")?.Value);
 
-        var buttonStyle = styles
+        var buttonStyles = XDocument.Load(Path.Combine(
+            AppContext.BaseDirectory, "Fixtures", "Avalonia", "ButtonStyles.axaml"));
+        var buttonStyle = buttonStyles
             .Descendants(avalonia + "Style")
             .Single(element => element.Attribute("Selector")?.Value == "Button.biometric-unlock");
         Assert.Contains(
@@ -913,7 +895,7 @@ public sealed class SharedStylesTests
             setter => setter.Attribute("Property")?.Value == "BorderThickness"
                 && setter.Attribute("Value")?.Value == "2");
 
-        var hoverStyle = styles
+        var hoverStyle = buttonStyles
             .Descendants(avalonia + "Style")
             .Single(element => element.Attribute("Selector")?.Value
                 == "Button.biometric-unlock:pointerover");
@@ -928,7 +910,7 @@ public sealed class SharedStylesTests
                 && setter.Attribute("Value")?.Value
                 == "{DynamicResource BrushBiometricButtonBorder}");
 
-        var rippleStyle = styles
+        var rippleStyle = buttonStyles
             .Descendants(avalonia + "Style")
             .Single(element => element.Attribute("Selector")?.Value.Contains(
                 "PART_FingerprintRipple",
@@ -938,7 +920,7 @@ public sealed class SharedStylesTests
         Assert.Equal("0:0:0.5", rippleAnimation.Attribute("Duration")?.Value);
         Assert.Equal(2, rippleAnimation.Descendants(avalonia + "KeyFrame").Count());
 
-        var orbitHoverStyle = styles
+        var orbitHoverStyle = buttonStyles
             .Descendants(avalonia + "Style")
             .Single(element => element.Attribute("Selector")?.Value.Contains(
                 "PART_FingerprintOrbit",
@@ -952,7 +934,7 @@ public sealed class SharedStylesTests
             setter => setter.Attribute("Property")?.Value == "RotateTransform.Angle"
                 && setter.Attribute("Value")?.Value == "360");
 
-        var scanHoverStyle = styles
+        var scanHoverStyle = buttonStyles
             .Descendants(avalonia + "Style")
             .Single(element => element.Attribute("Selector")?.Value.Contains(
                 "PART_FingerprintScanLine",
@@ -1090,7 +1072,7 @@ public sealed class SharedStylesTests
             AppContext.BaseDirectory,
             "Fixtures",
             "Avalonia",
-            "SharedStyles.axaml"));
+            "ControlStyles.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
 
         var hoverStyle = document
@@ -1123,7 +1105,7 @@ public sealed class SharedStylesTests
             AppContext.BaseDirectory,
             "Fixtures",
             "Avalonia",
-            "SharedStyles.axaml"));
+            "ButtonStyles.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
 
         var hoverStyle = document
@@ -1227,7 +1209,7 @@ public sealed class SharedStylesTests
             setter => setter.Attribute("Property")?.Value == "MinWidth"
                 && setter.Attribute("Value")?.Value == "48");
 
-        var sharedStyles = XDocument.Load(Path.Combine(fixtureDirectory, "SharedStyles.axaml"));
+        var sharedStyles = XDocument.Load(Path.Combine(fixtureDirectory, "ButtonStyles.axaml"));
         var clearStyle = sharedStyles
             .Descendants(avalonia + "Style")
             .Single(element => element.Attribute("Selector")?.Value == "Button.numeric-clear");

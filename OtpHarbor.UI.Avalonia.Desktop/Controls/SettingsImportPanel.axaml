@@ -21,7 +21,7 @@
                 <shared:SymbolIconLabel Kind="Folder" Text="{Binding FileText}" />
             </Button>
             <Border x:Name="ImportActionDivider" Grid.Column="1" Width="1" Background="{DynamicResource BrushControlBorder}" />
-            <Button x:Name="ImportQrButton" Classes="secondary settings-action" HorizontalAlignment="Stretch" MinHeight="40" Command="{Binding QrCommand}">
+            <Button x:Name="ImportQrButton" Classes="secondary outline settings-action" HorizontalAlignment="Stretch" MinHeight="40" Command="{Binding QrCommand}">
                 <shared:SymbolIconLabel Kind="QrCode" Text="{Binding QrText}" />
             </Button>
         </Grid>
@@ -35,7 +35,7 @@
                     <ComboBox.ItemTemplate><DataTemplate x:DataType="import:AuthenticatorImportViewModel+FormatOption"><TextBlock Text="{Binding Name}" TextWrapping="Wrap" /></DataTemplate></ComboBox.ItemTemplate>
                 </ComboBox>
                 <Button Classes="primary settings-action" HorizontalAlignment="Left" MinHeight="40" Command="{Binding UseFormatCommand}" Content="{Binding UseFormatText}" />
-                <Button Classes="secondary settings-action" HorizontalAlignment="Left" MinHeight="40" Command="{Binding ClearFileCommand}" Content="{Binding ClearFileText}" />
+                <Button Classes="secondary outline settings-action" HorizontalAlignment="Left" MinHeight="40" Command="{Binding ClearFileCommand}" Content="{Binding ClearFileText}" />
             </StackPanel>
         </Border>
         <Border BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="0,1,0,0" Padding="0,10,0,0">

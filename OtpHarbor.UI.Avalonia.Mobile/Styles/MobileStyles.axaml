@@ -17,19 +17,6 @@
         <Setter Property="OnContent" Value="{x:Null}" />
         <Setter Property="OffContent" Value="{x:Null}" />
     </Style>
-    <Style Selector="ToggleSwitch.mobile-switch /template/ Border#SwitchKnobBounds">
-        <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-    </Style>
-    <Style Selector="ToggleSwitch.mobile-switch /template/ Grid > Grid">
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <Style Selector="ToggleSwitch.mobile-switch:pointerover /template/ Border#SwitchKnobBounds">
-        <Setter Property="Background" Value="{DynamicResource BrushAccentHover}" />
-    </Style>
-    <Style Selector="ToggleSwitch.mobile-switch:pressed /template/ Border#SwitchKnobBounds">
-        <Setter Property="Background" Value="{DynamicResource BrushAccentPressed}" />
-    </Style>
     <Style Selector="Button.icon-action">
         <Setter Property="MinWidth" Value="52" />
         <Setter Property="Width" Value="52" />

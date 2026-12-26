@@ -1,0 +1,312 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:TOTP.Avalonia.Shared.Controls">
+    <Style Selector="Button">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="{DynamicResource ControlMinimumHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource ControlPadding}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+    </Style>
+    <Style Selector="Button:pointerover:not(:pressed):not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource BrushButtonHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
+    </Style>
+    <Style Selector="Button:pressed:not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource BrushButtonPressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
+    </Style>
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource BrushButtonPrimary}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushButtonPrimaryBorder}" />
+    </Style>
+    <Style Selector="Button.primary:pointerover:not(:pressed):not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource BrushButtonPrimaryHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushButtonPrimaryHoverBorder}" />
+    </Style>
+    <Style Selector="Button.primary:pressed:not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource BrushButtonPrimaryPressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushButtonPrimaryPressedBorder}" />
+    </Style>
+    <!-- Fluent sets state colors on its presenter. Use the role colors computed on the button. -->
+    <Style Selector="Button:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, Button:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{ReflectionBinding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter Property="BorderBrush" Value="{ReflectionBinding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter Property="Foreground" Value="{ReflectionBinding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+    </Style>
+    <Style Selector="Button.biometric-unlock">
+        <Setter Property="CornerRadius" Value="48" />
+        <Setter Property="Background" Value="{DynamicResource BrushBiometricButtonBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBiometricButtonBorder}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.biometric-unlock:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BrushBiometricButtonBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBiometricButtonBorder}" />
+    </Style>
+    <Style Selector="Button.biometric-unlock:pressed">
+        <Setter Property="Background" Value="{DynamicResource BrushBiometricButtonPressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBiometricButtonBorder}" />
+    </Style>
+    <Style Selector="Button.wide">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.compact">
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="8,3" />
+    </Style>
+    <Style Selector="Button.icon">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="6,5" />
+        <Setter Property="Margin" Value="1,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.icon:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+    </Style>
+    <Style Selector="Button.titlebar-control">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="33" />
+        <Setter Property="MinHeight" Value="33" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTitleBarForeground}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.titlebar-minimize:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BrushTitleBarHover}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.titlebar-minimize:pressed">
+        <Setter Property="Background" Value="{DynamicResource BrushTitleBarPressed}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.titlebar-close:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
+    </Style>
+    <Style Selector="Button.titlebar-close:pressed">
+        <Setter Property="Background" Value="{DynamicResource BrushDangerPressed}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
+    </Style>
+    <Style Selector="Button.row-code">
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSelection}" />
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.row-code:pointerover">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushAccountItemTokenHover}" />
+    </Style>
+    <Style Selector="Button.row-code:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.row-code:pressed">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.link">
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="5,2" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="Button.danger-link">
+        <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
+    </Style>
+    <Style Selector="Button.outline:not(:pointerover):not(:pressed)">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
+    </Style>
+    <Style Selector="Button.warning">
+        <Setter Property="Background" Value="{DynamicResource BrushWarning}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnWarning}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushWarning}" />
+    </Style>
+    <Style Selector="Button.warning:pointerover:not(:pressed):not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource BrushWarningHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushWarningHover}" />
+    </Style>
+    <Style Selector="Button.warning:pressed:not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource BrushWarningPressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushWarningPressed}" />
+    </Style>
+    <Style Selector="Button.danger">
+        <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushDanger}" />
+    </Style>
+    <Style Selector="Button.danger:pointerover:not(:pressed):not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource BrushDangerHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushDangerHover}" />
+    </Style>
+    <Style Selector="Button.danger:pressed:not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource BrushDangerPressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushDangerPressed}" />
+    </Style>
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="{DynamicResource ControlDisabledOpacity}" />
+    </Style>
+    <Style Selector="Button.group-card-hit-target">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="5" />
+    </Style>
+    <Style Selector="Button.group-card-hit-target:pointerover">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.group-card-hit-target:pressed">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.group-card-hit-target:disabled">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.numeric-clear">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Panel.ZIndex" Value="1" />
+    </Style>
+    <Style Selector="Button.numeric-clear:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+    </Style>
+    <Style Selector="Button:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ControlFocusBorderThickness}" />
+    </Style>
+    <Style Selector="Button.icon.account-favorite-selected:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BrushFavoriteButtonInteractiveBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushFavoriteButtonInteractiveBorder}" />
+    </Style>
+    <Style Selector="Button.icon.account-favorite-selected:pressed">
+        <Setter Property="Background" Value="{DynamicResource BrushFavoriteButtonPressedBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushFavoriteButtonInteractiveBorder}" />
+    </Style>
+    <Style Selector="Button.icon.account-favorite-selected:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushFavoriteButtonFocusBorder}" />
+    </Style>
+    <Style Selector="Button.biometric-unlock:pressed controls|FingerprintIcon /template/ Ellipse#PART_FingerprintRipple">
+        <Style.Animations>
+            <Animation
+                Duration="0:0:0.5"
+                Easing="CubicEaseOut"
+                FillMode="Forward"
+                PlaybackBehavior="OnlyIfVisible">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0.75" />
+                    <Setter Property="ScaleTransform.ScaleX" Value="0.72" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="0.72" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="ScaleTransform.ScaleX" Value="1.12" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="1.12" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Button.biometric-unlock:pointerover controls|FingerprintIcon /template/ Grid#PART_FingerprintOrbit">
+        <Style.Animations>
+            <Animation
+                Duration="0:0:2.8"
+                IterationCount="Infinite"
+                PlaybackBehavior="OnlyIfVisible">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0.35" />
+                    <Setter Property="RotateTransform.Angle" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="50%">
+                    <Setter Property="Opacity" Value="0.9" />
+                    <Setter Property="RotateTransform.Angle" Value="180" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0.35" />
+                    <Setter Property="RotateTransform.Angle" Value="360" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Button.biometric-unlock:pointerover controls|FingerprintIcon /template/ Border#PART_FingerprintScanLine">
+        <Style.Animations>
+            <Animation
+                Duration="0:0:1.8"
+                IterationCount="Infinite"
+                PlaybackBehavior="OnlyIfVisible">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0.1" />
+                    <Setter Property="TranslateTransform.Y" Value="-16" />
+                </KeyFrame>
+                <KeyFrame Cue="12%">
+                    <Setter Property="Opacity" Value="0.9" />
+                </KeyFrame>
+                <KeyFrame Cue="50%">
+                    <Setter Property="Opacity" Value="0.75" />
+                    <Setter Property="TranslateTransform.Y" Value="16" />
+                </KeyFrame>
+                <KeyFrame Cue="88%">
+                    <Setter Property="Opacity" Value="0.9" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0.1" />
+                    <Setter Property="TranslateTransform.Y" Value="-16" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+</Styles>

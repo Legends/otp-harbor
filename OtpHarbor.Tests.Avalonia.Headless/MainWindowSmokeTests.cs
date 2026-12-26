@@ -3325,6 +3325,12 @@ public sealed partial class MainWindowSmokeTests
             window.Width = width;
             window.Height = height;
             shell.SelectOnboardingStepCommand.Execute(3);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var selectedTheme = Named<RadioButton>(window, dark ? "OnboardingDarkOption" : "OnboardingLightOption");
+            Assert.True(selectedTheme.IsChecked);
+            Assert.True(window.TryFindResource("BrushButtonPrimary", window.ActualThemeVariant, out var selectedThemeBrush));
+            Assert.Same(selectedThemeBrush, selectedTheme.Background);
             var art = Named<Grid>(window, "OnboardingArtworkLayer");
             var card = Named<Border>(window, "OnboardingAccountCard");
             var layout = Assert.IsType<Grid>(card.Child);
@@ -4141,7 +4147,8 @@ public sealed partial class MainWindowSmokeTests
 
             Assert.DoesNotContain("primary", changeButton.Classes);
             Assert.DoesNotContain("danger", changeButton.Classes);
-            Assert.Contains("settings-action", changeButton.Classes);
+            Assert.Contains("outline", changeButton.Classes);
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(changeButton.Background).Color);
         }
         finally
         {

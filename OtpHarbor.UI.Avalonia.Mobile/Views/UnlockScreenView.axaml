@@ -22,8 +22,6 @@
             <Setter Property="Padding" Value="12,10" />
             <Setter Property="FontSize" Value="18" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Background" Value="{DynamicResource VaultSetupPrimary}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource VaultSetupAccent}" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>

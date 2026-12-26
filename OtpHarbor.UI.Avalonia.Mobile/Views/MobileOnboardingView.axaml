@@ -19,7 +19,6 @@
                     <SolidColorBrush x:Key="OnboardingBadge" Color="#D2E5F8" />
                     <SolidColorBrush x:Key="OnboardingHighlight" Color="#DBEBFE" />
                     <SolidColorBrush x:Key="OnboardingAccent" Color="#0666D9" />
-                    <SolidColorBrush x:Key="OnboardingAction" Color="#0666D9" />
                     <SolidColorBrush x:Key="OnboardingFavorite" Color="#E9A600" />
                     <Bitmap x:Key="OnboardingAddingArt">avares://TOTP.UI.Avalonia.Mobile/Assets/Onboarding/adding-light.jpg</Bitmap>
                     <Bitmap x:Key="OnboardingSecurityArt">avares://TOTP.UI.Avalonia.Mobile/Assets/Onboarding/security-light.jpg</Bitmap>
@@ -32,7 +31,6 @@
                     <SolidColorBrush x:Key="OnboardingBadge" Color="#29394E" />
                     <SolidColorBrush x:Key="OnboardingHighlight" Color="#222A50" />
                     <SolidColorBrush x:Key="OnboardingAccent" Color="#A495FF" />
-                    <SolidColorBrush x:Key="OnboardingAction" Color="#5A47D8" />
                     <SolidColorBrush x:Key="OnboardingFavorite" Color="#FFD166" />
                     <Bitmap x:Key="OnboardingAddingArt">avares://TOTP.UI.Avalonia.Mobile/Assets/Onboarding/adding-dark.jpg</Bitmap>
                     <Bitmap x:Key="OnboardingSecurityArt">avares://TOTP.UI.Avalonia.Mobile/Assets/Onboarding/security-dark.jpg</Bitmap>
@@ -133,7 +131,6 @@
             <Setter Property="Padding" Value="5" />
             <Setter Property="CornerRadius" Value="11" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Background" Value="Transparent" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <ContentPresenter Name="PART_ContentPresenter"
@@ -146,25 +143,24 @@
                 </ControlTemplate>
             </Setter>
         </Style>
+        <Style Selector="RadioButton.intro-option:not(:checked)">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
         <Style Selector="RadioButton.intro-option.layout-option">
             <Setter Property="Background" Value="{DynamicResource OnboardingCard}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OnboardingBorder}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Padding" Value="6" />
         </Style>
-        <Style Selector="RadioButton.intro-option.theme-option">
+        <Style Selector="RadioButton.intro-option.theme-choice">
             <Setter Property="HorizontalContentAlignment" Value="Center" />
         </Style>
-        <Style Selector="RadioButton.intro-option:pointerover">
+        <Style Selector="RadioButton.intro-option:pointerover:not(:checked)">
             <Setter Property="Background" Value="{DynamicResource OnboardingHighlight}" />
         </Style>
         <Style Selector="RadioButton.intro-option.layout-option:checked">
             <Setter Property="Background" Value="{DynamicResource OnboardingHighlight}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OnboardingAccent}" />
-        </Style>
-        <Style Selector="RadioButton.intro-option.theme-option:checked">
-            <Setter Property="Background" Value="{DynamicResource OnboardingAction}" />
-            <Setter Property="Foreground" Value="White" />
         </Style>
         <Style Selector="RadioButton.intro-option:focus-visible">
             <Setter Property="BorderBrush" Value="{DynamicResource OnboardingAccent}" />
@@ -184,8 +180,6 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Padding" Value="14,8" />
             <Setter Property="CornerRadius" Value="28" />
-            <Setter Property="Background" Value="{DynamicResource OnboardingAction}" />
-            <Setter Property="Foreground" Value="White" />
         </Style>
         <Style Selector="Button.intro-navigation.intro-link">
             <Setter Property="Background" Value="Transparent" />
@@ -291,7 +285,7 @@
                     <TextBlock Classes="label" Margin="0,2,0,0" Text="{Binding ThemeText}" />
                     <Border Classes="intro-card" Padding="2">
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="2">
-                            <RadioButton Grid.Column="0" Classes="intro-option theme-option" GroupName="OnboardingTheme"
+                            <RadioButton Grid.Column="0" Classes="intro-option theme-choice" GroupName="OnboardingTheme"
                                 Command="{Binding SelectLightThemeCommand}" IsChecked="{Binding IsLightThemeSelected, Mode=OneWay}"
                                 automation:AutomationProperties.Name="{Binding ThemeLightText}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" HorizontalAlignment="Center">
@@ -299,7 +293,7 @@
                                     <TextBlock Grid.Column="1" Text="{Binding ThemeLightText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 </Grid>
                             </RadioButton>
-                            <RadioButton Grid.Column="1" Classes="intro-option theme-option" GroupName="OnboardingTheme"
+                            <RadioButton Grid.Column="1" Classes="intro-option theme-choice" GroupName="OnboardingTheme"
                                 Command="{Binding SelectDarkThemeCommand}" IsChecked="{Binding IsDarkThemeSelected, Mode=OneWay}"
                                 automation:AutomationProperties.Name="{Binding ThemeDarkText}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" HorizontalAlignment="Center">
@@ -307,7 +301,7 @@
                                     <TextBlock Grid.Column="1" Text="{Binding ThemeDarkText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 </Grid>
                             </RadioButton>
-                            <RadioButton Grid.Column="2" Classes="intro-option theme-option" GroupName="OnboardingTheme"
+                            <RadioButton Grid.Column="2" Classes="intro-option theme-choice" GroupName="OnboardingTheme"
                                 Command="{Binding SelectSystemThemeCommand}" IsChecked="{Binding IsSystemThemeSelected, Mode=OneWay}"
                                 automation:AutomationProperties.Name="{Binding OnboardingSystemThemeText}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" HorizontalAlignment="Center">
@@ -327,9 +321,9 @@
                                 <Grid ColumnDefinitions="16,*" ColumnSpacing="6" Margin="3,0">
                                     <controls:SymbolIcon Kind="Folder" IconSize="16" Classes="feature-icon"
                                         IsVisible="{Binding !UseCompactAccountLayout}" VerticalAlignment="Center" />
-                                    <Border Width="16" Height="16" CornerRadius="8" Background="{DynamicResource OnboardingAction}"
+                                    <Border Width="16" Height="16" CornerRadius="8" Background="{DynamicResource BrushButtonPrimary}"
                                         IsVisible="{Binding UseCompactAccountLayout}" VerticalAlignment="Center">
-                                        <controls:SymbolIcon Kind="Check" IconSize="12" Foreground="White" />
+                                        <controls:SymbolIcon Kind="Check" IconSize="12" Foreground="{DynamicResource BrushOnAccent}" />
                                     </Border>
                                     <TextBlock Grid.Column="1" Classes="label" Text="{Binding CompactAccountLayoutText}" VerticalAlignment="Center" />
                                 </Grid>
@@ -340,9 +334,9 @@
                                 <Grid ColumnDefinitions="16,*" ColumnSpacing="6" Margin="3,0">
                                     <controls:SymbolIcon Kind="Code" IconSize="16" Classes="feature-icon"
                                         IsVisible="{Binding !UseExpandedAccountLayout}" VerticalAlignment="Center" />
-                                    <Border Width="16" Height="16" CornerRadius="8" Background="{DynamicResource OnboardingAction}"
+                                    <Border Width="16" Height="16" CornerRadius="8" Background="{DynamicResource BrushButtonPrimary}"
                                         IsVisible="{Binding UseExpandedAccountLayout}" VerticalAlignment="Center">
-                                        <controls:SymbolIcon Kind="Check" IconSize="12" Foreground="White" />
+                                        <controls:SymbolIcon Kind="Check" IconSize="12" Foreground="{DynamicResource BrushOnAccent}" />
                                     </Border>
                                     <TextBlock Grid.Column="1" Classes="label" Text="{Binding ExpandedAccountLayoutText}" VerticalAlignment="Center" />
                                 </Grid>

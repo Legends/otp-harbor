@@ -1,0 +1,237 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="TextBox, NumericUpDown, ComboBox">
+        <Setter Property="MinHeight" Value="{DynamicResource ControlMinimumHeight}" />
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+    </Style>
+    <Style Selector="TextBox[AcceptsReturn=true]">
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBox.search">
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Padding" Value="9,4" />
+    </Style>
+    <Style Selector="TextBox:pointerover:not(:focus-within):not(:disabled):not(:error) /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
+    </Style>
+    <Style Selector="TextBox:focus-within:not(:error) /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
+    </Style>
+    <Style Selector="ComboBox:pointerover:not(:focus-within):not(:disabled), NumericUpDown:pointerover:not(:focus-within):not(:disabled)">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
+    </Style>
+    <Style Selector="CheckBox, RadioButton, ToggleButton, ToggleSwitch">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleSwitch.settings-switch /template/ Grid > Grid, ToggleSwitch.mobile-switch /template/ Grid > Grid">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleSwitch:checked:not(:disabled) /template/ Border#SwitchKnobBounds">
+        <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="ToggleSwitch:checked:pointerover:not(:pressed):not(:disabled) /template/ Border#SwitchKnobBounds">
+        <Setter Property="Background" Value="{DynamicResource BrushAccentHover}" />
+    </Style>
+    <Style Selector="ToggleSwitch:checked:pressed:not(:disabled) /template/ Border#SwitchKnobBounds">
+        <Setter Property="Background" Value="{DynamicResource BrushAccentPressed}" />
+    </Style>
+    <Style Selector="ToggleSwitch.warning:unchecked /template/ Border#OuterBorder">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushWarning}" />
+    </Style>
+    <Style Selector="ToggleSwitch.warning:unchecked /template/ Ellipse#SwitchKnobOff">
+        <Setter Property="Fill" Value="{DynamicResource BrushWarning}" />
+    </Style>
+    <Style Selector="RadioButton.theme-choice:checked">
+        <Setter Property="Background" Value="{DynamicResource BrushButtonPrimary}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+    </Style>
+    <Style Selector="Expander.account-advanced">
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Expander.account-advanced /template/ ToggleButton#ExpanderHeader">
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="Expander.account-advanced /template/ ToggleButton#ExpanderHeader:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="Expander.account-advanced /template/ ToggleButton#ExpanderHeader:pressed">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="ListBox.accounts">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.accounts ListBoxItem">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox.accounts ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextHighlight}" />
+    </Style>
+    <Style Selector="ListBox.accounts ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextHighlight}" />
+    </Style>
+    <Style Selector="ListBox.group-account-picker ListBoxItem:selected">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="ListBox.group-account-picker ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="ListBox.group-color-picker ListBoxItem">
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.group-color-picker ListBoxItem:pointerover">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.group-color-picker ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.group-color-picker ListBoxItem:selected">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.group-color-picker ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.desktop-accounts Border.account-row-container">
+        <Setter Property="Background" Value="{DynamicResource BrushDesktopAccountItemBackground}" />
+    </Style>
+    <Style Selector="ListBox.desktop-accounts ListBoxItem:selected">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="ListBox.desktop-accounts ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="ListBox.desktop-accounts ListBoxItem:selected Border.account-row-container">
+        <Setter Property="Background" Value="{DynamicResource BrushAccountItemSelectedBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="ListBox.desktop-accounts ListBoxItem:pointerover">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="ListBox.desktop-accounts ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.desktop-accounts ListBoxItem:pointerover Border.account-row-container">
+        <Setter Property="Background" Value="{DynamicResource BrushAccountItemHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="ListBox.desktop-accounts ListBoxItem:pressed Border.account-row-container">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentPressed}" />
+    </Style>
+    <Style Selector="ListBox.mobile-accounts ListBoxItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="ListBox.mobile-accounts ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="ContextMenu.account-context-menu">
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+    </Style>
+    <Style Selector="ContextMenu.account-context-menu MenuItem">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+    </Style>
+    <Style Selector="ContextMenu.account-context-menu MenuItem:pointerover">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+    </Style>
+    <Style Selector="ContextMenu.account-context-menu MenuItem:pressed">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
+    </Style>
+    <Style Selector="ContextMenu.account-context-menu MenuItem.danger-context-item">
+        <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
+    </Style>
+    <Style Selector="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="ProgressBar.account-countdown">
+        <Setter Property="Background" Value="{DynamicResource BrushCountdownTrack}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushCountdownIndicator}" />
+        <Setter Property="Height" Value="1" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MaxHeight" Value="1" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="ProgressBar.account-countdown.expiring">
+        <Setter Property="Foreground" Value="{DynamicResource BrushCountdownExpiring}" />
+    </Style>
+    <Style Selector="RadioButton.onboarding-step-action">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter x:Name="PART_ContentPresenter"
+                    Content="{TemplateBinding Content}"
+                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}"
+                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.onboarding-step-action:pointerover, RadioButton.onboarding-step-action:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="TextBox:focus-visible, NumericUpDown:focus-visible, ComboBox:focus-visible, ListBox:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ControlFocusBorderThickness}" />
+    </Style>
+</Styles>

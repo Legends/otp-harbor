@@ -7,7 +7,25 @@
     <Styles.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
+                <!-- Light uses this fallback. Dark and High Contrast override the palette below. -->
                 <ResourceDictionary x:Key="Default">
+                    <LinearGradientBrush x:Key="BrushButtonPrimary" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#006CCF" />
+                        <GradientStop Offset="1" Color="#0051BA" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="BrushButtonPrimaryHover" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#0873D3" />
+                        <GradientStop Offset="1" Color="#0064CE" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="BrushButtonPrimaryPressed" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#0759A9" />
+                        <GradientStop Offset="1" Color="#062F70" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BrushButtonPrimaryBorder" Color="#0062C7" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryHoverBorder" Color="#48A7EE" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryPressedBorder" Color="#07448C" />
+                    <SolidColorBrush x:Key="BrushButtonHover" Color="#EDF6FF" />
+                    <SolidColorBrush x:Key="BrushButtonPressed" Color="#D6E8FE" />
                     <SolidColorBrush x:Key="BrushWindowBackground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushSurface" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushBiometricCardBackground" Color="#E6FFFFFF" />
@@ -78,31 +96,7 @@
                         <GradientStop Color="#D9F3F9FF" Offset="1" />
                     </LinearGradientBrush>
                     <SolidColorBrush x:Key="BrushMobileOnboardingForeground" Color="#1C2944" />
-                    <SolidColorBrush x:Key="BrushMobileOnboardingSecondary" Color="#99DFE6FF" />
-                    <SolidColorBrush x:Key="BrushMobileOnboardingSecondaryHover" Color="#B3D6DEFA" />
-                    <SolidColorBrush x:Key="BrushMobileOnboardingSecondaryPressed" Color="#B3C8D2F2" />
                     <SolidColorBrush x:Key="BrushMobileOnboardingAccentText" Color="#465682" />
-                    <LinearGradientBrush
-                        x:Key="BrushMobileOnboardingPrimary"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#CCB8EBFF" Offset="0" />
-                        <GradientStop Color="#CCD7C9FF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushMobileOnboardingPrimaryHover"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#E6CAF2FF" Offset="0" />
-                        <GradientStop Color="#E6E2DAFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushMobileOnboardingPrimaryPressed"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#D9A9DDEF" Offset="0" />
-                        <GradientStop Color="#D9C4B8EF" Offset="1" />
-                    </LinearGradientBrush>
                     <LinearGradientBrush
                         x:Key="BrushDesktopOnboardingPanel"
                         StartPoint="50%,0%"
@@ -114,214 +108,15 @@
                     </LinearGradientBrush>
                     <SolidColorBrush x:Key="BrushDesktopOnboardingForeground" Color="#1C2944" />
                     <SolidColorBrush x:Key="BrushDesktopOnboardingAccentText" Color="#315F8E" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondary" Color="#99DFE6FF" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryHover" Color="#B3D6DEFA" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryPressed" Color="#B3C8D2F2" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryBorder" Color="#809AA8D8" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingPrimaryForeground" Color="#1C2944" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingPrimaryBorder" Color="#809AA8D8" />
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimary"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#CCBFE8FF" Offset="0" />
-                        <GradientStop Color="#CCD8CCFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimaryHover"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#E6D4F1FF" Offset="0" />
-                        <GradientStop Color="#E6E8DFFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimaryPressed"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#D9ADDCEF" Offset="0" />
-                        <GradientStop Color="#D9C8BAEF" Offset="1" />
-                    </LinearGradientBrush>
                     <SolidColorBrush x:Key="BrushBiometricLockScreenOverlay" Color="#66FFFFFF" />
                     <SolidColorBrush x:Key="BrushDanger" Color="#B42318" />
+                    <SolidColorBrush x:Key="BrushDangerHover" Color="#A52016" />
                     <SolidColorBrush x:Key="BrushDangerPressed" Color="#8F1C13" />
                     <SolidColorBrush x:Key="BrushOnDanger" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushWarning" Color="#8A4B00" />
-                    <SolidColorBrush x:Key="BrushQrInstruction" Color="#282828" />
-                    <SolidColorBrush x:Key="BrushSuccess" Color="#137333" />
-                    <SolidColorBrush x:Key="BrushCopyConfirmation" Color="#137333" />
-                    <SolidColorBrush x:Key="BrushFavoriteStarFill" Color="#168AE0" />
-                    <SolidColorBrush x:Key="BrushFavoriteStarOutline" Color="Transparent" />
-                    <SolidColorBrush x:Key="BrushFavoriteButtonInteractiveBackground" Color="#EAF2F9" />
-                    <SolidColorBrush x:Key="BrushFavoriteButtonPressedBackground" Color="#CFDFEC" />
-                    <SolidColorBrush x:Key="BrushFavoriteButtonInteractiveBorder" Color="#D7E1EB" />
-                    <SolidColorBrush x:Key="BrushFavoriteButtonFocusBorder" Color="#0B6FB8" />
-                    <SolidColorBrush x:Key="BrushFocus" Color="#0B6FB8" />
-                    <SolidColorBrush x:Key="BrushQrBackground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushQrForeground" Color="#1A2E4E" />
-                    <SolidColorBrush x:Key="BrushBrandTileForeground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushCustomBrandTileBackground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushCustomBrandTileForeground" Color="#000000" />
-                    <SolidColorBrush x:Key="BrushOverlayLight" Color="#66000000" />
-                    <SolidColorBrush x:Key="BrushOverlayStrong" Color="#99000000" />
-                    <SolidColorBrush x:Key="BrushOverlayForeground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushOnboardingCaptionBackground" Color="#F2E9EEFF" />
-                    <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#172033" />
-                    <SolidColorBrush x:Key="BrushDialogSurface" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushDialogBorder" Color="#A9C3DE" />
-                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#70879D" />
-                    <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#0B5A91" />
-                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#F2F3F5" />
-                    <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#172033" />
-                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#CAD2DE" />
-                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#E3E8EF" />
-                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#D4DDE8" />
-                    <SolidColorBrush x:Key="BrushRecentAccountHighlight" Color="#FABD62" />
-                    <SolidColorBrush x:Key="BrushToastBackground" Color="#F7F8FC" />
-                    <SolidColorBrush x:Key="BrushToastForeground" Color="#172033" />
-                    <SolidColorBrush x:Key="BrushToastHeaderForeground" Color="#526174" />
-                    <SolidColorBrush x:Key="BrushToastBorder" Color="#D7E1EB" />
-                    <BoxShadows x:Key="ElevationCard">0 2 8 0 #1A000000</BoxShadows>
-                    <BoxShadows x:Key="ElevationToast">0 10 30 0 #38000000</BoxShadows>
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="BrushWindowBackground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushSurface" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushBiometricCardBackground" Color="#E6FFFFFF" />
-                    <SolidColorBrush x:Key="BrushAccountItemBackground" Color="#F2F4FB" />
-                    <SolidColorBrush x:Key="BrushDesktopAccountItemBackground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushAccountItemBorder" Color="#D9E5F0" />
-                    <SolidColorBrush x:Key="BrushAccountItemHover" Color="#EAF4FF" />
-                    <SolidColorBrush x:Key="BrushAccountItemSelectedBackground" Color="#E4ECF5" />
-                    <SolidColorBrush x:Key="BrushAccountName" Color="#7E7E84" />
-                    <SolidColorBrush x:Key="BrushDisabledIcon" Color="#9CA3AF" />
-                    <SolidColorBrush x:Key="BrushCountdownIndicator" Color="#10A9E6" />
-                    <SolidColorBrush x:Key="BrushCountdownTrack" Color="#DDEAF5" />
-                    <SolidColorBrush x:Key="BrushCountdownExpiring" Color="#F59E0B" />
-                    <SolidColorBrush x:Key="BrushSurfaceAlternate" Color="#EAF2F9" />
-                    <SolidColorBrush x:Key="BrushStoragePathBackground" Color="#EFEFEF" />
-                    <SolidColorBrush x:Key="BrushSurfaceHover" Color="#DDEAF5" />
-                    <SolidColorBrush x:Key="BrushSurfacePressed" Color="#CFDFEC" />
-                    <SolidColorBrush x:Key="BrushTextPrimary" Color="#172033" />
-                    <SolidColorBrush x:Key="BrushTextSecondary" Color="#526174" />
-                    <SolidColorBrush x:Key="BrushTextBrand" Color="#176FAF" />
-                    <SolidColorBrush x:Key="BrushTextSelection" Color="#185F99" />
-                    <SolidColorBrush x:Key="BrushToolbarSearchIcon" Color="#6B7280" />
-                    <SolidColorBrush x:Key="BrushFaqHeaderBackground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushFaqHeaderForeground" Color="#202336" />
-                    <SolidColorBrush x:Key="BrushFaqHeaderIcon" Color="#4F6EF7" />
-                    <SolidColorBrush x:Key="BrushFaqContentBackground" Color="#F8FAFC" />
-                    <SolidColorBrush x:Key="BrushTextHighlight" Color="#137333" />
-                    <SolidColorBrush x:Key="BrushBorder" Color="#D7E1EB" />
-                    <SolidColorBrush x:Key="BrushControlBorder" Color="#9FB3C7" />
-                    <SolidColorBrush x:Key="BrushControlBorderHover" Color="#70879D" />
-                    <SolidColorBrush x:Key="BrushAccent" Color="#168AE0" />
-                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#185F99" />
-                    <SolidColorBrush x:Key="BrushImportExistingChange" Color="#FCE8E6" />
-                    <SolidColorBrush x:Key="BrushImportIncomingChange" Color="#E1F3E7" />
-                    <SolidColorBrush x:Key="BrushImportWarningBackground" Color="#FFF2DF" />
-                    <SolidColorBrush x:Key="BrushAccentHover" Color="#2999EA" />
-                    <SolidColorBrush x:Key="BrushAccentPressed" Color="#0F70BB" />
-                    <SolidColorBrush x:Key="BrushOnAccent" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushBiometricButtonBackground" Color="#F1FAFF" />
-                    <SolidColorBrush x:Key="BrushBiometricButtonPressed" Color="#CDEEFF" />
-                    <SolidColorBrush x:Key="BrushBiometricIconSurface" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushBiometricIconPrimary" Color="#087FC1" />
-                    <SolidColorBrush x:Key="BrushBiometricIconSecondary" Color="#6859E8" />
-                    <SolidColorBrush x:Key="BrushBiometricIconHalo" Color="#40168AE0" />
-                    <SolidColorBrush x:Key="BrushBiometricButtonBorder" Color="#168AE0" />
-                    <ImageBrush
-                        x:Key="BrushBiometricLockScreenArtwork"
-                        Opacity="0.72"
-                        Source="avares://TOTP.UI.Avalonia.Shared/Assets/Biometric/lock-screen-light.png"
-                        Stretch="UniformToFill" />
-                    <Bitmap x:Key="OnboardingAddAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/add-account-light.png</Bitmap>
-                    <Bitmap x:Key="OnboardingMoveAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/move-accounts-light.png</Bitmap>
-                    <Bitmap x:Key="OnboardingOrganizeAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts-light.png</Bitmap>
-                    <Bitmap x:Key="OnboardingIconPackArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/icon-pack-light.png</Bitmap>
-                    <Bitmap x:Key="OnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock-light.png</Bitmap>
-                    <Bitmap x:Key="MobileOnboardingAddAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-add-account-light.png</Bitmap>
-                    <Bitmap x:Key="MobileOnboardingMoveAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-light.png</Bitmap>
-                    <Bitmap x:Key="MobileOnboardingOrganizeAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-organize-accounts-light.png</Bitmap>
-                    <Bitmap x:Key="MobileOnboardingIconPackArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-icon-pack-light.png</Bitmap>
-                    <Bitmap x:Key="MobileOnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-light.png</Bitmap>
-                    <LinearGradientBrush
-                        x:Key="BrushMobileOnboardingPanel"
-                        StartPoint="50%,0%"
-                        EndPoint="50%,100%">
-                        <GradientStop Color="#33FFFFFF" Offset="0" />
-                        <GradientStop Color="#80E8ECFF" Offset="0.18" />
-                        <GradientStop Color="#CCE7ECFF" Offset="0.55" />
-                        <GradientStop Color="#D9F3F9FF" Offset="1" />
-                    </LinearGradientBrush>
-                    <SolidColorBrush x:Key="BrushMobileOnboardingForeground" Color="#1C2944" />
-                    <SolidColorBrush x:Key="BrushMobileOnboardingSecondary" Color="#99DFE6FF" />
-                    <SolidColorBrush x:Key="BrushMobileOnboardingSecondaryHover" Color="#B3D6DEFA" />
-                    <SolidColorBrush x:Key="BrushMobileOnboardingSecondaryPressed" Color="#B3C8D2F2" />
-                    <SolidColorBrush x:Key="BrushMobileOnboardingAccentText" Color="#465682" />
-                    <LinearGradientBrush
-                        x:Key="BrushMobileOnboardingPrimary"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#CCB8EBFF" Offset="0" />
-                        <GradientStop Color="#CCD7C9FF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushMobileOnboardingPrimaryHover"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#E6CAF2FF" Offset="0" />
-                        <GradientStop Color="#E6E2DAFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushMobileOnboardingPrimaryPressed"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#D9A9DDEF" Offset="0" />
-                        <GradientStop Color="#D9C4B8EF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPanel"
-                        StartPoint="50%,0%"
-                        EndPoint="50%,100%">
-                        <GradientStop Color="#669FA9D9" Offset="0" />
-                        <GradientStop Color="#BFC8D0F3" Offset="0.24" />
-                        <GradientStop Color="#D9D7DDF8" Offset="0.58" />
-                        <GradientStop Color="#EBE8E9FF" Offset="1" />
-                    </LinearGradientBrush>
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingForeground" Color="#1C2944" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingAccentText" Color="#315F8E" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondary" Color="#99DFE6FF" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryHover" Color="#B3D6DEFA" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryPressed" Color="#B3C8D2F2" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryBorder" Color="#809AA8D8" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingPrimaryForeground" Color="#1C2944" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingPrimaryBorder" Color="#809AA8D8" />
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimary"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#CCBFE8FF" Offset="0" />
-                        <GradientStop Color="#CCD8CCFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimaryHover"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#E6D4F1FF" Offset="0" />
-                        <GradientStop Color="#E6E8DFFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimaryPressed"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#D9ADDCEF" Offset="0" />
-                        <GradientStop Color="#D9C8BAEF" Offset="1" />
-                    </LinearGradientBrush>
-                    <SolidColorBrush x:Key="BrushBiometricLockScreenOverlay" Color="#66FFFFFF" />
-                    <SolidColorBrush x:Key="BrushDanger" Color="#B42318" />
-                    <SolidColorBrush x:Key="BrushDangerPressed" Color="#8F1C13" />
-                    <SolidColorBrush x:Key="BrushOnDanger" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushWarning" Color="#8A4B00" />
+                    <SolidColorBrush x:Key="BrushWarningHover" Color="#9D5800" />
+                    <SolidColorBrush x:Key="BrushWarningPressed" Color="#6C3800" />
+                    <SolidColorBrush x:Key="BrushOnWarning" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushQrInstruction" Color="#282828" />
                     <SolidColorBrush x:Key="BrushSuccess" Color="#137333" />
                     <SolidColorBrush x:Key="BrushCopyConfirmation" Color="#137333" />
@@ -360,6 +155,23 @@
                     <BoxShadows x:Key="ElevationToast">0 10 30 0 #38000000</BoxShadows>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
+                    <LinearGradientBrush x:Key="BrushButtonPrimary" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#655FD0" />
+                        <GradientStop Offset="1" Color="#544BCC" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="BrushButtonPrimaryHover" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#6C62D5" />
+                        <GradientStop Offset="1" Color="#6456D7" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="BrushButtonPrimaryPressed" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#5143B4" />
+                        <GradientStop Offset="1" Color="#392BA0" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BrushButtonPrimaryBorder" Color="#8279E9" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryHoverBorder" Color="#A9A1FF" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryPressedBorder" Color="#6555CB" />
+                    <SolidColorBrush x:Key="BrushButtonHover" Color="#273055" />
+                    <SolidColorBrush x:Key="BrushButtonPressed" Color="#181C3C" />
                     <LinearGradientBrush
                         x:Key="BrushDesktopOnboardingPanel"
                         StartPoint="50%,0%"
@@ -370,33 +182,6 @@
                     </LinearGradientBrush>
                     <SolidColorBrush x:Key="BrushDesktopOnboardingForeground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDesktopOnboardingAccentText" Color="#63D4FF" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondary" Color="#6611254A" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryHover" Color="#8A1B3768" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryPressed" Color="#A30B1734" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryBorder" Color="#809BE7FF" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingPrimaryForeground" Color="#172033" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingPrimaryBorder" Color="#9EAEEC" />
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimary"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#BFE8FF" Offset="0" />
-                        <GradientStop Color="#D8CCFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimaryHover"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#D4F1FF" Offset="0" />
-                        <GradientStop Color="#E7DFFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimaryPressed"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#A7D7F2" Offset="0" />
-                        <GradientStop Color="#C4B7EE" Offset="1" />
-                    </LinearGradientBrush>
                     <SolidColorBrush x:Key="BrushWindowBackground" Color="#0C1C33" />
                     <SolidColorBrush x:Key="BrushSurface" Color="#10213F" />
                     <SolidColorBrush x:Key="BrushBiometricCardBackground" Color="#D610213F" />
@@ -459,9 +244,13 @@
                     <Bitmap x:Key="MobileOnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-dark.png</Bitmap>
                     <SolidColorBrush x:Key="BrushBiometricLockScreenOverlay" Color="#59071C33" />
                     <SolidColorBrush x:Key="BrushDanger" Color="#EF5350" />
+                    <SolidColorBrush x:Key="BrushDangerHover" Color="#E44C49" />
                     <SolidColorBrush x:Key="BrushDangerPressed" Color="#D84340" />
-                    <SolidColorBrush x:Key="BrushOnDanger" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushOnDanger" Color="#000000" />
                     <SolidColorBrush x:Key="BrushWarning" Color="#FFD166" />
+                    <SolidColorBrush x:Key="BrushWarningHover" Color="#FFE29A" />
+                    <SolidColorBrush x:Key="BrushWarningPressed" Color="#E9B849" />
+                    <SolidColorBrush x:Key="BrushOnWarning" Color="#15100A" />
                     <SolidColorBrush x:Key="BrushQrInstruction" Color="#F4CA16" />
                     <SolidColorBrush x:Key="BrushSuccess" Color="#87CE3E" />
                     <SolidColorBrush x:Key="BrushCopyConfirmation" Color="#B7FF4A" />
@@ -500,6 +289,14 @@
                     <BoxShadows x:Key="ElevationToast">0 12 34 0 #C0000000</BoxShadows>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="{x:Static styles:AvaloniaThemeVariants.HighContrast}">
+                    <SolidColorBrush x:Key="BrushButtonPrimary" Color="Yellow" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryHover" Color="White" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryPressed" Color="Yellow" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryBorder" Color="Yellow" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryHoverBorder" Color="Cyan" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryPressedBorder" Color="Cyan" />
+                    <SolidColorBrush x:Key="BrushButtonHover" Color="#1C1C1C" />
+                    <SolidColorBrush x:Key="BrushButtonPressed" Color="#333333" />
                     <LinearGradientBrush
                         x:Key="BrushDesktopOnboardingPanel"
                         StartPoint="50%,0%"
@@ -510,33 +307,6 @@
                     </LinearGradientBrush>
                     <SolidColorBrush x:Key="BrushDesktopOnboardingForeground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrushDesktopOnboardingAccentText" Color="#00FFFF" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondary" Color="#CC000000" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryHover" Color="#FF333333" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryPressed" Color="#FF000000" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingSecondaryBorder" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingPrimaryForeground" Color="#000000" />
-                    <SolidColorBrush x:Key="BrushDesktopOnboardingPrimaryBorder" Color="#FFFFFF" />
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimary"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#FFFF00" Offset="0" />
-                        <GradientStop Color="#FFFFFF" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimaryHover"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#FFFFFF" Offset="0" />
-                        <GradientStop Color="#FFFF00" Offset="1" />
-                    </LinearGradientBrush>
-                    <LinearGradientBrush
-                        x:Key="BrushDesktopOnboardingPrimaryPressed"
-                        StartPoint="0%,50%"
-                        EndPoint="100%,50%">
-                        <GradientStop Color="#FFFF00" Offset="0" />
-                        <GradientStop Color="#FFFF00" Offset="1" />
-                    </LinearGradientBrush>
                     <SolidColorBrush x:Key="BrushWindowBackground" Color="#000000" />
                     <SolidColorBrush x:Key="BrushSurface" Color="#000000" />
                     <SolidColorBrush x:Key="BrushBiometricCardBackground" Color="#000000" />
@@ -595,9 +365,13 @@
                     <Bitmap x:Key="MobileOnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-dark.png</Bitmap>
                     <SolidColorBrush x:Key="BrushBiometricLockScreenOverlay" Color="Transparent" />
                     <SolidColorBrush x:Key="BrushDanger" Color="#FF8080" />
+                    <SolidColorBrush x:Key="BrushDangerHover" Color="#FFA8A8" />
                     <SolidColorBrush x:Key="BrushDangerPressed" Color="#FF8080" />
                     <SolidColorBrush x:Key="BrushOnDanger" Color="#000000" />
                     <SolidColorBrush x:Key="BrushWarning" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushWarningHover" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushWarningPressed" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushOnWarning" Color="#000000" />
                     <SolidColorBrush x:Key="BrushQrInstruction" Color="#FFFF00" />
                     <SolidColorBrush x:Key="BrushSuccess" Color="#00FF00" />
                     <SolidColorBrush x:Key="BrushCopyConfirmation" Color="#00FF00" />
@@ -646,31 +420,7 @@
                 <GradientStop Color="#A60B1734" Offset="1" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="BrushMobileOnboardingForeground" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="BrushMobileOnboardingSecondary" Color="#6611254A" />
-            <SolidColorBrush x:Key="BrushMobileOnboardingSecondaryHover" Color="#8A1B3768" />
-            <SolidColorBrush x:Key="BrushMobileOnboardingSecondaryPressed" Color="#A30B1734" />
             <SolidColorBrush x:Key="BrushMobileOnboardingAccentText" Color="#9BE7FF" />
-            <LinearGradientBrush
-                x:Key="BrushMobileOnboardingPrimary"
-                StartPoint="0%,50%"
-                EndPoint="100%,50%">
-                <GradientStop Color="#18BDF2" Offset="0" />
-                <GradientStop Color="#7765F5" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush
-                x:Key="BrushMobileOnboardingPrimaryHover"
-                StartPoint="0%,50%"
-                EndPoint="100%,50%">
-                <GradientStop Color="#45D1FF" Offset="0" />
-                <GradientStop Color="#9184FF" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush
-                x:Key="BrushMobileOnboardingPrimaryPressed"
-                StartPoint="0%,50%"
-                EndPoint="100%,50%">
-                <GradientStop Color="#0B9FCE" Offset="0" />
-                <GradientStop Color="#5F4ED6" Offset="1" />
-            </LinearGradientBrush>
             <x:Double x:Key="Space1">4</x:Double>
             <x:Double x:Key="Space2">8</x:Double>
             <x:Double x:Key="Space3">12</x:Double>
@@ -681,6 +431,7 @@
             <x:Double x:Key="FontSizeHeading">16</x:Double>
             <x:Double x:Key="FontSizeTitle">19</x:Double>
             <x:Double x:Key="ControlMinimumHeight">30</x:Double>
+            <x:Double x:Key="ControlDisabledOpacity">0.55</x:Double>
             <x:Double x:Key="MotionFastMilliseconds">120</x:Double>
             <x:Double x:Key="MotionStandardMilliseconds">200</x:Double>
             <CornerRadius x:Key="DesktopWindowCornerRadius">6</CornerRadius>
@@ -691,9 +442,11 @@
             <CornerRadius x:Key="RadiusLarge">8</CornerRadius>
             <Thickness x:Key="PagePadding">10</Thickness>
             <Thickness x:Key="ControlPadding">10,5</Thickness>
+            <Thickness x:Key="ControlFocusBorderThickness">2</Thickness>
             <Thickness x:Key="CardPadding">10</Thickness>
         </ResourceDictionary>
     </Styles.Resources>
+    <StyleInclude Source="ButtonStyles.axaml" />
 
     <Style Selector="Border.account-status-badge">
         <Setter Property="Background" Value="{DynamicResource BrushSuccess}" />
@@ -821,243 +574,6 @@
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
     </Style>
-    <Style Selector="Button">
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="MinHeight" Value="{DynamicResource ControlMinimumHeight}" />
-        <Setter Property="Padding" Value="{DynamicResource ControlPadding}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
-        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-    <Style Selector="Button:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
-    </Style>
-    <Style Selector="Button:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
-    </Style>
-    <Style Selector="Button.primary">
-        <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-    </Style>
-    <Style Selector="Button.primary:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushAccentHover}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-    </Style>
-    <Style Selector="Button.primary:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushAccentPressed}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-    </Style>
-    <Style Selector="Button.biometric-unlock">
-        <Setter Property="CornerRadius" Value="48" />
-        <Setter Property="Background" Value="{DynamicResource BrushBiometricButtonBackground}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBiometricButtonBorder}" />
-        <Setter Property="BorderThickness" Value="2" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.biometric-unlock:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushBiometricButtonBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBiometricButtonBorder}" />
-    </Style>
-    <Style Selector="Button.biometric-unlock:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushBiometricButtonPressed}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBiometricButtonBorder}" />
-    </Style>
-    <Style Selector="Button.wide">
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.compact">
-        <Setter Property="MinHeight" Value="26" />
-        <Setter Property="Padding" Value="8,3" />
-    </Style>
-    <Style Selector="Button.icon">
-        <Setter Property="Width" Value="30" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="MinHeight" Value="28" />
-        <Setter Property="Padding" Value="6,5" />
-        <Setter Property="Margin" Value="1,0" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.icon:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
-    </Style>
-    <Style Selector="Button.titlebar-control">
-        <Setter Property="Width" Value="34" />
-        <Setter Property="Height" Value="33" />
-        <Setter Property="MinHeight" Value="33" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTitleBarForeground}" />
-        <Setter Property="FontSize" Value="20" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.titlebar-minimize:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushTitleBarHover}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.titlebar-minimize:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushTitleBarPressed}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.titlebar-close:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
-    </Style>
-    <Style Selector="Button.titlebar-close:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushDangerPressed}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
-    </Style>
-    <Style Selector="Button.row-code">
-        <Setter Property="MinHeight" Value="28" />
-        <Setter Property="Padding" Value="4,2" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextSelection}" />
-        <Setter Property="FontFamily" Value="Consolas" />
-        <Setter Property="FontSize" Value="16" />
-        <Setter Property="FontWeight" Value="Bold" />
-    </Style>
-    <Style Selector="Button.row-code:pointerover">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushAccountItemTokenHover}" />
-    </Style>
-    <Style Selector="Button.row-code:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.row-code:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.link">
-        <Setter Property="MinHeight" Value="24" />
-        <Setter Property="Padding" Value="5,2" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
-        <Setter Property="FontSize" Value="11" />
-    </Style>
-    <Style Selector="Button.danger-link">
-        <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
-    </Style>
-    <Style Selector="Button.secondary">
-        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
-    </Style>
-    <Style Selector="Button.danger">
-        <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushDanger}" />
-    </Style>
-    <Style Selector="Button:disabled">
-        <Setter Property="Opacity" Value="0.55" />
-    </Style>
-    <Style Selector="TextBox">
-        <Setter Property="MinHeight" Value="{DynamicResource ControlMinimumHeight}" />
-        <Setter Property="Padding" Value="12,6" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
-        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-    </Style>
-    <Style Selector="TextBox[AcceptsReturn=true]">
-        <Setter Property="VerticalContentAlignment" Value="Top" />
-    </Style>
-    <Style Selector="TextBox.search">
-        <Setter Property="MinHeight" Value="30" />
-        <Setter Property="Padding" Value="9,4" />
-    </Style>
-    <Style Selector="Expander.account-advanced">
-        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    </Style>
-    <Style Selector="Expander.account-advanced /template/ ToggleButton#ExpanderHeader">
-        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="Expander.account-advanced /template/ ToggleButton#ExpanderHeader:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="Expander.account-advanced /template/ ToggleButton#ExpanderHeader:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="ListBox.accounts">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="0" />
-    </Style>
-    <Style Selector="ListBox.accounts ListBoxItem">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    </Style>
-    <Style Selector="ListBox.accounts ListBoxItem:selected">
-        <Setter Property="Background" Value="{DynamicResource BrushBorder}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextHighlight}" />
-    </Style>
-    <Style Selector="ListBox.accounts ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource BrushBorder}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextHighlight}" />
-    </Style>
-    <Style Selector="ListBox.group-account-picker ListBoxItem:selected">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="ListBox.group-account-picker ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="ListBox.group-color-picker ListBoxItem">
-        <Setter Property="Height" Value="30" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="Margin" Value="0" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="ListBox.group-color-picker ListBoxItem:pointerover">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="ListBox.group-color-picker ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="ListBox.group-color-picker ListBoxItem:selected">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="ListBox.group-color-picker ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
     <Style Selector="Border.account-row-container">
         <Setter Property="Margin" Value="4,3" />
         <Setter Property="Padding" Value="6,3" />
@@ -1066,72 +582,13 @@
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="CornerRadius" Value="6" />
     </Style>
+    <StyleInclude Source="ControlStyles.axaml" />
     <Style Selector="Border.group-card">
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
     </Style>
     <Style Selector="Border.group-card.selected">
         <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-    </Style>
-    <Style Selector="Button.group-card-hit-target">
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="VerticalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Padding" Value="8,6" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="5" />
-    </Style>
-    <Style Selector="Button.group-card-hit-target:pointerover">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.group-card-hit-target:pressed">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.group-card-hit-target:disabled">
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="Opacity" Value="1" />
-    </Style>
-    <Style Selector="ListBox.desktop-accounts Border.account-row-container">
-        <Setter Property="Background" Value="{DynamicResource BrushDesktopAccountItemBackground}" />
-    </Style>
-    <Style Selector="ListBox.desktop-accounts ListBoxItem:selected">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="ListBox.desktop-accounts ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="ListBox.desktop-accounts ListBoxItem:selected Border.account-row-container">
-        <Setter Property="Background" Value="{DynamicResource BrushAccountItemSelectedBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-    </Style>
-    <Style Selector="ListBox.desktop-accounts ListBoxItem:pointerover">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="ListBox.desktop-accounts ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="ListBox.desktop-accounts ListBoxItem:pointerover Border.account-row-container">
-        <Setter Property="Background" Value="{DynamicResource BrushAccountItemHover}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-    </Style>
-    <Style Selector="ListBox.desktop-accounts ListBoxItem:pressed Border.account-row-container">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentPressed}" />
-    </Style>
-    <Style Selector="ListBox.mobile-accounts ListBoxItem:selected">
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-    </Style>
-    <Style Selector="ListBox.mobile-accounts ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
     </Style>
     <Style Selector="Border.account-row-container.recently-added">
         <Style.Animations>
@@ -1169,81 +626,6 @@
             </Animation>
         </Style.Animations>
     </Style>
-    <Style Selector="ContextMenu.account-context-menu">
-        <Setter Property="Padding" Value="6" />
-        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
-        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
-    </Style>
-    <Style Selector="ContextMenu.account-context-menu MenuItem">
-        <Setter Property="MinHeight" Value="34" />
-        <Setter Property="Margin" Value="0,1" />
-        <Setter Property="Padding" Value="10,6" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
-    </Style>
-    <Style Selector="ContextMenu.account-context-menu MenuItem:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
-    </Style>
-    <Style Selector="ContextMenu.account-context-menu MenuItem:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
-    </Style>
-    <Style Selector="ContextMenu.account-context-menu MenuItem.danger-context-item">
-        <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
-    </Style>
-    <Style Selector="NumericUpDown">
-        <Setter Property="MinHeight" Value="{DynamicResource ControlMinimumHeight}" />
-        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-    </Style>
-    <Style Selector="Button.numeric-clear">
-        <Setter Property="Width" Value="24" />
-        <Setter Property="MinWidth" Value="24" />
-        <Setter Property="Height" Value="24" />
-        <Setter Property="MinHeight" Value="24" />
-        <Setter Property="Margin" Value="0" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="HorizontalAlignment" Value="Right" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="Panel.ZIndex" Value="1" />
-    </Style>
-    <Style Selector="Button.numeric-clear:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
-    </Style>
-    <Style Selector="ComboBox">
-        <Setter Property="MinHeight" Value="{DynamicResource ControlMinimumHeight}" />
-        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
-    </Style>
-    <Style Selector="ProgressBar">
-        <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
-    </Style>
-    <Style Selector="ProgressBar.account-countdown">
-        <Setter Property="Background" Value="{DynamicResource BrushCountdownTrack}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrushCountdownIndicator}" />
-        <Setter Property="Height" Value="1" />
-        <Setter Property="MinHeight" Value="0" />
-        <Setter Property="MaxHeight" Value="1" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="ClipToBounds" Value="True" />
-    </Style>
-    <Style Selector="ProgressBar.account-countdown.expiring">
-        <Setter Property="Foreground" Value="{DynamicResource BrushCountdownExpiring}" />
-    </Style>
     <Style Selector=":is(Control).onboarding-slide">
         <Setter Property="IsVisible" Value="False" />
     </Style>
@@ -1256,62 +638,6 @@
                 <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
             </Animation>
         </Style.Animations>
-    </Style>
-    <Style Selector="RadioButton.onboarding-step-action">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <ContentPresenter x:Name="PART_ContentPresenter"
-                    Content="{TemplateBinding Content}"
-                    ContentTemplate="{TemplateBinding ContentTemplate}"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="{TemplateBinding CornerRadius}"
-                    Padding="{TemplateBinding Padding}"
-                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-            </ControlTemplate>
-        </Setter>
-    </Style>
-    <Style Selector="RadioButton.onboarding-step-action:pointerover, RadioButton.onboarding-step-action:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-    </Style>
-    <Style Selector="Button:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        <Setter Property="BorderThickness" Value="2" />
-    </Style>
-    <Style Selector="Button.icon.account-favorite-selected:pointerover">
-        <Setter Property="Background" Value="{DynamicResource BrushFavoriteButtonInteractiveBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFavoriteButtonInteractiveBorder}" />
-    </Style>
-    <Style Selector="Button.icon.account-favorite-selected:pressed">
-        <Setter Property="Background" Value="{DynamicResource BrushFavoriteButtonPressedBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFavoriteButtonInteractiveBorder}" />
-    </Style>
-    <Style Selector="Button.icon.account-favorite-selected:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFavoriteButtonFocusBorder}" />
-    </Style>
-    <Style Selector="TextBox:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        <Setter Property="BorderThickness" Value="2" />
-    </Style>
-    <Style Selector="NumericUpDown:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        <Setter Property="BorderThickness" Value="2" />
-    </Style>
-    <Style Selector="ComboBox:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        <Setter Property="BorderThickness" Value="2" />
-    </Style>
-    <Style Selector="ListBox:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        <Setter Property="BorderThickness" Value="2" />
     </Style>
     <Style Selector="controls|BusyOverlay">
         <Setter Property="Template">
@@ -1886,74 +1212,6 @@
                 </Viewbox>
             </ControlTemplate>
         </Setter>
-    </Style>
-    <Style Selector="Button.biometric-unlock:pressed controls|FingerprintIcon /template/ Ellipse#PART_FingerprintRipple">
-        <Style.Animations>
-            <Animation
-                Duration="0:0:0.5"
-                Easing="CubicEaseOut"
-                FillMode="Forward"
-                PlaybackBehavior="OnlyIfVisible">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="0.75" />
-                    <Setter Property="ScaleTransform.ScaleX" Value="0.72" />
-                    <Setter Property="ScaleTransform.ScaleY" Value="0.72" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="0" />
-                    <Setter Property="ScaleTransform.ScaleX" Value="1.12" />
-                    <Setter Property="ScaleTransform.ScaleY" Value="1.12" />
-                </KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
-    <Style Selector="Button.biometric-unlock:pointerover controls|FingerprintIcon /template/ Grid#PART_FingerprintOrbit">
-        <Style.Animations>
-            <Animation
-                Duration="0:0:2.8"
-                IterationCount="Infinite"
-                PlaybackBehavior="OnlyIfVisible">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="0.35" />
-                    <Setter Property="RotateTransform.Angle" Value="0" />
-                </KeyFrame>
-                <KeyFrame Cue="50%">
-                    <Setter Property="Opacity" Value="0.9" />
-                    <Setter Property="RotateTransform.Angle" Value="180" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="0.35" />
-                    <Setter Property="RotateTransform.Angle" Value="360" />
-                </KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
-    <Style Selector="Button.biometric-unlock:pointerover controls|FingerprintIcon /template/ Border#PART_FingerprintScanLine">
-        <Style.Animations>
-            <Animation
-                Duration="0:0:1.8"
-                IterationCount="Infinite"
-                PlaybackBehavior="OnlyIfVisible">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="0.1" />
-                    <Setter Property="TranslateTransform.Y" Value="-16" />
-                </KeyFrame>
-                <KeyFrame Cue="12%">
-                    <Setter Property="Opacity" Value="0.9" />
-                </KeyFrame>
-                <KeyFrame Cue="50%">
-                    <Setter Property="Opacity" Value="0.75" />
-                    <Setter Property="TranslateTransform.Y" Value="16" />
-                </KeyFrame>
-                <KeyFrame Cue="88%">
-                    <Setter Property="Opacity" Value="0.9" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="0.1" />
-                    <Setter Property="TranslateTransform.Y" Value="-16" />
-                </KeyFrame>
-            </Animation>
-        </Style.Animations>
     </Style>
     <Style Selector="Window.dialog">
         <Setter Property="Width" Value="520" />

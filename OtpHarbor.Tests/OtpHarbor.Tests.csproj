@@ -55,6 +55,9 @@
     <None Include="..\OtpHarbor.UI.Avalonia.Shared\Styles\SharedStyles.axaml"
           Link="Fixtures\Avalonia\SharedStyles.axaml"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\OtpHarbor.UI.Avalonia.Shared\Styles\ButtonStyles.axaml;..\OtpHarbor.UI.Avalonia.Shared\Styles\ControlStyles.axaml"
+          Link="Fixtures\Avalonia\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\OtpHarbor.UI.Avalonia.Desktop\App.axaml"
           Link="Fixtures\Avalonia\App.axaml"
           CopyToOutputDirectory="PreserveNewest" />

@@ -177,7 +177,21 @@ public sealed partial class NativeStartupSplashTests
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+            var surface = Assert.IsType<Border>(Assert.Single(button.GetVisualChildren()));
+            if (choice == InitialAppLockChoice.StrongBiometrics)
+            {
+                Assert.True(window.TryFindResource("BrushButtonPrimary", window.ActualThemeVariant, out var normal));
+                Assert.Same(normal, surface.Background);
+                window.MouseMove(point);
+                Assert.True(window.TryFindResource("BrushButtonPrimaryHover", window.ActualThemeVariant, out var hover));
+                Assert.Same(hover, surface.Background);
+            }
             window.MouseDown(point, MouseButton.Left);
+            if (choice == InitialAppLockChoice.StrongBiometrics)
+            {
+                Assert.True(window.TryFindResource("BrushButtonPrimaryPressed", window.ActualThemeVariant, out var pressed));
+                Assert.Same(pressed, surface.Background);
+            }
             window.MouseUp(point, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             Assert.False(context.Model.IsInitialQuickUnlockOfferVisible);

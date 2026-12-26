@@ -19,10 +19,6 @@
             <SolidColorBrush x:Key="ImportResultSuccessCard" Color="#EAF8F0" />
             <SolidColorBrush x:Key="ImportResultBlue" Color="#2168A0" />
             <SolidColorBrush x:Key="ImportResultViolet" Color="#6C52AB" />
-            <LinearGradientBrush x:Key="ImportResultPrimary" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Offset="0" Color="#056BC8" />
-                <GradientStop Offset="1" Color="#084CAD" />
-            </LinearGradientBrush>
             <LinearGradientBrush x:Key="VaultDialogWave" StartPoint="0%,0%" EndPoint="100%,100%">
                 <GradientStop Offset="0" Color="#CCDFFF" />
                 <GradientStop Offset="1" Color="#E4DFFD" />
@@ -49,10 +45,6 @@
             <SolidColorBrush x:Key="ImportResultSuccessCard" Color="#123A2B" />
             <SolidColorBrush x:Key="ImportResultBlue" Color="#7AC8FF" />
             <SolidColorBrush x:Key="ImportResultViolet" Color="#AF9DFF" />
-            <LinearGradientBrush x:Key="ImportResultPrimary" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Offset="0" Color="#1677DC" />
-                <GradientStop Offset="1" Color="#064AC7" />
-            </LinearGradientBrush>
             <LinearGradientBrush x:Key="VaultDialogWave" StartPoint="0%,0%" EndPoint="100%,100%">
                 <GradientStop Offset="0" Color="#173D76" />
                 <GradientStop Offset="0.6" Color="#343782" />
@@ -75,7 +67,6 @@
             <SolidColorBrush x:Key="ImportResultSuccessCard" Color="Black" />
             <SolidColorBrush x:Key="ImportResultBlue" Color="Cyan" />
             <SolidColorBrush x:Key="ImportResultViolet" Color="White" />
-            <SolidColorBrush x:Key="ImportResultPrimary" Color="Yellow" />
             <SolidColorBrush x:Key="VaultDialogWave" Color="Transparent" />
             <SolidColorBrush x:Key="BackupUnlockInput" Color="Black" />
             <SolidColorBrush x:Key="BackupUnlockCancel" Color="Black" />
