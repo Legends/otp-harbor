@@ -272,6 +272,7 @@
   <data name="ImportReviewImportOne" xml:space="preserve"><value>导入 {0} 个账户</value></data>
   <data name="ImportReviewImportNewMany" xml:space="preserve"><value>现在导入 {0} 个新账户？</value></data>
   <data name="ImportReviewImportNewOne" xml:space="preserve"><value>现在导入这个新账户？</value></data>
+  <data name="ImportReviewImportWithFileDuplicates" xml:space="preserve"><value>导入已就绪的条目（{0}）并跳过此文件中完全重复的条目（{1}）吗？</value></data>
   <data name="ImportReviewIncoming" xml:space="preserve"><value>传入条目（来自导出文件）</value></data>
   <data name="ImportReviewInvalid" xml:space="preserve"><value>无效</value></data>
   <data name="ImportReviewIssue" xml:space="preserve"><value>问题</value></data>

@@ -227,6 +227,7 @@
   <data name="ImportReviewImportOne" xml:space="preserve"><value>{0} Konto importieren</value></data>
   <data name="ImportReviewImportNewMany" xml:space="preserve"><value>Jetzt {0} neue Konten importieren?</value></data>
   <data name="ImportReviewImportNewOne" xml:space="preserve"><value>Dieses neue Konto jetzt importieren?</value></data>
+  <data name="ImportReviewImportWithFileDuplicates" xml:space="preserve"><value>Die importbereiten Einträge ({0}) importieren und die exakten Duplikate in dieser Datei ({1}) überspringen?</value></data>
   <data name="ImportReviewIncoming" xml:space="preserve"><value>Importiert (aus Export)</value></data>
   <data name="ImportReviewInvalid" xml:space="preserve"><value>Ungültig</value></data>
   <data name="ImportReviewIssue" xml:space="preserve"><value>Problem</value></data>

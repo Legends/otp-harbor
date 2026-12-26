@@ -98,16 +98,44 @@ public sealed class ExportService : IExportService
 
     public async Task<Result> ExportToEncryptedFileAsync(IEnumerable<Account> accounts, string password, string filePath, ExportFileFormat format)
     {
+        string? pendingPath = null;
         try
         {
-            await using var stream = new FileStream(
-                filePath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true);
-            return await ExportToEncryptedStreamAsync(accounts, password, stream, format);
+            var destinationPath = Path.GetFullPath(filePath);
+            var temporaryPath = Path.Combine(Path.GetDirectoryName(destinationPath)!, $".otp-harbor-{Guid.NewGuid():N}.tmp");
+            var options = new FileStreamOptions
+            {
+                Mode = FileMode.CreateNew,
+                Access = FileAccess.Write,
+                Options = FileOptions.Asynchronous
+            };
+            if (!OperatingSystem.IsWindows())
+                options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+
+            await using (var stream = new FileStream(temporaryPath, options))
+            {
+                pendingPath = temporaryPath;
+                var result = await ExportToEncryptedStreamAsync(accounts, password, stream, format);
+                if (result.IsFailed) return result;
+                stream.Flush(flushToDisk: true);
+            }
+
+            File.Move(temporaryPath, destinationPath, overwrite: true);
+            pendingPath = null;
+            return Result.Ok();
         }
         catch (Exception ex)
         {
             LogBoundaryFailure("encrypted path export", ex);
             return Result.Fail(ExportServiceErrorMapper.MapExportError(ex));
+        }
+        finally
+        {
+            if (pendingPath is not null)
+            {
+                try { File.Delete(pendingPath); }
+                catch (Exception ex) { LogBoundaryFailure("encrypted export staging cleanup", ex); }
+            }
         }
     }
 
@@ -186,6 +214,10 @@ public sealed class ExportService : IExportService
         try
         {
             plaintext = Encoding.UTF8.GetBytes(SerializeTokens(accounts, format));
+            var envelopeBytes = MagicBytes.Length + 1 + SaltSize + VaultAesGcm.NonceSize + VaultAesGcm.TagSize;
+            if (plaintext.LongLength + envelopeBytes > MaxImportFileBytes)
+                return Result.Fail(new AppError(AppErrorCode.ExportFileWriteFailed, "Encrypted export exceeds the import size limit."));
+
             _logger.LogDebug("Account export prepared. Format: {Format}; encrypted: {Encrypted}.", format, true);
             passwordBytes = Encoding.UTF8.GetBytes(password);
             salt = RandomNumberGenerator.GetBytes(SaltSize);

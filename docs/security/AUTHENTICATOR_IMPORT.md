@@ -113,9 +113,12 @@ vault or reset its master password. The import page directs encrypted OTP Harbor
 backups through the same Import accounts action and a password prompt.
 
 Files and QR imports both build a validated preview before mutation. When every
-entry is new and valid, with no existing matches, within-export duplicates or
-excluded entries, one short localized "Import now?" confirmation replaces the
-summary and full review screens. Missing metadata or inconsistent counts cannot
+entry is new and valid, one short localized "Import now?" confirmation replaces
+the summary and full review screens. A file with new accounts and exact repeats
+of earlier entries in the same file also uses a short confirmation. It shows
+the number to add and the number of repeated entries to skip. Matching an
+account already in the vault still follows the existing review rules. Missing
+metadata, excluded entries or inconsistent counts cannot
 take this shortcut. If every entry is an exact duplicate of an existing account,
 one localized acknowledgement says "Import contains only duplicates. Nothing to
 import!"; no summary/review, backup, mutation or accounts-changed event follows.
@@ -136,6 +139,10 @@ mutation. They cannot offer an account-level preview when decoding fails.
 Android can open the system image picker directly from Data & backup or scan with
 the camera. Selecting an image does not start the camera or request its permission.
 Both routes use the same local QR validation, review and commit flow.
+
+Desktop imports started from the account list refresh it when the vault commit
+succeeds. Imports from Settings refresh the list on return. Locking the desktop
+vault invalidates any in-flight list read so it cannot repopulate cleared rows.
 
 QR review uses the same presentation as file review, replacing the old formatted
 text confirmation and sequential conflict prompts. A secret-free adapter maps the

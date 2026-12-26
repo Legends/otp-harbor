@@ -8,6 +8,7 @@ public interface INativeStorageFile : IAsyncDisposable
 {
     string Name { get; }
     string? LocalPath { get; }
+    string? LocalPathForAtomicWrite => LocalPath;
     Task<Stream> OpenReadAsync(CancellationToken cancellationToken = default);
     Task<Stream> OpenWriteAsync(CancellationToken cancellationToken = default);
     Task DeleteAsync(CancellationToken cancellationToken = default);

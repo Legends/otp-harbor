@@ -68,6 +68,28 @@ public sealed class AccountListViewModelTests
     }
 
     [Fact]
+    public async Task ClearDuringAccountLoad_DiscardsOldRowsAndAllowsTheNextUnlockToLoad()
+    {
+        var stale = new TaskCompletionSource<Result<IReadOnlyList<Account>>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var current = new Account(Guid.NewGuid(), "Current", ValidSecret, "example");
+        var manager = new Mock<IAccountManager>();
+        manager.SetupSequence(value => value.GetAllOtpEntriesSortedAsync())
+            .Returns(stale.Task)
+            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([current]));
+        using var sut = CreateSut(manager.Object);
+
+        var pending = sut.LoadAsync();
+        sut.Clear();
+        Assert.Empty(sut.Accounts);
+        await sut.LoadAsync();
+        stale.SetResult(Result.Ok<IReadOnlyList<Account>>([new(Guid.NewGuid(), "Stale", ValidSecret, "example")]));
+        await pending;
+
+        Assert.Equal(current.ID, Assert.Single(sut.Accounts).Id);
+        Assert.False(sut.IsBusy);
+    }
+
+    [Fact]
     public async Task RevealImportedAccountAsync_RequestsRevealHighlightsAndAnnouncesImportedRow()
     {
         var importedId = Guid.NewGuid();

@@ -1276,6 +1276,7 @@ public static class AvaloniaStringKeys
         "ImportReviewImportOne",
         "ImportReviewImportNewMany",
         "ImportReviewImportNewOne",
+        "ImportReviewImportWithFileDuplicates",
         "ImportReviewIncoming",
         "ImportReviewInvalid",
         "ImportReviewIssue",

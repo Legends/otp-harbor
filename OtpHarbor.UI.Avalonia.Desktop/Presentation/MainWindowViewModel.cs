@@ -723,8 +723,13 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         }
     }
 
-    private void OnAccountsChanged(object? sender, EventArgs e) =>
-        _accountsChangedWhileSettingsOpen = true;
+    private async void OnAccountsChanged(object? sender, EventArgs e)
+    {
+        if (IsSettingsVisible)
+            _accountsChangedWhileSettingsOpen = true;
+        else if (IsShellVisible)
+            await AccountList.LoadAsync();
+    }
 
     private void OnSettingsSaved(object? sender, EventArgs e)
     {

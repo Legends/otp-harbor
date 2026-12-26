@@ -7,6 +7,7 @@ public static class ReviewStringKeys
     public const string Breadcrumb = global::TOTP.Localization.CommonStringKeys.ImportReviewBreadcrumb;
     public const string ImportNewOne = global::TOTP.Localization.CommonStringKeys.ImportReviewImportNewOne;
     public const string ImportNewMany = global::TOTP.Localization.CommonStringKeys.ImportReviewImportNewMany;
+    public const string ImportWithFileDuplicates = global::TOTP.Localization.CommonStringKeys.ImportReviewImportWithFileDuplicates;
     public const string OnlyDuplicates = global::TOTP.Localization.CommonStringKeys.ImportReviewOnlyDuplicates;
     public const string Title = global::TOTP.Localization.CommonStringKeys.ImportReviewTitle;
     public const string Description = global::TOTP.Localization.CommonStringKeys.ImportReviewDescription;
@@ -101,7 +102,7 @@ public static class ReviewStringKeys
     };
     public static IReadOnlyList<string> AllKeys { get; } =
     [
-        ExcludedTrashed, BackupChoicesHelp, ImportNewOne, ImportNewMany, OnlyDuplicates, EarlierExport, EarlierDescription,
+        ExcludedTrashed, BackupChoicesHelp, ImportNewOne, ImportNewMany, ImportWithFileDuplicates, OnlyDuplicates, EarlierExport, EarlierDescription,
         NewVaultBackupTitle, NewVaultBackupDescription, EarlierBackupMatch, EarlierBackupMatchDescription,
         StepSource, StepExport, StepReview, StepImport, ExcludedNonOtp, Changes, FieldIssuer, FieldAccount, FieldSecret,
         FieldAlgorithm, FieldDigits, FieldPeriod, FieldFavorite, FieldGroups, Breadcrumb, Title, Description, Summary, Total,

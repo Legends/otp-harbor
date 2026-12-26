@@ -1280,9 +1280,8 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(file);
         var export = new Mock<IExportService>();
-        export.Setup(value => value.ExportToEncryptedStreamAsync(
-                It.IsAny<IEnumerable<Account>>(), "strong-password", It.IsAny<Stream>(),
-                ExportFileFormat.Json, It.IsAny<CancellationToken>()))
+        export.Setup(value => value.ExportToEncryptedFileAsync(
+                It.IsAny<IEnumerable<Account>>(), "strong-password", file.LocalPath!, ExportFileFormat.Json))
             .ReturnsAsync(Result.Ok());
         var accounts = new Mock<IAccountManager>();
         accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
@@ -1318,6 +1317,8 @@ public sealed partial class NativeFilePickerViewModelTests
         Assert.Contains("successfully", notice.Text, StringComparison.OrdinalIgnoreCase);
         Assert.Equal("Last backup: C:\\safe\\backup.otphbp", sut.BackupLocationText);
         Assert.True(sut.HasLastBackupFolder);
+        export.Verify(value => value.ExportToEncryptedFileAsync(
+            It.IsAny<IEnumerable<Account>>(), "strong-password", file.LocalPath!, ExportFileFormat.Json), Times.Once);
         security.Verify(value => value.RestrictFileToCurrentUser("C:\\safe\\backup.otphbp"), Times.Once);
         await sut.OpenLastBackupFolderAsync();
         folderLauncher.Verify(value => value.OpenFolderAsync(
@@ -1334,9 +1335,8 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(file);
         var export = new Mock<IExportService>();
-        export.Setup(value => value.ExportToEncryptedStreamAsync(
-                It.IsAny<IEnumerable<Account>>(), "strong-password", It.IsAny<Stream>(),
-                ExportFileFormat.Json, It.IsAny<CancellationToken>()))
+        export.Setup(value => value.ExportToEncryptedFileAsync(
+                It.IsAny<IEnumerable<Account>>(), "strong-password", file.LocalPath!, ExportFileFormat.Json))
             .ReturnsAsync(Result.Ok());
         var accounts = new Mock<IAccountManager>();
         accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
@@ -1405,6 +1405,36 @@ public sealed partial class NativeFilePickerViewModelTests
         Assert.False(sut.OpenLastBackupFolderCommand.CanExecute(null));
         folderLauncher.Verify(value => value.OpenFolderAsync(
             It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ExportEncryptedAsync_WhenPickerCancelsOrPreparationFails_LeavesProviderDestinationUntouched(bool pickerCancelled)
+    {
+        var file = new Mock<INativeStorageFile>();
+        file.SetupGet(value => value.Name).Returns("backup.otphbp");
+        var picker = new Mock<IAvaloniaFilePicker>();
+        picker.Setup(value => value.PickEncryptedExportFileAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(pickerCancelled ? null : file.Object);
+        var export = new Mock<IExportService>();
+        export.Setup(value => value.ExportToEncryptedStreamAsync(It.IsAny<IEnumerable<Account>>(),
+            "backup-password", It.IsAny<Stream>(), ExportFileFormat.Json, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Fail("Synthetic preparation failure"));
+        var accounts = new Mock<IAccountManager>();
+        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(
+            [new(Guid.NewGuid(), "Synthetic", "JBSWY3DPEHPK3PXP", "example")]));
+        var dialogs = new Mock<IAvaloniaDialogService>();
+        dialogs.Setup(value => value.PromptForPasswordAsync(It.IsAny<PasswordDialogRequest>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync("backup-password");
+        using var sut = Create(picker.Object, export.Object, accounts.Object, dialogs.Object);
+
+        await sut.ExportEncryptedAsync();
+
+        file.Verify(value => value.OpenWriteAsync(It.IsAny<CancellationToken>()), Times.Never);
+        file.Verify(value => value.DeleteAsync(It.IsAny<CancellationToken>()), Times.Never);
+        Assert.False(sut.HasLastBackupFolder);
+        Assert.Equal(pickerCancelled ? NotificationSeverity.Information : NotificationSeverity.Error, sut.MessageSeverity);
     }
 
     [Fact]

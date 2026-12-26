@@ -70,6 +70,7 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
     private readonly AsyncCommand _selectUngroupedCommand;
     private readonly AsyncCommand _toggleAllAccountsFilterCommand;
     private readonly HashSet<Guid> _realizedAccountIds = [];
+    private object? _activeLoad;
     private CancellationTokenSource? _rowCodeLifetime;
     private CancellationTokenSource? _recentHighlightLifetime;
     private CancellationTokenSource? _copyConfirmationLifetime;
@@ -1040,12 +1041,16 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
     {
         if (IsBusy) return;
 
+        var load = new object();
+        _activeLoad = load;
         IsBusy = true;
         StopAndClearRowCodes();
         ClearNotification();
         try
         {
             var result = await _accountManager.GetAllOtpEntriesSortedAsync();
+            if (_activeLoad != load) return;
+
             if (result.IsFailed)
             {
                 _allAccounts = [];
@@ -1094,6 +1099,8 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
         }
         catch (Exception)
         {
+            if (_activeLoad != load) return;
+
             _allAccounts = [];
             RefreshFavoriteState();
             RefreshGroups();
@@ -1102,7 +1109,11 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
         }
         finally
         {
-            IsBusy = false;
+            if (_activeLoad == load)
+            {
+                _activeLoad = null;
+                IsBusy = false;
+            }
         }
     }
 
@@ -2492,6 +2503,8 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
 
     public void Clear()
     {
+        var wasLoading = _activeLoad is not null;
+        _activeLoad = null;
         StopAndClearRowCodes();
         ClearNotification();
         ClearCopyConfirmation();
@@ -2509,6 +2522,7 @@ public sealed class AccountListViewModel : INotifyPropertyChanged, IDisposable
         ClearQrImage();
         ClearEditor();
         ClearGroupEditor();
+        if (wasLoading) IsBusy = false;
     }
 
     public void ClearSensitiveOutput()

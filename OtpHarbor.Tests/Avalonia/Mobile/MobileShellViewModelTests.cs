@@ -295,19 +295,24 @@ public sealed partial class MobileShellViewModelTests
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task FileImport_OnlyNewAccounts_UsesOneCompactConfirmationBeforeBackupAndCommit(bool accept, bool fromSettings)
+    [InlineData(false, false, false)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    public async Task FileImport_NewAccountsAndOptionalFileRepeat_UsesOneConfirmationBeforeBackupAndCommit(
+        bool accept, bool fromSettings, bool duplicate)
     {
         var context = CreateContext(isConfigured: true);
         context.Authorization.Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
             .Callback(context.State.Unlock).ReturnsAsync(AuthorizationResult.Success);
         context.Documents.Setup(value => value.OpenAccountImportAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MobileReadableDocument(new MemoryStream([1]), "export.json"));
+        var entries = new List<Account> { new(Guid.NewGuid(), "Demo", ValidSecret, "alice") };
+        if (duplicate) entries.Add(new Account(Guid.NewGuid(), "Demo", ValidSecret, "alice"));
         context.ExportService.Setup(value => value.ImportFromStreamAsync(It.IsAny<Stream>(), "export.json", null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Ok(new List<Account> { new(Guid.NewGuid(), "Demo", ValidSecret, "alice") }).WithSuccess(new AccountImportReadSummary(1)));
+            .ReturnsAsync(Result.Ok(entries).WithSuccess(new AccountImportReadSummary(entries.Count)));
         TestUtilities.ImportReviewTestActions.BridgeDetectedRead(context.ExportService.Object);
         context.AccountManager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         context.AccountManager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
@@ -322,7 +327,9 @@ public sealed partial class MobileShellViewModelTests
         if (fromSettings) await context.Sut.ShowSettingsAsync();
         var importing = context.Sut.ImportAccountFileAsync();
         await WaitUntilAsync(() => context.Sut.IsImportConfirmationVisible);
-        Assert.Equal(context.Strings.Get(TOTP.Avalonia.Shared.Import.ReviewStringKeys.ImportNewOne), context.Sut.ImportConfirmationText);
+        Assert.Equal(duplicate
+            ? "Import the ready entries (1) and skip the exact duplicates within this file (1)?"
+            : context.Strings.Get(TOTP.Avalonia.Shared.Import.ReviewStringKeys.ImportNewOne), context.Sut.ImportConfirmationText);
         Assert.False(context.Sut.MigrationImport.HasSelectedFile);
         Assert.False(context.Sut.IsExternalImportReviewVisible);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
@@ -333,6 +340,9 @@ public sealed partial class MobileShellViewModelTests
         await importing.WaitAsync(TimeSpan.FromSeconds(3), global::Xunit.TestContext.Current.CancellationToken);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), accept ? Times.Once() : Times.Never());
         context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
+        if (accept)
+            context.AccountManager.Verify(value => value.CommitImportAsync(It.Is<IReadOnlyCollection<Account>>(batch =>
+                batch.Count == 1 && batch.Single().ID == entries[0].ID)), Times.Once);
     }
 
     [Theory]
@@ -4120,8 +4130,11 @@ public sealed partial class MobileShellViewModelTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Fact]
-    public async Task ExportBackupAsync_WhenEncryptionFails_DiscardsIncompleteDocument()
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task ExportBackupAsync_WhenEncryptionOrCloseFails_DiscardsIncompleteDocument(bool failOnClose, bool failDiscard)
     {
         var account = new Account(Guid.NewGuid(), "Example", ValidSecret, "user");
         var context = CreateContext(isConfigured: true, [account]);
@@ -4129,7 +4142,7 @@ public sealed partial class MobileShellViewModelTests
             .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
             .Callback(context.State.Unlock)
             .ReturnsAsync(AuthorizationResult.Success);
-        var stream = new MemoryStream();
+        using var stream = failOnClose ? new FailingExportCloseStream() : new MemoryStream();
         var discarded = false;
         var streamWasClosedBeforeDiscard = false;
         context.Documents.Setup(value => value.CreateEncryptedBackupAsync(
@@ -4141,7 +4154,7 @@ public sealed partial class MobileShellViewModelTests
                 {
                     discarded = true;
                     streamWasClosedBeforeDiscard = !stream.CanWrite;
-                    return Task.CompletedTask;
+                    return failDiscard ? Task.FromException(new IOException("Synthetic discard failure")) : Task.CompletedTask;
                 }));
         context.ExportService.Setup(value => value.ExportToEncryptedStreamAsync(
                 It.IsAny<IEnumerable<Account>>(),
@@ -4149,7 +4162,7 @@ public sealed partial class MobileShellViewModelTests
                 It.IsAny<Stream>(),
                 ExportFileFormat.Json,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Fail("synthetic encryption failure"));
+            .ReturnsAsync(failOnClose ? Result.Ok() : Result.Fail("synthetic encryption failure"));
         await context.Sut.InitializeAsync();
         context.Sut.UnlockPassword = "synthetic password";
         await context.Sut.UnlockAsync();
@@ -4162,8 +4175,21 @@ public sealed partial class MobileShellViewModelTests
         Assert.True(discarded);
         Assert.True(streamWasClosedBeforeDiscard);
         Assert.Equal(
-            context.Strings.Get(MobileStringKeys.BackupExportFailed),
+            context.Strings.Get(failDiscard ? MobileStringKeys.BackupExportCleanupFailed : MobileStringKeys.BackupExportFailed),
             context.Sut.NotificationText);
+        Assert.False(context.Sut.IsBusy);
+        Assert.Empty(context.Sut.BackupPassword);
+        Assert.Empty(context.Sut.BackupPasswordConfirmation);
+    }
+
+    private sealed class FailingExportCloseStream : MemoryStream
+    {
+        protected override void Dispose(bool disposing)
+        {
+            var wasOpen = CanWrite;
+            base.Dispose(disposing);
+            if (disposing && wasOpen) throw new IOException("Synthetic close failure");
+        }
     }
 
     [Fact]
