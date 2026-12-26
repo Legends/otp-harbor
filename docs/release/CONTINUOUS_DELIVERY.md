@@ -41,7 +41,7 @@ See the [GitHub Actions workflow reference](../GITHUB_ACTIONS_WORKFLOWS.md) for 
 | `reusable-release-metadata.yml` | Existing manifest/checksum/appcast generation and signature checks; separate unsigned validation path |
 | `reusable-promote.yml` | Protected promotion, original candidate/provenance/signature verification, immutable GitHub assets |
 | `reusable-store-submission.yml` | Protected Store submission or bounded read-only certification reconciliation |
-| `release-recovery.yml` | Targeted recovery using original run/artifact/digest; no build or version allocation |
+| `release-recovery.yml` | Targeted recovery or protected submission of the latest published Store candidate using the original run, artifact and digest |
 | `release-reconciliation.yml` | Scheduled/manual bounded checks of retained Store submissions |
 | `readme-releases.yml`, `pages.yml`, `fdroid-repository.yml` | Existing independently confirmed public metadata, website and signed project F-Droid repository |
 | `delivery-metrics.yml` | Read-only GitHub delivery measurements, with unavailable classifications explicitly unknown |
@@ -76,6 +76,8 @@ matching AppStream entry through an ordinary PR and run **Release OTP Harbor**
 directly with the explicit desktop version and `store_action=submit`. The Store
 API must be provisioned and requires separate approval.
 [Microsoft Store submission](MICROSOFT_STORE.md)
+
+For an already published approval-mode desktop release, [submit the latest Windows MSIX](../testing/TEST_AND_RELEASE_RUNBOOK.md#submit-the-latest-windows-msix) through the `store-latest` recovery target. This requests a separate `store-release` approval for the original candidate, including candidates prepared with `store_action=prepare`. The workflow checks the latest published desktop tag, release fingerprint and successful desktop promotion before and after approval. An expired candidate, changed release, bridge build or validation build blocks submission. The original manifest and its digest remain immutable.
 
 ### Android only
 
@@ -396,6 +398,8 @@ gh workflow run release-recovery.yml --ref master -f target=store \
   -f candidate_sha256=ORIGINAL_CANDIDATE_SHA256 \
   -f store_state_artifact_id=STATE_ARTIFACT_ID -f store_state_run_id=STATE_RUN_ID
 
+# For a Store retry originally requested with store-latest, use that target
+# with the same original candidate and retained Store state fields.
 # Android publication retry uses target=android with the same original candidate fields.
 # Read-only targeted Store status uses target=store-status with the Store state fields.
 # A failed README/website/F-Droid refresh can be retried without republishing APKs:

@@ -274,7 +274,7 @@ def submit(store, package, metadata, state, state_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["submit", "reconcile"])
+    parser.add_argument("action", choices=["submit", "submit-latest", "reconcile"])
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--digest", required=True)
     parser.add_argument("--root", type=Path, required=True)
@@ -283,7 +283,13 @@ def main():
     manifest = json.loads(args.candidate.read_text(encoding="utf-8-sig"))
     verify_candidate(manifest, args.root, args.digest, args.candidate)
     plan = manifest["plan"]
-    if "windows" not in plan["platforms"] or plan["storeAction"] != "submit":
+    if "windows" not in plan["platforms"] or plan.get("prepareBridge"):
+        raise StoreError("Expected a production Windows candidate.")
+    if args.action == "submit-latest" and plan["mode"] != "approval":
+        raise StoreError("The latest release requires separate Store approval.")
+    if plan["storeAction"] != "submit" and not (
+        args.action == "submit-latest" or (args.action == "reconcile" and args.state.is_file())
+    ):
         raise StoreError("Approved candidate does not request Store submission.")
     windows = next(p for p in manifest["packages"] if p["platform"] == "windows")
     metadata = check_msix(args.root, windows["version"])
@@ -297,7 +303,7 @@ def main():
         state = identity | {"state": "prepared"}
     store = Store(os.environ.get("STORE_TENANT_ID"), os.environ.get("STORE_CLIENT_ID"), os.environ.get("STORE_CLIENT_SECRET"))
     try:
-        if args.action == "submit":
+        if args.action in ("submit", "submit-latest"):
             submit(store, safe_file(args.root, "store/" + metadata["package"]), metadata, state, args.state)
         else:
             reconcile(store, state)
