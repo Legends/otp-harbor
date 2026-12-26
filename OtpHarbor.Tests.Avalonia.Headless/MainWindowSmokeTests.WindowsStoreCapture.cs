@@ -95,7 +95,8 @@ public sealed partial class MainWindowSmokeTests
 
     private static MainWindowViewModel CreateStoreShell(AccountListViewModel accounts,
         IAvaloniaLocalizationService localization, LayoutDialogs dialogs, TestSettingsService preferences,
-        AvaloniaStartupOutcome startupOutcome = AvaloniaStartupOutcome.ReadyUnlocked)
+        AvaloniaStartupOutcome startupOutcome = AvaloniaStartupOutcome.ReadyUnlocked,
+        NativeFilePickerViewModel? fileImport = null)
     {
         var authorization = new LayoutAuthorization();
         var validation = new PasswordValidationService();
@@ -108,7 +109,7 @@ public sealed partial class MainWindowSmokeTests
             new PasswordSetupViewModel(authorization, validation, localization),
             accounts, new SettingsPageViewModel(preferences, localization),
             new AuthorizationSettingsViewModel(authorization, dialogs, localization, validation, settingsService: preferences),
-            new NativeFilePickerViewModel(picker, Mock.Of<IExportService>(), Mock.Of<IAccountManager>(),
+            fileImport ?? new NativeFilePickerViewModel(picker, Mock.Of<IExportService>(), Mock.Of<IAccountManager>(),
                 Mock.Of<IAccountImportService>(), dialogs, validation, Mock.Of<IPlatformFileSecurity>(),
                 preferences, Mock.Of<IPlatformFolderLauncher>(), localization),
             new CameraScannerViewModel(Mock.Of<IQrScannerRunner>(), Mock.Of<IQrImageDecoder>(), picker,

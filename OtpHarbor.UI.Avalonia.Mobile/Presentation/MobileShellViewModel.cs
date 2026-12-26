@@ -3803,6 +3803,8 @@ public sealed partial class MobileShellViewModel :
                 return;
             }
 
+            document.Dispose();
+            operation.Token.ThrowIfCancellationRequested();
             SetNotification(
                 string.Format(
                     Get(MobileStringKeys.BackupExported),
@@ -6552,10 +6554,10 @@ public sealed partial class MobileShellViewModel :
             onlyDuplicates?.Invoke();
             return null;
         }
-        if (ImportReviewPolicy.IsClean(preview, summary))
+        var confirmation = ImportReviewPolicy.FileConfirmationText(_strings.Get, preview, summary);
+        if (confirmation is not null)
         {
-            var confirmed = await ShowImportConfirmationAsync(
-                ImportReviewPolicy.ConfirmText(_strings.Get, preview.TotalCount), cancellationToken);
+            var confirmed = await ShowImportConfirmationAsync(confirmation, cancellationToken);
             return confirmed ? new AccountImportResolution([]) : null;
         }
         while (await MigrationImport.WaitForFileReviewAsync(summary, fileName, cancellationToken))

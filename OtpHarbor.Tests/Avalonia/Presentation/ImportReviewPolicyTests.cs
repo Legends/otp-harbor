@@ -66,6 +66,45 @@ public sealed class ImportReviewPolicyTests
     }
 
     [Theory]
+    [InlineData("en", "Import the ready entries (1) and skip the exact duplicates within this file (1)?")]
+    [InlineData("de", "Die importbereiten Einträge (1) importieren und die exakten Duplikate in dieser Datei (1) überspringen?")]
+    [InlineData("es", "¿Importar las entradas listas (1) y omitir los duplicados exactos de este archivo (1)?")]
+    [InlineData("fr", "Importer les entrées prêtes (1) et ignorer les doublons exacts de ce fichier (1) ?")]
+    [InlineData("zh-Hans", "导入已就绪的条目（1）并跳过此文件中完全重复的条目（1）吗？")]
+    public void FileDuplicates_UseCompleteConfirmationInActiveLocale(string language, string expected)
+    {
+        var culture = CultureInfo.GetCultureInfo(language);
+        var desktop = new AvaloniaStringCatalog();
+        var mobile = new MobileStringCatalog(culture);
+
+        Assert.Equal(expected, ImportReviewPolicy.FileConfirmationText(key => desktop.Get(key, culture), WithFileDuplicate, new(2)));
+        Assert.Equal(expected, ImportReviewPolicy.FileConfirmationText(mobile.Get, WithFileDuplicate, new(2)));
+    }
+
+    [Fact]
+    public void FileDuplicates_RequireReviewWhenAnEntryMatchesTheVaultDiffersOrWasExcluded()
+    {
+        var preview = WithFileDuplicate;
+        var vaultMatch = preview with { Entries = [Entry, Entry with { Existing = Entry }] };
+        var changed = preview with { ChangedConflicts = [new(1, "Demo", "alice", "Demo", "alice", false, false, true, false)] };
+
+        Assert.Null(ImportReviewPolicy.FileConfirmationText(key => key, vaultMatch, new(2)));
+        Assert.Null(ImportReviewPolicy.FileConfirmationText(key => key, changed, new(2)));
+        Assert.Null(ImportReviewPolicy.FileConfirmationText(key => key, preview, new(2, nonOtpCount: 1)));
+        Assert.Null(ImportReviewPolicy.FileConfirmationText(key => key, preview, new(2, trashedCount: 1)));
+        Assert.Null(ImportReviewPolicy.FileConfirmationText(key => key, preview, new(2, invalidCount: 1)));
+        Assert.Null(ImportReviewPolicy.FileConfirmationText(key => key, preview, new(2, unsupportedCount: 1)));
+    }
+
+    private static AccountImportPreview WithFileDuplicate => new(2, 1, ImportConflictStrategy.SkipExisting)
+    {
+        NewCount = 1,
+        InputDuplicateCount = 1,
+        UnchangedCount = 1,
+        Entries = [Entry, Entry with { Existing = Entry, ExistingIsFromExport = true }]
+    };
+
+    [Theory]
     [InlineData("empty")]
     [InlineData("metadata")]
     [InlineData("count")]

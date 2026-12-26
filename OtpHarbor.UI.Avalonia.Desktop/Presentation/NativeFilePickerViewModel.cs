@@ -656,11 +656,12 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
                 onlyDuplicates();
                 return null;
             }
-            if (TOTP.Avalonia.Shared.Import.ImportReviewPolicy.IsClean(preview, summary))
+            var confirmation = ImportReviewPolicy.FileConfirmationText(_localization.GetString, preview, summary);
+            if (confirmation is not null)
             {
                 var confirmed = await _dialogs.ConfirmAsync(new ConfirmationDialogRequest(
                     Localized(AvaloniaStringKeys.ImportAccounts),
-                    TOTP.Avalonia.Shared.Import.ImportReviewPolicy.ConfirmText(_localization.GetString, preview.TotalCount),
+                    confirmation,
                     NotificationSeverity.Information, Localized(AvaloniaStringKeys.ImportAccounts), Localized(AvaloniaStringKeys.Cancel)), token);
                 return confirmed ? new AccountImportResolution([]) : null;
             }
@@ -733,16 +734,14 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
                 return;
             }
 
-            Result result;
-            await using (var destination = await file.OpenWriteAsync())
-            {
-                result = await _exportService.ExportToEncryptedStreamAsync(
-                    accounts.Value, password, destination, ExportFileFormat.Json);
-            }
+            var exportPath = file.LocalPathForAtomicWrite;
+            var result = exportPath is not null
+                ? await _exportService.ExportToEncryptedFileAsync(accounts.Value, password, exportPath, ExportFileFormat.Json)
+                : await ExportToDocumentProviderAsync(accounts.Value, password, file);
             if (result.IsFailed)
             {
                 SetMessage(
-                    Localized(AvaloniaStringKeys.EncryptedBackupWriteFailed),
+                    Localized(exportPath is null ? AvaloniaStringKeys.EncryptedBackupWriteFailed : AvaloniaStringKeys.EncryptedExportFailed),
                     NotificationSeverity.Error);
                 return;
             }
@@ -785,6 +784,20 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
             password = null;
             EndOperation();
         }
+    }
+
+    private async Task<Result> ExportToDocumentProviderAsync(
+        IReadOnlyList<Account> accounts, string password, INativeStorageFile file)
+    {
+        await using var payload = new MemoryStream();
+        var result = await _exportService.ExportToEncryptedStreamAsync(accounts, password, payload, ExportFileFormat.Json);
+        if (result.IsFailed) return result;
+
+        payload.Position = 0;
+        await using var destination = await file.OpenWriteAsync();
+        await payload.CopyToAsync(destination);
+        await destination.FlushAsync();
+        return result;
     }
 
     public async Task OpenLastBackupFolderAsync()

@@ -353,17 +353,48 @@ public sealed class ExportServiceTests
         using var temp = new TempDir();
         var path = Path.Combine(temp.Path, "accounts.otphbp");
         List<Account> input = [new(Guid.NewGuid(), "Azure", "JBSWY3DPEHPK3PXP", "tenant-user", 60)];
+        await File.WriteAllBytesAsync(path, new byte[8192], TestContext.Current.CancellationToken);
 
         var export = await _sut.ExportToEncryptedFileAsync(input, "pw-123", path, format);
         var import = await _sut.ImportFromEncryptedFileAsync("pw-123", path);
 
         Assert.True(export.IsSuccess);
+        Assert.Equal(path, Assert.Single(Directory.GetFiles(temp.Path)));
         Assert.True(import.IsSuccess);
         var token = Assert.Single(import.Value);
         Assert.Equal("Azure", token.Issuer);
         Assert.Equal("JBSWY3DPEHPK3PXP", token.Secret);
         Assert.Equal("tenant-user", token.AccountName);
         Assert.Equal(60, token.PeriodSeconds);
+    }
+
+    [Fact]
+    public async Task OversizedEncryptedExport_LeavesExistingBackupIntactAndWritesNothingToAStream()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var temp = new TempDir();
+        var path = Path.Combine(temp.Path, "accounts.otphbp");
+        Account original = new(Guid.NewGuid(), "Original", "JBSWY3DPEHPK3PXP", "example");
+        Assert.True((await _sut.ExportToEncryptedFileAsync([original], "backup-password", path, ExportFileFormat.Json)).IsSuccess);
+        var originalBytes = await File.ReadAllBytesAsync(path, cancellationToken);
+        var label = new string('界', 250);
+        var oversized = Enumerable.Range(1, 2000)
+            .Select(index => new Account(Guid.NewGuid(), label, "JBSWY3DPEHPK3PXP", $"{label}{index}"))
+            .ToArray();
+
+        var result = await _sut.ExportToEncryptedFileAsync(oversized, "backup-password", path, ExportFileFormat.Json);
+
+        Assert.Equal(AppErrorCode.ExportFileWriteFailed, result.GetErrorCode());
+        Assert.Equal(originalBytes, await File.ReadAllBytesAsync(path, cancellationToken));
+        Assert.Equal(path, Assert.Single(Directory.GetFiles(temp.Path)));
+        var restored = await _sut.ImportFromEncryptedFileAsync("backup-password", path);
+        Assert.True(restored.IsSuccess);
+        Assert.Equal(original.ID, Assert.Single(restored.Value).ID);
+
+        using var stream = new MemoryStream();
+        result = await _sut.ExportToEncryptedStreamAsync(oversized, "backup-password", stream, ExportFileFormat.Json, cancellationToken);
+        Assert.Equal(AppErrorCode.ExportFileWriteFailed, result.GetErrorCode());
+        Assert.Equal(0, stream.Length);
     }
 
     [Theory]

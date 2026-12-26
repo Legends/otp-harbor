@@ -288,6 +288,7 @@ public static class CommonStringKeys
     public const string ImportReviewImportOne = nameof(ImportReviewImportOne);
     public const string ImportReviewImportNewMany = nameof(ImportReviewImportNewMany);
     public const string ImportReviewImportNewOne = nameof(ImportReviewImportNewOne);
+    public const string ImportReviewImportWithFileDuplicates = nameof(ImportReviewImportWithFileDuplicates);
     public const string ImportReviewIncoming = nameof(ImportReviewIncoming);
     public const string ImportReviewInvalid = nameof(ImportReviewInvalid);
     public const string ImportReviewIssue = nameof(ImportReviewIssue);
@@ -749,6 +750,7 @@ public static class CommonStringKeys
         ImportReviewImportOne,
         ImportReviewImportNewMany,
         ImportReviewImportNewOne,
+        ImportReviewImportWithFileDuplicates,
         ImportReviewIncoming,
         ImportReviewInvalid,
         ImportReviewIssue,
