@@ -310,6 +310,17 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertIn('Test-CandidateOrigin.ps1', recovery)
         self.assertIn('Original approved candidate.json SHA-256', recovery)
 
+    def test_latest_store_request_is_rechecked_after_protected_approval(self):
+        recovery = jobs(read('release-recovery.yml'))
+        self.assertIn("inputs.target == 'store-latest' && 'submit-latest'", recovery['store'])
+        self.assertIn('--verify-published candidate.json', recovery['inspect'])
+        store = jobs(read('reusable-store-submission.yml'))['store']
+        self.assertIn("inputs.action == 'submit-latest' && inputs.mode == 'approval'", store)
+        self.assertIn("inputs.action != 'reconcile' && inputs.mode == 'approval'", store)
+        self.assertIn("'store-release'", store)
+        self.assertLess(store.index('Test-ReleaseEnvironment.ps1'), store.index('--verify-published candidate.json'))
+        self.assertLess(store.index('--verify-published candidate.json'), store.index('secrets.STORE_CLIENT_SECRET'))
+
     def test_bridge_retains_attested_candidate_without_publication(self):
         release = jobs(read('release.yml'))
         self.assertIn("environment: release-production", release['bridge_approval'])

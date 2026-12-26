@@ -39,6 +39,8 @@ match the reserved product.
 
 ## Build the submission package
 
+For the latest published approval-mode desktop release, use the [Store submission script](../testing/TEST_AND_RELEASE_RUNBOOK.md#submit-the-latest-windows-msix) to verify and retain the original package locally. Its explicit `--submit` option requests a protected Store approval. For a manual Partner Center upload, run the preview alone.
+
 The authoritative `release.yml` desktop candidate builds a Partner Center MSIX
 from its already validated self-contained Windows payload. Pushing a tag does not start publication. The GitHub release is published
 only after this package succeeds. Download the 90-day Actions artifact named

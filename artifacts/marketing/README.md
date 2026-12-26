@@ -23,7 +23,7 @@ The existing `Capture-Desktop.ps1` and `Capture-Android.ps1` remain available as
 
 `source/desktop/{light,dark}/` and `source/android/{light,dark}/` contain the source UI captures. The manifest distinguishes live-app captures from the isolated production Data & backup renders with synthetic state. `composites/` contains theme comparisons, scanner QR overlays, and transparent Windows Security prompt cutouts. `store/windows/screenshots/` contains genuine comparison candidates. For captures below Store dimensions, the generator centers native app pixels on a neutral frame and records the bounds and source crop.
 
-`store/windows/promotional/<culture>/` contains the branded campaign. The eight English illustrations use the supplied 1672 × 941 originals. The German, French, and Spanish variants follow the same order. The manifest records each localized image and its English reference by hash. `store/android/` contains eight website campaign images, six phone screenshots, the feature graphic, and the high-resolution icon. The website generator crops Android system bars, places the app captures in phone frames, and adds a labeled concept illustration to the Backup and Restore card. Validation checks source and output hashes, crops, frame placements, capture pixels, and QR decoding.
+`store/windows/promotional/<culture>/` contains the branded campaign. The eight English illustrations use the supplied 1672 × 941 originals. The German, French, Spanish, and Simplified Chinese variants follow the same order. The manifest records each localized image and its English reference by hash. `store/android/` contains eight website campaign images, six phone screenshots, the feature graphic, and the high-resolution icon. The website generator crops Android system bars, places the app captures in phone frames, and adds a labeled concept illustration to the Backup and Restore card. Validation checks source and output hashes, crops, frame placements, capture pixels, and QR decoding.
 
 Run `./scripts/marketing/Create-RequestedComposites.ps1` to recreate the four scanner composites and two transparent prompt cutouts. The QR generator encodes exactly `https://legends.github.io/otp-harbor/` and decodes all four results as a check. These are **designed composites**, not genuine camera views or Store screenshots. The transparent cutouts preserve the original Windows Security prompt pixels, while removing the surrounding loading window. The full resolution source stays under `source/`. The Desktop scanner displays a third-party authenticator name, and the Windows Security prompt carries OS branding; both conflict with the fictional-only marketing rule and are **review-only assets**, excluded from published galleries. The Android scanner composites also need manual review before use.
 
@@ -71,7 +71,7 @@ changes. Cleanup changes only alpha outside the rounded outline: image dimension
 and every RGB pixel remain intact. Existing transparency survives subsequent
 website and Store compositing. The script records source hashes, regenerates
 derivatives/previews, validates native-pixel preservation and provenance, and
-syncs the four localized campaigns into the local Partner Center submission
+syncs the five localized campaigns into the local Partner Center submission
 tree. It resets publication review; it does not publish, submit, restart the app,
 or touch a vault. Omit `-SettingsCornerRadius` when captures already have correct
 transparency. The canonical sources remain reusable for other layouts.

@@ -18,7 +18,7 @@ def api(path, binary=False):
     return result.stdout if binary else json.loads(result.stdout)
 
 
-def pending_records(artifacts, fetch_run, fetch_bytes, find_candidate):
+def latest_by_candidate(artifacts, fetch_run, fetch_bytes):
     selected = {}
     # Only the latest known record for a candidate is authoritative. Published or
     # failed terminal records suppress stale pending records from earlier runs.
@@ -38,23 +38,26 @@ def pending_records(artifacts, fetch_run, fetch_bytes, find_candidate):
             raise ValueError("Invalid Store record identity.")
         if candidate_id in selected:
             continue
-        selected[candidate_id] = None
+        selected[candidate_id] = (run_id, artifact["id"], state)
+    return selected
+
+
+def pending_records(artifacts, fetch_run, fetch_bytes, find_candidate):
+    selected = latest_by_candidate(artifacts, fetch_run, fetch_bytes)
+    result = []
+    for candidate_id, (run_id, artifact_id, state) in selected.items():
         if state["state"] in ("published", "failed", "certification-failed") or not state.get("submissionId"):
             continue
         original_run = candidate_id.split("-")[0]
         candidate_artifact = find_candidate(original_run, "release-candidate-" + candidate_id)
-        selected[candidate_id] = dict(run_id=original_run, artifact_id=str(candidate_artifact["id"]),
-                                     candidate_sha256=state["candidateSha256"], state_artifact_id=str(artifact["id"]), state_run_id=str(run_id))
-    result = [item for item in selected.values() if item]
+        result.append(dict(run_id=original_run, artifact_id=str(candidate_artifact["id"]),
+                           candidate_sha256=state["candidateSha256"], state_artifact_id=str(artifact_id), state_run_id=str(run_id)))
     if len(result) > 1:
         raise ValueError("Multiple pending records for one Store product require targeted store-status reconciliation; none were silently dropped.")
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+def store_artifacts():
     artifacts = []
     page = 1
     while True:
@@ -63,6 +66,18 @@ def main():
         if len(batch) < 100:
             break
         page += 1
+    return artifacts
+
+
+def latest_records():
+    return latest_by_candidate(store_artifacts(), lambda run_id: api(f"actions/runs/{run_id}"),
+                               lambda artifact_id: api(f"actions/artifacts/{artifact_id}/zip", binary=True))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
 
     def find_candidate(run_id, name):
         batch = api(f"actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
@@ -71,7 +86,7 @@ def main():
             raise ValueError("Original approved candidate unavailable; Store reconciliation requires manual recovery.")
         return matches[0]
 
-    records = pending_records(artifacts, lambda run_id: api(f"actions/runs/{run_id}"),
+    records = pending_records(store_artifacts(), lambda run_id: api(f"actions/runs/{run_id}"),
                               lambda artifact_id: api(f"actions/artifacts/{artifact_id}/zip", binary=True), find_candidate)
     args.output.write_text(json.dumps({"include": records}), encoding="utf-8")
     print(f"{len(records)} retained Store submission(s) need bounded reconciliation.")

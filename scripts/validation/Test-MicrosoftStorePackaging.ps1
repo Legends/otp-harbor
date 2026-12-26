@@ -375,7 +375,7 @@ $expectedV3Campaign = @(
     '07-app-lock.png',
     '08-keyboard-shortcuts.png'
 )
-foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
+foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES', 'zh-CN')) {
     $submissionDirectory = Join-Path $repositoryRoot "packaging/windows-store/screenshots/$culture/marketing"
     $actualCampaign = @(Get-ChildItem -LiteralPath $submissionDirectory -Filter '*.png' -File |
         Select-Object -ExpandProperty Name | Sort-Object)

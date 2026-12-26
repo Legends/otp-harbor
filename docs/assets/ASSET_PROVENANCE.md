@@ -167,7 +167,9 @@ Final generation prompt:
 
 The campaign began with eight 1672 × 941 English promotional illustrations supplied by the maintainer under `packaging/windows-store/assets/source/en-US-campaign/`. OpenAI's built-in image editor created the German, French, and Spanish variants. In all four locales it replaced the 2FAS logo in the import card with a generic transfer glyph and replaced the OneDrive and Google Drive icons in the backup card with generic cloud and folder symbols. Plain-text import labels describe supported formats. The backup artwork depicts user-selected destinations.
 
-The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 32 local submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
+The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 40 local submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
+
+The Simplified Chinese Windows illustrations use the English gallery as their source. OpenAI's image editor cleared the English copy in the text areas, and the translated copy was set in Microsoft YaHei. The reviewed source PNGs come from [PR #125](https://github.com/Legends/otp-harbor/pull/125).
 
 OpenAI’s built-in image generation tool created the backup and group diagrams using the Store backdrop as the palette reference.
 

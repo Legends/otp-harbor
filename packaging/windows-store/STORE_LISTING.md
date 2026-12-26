@@ -54,7 +54,7 @@ use eight 1672 × 941 promotional illustrations, in this order.
 7. `07-app-lock.png`
 8. `08-keyboard-shortcuts.png`
 
-Available culture folders are `en-US`, `de-DE`, `fr-FR`, and `es-ES`.
+Available culture folders are `en-US`, `de-DE`, `fr-FR`, `es-ES`, and `zh-CN`.
 [`Generate-MarketingAssets.ps1`](../../scripts/marketing/Generate-MarketingAssets.ps1) copies the
 canonical artwork and verifies the submission copies through `Sync-WindowsStoreSubmissionAssets.ps1`.
 The manifest records the source hashes and `storeCampaignOrder`. Review the artwork,
@@ -63,8 +63,8 @@ For a Store-only refresh, use `python scripts/marketing/Generate-MarketingAssets
 with the pinned image dependencies, then run `scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1`.
 
 Run `python scripts/release/windows/partner_center_screenshots.py --locale all` to validate
-the upload plan locally. Use `--locale de-DE`, `--locale fr-FR`, `--locale es-ES`, or
-`--locale en-US` to select a listing. With Store credentials, run the uploader with
+the upload plan locally. Use `--locale zh-CN` for Simplified Chinese or select another
+locale from the list above. With Store credentials, run the uploader with
 `--show-draft` to find the editable submission ID. With explicit authorization, use
 `--draft <submission-id> --apply` to stage the selected gallery in that draft.
 The uploader marks previous desktop screenshots for deletion and verifies the draft
