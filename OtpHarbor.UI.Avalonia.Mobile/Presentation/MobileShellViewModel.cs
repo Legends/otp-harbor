@@ -3384,33 +3384,46 @@ public sealed partial class MobileShellViewModel :
         }
 
         var previousCulture = _settings.Current.CultureName;
+        var applyImmediately = IsOnboardingVisible;
         IsBusy = true;
         try
         {
             _settings.Current.CultureName = selectedCulture;
+            if (applyImmediately) ApplySelectedLanguage(selectedCulture);
+
             var saved = await _settings.SaveAsync();
             if (saved.IsFailed)
             {
-                _settings.Current.CultureName = previousCulture;
-                SetError(MobileStringKeys.LanguageSaveFailed);
-                OnPropertyChanged(nameof(SelectedLanguage));
+                ReportLanguageSaveFailure(previousCulture, applyImmediately);
                 return;
             }
 
-            _strings.ApplyCulture(selectedCulture);
-            NotifyLocalizedTextChanged();
+            if (!applyImmediately) ApplySelectedLanguage(selectedCulture);
             ClearNotification();
         }
         catch (Exception)
         {
-            _settings.Current.CultureName = previousCulture;
-            SetError(MobileStringKeys.LanguageSaveFailed);
-            OnPropertyChanged(nameof(SelectedLanguage));
+            ReportLanguageSaveFailure(previousCulture, applyImmediately);
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    private void ApplySelectedLanguage(string cultureName)
+    {
+        _strings.ApplyCulture(cultureName);
+        NotifyLocalizedTextChanged();
+    }
+
+    private void ReportLanguageSaveFailure(string previousCulture, bool keepSelection)
+    {
+        SetError(MobileStringKeys.LanguageSaveFailed);
+        if (keepSelection) return;
+
+        _settings.Current.CultureName = previousCulture;
+        OnPropertyChanged(nameof(SelectedLanguage));
     }
 
     public async Task SelectMinimumLogLevelAsync(AppLogLevel level)
@@ -7334,8 +7347,7 @@ public sealed partial class MobileShellViewModel :
         _selectSystemThemeCommand.NotifyCanExecuteChanged();
         _selectDarkThemeCommand.NotifyCanExecuteChanged();
         _selectLightThemeCommand.NotifyCanExecuteChanged();
-        _selectExpandedAccountLayoutCommand.NotifyCanExecuteChanged();
-        _selectCompactAccountLayoutCommand.NotifyCanExecuteChanged();
+        NotifyAccountLayoutCommands();
     }
 
     private void NotifyThemeSelectionChanged()

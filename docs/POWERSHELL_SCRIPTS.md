@@ -360,7 +360,7 @@ Use the protected signing directory from the F-Droid initialization step and an 
 
 [scripts/release/android/Test-AndroidRuntimePayload.ps1](../scripts/release/android/Test-AndroidRuntimePayload.ps1)
 
-Validates runtime libraries, ELF architectures and the NativeAOT Java bootstrap class.
+Validates runtime libraries, ELF architectures, NativeAOT localization and the Java bootstrap class.
 
 ```powershell
 ./scripts/release/android/Test-AndroidRuntimePayload.ps1 -ApkPath <string> -Runtime <string> [-Architectures <string[]>]

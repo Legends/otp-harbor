@@ -11,6 +11,7 @@ public sealed partial class MobileShellViewModel
     private readonly MobileAsyncCommand _selectExpandedAccountLayoutCommand;
     private readonly MobileAsyncCommand _selectCompactAccountLayoutCommand;
     private bool _useExpandedAccountLayout;
+    private bool _isSavingAccountLayout;
 
     public bool CanChooseAccountLayout => _accountLayoutPreference is not null;
     public bool UseExpandedAccountLayout => _useExpandedAccountLayout;
@@ -23,7 +24,7 @@ public sealed partial class MobileShellViewModel
     public string NextAccountTokenText => Get(MobileStringKeys.NextAccountToken);
 
     private bool CanSelectAccountLayout() => CanChooseAccountLayout
-        && (IsAppearanceSettingsVisible || IsOnboardingPreferencesVisible) && !IsBusy;
+        && (IsAppearanceSettingsVisible || IsOnboardingPreferencesVisible) && !IsBusy && !_isSavingAccountLayout;
 
     private async Task LoadAccountLayoutAsync()
     {
@@ -47,7 +48,9 @@ public sealed partial class MobileShellViewModel
         if (!CanSelectAccountLayout() || UseExpandedAccountLayout == expanded
             || _accountLayoutPreference is not { } preference) return;
 
-        IsBusy = true;
+        // Only the layout choices need to wait for this independent preference write.
+        _isSavingAccountLayout = true;
+        NotifyAccountLayoutCommands();
         ClearNotification();
         try
         {
@@ -64,8 +67,15 @@ public sealed partial class MobileShellViewModel
         finally
         {
             NotifyAccountLayoutChanged();
-            IsBusy = false;
+            _isSavingAccountLayout = false;
+            NotifyAccountLayoutCommands();
         }
+    }
+
+    private void NotifyAccountLayoutCommands()
+    {
+        _selectExpandedAccountLayoutCommand.NotifyCanExecuteChanged();
+        _selectCompactAccountLayoutCommand.NotifyCanExecuteChanged();
     }
 
     private void NotifyAccountLayoutChanged()
