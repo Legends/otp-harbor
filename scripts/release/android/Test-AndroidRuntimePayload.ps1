@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Validates runtime libraries, ELF architectures and the NativeAOT Java bootstrap class.
+Validates runtime libraries, ELF architectures, NativeAOT localization and the Java bootstrap class.
 .DESCRIPTION
 Checks payload structure only. The caller must separately verify the APK signature and manifest.
 #>
@@ -10,6 +10,25 @@ param(
     [ValidateSet('arm64-v8a', 'x86_64')][string[]]$Architectures = @('arm64-v8a', 'x86_64')
 )
 $ErrorActionPreference = 'Stop'
+
+function Test-NativeAotLocalization([IO.Compression.ZipArchiveEntry]$Library) {
+    # NativeAOT embeds the resource names in the ELF instead of shipping satellite DLLs.
+    if ($Library.Length -gt 128MB) { throw "Oversized NativeAOT library: $($Library.FullName)" }
+    $bytes = [byte[]]::new([int]$Library.Length)
+    $stream = $Library.Open()
+    try { $stream.ReadExactly($bytes) }
+    finally { $stream.Dispose() }
+    $content = [Text.Encoding]::Latin1.GetString($bytes)
+    foreach ($culture in @('de', 'es', 'fr', 'zh-Hans')) {
+        foreach ($scope in @('Common', 'Mobile')) {
+            $name = "TOTP.Localization.Resources.$scope.$culture.resources"
+            if (-not $content.Contains($name, [StringComparison]::Ordinal)) {
+                throw "The NativeAOT library $($Library.FullName) is missing $name."
+            }
+        }
+    }
+}
+
 if ($Architectures.Count -eq 0 -or @($Architectures | Select-Object -Unique).Count -ne $Architectures.Count) {
     throw 'Expected APK architectures must be non-empty and unique.'
 }
@@ -47,7 +66,10 @@ try {
             $payloadHeader[4] -ne 2 -or $payloadHeader[5] -ne 1 -or $payloadMachine -ne $expectedMachine) {
             throw "The runtime library has an invalid ELF architecture for $payloadAbi."
         }
-        if ($Runtime -eq 'Mono' -and -not ($payloadLibraries | Where-Object { $_.FullName -match "^lib/$payloadAbi/libaot-.+\.dll\.so$" })) {
+        if ($Runtime -eq 'NativeAOT') {
+            Test-NativeAotLocalization $payloadRuntime[0]
+        }
+        elseif (-not ($payloadLibraries | Where-Object { $_.FullName -match "^lib/$payloadAbi/libaot-.+\.dll\.so$" })) {
             throw "The Mono APK has no AOT libraries for $payloadAbi."
         }
     }

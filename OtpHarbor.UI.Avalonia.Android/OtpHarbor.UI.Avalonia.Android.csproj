@@ -55,6 +55,16 @@
     <ItemGroup><FileWrites Include="$(_OtpHarborNativeProviderSource)" /></ItemGroup>
   </Target>
 
+  <!-- The Android SDK forwards only the app's own satellites to ILC. Include
+       the localization project's linked satellites in each ABI's native library. -->
+  <Target Name="IncludeLocalizationSatellites" AfterTargets="_AndroidComputeIlcCompileInputs"
+          Condition="'$(PublishAot)' == 'true' and '$(RuntimeIdentifier)' != ''">
+    <ItemGroup>
+      <IlcSatelliteAssembly Include="$(IntermediateLinkDir)*/TOTP.Localization.resources.dll"
+                            Exclude="@(IlcSatelliteAssembly)" />
+    </ItemGroup>
+  </Target>
+
   <!-- The Android SDK packages each ABI's native library inside the APK. Its
        universal outer publish has no additional standalone NativeBinary to copy. -->
   <Target Name="SkipUniversalNativeBinaryCopy" BeforeTargets="CopyNativeBinary"
@@ -99,6 +109,9 @@
       <Link>Resources\drawable\app_icon.png</Link>
       <LogicalName>drawable\app_icon.png</LogicalName>
     </AndroidResource>
+    <AvaloniaResource Include="..\OtpHarbor.UI.Avalonia.Desktop\Assets\Fonts\HarborChinese-Regular.ttf"
+                      Link="Assets\Fonts\HarborChinese-Regular.ttf" />
+    <AndroidAsset Include="..\OtpHarbor.UI.Avalonia.Desktop\Assets\Fonts\OFL-zh-CN.txt" Link="OFL-zh-CN.txt" />
     <AndroidAsset Include="..\LICENSE.txt" Link="LICENSE.txt" />
     <AndroidAsset Include="..\LICENSING.md" Link="LICENSING.md" />
     <AndroidAsset Include="..\THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.md" />

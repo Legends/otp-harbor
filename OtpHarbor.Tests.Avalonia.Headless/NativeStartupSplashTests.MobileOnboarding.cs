@@ -122,7 +122,10 @@ public sealed partial class NativeStartupSplashTests
     {
         var layout = new Mock<IMobileAccountLayoutPreference>();
         layout.Setup(preference => preference.ReadExpandedAsync()).ReturnsAsync(true);
-        layout.Setup(preference => preference.SaveExpandedAsync(false)).ReturnsAsync(true);
+        var savingCompact = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var savingExpanded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        layout.Setup(preference => preference.SaveExpandedAsync(false)).Returns(savingCompact.Task);
+        layout.Setup(preference => preference.SaveExpandedAsync(true)).Returns(savingExpanded.Task);
         var theme = dark ? AppThemePreference.Dark : AppThemePreference.Light;
         var appearance = new Mock<IAppearanceSettingsService>();
         appearance.SetupGet(settings => settings.ThemePreference).Returns(() => theme);
@@ -294,7 +297,7 @@ public sealed partial class NativeStartupSplashTests
                     next.IsChecked = false;
                     Assert.False(context.Model.ShowNextToken);
                     Assert.DoesNotContain(preview.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == "831 497");
-                    context.Model.SelectCompactAccountLayoutCommand.Execute(null);
+                    await ChangeLayoutAsync(false, savingCompact);
                     window.UpdateLayout();
                     Dispatcher.UIThread.RunJobs();
                     Assert.True(context.Model.UseCompactAccountLayout);
@@ -307,6 +310,30 @@ public sealed partial class NativeStartupSplashTests
                     Assert.True(compactCodes.Bounds.Right <= preview.Bounds.Width + 1);
                     next.IsChecked = true;
                     Assert.Contains(compactCodes.Children.OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == "831 497");
+                    await ChangeLayoutAsync(true, savingExpanded);
+                    Assert.True(band.IsEffectivelyVisible);
+                    Assert.False(compactCodes.IsEffectivelyVisible);
+
+                    async Task ChangeLayoutAsync(bool expanded, TaskCompletionSource<bool> save)
+                    {
+                        var pending = context.Model.SelectAccountLayoutAsync(expanded);
+                        Dispatcher.UIThread.RunJobs();
+                        window.UpdateLayout();
+                        Assert.False(pending.IsCompleted);
+                        Assert.True(languagePicker.IsEnabled);
+                        Assert.All(themeOptions, option => Assert.True(option.IsEnabled));
+                        Assert.All(stepButtons, step => Assert.True(step.IsEnabled));
+                        var navigationButtons = onboarding.GetVisualDescendants().OfType<Button>()
+                            .Where(button => button.IsEffectivelyVisible && button.Classes.Contains("intro-navigation"));
+                        Assert.All(navigationButtons, button => Assert.True(button.IsEnabled));
+                        Assert.False(context.Model.SelectCompactAccountLayoutCommand.CanExecute(null));
+                        Assert.False(context.Model.SelectExpandedAccountLayoutCommand.CanExecute(null));
+                        Assert.Equal(!expanded, context.Model.UseExpandedAccountLayout);
+                        save.SetResult(true);
+                        await pending;
+                        window.UpdateLayout();
+                        Assert.Equal(expanded, context.Model.UseExpandedAccountLayout);
+                    }
                 }
                 else
                 {

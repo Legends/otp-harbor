@@ -7347,8 +7347,7 @@ public sealed partial class MobileShellViewModel :
         _selectSystemThemeCommand.NotifyCanExecuteChanged();
         _selectDarkThemeCommand.NotifyCanExecuteChanged();
         _selectLightThemeCommand.NotifyCanExecuteChanged();
-        _selectExpandedAccountLayoutCommand.NotifyCanExecuteChanged();
-        _selectCompactAccountLayoutCommand.NotifyCanExecuteChanged();
+        NotifyAccountLayoutCommands();
     }
 
     private void NotifyThemeSelectionChanged()

@@ -106,6 +106,27 @@ public sealed partial class MobileShellViewModelTests
     }
 
     [Fact]
+    public async Task Onboarding_FailedLayoutSaveRetainsPreviewAndAllowsRetry()
+    {
+        var layout = new Mock<IMobileAccountLayoutPreference>();
+        layout.Setup(value => value.ReadExpandedAsync()).ReturnsAsync(true);
+        layout.SetupSequence(value => value.SaveExpandedAsync(false)).ReturnsAsync(false).ReturnsAsync(true);
+        var context = CreateContext(isConfigured: false, cultureName: "zh-Hans", accountLayoutPreference: layout.Object);
+        using var sut = context.Sut;
+        await sut.InitializeAsync();
+        sut.SelectOnboardingStepCommand.Execute(3);
+
+        await sut.SelectAccountLayoutAsync(expanded: false);
+        Assert.True(sut.UseExpandedAccountLayout);
+        Assert.Equal(context.Strings.Get(MobileStringKeys.SettingsSaveFailed), sut.NotificationText);
+        Assert.True(sut.SelectCompactAccountLayoutCommand.CanExecute(null));
+
+        await sut.SelectAccountLayoutAsync(expanded: false);
+        Assert.True(sut.UseCompactAccountLayout);
+        Assert.Empty(sut.NotificationText);
+    }
+
+    [Fact]
     public async Task Onboarding_AccountManagementAndBackupOpeningRequireAnUnlockedVault()
     {
         var context = CreateContext(isConfigured: false);
