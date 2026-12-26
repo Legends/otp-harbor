@@ -1538,6 +1538,198 @@
       }
     },
     {
+      "path": "store/windows/promotional/zh-CN/01-light-dark.png",
+      "sha256": "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261",
+      "kind": "localized-windows-store-campaign",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "version": "3.0.11",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261",
+        "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
+      ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/01-light-dark.png",
+        "sha256": "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261"
+      },
+      "appCapturePlacements": [],
+      "visualKind": "promotional-illustration",
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/01-light-dark.png",
+        "sha256": "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
+      }
+    },
+    {
+      "path": "store/windows/promotional/zh-CN/02-account-import.png",
+      "sha256": "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc",
+      "kind": "localized-windows-store-campaign",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "version": "3.0.11",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc",
+        "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
+      ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/02-account-import.png",
+        "sha256": "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc"
+      },
+      "appCapturePlacements": [],
+      "visualKind": "promotional-illustration",
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
+        "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
+      }
+    },
+    {
+      "path": "store/windows/promotional/zh-CN/03-backup.png",
+      "sha256": "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36",
+      "kind": "localized-windows-store-campaign",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "version": "3.0.11",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36",
+        "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
+      ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/03-backup.png",
+        "sha256": "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36"
+      },
+      "appCapturePlacements": [],
+      "visualKind": "promotional-illustration",
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
+        "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
+      }
+    },
+    {
+      "path": "store/windows/promotional/zh-CN/04-icon-pack-builder.png",
+      "sha256": "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8",
+      "kind": "localized-windows-store-campaign",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "version": "3.0.11",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8",
+        "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
+      ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/04-icon-pack-builder.png",
+        "sha256": "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8"
+      },
+      "appCapturePlacements": [],
+      "visualKind": "promotional-illustration",
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
+        "sha256": "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
+      }
+    },
+    {
+      "path": "store/windows/promotional/zh-CN/05-settings.png",
+      "sha256": "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c",
+      "kind": "localized-windows-store-campaign",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "version": "3.0.11",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c",
+        "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
+      ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/05-settings.png",
+        "sha256": "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c"
+      },
+      "appCapturePlacements": [],
+      "visualKind": "promotional-illustration",
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/05-settings.png",
+        "sha256": "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
+      }
+    },
+    {
+      "path": "store/windows/promotional/zh-CN/06-groups-favorites.png",
+      "sha256": "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874",
+      "kind": "localized-windows-store-campaign",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "version": "3.0.11",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874",
+        "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
+      ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/06-groups-favorites.png",
+        "sha256": "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874"
+      },
+      "appCapturePlacements": [],
+      "visualKind": "promotional-illustration",
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/06-groups-favorites.png",
+        "sha256": "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
+      }
+    },
+    {
+      "path": "store/windows/promotional/zh-CN/07-app-lock.png",
+      "sha256": "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061",
+      "kind": "localized-windows-store-campaign",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "version": "3.0.11",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061",
+        "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
+      ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/07-app-lock.png",
+        "sha256": "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061"
+      },
+      "appCapturePlacements": [],
+      "visualKind": "promotional-illustration",
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/07-app-lock.png",
+        "sha256": "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
+      }
+    },
+    {
+      "path": "store/windows/promotional/zh-CN/08-keyboard-shortcuts.png",
+      "sha256": "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b",
+      "kind": "localized-windows-store-campaign",
+      "platform": "desktop",
+      "locale": "zh-CN",
+      "version": "3.0.11",
+      "width": 1672,
+      "height": 941,
+      "sourceSha256": [
+        "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b",
+        "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
+      ],
+      "artwork": {
+        "path": "packaging/windows-store/assets/source/zh-CN-campaign/08-keyboard-shortcuts.png",
+        "sha256": "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b"
+      },
+      "appCapturePlacements": [],
+      "visualKind": "promotional-illustration",
+      "referenceArtwork": {
+        "path": "packaging/windows-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
+        "sha256": "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
+      }
+    },
+    {
       "path": "store/windows/screenshots/dark/account-context-menu.png",
       "sha256": "897de4477606308c5e06aea80bc3a5e61b3f01fb8cd51ed70192cb850936255a",
       "kind": "framed-store-screenshot-candidate",
@@ -3194,6 +3386,48 @@
       {
         "path": "store/windows/promotional/es-ES/08-keyboard-shortcuts.png",
         "caption": "Atajos de teclado",
+        "status": "branded Store candidate; review required"
+      }
+    ],
+    "zh-CN": [
+      {
+        "path": "store/windows/promotional/zh-CN/01-light-dark.png",
+        "caption": "\u6d45\u8272\u4e0e\u6df1\u8272\u4e3b\u9898",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/02-account-import.png",
+        "caption": "\u5bfc\u5165\u73b0\u6709\u8d26\u6237",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/03-backup.png",
+        "caption": "\u52a0\u5bc6\u5907\u4efd\u4e0e\u6062\u590d",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/04-icon-pack-builder.png",
+        "caption": "\u81ea\u5b9a\u4e49\u8d26\u6237\u56fe\u6807\u3002\u7b2c\u4e09\u65b9\u56fe\u6807\u53d7\u5404\u81ea\u7684\u8bb8\u53ef\u8bc1\u3001\u5546\u6807\u6743\u548c\u4f7f\u7528\u6761\u6b3e\u7ea6\u675f\uff0c\u7528\u6237\u987b\u786e\u4fdd\u5408\u89c4\u4f7f\u7528\u3002",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/05-settings.png",
+        "caption": "\u6309\u4e60\u60ef\u8c03\u6574\u8bbe\u7f6e",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/06-groups-favorites.png",
+        "caption": "\u8d26\u6237\u5206\u7ec4\u4e0e\u6536\u85cf",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/07-app-lock.png",
+        "caption": "\u9009\u62e9\u89e3\u9501\u65b9\u5f0f",
+        "status": "branded Store candidate; review required"
+      },
+      {
+        "path": "store/windows/promotional/zh-CN/08-keyboard-shortcuts.png",
+        "caption": "\u952e\u76d8\u5feb\u6377\u952e",
         "status": "branded Store candidate; review required"
       }
     ]
