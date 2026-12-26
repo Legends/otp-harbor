@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Validates runtime libraries, ELF architectures and the NativeAOT Java bootstrap class.
+Validates runtime libraries, ELF architectures, and the NativeAOT bootstrap and translations.
 .DESCRIPTION
 Checks payload structure only. The caller must separately verify the APK signature and manifest.
 #>
@@ -46,6 +46,26 @@ try {
         if ($payloadHeader[0] -ne 127 -or $payloadHeader[1] -ne 69 -or $payloadHeader[2] -ne 76 -or $payloadHeader[3] -ne 70 -or
             $payloadHeader[4] -ne 2 -or $payloadHeader[5] -ne 1 -or $payloadMachine -ne $expectedMachine) {
             throw "The runtime library has an invalid ELF architecture for $payloadAbi."
+        }
+        if ($Runtime -eq 'NativeAOT') {
+            # The compiler embeds the resource index in the ELF library, including the manifest resource names.
+            $payloadStream = $payloadRuntime[0].Open()
+            $payloadBuffer = [IO.MemoryStream]::new()
+            try {
+                $payloadStream.CopyTo($payloadBuffer)
+                $resourceNames = [Text.Encoding]::ASCII.GetString($payloadBuffer.GetBuffer(), 0, [int]$payloadBuffer.Length)
+                foreach ($culture in @('de', 'fr', 'es', 'zh-Hans')) {
+                    foreach ($scope in @('Common', 'Mobile')) {
+                        if (-not $resourceNames.Contains("TOTP.Localization.Resources.$scope.$culture.resources", [StringComparison]::Ordinal)) {
+                            throw "The NativeAOT library for $payloadAbi is missing $scope localization for $culture."
+                        }
+                    }
+                }
+            }
+            finally {
+                $payloadBuffer.Dispose()
+                $payloadStream.Dispose()
+            }
         }
         if ($Runtime -eq 'Mono' -and -not ($payloadLibraries | Where-Object { $_.FullName -match "^lib/$payloadAbi/libaot-.+\.dll\.so$" })) {
             throw "The Mono APK has no AOT libraries for $payloadAbi."

@@ -43,6 +43,19 @@
     <Error Text="The NativeAOT experiment requires its isolated application ID." />
   </Target>
 
+  <!-- Android SDK 36.1.118 forwards only the app's own resource satellites to ILC.
+       Keep the shared library's satellites until the pinned SDK includes dotnet/android#14250. -->
+  <Target Name="IncludeNativeAotLocalizationSatellites" AfterTargets="_AndroidComputeIlcCompileInputs"
+          Condition="'$(_AndroidRuntime)' == 'NativeAOT'">
+    <ItemGroup>
+      <_OtpHarborLocalizationAssembly Include="@(ReferenceCopyLocalPaths->WithMetadataValue('Filename', 'TOTP.Localization'))" />
+      <_OtpHarborLocalizationSatellite Include="%(_OtpHarborLocalizationAssembly.RootDir)%(_OtpHarborLocalizationAssembly.Directory)*/TOTP.Localization.resources.dll"
+                                       Condition="'@(_OtpHarborLocalizationAssembly)' != ''" />
+      <IlcSatelliteAssembly Include="@(_OtpHarborLocalizationSatellite)" Exclude="@(IlcSatelliteAssembly)" />
+    </ItemGroup>
+    <Error Condition="'@(_OtpHarborLocalizationSatellite)' == ''" Text="The shared localization satellites for Android NativeAOT are missing." />
+  </Target>
+
   <!-- Stub regeneration can remove this SDK source while static.flag still
        marks _AddStaticResources current. Restore it before the Java file glob. -->
   <Target Name="EnsureNativeAotRuntimeProviderJava" BeforeTargets="_FindJavaStubFiles"

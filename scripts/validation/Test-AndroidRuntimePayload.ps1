@@ -20,7 +20,7 @@ function New-DexFixture([string]$Descriptor = 'Lnet/dot/jni/nativeaot/NativeAotR
 }
 
 function New-PayloadFixture([string]$Name, [string]$Runtime = 'NativeAOT', [switch]$WrongElf, [switch]$MissingX64, [switch]$MixedRuntime,
-    [string]$DexScenario = 'valid') {
+    [string]$DexScenario = 'valid', [switch]$MissingX64Localization) {
     $path = Join-Path $payloadTestRoot "$Name.apk"
     $zip = [IO.Compression.ZipFile]::Open($path, [IO.Compression.ZipArchiveMode]::Create)
     try {
@@ -32,7 +32,18 @@ function New-PayloadFixture([string]$Name, [string]$Runtime = 'NativeAOT', [swit
             $header[18] = if ($abi -eq 'arm64-v8a' -and -not $WrongElf) { 183 } else { 62 }
             $name = if ($Runtime -eq 'NativeAOT') { 'libTOTP.UI.Avalonia.Android.so' } else { 'libmonosgen-2.0.so' }
             $stream = $zip.CreateEntry("lib/$abi/$name").Open()
-            try { $stream.Write($header) } finally { $stream.Dispose() }
+            try {
+                $stream.Write($header)
+                if ($Runtime -eq 'NativeAOT') {
+                    foreach ($culture in @('de', 'fr', 'es', 'zh-Hans')) {
+                        $stream.Write([Text.Encoding]::ASCII.GetBytes("TOTP.Localization.Resources.Common.$culture.resources"))
+                        if (-not ($MissingX64Localization -and $abi -eq 'x86_64' -and $culture -eq 'es')) {
+                            $stream.Write([Text.Encoding]::ASCII.GetBytes("TOTP.Localization.Resources.Mobile.$culture.resources"))
+                        }
+                    }
+                }
+            }
+            finally { $stream.Dispose() }
             if ($Runtime -eq 'Mono' -or $MixedRuntime) {
                 $stream = $zip.CreateEntry("lib/$abi/libaot-Synthetic.dll.so").Open()
                 try { $stream.Write($header) } finally { $stream.Dispose() }
@@ -53,9 +64,12 @@ function New-PayloadFixture([string]$Name, [string]$Runtime = 'NativeAOT', [swit
     return $path
 }
 
-function Assert-PayloadRejected([string]$Path, [string]$Runtime) {
+function Assert-PayloadRejected([string]$Path, [string]$Runtime, [string]$ExpectedError) {
     try { & $payloadValidator -ApkPath $Path -Runtime $Runtime | Out-Null }
-    catch { return }
+    catch {
+        if ($ExpectedError -and $_.Exception.Message -ne $ExpectedError) { throw }
+        return
+    }
     throw "An invalid $Runtime payload was accepted."
 }
 
@@ -68,6 +82,8 @@ try {
     & $payloadValidator -ApkPath (New-PayloadFixture 'tenth-dex' -DexScenario tenth) -Runtime NativeAOT
     Assert-PayloadRejected (New-PayloadFixture 'wrong-elf' -WrongElf) NativeAOT
     Assert-PayloadRejected (New-PayloadFixture 'missing-x64' -MissingX64) NativeAOT
+    Assert-PayloadRejected (New-PayloadFixture 'missing-x64-localization' -MissingX64Localization) NativeAOT `
+        'The NativeAOT library for x86_64 is missing Mobile localization for es.'
     Assert-PayloadRejected (New-PayloadFixture 'mixed' -MixedRuntime) NativeAOT
     Assert-PayloadRejected $mono NativeAOT
     Assert-PayloadRejected $native Mono
@@ -78,7 +94,7 @@ try {
     foreach ($scenario in @('missing', 'reference-only', 'bad-offset', 'duplicate', 'truncated')) {
         Assert-PayloadRejected (New-PayloadFixture "dex-$scenario" -DexScenario $scenario) NativeAOT
     }
-    Write-Output 'Android runtime payload regression checks passed (4 valid, 11 rejected).'
+    Write-Output 'Android runtime payload regression checks passed (4 valid, 12 rejected).'
 }
 finally {
     $payloadCleanup = [IO.Path]::GetFullPath($payloadTestRoot)
