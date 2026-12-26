@@ -165,32 +165,6 @@
                 </ControlTemplate>
             </Setter>
         </Style>
-        <Style Selector="StackPanel.settings-root Button.wide">
-            <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
-        </Style>
-        <Style Selector="StackPanel.settings-root Button.wide:pointerover">
-            <Setter Property="Background" Value="{DynamicResource BrushAccentHover}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        </Style>
-        <Style Selector="StackPanel.settings-root Button.wide:pressed">
-            <Setter Property="Background" Value="{DynamicResource BrushAccentPressed}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
-        </Style>
-        <Style Selector="StackPanel.settings-root Button.wide.danger">
-            <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrushOnDanger}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushDanger}" />
-        </Style>
-        <Style Selector="StackPanel.settings-root Button.wide.danger:pointerover">
-            <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushDanger}" />
-        </Style>
-        <Style Selector="StackPanel.settings-root Button.wide.danger:pressed">
-            <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushDanger}" />
-        </Style>
         <Style Selector="StackPanel.settings-root Button.wide.settings-category">
             <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
             <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
@@ -1399,7 +1373,7 @@
                                                         </StackPanel>
                                                     </controls:VerticalReveal>
                                                     <Grid Margin="0,10,0,0">
-                                                        <Button x:Name="BeginMasterPasswordChangeButton" Classes="wide primary"
+                                                        <Button x:Name="BeginMasterPasswordChangeButton" Classes="wide secondary outline"
                                                                 IsVisible="{Binding !IsMasterPasswordChangeExpanded}"
                                                                 automation:AutomationProperties.Name="{Binding ChangeMasterPasswordText}"
                                                                 Command="{Binding BeginMasterPasswordChangeCommand}">

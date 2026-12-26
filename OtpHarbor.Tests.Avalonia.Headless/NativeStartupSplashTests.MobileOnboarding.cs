@@ -143,6 +143,13 @@ public sealed partial class NativeStartupSplashTests
                 var heading = Assert.Single(page.GetVisualDescendants().OfType<TextBlock>(), text => text.Classes.Contains("heading"));
                 Assert.Equal(headings[index], heading.Text);
                 Assert.True(heading.TextLayout.Width <= heading.Bounds.Width + 1);
+                if (index == 3)
+                {
+                    var selectedTheme = Assert.Single(page.GetVisualDescendants().OfType<RadioButton>(),
+                        radio => radio.Classes.Contains("theme-choice") && radio.IsChecked == true);
+                    Assert.True(window.TryFindResource("BrushButtonPrimary", window.ActualThemeVariant, out var selectedThemeBrush));
+                    Assert.Same(selectedThemeBrush, selectedTheme.Background);
+                }
                 if (index == 1)
                 {
                     var organizePage = Assert.IsType<StackPanel>(page.Content);
@@ -179,7 +186,8 @@ public sealed partial class NativeStartupSplashTests
                     var next = Assert.Single(interactive.OfType<ToggleSwitch>());
                     Assert.True(next.IsChecked);
                     Assert.Equal(5, interactive.OfType<RadioButton>().Count());
-                    var themeOptions = interactive.OfType<RadioButton>().Where(option => option.Classes.Contains("theme-option")).ToArray();
+                    var themeOptions = interactive.OfType<RadioButton>().Where(option => option.Classes.Contains("theme-choice")).ToArray();
+                    Assert.Equal(3, themeOptions.Length);
                     Assert.All(themeOptions, option => Assert.True(option.IsEnabled));
                     Assert.True(themeOptions[dark ? 1 : 0].IsChecked);
                     themeOptions[2].Command!.Execute(null);

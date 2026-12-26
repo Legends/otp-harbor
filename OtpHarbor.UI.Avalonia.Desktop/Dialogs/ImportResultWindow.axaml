@@ -123,10 +123,6 @@
             <Setter Property="FontSize" Value="18" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>
-        <Style Selector="Button#ImportResultCloseButton:not(:pointerover):not(:pressed)">
-            <Setter Property="Background" Value="{DynamicResource ImportResultPrimary}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource ImportResultBlue}" />
-        </Style>
         <ContainerQuery Name="ImportResultViewport" Query="max-width:530">
             <Style Selector="StackPanel.result-content">
                 <Setter Property="Margin" Value="13,16,13,13" />

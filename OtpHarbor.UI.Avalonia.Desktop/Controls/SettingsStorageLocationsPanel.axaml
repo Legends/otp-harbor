@@ -36,11 +36,11 @@
                                                  ToolTip.Tip="{Binding Path}" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextPrimary}" />
                         </Border>
                         <StackPanel Classes="storage-settings-actions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button x:Name="CopyStorageSettingsPathButton" Classes="icon secondary settings-action" Width="44" Height="44" Padding="0"
+                            <Button x:Name="CopyStorageSettingsPathButton" Classes="icon secondary outline settings-action" Width="44" Height="44" Padding="0"
                                     Command="{Binding CopyCommand}" ToolTip.Tip="{Binding CopyText}" automation:AutomationProperties.Name="{Binding CopyAccessibleName}">
                                 <shared:SymbolIcon Kind="Copy" IconSize="20" />
                             </Button>
-                            <Button x:Name="OpenStorageSettingsFolderButton" Classes="icon secondary settings-action" Width="44" Height="44" Padding="0"
+                            <Button x:Name="OpenStorageSettingsFolderButton" Classes="icon secondary outline settings-action" Width="44" Height="44" Padding="0"
                                     IsVisible="{Binding CanOpenFolder}" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{Binding OpenText}" automation:AutomationProperties.Name="{Binding OpenAccessibleName}">
                                 <shared:SymbolIcon Kind="Folder" IconSize="20" />
                             </Button>

@@ -67,8 +67,6 @@
             <Setter Property="Padding" Value="37,4,44,4" />
         </Style>
         <Style Selector="Button.vault-create">
-            <Setter Property="Background" Value="{DynamicResource VaultSetupPrimary}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource VaultSetupAccent}" />
             <Setter Property="Padding" Value="8,4" />
             <Setter Property="CornerRadius" Value="10" />
         </Style>

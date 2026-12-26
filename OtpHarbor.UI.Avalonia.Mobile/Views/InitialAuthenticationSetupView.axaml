@@ -14,8 +14,6 @@
             <Setter Property="MinHeight" Value="76" />
             <Setter Property="Padding" Value="16,12" />
             <Setter Property="CornerRadius" Value="20" />
-            <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Template">
                 <ControlTemplate>
@@ -28,11 +26,15 @@
                 </ControlTemplate>
             </Setter>
         </Style>
-        <Style Selector="Button.auth-choice:pointerover">
+        <Style Selector="Button.auth-choice:not(.primary)">
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        </Style>
+        <Style Selector="Button.auth-choice:not(.primary):pointerover:not(:pressed):not(:disabled)">
             <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
         </Style>
-        <Style Selector="Button.auth-choice:pressed">
+        <Style Selector="Button.auth-choice:not(.primary):pressed:not(:disabled)">
             <Setter Property="Background" Value="{DynamicResource BrushSurfacePressed}" />
         </Style>
         <Style Selector="Button.auth-choice:focus-visible">
@@ -41,17 +43,6 @@
             <Setter Property="Padding" Value="15,11" />
         </Style>
         <Style Selector="Button.auth-choice:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
-        <Style Selector="Button.auth-primary">
-            <Setter Property="Background">
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Color="#7966FF" Offset="0" />
-                    <GradientStop Color="#4034C9" Offset="1" />
-                </LinearGradientBrush>
-            </Setter>
-            <Setter Property="BorderBrush" Value="#9C8EFF" />
-        </Style>
-        <Style Selector="Button.auth-primary:pointerover"><Setter Property="Background" Value="#6653E6" /></Style>
-        <Style Selector="Button.auth-primary:pressed"><Setter Property="Background" Value="#4B3CB7" /></Style>
         <Style Selector="TextBlock.auth-title">
             <Setter Property="FontSize" Value="18" /><Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" /><Setter Property="TextWrapping" Value="Wrap" />
@@ -60,8 +51,9 @@
             <Setter Property="FontSize" Value="13" /><Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-        <Style Selector="Button.auth-primary TextBlock.auth-title"><Setter Property="Foreground" Value="White" /></Style>
-        <Style Selector="Button.auth-primary TextBlock.auth-description"><Setter Property="Foreground" Value="#EFEBFF" /></Style>
+        <Style Selector="Button.auth-choice.primary TextBlock.auth-title, Button.auth-choice.primary TextBlock.auth-description">
+            <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+        </Style>
         <Style Selector="Border.auth-icon">
             <Setter Property="Width" Value="44" /><Setter Property="Height" Value="44" /><Setter Property="CornerRadius" Value="13" />
             <Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
@@ -100,12 +92,12 @@
                 <TextBlock Text="{Binding InitialQuickUnlockDescription}" FontSize="15" Foreground="{DynamicResource BrushTextSecondary}"
                            TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,6" />
 
-                <Button x:Name="InitialBiometricChoice" Classes="auth-choice auth-primary" IsVisible="{Binding IsBiometricAvailable}"
+                <Button x:Name="InitialBiometricChoice" Classes="primary auth-choice" IsVisible="{Binding IsBiometricAvailable}"
                         Command="{Binding ChooseInitialBiometricCommand}" automation:AutomationProperties.Name="{Binding UnlockWithBiometricsText}"
                         automation:AutomationProperties.HelpText="{Binding InitialBiometricDescription}">
                     <Grid ColumnDefinitions="44,*,8" ColumnSpacing="12">
                         <Border Classes="auth-icon" Background="#26FFFFFF">
-                            <Viewbox Width="28" Height="28"><Path Width="24" Height="24" Stroke="White" StrokeThickness="1.7"
+                            <Viewbox Width="28" Height="28"><Path Width="24" Height="24" Stroke="{DynamicResource BrushOnAccent}" StrokeThickness="1.7"
                                 Data="M3,12 C3,0 21,0 21,12 V14 M6,13 V11 C6,3 18,3 18,11 V15 C18,18 16,21 14,23 M9,13 V11 C9,7 15,7 15,11 V15 C15,18 13,21 11,22 M12,11 V14 C12,17 10,19 8,20 M6,15 C6,18 5,19 4,20 M3,15 V17" /></Viewbox>
                         </Border>
                         <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
@@ -115,7 +107,7 @@
                                 <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="#3B2B9A" Text="{Binding InitialAuthenticationRecommended}" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>
-                        <Path Grid.Column="2" Classes="auth-chevron" Stroke="White" />
+                        <Path Grid.Column="2" Classes="auth-chevron" Stroke="{DynamicResource BrushOnAccent}" />
                     </Grid>
                 </Button>
                 <Button x:Name="InitialDeviceLockChoice" Classes="auth-choice" IsVisible="{Binding IsDeviceCredentialAvailable}"

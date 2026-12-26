@@ -20,10 +20,6 @@
             <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#4A5D72" />
             <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#4A5D72" />
             <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#4A5D72" />
-            <LinearGradientBrush x:Key="VaultSetupPrimary" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Offset="0" Color="#007BBE" />
-                <GradientStop Offset="1" Color="#0050B9" />
-            </LinearGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="VaultSetupBackground" Color="#0B1927" />
@@ -40,10 +36,6 @@
             <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#B9C9DB" />
             <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#B9C9DB" />
             <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#B9C9DB" />
-            <LinearGradientBrush x:Key="VaultSetupPrimary" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Offset="0" Color="#007BBE" />
-                <GradientStop Offset="1" Color="#0050B9" />
-            </LinearGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="{x:Static sharedStyles:AvaloniaThemeVariants.HighContrast}">
             <SolidColorBrush x:Key="VaultSetupBackground" Color="Black" />
@@ -60,7 +52,6 @@
             <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="White" />
             <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="White" />
             <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="White" />
-            <SolidColorBrush x:Key="VaultSetupPrimary" Color="Yellow" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <sys:Double x:Key="TextControlPlaceholderOpacity">1</sys:Double>

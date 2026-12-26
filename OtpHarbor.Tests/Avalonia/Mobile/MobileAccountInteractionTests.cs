@@ -1255,7 +1255,7 @@ public sealed class MobileAccountInteractionTests
         Assert.Equal("Opacity", settingsBlend.Attribute("Property")?.Value);
         Assert.Equal("0:0:0.2", settingsBlend.Attribute("Duration")?.Value);
         Assert.Equal("CubicEaseOut", settingsBlend.Attribute("Easing")?.Value);
-        Assert.Contains(
+        Assert.DoesNotContain(
             document.Descendants(avalonia + "Style"),
             style => style.Attribute("Selector")?.Value == "StackPanel.settings-root Button.wide");
         Assert.Contains("BlendInSettingsSurface", mainViewSource, StringComparison.Ordinal);
@@ -2010,7 +2010,7 @@ public sealed class MobileAccountInteractionTests
             "{DynamicResource BrushDisabledIcon}",
             disabledIconActionSetters["Foreground"]);
         var sharedStyles = XDocument.Load(Path.Combine(fixtureDirectory, "SharedStyles.axaml"));
-        Assert.Equal("#9CA3AF", ThemeResourceColor(sharedStyles, "Light", "BrushDisabledIcon"));
+        Assert.Equal("#9CA3AF", ThemeResourceColor(sharedStyles, "Default", "BrushDisabledIcon"));
         Assert.Equal("#A7B0BE", ThemeResourceColor(sharedStyles, "Dark", "BrushDisabledIcon"));
         var iconActionStyle = styles
             .Descendants()

@@ -32,6 +32,12 @@ The complete coding-agent and architecture contract is in [AGENTS.md](AGENTS.md)
 | `OtpHarbor.Updater` | Windows update installation helper |
 | `OtpHarbor.Tests*` | Unit, integration, platform, and headless UI tests |
 
+## Shared Avalonia styles
+
+Edit `OtpHarbor.UI.Avalonia.Shared/Styles/SharedStyles.axaml` to change the palette, spacing, or control sizing shared by desktop and Android. The default palette serves Light, with separate Dark and High Contrast values.
+
+Use the `primary`, `secondary`, `outline`, `warning`, or `danger` button class defined in `ButtonStyles.axaml`. Define reusable control states in `ControlStyles.axaml` and reference the shared palette with dynamic resources. View styles own layout and artwork. Reference the shared resources when a view needs a color for a control.
+
 ## Local build reuse
 
 Release, publish, phone-install, and test/run launchers reuse successful build outputs
