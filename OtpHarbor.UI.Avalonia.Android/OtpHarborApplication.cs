@@ -4,6 +4,7 @@ using Android.Runtime;
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Android;
+using Avalonia.Media;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using TOTP.Avalonia.Mobile;
@@ -40,7 +41,19 @@ public class OtpHarborApplication : AvaloniaAndroidApplication<MobileApp>
 
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
-        return base.CustomizeAppBuilder(builder).AfterSetup(_ =>
+        // Some Android system fonts lack regular-weight CJK glyphs even when bold text renders.
+        var fonts = new FontManagerOptions
+        {
+            FontFallbacks =
+            [
+                new FontFallback
+                {
+                    FontFamily = new FontFamily("avares://TOTP.UI.Avalonia.Android/Assets/Fonts#Harbor Chinese"),
+                    UnicodeRange = UnicodeRange.Parse("U+3000-303F, U+3400-9FFF, U+FF00-FFEF")
+                }
+            ]
+        };
+        return base.CustomizeAppBuilder(builder).With(fonts).AfterSetup(_ =>
         {
             try
             {

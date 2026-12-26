@@ -103,11 +103,13 @@ or put translated strings back in the UI project assemblies.
 ## Packaging and verification
 
 Both solution files include the common library. The Android locked dependency
-graph includes it as an eighth project; it adds no NuGet packages. Normal desktop,
-updater and Android builds must carry `TOTP.Localization.dll` and its German,
-French, Spanish and Simplified Chinese satellite assemblies. Android release checks must also inspect
-the assembly store after trimming/AOT; checking that `.resx` source files exist is
-insufficient. Keep updater dependency files alongside the updater executable.
+graph includes it as an eighth project and adds no NuGet packages. Desktop, updater,
+and Mono Android builds carry `TOTP.Localization.dll` and its German, French, Spanish,
+and Simplified Chinese satellite assemblies. The pinned Android SDK needs the Android
+project to pass the referenced library's satellites to the NativeAOT compiler. The
+NativeAOT package check verifies the Common and Mobile resources for each translated
+locale in every ABI's native library. Keep updater dependency files alongside the
+updater executable.
 Build desktop and Android compilations sequentially, or isolate their shared
 `bin`/`obj` directories, to avoid contention over common assemblies and symbols.
 

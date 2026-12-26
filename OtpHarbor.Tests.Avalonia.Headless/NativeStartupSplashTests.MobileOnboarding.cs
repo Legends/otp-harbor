@@ -16,6 +16,7 @@ using FluentResults;
 using Moq;
 using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Mobile.Localization;
+using TOTP.Avalonia.Mobile.Presentation;
 using TOTP.Avalonia.Mobile.Platform;
 using TOTP.Avalonia.Mobile.Views;
 using TOTP.Avalonia.Shared.Controls;
@@ -28,6 +29,88 @@ namespace TOTP.Tests.Avalonia.Headless;
 public sealed partial class NativeStartupSplashTests
 {
     [AvaloniaTheory]
+    [InlineData(360, "de", true)]
+    [InlineData(390, "fr", true)]
+    [InlineData(430, "es", true)]
+    [InlineData(360, "zh-Hans", true)]
+    [InlineData(360, "de", false)]
+    public async Task MobileOnboarding_TappingALanguageUpdatesTheCurrentSlide(int width, string culture, bool saveSucceeds)
+    {
+        var context = CreateContext(configured: false);
+        var catalog = new MobileStringCatalog(CultureInfo.GetCultureInfo(culture));
+        var saved = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        context.Settings.Setup(settings => settings.SaveAsync()).Returns(saved.Task);
+        var mainView = CreateView(context.Model);
+        var window = new Window { Width = width, Height = 640, Content = mainView };
+        window.Styles.Add(new StyleInclude(new Uri("avares://TOTP.Tests.Avalonia.Headless/"))
+        {
+            Source = new Uri("avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml")
+        });
+
+        try
+        {
+            window.Show();
+            await context.Model.InitializeAsync();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+
+            var onboarding = Assert.Single(mainView.GetVisualDescendants().OfType<MobileOnboardingView>());
+            var heading = onboarding.FindControl<StackPanel>("OnboardingAddPage")!.Children.OfType<TextBlock>().Single();
+            var picker = onboarding.FindControl<ComboBox>("OnboardingLanguagePicker")!;
+            Assert.Equal("Adding accounts", heading.Text);
+            context.Model.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(MobileShellViewModel.IsBusy) && !context.Model.IsBusy)
+                    finished.TrySetResult();
+            };
+
+            Tap(picker);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Assert.True(picker.IsDropDownOpen);
+            var popup = Assert.Single(picker.GetVisualDescendants().OfType<Popup>());
+            var menu = Assert.IsAssignableFrom<Control>(popup.Child);
+            var option = Assert.Single(menu.GetVisualDescendants().OfType<ComboBoxItem>(),
+                item => item.Content is MobileLanguageOption choice && choice.CultureName == culture);
+            var flag = Assert.Single(option.GetVisualDescendants().OfType<LanguageFlagImage>());
+            Tap(flag);
+
+            context.Settings.Verify(settings => settings.SaveAsync(), Times.Once);
+            Assert.True(context.Model.IsBusy);
+            Assert.Equal(catalog.Get(MobileStringKeys.OnboardingAddTitle), heading.Text);
+            Assert.False(picker.IsDropDownOpen);
+            saved.SetResult(saveSucceeds ? Result.Ok() : Result.Fail("Synthetic preference write failure"));
+            await finished.Task.WaitAsync(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken);
+
+            Assert.Equal(culture, context.Preferences.CultureName);
+            Assert.Equal(0, context.Model.OnboardingSlideIndex);
+            Assert.Equal(catalog.Get(MobileStringKeys.OnboardingAddTitle), heading.Text);
+            Assert.Equal(culture, Assert.IsType<MobileLanguageOption>(picker.SelectedItem).CultureName);
+            var banner = Assert.Single(onboarding.GetVisualDescendants().OfType<NotificationBanner>());
+            Assert.Equal(!saveSucceeds, banner.IsEffectivelyVisible);
+            if (!saveSucceeds)
+                Assert.Equal(catalog.Get(MobileStringKeys.LanguageSaveFailed), banner.Text);
+        }
+        finally
+        {
+            saved.TrySetResult(Result.Ok());
+            window.Close();
+        }
+
+        static void Tap(Control target)
+        {
+            var root = TopLevel.GetTopLevel(target)!;
+            var point = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), root)!.Value;
+            using var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
+            target.RaiseEvent(new PointerPressedEventArgs(target, finger, root, point, 1,
+                new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
+            target.RaiseEvent(new PointerReleasedEventArgs(target, finger, root, point, 2,
+                new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData(320, 420, "de", true)]
     [InlineData(360, 640, "fr", false)]
     [InlineData(390, 740, "en", false)]
@@ -39,7 +122,10 @@ public sealed partial class NativeStartupSplashTests
     {
         var layout = new Mock<IMobileAccountLayoutPreference>();
         layout.Setup(preference => preference.ReadExpandedAsync()).ReturnsAsync(true);
-        layout.Setup(preference => preference.SaveExpandedAsync(false)).ReturnsAsync(true);
+        var savingCompact = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var savingExpanded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        layout.Setup(preference => preference.SaveExpandedAsync(false)).Returns(savingCompact.Task);
+        layout.Setup(preference => preference.SaveExpandedAsync(true)).Returns(savingExpanded.Task);
         var theme = dark ? AppThemePreference.Dark : AppThemePreference.Light;
         var appearance = new Mock<IAppearanceSettingsService>();
         appearance.SetupGet(settings => settings.ThemePreference).Returns(() => theme);
@@ -86,10 +172,11 @@ public sealed partial class NativeStartupSplashTests
                 var optionFlags = menu.GetVisualDescendants().OfType<LanguageFlagImage>().ToArray();
                 Assert.Equal(context.Model.Languages.Select(option => option.CultureName), optionFlags.Select(flag => flag.CultureName));
                 Assert.All(optionFlags, flag => Assert.NotNull(flag.Source));
-                var optionNames = menu.GetVisualDescendants().OfType<TextBlock>().ToArray();
+                var options = menu.GetVisualDescendants().OfType<ComboBoxItem>().ToArray();
                 Assert.Equal(new[] { "English", "Deutsch", "Français", "Español", "简体中文" },
-                    optionNames.Select(name => name.Text));
-                Assert.All(optionNames, name => Assert.True(name.TextLayout.Width <= name.Bounds.Width + 1));
+                    options.Select(AutomationProperties.GetName));
+                Assert.All(options, option => Assert.True(option.Bounds.Height >= 44));
+                Assert.Empty(menu.GetVisualDescendants().OfType<TextBlock>());
                 languagePicker.IsDropDownOpen = false;
 
                 context.Model.SelectOnboardingStepCommand.Execute(3);
@@ -210,7 +297,7 @@ public sealed partial class NativeStartupSplashTests
                     next.IsChecked = false;
                     Assert.False(context.Model.ShowNextToken);
                     Assert.DoesNotContain(preview.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == "831 497");
-                    context.Model.SelectCompactAccountLayoutCommand.Execute(null);
+                    await ChangeLayoutAsync(false, savingCompact);
                     window.UpdateLayout();
                     Dispatcher.UIThread.RunJobs();
                     Assert.True(context.Model.UseCompactAccountLayout);
@@ -223,6 +310,30 @@ public sealed partial class NativeStartupSplashTests
                     Assert.True(compactCodes.Bounds.Right <= preview.Bounds.Width + 1);
                     next.IsChecked = true;
                     Assert.Contains(compactCodes.Children.OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == "831 497");
+                    await ChangeLayoutAsync(true, savingExpanded);
+                    Assert.True(band.IsEffectivelyVisible);
+                    Assert.False(compactCodes.IsEffectivelyVisible);
+
+                    async Task ChangeLayoutAsync(bool expanded, TaskCompletionSource<bool> save)
+                    {
+                        var pending = context.Model.SelectAccountLayoutAsync(expanded);
+                        Dispatcher.UIThread.RunJobs();
+                        window.UpdateLayout();
+                        Assert.False(pending.IsCompleted);
+                        Assert.True(languagePicker.IsEnabled);
+                        Assert.All(themeOptions, option => Assert.True(option.IsEnabled));
+                        Assert.All(stepButtons, step => Assert.True(step.IsEnabled));
+                        var navigationButtons = onboarding.GetVisualDescendants().OfType<Button>()
+                            .Where(button => button.IsEffectivelyVisible && button.Classes.Contains("intro-navigation"));
+                        Assert.All(navigationButtons, button => Assert.True(button.IsEnabled));
+                        Assert.False(context.Model.SelectCompactAccountLayoutCommand.CanExecute(null));
+                        Assert.False(context.Model.SelectExpandedAccountLayoutCommand.CanExecute(null));
+                        Assert.Equal(!expanded, context.Model.UseExpandedAccountLayout);
+                        save.SetResult(true);
+                        await pending;
+                        window.UpdateLayout();
+                        Assert.Equal(expanded, context.Model.UseExpandedAccountLayout);
+                    }
                 }
                 else
                 {

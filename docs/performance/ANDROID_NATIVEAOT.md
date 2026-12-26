@@ -122,6 +122,13 @@ A clean universal test publish contains NativeAOT app libraries for both ARM64
 and x64. Runtime payload checks verify their ELF architecture and reject mixed
 Mono/NativeAOT, missing ABI or empty-library payloads before publication.
 
+The Android SDK forwards the app's own resource assemblies to NativeAOT.
+The `IncludeNativeAotLocalizationSatellites` target also supplies the translations
+from `TOTP.Localization` for each ABI. The APK validator checks for the Common and
+Mobile resource names for German, Spanish, French and Simplified Chinese in both
+native libraries. To verify the displayed text, switch languages on each onboarding
+slide and relaunch the test app to check the saved selection.
+
 The pinned SDK's generic `CopyNativeBinary` post-publish target expects one loose
 outer `.so` even though Android has already built and signed the universal APK
 with a library per ABI. `SkipUniversalNativeBinaryCopy` clears that optional copy

@@ -1,3 +1,20 @@
+<!-- TOC-START (DO NOT REMOVE OR CHANGE COMMENT!) -->
+**Table of Contents**
+- [OTP Harbor testing and release runbook](#otp-harbor-testing-and-release-runbook)
+  - [Windows](#windows)
+  - [Android](#android)
+  - [Native Linux desktop](#native-linux-desktop)
+  - [WSL2 and WSLg](#wsl2-and-wslg)
+  - [Ubuntu Hyper-V VM](#ubuntu-hyper-v-vm)
+- [Sync the current working tree, build, and launch the native Release app.](#sync-the-current-working-tree-build-and-launch-the-native-release-app)
+- [Launch the already deployed build without syncing or building.](#launch-the-already-deployed-build-without-syncing-or-building)
+- [Build or reuse the local Flatpak and install it on the Ubuntu VM.](#build-or-reuse-the-local-flatpak-and-install-it-on-the-ubuntu-vm)
+  - [antiX or Debian](#antix-or-debian)
+  - [Trigger a release validation run](#trigger-a-release-validation-run)
+  - [Create a production release for all supported platforms](#create-a-production-release-for-all-supported-platforms)
+    - [Production release scripts](#production-release-scripts)
+<!-- TOC-END (DO NOT REMOVE OR CHANGE COMMENT!) -->
+
 # OTP Harbor testing and release runbook
 
 Run commands from the repository root unless a section specifies another directory. Use PowerShell 7 for `powershell` blocks and Bash for `bash` blocks. Use a test device or profile with synthetic accounts for installation, upgrade, backup, and import checks. The [PowerShell catalog](../POWERSHELL_SCRIPTS.md) lists parameters and examples for individual scripts.
