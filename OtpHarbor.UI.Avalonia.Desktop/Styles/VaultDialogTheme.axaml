@@ -10,15 +10,6 @@
                 <GradientStop Offset="1" Color="#EDF5FE" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="VaultDialogOutline" Color="#8CAAD8" />
-            <SolidColorBrush x:Key="ImportResultOutline" Color="#6988BA" />
-            <SolidColorBrush x:Key="ImportResultCard" Color="#F3F8FF" />
-            <SolidColorBrush x:Key="ImportResultCardOutline" Color="#9EB4D2" />
-            <SolidColorBrush x:Key="ImportResultGreen" Color="#168044" />
-            <SolidColorBrush x:Key="ImportResultSuccessBadge" Color="#DDF5E6" />
-            <BoxShadows x:Key="ImportResultSuccessGlow">0 0 8 0 #30168044</BoxShadows>
-            <SolidColorBrush x:Key="ImportResultSuccessCard" Color="#EAF8F0" />
-            <SolidColorBrush x:Key="ImportResultBlue" Color="#2168A0" />
-            <SolidColorBrush x:Key="ImportResultViolet" Color="#6C52AB" />
             <LinearGradientBrush x:Key="VaultDialogWave" StartPoint="0%,0%" EndPoint="100%,100%">
                 <GradientStop Offset="0" Color="#CCDFFF" />
                 <GradientStop Offset="1" Color="#E4DFFD" />
@@ -36,15 +27,6 @@
                 <GradientStop Offset="1" Color="#193656" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="VaultDialogOutline" Color="#788FC7" />
-            <SolidColorBrush x:Key="ImportResultOutline" Color="#6686D2" />
-            <SolidColorBrush x:Key="ImportResultCard" Color="#1A293E" />
-            <SolidColorBrush x:Key="ImportResultCardOutline" Color="#4A5E7C" />
-            <SolidColorBrush x:Key="ImportResultGreen" Color="#55E67E" />
-            <SolidColorBrush x:Key="ImportResultSuccessBadge" Color="#197543" />
-            <BoxShadows x:Key="ImportResultSuccessGlow">0 0 17 1 #7055E67E</BoxShadows>
-            <SolidColorBrush x:Key="ImportResultSuccessCard" Color="#123A2B" />
-            <SolidColorBrush x:Key="ImportResultBlue" Color="#7AC8FF" />
-            <SolidColorBrush x:Key="ImportResultViolet" Color="#AF9DFF" />
             <LinearGradientBrush x:Key="VaultDialogWave" StartPoint="0%,0%" EndPoint="100%,100%">
                 <GradientStop Offset="0" Color="#173D76" />
                 <GradientStop Offset="0.6" Color="#343782" />
@@ -58,15 +40,6 @@
         <ResourceDictionary x:Key="{x:Static sharedStyles:AvaloniaThemeVariants.HighContrast}">
             <SolidColorBrush x:Key="VaultDialogSurface" Color="Black" />
             <SolidColorBrush x:Key="VaultDialogOutline" Color="White" />
-            <SolidColorBrush x:Key="ImportResultOutline" Color="White" />
-            <SolidColorBrush x:Key="ImportResultCard" Color="Black" />
-            <SolidColorBrush x:Key="ImportResultCardOutline" Color="White" />
-            <SolidColorBrush x:Key="ImportResultGreen" Color="Lime" />
-            <SolidColorBrush x:Key="ImportResultSuccessBadge" Color="Black" />
-            <BoxShadows x:Key="ImportResultSuccessGlow">0 0 0 0 Transparent</BoxShadows>
-            <SolidColorBrush x:Key="ImportResultSuccessCard" Color="Black" />
-            <SolidColorBrush x:Key="ImportResultBlue" Color="Cyan" />
-            <SolidColorBrush x:Key="ImportResultViolet" Color="White" />
             <SolidColorBrush x:Key="VaultDialogWave" Color="Transparent" />
             <SolidColorBrush x:Key="BackupUnlockInput" Color="Black" />
             <SolidColorBrush x:Key="BackupUnlockCancel" Color="Black" />

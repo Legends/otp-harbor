@@ -7,15 +7,19 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FluentResults;
+using Moq;
 using TOTP.Avalonia.Desktop;
 using TOTP.Avalonia.Desktop.Controls;
 using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Platform;
 using TOTP.Avalonia.Desktop.Presentation;
+using TOTP.Avalonia.Desktop.Presentation.Dialogs;
 using TOTP.Avalonia.Shared.Controls;
 using TOTP.Core.Backup;
+using TOTP.Core.Models;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Infrastructure.Security;
 
@@ -23,6 +27,87 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed partial class MainWindowSmokeTests
 {
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DataBackup_OpenLastFolderKeepsButtonsAndAutomaticBackupSwitchStable(bool configured)
+    {
+        var window = new SettingsWindow { Width = 900, Height = 720 };
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        localization.ApplyCulture("de");
+        var backups = new LayoutBackups();
+        backups.Publish(configured);
+        var preferences = new TestSettingsService();
+        preferences.Current.OpenExportFileAfterExport = false;
+        var file = new Mock<INativeStorageFile>();
+        file.SetupGet(value => value.Name).Returns("backup.otphbp");
+        file.SetupGet(value => value.LocalPath).Returns(Path.Combine("backups", "backup.otphbp"));
+        file.SetupGet(value => value.LocalPathForAtomicWrite).Returns(file.Object.LocalPath);
+        var picker = new Mock<IAvaloniaFilePicker>();
+        picker.Setup(value => value.PickEncryptedExportFileAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(file.Object);
+        var accounts = new Mock<IAccountManager>();
+        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        var dialogs = new Mock<IAvaloniaDialogService>();
+        dialogs.Setup(value => value.PromptForPasswordAsync(It.IsAny<PasswordDialogRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("test-password");
+        var export = new Mock<IExportService>();
+        export.Setup(value => value.ExportToEncryptedFileAsync(It.IsAny<IEnumerable<Account>>(), It.IsAny<string>(),
+            file.Object.LocalPath!, It.IsAny<ExportFileFormat>())).ReturnsAsync(Result.Ok());
+        var launch = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var launcher = new Mock<IPlatformFolderLauncher>();
+        launcher.Setup(value => value.OpenFolderAsync("backups", It.IsAny<CancellationToken>())).Returns(launch.Task);
+        using var model = new NativeFilePickerViewModel(picker.Object, export.Object, accounts.Object,
+            Mock.Of<IAccountImportService>(), dialogs.Object, new PasswordValidationService(),
+            Mock.Of<IPlatformFileSecurity>(), preferences, launcher.Object, localization, automaticBackup: backups);
+        try
+        {
+            await model.ExportEncryptedAsync();
+            Assert.True(model.HasLastBackupFolder);
+            window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
+            window.Show();
+            window.FindControl<TabControl>("SettingsCategories")!.SelectedIndex = 3;
+            var host = window.FindControl<ContentControl>("ImportExportSettingsHost")!;
+            host.Content = model;
+            window.UpdateLayout();
+            var folder = Named<Button>(host, "OpenLastBackupFolderButton");
+            var toggle = Named<CommandToggleSwitch>(host, "AutomaticBackupToggle");
+            Assert.True(toggle.IsEffectivelyEnabled);
+            Assert.Equal(configured, toggle.IsChecked);
+            var changes = new List<string?>();
+            foreach (var control in host.GetVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible))
+            {
+                control.PropertyChanged += (_, change) =>
+                {
+                    if (change.Property == InputElement.IsEffectivelyEnabledProperty)
+                        changes.Add(control.Name);
+                };
+            }
+
+            var point = folder.TranslatePoint(new Point(folder.Bounds.Width / 2, folder.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            window.UpdateLayout();
+            Assert.True(Named<Button>(host, "EncryptedBackupExportButton").IsEffectivelyEnabled);
+            Assert.True(toggle.IsEffectivelyEnabled);
+            Assert.True(folder.IsEffectivelyEnabled);
+            await model.OpenLastBackupFolderAsync();
+            launcher.Verify(value => value.OpenFolderAsync("backups", It.IsAny<CancellationToken>()), Times.Once);
+            launch.SetResult(Result.Ok());
+            await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
+            Assert.Empty(changes);
+            Assert.Equal(configured, toggle.IsChecked);
+            await model.OpenLastBackupFolderAsync();
+            launcher.Verify(value => value.OpenFolderAsync("backups", It.IsAny<CancellationToken>()), Times.Exactly(2));
+            Assert.Empty(changes);
+        }
+        finally
+        {
+            launch.TrySetResult(Result.Ok());
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(520, 416)]
     [InlineData(900, 720)]
@@ -49,7 +134,7 @@ public sealed partial class MainWindowSmokeTests
             window.FindControl<TabControl>("SettingsCategories")!.SelectedIndex = 3;
             var host = window.FindControl<ContentControl>("ImportExportSettingsHost")!;
             host.Content = model;
-            foreach (var locale in new[] { "en", "de", "fr", "es" })
+            foreach (var locale in new[] { "en", "de", "fr", "es", "zh-Hans" })
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             {
                 localization.ApplyCulture(locale);
@@ -59,6 +144,7 @@ public sealed partial class MainWindowSmokeTests
                     backups.Publish(configured);
                     window.UpdateLayout();
                     var page = Named<StackPanel>(host, "DataBackupSettingsPanel");
+                    LocalizedButtonAssertions.Check(page, locale);
                     var import = page.GetVisualDescendants().OfType<SettingsImportPanel>().Single();
                     var file = Named<Button>(import, "ImportFileButton");
                     var qr = Named<Button>(import, "ImportQrButton");

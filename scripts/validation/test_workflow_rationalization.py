@@ -111,6 +111,16 @@ class WorkflowRationalizationTests(unittest.TestCase):
                 if job == 'm3-package-probe':
                     self.assertEqual('osx-arm64', manual[-1]['rid'])
 
+    def test_android_only_release_runs_mobile_headless_layout_checks(self):
+        validation = jobs(read('reusable-validation.yml'))
+        android = validation['android-build-test']
+        self.assertRegex(android, r"if: inputs.release_scope == 'mobile'\s+run: dotnet test "
+                         r'OtpHarbor.Tests.Avalonia.Headless/.* --configuration Release .*'
+                         r'--filter "FullyQualifiedName~NativeStartupSplashTests\|FullyQualifiedName~FirstRunBackupReview"')
+        gate = validation['integration-gate']
+        self.assertIn("$required = @('android-build-test')", gate)
+        self.assertIn("$required += @('unix-file-security', 'avalonia-ui-smoke')", gate)
+
     def test_application_ci_routes_website_prs_using_the_base_revision(self):
         ci = jobs(read('ci.yml'))
         scope = ci['version-consistency']

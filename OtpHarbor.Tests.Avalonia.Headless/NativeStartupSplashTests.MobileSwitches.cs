@@ -1,18 +1,192 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FluentResults;
 using Moq;
+using TOTP.Avalonia.Mobile.Platform;
 using TOTP.Avalonia.Shared.Controls;
 
 namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed partial class NativeStartupSplashTests
 {
+    [AvaloniaTheory]
+    [InlineData(320, "de")]
+    [InlineData(360, "en")]
+    [InlineData(360, "de")]
+    [InlineData(360, "fr")]
+    [InlineData(360, "es")]
+    [InlineData(360, "zh-Hans")]
+    [InlineData(430, "de")]
+    public async Task MobileSettings_KeepLocalizedButtonWordsIntact(int width, string culture)
+    {
+        var context = CreateContext(culture: culture);
+        var model = context.Model;
+        await model.InitializeAsync();
+        await model.ShowSettingsAsync();
+        var view = CreateView(model);
+        var window = new Window { Width = width, Height = 640, Content = view };
+        window.Styles.Add(new StyleInclude(new Uri("avares://TOTP.Tests.Avalonia.Headless/"))
+        {
+            Source = new Uri("avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml")
+        });
+        try
+        {
+            window.Show();
+            Check();
+            foreach (var command in new[]
+            {
+                model.ShowAppearanceSettingsCommand, model.ShowBrandIconSettingsCommand,
+                model.ShowSecuritySettingsCommand, model.ShowBackupSettingsCommand,
+                model.ShowMiscSettingsCommand, model.ShowFaqSettingsCommand, model.ShowInfoSettingsCommand
+            })
+            {
+                command.Execute(null);
+                Check();
+                if (model.IsSecuritySettingsVisible)
+                {
+                    model.BeginMasterPasswordChangeCommand.Execute(null);
+                    Check();
+                    model.CancelMasterPasswordChangeCommand.Execute(null);
+                }
+            }
+
+            void Check()
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                LocalizedButtonAssertions.Check(view, culture);
+            }
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(320, 480, "en", false)]
+    [InlineData(360, 640, "de", false)]
+    [InlineData(390, 740, "fr", true)]
+    [InlineData(412, 700, "zh-Hans", false)]
+    [InlineData(430, 740, "es", true)]
+    public async Task MobileAppearance_AccountLayoutPreviewsAreSelectable(int width, int height, string culture, bool dark)
+    {
+        var layout = new Mock<IMobileAccountLayoutPreference>();
+        layout.Setup(preference => preference.ReadExpandedAsync()).ReturnsAsync(true);
+        layout.Setup(preference => preference.SaveExpandedAsync(It.IsAny<bool>())).ReturnsAsync(true);
+        var context = CreateContext(culture: culture, accountLayoutPreference: layout.Object);
+        context.Settings.Setup(settings => settings.SaveAsync()).ReturnsAsync(Result.Ok());
+        var model = context.Model;
+        await model.InitializeAsync();
+        await model.ShowSettingsAsync();
+        model.ShowAppearanceSettingsCommand.Execute(null);
+        var view = CreateView(model);
+        var window = new Window
+        {
+            Width = width, Height = height, Content = view,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
+        window.Styles.Add(new StyleInclude(new Uri("avares://TOTP.Tests.Avalonia.Headless/"))
+        {
+            Source = new Uri("avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml")
+        });
+        try
+        {
+            window.Show();
+            Arrange();
+            var choices = view.GetVisualDescendants().OfType<RadioButton>()
+                .Where(button => button.GroupName == "AppearanceAccountLayout").ToArray();
+            Assert.Equal(2, choices.Length);
+            var expanded = choices[0];
+            var compact = choices[1];
+            Assert.True(expanded.IsChecked);
+            Assert.False(compact.IsChecked);
+            var surface = compact.Background;
+            Assert.NotNull(surface);
+            Assert.Equal(surface, expanded.Background);
+            var accent = expanded.BorderBrush;
+            var outline = compact.BorderBrush;
+            Assert.NotEqual(accent, outline);
+            var expandedCard = CheckCard(expanded, model.ExpandedAccountLayoutText, model.ExpandedAccountLayoutHelpText, true);
+            var compactCard = CheckCard(compact, model.CompactAccountLayoutText, model.CompactAccountLayoutHelpText, false);
+            var scroll = view.FindControl<ScrollViewer>("MainScrollViewer")!;
+            Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 1);
+            compact.BringIntoView();
+            Arrange();
+            if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
+            {
+                Directory.CreateDirectory(directory);
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                frame.Save(Path.Combine(directory, $"mobile-layout-{width}-{culture}.png"), new PngBitmapEncoderOptions());
+            }
+            Tap(compactCard);
+            Assert.True(model.UseCompactAccountLayout);
+            Assert.True(compact.IsChecked);
+            Assert.False(expanded.IsChecked);
+            Assert.Equal(outline, expanded.BorderBrush);
+            Assert.Equal(accent, compact.BorderBrush);
+            Assert.Equal(surface, expanded.Background);
+            Assert.Equal(surface, compact.Background);
+            Tap(expandedCard);
+            Assert.True(model.UseExpandedAccountLayout);
+            Assert.True(expanded.IsChecked);
+            Assert.False(compact.IsChecked);
+            layout.Verify(preference => preference.SaveExpandedAsync(false), Times.Once);
+            layout.Verify(preference => preference.SaveExpandedAsync(true), Times.Once);
+            model.ShowNextToken = false;
+            Arrange();
+            Assert.All(choices, choice => Assert.DoesNotContain(choice.GetVisualDescendants().OfType<StackPanel>(),
+                panel => panel.Classes.Contains("preview-next") && panel.IsEffectivelyVisible));
+
+            Border CheckCard(RadioButton choice, string title, string help, bool isExpanded)
+            {
+                Assert.Equal(title, AutomationProperties.GetName(choice));
+                var text = choice.GetVisualDescendants().OfType<TextBlock>().Where(item => item.IsEffectivelyVisible).ToArray();
+                Assert.Contains(text, item => item.Text == title);
+                Assert.Contains(text, item => item.Text == help);
+                Assert.Equal(isExpanded, text.Any(item => item.Text == model.NextAccountTokenText));
+                var card = Assert.Single(choice.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("account-row-container"));
+                var logo = Assert.Single(card.GetVisualDescendants().OfType<Image>());
+                Assert.NotNull(logo.Source);
+                Assert.True(logo.IsEffectivelyVisible);
+                var code = Assert.Single(text, item => item.Classes.Contains("preview-token"));
+                Assert.True(code.TextLayout.Width <= code.Bounds.Width + 1);
+                var issuer = Assert.Single(text, item => item.Text == model.AppTitle);
+                Assert.All(issuer.TextLayout.TextLines, line => Assert.False(line.HasCollapsed));
+                Assert.Equal(isExpanded, code.TranslatePoint(default, card)!.Value.Y >= issuer.TranslatePoint(default, card)!.Value.Y + issuer.Bounds.Height);
+                Assert.True(card.TranslatePoint(default, window)!.Value.X + card.Bounds.Width <= width);
+                return card;
+            }
+
+            void Tap(Border card)
+            {
+                card.BringIntoView();
+                Arrange();
+                var point = card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value;
+                window.MouseMove(point);
+                window.MouseDown(point, MouseButton.Left);
+                Assert.All(choices, choice => Assert.Equal(surface, choice.Background));
+                window.MouseUp(point, MouseButton.Left);
+                Arrange();
+            }
+
+            void Arrange()
+            {
+                window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+        }
+        finally { window.Close(); }
+    }
+
     [AvaloniaTheory]
     [InlineData(360)]
     [InlineData(430)]

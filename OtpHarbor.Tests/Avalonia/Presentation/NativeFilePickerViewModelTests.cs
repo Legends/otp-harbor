@@ -1348,9 +1348,11 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync("strong-password");
         var folderLauncher = new Mock<IPlatformFolderLauncher>();
-        folderLauncher.Setup(value => value.OpenFolderAsync(
+        folderLauncher.SetupSequence(value => value.OpenFolderAsync(
                 "C:\\safe", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Fail("folder unavailable"));
+            .ReturnsAsync(Result.Fail("folder unavailable"))
+            .ThrowsAsync(new IOException("folder unavailable"))
+            .ReturnsAsync(Result.Ok());
         using var sut = Create(
             picker.Object,
             export.Object,
@@ -1363,8 +1365,12 @@ public sealed partial class NativeFilePickerViewModelTests
 
         Assert.Equal("The backup folder could not be opened.", sut.Message);
         Assert.Equal(NotificationSeverity.Error, sut.MessageSeverity);
+        await sut.OpenLastBackupFolderAsync();
+        Assert.Equal("The backup folder could not be opened.", sut.Message);
+        await sut.OpenLastBackupFolderAsync();
+        Assert.Empty(sut.Message);
         folderLauncher.Verify(value => value.OpenFolderAsync(
-            "C:\\safe", It.IsAny<CancellationToken>()), Times.Once);
+            "C:\\safe", It.IsAny<CancellationToken>()), Times.Exactly(3));
     }
 
     [Fact]

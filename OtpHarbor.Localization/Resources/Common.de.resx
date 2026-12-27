@@ -464,6 +464,8 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
   <data name="AccountLayout" xml:space="preserve"><value>Kontolayout</value></data>
   <data name="ExpandedAccountLayout" xml:space="preserve"><value>Erweitert</value></data>
   <data name="CompactAccountLayout" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="CompactAccountLayoutHelp" xml:space="preserve"><value>Code neben dem Konto.</value></data>
+  <data name="ExpandedAccountLayoutHelp" xml:space="preserve"><value>Größerer Code unter dem Konto.</value></data>
   <data name="NextAccountToken" xml:space="preserve"><value>Nächster Code</value></data>
   <data name="CreatePasswordHeading" xml:space="preserve"><value>Master-Passwort erstellen</value></data>
   <data name="VaultSetupHeading" xml:space="preserve"><value>Richten Sie Ihren sicheren Tresor ein</value></data>

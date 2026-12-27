@@ -87,6 +87,9 @@ Required posture:
 - explicitly center button content vertically when creating or restyling buttons;
   check rendered text/icon alignment in normal, hover, focus, and disabled states
   at compact and regular sizes instead of relying on template defaults
+- keep desktop import result cards padded, with the icon and label on the left
+  and the count on the right. Leave padding around each glyph inside its tinted
+  icon tile at compact and regular widths
 - treat fixed widths as exceptional and use them only for intentionally bounded
   elements such as icons, QR images, or horizontally scrollable cards
 - verify important views at compact and regular widths and at constrained heights;

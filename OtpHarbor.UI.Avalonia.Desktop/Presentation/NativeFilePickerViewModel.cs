@@ -44,6 +44,7 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
     private readonly IAutomaticBackupSnapshotService? _automaticBackupSnapshots;
     private readonly IUiScheduler? _uiScheduler;
     private bool _isBusy;
+    private bool _isOpeningLastBackupFolder;
     private bool _useNetworkBackupFolder;
     private string? _lastAutomaticBackupFolder;
     private bool _isImportProgressVisible;
@@ -802,9 +803,13 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
 
     public async Task OpenLastBackupFolderAsync()
     {
-        if (_lastBackupFolder is not { } folder || !BeginOperation()) return;
+        if (_isBusy || _isOpeningLastBackupFolder || _lastBackupFolder is not { } folder) return;
+
+        // Opening an existing folder only needs to guard against duplicate launches.
+        _isOpeningLastBackupFolder = true;
         try
         {
+            Notification.Clear();
             var result = await _folderLauncher.OpenFolderAsync(folder);
             if (result.IsFailed)
             {
@@ -821,7 +826,7 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
         }
         finally
         {
-            EndOperation();
+            _isOpeningLastBackupFolder = false;
         }
     }
 

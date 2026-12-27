@@ -14,8 +14,152 @@
     Focusable="True">
     <UserControl.Resources>
         <SolidColorBrush x:Key="BrushUnlockLogoBackground" Color="White" />
+        <DataTemplate x:Key="AccountLayoutPreview" x:DataType="vm:MobileShellViewModel">
+            <StackPanel Spacing="12">
+                <StackPanel Classes="expanded-preview" Margin="34,0,0,0" Spacing="3">
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding ExpandedAccountLayoutText}" />
+                    <TextBlock Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Text="{Binding ExpandedAccountLayoutHelpText}" />
+                </StackPanel>
+                <StackPanel Classes="compact-preview" Margin="34,0,0,0" Spacing="3">
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding CompactAccountLayoutText}" />
+                    <TextBlock Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Text="{Binding CompactAccountLayoutHelpText}" />
+                </StackPanel>
+                <Border Classes="account-row-container" Margin="0" Padding="0" CornerRadius="10" ClipToBounds="True">
+                    <Grid Classes="preview-card" ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+                        <Border Classes="preview-logo" CornerRadius="8" Margin="6,6,0,6"
+                                Background="{DynamicResource BrushOnAccent}" IsVisible="{Binding ShowIssuerLogo}">
+                            <Image Source="avares://TOTP.UI.Avalonia.Mobile/Assets/app-1024.png" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Classes="preview-issuer" FontWeight="SemiBold" Text="{Binding AppTitle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Foreground="{DynamicResource BrushAccountName}" Text="demo@example.test" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <controls:SymbolIcon Classes="preview-favorite" Kind="Favorite" IconSize="21" VerticalAlignment="Center"
+                                             Foreground="{DynamicResource BrushTextSecondary}" />
+                        <Grid Grid.Column="3" Width="30" Height="30" VerticalAlignment="Center">
+                            <controls:CountdownRing Value="18" Maximum="30" StrokeThickness="3"
+                                                    TrackBrush="{DynamicResource BrushCountdownTrack}" IndicatorBrush="{DynamicResource BrushAccent}" />
+                            <TextBlock Text="18" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <Border Classes="preview-code" VerticalAlignment="Center">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <TextBlock Classes="preview-token" Text="738 265" VerticalAlignment="Center" FontFamily="Consolas"
+                                           FontWeight="Bold" Foreground="{DynamicResource BrushTextSelection}" />
+                                <StackPanel Classes="preview-next" IsVisible="{Binding ShowNextToken}" VerticalAlignment="Center">
+                                    <TextBlock Classes="expanded-preview" Text="{Binding NextAccountTokenText}" FontSize="11"
+                                               HorizontalAlignment="Right" Foreground="{DynamicResource BrushTextSecondary}" />
+                                    <TextBlock Text="••• •••" FontFamily="Consolas" FontSize="15" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource BrushTextSecondary}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     <UserControl.Styles>
+        <Style Selector="RadioButton.layout-choice">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" VerticalContentAlignment="Center" />
+                            <Border Name="LayoutIndicator" Width="22" Height="22" CornerRadius="11" BorderThickness="2"
+                                    BorderBrush="{DynamicResource BrushTextSecondary}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                <Ellipse Name="LayoutDot" Width="12" Height="12" Fill="{DynamicResource BrushAccent}" IsVisible="False" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.layout-choice:checked">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice:checked /template/ Border#LayoutIndicator">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice:checked /template/ Ellipse#LayoutDot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice:focus-visible">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushFocus}" />
+        </Style>
+        <Style Selector="RadioButton.layout-choice:disabled">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+        <Style Selector="RadioButton.compact :is(Control).expanded-preview">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="RadioButton.expanded StackPanel.compact-preview">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.preview-card">
+            <Setter Property="ColumnSpacing" Value="5" />
+        </Style>
+        <Style Selector="Border.preview-logo">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+        </Style>
+        <Style Selector="TextBlock.preview-issuer">
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+        <Style Selector="RadioButton.compact controls|SymbolIcon.preview-favorite">
+            <Setter Property="Grid.Column" Value="2" />
+        </Style>
+        <Style Selector="RadioButton.expanded controls|SymbolIcon.preview-favorite">
+            <Setter Property="Grid.Column" Value="4" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+        <Style Selector="RadioButton.compact Border.preview-code">
+            <Setter Property="Grid.Column" Value="4" />
+            <Setter Property="Padding" Value="0,4,6,4" />
+        </Style>
+        <Style Selector="RadioButton.expanded Border.preview-code">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="5" />
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+        <Style Selector="RadioButton.compact StackPanel.preview-next">
+            <Setter Property="Grid.Row" Value="1" />
+        </Style>
+        <Style Selector="RadioButton.expanded StackPanel.preview-next">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="RadioButton.compact TextBlock.preview-token">
+            <Setter Property="FontSize" Value="20" />
+        </Style>
+        <Style Selector="RadioButton.expanded TextBlock.preview-token">
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+        <ContainerQuery Name="MobileShell" Query="max-width:340">
+            <Style Selector="RadioButton.compact Grid.preview-card">
+                <Setter Property="ColumnSpacing" Value="2" />
+            </Style>
+            <Style Selector="RadioButton.compact Border.preview-logo">
+                <Setter Property="Width" Value="28" />
+                <Setter Property="Height" Value="28" />
+            </Style>
+            <Style Selector="RadioButton.compact TextBlock.preview-token">
+                <Setter Property="FontSize" Value="16" />
+            </Style>
+            <Style Selector="RadioButton.compact controls|SymbolIcon.preview-favorite">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="RadioButton.compact TextBlock.preview-issuer">
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+        </ContainerQuery>
         <Style Selector="Border#MobileAppHeader">
             <Setter Property="Padding" Value="20,14" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
@@ -72,6 +216,12 @@
             <Setter Property="Margin" Value="20,0" />
         </Style>
         <ContainerQuery Name="MobileShell" Query="max-width:380">
+            <Style Selector="RadioButton.layout-choice">
+                <Setter Property="Padding" Value="6,10" />
+            </Style>
+            <Style Selector="RadioButton.compact TextBlock.preview-token">
+                <Setter Property="FontSize" Value="18" />
+            </Style>
             <Style Selector="Border#MobileAppHeader">
                 <Setter Property="Padding" Value="12,10" />
             </Style>
@@ -1212,17 +1362,19 @@
                                             Background="{DynamicResource BrushBorder}" />
                                         <StackPanel x:Name="AppearanceAccountLayoutSection" Spacing="8" IsVisible="{Binding CanChooseAccountLayout}">
                                             <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding AccountLayoutText}" />
-                                            <StackPanel Spacing="4">
-                                                <RadioButton
+                                            <StackPanel Spacing="12">
+                                                <RadioButton Classes="layout-choice expanded"
                                                     GroupName="AppearanceAccountLayout"
                                                     Command="{Binding SelectExpandedAccountLayoutCommand}"
-                                                    Content="{Binding ExpandedAccountLayoutText}"
+                                                    automation:AutomationProperties.Name="{Binding ExpandedAccountLayoutText}"
+                                                    Content="{Binding}" ContentTemplate="{StaticResource AccountLayoutPreview}"
                                                     IsChecked="{Binding UseExpandedAccountLayout, Mode=OneWay}"
                                                     VerticalContentAlignment="Center" />
-                                                <RadioButton
+                                                <RadioButton Classes="layout-choice compact"
                                                     GroupName="AppearanceAccountLayout"
                                                     Command="{Binding SelectCompactAccountLayoutCommand}"
-                                                    Content="{Binding CompactAccountLayoutText}"
+                                                    automation:AutomationProperties.Name="{Binding CompactAccountLayoutText}"
+                                                    Content="{Binding}" ContentTemplate="{StaticResource AccountLayoutPreview}"
                                                     IsChecked="{Binding UseCompactAccountLayout, Mode=OneWay}"
                                                     VerticalContentAlignment="Center" />
                                             </StackPanel>
@@ -1495,9 +1647,10 @@
                                                         GroupName="UnlockMethod"
                                                         Click="HighlightUnlockMethodConfirmation"
                                                         Command="{Binding BeginBiometricEnrollmentCommand}"
-                                                        Content="{Binding UnlockWithBiometricsText}"
                                                         IsChecked="{Binding IsBiometricUnlockSelected, Mode=OneWay}"
-                                                        IsEnabled="{Binding IsBiometricUnlockOptionEnabled}" />
+                                                        IsEnabled="{Binding IsBiometricUnlockOptionEnabled}">
+                                                        <TextBlock Text="{Binding UnlockWithBiometricsText}" TextWrapping="Wrap" />
+                                                    </RadioButton>
                                                     <TextBlock
                                                         Margin="28,0,0,4"
                                                         Foreground="{DynamicResource BrushTextSecondary}"
@@ -1508,9 +1661,10 @@
                                                         GroupName="UnlockMethod"
                                                         Click="HighlightUnlockMethodConfirmation"
                                                         Command="{Binding BeginDeviceCredentialEnrollmentCommand}"
-                                                        Content="{Binding UnlockWithDevicePinText}"
                                                         IsChecked="{Binding IsDeviceCredentialUnlockSelected, Mode=OneWay}"
-                                                        IsEnabled="{Binding IsDeviceCredentialUnlockOptionEnabled}" />
+                                                        IsEnabled="{Binding IsDeviceCredentialUnlockOptionEnabled}">
+                                                        <TextBlock Text="{Binding UnlockWithDevicePinText}" TextWrapping="Wrap" />
+                                                    </RadioButton>
                                                     <TextBlock
                                                         Margin="28,0,0,4"
                                                         Foreground="{DynamicResource BrushTextSecondary}"
@@ -1521,8 +1675,9 @@
                                                         GroupName="UnlockMethod"
                                                         Click="HighlightUnlockMethodConfirmation"
                                                         Command="{Binding SelectPasswordUnlockCommand}"
-                                                        Content="{Binding UnlockWithPasswordText}"
-                                                        IsChecked="{Binding IsPasswordUnlockSelected, Mode=OneWay}" />
+                                                        IsChecked="{Binding IsPasswordUnlockSelected, Mode=OneWay}">
+                                                        <TextBlock Text="{Binding UnlockWithPasswordText}" TextWrapping="Wrap" />
+                                                    </RadioButton>
                                                 </StackPanel>
                                                 <StackPanel
                                                     x:Name="UnlockMethodConfirmationPanel"
@@ -2649,11 +2804,11 @@
                                     <controls:ValidationMessage Severity="Error" Text="{Binding ImportBackupPasswordError}" />
                                 </StackPanel>
                             </ScrollViewer>
-                            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
-                                <Button Classes="wide secondary" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding CancelImportBackupUnlockCommand}">
+                            <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <Button Classes="wide secondary" Padding="8,10" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding CancelImportBackupUnlockCommand}">
                                     <TextBlock Text="{Binding CancelText}" TextWrapping="Wrap" TextAlignment="Center" />
                                 </Button>
-                                <Button Grid.Column="1" Classes="wide primary" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding UnlockImportBackupCommand}">
+                                <Button Grid.Column="1" Classes="wide primary" Padding="8,10" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding UnlockImportBackupCommand}">
                                     <TextBlock Text="{Binding ImportBackupUnlockText}" TextWrapping="Wrap" TextAlignment="Center" />
                                 </Button>
                             </Grid>
