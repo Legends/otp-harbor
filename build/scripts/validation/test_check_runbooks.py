@@ -22,7 +22,10 @@ class RunbookValidationTests(unittest.TestCase):
                 "[Example only](missing.md)\n"
                 "./build.ps1 -Platform Windows\n"
                 "./run.ps1 -Platform Windows\n"
-                "~~~\n",
+                "dotnet test tests/OtpHarbor.Tests/OtpHarbor.Tests.csproj\n"
+                "~~~\n"
+                "[Wrong case](Reference.md)\n"
+                ".\\Build.ps1 -Platform Windows\n",
                 encoding="utf-8",
             )
             with patch.object(check_runbooks, "ROOT", root):
@@ -30,4 +33,7 @@ class RunbookValidationTests(unittest.TestCase):
                     (2, "missing Markdown anchor reference.md#missing"),
                     (3, "invalid local link missing.md"),
                     (8, "invalid repository command path run.ps1"),
+                    (9, "invalid repository command path tests/OtpHarbor.Tests/OtpHarbor.Tests.csproj"),
+                    (11, "invalid local link Reference.md"),
+                    (12, "invalid repository command path Build.ps1"),
                 ])

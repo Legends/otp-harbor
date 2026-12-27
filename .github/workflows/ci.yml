@@ -37,8 +37,11 @@ jobs:
       - run: python3 build/scripts/validation/check_version_consistency.py --verify-sdk
       - name: Validate operations runbooks and generated script catalog
         run: |
+          python3 -m unittest discover -s build/scripts/validation -p test_check_runbooks.py
           python3 build/scripts/validation/check_runbooks.py
           pwsh -NoProfile -File tools/documentation/Get-PowerShellScriptCatalog.ps1 -Check
+      - name: Validate local developer command contracts
+        run: pwsh -NoProfile -NonInteractive -File build/scripts/validation/Test-LocalDeveloperCommands.ps1
       - id: scope
         if: github.event_name == 'pull_request'
         shell: bash

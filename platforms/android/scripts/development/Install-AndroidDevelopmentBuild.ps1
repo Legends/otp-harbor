@@ -5,7 +5,7 @@ Builds when needed and deploys the OTP Harbor Android development APK to a speci
 .DESCRIPTION
 Locates adb, discovers the previously used phone through its stable ro.serialno value,
 prefers its direct USB transport when available, and fingerprints the Android build inputs. The normal path builds
-an incremental signed Debug APK only for the connected device ABI. CleanBuild retains
+or reuses a signed Debug APK only for the connected device ABI. CleanBuild retains
 the non-incremental universal-package verification path, while FastDeploy uses the
 .NET for Android Install target and external Debug assemblies. The script preserves
 app data and relaunches the main activity for device testing. When wireless ADB is
@@ -29,6 +29,12 @@ prompts only for the information required by that state.
 
 .EXAMPLE
 .\platforms/android/scripts/development\Install-AndroidDevelopmentBuild.ps1 -FastDeploy
+
+.EXAMPLE
+.\platforms/android/scripts/development\Install-AndroidDevelopmentBuild.ps1 -Emulator -EmulatorSerial emulator-5554
+
+.EXAMPLE
+.\platforms/android/scripts/development\Install-AndroidDevelopmentBuild.ps1 -Phone -PhoneSerial "192.168.1.13:43101"
 #>
 [CmdletBinding(DefaultParameterSetName = 'Endpoint')]
 param(
@@ -50,6 +56,13 @@ param(
     [Parameter(ParameterSetName = 'Emulator')]
     [ValidatePattern('^emulator-[0-9]+$')]
     [string]$EmulatorSerial,
+
+    [Parameter(Mandatory, ParameterSetName = 'Phone')]
+    [switch]$Phone,
+
+    [Parameter(ParameterSetName = 'Phone')]
+    [ValidateNotNullOrEmpty()]
+    [string]$PhoneSerial,
 
     [Parameter()]
     [switch]$ForceBuild,
@@ -74,10 +87,6 @@ if ($ForceBuild -and $FastDeploy) {
 . (Join-Path $PSScriptRoot '../../../../testing/scripts/common/Testing.Common.ps1')
 $repositoryRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
 $projectPath = Join-Path $repositoryRoot 'src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj'
-[xml]$buildProperties = Get-Content (Join-Path $repositoryRoot 'Directory.Build.props') -Raw
-$framework = $buildProperties.Project.PropertyGroup.OtpHarborAndroidTargetFramework.Replace(
-    '$(OtpHarborTargetFramework)', $buildProperties.Project.PropertyGroup.OtpHarborTargetFramework)
-$debugOutputRoot = Join-Path $repositoryRoot "src/ui/OtpHarbor.UI.Avalonia.Android/bin/Debug/$framework"
 $packageName = 'io.github.legends.otpharbor.debug'
 $deviceWasSupplied = $PSBoundParameters.ContainsKey('Device')
 if ($deviceWasSupplied) {
@@ -296,34 +305,6 @@ function Get-AndroidApkAbis([string]$Path) {
     }
 }
 
-function Resolve-CachedAndroidApk([object]$State, [string]$OutputRoot) {
-    if ($null -eq $State -or
-        $State.PSObject.Properties.Name -notcontains 'ApkRelativePath') {
-        return $null
-    }
-
-    $relativePath = [string]$State.ApkRelativePath
-    if ([string]::IsNullOrWhiteSpace($relativePath) -or [IO.Path]::IsPathRooted($relativePath)) {
-        return $null
-    }
-
-    $candidate = [IO.Path]::GetFullPath((Join-Path $OutputRoot $relativePath))
-    $relativeToRoot = [IO.Path]::GetRelativePath($OutputRoot, $candidate)
-    if ($relativeToRoot.StartsWith('..', [StringComparison]::Ordinal) -or
-        [IO.Path]::IsPathRooted($relativeToRoot) -or
-        [IO.Path]::GetExtension($candidate) -cne '.apk' -or
-        -not (Test-Path -LiteralPath $candidate -PathType Leaf)) {
-        return $null
-    }
-
-    $candidate
-}
-
-function Get-AndroidBuildInputFingerprint {
-    Get-OtpHarborBuildFingerprint -RepositoryRoot $repositoryRoot `
-        -CommandArguments @('Android-development', $projectPath, $runtimeIdentifier, [string]$CleanBuild, [string]$FastDeploy)
-}
-
 & $adbPath start-server
 if ($LASTEXITCODE -ne 0) {
     throw 'Starting the ADB server failed.'
@@ -331,7 +312,6 @@ if ($LASTEXITCODE -ne 0) {
 
 $deviceCacheDirectory = Join-Path $env:LOCALAPPDATA 'OTP Harbor\Development'
 $deviceSerialCachePath = Join-Path $deviceCacheDirectory 'android-device-serial.txt'
-$buildStatePath = Join-Path $deviceCacheDirectory 'android-development-build-state.json'
 $physicalSerial = $null
 if ($PSCmdlet.ParameterSetName -eq 'Emulator') {
     if (-not $Emulator) { throw 'Use -Emulator to select an emulator.' }
@@ -343,7 +323,15 @@ if ($PSCmdlet.ParameterSetName -eq 'Emulator') {
         throw 'Start one authorized Android emulator or select it with -EmulatorSerial.'
     }
     $device = $emulators[0]
-    $buildStatePath = Join-Path $deviceCacheDirectory 'android-emulator-build-state.json'
+}
+elseif ($PSCmdlet.ParameterSetName -eq 'Phone') {
+    if (-not $Phone) { throw 'Use -Phone to select a phone.' }
+    $phones = @(Get-AuthorizedAndroidDevices | Where-Object { $_ -cnotmatch '^emulator-[0-9]+$' })
+    if ($PhoneSerial) { $phones = @($phones | Where-Object { $_ -ceq $PhoneSerial }) }
+    if ($phones.Count -ne 1) {
+        throw 'Connect and authorize one phone, or select an authorized transport with -PhoneSerial.'
+    }
+    $device = $phones[0]
 }
 elseif ($deviceWasSupplied) {
     $device = Connect-AndroidEndpoint $device
@@ -359,7 +347,7 @@ else {
         & $adbPath connect $endpoint *> $null
     }
 
-    $deviceRecords = @(Get-AuthorizedAndroidDevices | ForEach-Object {
+    $deviceRecords = @(Get-AuthorizedAndroidDevices | Where-Object { $_ -cnotmatch '^emulator-[0-9]+$' } | ForEach-Object {
         $candidateSerial = Get-AndroidPhysicalSerial $_
         if (-not [string]::IsNullOrWhiteSpace($candidateSerial)) {
             [pscustomobject]@{
@@ -376,7 +364,7 @@ else {
             'Enter the current IP:port from the main Android Wireless debugging screen'
         $device = Connect-AndroidEndpoint $device
         $mdnsEndpoints = @($device)
-        $deviceRecords = @(Get-AuthorizedAndroidDevices | ForEach-Object {
+        $deviceRecords = @(Get-AuthorizedAndroidDevices | Where-Object { $_ -cnotmatch '^emulator-[0-9]+$' } | ForEach-Object {
             $candidateSerial = Get-AndroidPhysicalSerial $_
             if (-not [string]::IsNullOrWhiteSpace($candidateSerial)) {
                 [pscustomobject]@{
@@ -427,8 +415,10 @@ else {
     Write-Host "Discovered device: $device (serial: $physicalSerial)"
 }
 
-New-Item -ItemType Directory -Path $deviceCacheDirectory -Force | Out-Null
-if ($physicalSerial) { [IO.File]::WriteAllText($deviceSerialCachePath, $physicalSerial) }
+if ($physicalSerial) {
+    New-Item -ItemType Directory -Path $deviceCacheDirectory -Force | Out-Null
+    [IO.File]::WriteAllText($deviceSerialCachePath, $physicalSerial)
+}
 
 $deviceAbi = Get-AndroidDeviceAbi $device
 $runtimeIdentifier = & (Join-Path $PSScriptRoot 'Get-AndroidRuntimeIdentifier.ps1') -Abi $deviceAbi
@@ -440,59 +430,8 @@ Write-Host "Target ABI: $deviceAbi ($runtimeIdentifier)"
 # RID-specific convenience builds must not rewrite the repository's canonical,
 # RID-neutral lock files used by CI. Each project gets an ignored local lock path.
 $isolatedNuGetLockFilePath = '$(MSBuildProjectDirectory)/obj/otp-harbor-local-runtime.lock.json'
-
-$inputFingerprint = Get-AndroidBuildInputFingerprint
-$cachedBuildState = $null
-if (Test-Path -LiteralPath $buildStatePath -PathType Leaf) {
-    try {
-        $cachedBuildState = [IO.File]::ReadAllText($buildStatePath) | ConvertFrom-Json
-    }
-    catch {
-        Write-Verbose "Ignoring invalid Android build state: $($_.Exception.Message)"
-    }
-}
-$cachedInputFingerprint = if ($null -ne $cachedBuildState -and
-    $cachedBuildState.PSObject.Properties.Name -contains 'InputFingerprint') {
-    [string]$cachedBuildState.InputFingerprint
-}
-else {
-    $null
-}
-$cachedBuildMode = if ($null -ne $cachedBuildState -and
-    $cachedBuildState.PSObject.Properties.Name -contains 'BuildMode') {
-    [string]$cachedBuildState.BuildMode
-}
-else {
-    $null
-}
-$cachedRuntimeIdentifier = if ($null -ne $cachedBuildState -and
-    $cachedBuildState.PSObject.Properties.Name -contains 'RuntimeIdentifier') {
-    [string]$cachedBuildState.RuntimeIdentifier
-}
-else {
-    $null
-}
-$cachedApkHash = if ($null -ne $cachedBuildState -and
-    $cachedBuildState.PSObject.Properties.Name -contains 'ApkSha256') {
-    [string]$cachedBuildState.ApkSha256
-}
-else {
-    $null
-}
-$apkPath = Resolve-CachedAndroidApk $cachedBuildState $debugOutputRoot
-$existingApkHash = if ($null -ne $apkPath -and
-    (Test-Path -LiteralPath $apkPath -PathType Leaf)) {
-    (Get-FileHash -LiteralPath $apkPath -Algorithm SHA256).Hash
-}
-else {
-    $null
-}
-$canReuseApk = -not $ForceBuild -and -not $CleanBuild -and -not $FastDeploy -and
-    $cachedInputFingerprint -ceq $inputFingerprint -and
-    $cachedBuildMode -ceq 'IncrementalDeviceApk' -and
-    $cachedRuntimeIdentifier -ceq $runtimeIdentifier -and
-    $cachedApkHash -ceq $existingApkHash -and
-    -not [string]::IsNullOrWhiteSpace($existingApkHash)
+$restoreArguments = @("-p:NuGetLockFilePath=$isolatedNuGetLockFilePath",
+    "-p:RestoreConfigFile=$(Join-Path $repositoryRoot 'NuGet.config')")
 
 if ($FastDeploy) {
     Write-Host "Fast-deploying the $deviceAbi Debug build to $device..."
@@ -503,99 +442,48 @@ if ($FastDeploy) {
         '--target:Install',
         '--maxcpucount',
         '--runtime', $runtimeIdentifier,
-        "-p:NuGetLockFilePath=$isolatedNuGetLockFilePath",
         "-p:Device=$device",
-        '-p:EmbedAssembliesIntoApk=false')
+        '-p:EmbedAssembliesIntoApk=false') + $restoreArguments
     & dotnet @fastDeployArguments
     if ($LASTEXITCODE -ne 0) {
         throw 'Fast deployment failed. Retry without FastDeploy to install a standalone Debug APK.'
     }
 }
-elseif ($canReuseApk) {
-    Write-Host 'Android build inputs are unchanged; skipping the build.'
-}
 else {
-    $buildArguments = @(
-        'build',
-        $projectPath,
-        '--configuration', 'Debug',
-        '--target:SignAndroidPackage',
-        '--maxcpucount',
-        "-p:NuGetLockFilePath=$isolatedNuGetLockFilePath")
+    $expectedAbis = @($deviceAbi)
+    $projectProperties = @('-p:Configuration=Debug')
+    $buildOptions = @('--no-incremental')
     if ($CleanBuild) {
-        Write-Host 'Creating a clean universal Debug APK...'
-        $buildArguments += @(
-            '--no-incremental',
-            '-nr:false',
-            '-p:UseSharedCompilation=false')
+        $expectedAbis = @('arm64-v8a', 'x86_64')
+        $buildOptions += '-nr:false', '-p:UseSharedCompilation=false'
+    } else {
+        $projectProperties += "-p:RuntimeIdentifier=$runtimeIdentifier"
     }
-    else {
-        Write-Host "Creating an incremental $deviceAbi Debug APK..."
-        $buildArguments += @('--runtime', $runtimeIdentifier)
+    $target = (& dotnet msbuild $projectPath @projectProperties -getProperty:TargetPath | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not [IO.Path]::IsPathRooted($target)) {
+        throw 'Cannot resolve the Android Debug build output.'
     }
+    $apkPath = Join-Path (Split-Path -Parent $target) "$packageName-Signed.apk"
+    $buildArguments = @('build', $projectPath, '--target:SignAndroidPackage', '--maxcpucount') +
+        $projectProperties + $buildOptions + $restoreArguments
 
-    & dotnet @buildArguments
-    if ($LASTEXITCODE -ne 0) {
-        throw 'The signed Android development package build failed.'
-    }
-
-    $signedApks = @(Get-ChildItem -LiteralPath $debugOutputRoot `
-        -Filter "$packageName-Signed.apk" -File -Recurse -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTimeUtc -Descending)
-    $matchingApks = @($signedApks | Where-Object {
-        $apkAbis = @(Get-AndroidApkAbis $_.FullName)
-        if ($CleanBuild) {
-            $apkAbis -contains 'arm64-v8a' -and $apkAbis -contains 'x86_64'
+    Invoke-OtpHarborCachedBuild -RepositoryRoot $repositoryRoot -CacheName 'Android Debug deployment' `
+        -CommandArguments $buildArguments -OutputPaths @($apkPath) -Force:($ForceBuild -or $CleanBuild) `
+        -OnOutputsReady {
+            $apkAbis = @(Get-AndroidApkAbis $apkPath)
+            if ($apkAbis.Count -ne $expectedAbis.Count -or
+                (Compare-Object -ReferenceObject $expectedAbis -DifferenceObject $apkAbis -CaseSensitive)) {
+                throw "APK $apkPath does not contain the expected Android ABIs: $($expectedAbis -join ', ')."
+            }
+            $deviceState = (& $adbPath -s $device get-state 2>&1 | Out-String).Trim()
+            if ($LASTEXITCODE -ne 0 -or $deviceState -cne 'device') {
+                throw "Android device $device is not connected and authorized (state: '$deviceState')."
+            }
+            Write-Host "Installing on ${device}: $apkPath"
+            Write-Host "SHA-256: $((Get-FileHash -LiteralPath $apkPath -Algorithm SHA256).Hash)"
+            & $adbPath -s $device install --no-incremental -r $apkPath
+            if ($LASTEXITCODE -ne 0) { throw 'Installing the Android development APK failed.' }
         }
-        else {
-            $apkAbis.Count -eq 1 -and $apkAbis[0] -ceq $deviceAbi
-        }
-    })
-    if ($matchingApks.Count -eq 0) {
-        $expectedPackage = if ($CleanBuild) {
-            'a universal arm64-v8a/x86_64 package'
-        }
-        else {
-            "a single-ABI $deviceAbi package"
-        }
-        throw "The build did not produce $expectedPackage below $debugOutputRoot."
-    }
-    $apkPath = $matchingApks[0].FullName
-
-    $buildMode = if ($CleanBuild) { 'CleanUniversalApk' } else { 'IncrementalDeviceApk' }
-
-    $buildState = [ordered]@{
-        InputFingerprint = $inputFingerprint
-        BuildMode = $buildMode
-        RuntimeIdentifier = if ($CleanBuild) { '' } else { $runtimeIdentifier }
-        DeviceAbi = if ($CleanBuild) { 'universal' } else { $deviceAbi }
-        ApkRelativePath = [IO.Path]::GetRelativePath($debugOutputRoot, $apkPath)
-        ApkSha256 = (Get-FileHash -LiteralPath $apkPath -Algorithm SHA256).Hash
-        BuiltAtUtc = [DateTime]::UtcNow.ToString('O')
-    }
-    [IO.File]::WriteAllText(
-        $buildStatePath,
-        ($buildState | ConvertTo-Json))
-}
-
-Write-Host "Device: $device"
-
-$deviceState = (& $adbPath -s $device get-state 2>&1 | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $deviceState -ne 'device') {
-    throw "Android device $device is not connected and authorized (state: '$deviceState')."
-}
-
-if (-not $FastDeploy) {
-    $apk = Get-Item -LiteralPath $apkPath
-    $apkHash = (Get-FileHash -LiteralPath $apkPath -Algorithm SHA256).Hash
-    Write-Host "Installing: $($apk.FullName)"
-    Write-Host "Timestamp: $($apk.LastWriteTime.ToString('O'))"
-    Write-Host "SHA-256: $apkHash"
-
-    & $adbPath -s $device install --no-incremental -r $apkPath
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Installing the Android development APK failed.'
-    }
 }
 
 & $adbPath -s $device shell am force-stop $packageName

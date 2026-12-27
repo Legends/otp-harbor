@@ -2,9 +2,9 @@
 
 ## Handoff for the next agent
 
-**Status:** The repository moves are committed on the local `refactor/repository-layout` branch. Cross-platform acceptance is in progress.
+**Status:** The moves are committed and the developer entry points are under validation on `handoff/otp-harbor-20261227`, the continuation of `refactor/repository-layout`.
 
-Start in `E:\Repos\OTP-Harbor`. Read `AGENTS.md` and the local handoff at `.codex/tasks/repository-layout-migration.md`. The TSV beside it maps the original tracked files to their destinations. Check Git status and the latest commit before editing. PR #139 merged separately and is included in the refactor branch.
+Start at the repository root. Read `AGENTS.md`, the [layout](../REPOSITORY_LAYOUT.md), the [operations runbook](../../../RUNBOOK.md) and the local acceptance ledger at `.codex/tasks/repository-layout-migration.md` when available. The tracked [script migration map](../../reference/SCRIPT_MIGRATION.tsv) records former script paths. Check the current Git revision against the ledger before editing. PR #139 merged separately and is already integrated.
 
 This document includes the supplied proposal so it can be used without access to the original ChatGPT conversation. The layouts and commands below are proposed targets. The repository assessment and timing estimates need confirmation during the inventory.
 
@@ -217,7 +217,7 @@ GitHub Actions should use the same local build and verification entry points whe
 
 ## 7. Standardized developer commands
 
-The following are proposed interfaces from `E:\Repos\OTP-Harbor`.
+The following are root developer interfaces. See the [build runbook](../../../build/RUNBOOK.md) for implemented combinations and host prerequisites.
 
 ```powershell
 .\build.ps1 -Platform Windows
@@ -547,4 +547,4 @@ OTP-Harbor/
 
 Treat the work as a structural refactoring. Keep framework migration, authentication redesign, a new build framework, project renaming, and feature development separate.
 
-The original review covered the public repository root, README, relevant security documentation, and F-Droid metadata requirements. It did not exhaustively verify nested paths or references. The next step is a complete recursive inventory and a precise file-by-file migration map.
+The initial review of the public repository, documentation and F-Droid requirements informed the subsequent recursive inventory and migration map. Use the local acceptance ledger to distinguish that completed work from the remaining environment checks.

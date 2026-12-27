@@ -14,7 +14,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$global:LASTEXITCODE = 0
 . (Join-Path $PSScriptRoot 'build/scripts/common/LocalBuild.Common.ps1')
+trap { exit (Write-OtpHarborLocalCommandFailure $_ $LASTEXITCODE) }
+
 $nativePlatform = Get-OtpHarborDesktopPlatform
 if ($Platform -notin 'All', 'Android', $nativePlatform) { throw "Run the $Platform tests on a $Platform host." }
 if ($Environment -eq 'AntiX' -and ($nativePlatform -ne 'Linux' -or $Platform -notin 'Linux', 'All' -or

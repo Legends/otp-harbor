@@ -162,13 +162,17 @@
   "platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1": {
     "notes": "Runs from a Windows build host and targets the selected Android device. It preserves app data and launches the debug app after installation.",
     "parameters": {
-      "Device": "Uses the previously used physical device when discoverable. Choose an ADB serial explicitly to use a different device."
+      "Device": "Wireless IPv4:port. With no selector, discovers the remembered phone and offers interactive recovery.",
+      "Emulator": "Selects one authorized emulator without prompts.",
+      "EmulatorSerial": "Selects an exact emulator serial when several are connected.",
+      "Phone": "Selects one already-authorized physical phone transport without prompts.",
+      "PhoneSerial": "Selects an exact authorized USB or wireless transport."
     },
     "example": "./platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1",
     "host": "Windows",
-    "environment": "Authorized phone over wireless ADB",
+    "environment": "Authorized ADB phone or emulator",
     "tools": "ADB and the pinned Android workload",
-    "remote": "Yes, installs on the selected phone",
+    "remote": "Yes, installs on the selected test device",
     "signing": "Development key only",
     "ci": "Requires a configured device"
   },
@@ -454,23 +458,54 @@
   },
   "build.ps1": {
     "category": "Build",
-    "example": "./build.ps1 -Platform Windows"
+    "example": "./build.ps1 -Platform Windows",
+    "host": "Native Windows, Linux or macOS for desktop, or an Android SDK build host",
+    "tools": "PowerShell 7, pinned .NET SDK and Android workload when applicable",
+    "ci": "Non-interactive with the pinned toolchain"
   },
   "run.ps1": {
     "category": "Development",
-    "example": "./run.ps1 -Platform Android -Environment Emulator -Device emulator-5554"
+    "example": "./run.ps1 -Platform Android -Environment Emulator -Device emulator-5554",
+    "host": "Native graphical desktop session, or Windows for Android",
+    "environment": "Native desktop, authorized emulator or authorized physical phone",
+    "remote": "Android only, installs and launches the Debug APK on the selected target",
+    "signing": "Android development key only",
+    "parameters": {
+      "Device": "An exact authorized ADB transport for the requested target type. Required when multiple matching transports exist."
+    }
   },
   "test.ps1": {
     "category": "Testing",
-    "example": "./test.ps1 -Platform All"
+    "example": "./test.ps1 -Platform All",
+    "host": "Native Windows, Linux or macOS",
+    "ci": "Non-interactive on supported hosts",
+    "parameters": {
+      "Platform": "All runs the host-supported suites. Android runs the Android headless subset.",
+      "Environment": "AntiX requires a native antiX Linux system."
+    }
   },
   "package.ps1": {
     "category": "Packaging",
-    "example": "./package.ps1 -Platform Linux -Format Deb"
+    "example": "./package.ps1 -Platform Linux -Format Deb",
+    "host": "Windows for MSIX and APK, Linux x64 for DEB/tar.gz, Linux or WSL for Flatpak",
+    "remote": "No",
+    "signing": "Android local test signing only. The diagnostic MSIX is unsigned.",
+    "parameters": {
+      "Format": "Windows Msix, Linux Deb/Tarball/Flatpak, or Android Apk.",
+      "Version": "Diagnostic version for DEB and tar.gz only.",
+      "Offline": "Flatpak only, using prepared caches."
+    }
   },
   "release.ps1": {
     "category": "Release",
-    "example": "./release.ps1 -Platform Android -Channel GitHub -WhatIf"
+    "example": "./release.ps1 -Platform Android -Channel GitHub -WhatIf",
+    "tools": "PowerShell 7, Python 3 and Git",
+    "remote": "No, reads only HEAD and local tags",
+    "signing": "No",
+    "parameters": {
+      "Channel": "Windows MicrosoftStore, Linux GitHub, or Android GitHub/FDroid.",
+      "WhatIf": "Required for the local preview. Production execution uses the protected workflow."
+    }
   },
   "build/scripts/common/LocalBuild.Common.ps1": {
     "helper": true

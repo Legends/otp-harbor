@@ -1,5 +1,6 @@
 """Check local Markdown links and repository command paths in operations runbooks."""
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -10,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 LINK = re.compile(r"\]\((<[^>]+>|[^()\s]+)\)")
 HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")
 COMMAND = re.compile(
-    r"(?<![\w/\\$])(?:\.[/\\])?((?:build|platforms|marketing|site|testing|tools|src)"
+    r"(?<![\w/\\$])(?:\.[/\\])?((?:build|platforms|marketing|site|testing|tests|tools|src)"
     r"[/\\][\w./\\-]+\.(?:ps1|py|sh|csproj))\b|(?<!\.)\.[/\\]([\w-]+\.ps1)\b"
 )
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
@@ -65,8 +66,8 @@ def check_document(path):
                 url = urlsplit(match[1].strip("<>"))
                 if url.scheme or url.netloc:
                     continue
-                target = path if not url.path else (path.parent / unquote(url.path)).resolve()
-                if not target.is_relative_to(ROOT) or not exists_with_case(target):
+                target = path if not url.path else Path(os.path.abspath(path.parent / unquote(url.path)))
+                if not target.resolve().is_relative_to(ROOT) or not exists_with_case(target):
                     yield number, f"invalid local link {match[1]}"
                     continue
                 if url.fragment and target.suffix.lower() == ".md":

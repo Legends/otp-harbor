@@ -8,39 +8,25 @@ param(
     [Parameter(Mandatory)][ValidateSet('Windows', 'Linux', 'Android')][string]$Platform,
     [Parameter(Mandatory)][ValidateSet('MicrosoftStore', 'GitHub', 'FDroid')][string]$Channel,
     [ValidatePattern('^(auto|(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))$')][string]$Version = 'auto',
-    [Parameter(Mandatory)][switch]$WhatIf
+    [switch]$WhatIf
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$global:LASTEXITCODE = 0
+. (Join-Path $PSScriptRoot 'build/scripts/common/LocalBuild.Common.ps1')
+trap { exit (Write-OtpHarborLocalCommandFailure $_ $LASTEXITCODE) }
+
 if (-not $WhatIf) { throw 'Use -WhatIf for the local release preview.' }
 $channelName = @{ MicrosoftStore = 'microsoft-store'; GitHub = 'github'; FDroid = 'project-fdroid' }[$Channel]
+$pythonNames = if ($IsWindows) { 'python', 'python3' } else { 'python3', 'python' }
+$python = Get-Command -Name $pythonNames -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $python) { throw 'Install Python 3 and add it to PATH to preview a release.' }
 
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    $preview = @'
-import json
-import subprocess
-import sys
-
-sys.path.insert(0, "build/scripts/release")
-from release_plan import PLATFORMS, resolve_version
-
-platform, channel, requested = sys.argv[1:]
-if channel not in PLATFORMS[platform]["channels"]:
-    raise SystemExit(f"{channel} is unavailable for {platform}.")
-source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-tags = subprocess.check_output(["git", "tag", "--list"], text=True).splitlines()
-version = resolve_version(requested, "android" if platform == "android" else "desktop", tags)
-print(json.dumps({
-    "sourceCommit": source,
-    "platform": platform,
-    "channel": channel,
-    "previewVersion": version,
-    "versionBasis": "local tags only",
-    "productionEligible": False,
-}, indent=2))
-'@
-    & python -c $preview $Platform.ToLowerInvariant() $channelName $Version
+    & $python.Source -I -B ./build/scripts/release/local_release_preview.py `
+        $Platform.ToLowerInvariant() $channelName $Version.ToLowerInvariant()
     if ($LASTEXITCODE -ne 0) { throw 'Release preview failed.' }
 }
 finally { Pop-Location }

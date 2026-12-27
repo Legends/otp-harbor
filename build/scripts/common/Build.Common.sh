@@ -2,9 +2,9 @@
 
 otp_harbor_input_hash() {
     local root="$1"; shift
-    local -a paths=("$root/build/scripts")
+    local -a paths=("$root/build")
     local path
-    for path in "$root"/tests "$root"/testing "$root"/platforms "$root"/src "$root"/*.props "$root"/*.targets "$root"/*.json "$root"/*.config \
+    for path in "$root"/tests "$root"/testing "$root"/platforms "$root"/src "$root"/*.props "$root"/*.targets "$root"/*.json "$root"/*.config "$root"/*.sln "$root"/*.slnx \
         "$root"/*.ps1 "$root"/*.sh "$root"/*.cmd "$root"/*.bat "$root"/*.py \
         "$root"/LICENSE.txt "$root"/LICENSING.md "$root"/THIRD_PARTY_NOTICES.md; do
         [[ ! -e "$path" ]] || paths+=("$path")

@@ -25,7 +25,9 @@ Use the [DEB and tar.gz procedure](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.m
 ./package.ps1 -Platform Linux -Format Flatpak
 ~~~
 
-The x64 DEB and tar.gz diagnostic modes use local version `1.0.0` by default, disable updates and retain both outputs in a fresh directory. The command prints the requested package path. Flatpak uses the native Linux builder or WSL from a Windows host.
+Run `-Format Deb` or `-Format Tarball` on Linux x64 with the pinned SDK, PowerShell 7, `tar`, and `dpkg-deb`. Both diagnostic modes use local version `1.0.0` by default, accept `-Version`, disable updates and retain both outputs in a fresh directory. The command prints the requested package path. `-Force` republishes the application before packaging.
+
+Flatpak uses the native Linux builder or the default WSL distribution from a Windows host. Use `-Offline` with prepared source and dependency caches, or `-Force` to bypass bundle reuse. Use the [Flatpak procedure](packaging/flatpak/README.md#local-validation) to select a WSL distribution or validate a historical tag.
 
 ## Distribution
 

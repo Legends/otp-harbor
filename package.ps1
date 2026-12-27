@@ -13,6 +13,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$global:LASTEXITCODE = 0
+. (Join-Path $PSScriptRoot 'build/scripts/common/LocalBuild.Common.ps1')
+trap { exit (Write-OtpHarborLocalCommandFailure $_ $LASTEXITCODE) }
+
 $formats = @{ Windows = 'Msix'; Linux = @('Deb', 'Tarball', 'Flatpak'); Android = 'Apk' }
 if ($Format -notin $formats[$Platform]) { throw "$Format is unavailable for $Platform." }
 if ($Offline -and $Format -ne 'Flatpak') { throw '-Offline applies to Flatpak.' }
@@ -27,6 +32,7 @@ Push-Location -LiteralPath $PSScriptRoot
 try {
     switch ($Format) {
         'Flatpak' {
+            if (-not ($IsWindows -or $IsLinux)) { throw 'Build the Flatpak on Linux or a Windows host with WSL.' }
             & ./platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.ps1 -Offline:$Offline -Rebuild:$Force
             return
         }
@@ -46,14 +52,29 @@ try {
     if (-not $IsLinux -or [Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'X64') {
         throw 'Build the DEB and portable tar.gz in a Linux x64 environment.'
     }
-    . (Join-Path $PSScriptRoot 'build/scripts/common/Build.Common.ps1')
     $project = 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
     $publish = Join-Path $PSScriptRoot "artifacts/linux/build/local/linux-x64/$Version"
     $output = Join-Path $PSScriptRoot "artifacts/linux/packages/local/$Version/$([Guid]::NewGuid().ToString('N'))"
     $command = @('publish', $project, '-c', 'Release', '-r', 'linux-x64', '--self-contained', 'true',
-        "-p:Version=$Version", "-p:RestoreConfigFile=$(Join-Path $PSScriptRoot 'NuGet.config')", '-o', $publish)
+        "-p:Version=$Version", "-p:RestoreConfigFile=$(Join-Path $PSScriptRoot 'NuGet.config')")
     Invoke-OtpHarborCachedBuild -RepositoryRoot $PSScriptRoot -CacheName "Local Linux packages $Version" `
-        -CommandArguments $command -OutputPaths @($publish, (Join-Path $publish 'TOTP.UI.Avalonia.Desktop')) -Force:$Force `
+        -CommandArguments ($command + @('-o', $publish)) `
+        -OutputPaths @($publish, (Join-Path $publish 'TOTP.UI.Avalonia.Desktop')) -Force:$Force `
+        -BuildAction {
+            # Use fresh intermediates and a fresh publish directory on cache misses.
+            $staging = "$publish.$([Guid]::NewGuid().ToString('N'))"
+            $stagedPublish = Join-Path $staging 'publish'
+            $publishArguments = $command + @('--artifacts-path', (Join-Path $staging 'compile'), '-o', $stagedPublish)
+            try {
+                & dotnet @publishArguments
+                if ($LASTEXITCODE -ne 0) { throw 'Linux application publish failed.' }
+                if (Test-Path -LiteralPath $publish) { Remove-Item -LiteralPath $publish -Recurse -Force }
+                Move-Item -LiteralPath $stagedPublish -Destination $publish
+            }
+            finally {
+                if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
+            }
+        } `
         -OnOutputsReady {
             $extension = if ($Format -eq 'Deb') { '.deb' } else { '.tar.gz' }
             & ./platforms/linux/scripts/packaging/Package-AvaloniaLinux.ps1 -PublishDirectory $publish `

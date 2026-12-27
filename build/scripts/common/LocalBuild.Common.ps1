@@ -11,6 +11,14 @@ function Get-OtpHarborDesktopPlatform {
     throw 'The current desktop host is unsupported.'
 }
 
+function Write-OtpHarborLocalCommandFailure {
+    param([Management.Automation.ErrorRecord]$Failure, [int]$NativeExitCode)
+
+    Write-Error -ErrorRecord $Failure -ErrorAction Continue
+    if ($NativeExitCode -ne 0) { return $NativeExitCode }
+    return 1
+}
+
 function Invoke-OtpHarborLocalBuild {
     param(
         [Parameter(Mandatory)][string]$RepositoryRoot,
@@ -27,7 +35,9 @@ function Invoke-OtpHarborLocalBuild {
         throw "Cannot resolve the build output for $Project."
     }
 
-    $command = @('build', $projectPath, '--configuration', $Configuration,
+    # A cache miss can mean stale or modified binaries. Recompile instead of
+    # accepting MSBuild's timestamp-based up-to-date checks for those outputs.
+    $command = @('build', $projectPath, '--configuration', $Configuration, '--no-incremental',
         "-p:RestoreConfigFile=$(Join-Path $RepositoryRoot 'NuGet.config')")
     $outputs = @($target, (Split-Path -Parent $target))
     if ($Android) {
@@ -41,11 +51,7 @@ function Invoke-OtpHarborLocalBuild {
         }
     }
 
-    $buildArguments = $command
-    if ($Clean) { $buildArguments += '--no-incremental' }
     $cacheName = "Local $Project $Configuration"
     Invoke-OtpHarborCachedBuild -RepositoryRoot $RepositoryRoot -CacheName $cacheName `
-        -CommandArguments $command -OutputPaths $outputs -Force:($Force -or $Clean) -BuildAction {
-            & dotnet @buildArguments
-        }
+        -CommandArguments $command -OutputPaths $outputs -Force:($Force -or $Clean)
 }

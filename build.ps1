@@ -12,7 +12,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$global:LASTEXITCODE = 0
 . (Join-Path $PSScriptRoot 'build/scripts/common/LocalBuild.Common.ps1')
+trap { exit (Write-OtpHarborLocalCommandFailure $_ $LASTEXITCODE) }
 
 $project = 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
 if ($Platform -eq 'Android') {

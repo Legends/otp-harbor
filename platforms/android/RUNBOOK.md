@@ -16,7 +16,7 @@ On the Windows build host, follow the [Debug deployment procedure](../../docs/te
 ./test.ps1 -Platform Android
 ~~~
 
-The emulator command installs the Debug APK on the named authorized emulator. Omit `-Device` when exactly one emulator is authorized. The test command runs the Android headless regression subset on the host.
+The emulator command installs and launches the Debug APK on the named authorized emulator. For a phone, use `-Environment Phone` and provide its ADB transport from `adb devices` with `-Device`. It accepts authorized USB and already-connected wireless transports. When exactly one authorized transport of the requested type is visible, `-Device` can be omitted. An absent, unauthorized or ambiguous target fails without a prompt. Use the wireless development helper linked above to pair or connect before retrying. The test command runs the Android headless regression subset on the host.
 
 ## Test environments
 

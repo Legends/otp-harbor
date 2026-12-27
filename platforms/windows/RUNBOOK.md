@@ -16,7 +16,7 @@ Use Windows native for desktop workflows and Windows Hello. For a Store update c
 
 ## Packaging
 
-Use `./package.ps1 -Platform Windows -Format Msix` for a local Store-format diagnostic MSIX in a fresh directory. See the [Windows testing procedure](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#windows) for prerequisites and package checks. Store installation tests use the Store-signed package.
+Use `./package.ps1 -Platform Windows -Format Msix` for a local unsigned Store-format diagnostic MSIX in a fresh directory. The packager reads the latest stable desktop version from GitHub and needs the Windows SDK packaging tools. See the [Windows testing procedure](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#windows) for package checks. Store installation tests use the Store-signed package.
 
 ## Distribution
 

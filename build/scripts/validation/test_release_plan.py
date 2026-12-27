@@ -1,5 +1,9 @@
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -10,6 +14,45 @@ spec.loader.exec_module(plan)
 
 
 class ReleasePlanTests(unittest.TestCase):
+    def test_local_preview_uses_independent_tags_and_leaves_checkout_untouched(self):
+        preview = ROOT / "build/scripts/release/local_release_preview.py"
+        with tempfile.TemporaryDirectory() as directory:
+            def git(*args):
+                return subprocess.check_output(["git", "-C", directory, *args], text=True).strip()
+
+            git("init", "--quiet")
+            git("-c", "user.name=Release Test", "-c", "user.email=release@example.test",
+                "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--quiet", "-m", "Fixture")
+            git("tag", "--no-sign", "v4.0.5")
+            git("tag", "--no-sign", "android-v3.0.7")
+            refs = git("show-ref")
+            for platform, channel, expected in (
+                ("android", "github", "3.0.8"), ("android", "project-fdroid", "3.0.8"),
+                ("windows", "microsoft-store", "4.0.6"), ("linux", "github", "4.0.6"),
+            ):
+                with self.subTest(platform=platform, channel=channel):
+                    result = subprocess.check_output(
+                        [sys.executable, "-I", "-B", preview, platform, channel, "auto"],
+                        cwd=directory, text=True,
+                    )
+                    payload = json.loads(result)
+                    self.assertEqual(expected, payload["previewVersion"])
+                    self.assertEqual(git("rev-parse", "HEAD"), payload["sourceCommit"])
+                    self.assertFalse(payload["productionEligible"])
+
+            for channel, version, diagnostic in (
+                ("microsoft-store", "auto", "unavailable"), ("github", "3.0.7", "occupied"),
+            ):
+                with self.subTest(channel=channel, version=version):
+                    result = subprocess.run(
+                        [sys.executable, "-I", "-B", preview, "android", channel, version],
+                        cwd=directory, capture_output=True, text=True,
+                    )
+                    self.assertEqual(2, result.returncode)
+                    self.assertIn(diagnostic, result.stderr)
+            self.assertEqual(refs, git("show-ref"))
+            self.assertEqual("", git("status", "--porcelain"))
+
     def make(self, **changes):
         args = dict(scope="all", desktop="auto", android="auto", mode="approval", store_action="prepare",
                     source="a" * 40, ref="refs/heads/master", occupied=["v3.9.9", "v3.10.0", "android-v3.0.6"],

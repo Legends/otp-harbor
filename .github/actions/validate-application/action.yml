@@ -96,6 +96,7 @@ runs:
         ./testing/scripts/validation/Test-TestingScriptLayout.ps1
         ./build/scripts/validation/Test-BuildReuse.ps1
         ./build/scripts/validation/Test-BuildScriptCoverage.ps1
+        ./build/scripts/validation/Test-LocalDeveloperCommands.ps1
 
     - name: Validate release planning, candidate integrity, and external recovery
       shell: pwsh

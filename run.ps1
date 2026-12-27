@@ -14,6 +14,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$global:LASTEXITCODE = 0
+. (Join-Path $PSScriptRoot 'build/scripts/common/LocalBuild.Common.ps1')
+trap { exit (Write-OtpHarborLocalCommandFailure $_ $LASTEXITCODE) }
+
 Push-Location -LiteralPath $PSScriptRoot
 try {
     if ($Platform -eq 'Android') {
@@ -25,13 +30,17 @@ try {
             $options.Emulator = $true
             if ($Device) { $options.EmulatorSerial = $Device }
         }
-        elseif ($Device) { $options.Device = $Device }
+        else {
+            $options.Phone = $true
+            if ($Device) { $options.PhoneSerial = $Device }
+        }
         & ./platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1 @options
         return
     }
 
     if ($Environment -ne 'Native' -or $Device) { throw 'Desktop launch uses the current native graphical session.' }
     & ./build.ps1 -Platform $Platform -Configuration $Configuration -Force:$Force -Clean:$Clean
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     $project = 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
     & dotnet run --project $project --configuration $Configuration --no-build --no-restore
     if ($LASTEXITCODE -ne 0) { throw 'The desktop application exited with an error.' }

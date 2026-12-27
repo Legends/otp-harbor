@@ -46,4 +46,10 @@ printf 'new file' > "$fixture/tests/OtpHarbor.Tests/Added.cs"
 build Debug; assert_count 10
 rm -- "$fixture/tests/OtpHarbor.Tests/Added.cs"
 build Debug; assert_count 11
+printf 'new solution' > "$fixture/OtpHarbor.sln"
+build Debug; assert_count 12
+printf 'new root command' > "$fixture/build.ps1"
+build Debug; assert_count 13
+printf 'new build settings' > "$fixture/build/Directory.Build.props"
+build Debug; assert_count 14
 printf 'PASS: Bash unchanged content, source/config/argument/SDK/output changes, failed builds and file additions/removals.\n'

@@ -33,6 +33,16 @@ Run commands from the repository root unless a procedure specifies another direc
 - [Flathub submission and local Flatpak](platforms/linux/distribution/flathub/RUNBOOK.md)
 - [Self-hosted F-Droid repository](platforms/android/distribution/fdroid/RUNBOOK.md)
 
+## Release preview
+
+With PowerShell 7, Python 3 and Git on `PATH`, run the preview from any development host.
+
+~~~powershell
+./release.ps1 -Platform Android -Channel GitHub -WhatIf
+~~~
+
+Supported pairs are Windows with `MicrosoftStore`, Linux with `GitHub`, and Android with `GitHub` or `FDroid`. The JSON reports HEAD, the selected channel and the next version based on local tags. Pass `-Version X.Y.Z` to check a specific stable version against those tags. An incompatible channel or occupied version exits with an error. For current version reservations, artifact verification and production authorization, use the [protected release workflow](docs/release/CONTINUOUS_DELIVERY.md#release-commands).
+
 ## Operational impact
 
 | Impact | Examples |
