@@ -12,8 +12,9 @@ import urllib.parse
 import urllib.request
 
 
-LOCK = re.compile(r"OtpHarbor\.[A-Za-z0-9.]+/packages(?:\.(?:store-win-x64|nativeaot))?\.lock\.json")
-PROJECT = re.compile(r"OtpHarbor\.[A-Za-z0-9.]+/OtpHarbor\.[A-Za-z0-9.]+\.csproj")
+PROJECT_DIRECTORY = r"(?:src/(?:shared|platforms|ui|components)|tests)/OtpHarbor\.[A-Za-z0-9.]+"
+LOCK = re.compile(PROJECT_DIRECTORY + r"/packages(?:\.(?:store-win-x64|nativeaot))?\.lock\.json")
+PROJECT = re.compile(PROJECT_DIRECTORY + r"/OtpHarbor\.[A-Za-z0-9.]+\.csproj")
 SDK_ARCHES = ("linux-x64", "linux-arm64")
 SDK_PINS = {f"scripts/shared/{rid}-sdk.sha512" for rid in SDK_ARCHES}
 BRANCH = re.compile(r"dependabot/(?:nuget|dotnet[-_]sdk)/[A-Za-z0-9._/-]+")

@@ -82,7 +82,7 @@ if files:
                 assert light.size==dark.size,f'{platform} theme capture dimensions differ'
 assert not manifest['generated'] or files,'Generated images lack source captures'
 source_hashes={item['sha256'] for item in manifest['captures']}
-app_icon=ROOT.parents[1]/'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
+app_icon=ROOT.parents[1]/'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
 source_hashes.add(hashlib.sha256(app_icon.read_bytes()).hexdigest())
 campaign_background=ROOT.parents[1]/'packaging/windows-store/assets/source/store-marketing-screenshot-background.png'
 source_hashes.add(hashlib.sha256(campaign_background.read_bytes()).hexdigest())
@@ -93,7 +93,7 @@ source_hashes.update(
 )
 android_background=ROOT.parents[1]/'packaging/android/marketing/source/android-marketing-background.png'
 source_hashes.add(hashlib.sha256(android_background.read_bytes()).hexdigest())
-onboarding_root=ROOT.parents[1]/'OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding'
+onboarding_root=ROOT.parents[1]/'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding'
 onboarding_art={
     'organize-accounts.png','icon-pack.png','move-accounts.png','add-account.png',
 }
@@ -218,7 +218,7 @@ for item in manifest['generated']:
             expected.paste(cleaned,(0,0),cleaned)
             assert output.crop((x,y,x+width,y+height)).convert('RGB').tobytes()==expected.tobytes(),f'App pixels changed in Store frame: {path}'
     if item['kind']=='store-app-tile-icon':
-        assert item['sourcePath']=='OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
+        assert item['sourcePath']=='src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
         with Image.open(path) as image:
             assert image.size==(300,300) and image.mode=='RGBA',f'Invalid Store app icon: {path}'
     if item['kind']=='android-store-website-campaign':
@@ -252,7 +252,7 @@ for item in manifest['generated']:
             assert output.tobytes()==expected.tobytes(),f'Android feature graphic is stale: {path}'
     if item['kind']=='android-store-high-resolution-icon':
         assert item['path']=='store/android/icon.png'
-        assert item['sourcePath']=='OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
+        assert item['sourcePath']=='src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
         assert item['sourceSha256']==[hashlib.sha256(app_icon.read_bytes()).hexdigest()]
         with Image.open(app_icon) as original, Image.open(path) as output:
             expected=original.convert('RGBA').resize((512,512),Image.Resampling.LANCZOS)

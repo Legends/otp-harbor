@@ -46,10 +46,10 @@ fi
 
 printf 'Starting OTP Harbor under WSL with Avalonia scale %s.\n' "$scale_factor"
 source "$repository_root/scripts/shared/Build.Common.sh"
-otp_harbor_build_for_run "$repository_root" 'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj' Debug \
+otp_harbor_build_for_run "$repository_root" 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj' Debug \
     "${restore_options[@]}" "$@"
 exec dotnet run \
-    --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
+    --project src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configuration Debug \
     --no-build \
     "$@"

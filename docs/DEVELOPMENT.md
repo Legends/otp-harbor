@@ -77,9 +77,9 @@ Package versions are defined by the project files and lock files. Update them on
 | `OtpHarbor.Updater` | Desktop updater/install support. |
 | `OtpHarbor.Tests`, `OtpHarbor.Tests.Avalonia.Headless`, `OtpHarbor.Tests.Unix` | Unit, regression, headless UI, integration, and Unix-specific tests. |
 
-Keep MVVM boundaries strict, keep security and persistence policy out of code-behind, and register desktop composition in `OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
+Keep MVVM boundaries strict, keep security and persistence policy out of code-behind, and register desktop composition in `src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
 
-All translated text is maintained in `OtpHarbor.Localization/Resources`; UI projects
+All translated text is maintained in `src/shared/OtpHarbor.Localization/Resources`; UI projects
 keep only presentation adapters. See [common localization](architecture/COMMON_LOCALIZATION.md)
 for adding keys/languages and [the duplication audit](architecture/DUPLICATION_AUDIT.md)
 for further shared-code opportunities.
@@ -117,7 +117,7 @@ dotnet build OtpHarbor.Android.sln -c Debug --no-restore
 Run the desktop application:
 
 ```powershell
-dotnet run --project .\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj
+dotnet run --project .\src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj
 ```
 
 Run the full desktop solution tests:

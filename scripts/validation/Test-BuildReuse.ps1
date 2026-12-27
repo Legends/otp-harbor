@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot '../shared/Build.Common.ps1')
 $testRoot = Join-Path ([IO.Path]::GetTempPath()) ('otp-harbor-build-reuse-' + [Guid]::NewGuid().ToString('N'))
-$source = Join-Path $testRoot 'OtpHarbor.Core/Source.cs'
+$source = Join-Path $testRoot 'src/shared/OtpHarbor.Core/Source.cs'
 $output = Join-Path $testRoot 'artifacts/output/App.dll'
 $external = Join-Path $testRoot 'external.props'
 $null = New-Item -ItemType Directory -Path (Split-Path $source), (Split-Path $output) -Force
@@ -75,7 +75,7 @@ try {
     $stamp = Get-ChildItem -LiteralPath (Join-Path $testRoot 'artifacts/build-cache') -Filter '*.json' | Select-Object -First 1
     [IO.File]::WriteAllText($stamp.FullName, 'invalid metadata')
     Invoke-FixtureBuild -Mode Debug; Assert-BuildCount 16
-    $localization = Join-Path $testRoot 'OtpHarbor.Localization/Resources/Mobile.resx'
+    $localization = Join-Path $testRoot 'src/shared/OtpHarbor.Localization/Resources/Mobile.resx'
     $null = New-Item -ItemType Directory -Path (Split-Path $localization) -Force
     [IO.File]::WriteAllText($localization, 'Changed localized build input')
     Invoke-FixtureBuild -Mode Debug; Assert-BuildCount 17

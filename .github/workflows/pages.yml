@@ -17,8 +17,8 @@ on:
       - 'packaging/windows-store/screenshots/**'
       - 'packaging/windows-store/public-version.json'
       - 'packaging/android/marketing/en-US/**'
-      - 'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
-      - 'OtpHarbor.UI.Avalonia.Desktop/appsettings.json'
+      - 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
+      - 'src/ui/OtpHarbor.UI.Avalonia.Desktop/appsettings.json'
       - 'scripts/release/shared/Select-PublishedUpdateFeed.ps1'
       - 'scripts/release/shared/Update-ReadmeReleases.py'
       - 'scripts/release/android/Build-FDroidRepository.py'
@@ -102,7 +102,7 @@ jobs:
           cp site/1b6f7ab9795743588fa8e24157ad1541.txt artifacts/website/
           cp artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png artifacts/website/assets/otp-harbor-totp-authenticator-windows.png
           cp packaging/android/marketing/en-US/*.png artifacts/website/assets/android/
-          cp OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png artifacts/website/assets/app-icon.png
+          cp src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png artifacts/website/assets/app-icon.png
           if [ -f artifacts/marketing/website/gallery.json ] && \
              python3 -c 'import json; from pathlib import Path; m=json.loads(Path("artifacts/marketing/manifest.json").read_text()); raise SystemExit(0 if m.get("publicationStatus")=="approved for website publication" else 1)'; then
             cp artifacts/marketing/website/gallery.json artifacts/website/assets/marketing/gallery.json

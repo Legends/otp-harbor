@@ -86,7 +86,7 @@ jobs:
             Directory.Packages.props
             **/*.csproj
             **/packages.lock.json
-            OtpHarbor.UI.Avalonia.Android/packages.nativeaot.lock.json
+            src/ui/OtpHarbor.UI.Avalonia.Android/packages.nativeaot.lock.json
             NuGet.config
 
       - name: Install Android workload
@@ -99,9 +99,9 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/validation/Test-AndroidToolchain.ps1
-          dotnet restore OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj --locked-mode --nologo --verbosity minimal --configfile NuGet.config -p:RuntimeIdentifier= -p:UseCurrentRuntimeIdentifier=false -p:EnableAndroidNativeAot=true -p:AndroidAotExperiment=false
+          dotnet restore src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj --locked-mode --nologo --verbosity minimal --configfile NuGet.config -p:RuntimeIdentifier= -p:UseCurrentRuntimeIdentifier=false -p:EnableAndroidNativeAot=true -p:AndroidAotExperiment=false
           if ($LASTEXITCODE -ne 0) { throw 'Android release restore failed.' }
-          python scripts/validation/dotnet_runtime_policy.py --android-assets OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
+          python scripts/validation/dotnet_runtime_policy.py --android-assets src/ui/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
 
       - name: Install NativeAOT compiler
         shell: pwsh

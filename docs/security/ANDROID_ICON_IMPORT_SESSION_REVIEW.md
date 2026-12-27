@@ -16,7 +16,7 @@ Date: 2026-11-01.
   authorization flow.
 - **T3 — DONE (automated):** All 230 focused tests pass. Debug Android build
   succeeds with zero warnings/errors, producing
-  `OtpHarbor.UI.Avalonia.Android/bin/Debug/net10.0-android/io.github.legends.otpharbor.debug-Signed.apk`.
+  `src/ui/OtpHarbor.UI.Avalonia.Android/bin/Debug/net10.0-android/io.github.legends.otpharbor.debug-Signed.apk`.
 - **Device UI acceptance — UNVERIFIED:** The changed APK has not been installed
   or exercised on the connected personal device. Automated view-layout/source
   checks do not establish actual Android file-picker or animation behavior.

@@ -74,8 +74,8 @@ $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1'))
-$desktopProject = Read-RepositoryFile 'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
-$androidProject = Read-RepositoryFile 'OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'
+$desktopProject = Read-RepositoryFile 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
+$androidProject = Read-RepositoryFile 'src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'
 
 foreach ($requiredText in @(
     'GPLv3-licensed, open-source',
@@ -125,7 +125,7 @@ foreach ($requiredFile in @('LICENSE.txt', 'LICENSING.md', 'THIRD_PARTY_NOTICES.
         throw "Desktop packages do not include the required legal file: $requiredFile"
     }
 
-    $androidDeclaration = "AndroidAsset Include=`"..\$requiredFile`" Link=`"$requiredFile`""
+    $androidDeclaration = 'AndroidAsset Include="$(OtpHarborRepositoryRoot){0}" Link="{0}"' -f $requiredFile
     if (-not $androidProject.Contains($androidDeclaration, [StringComparison]::Ordinal)) {
         throw "Android packages do not include the required legal file: $requiredFile"
     }

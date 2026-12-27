@@ -6,6 +6,8 @@
 /scripts/shared/resolve-linux-sdk.sh text eol=lf
 /scripts/shared/linux-x64-sdk.sha512 text eol=lf
 /scripts/shared/Build.Common.sh text eol=lf
+/scripts/shared/FlatpakSource.Common.sh text eol=lf
+/scripts/validation/Test-FlatpakSourceSnapshot.sh text eol=lf
 /scripts/testing/linux/run-avalonia-wsl.sh text eol=lf
 /scripts/testing/*.sh text eol=lf
 /scripts/testing/linux/New-OtpHarborLocalFlatpak.sh text eol=lf

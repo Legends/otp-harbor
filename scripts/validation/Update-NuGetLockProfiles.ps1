@@ -39,11 +39,11 @@ Push-Location $root
 try {
     Update-LockProfile 'Android development' @('OtpHarbor.Android.sln')
     Update-LockProfile 'Android release' @(
-        'OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj',
+        'src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj',
         '-p:RuntimeIdentifier=', '-p:UseCurrentRuntimeIdentifier=false',
         '-p:EnableAndroidNativeAot=true', '-p:AndroidAotExperiment=false')
     Update-LockProfile 'Windows Store' @(
-        'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj', '--runtime', 'win-x64',
+        'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj', '--runtime', 'win-x64',
         '-p:PublishReadyToRun=true', '-p:NuGetLockFilePath=packages.store-win-x64.lock.json')
 }
 finally { Pop-Location }

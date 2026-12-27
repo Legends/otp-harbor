@@ -14,7 +14,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or $toolchainSdk -ne $toolchainPolicy.version) { throw 'The active .NET SDK does not match global.json.' }
     $toolchainWorkload = (& dotnet workload --version).Trim()
     if ($LASTEXITCODE -ne 0 -or $toolchainWorkload -ne $toolchainWorkloadVersion) { throw "Install the validated workload set with: dotnet workload install android --version $toolchainWorkloadVersion" }
-    $toolchainAndroidVersion = (& dotnet msbuild OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj -nologo -getProperty:AndroidNETSdkVersion).Trim()
+    $toolchainAndroidVersion = (& dotnet msbuild src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj -nologo -getProperty:AndroidNETSdkVersion).Trim()
     if ($LASTEXITCODE -ne 0 -or $toolchainAndroidVersion -ne $androidToolchain.dotnetPack) {
         throw "The Android SDK must resolve to the pinned .NET pack $($androidToolchain.dotnetPack)."
     }

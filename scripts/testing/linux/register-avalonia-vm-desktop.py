@@ -36,7 +36,7 @@ def main(configuration, dotnet_root):
     if not framework:
         raise SystemExit("Cannot find the OTP Harbor target framework.")
 
-    output = repo / "OtpHarbor.UI.Avalonia.Desktop" / "bin" / configuration / framework
+    output = repo / "src/ui/OtpHarbor.UI.Avalonia.Desktop" / "bin" / configuration / framework
     app = output / "TOTP.UI.Avalonia.Desktop"
     if not app.is_file() or not os.access(app, os.X_OK):
         raise SystemExit(f"Build OTP Harbor before registering the VM desktop entry. Missing executable {app}")

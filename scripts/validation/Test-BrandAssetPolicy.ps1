@@ -27,13 +27,13 @@ function Read-RepositoryFile {
 
 $policy = Read-RepositoryFile 'docs/assets/BRAND_ICONS.md'
 $assetProvenance = Read-RepositoryFile 'docs/assets/ASSET_PROVENANCE.md'
-$brandService = Read-RepositoryFile 'OtpHarbor.Infrastructure/Services/SimpleIconsBrandIconPackService.cs'
-$iconArchive = Read-RepositoryFile 'OtpHarbor.Infrastructure/Icons/IconImportArchive.cs'
+$brandService = Read-RepositoryFile 'src/shared/OtpHarbor.Infrastructure/Services/SimpleIconsBrandIconPackService.cs'
+$iconArchive = Read-RepositoryFile 'src/shared/OtpHarbor.Infrastructure/Icons/IconImportArchive.cs'
 $iconImporterPaths = @(
-    'OtpHarbor.Infrastructure/Icons/OtpHarborIconPackImporter.cs'
+    'src/shared/OtpHarbor.Infrastructure/Icons/OtpHarborIconPackImporter.cs'
 )
 $iconImporters = ($iconImporterPaths | ForEach-Object { Read-RepositoryFile $_ }) -join "`n"
-$resolverDatabaseText = Read-RepositoryFile 'OtpHarbor.Infrastructure/Branding/issuer-resolver.v1.json'
+$resolverDatabaseText = Read-RepositoryFile 'src/shared/OtpHarbor.Infrastructure/Branding/issuer-resolver.v1.json'
 $iconPackContract = Read-RepositoryFile 'docs/security/ICON_PACK_IMPORT_CONTRACT.md'
 
 foreach ($requiredText in @(
@@ -83,8 +83,8 @@ $requiredDisclosureText = @(
     'Compatibility with an icon pack does not imply affiliation with, sponsorship by, or endorsement by its provider or any trademark owner.'
 )
 foreach ($disclosure in @(
-    @{ Path = 'OtpHarbor.Localization/Resources/Desktop.resx'; Key = 'BrandIconsHelp' },
-    @{ Path = 'OtpHarbor.Localization/Resources/Mobile.resx'; Key = 'BrandIconsDescription' }
+    @{ Path = 'src/shared/OtpHarbor.Localization/Resources/Desktop.resx'; Key = 'BrandIconsHelp' },
+    @{ Path = 'src/shared/OtpHarbor.Localization/Resources/Mobile.resx'; Key = 'BrandIconsDescription' }
 )) {
     [xml]$strings = Read-RepositoryFile $disclosure.Path
     $brandHelp = @($strings.root.data | Where-Object name -eq $disclosure.Key)
@@ -99,7 +99,7 @@ foreach ($disclosure in @(
     }
 }
 
-[xml]$desktopStrings = Read-RepositoryFile 'OtpHarbor.Localization/Resources/Desktop.resx'
+[xml]$desktopStrings = Read-RepositoryFile 'src/shared/OtpHarbor.Localization/Resources/Desktop.resx'
 $brandFormatHelp = @($desktopStrings.root.data | Where-Object name -eq 'BrandIconsFormatHelp')
 if ($brandFormatHelp.Count -ne 1) {
     throw 'The invariant BrandIconsFormatHelp disclosure is missing or duplicated.'
@@ -144,7 +144,7 @@ $approvedDesktopAssets = @(
     'Onboarding/security-dark.jpg',
     'Onboarding/security-light.jpg'
 )
-$desktopAssetsRoot = Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Desktop/Assets'
+$desktopAssetsRoot = Join-Path $repositoryRoot 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets'
 $actualDesktopAssets = @(Get-ChildItem -LiteralPath $desktopAssetsRoot -Recurse -File |
     ForEach-Object {
         [IO.Path]::GetRelativePath($desktopAssetsRoot, $_.FullName).Replace('\', '/')
@@ -165,7 +165,7 @@ $approvedAndroidDrawables = @(
     'import_review_switch_track.xml',
     'splash_screen.xml'
 )
-$androidDrawablesRoot = Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Android/Resources/drawable'
+$androidDrawablesRoot = Join-Path $repositoryRoot 'src/ui/OtpHarbor.UI.Avalonia.Android/Resources/drawable'
 $actualAndroidDrawables = @(Get-ChildItem -LiteralPath $androidDrawablesRoot -Recurse -File |
     ForEach-Object {
         [IO.Path]::GetRelativePath($androidDrawablesRoot, $_.FullName).Replace(

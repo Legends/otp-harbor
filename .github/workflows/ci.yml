@@ -41,7 +41,7 @@ jobs:
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD -- global.json Directory.Build.props Directory.Packages.props \
             packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'scripts/testing/linux/*Flatpak*.sh' \
-            OtpHarbor.UI.Avalonia.Desktop OtpHarbor.Platform.Linux OtpHarbor.Camera.OpenCv)
+            src/ui/OtpHarbor.UI.Avalonia.Desktop src/platforms/OtpHarbor.Platform.Linux src/components/OtpHarbor.Camera.OpenCv)
           if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
           # Use the policy from the base so this PR cannot change how it is classified.
           website_only=false

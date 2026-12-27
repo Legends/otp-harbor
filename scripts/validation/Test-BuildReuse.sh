@@ -9,8 +9,8 @@ cleanup() {
     esac
 }
 trap cleanup EXIT
-mkdir -p -- "$fixture/scripts" "$fixture/OtpHarbor.Core" "$fixture/artifacts/output"
-printf 'synthetic source' > "$fixture/OtpHarbor.Core/Source.cs"
+mkdir -p -- "$fixture/scripts" "$fixture/src/shared/OtpHarbor.Core" "$fixture/artifacts/output"
+printf 'synthetic source' > "$fixture/src/shared/OtpHarbor.Core/Source.cs"
 printf 'synthetic config' > "$fixture/global.json"
 reuse_sdk='10.0.404'
 dotnet() {
@@ -23,9 +23,9 @@ build() { otp_harbor_cached_build "$fixture" 'fixture' "$fixture/artifacts/outpu
 assert_count() { [[ "$(wc -l < "$fixture/calls" | tr -d ' ')" == "$1" ]] || { printf 'Unexpected compilation count.\n' >&2; exit 1; }; }
 build; assert_count 1
 build; assert_count 1
-touch -- "$fixture/OtpHarbor.Core/Source.cs"
+touch -- "$fixture/src/shared/OtpHarbor.Core/Source.cs"
 build; assert_count 1
-printf 'changed source' > "$fixture/OtpHarbor.Core/Source.cs"
+printf 'changed source' > "$fixture/src/shared/OtpHarbor.Core/Source.cs"
 build; assert_count 2
 printf 'changed config' > "$fixture/global.json"
 build; assert_count 3

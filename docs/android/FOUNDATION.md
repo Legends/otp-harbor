@@ -89,8 +89,8 @@ dotnet build .\OtpHarbor.Android.sln -c Debug --no-restore
 Or build the application project directly:
 
 ```powershell
-dotnet restore .\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj --locked-mode --configfile .\NuGet.config
-dotnet build .\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj -c Debug --no-restore
+dotnet restore .\src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj --locked-mode --configfile .\NuGet.config
+dotnet build .\src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj -c Debug --no-restore
 ```
 
 The repository pins the .NET SDK in `global.json` and commits the NuGet lock files used by the

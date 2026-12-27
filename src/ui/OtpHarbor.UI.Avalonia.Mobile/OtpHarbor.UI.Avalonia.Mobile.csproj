@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(OtpHarborTargetFramework)</TargetFramework>
+    <AssemblyName>TOTP.UI.Avalonia.Mobile</AssemblyName>
+    <RootNamespace>TOTP.Avalonia.Mobile</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\totp-sign-key.snk</AssemblyOriginatorKeyFile>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\OtpHarbor.Core.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Localization\OtpHarbor.Localization.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\ui\OtpHarbor.UI.Avalonia.Shared\OtpHarbor.UI.Avalonia.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\Onboarding\*.jpg" />
+    <AvaloniaResource Include="$(OtpHarborRepositoryRoot)src\ui\OtpHarbor.UI.Avalonia.Desktop\Assets\Icons\app-1024.png"
+                      Link="Assets\app-1024.png" />
+  </ItemGroup>
+
+</Project>

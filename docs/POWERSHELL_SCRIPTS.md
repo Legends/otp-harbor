@@ -1067,7 +1067,7 @@ Builds exact-size Partner Center marketing images from the reviewed abstract bac
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
 | `-BackgroundPath` | `string` | No | `'packaging/windows-store/assets/source/store-abstract-background.png'` |  |
-| `-IconPath` | `string` | No | `'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'` |  |
+| `-IconPath` | `string` | No | `'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'` |  |
 | `-OutputDirectory` | `string` | No | `'packaging/windows-store/assets'` |  |
 
 **Example**
@@ -1929,7 +1929,7 @@ export DOTNET_ROOT
 export PATH="$DOTNET_ROOT:$PATH"
 
 dotnet run \
-  --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
+  --project src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
   --configuration Release \
   --no-restore
 ```
@@ -1942,7 +1942,7 @@ dotnet run \
 cd /mnt/otp-harbor &&
   DOTNET_ROOT="$(bash scripts/shared/resolve-linux-sdk.sh)" &&
   export DOTNET_ROOT PATH="$DOTNET_ROOT:$PATH" &&
-  dotnet run --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
+  dotnet run --project src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configuration Release \
     --artifacts-path "$HOME/.cache/otp-harbor/vm-build"
 ```
@@ -2083,7 +2083,7 @@ Generates the additional desktop language-flag PNG assets.
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-OutputDirectory` | `string` | No | `'OtpHarbor.UI.Avalonia.Shared/Assets/flags'` |  |
+| `-OutputDirectory` | `string` | No | `'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags'` |  |
 
 **Example**
 
@@ -2103,8 +2103,8 @@ Builds the Windows and PNG application-icon assets from a source image.
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-SourcePath` | `string` | No | `(Join-Path $PSScriptRoot '../../OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png')` |  |
-| `-OutputDirectory` | `string` | No | `(Join-Path $PSScriptRoot '../../OtpHarbor.UI.Avalonia.Desktop/Assets/Icons')` |  |
+| `-SourcePath` | `string` | No | `(Join-Path $PSScriptRoot '../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png')` |  |
+| `-OutputDirectory` | `string` | No | `(Join-Path $PSScriptRoot '../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons')` |  |
 
 **Example**
 

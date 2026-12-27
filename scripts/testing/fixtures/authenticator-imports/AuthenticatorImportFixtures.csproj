@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../OtpHarbor.Infrastructure/OtpHarbor.Infrastructure.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src/shared/OtpHarbor.Infrastructure/OtpHarbor.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

@@ -36,7 +36,7 @@ $releaseRefreshWorkflow = Read-RequiredFile '.github/workflows/readme-releases.y
 $storeVersion = (Read-RequiredFile 'packaging/windows-store/public-version.json' | ConvertFrom-Json).packageVersion
 $indexNowVerificationValue = '1b6f7ab9795743588fa8e24157ad1541'
 $indexNowVerificationFile = Read-RequiredFile "site/$indexNowVerificationValue.txt"
-Read-RequiredFile 'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png' | Out-Null
+Read-RequiredFile 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png' | Out-Null
 
 $androidCampaignFiles = @(
     '01-dark-account-list.png',

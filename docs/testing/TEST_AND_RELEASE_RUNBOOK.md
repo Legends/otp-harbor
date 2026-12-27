@@ -80,7 +80,7 @@ Run the current source from a graphical Linux session with the SDK pinned by `gl
 ```bash
 DOTNET_ROOT="$(bash scripts/shared/resolve-linux-sdk.sh)" &&
   export DOTNET_ROOT PATH="$DOTNET_ROOT:$PATH" &&
-  dotnet run --project OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --configuration Release
+  dotnet run --project src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --configuration Release
 ```
 
 To test the portable archive or Debian package, open PowerShell on the Linux x64 build host with the pinned SDK on `PATH`. Use a fresh or empty output directory. This example disables in-app updates for the local test artifacts.
@@ -89,7 +89,7 @@ To test the portable archive or Debian package, open PowerShell on the Linux x64
 $version = '3.0.13'
 $publish = "artifacts/linux/testing/publish-$version"
 $packages = "artifacts/linux/testing/packages-$version"
-dotnet publish ./OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj -c Release -r linux-x64 --self-contained true "-p:Version=$version" -o $publish
+dotnet publish ./src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj -c Release -r linux-x64 --self-contained true "-p:Version=$version" -o $publish
 if ($LASTEXITCODE -ne 0) { throw 'Linux publish failed.' }
 ./scripts/release/linux/Package-AvaloniaLinux.ps1 -PublishDirectory $publish -OutputDirectory $packages -ReleaseVersion $version -DisableUpdates
 ```

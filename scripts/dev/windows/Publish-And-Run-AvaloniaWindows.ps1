@@ -24,7 +24,7 @@ $ErrorActionPreference = "Stop"
 $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptDirectory "../../.."))
 . (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
-$projectPath = Join-Path $repositoryRoot "OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj"
+$projectPath = Join-Path $repositoryRoot "src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj"
 
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $configurationDirectory = if ($Configuration -eq 'Debug') {

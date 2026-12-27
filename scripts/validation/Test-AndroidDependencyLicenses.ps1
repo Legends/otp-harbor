@@ -11,14 +11,14 @@ $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 
 $lockFiles = @(
-    'OtpHarbor.Core\packages.lock.json',
-    'OtpHarbor.DAL\packages.lock.json',
-    'OtpHarbor.Infrastructure\packages.lock.json',
-    'OtpHarbor.Platform.Android\packages.lock.json',
-    'OtpHarbor.UI.Avalonia.Shared\packages.lock.json',
-    'OtpHarbor.UI.Avalonia.Mobile\packages.lock.json',
-    'OtpHarbor.UI.Avalonia.Android\packages.lock.json',
-    'OtpHarbor.UI.Avalonia.Android\packages.nativeaot.lock.json')
+    'src\shared\OtpHarbor.Core\packages.lock.json',
+    'src\shared\OtpHarbor.DAL\packages.lock.json',
+    'src\shared\OtpHarbor.Infrastructure\packages.lock.json',
+    'src\platforms\OtpHarbor.Platform.Android\packages.lock.json',
+    'src\ui\OtpHarbor.UI.Avalonia.Shared\packages.lock.json',
+    'src\ui\OtpHarbor.UI.Avalonia.Mobile\packages.lock.json',
+    'src\ui\OtpHarbor.UI.Avalonia.Android\packages.lock.json',
+    'src\ui\OtpHarbor.UI.Avalonia.Android\packages.nativeaot.lock.json')
 $packages = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::OrdinalIgnoreCase)
 
 foreach ($lockFile in $lockFiles) {

@@ -134,7 +134,7 @@ if (-not $usesMountedRepository) {
     }
 
     if (-not (Test-Path -LiteralPath (
-        Join-Path $LocalRepository "OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj") -PathType Leaf)) {
+        Join-Path $LocalRepository "src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj") -PathType Leaf)) {
         throw "The local OTP Harbor repository was not found at '$LocalRepository'."
     }
 
@@ -247,7 +247,7 @@ trap cleanup_sync_inputs EXIT
 case "$source_mode" in
     mounted)
         source_root="$(realpath -m -- "$source_root")"
-        if [[ ! -f "$source_root/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj" ]]; then
+        if [[ ! -f "$source_root/src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj" ]]; then
             printf 'The mounted repository was not found at %s\n' "$source_root" >&2
             exit 2
         fi
@@ -265,7 +265,7 @@ case "$source_mode" in
         mkdir -p -- "$HOME/source"
         staging_root="$(mktemp -d "$HOME/source/.otp-harbor-sync.XXXXXX")"
         tar -xzf "$source_root" -C "$staging_root"
-        if [[ ! -f "$staging_root/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj" ]]; then
+        if [[ ! -f "$staging_root/src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj" ]]; then
             printf 'The synchronization archive did not contain the OTP Harbor repository.\n' >&2
             exit 2
         fi
@@ -354,7 +354,7 @@ export DOTNET_ROOT
 export PATH="$DOTNET_ROOT:$PATH"
 printf 'Restoring the Avalonia desktop project...\n'
 DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet restore \
-    OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
+    src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configfile NuGet.config \
     --disable-parallel \
     --tl:off \
@@ -374,8 +374,8 @@ while IFS= read -r entry; do
 done <<<"$session_environment"
 
 source "$target_root/scripts/shared/Build.Common.sh"
-otp_harbor_cached_build "$target_root" 'Linux VM desktop' "$target_root/OtpHarbor.UI.Avalonia.Desktop/bin/$configuration" -- \
-    build OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
+otp_harbor_cached_build "$target_root" 'Linux VM desktop' "$target_root/src/ui/OtpHarbor.UI.Avalonia.Desktop/bin/$configuration" -- \
+    build src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configuration "$configuration" --no-restore \
     -p:Version="$product_version" -p:InformationalVersion="$informational_version" \
     -p:IncludeSourceRevisionInInformationalVersion=false

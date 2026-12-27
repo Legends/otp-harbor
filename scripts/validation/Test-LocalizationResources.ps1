@@ -10,10 +10,10 @@ $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $groups = [ordered]@{
-    Common = 'OtpHarbor.Localization/Resources/Common'
-    Desktop = 'OtpHarbor.Localization/Resources/Desktop'
-    Mobile = 'OtpHarbor.Localization/Resources/Mobile'
-    Updater = 'OtpHarbor.Localization/Resources/Updater'
+    Common = 'src/shared/OtpHarbor.Localization/Resources/Common'
+    Desktop = 'src/shared/OtpHarbor.Localization/Resources/Desktop'
+    Mobile = 'src/shared/OtpHarbor.Localization/Resources/Mobile'
+    Updater = 'src/shared/OtpHarbor.Localization/Resources/Updater'
 }
 $cultures = @('de', 'fr', 'es', 'zh-Hans')
 

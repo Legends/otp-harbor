@@ -146,8 +146,8 @@ class WorkflowRationalizationTests(unittest.TestCase):
             git('init', '-b', 'master')
             git('config', 'user.name', 'CI test')
             git('config', 'user.email', 'ci-test@example.invalid')
-            (root / 'OtpHarbor.Core').mkdir()
-            (root / 'OtpHarbor.Core/Application.cs').write_text('class Application {}\n')
+            (root / 'src/shared/OtpHarbor.Core').mkdir(parents=True)
+            (root / 'src/shared/OtpHarbor.Core/Application.cs').write_text('class Application {}\n')
             git('add', '.')
             git('commit', '-m', 'Base application')
             git('switch', '-c', 'gallery')
@@ -161,7 +161,7 @@ class WorkflowRationalizationTests(unittest.TestCase):
             self.assertEqual('true', scope())
 
             git('switch', '-c', 'mixed')
-            git('mv', 'OtpHarbor.Core/Application.cs', 'site/Application.cs')
+            git('mv', 'src/shared/OtpHarbor.Core/Application.cs', 'site/Application.cs')
             git('commit', '-m', 'Move application source')
             git('switch', 'master')
             git('merge', '--no-ff', 'mixed')
@@ -219,7 +219,7 @@ class WorkflowRationalizationTests(unittest.TestCase):
         self.assertNotIn('secrets.', standalone)
 
     def test_windows_lock_profile_preserves_existing_locked_dependency_entries(self):
-        profiles = list(ROOT.glob('OtpHarbor.*/packages.store-win-x64.lock.json'))
+        profiles = list(ROOT.glob('src/*/OtpHarbor.*/packages.store-win-x64.lock.json'))
         self.assertEqual(9, len(profiles))
         for profile in profiles:
             current = json.loads(profile.read_text())['dependencies']

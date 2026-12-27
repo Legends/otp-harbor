@@ -17,8 +17,8 @@ $setupPackagerPath = Join-Path $repositoryRoot 'scripts/release/windows/New-Wind
 $workflowPath = Join-Path $repositoryRoot '.github/workflows/ci.yml'
 $manifestPath = Join-Path $repositoryRoot 'scripts/release/shared/New-ReleaseArtifactManifest.ps1'
 $installerResourceRoot = Join-Path $repositoryRoot 'scripts/release/windows/installer'
-$customInstallerProject = Join-Path $repositoryRoot 'OtpHarbor.Installer/OtpHarbor.Installer.csproj'
-$customInstallerView = Join-Path $repositoryRoot 'OtpHarbor.Installer/Views/InstallerWindow.axaml'
+$customInstallerProject = Join-Path $repositoryRoot 'src/components/OtpHarbor.Installer/OtpHarbor.Installer.csproj'
+$customInstallerView = Join-Path $repositoryRoot 'src/components/OtpHarbor.Installer/Views/InstallerWindow.axaml'
 
 $packager = Get-Content -LiteralPath $packagerPath -Raw
 $setupPackager = Get-Content -LiteralPath $setupPackagerPath -Raw
@@ -147,7 +147,7 @@ foreach ($control in @(
     '--self-contained true',
     '-p:PublishSingleFile=true',
     '-p:IncludeNativeLibrariesForSelfExtract=true',
-    'OtpHarbor.Installer/OtpHarbor.Installer.csproj',
+    'src/components/OtpHarbor.Installer/OtpHarbor.Installer.csproj',
     'InstallerPayloads.wxi',
     'Remove-Item -LiteralPath $installerUiDirectory -Recurse -Force'
 )) {

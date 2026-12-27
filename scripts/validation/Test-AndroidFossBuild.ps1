@@ -35,28 +35,28 @@ if ($null -eq $nugetConfiguration.configuration.packageSources.clear -or
 }
 
 $lockFiles = @(
-    'OtpHarbor.Core\packages.lock.json',
-    'OtpHarbor.Localization\packages.lock.json',
-    'OtpHarbor.DAL\packages.lock.json',
-    'OtpHarbor.Infrastructure\packages.lock.json',
-    'OtpHarbor.Platform.Android\packages.lock.json',
-    'OtpHarbor.UI.Avalonia.Shared\packages.lock.json',
-    'OtpHarbor.UI.Avalonia.Mobile\packages.lock.json',
-    'OtpHarbor.UI.Avalonia.Android\packages.lock.json',
-    'OtpHarbor.UI.Avalonia.Android\packages.nativeaot.lock.json')
+    'src\shared\OtpHarbor.Core\packages.lock.json',
+    'src\shared\OtpHarbor.Localization\packages.lock.json',
+    'src\shared\OtpHarbor.DAL\packages.lock.json',
+    'src\shared\OtpHarbor.Infrastructure\packages.lock.json',
+    'src\platforms\OtpHarbor.Platform.Android\packages.lock.json',
+    'src\ui\OtpHarbor.UI.Avalonia.Shared\packages.lock.json',
+    'src\ui\OtpHarbor.UI.Avalonia.Mobile\packages.lock.json',
+    'src\ui\OtpHarbor.UI.Avalonia.Android\packages.lock.json',
+    'src\ui\OtpHarbor.UI.Avalonia.Android\packages.nativeaot.lock.json')
 $expectedLockTargets = [ordered]@{
-    'OtpHarbor.Core\packages.lock.json' = @('net10.0')
-    'OtpHarbor.Localization\packages.lock.json' = @('net10.0')
-    'OtpHarbor.DAL\packages.lock.json' = @('net10.0')
-    'OtpHarbor.Infrastructure\packages.lock.json' = @('net10.0')
-    'OtpHarbor.Platform.Android\packages.lock.json' = @('net10.0-android36.0')
-    'OtpHarbor.UI.Avalonia.Shared\packages.lock.json' = @('net10.0')
-    'OtpHarbor.UI.Avalonia.Mobile\packages.lock.json' = @('net10.0')
-    'OtpHarbor.UI.Avalonia.Android\packages.lock.json' = @(
+    'src\shared\OtpHarbor.Core\packages.lock.json' = @('net10.0')
+    'src\shared\OtpHarbor.Localization\packages.lock.json' = @('net10.0')
+    'src\shared\OtpHarbor.DAL\packages.lock.json' = @('net10.0')
+    'src\shared\OtpHarbor.Infrastructure\packages.lock.json' = @('net10.0')
+    'src\platforms\OtpHarbor.Platform.Android\packages.lock.json' = @('net10.0-android36.0')
+    'src\ui\OtpHarbor.UI.Avalonia.Shared\packages.lock.json' = @('net10.0')
+    'src\ui\OtpHarbor.UI.Avalonia.Mobile\packages.lock.json' = @('net10.0')
+    'src\ui\OtpHarbor.UI.Avalonia.Android\packages.lock.json' = @(
         'net10.0-android36.0',
         'net10.0-android36.0/android-arm64',
         'net10.0-android36.0/android-x64')
-    'OtpHarbor.UI.Avalonia.Android\packages.nativeaot.lock.json' = @(
+    'src\ui\OtpHarbor.UI.Avalonia.Android\packages.nativeaot.lock.json' = @(
         'net10.0-android36.0',
         'net10.0-android36.0/android-arm64',
         'net10.0-android36.0/android-x64')
@@ -129,7 +129,7 @@ $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/
 foreach ($required in @(
     'global-json-file: global.json',
     'dotnet restore OtpHarbor.Android.sln --locked-mode',
-    'dotnet restore OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj --locked-mode',
+    'dotnet restore src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj --locked-mode',
     'dotnet workload install android --version $androidToolchain.workload',
     './scripts/validation/Test-AndroidToolchain.ps1',
     './scripts/validation/Test-AndroidFossBuild.ps1',

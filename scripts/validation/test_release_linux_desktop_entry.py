@@ -24,12 +24,12 @@ class LinuxDesktopEntryTests(unittest.TestCase):
                 shutil.copyfile(ROOT / source, target)
 
             framework = ElementTree.parse(repo / "Directory.Build.props").findtext("./PropertyGroup/OtpHarborTargetFramework")
-            output = repo / f"OtpHarbor.UI.Avalonia.Desktop/bin/Release/{framework}"
+            output = repo / f"src/ui/OtpHarbor.UI.Avalonia.Desktop/bin/Release/{framework}"
             app = output / "TOTP.UI.Avalonia.Desktop"
             icon = output / "Assets/Icons/app-128.png"
             icon.parent.mkdir(parents=True)
             app.touch(mode=0o755)
-            artwork = (ROOT / "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png").read_bytes()
+            artwork = (ROOT / "src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png").read_bytes()
             icon.write_bytes(artwork)
             data_home = repo / "user data"
             command = [sys.executable, str(repo / REGISTRATION), "Release", str(repo / "SDK & runtime")]

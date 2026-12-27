@@ -5,7 +5,7 @@ The files in this directory are the upstream desktop integration metadata for a 
 - Application ID: `io.github.legends.otp-harbor`
 - Desktop entry: `io.github.legends.otp-harbor.desktop`
 - AppStream metadata: `io.github.legends.otp-harbor.metainfo.xml`
-- Icon source: `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png`, scaled to 256×256 and installed at `/app/share/icons/hicolor/256x256/apps/io.github.legends.otp-harbor.png`.
+- Icon source: `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png`, scaled to 256×256 and installed at `/app/share/icons/hicolor/256x256/apps/io.github.legends.otp-harbor.png`.
 - Launcher command: `/app/bin/otp-harbor` must start the packaged `TOTP.UI.Avalonia.Desktop` executable.
 - Release metadata records independent desktop versions under `releases` in the AppStream file.
 

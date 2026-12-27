@@ -52,7 +52,7 @@ if [[ ! -d $repo ]]; then
 fi
 cd -P -- "$repo"
 framework=$(python3 -c 'from xml.etree import ElementTree as ET; print(ET.parse("Directory.Build.props").findtext("./PropertyGroup/OtpHarborTargetFramework", ""))')
-deployed_root="$PWD/OtpHarbor.UI.Avalonia.Desktop/bin"
+deployed_root="$PWD/src/ui/OtpHarbor.UI.Avalonia.Desktop/bin"
 app="$deployed_root/$configuration/$framework/TOTP.UI.Avalonia.Desktop"
 if [[ -z $framework || ! -x $app || ! -f $app.runtimeconfig.json ]]; then
     printf 'No deployed %s app was found at %s. Run Sync-Restore-Run-AvaloniaLinuxVm.ps1 for this configuration.\n' "$configuration" "$app" >&2

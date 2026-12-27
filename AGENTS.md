@@ -187,7 +187,7 @@ Preserve the toolchain recorded in recipes that build historical release tags.
 - Keep MVVM boundaries strict.
 - Keep business/security decisions out of Avalonia code-behind.
 - Prefer interface-driven services and constructor injection.
-- Keep desktop composition rooted in `OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
+- Keep desktop composition rooted in `src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
 - Do not add service-locator-style resolution inside feature code unless there is already a clear repo pattern and no cleaner seam.
 
 ### Error handling rules
@@ -371,7 +371,7 @@ dotnet test OtpHarbor.sln -c Release --no-build --filter "FullyQualifiedName!~In
 ### Run locally
 
 ```powershell
-dotnet run --project .\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj
+dotnet run --project .\src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj
 ```
 
 ### Debug auto-update locally
@@ -456,10 +456,10 @@ When touching startup code:
 
 Key files:
 
-- [`OtpHarbor.UI.Avalonia.Desktop/Program.cs`](OtpHarbor.UI.Avalonia.Desktop/Program.cs)
-- [`OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`](OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs)
-- [`OtpHarbor.Infrastructure/Logging/LoggingConfigurator.cs`](OtpHarbor.Infrastructure/Logging/LoggingConfigurator.cs)
-- [`OtpHarbor.Infrastructure/Logging/SensitiveTextRedactor.cs`](OtpHarbor.Infrastructure/Logging/SensitiveTextRedactor.cs)
+- [`src/ui/OtpHarbor.UI.Avalonia.Desktop/Program.cs`](src/ui/OtpHarbor.UI.Avalonia.Desktop/Program.cs)
+- [`src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`](src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs)
+- [`src/shared/OtpHarbor.Infrastructure/Logging/LoggingConfigurator.cs`](src/shared/OtpHarbor.Infrastructure/Logging/LoggingConfigurator.cs)
+- [`src/shared/OtpHarbor.Infrastructure/Logging/SensitiveTextRedactor.cs`](src/shared/OtpHarbor.Infrastructure/Logging/SensitiveTextRedactor.cs)
 
 ## Security Review Triggers
 

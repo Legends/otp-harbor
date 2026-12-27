@@ -572,7 +572,7 @@
       "sourceSha256": [
         "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4"
       ],
-      "sourcePath": "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png",
+      "sourcePath": "src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png",
       "publicationUse": "Android store/Fastlane high-resolution icon candidate; manual review required"
     },
     {
@@ -807,7 +807,7 @@
       "sourceSha256": [
         "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4"
       ],
-      "sourcePath": "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png"
+      "sourcePath": "src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png"
     },
     {
       "path": "store/windows/promotional/de-DE/01-light-dark.png",
@@ -2115,7 +2115,7 @@
         "frame": "designed phone frame"
       },
       "visualKind": "marketing-promotion",
-      "illustrationPath": "OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png",
+      "illustrationPath": "src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png",
       "illustrationBounds": [
         105,
         510,
@@ -2251,7 +2251,7 @@
         "frame": "designed phone frame"
       },
       "visualKind": "marketing-promotion",
-      "illustrationPath": "OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png",
+      "illustrationPath": "src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png",
       "illustrationBounds": [
         105,
         510,
@@ -2595,7 +2595,7 @@
         "frame": "designed phone frame"
       },
       "visualKind": "marketing-promotion",
-      "illustrationPath": "OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png",
+      "illustrationPath": "src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png",
       "illustrationBounds": [
         210,
         1020,
@@ -2795,7 +2795,7 @@
         "frame": "designed phone frame"
       },
       "visualKind": "marketing-promotion",
-      "illustrationPath": "OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png",
+      "illustrationPath": "src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png",
       "illustrationBounds": [
         210,
         1020,

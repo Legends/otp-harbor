@@ -43,7 +43,7 @@ Write-Host 'The desktop Debug vault now contains the accounts from the encrypted
 if (-not $NoLaunch) {
     if ([string]::IsNullOrWhiteSpace($DesktopExecutable)) {
         $DesktopExecutable = Get-ChildItem `
-            -Path (Join-Path (Get-OtpHarborRepositoryRoot) 'OtpHarbor.UI.Avalonia.Desktop/bin/Debug') `
+            -Path (Join-Path (Get-OtpHarborRepositoryRoot) 'src/ui/OtpHarbor.UI.Avalonia.Desktop/bin/Debug') `
             -Filter 'TOTP.UI.Avalonia.Desktop.exe' `
             -File `
             -Recurse `

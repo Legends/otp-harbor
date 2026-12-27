@@ -42,7 +42,7 @@ $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/
 $signedPayloadValidation = Read-RepositoryFile "scripts/release/windows/Apply-SignPathSignedPayload.ps1"
 $codeOwners = Read-RepositoryFile ".github/CODEOWNERS"
 $buildMetadata = Read-RepositoryFile "Directory.Build.props"
-$desktopProject = Read-RepositoryFile "OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj"
+$desktopProject = Read-RepositoryFile "src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj"
 $assetProvenance = Read-RepositoryFile "docs/assets/ASSET_PROVENANCE.md"
 
 $requiredDevelopmentGuideText = @(
@@ -81,13 +81,13 @@ if (($desktopProject.Split('IncludeSourceRevisionInInformationalVersion=$(Includ
 }
 
 $reviewedAssets = [ordered]@{
-    "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png" = "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4"
-    "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png"  = "26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88"
-    "OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app.ico"      = "7a71a423982499c438177e3b58126f003c3ece9a66cb2b91c07dc50a812ab81e"
-    "OtpHarbor.UI.Avalonia.Shared/Assets/flags/en.png"        = "1c2bcc20e5985e5f03a3a440f198b5d08a4ac609e9cebba00b639b0e50fba8fc"
-    "OtpHarbor.UI.Avalonia.Shared/Assets/flags/de.png"        = "2c8f253f3401d18df0a47bd7906102cf78ea7e4a2caac9e4c6f4efebc906de0a"
-    "OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png"        = "b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340"
-    "OtpHarbor.UI.Avalonia.Shared/Assets/flags/es.png"        = "d45958f491e9cf1d10c0e6de74970c5fed11e826e702c14c9009197842e6d1bd"
+    "src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png" = "66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4"
+    "src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png"  = "26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88"
+    "src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app.ico"      = "7a71a423982499c438177e3b58126f003c3ece9a66cb2b91c07dc50a812ab81e"
+    "src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/en.png"        = "1c2bcc20e5985e5f03a3a440f198b5d08a4ac609e9cebba00b639b0e50fba8fc"
+    "src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/de.png"        = "2c8f253f3401d18df0a47bd7906102cf78ea7e4a2caac9e4c6f4efebc906de0a"
+    "src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png"        = "b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340"
+    "src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/es.png"        = "d45958f491e9cf1d10c0e6de74970c5fed11e826e702c14c9009197842e6d1bd"
 }
 foreach ($entry in $reviewedAssets.GetEnumerator()) {
     $assetPath = Join-Path $repositoryRoot $entry.Key

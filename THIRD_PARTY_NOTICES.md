@@ -27,7 +27,7 @@ OTP Harbor uses third-party packages under their respective licenses. Those lice
 Linux desktop and Android builds embed Harbor Chinese, a regular-weight subset of the
 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) font,
 under the SIL Open Font License 1.1. The accompanying
-[`OFL-zh-CN.txt`](OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/OFL-zh-CN.txt)
+[`OFL-zh-CN.txt`](src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/OFL-zh-CN.txt)
 contains the upstream copyright and license.
 
 The application icon and locale flags are project-owned or locally rendered from public-domain flag geometry. Provenance and reviewed hashes are recorded in [docs/assets/ASSET_PROVENANCE.md](docs/assets/ASSET_PROVENANCE.md).

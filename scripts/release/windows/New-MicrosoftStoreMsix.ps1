@@ -129,12 +129,12 @@ try {
         $storePublish = Join-Path $repositoryRoot 'artifacts/build-cache/store-publish'
         # The isolated Windows lock profile fixes the runtime graph before the
         # input fingerprint; compilation cannot change those dependency inputs.
-        & dotnet restore (Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj') `
+        & dotnet restore (Join-Path $repositoryRoot 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj') `
             --runtime win-x64 --locked-mode -p:NuGetLockFilePath=packages.store-win-x64.lock.json --configfile (Join-Path $repositoryRoot 'NuGet.config') `
             --nologo --verbosity minimal -p:SelfContained=true
         if ($LASTEXITCODE -ne 0) { throw 'The Windows dependency restore failed.' }
         $storeArguments = @('publish',
-            (Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'),
+            (Join-Path $repositoryRoot 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'),
             '--configuration', 'Release', '--runtime', 'win-x64', '--self-contained', 'true',
             '--no-restore', '--nologo', '--verbosity', 'minimal', '--output', $storePublish,
             "-p:Version=$resolvedProductVersion", "-p:FileVersion=$Version", "-p:AssemblyVersion=$assemblyVersion",
@@ -175,7 +175,7 @@ try {
     New-Item -ItemType Directory -Path $assetsDirectory -Force | Out-Null
     Add-Type -AssemblyName System.Drawing
     $sourceIcon = [Drawing.Image]::FromFile(
-        (Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'))
+        (Join-Path $repositoryRoot 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'))
     try {
         New-StoreImage $sourceIcon 44 44 (Join-Path $assetsDirectory 'Square44x44Logo.png')
         New-StoreImage $sourceIcon 150 150 (Join-Path $assetsDirectory 'Square150x150Logo.png')

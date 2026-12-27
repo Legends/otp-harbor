@@ -36,7 +36,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../../.."))
 . (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
-$projectPath = Join-Path $repositoryRoot "OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj"
+$projectPath = Join-Path $repositoryRoot "src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj"
 
 foreach ($requiredFile in @($projectPath, $KeyStorePath, $StorePasswordFile, $KeyPasswordFile)) {
     if (-not (Test-Path -LiteralPath $requiredFile -PathType Leaf)) {

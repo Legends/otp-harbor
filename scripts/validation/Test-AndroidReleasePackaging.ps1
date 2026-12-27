@@ -13,8 +13,8 @@ function Read-RequiredFile([string]$RelativePath) {
     [IO.File]::ReadAllText($path)
 }
 
-$project = Read-RequiredFile "OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj"
-$manifest = Read-RequiredFile "OtpHarbor.UI.Avalonia.Android\Properties\AndroidManifest.xml"
+$project = Read-RequiredFile "src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj"
+$manifest = Read-RequiredFile "src\ui\OtpHarbor.UI.Avalonia.Android\Properties\AndroidManifest.xml"
 $installer = Read-RequiredFile "scripts/testing/android\Install-AndroidDevelopmentBuild.ps1"
 $workflow = Read-RequiredFile ".github\workflows\ci.yml"
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-desktop-package.yml'))
@@ -28,7 +28,7 @@ $publisher = Read-RequiredFile 'scripts/release/shared/github_release.py'
 $androidWorkflow = Read-RequiredFile '.github/workflows/reusable-android-package.yml'
 $documentation = Read-RequiredFile "docs\release\ANDROID.md"
 $releasePackager = Read-RequiredFile "scripts/release/android/New-AndroidRelease.ps1"
-$nativeLock = Read-RequiredFile 'OtpHarbor.UI.Avalonia.Android/packages.nativeaot.lock.json' | ConvertFrom-Json
+$nativeLock = Read-RequiredFile 'src/ui/OtpHarbor.UI.Avalonia.Android/packages.nativeaot.lock.json' | ConvertFrom-Json
 $nativeCompiler = $nativeLock.dependencies.'net10.0-android36.0'.'Microsoft.DotNet.ILCompiler'
 if ($nativeCompiler.type -ne 'Direct' -or $nativeCompiler.resolved -cnotmatch '^10\.0\.[0-9]+$' -or [string]::IsNullOrWhiteSpace($nativeCompiler.contentHash)) {
     throw 'The NativeAOT compiler must be locked with its version and package content hash.'
@@ -82,8 +82,8 @@ foreach ($required in @(
         throw "The Android project is missing a permanent identity or distribution control: $required"
     }
 }
-$activity = Read-RequiredFile "OtpHarbor.UI.Avalonia.Android\MainActivity.cs"
-$mobileMainView = Read-RequiredFile "OtpHarbor.UI.Avalonia.Mobile\Views\MainView.axaml.cs"
+$activity = Read-RequiredFile "src\ui\OtpHarbor.UI.Avalonia.Android\MainActivity.cs"
+$mobileMainView = Read-RequiredFile "src\ui\OtpHarbor.UI.Avalonia.Mobile\Views\MainView.axaml.cs"
 if (-not $activity.Contains('#if OTP_HARBOR_MARKETING_CAPTURE', [StringComparison]::Ordinal)) {
     throw 'The isolated Debug capture mode is not compile-time restricted.'
 }

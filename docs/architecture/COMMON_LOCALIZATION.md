@@ -11,7 +11,7 @@ repository today; this change does not introduce one.
 ## Resource ownership
 
 All English, German, French, Spanish and Simplified Chinese `.resx` files are under
-[`OtpHarbor.Localization/Resources`](../../OtpHarbor.Localization/Resources).
+[`src/shared/OtpHarbor.Localization/Resources`](../../src/shared/OtpHarbor.Localization/Resources).
 
 | Resource group | Purpose |
 | --- | --- |

@@ -15,9 +15,8 @@ otp_harbor_flatpak_source_archive() (
         git ls-files --cached --deduplicate -z || exit
         # Include new build inputs without picking up unrelated local files.
         git ls-files --others --exclude-standard -z -- \
-            ':(glob)OtpHarbor.*/**/*.'{cs,csproj,props,targets,axaml,resx} \
-            ':(glob)OtpHarbor.*/Assets/**/*.'{png,jpg,jpeg,webp,svg,ico,ttf,otf} \
-            ':(exclude,glob)OtpHarbor.Tests*/**' \
+            ':(glob)src/*/OtpHarbor.*/**/*.'{cs,csproj,props,targets,axaml,resx} \
+            ':(glob)src/*/OtpHarbor.*/Assets/**/*.'{png,jpg,jpeg,webp,svg,ico,ttf,otf} \
             ':(glob)packaging/flatpak/**/*.'{c,h,desktop,xml,yml,yaml,json} \
             ':(glob)Directory.*.props' ':(glob)Directory.*.targets'
     } | LC_ALL=C sort -zu | while IFS= read -r -d '' path; do

@@ -11,7 +11,7 @@ import dependency_lock_update as locks
 REPO = "Legends/otp-harbor"
 HEAD = "a" * 40
 BRANCH = "dependabot/nuget/desktop/example"
-LOCK = "OtpHarbor.UI.Avalonia.Desktop/packages.store-win-x64.lock.json"
+LOCK = "src/ui/OtpHarbor.UI.Avalonia.Desktop/packages.store-win-x64.lock.json"
 
 
 def pull(head=HEAD, branch=BRANCH, repository=REPO):
@@ -33,7 +33,7 @@ class DependencyLockUpdateTests(unittest.TestCase):
                 locks.validate_pull(invalid, REPO)
 
     def test_requires_complete_dependency_only_changes(self):
-        files = [{"status": "modified", "filename": "OtpHarbor.Core/OtpHarbor.Core.csproj"}]
+        files = [{"status": "modified", "filename": "src/shared/OtpHarbor.Core/OtpHarbor.Core.csproj"}]
         locks.validate_changes(files, 1)
         with self.assertRaises(ValueError):
             locks.validate_changes(files, 2)
@@ -42,7 +42,7 @@ class DependencyLockUpdateTests(unittest.TestCase):
 
     def test_artifact_cannot_write_source_or_an_untracked_lock(self):
         self.assertEqual([entry()], locks.validate_entries([entry()], {LOCK}))
-        for bad in ([entry(), entry()], [entry("../global.json")], [entry("OtpHarbor.Core/packages.lock.json")]):
+        for bad in ([entry(), entry()], [entry("../global.json")], [entry("src/shared/OtpHarbor.Core/packages.lock.json")]):
             with self.assertRaises(ValueError):
                 locks.validate_entries(bad, {LOCK})
 

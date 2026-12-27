@@ -24,7 +24,7 @@ OPTIMIZED = ROOT / 'website/optimized'
 MANIFEST = ROOT / 'manifest.json'
 GALLERY = ROOT / 'website/gallery.json'
 GITHUB_REPO = 'https://github.com/Legends/otp-harbor'
-ICON = REPO / 'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
+ICON = REPO / 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
 BACKGROUNDS = {
     'desktop': REPO / 'packaging/windows-store/assets/source/store-marketing-screenshot-background.png',
     'android': REPO / 'packaging/android/marketing/source/android-marketing-background.png',
@@ -51,7 +51,7 @@ MARKETING = {
          'Account and Google Authenticator\ntransfer QR codes · GitHub demo QR', None),
         ('backup-restore', 'settings', 'Keep a way back.',
          'Password-protected backup and restore',
-         REPO / 'OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png'),
+         REPO / 'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png'),
     ),
 }
 TITLES = {

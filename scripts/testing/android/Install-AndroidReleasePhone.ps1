@@ -139,7 +139,7 @@ try {
     if (-not (Test-Path -LiteralPath $releaseProps -PathType Leaf) -or [IO.File]::ReadAllText($releaseProps) -cne $releasePropsText) {
         [IO.File]::WriteAllText($releaseProps, $releasePropsText)
     }
-    $releaseArguments = @('publish', (Join-Path $releaseRoot 'OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'),
+    $releaseArguments = @('publish', (Join-Path $releaseRoot 'src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'),
         '-c', 'Release', '-r', 'android-arm64', '-o', $releasePublish, '-nr:false',
         "-p:DirectoryBuildPropsPath=$releaseProps", "-p:ApplicationId=$releasePackage",
         "-p:ApplicationVersion=$VersionCode", "-p:ApplicationDisplayVersion=$releaseVersion",

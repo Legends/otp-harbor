@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../OtpHarbor.Infrastructure/OtpHarbor.Infrastructure.csproj" />
-    <ProjectReference Include="../../../../OtpHarbor.Platform.Windows/OtpHarbor.Platform.Windows.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src/shared/OtpHarbor.Infrastructure/OtpHarbor.Infrastructure.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src/platforms/OtpHarbor.Platform.Windows/OtpHarbor.Platform.Windows.csproj" />
   </ItemGroup>
 </Project>

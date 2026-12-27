@@ -61,7 +61,7 @@ jobs:
             Directory.Packages.props
             **/*.csproj
             **/packages.lock.json
-            OtpHarbor.UI.Avalonia.Android/packages.nativeaot.lock.json
+            src/ui/OtpHarbor.UI.Avalonia.Android/packages.nativeaot.lock.json
             NuGet.config
 
       - name: Install Android workload
@@ -97,7 +97,7 @@ jobs:
 
       - name: Audit the runtime used by the NativeAOT validation APK
         shell: pwsh
-        run: python scripts/validation/dotnet_runtime_policy.py --android-assets artifacts/android/testing/aot/NativeAOT/universal/build/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
+        run: python scripts/validation/dotnet_runtime_policy.py --android-assets artifacts/android/testing/aot/NativeAOT/universal/build/src/ui/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
 
       - name: Retain explicitly test-signed validation package
         if: inputs.validation_only && inputs.release_scope != 'desktop'
@@ -135,13 +135,13 @@ jobs:
           cache: true
           cache-dependency-path: |
             global.json
-            OtpHarbor.Core/OtpHarbor.Core.csproj
-            OtpHarbor.Platform.Linux/OtpHarbor.Platform.Linux.csproj
-            OtpHarbor.Platform.MacOS/OtpHarbor.Platform.MacOS.csproj
-            OtpHarbor.Platform.Unix/OtpHarbor.Platform.Unix.csproj
+            src/shared/OtpHarbor.Core/OtpHarbor.Core.csproj
+            src/platforms/OtpHarbor.Platform.Linux/OtpHarbor.Platform.Linux.csproj
+            src/platforms/OtpHarbor.Platform.MacOS/OtpHarbor.Platform.MacOS.csproj
+            src/platforms/OtpHarbor.Platform.Unix/OtpHarbor.Platform.Unix.csproj
             tests/OtpHarbor.Tests.Unix/OtpHarbor.Tests.Unix.csproj
-            OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
-            OtpHarbor.UI.Avalonia.Shared/OtpHarbor.UI.Avalonia.Shared.csproj
+            src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+            src/ui/OtpHarbor.UI.Avalonia.Shared/OtpHarbor.UI.Avalonia.Shared.csproj
             NuGet.config
 
       - name: Restore Unix security tests
@@ -173,10 +173,10 @@ jobs:
           PATH="$RUNNER_TEMP/bridge-test-tools:$PATH" python3 -m unittest discover -s scripts/validation -p test_release_bridge.py -v
 
       - name: Restore Avalonia desktop host
-        run: dotnet restore OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --nologo --verbosity minimal --configfile NuGet.config
+        run: dotnet restore src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --nologo --verbosity minimal --configfile NuGet.config
 
       - name: Build Avalonia desktop host
-        run: dotnet build OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --configuration Release --no-restore --nologo --verbosity minimal
+        run: dotnet build src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --configuration Release --no-restore --nologo --verbosity minimal
 
   avalonia-ui-smoke:
     if: inputs.release_scope != 'mobile'
@@ -202,7 +202,7 @@ jobs:
           cache-dependency-path: |
             global.json
             tests/OtpHarbor.Tests.Avalonia.Headless/OtpHarbor.Tests.Avalonia.Headless.csproj
-            OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+            src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
             NuGet.config
 
       - name: Restore Avalonia headless smoke tests
@@ -234,8 +234,8 @@ jobs:
           cache: true
           cache-dependency-path: |
             global.json
-            OtpHarbor.Camera.OpenCv/OtpHarbor.Camera.OpenCv.csproj
-            OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+            src/components/OtpHarbor.Camera.OpenCv/OtpHarbor.Camera.OpenCv.csproj
+            src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
             NuGet.config
 
       - name: Restore target package graph
@@ -243,7 +243,7 @@ jobs:
           RELEASE_RUNTIME: ${{ matrix.rid }}
         shell: pwsh
         run: >-
-          dotnet restore OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+          dotnet restore src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
           --runtime ${env:RELEASE_RUNTIME}
           --nologo
           --verbosity minimal
@@ -254,7 +254,7 @@ jobs:
           RELEASE_RUNTIME: ${{ matrix.rid }}
         shell: pwsh
         run: >-
-          dotnet publish OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+          dotnet publish src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
           --configuration Release
           --runtime ${env:RELEASE_RUNTIME}
           --self-contained false

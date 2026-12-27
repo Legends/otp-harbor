@@ -13,7 +13,7 @@ REPO = Path(__file__).resolve().parents[2]
 ROOT = REPO / 'artifacts/marketing'
 MANIFEST = ROOT / 'manifest.json'
 STORE_ROOT = ROOT / 'store/android'
-APP_ICON = REPO / 'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
+APP_ICON = REPO / 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
 
 WEBSITE_CAMPAIGN = (
     ('01-dark-account-list.png', 'dark', 'account-list'),

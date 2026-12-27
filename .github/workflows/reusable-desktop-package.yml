@@ -58,7 +58,7 @@ jobs:
           cache: true
           cache-dependency-path: |
             global.json
-            OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+            src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
             NuGet.config
 
       - name: Compute release metadata
@@ -86,7 +86,7 @@ jobs:
           RELEASE_VALUE_1: ${{ matrix.rid == 'win-x64' }}
         shell: pwsh
         run: |
-          $restoreArguments = @('restore', 'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj',
+          $restoreArguments = @('restore', 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj',
             '--runtime', $env:RELEASE_RUNTIME, "-p:PublishReadyToRun=$env:RELEASE_VALUE_1",
             '--nologo', '--verbosity', 'minimal', '--configfile', 'NuGet.config')
           if ($env:RELEASE_RUNTIME -ceq 'win-x64') {
@@ -104,7 +104,7 @@ jobs:
           RELEASE_ASSEMBLY_VERSION: ${{ steps.versioning.outputs.assembly_version }}
         shell: pwsh
         run: >-
-          dotnet publish OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+          dotnet publish src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
           --configuration Release
           --runtime ${env:RELEASE_RUNTIME}
           --self-contained true
@@ -131,7 +131,7 @@ jobs:
           RELEASE_ASSEMBLY_VERSION: ${{ steps.versioning.outputs.assembly_version }}
         shell: pwsh
         run: >-
-          dotnet publish OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+          dotnet publish src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
           --configuration Release
           --runtime win-x64
           --self-contained false

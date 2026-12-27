@@ -56,7 +56,7 @@ Never relax screen-capture protection in a release package. Create new reviewed 
 only with the separate debug application ID and explicit capture flag:
 
 ```powershell
-dotnet build OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj `
+dotnet build src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj `
   -c Debug -p:EnableMarketingCapture=true
 ```
 

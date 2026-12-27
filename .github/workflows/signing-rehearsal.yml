@@ -65,12 +65,12 @@ jobs:
           cache: true
           cache-dependency-path: |
             global.json
-            OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+            src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
             NuGet.config
 
       - name: Restore Windows release graph
         run: >-
-          dotnet restore OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+          dotnet restore src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
           --runtime win-x64
           --locked-mode
           -p:NuGetLockFilePath=packages.store-win-x64.lock.json
@@ -92,11 +92,11 @@ jobs:
             "-p:IncludeSourceRevisionInInformationalVersion=false",
             "-p:FileVersion=${env:RELEASE_FILE_VERSION}",
             "-p:AssemblyVersion=${env:RELEASE_ASSEMBLY_VERSION}")
-          dotnet publish OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj `
+          dotnet publish src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj `
             --configuration Release --runtime win-x64 --self-contained true --no-restore `
             --nologo --verbosity minimal -p:PublishSingleFile=false -p:PublishTrimmed=false `
             -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false @metadata --output release-publish
-          dotnet publish OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj `
+          dotnet publish src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj `
             --configuration Release --runtime win-x64 --self-contained false --no-restore `
             --nologo --verbosity minimal -p:PublishSingleFile=false -p:PublishTrimmed=false `
             -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false @metadata --output release-fast

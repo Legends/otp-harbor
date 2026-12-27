@@ -29,18 +29,18 @@ Final generation prompt:
 
 The generated image was visually reviewed for prohibited text, third-party branding, and small-size legibility before conversion.
 
-The desktop master is [app-1024.png](../../OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png). Run `scripts/assets/Generate-AppIcon.ps1` on Windows to regenerate the checked-in Windows ICO and 128-pixel Linux PNG from that master. The macOS, Microsoft Store and Flatpak packaging steps resize the same master for their required sizes. The Debian package and Ubuntu VM launcher install the same 128-pixel PNG used in the corresponding Windows ICO frame.
+The desktop master is [app-1024.png](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png). Run `scripts/assets/Generate-AppIcon.ps1` on Windows to regenerate the checked-in Windows ICO and 128-pixel Linux PNG from that master. The macOS, Microsoft Store and Flatpak packaging steps resize the same master for their required sizes. The Debian package and Ubuntu VM launcher install the same 128-pixel PNG used in the corresponding Windows ICO frame.
 
 The Ubuntu VM launcher uses the [Flatpak desktop entry](../../packaging/flatpak/io.github.legends.otp-harbor.desktop) as the template for its Wayland application ID and icon name, and sets the X11 startup window class to the deployed Avalonia app host's assembly name.
 
-The static logo paths in `OtpHarbor.UI.Avalonia.Android/Resources/drawable-v31/splash_icon_animated.xml` are a hand-traced vector rendition of this project-owned icon, added on 2026-11-05 for Android's animated-vector splash format. Only the three surrounding geometric stars rotate. No third-party artwork was used.
+The static logo paths in `src/ui/OtpHarbor.UI.Avalonia.Android/Resources/drawable-v31/splash_icon_animated.xml` are a hand-traced vector rendition of this project-owned icon, added on 2026-11-05 for Android's animated-vector splash format. Only the three surrounding geometric stars rotate. No third-party artwork was used.
 
 ## Biometric unlock artwork
 
 `biometric-fingerprint-master.svg` and `biometric-lock-screen-master.svg` are the unmodified
 Recraft exports supplied by the maintainer on 2026-09-30 for OTP Harbor's biometric unlock and
 marketing presentation. Their embedded provenance metadata is retained in the repository. The
-runtime PNGs under `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric` are project-created derivatives:
+runtime PNGs under `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric` are project-created derivatives:
 generated placeholder text was removed, a light-theme treatment was produced, the canonical
 OTP Harbor mark was composited where required, and the interactive fingerprint was separated from
 the static background to keep unlock rendering efficient. The masters and derivatives were
@@ -49,7 +49,7 @@ visually reviewed for unrelated branding, personal data, and unexpected text bef
 ## Onboarding artwork
 
 The five dark desktop onboarding illustrations under
-`OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding` were generated specifically for OTP Harbor on
+`src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding` were generated specifically for OTP Harbor on
 2026-10-12 and 2026-10-13 with OpenAI's built-in image-generation tool. The corresponding
 `*-light.png` variants were generated on 2026-10-13 with the same tool, using only project-owned
 dark artwork as composition references. Dedicated mobile portrait variants were generated on
@@ -123,12 +123,12 @@ for its chevron, information icon, and switch track.
 
 ## Simplified Chinese font
 
-`OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/HarborChinese-Regular.ttf` is a
+`src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/HarborChinese-Regular.ttf` is a
 regular-weight subset of the [Google Fonts Noto Sans SC distribution](https://github.com/google/fonts/tree/main/ofl/notosanssc).
 The input font SHA-256 was `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`.
 FontTools 4.58.4 instantiated weight 400 and retained the CJK characters in
 the four `.zh-Hans.resx` catalogs and the prior subset. The subset is named Harbor Chinese and is
-distributed with the original [SIL Open Font License 1.1](../../OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/OFL-zh-CN.txt).
+distributed with the original [SIL Open Font License 1.1](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/OFL-zh-CN.txt).
 
 ## Windows installer artwork
 
@@ -252,53 +252,53 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 
 | File | SHA-256 |
 | --- | --- |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png` | `43a990fa57440c4a86a34a0e087c9f6bd2dc79659b4949635ed8f1d710413277` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.png` | `52e448b0a98bbbeb3def6cbfb01dbc47a32ca6ae9b2a485cab108b67e34a1408` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/appearance-dark.png` | `bdfc7ffab829a7b23f39625dbeab7d92605ae8787b98bb3fa7f34513553a28bb` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/appearance-light.png` | `4ce025d6f9410a573eb74e3e498355dcb1bbeb77dc2cd766cb490ad363f9322a` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account-light.png` | `837cf96bd4fad3860bb48abc0d78b2d989366b23c4bd57b2dd5e5c4fd9c4ba9e` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account.png` | `569d1f725e159973ae99cac06dfa7326b8037557705bef34fea8001270b805cd` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts-light.png` | `9a63a76b408b204dcd9ca07b5b24f2a285e8200a172189bd70025924aa6484a9` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png` | `eed277cf42570eecfaa1acf2090c4e5a1ed19ccdb6aec76415e8e6de39f593c4` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts-light.png` | `d27a300401442d941df2a2484cea3d6598afb2e619ef0391745c7074db8699c8` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts.png` | `190809e484c906734b8815b70f250c36bac5cbb2a26c071dadb4fc1b228875ad` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/icon-pack-light.png` | `a95a5efa4d23810d21d17c606e381115839773099657bb59bdd0e92cb8db45fe` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/icon-pack.png` | `3dc72dc3ed8dee5e11d6ae662d520d224ce94be631cf7ba642b4a62d6b120ec0` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-add-account-dark.png` | `6384deda547838c9c3082b1af17905ce539b950abf7870e71d76a7c85bd15be2` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-add-account-light.png` | `378e0c417584e9eaa1f080a973d04b176715365628236c1bc4e583e54c497ac8` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-dark.png` | `6ee4e887d9cf3160ef6bac89e501764f8f71e3de7a8a7a72f3dba44c1d1bfa2c` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-light.png` | `cd2d5f84643615916dbfa89c10747eee73797e6a856972038381271d3f86c48f` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-organize-accounts-dark.png` | `2a0ef19918c870d01a60f6055e909372c50b633333b7a9358999bc7173199277` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-organize-accounts-light.png` | `d733b032a653d59c49dc314fb13543b6941aec3e7daacc79ae8dbf0d188fcac8` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-icon-pack-dark.png` | `9c65e0b14b971f60dfc24c2ca9e126d74df061e9331bb3e3dfa4ecf2f6bba703` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-icon-pack-light.png` | `a6d466b4a6cef13bfb85fcd583e959d3d03fd843b8041792059cbb19e5a5e047` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-dark.png` | `248091880571503a480be73a8036470efbfc116ab27c002b358eda6f8a8dc404` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-light.png` | `d85bc5e8aa21bdfa78747299c20f79637dd19f03372f4d91907a2e5f5b928e31` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock-light.png` | `a538031256f03d9f343aeb71178394a665325214e3763f107c0e50ce6aa65632` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock.png` | `cf4c42dcd2c8183512d9dfe9411200f88a263172c5905de740b84c89d0c42bad` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png` | `43a990fa57440c4a86a34a0e087c9f6bd2dc79659b4949635ed8f1d710413277` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.png` | `52e448b0a98bbbeb3def6cbfb01dbc47a32ca6ae9b2a485cab108b67e34a1408` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/appearance-dark.png` | `bdfc7ffab829a7b23f39625dbeab7d92605ae8787b98bb3fa7f34513553a28bb` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/appearance-light.png` | `4ce025d6f9410a573eb74e3e498355dcb1bbeb77dc2cd766cb490ad363f9322a` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account-light.png` | `837cf96bd4fad3860bb48abc0d78b2d989366b23c4bd57b2dd5e5c4fd9c4ba9e` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/add-account.png` | `569d1f725e159973ae99cac06dfa7326b8037557705bef34fea8001270b805cd` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts-light.png` | `9a63a76b408b204dcd9ca07b5b24f2a285e8200a172189bd70025924aa6484a9` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png` | `eed277cf42570eecfaa1acf2090c4e5a1ed19ccdb6aec76415e8e6de39f593c4` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts-light.png` | `d27a300401442d941df2a2484cea3d6598afb2e619ef0391745c7074db8699c8` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts.png` | `190809e484c906734b8815b70f250c36bac5cbb2a26c071dadb4fc1b228875ad` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/icon-pack-light.png` | `a95a5efa4d23810d21d17c606e381115839773099657bb59bdd0e92cb8db45fe` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/icon-pack.png` | `3dc72dc3ed8dee5e11d6ae662d520d224ce94be631cf7ba642b4a62d6b120ec0` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-add-account-dark.png` | `6384deda547838c9c3082b1af17905ce539b950abf7870e71d76a7c85bd15be2` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-add-account-light.png` | `378e0c417584e9eaa1f080a973d04b176715365628236c1bc4e583e54c497ac8` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-dark.png` | `6ee4e887d9cf3160ef6bac89e501764f8f71e3de7a8a7a72f3dba44c1d1bfa2c` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-light.png` | `cd2d5f84643615916dbfa89c10747eee73797e6a856972038381271d3f86c48f` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-organize-accounts-dark.png` | `2a0ef19918c870d01a60f6055e909372c50b633333b7a9358999bc7173199277` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-organize-accounts-light.png` | `d733b032a653d59c49dc314fb13543b6941aec3e7daacc79ae8dbf0d188fcac8` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-icon-pack-dark.png` | `9c65e0b14b971f60dfc24c2ca9e126d74df061e9331bb3e3dfa4ecf2f6bba703` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-icon-pack-light.png` | `a6d466b4a6cef13bfb85fcd583e959d3d03fd843b8041792059cbb19e5a5e047` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-dark.png` | `248091880571503a480be73a8036470efbfc116ab27c002b358eda6f8a8dc404` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-light.png` | `d85bc5e8aa21bdfa78747299c20f79637dd19f03372f4d91907a2e5f5b928e31` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock-light.png` | `a538031256f03d9f343aeb71178394a665325214e3763f107c0e50ce6aa65632` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock.png` | `cf4c42dcd2c8183512d9dfe9411200f88a263172c5905de740b84c89d0c42bad` |
 | `packaging/marketing/source/theme-showcase-background-draft.png` | `affcf38996d604a03b09c9be994f55c4cba017bb4631c1ba6ffdd0ff4f190740` |
 | `packaging/android/marketing/source/android-marketing-background.png` | `282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png` | `66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app.ico` | `7a71a423982499c438177e3b58126f003c3ece9a66cb2b91c07dc50a812ab81e` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg` | `397306b7e7e11b6ba3b9a5a5ef3dba5430015d4e4bb96347e3d4b9c49590cc6c` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/adding-light.jpg` | `0e733db66c942e6c24485e375282e0c0bc2f524afb2b0d0034c53c83d67ffe16` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg` | `aa6af6d963fce0fb1a03daa167756e63597a193bed74e4f7b2e9cbdabd1725c0` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/security-light.jpg` | `b92e7303028fc02979edec2c025ca8a2c57e5b5d482132d42694e2be17dc91cf` |
-| `OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/adding-dark.jpg` | `110c3dfc4c692526ebbd072411dcbb450b4ba2ccbc196d5e4313cede850b2188` |
-| `OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/adding-light.jpg` | `3dc7a98e97d4c9c1a6778675374a0d7e9a19cc6eabb5d3687baafec5c00d569e` |
-| `OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/security-dark.jpg` | `230c7308fbc60052bf16629b543577b9111ddda7494aeb897696500563039fd2` |
-| `OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/security-light.jpg` | `41190a5a7aa428f5fae152d2c1eade0c378edbcb61fd6184a26933244c232b73` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/flags/en.png` | `1c2bcc20e5985e5f03a3a440f198b5d08a4ac609e9cebba00b639b0e50fba8fc` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/flags/de.png` | `2c8f253f3401d18df0a47bd7906102cf78ea7e4a2caac9e4c6f4efebc906de0a` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png` | `b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/flags/es.png` | `d45958f491e9cf1d10c0e6de74970c5fed11e826e702c14c9009197842e6d1bd` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/flags/zh-hans.png` | `158c9a3be343371964c0c8f7438e17584f4f57735a1ccaaf1ed27bd9861e4751` |
-| `OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/HarborChinese-Regular.ttf` | `151622259a1b2eb19eab3058b57c58e3886ed01a3805e11f3db600e63d57e1cf` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/fingerprint.png` | `8fb24a9f292168bb5cfd696f4d2b476d668445449bc5d0a8474896207d83d503` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-dark.png` | `4af14f62d27b27d68a0c2312c1f40e8a369461e34cbc1ee1d190e55402eae327` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-light.png` | `176bdef9bec8a6596efa256a36e2ad3c87f1a2a298ff9df77d3a02d771590ba4` |
-| `OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/otp-harbor-mark.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png` | `66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app.ico` | `7a71a423982499c438177e3b58126f003c3ece9a66cb2b91c07dc50a812ab81e` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg` | `397306b7e7e11b6ba3b9a5a5ef3dba5430015d4e4bb96347e3d4b9c49590cc6c` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/adding-light.jpg` | `0e733db66c942e6c24485e375282e0c0bc2f524afb2b0d0034c53c83d67ffe16` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg` | `aa6af6d963fce0fb1a03daa167756e63597a193bed74e4f7b2e9cbdabd1725c0` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Onboarding/security-light.jpg` | `b92e7303028fc02979edec2c025ca8a2c57e5b5d482132d42694e2be17dc91cf` |
+| `src/ui/OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/adding-dark.jpg` | `110c3dfc4c692526ebbd072411dcbb450b4ba2ccbc196d5e4313cede850b2188` |
+| `src/ui/OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/adding-light.jpg` | `3dc7a98e97d4c9c1a6778675374a0d7e9a19cc6eabb5d3687baafec5c00d569e` |
+| `src/ui/OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/security-dark.jpg` | `230c7308fbc60052bf16629b543577b9111ddda7494aeb897696500563039fd2` |
+| `src/ui/OtpHarbor.UI.Avalonia.Mobile/Assets/Onboarding/security-light.jpg` | `41190a5a7aa428f5fae152d2c1eade0c378edbcb61fd6184a26933244c232b73` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/en.png` | `1c2bcc20e5985e5f03a3a440f198b5d08a4ac609e9cebba00b639b0e50fba8fc` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/de.png` | `2c8f253f3401d18df0a47bd7906102cf78ea7e4a2caac9e4c6f4efebc906de0a` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/fr.png` | `b962887c6a6317b8e60a1c0b33ae5fed16b453a83e9026043480ccfd3cc3a340` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/es.png` | `d45958f491e9cf1d10c0e6de74970c5fed11e826e702c14c9009197842e6d1bd` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags/zh-hans.png` | `158c9a3be343371964c0c8f7438e17584f4f57735a1ccaaf1ed27bd9861e4751` |
+| `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Fonts/HarborChinese-Regular.ttf` | `151622259a1b2eb19eab3058b57c58e3886ed01a3805e11f3db600e63d57e1cf` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/fingerprint.png` | `8fb24a9f292168bb5cfd696f4d2b476d668445449bc5d0a8474896207d83d503` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-dark.png` | `4af14f62d27b27d68a0c2312c1f40e8a369461e34cbc1ee1d190e55402eae327` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-light.png` | `176bdef9bec8a6596efa256a36e2ad3c87f1a2a298ff9df77d3a02d771590ba4` |
+| `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/otp-harbor-mark.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
 | `packaging/marketing/source/recraft/biometric-fingerprint-master.svg` | `eb8d9731e7884ed53d5bb5ff2e542e37a51e5518d63b72d68f658de313f1534b` |
 | `packaging/marketing/source/recraft/biometric-lock-screen-master.svg` | `1ffb46aab0b9247fa1ee3f9543b3c9e6f4a8bb70385acb24bcf0312a3aafeee0` |
 | `scripts/release/windows/installer/InstallerDialog.bmp` | `be89b19fbb5e0c3abcf6e6d6df916e8f79fa9c3528a3c2cdf5881f5b419ddacc` |

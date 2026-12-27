@@ -55,7 +55,7 @@ def assemble(target):
     (assets / 'android').mkdir(parents=True)
     shutil.copytree(ROOT / 'artifacts/marketing/website/optimized', assets / 'marketing')
     shutil.copy2(ROOT / 'artifacts/marketing/website/gallery.json', assets / 'marketing/gallery.json')
-    shutil.copy2(ROOT / 'OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png', assets / 'app-icon.png')
+    shutil.copy2(ROOT / 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png', assets / 'app-icon.png')
     shutil.copy2(ROOT / 'artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png', assets / 'otp-harbor-totp-authenticator-windows.png')
     for image in (ROOT / 'packaging/android/marketing/en-US').glob('*.png'):
         shutil.copy2(image, assets / 'android' / image.name)

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class NetSparkleCustodyTests(unittest.TestCase):
     def test_pins_are_distinct_and_original_client_identity_is_unchanged(self):
         policy = json.loads((ROOT / "docs/release/netsparkle-transition.json").read_text())
-        settings = json.loads((ROOT / "OtpHarbor.UI.Avalonia.Desktop/appsettings.json").read_text())
+        settings = json.loads((ROOT / "src/ui/OtpHarbor.UI.Avalonia.Desktop/appsettings.json").read_text())
         self.assertEqual("bridge", policy["state"])
         self.assertRegex(policy["bridgeTag"], r"^v[0-9]+\.[0-9]+\.[0-9]+$")
         self.assertEqual(settings["AutoUpdate"]["PublicKey"], policy["originalPublicKey"])

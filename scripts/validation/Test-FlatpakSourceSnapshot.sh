@@ -10,7 +10,7 @@ mkdir -- "$scratch/repo"
 cd -- "$scratch/repo"
 git init -q
 
-project=OtpHarbor.UI.Avalonia.Shared
+project=src/ui/OtpHarbor.UI.Avalonia.Shared
 mkdir -p -- "$project/Assets/Onboarding" "$project/Import" "$project/obj" personal packaging/flatpak scripts/shared
 printf 'obj/\nIgnored.cs\n' > .gitignore
 printf 'old source\n' > "$project/Existing.cs"
@@ -26,12 +26,12 @@ otp_harbor_flatpak_source_archive "$scratch/first.tar"
 tar -tf "$scratch/first.tar" > "$scratch/actual"
 cat > "$scratch/expected" <<'EOF'
 .gitignore
-OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/adding-light.jpg
-OtpHarbor.UI.Avalonia.Shared/Existing.cs
-OtpHarbor.UI.Avalonia.Shared/Import/Import Result.cs
 global.json
 packaging/flatpak/app.yml
 scripts/shared/sdk.sha512
+src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/adding-light.jpg
+src/ui/OtpHarbor.UI.Avalonia.Shared/Existing.cs
+src/ui/OtpHarbor.UI.Avalonia.Shared/Import/Import Result.cs
 EOF
 diff -u -- "$scratch/expected" "$scratch/actual"
 [[ $(tar -xOf "$scratch/first.tar" "$project/Existing.cs") == 'edited source' ]]
