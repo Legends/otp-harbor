@@ -191,7 +191,7 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.versioning.outputs.release_version }}
         run: |
-          ./scripts/release/windows/Apply-SignPathSignedPayload.ps1 `
+          ./platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1 `
             -SignedRoot signpath-signed `
             -TargetDirectory release-publish,release-fast `
             -ExpectedProductVersion "${env:RELEASE_VERSION}"

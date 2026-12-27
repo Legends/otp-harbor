@@ -7,7 +7,7 @@ Use the repository root as the working directory unless stated otherwise.
 Run in **Windows PowerShell** from the repository root:
 
 ```powershell
-.\scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Release
+.\platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Release
 ```
 
 This publishes and starts the Windows version of `OtpHarbor.UI.Avalonia.Desktop`. It stops an existing

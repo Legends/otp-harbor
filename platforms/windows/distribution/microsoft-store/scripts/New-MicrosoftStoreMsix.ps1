@@ -34,7 +34,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
+$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../../..')).Path
 . (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $releaseFolder = if ($ProductVersion) { "v$ProductVersion" } else { "msix-$Version" }
@@ -188,7 +188,7 @@ try {
     }
 
     $manifestTemplate = [IO.File]::ReadAllText(
-        (Join-Path $repositoryRoot 'packaging/windows-store/AppxManifest.xml.template'))
+        (Join-Path $repositoryRoot 'platforms/windows/packaging/msix/AppxManifest.xml.template'))
     $manifest = $manifestTemplate.Replace(
         '__IDENTITY_NAME__',
         (ConvertTo-XmlAttributeValue $IdentityName))

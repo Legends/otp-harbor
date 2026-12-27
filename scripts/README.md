@@ -39,10 +39,10 @@ current host.
 ## Common commands
 
 ```powershell
-./scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1
+./platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1
 ./platforms/android/testing/Install-AndroidReleasePhone.ps1 -BuildOnly
 ./platforms/android/testing/Test-AndroidReleaseInstaller.ps1
-./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.4
+./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.4
 ./scripts/validation/Test-TestingScriptLayout.ps1
 python -m unittest discover -s scripts/validation -p 'test_*.py'
 ```

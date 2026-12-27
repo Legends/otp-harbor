@@ -68,7 +68,7 @@ python scripts/release/shared/Update-ReadmeReleases.py --releases-json releases.
 python scripts/release/shared/Update-ReadmeReleases.py --releases-json releases.json --check
 python -m unittest discover -s scripts/validation -p test_readme_releases.py
 python -m unittest discover -s scripts/validation -p test_public_store_version.py
-python scripts/release/windows/Sync-PublicMicrosoftStoreVersion.py --check
+python platforms/windows/distribution/microsoft-store/scripts/Sync-PublicMicrosoftStoreVersion.py --check
 ```
 
 ## Finalized responsibility and manual confirmation

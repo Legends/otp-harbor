@@ -823,13 +823,13 @@
         "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/de-DE-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/de-DE-campaign/01-light-dark.png",
         "sha256": "bd7f5bce5578ada9443a4e1dddf8a461799251e9ac0c3f67dfb535083c6fd295"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/01-light-dark.png",
         "sha256": "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       }
     },
@@ -847,13 +847,13 @@
         "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/de-DE-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/de-DE-campaign/02-account-import.png",
         "sha256": "18e4e0d00a2eb49a7ce1ec314ead5bdc0494f99bd9e81ae4749095fb35dc35be"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/02-account-import.png",
         "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       }
     },
@@ -871,13 +871,13 @@
         "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/de-DE-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/de-DE-campaign/03-backup.png",
         "sha256": "29a34a439347453c2604fd7d69c1a299fb7fa3c9104ee25545b4c9b4e624a629"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/03-backup.png",
         "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       }
     },
@@ -895,13 +895,13 @@
         "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/de-DE-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/de-DE-campaign/04-icon-pack-builder.png",
         "sha256": "9c47ec43d0ce09482a34797cbdf9e2acb811742a406fd17eb95556433d06475d"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
         "sha256": "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       }
     },
@@ -919,13 +919,13 @@
         "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/de-DE-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/de-DE-campaign/05-settings.png",
         "sha256": "9d42a168b115d5fea3edb7564d21cb13e1a3f1aa3f419b0fd1cea83d40eb08f5"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/05-settings.png",
         "sha256": "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       }
     },
@@ -943,13 +943,13 @@
         "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/de-DE-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/de-DE-campaign/06-groups-favorites.png",
         "sha256": "add8293484f567ac05ac3efedeb0e43973e08b6e4d4714cac5947a19298eef3c"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/06-groups-favorites.png",
         "sha256": "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       }
     },
@@ -967,13 +967,13 @@
         "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/de-DE-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/de-DE-campaign/07-app-lock.png",
         "sha256": "dfdc0d1ee79ac3cf79ab7687a9700908bbe37c79f9ff972523a95a8ff292b3e3"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/07-app-lock.png",
         "sha256": "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       }
     },
@@ -991,13 +991,13 @@
         "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/de-DE-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/de-DE-campaign/08-keyboard-shortcuts.png",
         "sha256": "cf74678466c321ae787189a40736e16142bd617714dad177f7406dedd8b11bb8"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
         "sha256": "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       }
     },
@@ -1014,7 +1014,7 @@
         "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/01-light-dark.png",
         "sha256": "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       },
       "appCapturePlacements": [],
@@ -1033,7 +1033,7 @@
         "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/02-account-import.png",
         "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       },
       "appCapturePlacements": [],
@@ -1052,7 +1052,7 @@
         "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/03-backup.png",
         "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       },
       "appCapturePlacements": [],
@@ -1071,7 +1071,7 @@
         "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
         "sha256": "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       },
       "appCapturePlacements": [],
@@ -1090,7 +1090,7 @@
         "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/05-settings.png",
         "sha256": "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       },
       "appCapturePlacements": [],
@@ -1109,7 +1109,7 @@
         "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/06-groups-favorites.png",
         "sha256": "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       },
       "appCapturePlacements": [],
@@ -1128,7 +1128,7 @@
         "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/07-app-lock.png",
         "sha256": "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       },
       "appCapturePlacements": [],
@@ -1147,7 +1147,7 @@
         "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
         "sha256": "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       },
       "appCapturePlacements": [],
@@ -1167,13 +1167,13 @@
         "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/es-ES-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/es-ES-campaign/01-light-dark.png",
         "sha256": "12d6ebea555cbb126a9327db3d7475de0a9caedaacbb52380e3b3cb75acd4ab0"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/01-light-dark.png",
         "sha256": "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       }
     },
@@ -1191,13 +1191,13 @@
         "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/es-ES-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/es-ES-campaign/02-account-import.png",
         "sha256": "66994020e8bd8f29bee12503dde07196c234d59e938c5976108d2d4267019883"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/02-account-import.png",
         "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       }
     },
@@ -1215,13 +1215,13 @@
         "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/es-ES-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/es-ES-campaign/03-backup.png",
         "sha256": "2174fcab14010e4edca207ddce60cae1088c13846585287bb32f7dee8be0bdb4"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/03-backup.png",
         "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       }
     },
@@ -1239,13 +1239,13 @@
         "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/es-ES-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/es-ES-campaign/04-icon-pack-builder.png",
         "sha256": "396b898f2dc89404a51e0ed56e283a3450b2c955c38ffb7c8f2f4b3500bec397"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
         "sha256": "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       }
     },
@@ -1263,13 +1263,13 @@
         "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/es-ES-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/es-ES-campaign/05-settings.png",
         "sha256": "0d7d96bf3b275a755708ee05446ed0f93b290b53febfa6d73f183e459cc21aeb"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/05-settings.png",
         "sha256": "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       }
     },
@@ -1287,13 +1287,13 @@
         "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/es-ES-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/es-ES-campaign/06-groups-favorites.png",
         "sha256": "1631582dc5617a41f276e93a0daeee5b0738bd08fa1c498d26120ef5186ef578"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/06-groups-favorites.png",
         "sha256": "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       }
     },
@@ -1311,13 +1311,13 @@
         "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/es-ES-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/es-ES-campaign/07-app-lock.png",
         "sha256": "c60f886b91ea67ac9955619cd90498a405204a5fb794b842479eddf1f2db4e7c"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/07-app-lock.png",
         "sha256": "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       }
     },
@@ -1335,13 +1335,13 @@
         "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/es-ES-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/es-ES-campaign/08-keyboard-shortcuts.png",
         "sha256": "0091dba60f6160906c00efbc1506468a0124fbd40fce8218c93fba802e05762b"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
         "sha256": "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       }
     },
@@ -1359,13 +1359,13 @@
         "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/fr-FR-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/fr-FR-campaign/01-light-dark.png",
         "sha256": "401e92cdae6be4439abc845d8a405a218b7f11deb5152bfe41e338ab69ea8881"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/01-light-dark.png",
         "sha256": "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       }
     },
@@ -1383,13 +1383,13 @@
         "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/fr-FR-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/fr-FR-campaign/02-account-import.png",
         "sha256": "871880744cc5c5e55fed328c4cb5481f95272ed771613464d9fe6af548131522"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/02-account-import.png",
         "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       }
     },
@@ -1407,13 +1407,13 @@
         "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/fr-FR-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/fr-FR-campaign/03-backup.png",
         "sha256": "6676a5fa81868be6572f8e7ecc33ddad7f4689cc2a15f1e3cb3a3c43e1caa57a"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/03-backup.png",
         "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       }
     },
@@ -1431,13 +1431,13 @@
         "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/fr-FR-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/fr-FR-campaign/04-icon-pack-builder.png",
         "sha256": "7955ce39f94354601139f6e57b0c1a60640df339f84de34a2dce2227a0adaf66"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
         "sha256": "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       }
     },
@@ -1455,13 +1455,13 @@
         "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/fr-FR-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/fr-FR-campaign/05-settings.png",
         "sha256": "81f1530ee2613b2cfd4328ee145b79701856e7813bfe6a303f161648c39f4070"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/05-settings.png",
         "sha256": "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       }
     },
@@ -1479,13 +1479,13 @@
         "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/fr-FR-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/fr-FR-campaign/06-groups-favorites.png",
         "sha256": "34fd9ae29ee809a6981072f3cbf573aaf165f032ac975f58404317e330030c92"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/06-groups-favorites.png",
         "sha256": "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       }
     },
@@ -1503,13 +1503,13 @@
         "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/fr-FR-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/fr-FR-campaign/07-app-lock.png",
         "sha256": "da1d7e55846824f98f1aa5f22d39e2760d91dafef98e3a6acc6a0f60acbe5c1e"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/07-app-lock.png",
         "sha256": "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       }
     },
@@ -1527,13 +1527,13 @@
         "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/fr-FR-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/fr-FR-campaign/08-keyboard-shortcuts.png",
         "sha256": "04f1776b4bd740bd060b5fd0dbc1ad2e29e8c2042c768bbecb000d1d4466466f"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
         "sha256": "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       }
     },
@@ -1551,13 +1551,13 @@
         "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/zh-CN-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/zh-CN-campaign/01-light-dark.png",
         "sha256": "325e634e7b8c2009577d1983a4b4dd89049f95f56033cb80c0abf901ff24d261"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/01-light-dark.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/01-light-dark.png",
         "sha256": "10b712888af618b9a7b15b092c5fa0a099457acf022c83f20c59df49418e6574"
       }
     },
@@ -1575,13 +1575,13 @@
         "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/zh-CN-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/zh-CN-campaign/02-account-import.png",
         "sha256": "33b0f4bfe05cc40196fdccdf5acf4f7a104967cefff70c6e7ed599ac71e45ebc"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/02-account-import.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/02-account-import.png",
         "sha256": "ab5b5083218adb17b259a617c108c9cb4074608500c64e86c1999286fc69ff40"
       }
     },
@@ -1599,13 +1599,13 @@
         "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/zh-CN-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/zh-CN-campaign/03-backup.png",
         "sha256": "325fdc104d44c36384e44d003e0f4acf7788c404242f96508f3af7177da9db36"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/03-backup.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/03-backup.png",
         "sha256": "cba545e553723ea56071b133fb14c3374e6760ea545e1473d45c0518af31bb00"
       }
     },
@@ -1623,13 +1623,13 @@
         "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/zh-CN-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/zh-CN-campaign/04-icon-pack-builder.png",
         "sha256": "d8d67e4b2045edf6d606e12c359100cc0ecf60e70d1036eef49a8fc1f91a70b8"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/04-icon-pack-builder.png",
         "sha256": "c80b3094038acb30e070a927848b56546cb3424bba2fcd930efc2b3fa8e5bd1d"
       }
     },
@@ -1647,13 +1647,13 @@
         "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/zh-CN-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/zh-CN-campaign/05-settings.png",
         "sha256": "8aca15782d28e7a6a5b38285a783183cadc216dffd3a68ae62593a74918bc21c"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/05-settings.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/05-settings.png",
         "sha256": "9c569012abd4e9d299e73c286b508d6889fb180d7a708a02da88fce810bfde4b"
       }
     },
@@ -1671,13 +1671,13 @@
         "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/zh-CN-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/zh-CN-campaign/06-groups-favorites.png",
         "sha256": "9fd049e8a2f65ad41db5fd008167431412f3bd0cf325333fc4025b9f0aa53874"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/06-groups-favorites.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/06-groups-favorites.png",
         "sha256": "35542fdf80a7a1bb414f507219a0b4f0bfb49fb5467b5b3da7c2b9fa76c58759"
       }
     },
@@ -1695,13 +1695,13 @@
         "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/zh-CN-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/zh-CN-campaign/07-app-lock.png",
         "sha256": "784baedada6f671b81a5f2b59c90f6f3626ffdaa585bc01894cc71a930859061"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/07-app-lock.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/07-app-lock.png",
         "sha256": "55de7d660a1e843aff258d4c6facc94e900431aea4b2718e5dd6c2117024bd73"
       }
     },
@@ -1719,13 +1719,13 @@
         "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       ],
       "artwork": {
-        "path": "packaging/windows-store/assets/source/zh-CN-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/zh-CN-campaign/08-keyboard-shortcuts.png",
         "sha256": "e1c17753e10b7567f701e9eed7ce86f400d486459b404e16a1c8f08407511a9b"
       },
       "appCapturePlacements": [],
       "visualKind": "promotional-illustration",
       "referenceArtwork": {
-        "path": "packaging/windows-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
+        "path": "platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/08-keyboard-shortcuts.png",
         "sha256": "157215e35f10d0d8359f9a0ba8e3c1c0d28141ba1fc5f5fe3475ac5ab6e33cb7"
       }
     },

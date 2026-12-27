@@ -32,7 +32,7 @@ built with its real identity:
    privacy, support, availability, and pricing sections.
 
 Reviewed draft copy for all four listings is in
-[`packaging/windows-store/STORE_LISTING.md`](../../packaging/windows-store/STORE_LISTING.md).
+[`platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md`](../../platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md).
 
 Do not guess the identity values. Partner Center rejects packages whose manifest identity does not
 match the reserved product.
@@ -57,7 +57,7 @@ their matching stable release and later patch releases above it.
 Build a diagnostic MSIX from the current checkout on Windows with the Windows SDK installed.
 
 ```powershell
-.\scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1
+.\platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1
 ```
 
 The script uses the latest published desktop version from GitHub and writes to a versioned folder,
@@ -65,7 +65,7 @@ such as `artifacts/windows/release/v3.0.13`. Set `-ReleaseTag` to choose another
 Set `-OutputDirectory` to use another folder under `artifacts`.
 
 ```powershell
-.\scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1 -ReleaseTag v3.1.0 -OutputDirectory artifacts/windows/local-msix
+.\platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1 -ReleaseTag v3.1.0 -OutputDirectory artifacts/windows/local-msix
 ```
 
 GitHub supplies the version label. The MSIX contains the current checkout, and the script reports its
@@ -76,7 +76,7 @@ The lower-level packager remains a developer/test seam when explicit identity va
 It is not an independently approved production preparation path:
 
 ```powershell
-.\scripts/release/windows/New-MicrosoftStoreMsix.ps1 `
+.\platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1 `
   -IdentityName '<Partner Center Identity Name>' `
   -Publisher '<Partner Center Publisher, such as CN=...>' `
   -PublisherDisplayName '<Partner Center publisher display name>' `
@@ -127,7 +127,7 @@ four-part package version and enable **mark_as_published**. Stable package versi
 `2.0.65535.0` becomes `2.0.0`); **display_version** remains available as an explicit override. This
 required second release stage does not build another package. It
 opens a pull request that updates the canonical
-[`public-version.json`](../../packaging/windows-store/public-version.json), README badge and release
+[`public-version.json`](../../platforms/windows/distribution/microsoft-store/metadata/public-version.json), README badge and release
 status, website release note, and Store listing release heading together. Run it after every Store
 publication so GitHub never retains an older Store badge.
 

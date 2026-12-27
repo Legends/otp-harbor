@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/release/shared'))
-sys.path.insert(0, str(ROOT / 'scripts/release/windows'))
+sys.path.insert(0, str(ROOT / 'platforms/windows/distribution/microsoft-store/scripts'))
 import github_release as publication
 import release_notes
 import verify_legacy_assets

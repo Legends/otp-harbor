@@ -19,9 +19,9 @@ function Read-RequiredFile {
     return [IO.File]::ReadAllText($path)
 }
 
-$manifest = Read-RequiredFile 'packaging/windows-store/AppxManifest.xml.template'
-$packager = Read-RequiredFile 'scripts/release/windows/New-MicrosoftStoreMsix.ps1'
-$currentSourcePackager = Read-RequiredFile 'scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1'
+$manifest = Read-RequiredFile 'platforms/windows/packaging/msix/AppxManifest.xml.template'
+$packager = Read-RequiredFile 'platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1'
+$currentSourcePackager = Read-RequiredFile 'platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1'
 $workflow = Read-RequiredFile '.github/workflows/store-msix.yml'
 $workflow += Read-RequiredFile '.github/workflows/readme-releases.yml'
 $sharedStore = Read-RequiredFile '.github/actions/package-store/action.yml'
@@ -32,12 +32,12 @@ $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/a
 $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
 $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-DesktopReleaseMetadata.ps1'))
 $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1'))
-$versionResolver = Join-Path $repositoryRoot 'scripts/release/windows/Get-MicrosoftStoreVersion.ps1'
-$publicVersionUpdater = Join-Path $repositoryRoot 'scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1'
+$versionResolver = Join-Path $repositoryRoot 'platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1'
+$publicVersionUpdater = Join-Path $repositoryRoot 'platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1'
 $documentation = Read-RequiredFile 'docs/release/MICROSOFT_STORE.md'
-$listing = Read-RequiredFile 'packaging/windows-store/STORE_LISTING.md'
+$listing = Read-RequiredFile 'platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md'
 $readme = Read-RequiredFile 'readme.md'
-$publicVersionJson = Read-RequiredFile 'packaging/windows-store/public-version.json'
+$publicVersionJson = Read-RequiredFile 'platforms/windows/distribution/microsoft-store/metadata/public-version.json'
 $publicVersion = $publicVersionJson | ConvertFrom-Json
 
 function Assert-PngDimensions {
@@ -167,15 +167,15 @@ if ($IsWindows) {
     & {
         $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
         $fixture = Join-Path $tempRoot "otp-store-wrapper-$([Guid]::NewGuid().ToString('N'))"
-        $releaseScripts = Join-Path $fixture 'scripts/release/windows'
+        $releaseScripts = Join-Path $fixture 'platforms/windows/distribution/microsoft-store/scripts'
         New-Item -ItemType Directory -Path $releaseScripts | Out-Null
         try {
             $wrapperName = 'New-CurrentSourceMicrosoftStoreMsix.ps1'
-            Copy-Item -LiteralPath (Join-Path $repositoryRoot "scripts/release/windows/$wrapperName"), $versionResolver -Destination $releaseScripts
+            Copy-Item -LiteralPath (Join-Path $repositoryRoot "platforms/windows/distribution/microsoft-store/scripts/$wrapperName"), $versionResolver -Destination $releaseScripts
             Set-Content -LiteralPath (Join-Path $fixture '.gitignore') -Value '/artifacts/'
             Set-Content -LiteralPath (Join-Path $releaseScripts 'New-MicrosoftStoreMsix.ps1') -Value @'
 param($IdentityName, $Publisher, $PublisherDisplayName, $Version, $ProductVersion, $OutputDirectory)
-$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../../..'))
 $output = [IO.Path]::GetFullPath($OutputDirectory, $root)
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 $package = Join-Path $output 'test.msix'
@@ -296,15 +296,15 @@ try {
     foreach ($relativePath in @(
         'readme.md',
         'site/index.html',
-        'packaging/windows-store/STORE_LISTING.md',
-        'packaging/windows-store/public-version.json'
+        'platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md',
+        'platforms/windows/distribution/microsoft-store/metadata/public-version.json'
     )) {
         $source = Join-Path $repositoryRoot $relativePath
         $destination = Join-Path $versionUpdateFixture $relativePath
         New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
         Copy-Item -LiteralPath $source -Destination $destination
     }
-    $lineEndingFixture = Join-Path $versionUpdateFixture 'packaging/windows-store/public-version.json'
+    $lineEndingFixture = Join-Path $versionUpdateFixture 'platforms/windows/distribution/microsoft-store/metadata/public-version.json'
     $lineEndingContent = [IO.File]::ReadAllText($lineEndingFixture).Replace("`r`n", "`n").Replace("`n", "`r`n")
     [IO.File]::WriteAllText($lineEndingFixture, $lineEndingContent)
     & $publicVersionUpdater `
@@ -316,7 +316,7 @@ try {
         -RepositoryRoot $versionUpdateFixture `
         -PackageVersion "$(([version]$publicVersion.packageVersion).Major + 1).2.65535.0"
     $updatedVersion = Get-Content `
-        -LiteralPath (Join-Path $versionUpdateFixture 'packaging/windows-store/public-version.json') `
+        -LiteralPath (Join-Path $versionUpdateFixture 'platforms/windows/distribution/microsoft-store/metadata/public-version.json') `
         -Raw | ConvertFrom-Json
     $updatedReadme = [IO.File]::ReadAllText((Join-Path $versionUpdateFixture 'readme.md'))
     $updatedWebsite = [IO.File]::ReadAllText((Join-Path $versionUpdateFixture 'site/index.html'))
@@ -356,14 +356,14 @@ foreach ($control in @(
     }
 }
 
-Assert-PngDimensions 'packaging/windows-store/assets/store-super-hero-1920x1080.png' 1920 1080
-Assert-PngDimensions 'packaging/windows-store/assets/store-poster-art-720x1080.png' 720 1080
-Assert-PngDimensions 'packaging/windows-store/assets/store-box-art-1080x1080.png' 1080 1080
-Assert-PngDimensions 'packaging/windows-store/assets/store-app-tile-300x300.png' 300 300
-Assert-PngDimensions 'packaging/windows-store/assets/store-logo-150x150.png' 150 150
-Assert-PngDimensions 'packaging/windows-store/assets/store-logo-71x71.png' 71 71
-Assert-PngDimensions 'packaging/windows-store/assets/source/store-abstract-background.png' 1672 941
-Assert-PngDimensions 'packaging/windows-store/assets/source/store-marketing-screenshot-background.png' 1672 941
+Assert-PngDimensions 'platforms/windows/distribution/microsoft-store/assets/store-super-hero-1920x1080.png' 1920 1080
+Assert-PngDimensions 'platforms/windows/distribution/microsoft-store/assets/store-poster-art-720x1080.png' 720 1080
+Assert-PngDimensions 'platforms/windows/distribution/microsoft-store/assets/store-box-art-1080x1080.png' 1080 1080
+Assert-PngDimensions 'platforms/windows/distribution/microsoft-store/assets/store-app-tile-300x300.png' 300 300
+Assert-PngDimensions 'platforms/windows/distribution/microsoft-store/assets/store-logo-150x150.png' 150 150
+Assert-PngDimensions 'platforms/windows/distribution/microsoft-store/assets/store-logo-71x71.png' 71 71
+Assert-PngDimensions 'platforms/windows/distribution/microsoft-store/assets/source/store-abstract-background.png' 1672 941
+Assert-PngDimensions 'platforms/windows/distribution/microsoft-store/assets/source/store-marketing-screenshot-background.png' 1672 941
 
 $expectedV3Campaign = @(
     '01-light-dark.png',
@@ -376,7 +376,7 @@ $expectedV3Campaign = @(
     '08-keyboard-shortcuts.png'
 )
 foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES', 'zh-CN')) {
-    $submissionDirectory = Join-Path $repositoryRoot "packaging/windows-store/screenshots/$culture/marketing"
+    $submissionDirectory = Join-Path $repositoryRoot "platforms/windows/distribution/microsoft-store/screenshots/$culture/marketing"
     $actualCampaign = @(Get-ChildItem -LiteralPath $submissionDirectory -Filter '*.png' -File |
         Select-Object -ExpandProperty Name | Sort-Object)
     $expectedSorted = @($expectedV3Campaign | Sort-Object)
@@ -384,7 +384,7 @@ foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES', 'zh-CN')) {
         throw "The committed $culture Store campaign does not contain exactly the reviewed v3 files."
     }
     foreach ($marketingScreenshot in $expectedV3Campaign) {
-        $relativeSubmission = "packaging/windows-store/screenshots/$culture/marketing/$marketingScreenshot"
+        $relativeSubmission = "platforms/windows/distribution/microsoft-store/screenshots/$culture/marketing/$marketingScreenshot"
         $generated = Join-Path $repositoryRoot "artifacts/marketing/store/windows/promotional/$culture/$marketingScreenshot"
         Assert-PngDimensions $relativeSubmission 1672 941
         if (-not (Test-Path -LiteralPath $generated -PathType Leaf)) {
@@ -405,7 +405,7 @@ foreach ($obsoleteSource in @(
     'windows-hello-prompt.png',
     'windows-hello-quick-unlock.png'
 )) {
-    if (Test-Path -LiteralPath (Join-Path $repositoryRoot "packaging/windows-store/assets/source/$obsoleteSource")) {
+    if (Test-Path -LiteralPath (Join-Path $repositoryRoot "platforms/windows/distribution/microsoft-store/assets/source/$obsoleteSource")) {
         throw "Obsolete v2 Store UI source remains: $obsoleteSource"
     }
 }

@@ -23,7 +23,7 @@ Partner Center approval if a manual update is needed.
 ## Partner Center visual assets
 
 In **Store logos / Images for Store display**, upload these files from
-`packaging/windows-store/assets` in the matching square slots:
+`platforms/windows/distribution/microsoft-store/assets` in the matching square slots:
 
 - `store-app-tile-300x300.png` — 1:1 app tile
 - `store-logo-150x150.png` — 1:1 150 x 150 Store logo
@@ -42,7 +42,7 @@ Do not upload `assets/source/store-abstract-background.png`; it is only the gene
 to compose the final assets. Poster and box art are primarily used in game-oriented Store layouts,
 but Partner Center accepts them for this app listing and they keep the optional slots polished.
 
-The campaign candidates under `packaging/windows-store/screenshots/<culture>/marketing`
+The campaign candidates under `platforms/windows/distribution/microsoft-store/screenshots/<culture>/marketing`
 use eight 1672 × 941 promotional illustrations, in this order.
 
 1. `01-light-dark.png`
@@ -55,14 +55,14 @@ use eight 1672 × 941 promotional illustrations, in this order.
 8. `08-keyboard-shortcuts.png`
 
 Available culture folders are `en-US`, `de-DE`, `fr-FR`, `es-ES`, and `zh-CN`.
-[`Generate-MarketingAssets.ps1`](../../scripts/marketing/Generate-MarketingAssets.ps1) copies the
+[`Generate-MarketingAssets.ps1`](../../../../../scripts/marketing/Generate-MarketingAssets.ps1) copies the
 canonical artwork and verifies the submission copies through `Sync-WindowsStoreSubmissionAssets.ps1`.
 The manifest records the source hashes and `storeCampaignOrder`. Review the artwork,
 localized wording, and permission to use any third-party marks before submission.
 For a Store-only refresh, use `python scripts/marketing/Generate-MarketingAssets.py --windows-store-only`
 with the pinned image dependencies, then run `scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1`.
 
-Run `python scripts/release/windows/partner_center_screenshots.py --locale all` to validate
+Run `python platforms/windows/distribution/microsoft-store/scripts/partner_center_screenshots.py --locale all` to validate
 the upload plan locally. Use `--locale zh-CN` for Simplified Chinese or select another
 locale from the list above. With Store credentials, run the uploader with
 `--show-draft` to find the editable submission ID. With explicit authorization, use

@@ -11,13 +11,13 @@ WEBSITE_PREFIXES = (
 MARKETING_ARTWORK_PREFIXES = (
     'fastlane/metadata/android/en-US/images/',
     'packaging/android/marketing/',
-    'packaging/windows-store/assets/source/',
-    'packaging/windows-store/screenshots/',
+    'platforms/windows/distribution/microsoft-store/assets/source/',
+    'platforms/windows/distribution/microsoft-store/screenshots/',
 )
 WEBSITE_FILES = {
     '.github/workflows/pages.yml',
     'docs/assets/ASSET_PROVENANCE.md',
-    'packaging/windows-store/STORE_LISTING.md',
+    'platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md',
     'scripts/validation/Test-AndroidMarketingAssets.ps1',
     'scripts/validation/Test-BrandAssetPolicy.ps1',
     'scripts/validation/Test-MicrosoftStorePackaging.ps1',

@@ -64,7 +64,7 @@ $thirdPartyNotices = Read-RepositoryFile 'THIRD_PARTY_NOTICES.md'
 $website = Read-RepositoryFile 'site/index.html'
 $androidWebsite = Read-RepositoryFile 'site/android/index.html'
 $androidGuide = Read-RepositoryFile 'site/android/guide/index.html'
-$storeListing = Read-RepositoryFile 'packaging/windows-store/STORE_LISTING.md'
+$storeListing = Read-RepositoryFile 'platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md'
 $signPathRunbook = Read-RepositoryFile 'docs/security/SIGNPATH_FOUNDATION_ONBOARDING.md'
 $productAgenda = Read-RepositoryFile 'docs/PRODUCT_AGENDA.md'
 $workflow = Read-RepositoryFile '.github/workflows/ci.yml'
@@ -136,7 +136,7 @@ $publicFiles = [ordered]@{
     'site/index.html' = $website
     'site/android/index.html' = $androidWebsite
     'site/android/guide/index.html' = $androidGuide
-    'packaging/windows-store/STORE_LISTING.md' = $storeListing
+    'platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md' = $storeListing
     'Directory.Build.props' = $buildMetadata
 }
 foreach ($entry in $publicFiles.GetEnumerator()) {

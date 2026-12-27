@@ -50,7 +50,7 @@ foreach ($relativeDirectory in @('scripts', 'platforms', 'testing', 'docs', '.gi
             '(?:platforms[\\/]+[A-Za-z0-9_./\\-]+[\\/]+|testing[\\/]+(?:scripts|fixtures)[\\/]+|scripts[\\/]+)[A-Za-z0-9_./\\-]+\.(?:ps1|py|sh|md|json|2fas|csv|txt)\b'
         }
         foreach ($match in [regex]::Matches($content, $referencePattern)) {
-            $relative = $match.Value -replace '[\\/]+', '/'
+            $relative = $match.Value.Replace('\.', '.') -replace '[\\/]+', '/'
             if (-not (Test-Path -LiteralPath (Join-Path $repositoryRoot $relative) -PathType Leaf)) {
                 throw "Broken testing-script reference in $($file.FullName): $relative"
             }

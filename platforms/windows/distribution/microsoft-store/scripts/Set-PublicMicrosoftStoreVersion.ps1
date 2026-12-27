@@ -19,7 +19,7 @@ param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
     [string]$DisplayVersion,
 
-    [string]$RepositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path,
+    [string]$RepositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../../..')).Path,
 
     [switch]$Check,
     [switch]$ResolveOnly
@@ -46,7 +46,7 @@ if ($ResolveOnly) {
     Write-Output $displayVersion
     return
 }
-$versionPath = Join-Path $resolvedRoot 'packaging/windows-store/public-version.json'
+$versionPath = Join-Path $resolvedRoot 'platforms/windows/distribution/microsoft-store/metadata/public-version.json'
 
 if (Test-Path -LiteralPath $versionPath -PathType Leaf) {
     $current = [IO.File]::ReadAllText($versionPath) | ConvertFrom-Json
@@ -72,7 +72,7 @@ $updates = @(
         Replacement = "`${1}$PackageVersion`${2}"
     },
     @{
-        Path = 'packaging/windows-store/STORE_LISTING.md'
+        Path = 'platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md'
         Pattern = '## Version \d+\.\d+\.\d+ release notes'
         Replacement = "## Version $displayVersion release notes"
     }

@@ -283,7 +283,7 @@ gh run download ORIGINAL_RUN --repo Legends/otp-harbor --name release-candidate-
 Get-FileHash artifacts/store-manual/candidate.json -Algorithm SHA256
 gh attestation verify artifacts/store-manual/candidate.json --repo Legends/otp-harbor --signer-workflow Legends/otp-harbor/.github/workflows/release.yml
 python scripts/release/shared/release_candidate.py verify --root artifacts/store-manual/candidate-payload --manifest artifacts/store-manual/candidate.json --digest APPROVED_SHA256
-./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.6 -VerifyOnly -ArtifactDirectory artifacts/store-manual/candidate-payload/store
+./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.6 -VerifyOnly -ArtifactDirectory artifacts/store-manual/candidate-payload/store
 ```
 
 These checks do not authorize upload. Obtain explicit owner approval, upload only the

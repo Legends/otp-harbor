@@ -40,8 +40,8 @@ if (-not (Get-Command $WixExecutable -ErrorAction SilentlyContinue)) {
 $resolvedPublish = (Resolve-Path -LiteralPath $PublishDirectory).Path
 $resolvedOutput = [IO.Path]::GetFullPath($OutputDirectory)
 $mainExecutable = Join-Path $resolvedPublish 'TOTP.UI.Avalonia.Desktop.exe'
-$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
-$installerResourceRoot = Join-Path $PSScriptRoot 'installer'
+$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
+$installerResourceRoot = Join-Path $PSScriptRoot '../../packaging/installer'
 $localizationPath = Join-Path $installerResourceRoot "OTP-Harbor.$Culture.wxl"
 $licensePath = Join-Path $installerResourceRoot "License.$Culture.rtf"
 $languageId = @{ 'en-us' = 1033; 'de-de' = 1031; 'fr-fr' = 1036; 'es-es' = 3082 }[$Culture]
@@ -92,7 +92,7 @@ try {
     }
 
     $channel = if ($ReleaseVersion -match '-rc\d+$') { 'rc' } else { 'stable' }
-    & (Join-Path $PSScriptRoot '../shared/Set-PackageUpdatePolicy.ps1') `
+    & (Join-Path $PSScriptRoot '../../../../scripts/release/shared/Set-PackageUpdatePolicy.ps1') `
         -PackageDirectory $payloadRoot `
         -DistributionMode package-manager `
         -Channel $channel `

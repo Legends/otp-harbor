@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
-$repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptDirectory "../../.."))
+$repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptDirectory "../../../.."))
 . (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
 $projectPath = Join-Path $repositoryRoot "src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj"
 

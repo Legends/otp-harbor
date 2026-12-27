@@ -28,7 +28,7 @@
   <ItemGroup>
     <AvaloniaResource Include="$(OtpHarborRepositoryRoot)src\ui\OtpHarbor.UI.Avalonia.Desktop\Assets\Icons\app-128.png"
                       Link="Assets\app-128.png" />
-    <AvaloniaResource Include="$(OtpHarborRepositoryRoot)scripts/release/windows/installer\Setup.*.wxl"
+    <AvaloniaResource Include="$(OtpHarborRepositoryRoot)platforms/windows/packaging/installer\Setup.*.wxl"
                       Link="Localization\%(Filename)%(Extension)" />
     <AvaloniaResource Include="Localization\License.*.txt" />
   </ItemGroup>

@@ -77,19 +77,19 @@ class ScriptContractTests(unittest.TestCase):
                 self.assertEqual(expected, result.returncode, result.stderr)
 
     def test_existing_store_mapping_and_read_only_inverse_do_not_change_metadata(self):
-        result = self.run_script('scripts/release/windows/Get-MicrosoftStoreVersion.ps1', '-ReleaseTag', 'v3.2.7')
+        result = self.run_script('platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1', '-ReleaseTag', 'v3.2.7')
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual('3.2007.65535.0', result.stdout.strip())
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             sentinel = root / 'unchanged.txt'
             sentinel.write_text('unchanged')
-            result = self.run_script('scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1', '-PackageVersion', '3.2007.65535.0', '-ResolveOnly', '-RepositoryRoot', directory)
+            result = self.run_script('platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1', '-PackageVersion', '3.2007.65535.0', '-ResolveOnly', '-RepositoryRoot', directory)
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertEqual('3.2.7', result.stdout.strip())
             self.assertEqual(['unchanged.txt'], [p.name for p in root.iterdir()])
             self.assertEqual('unchanged', sentinel.read_text())
-        result = self.run_script('scripts/release/windows/Get-MicrosoftStoreVersion.ps1', '-ReleaseTag', 'v3.0.1000')
+        result = self.run_script('platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1', '-ReleaseTag', 'v3.0.1000')
         self.assertNotEqual(0, result.returncode)
 
     def test_existing_android_upgrade_mapping_is_monotonic_and_bounded(self):
@@ -121,7 +121,7 @@ class ScriptContractTests(unittest.TestCase):
             self.assertNotIn('Injected verification script executed', result.stderr)
 
     def test_store_output_rejects_a_sibling_of_the_artifacts_directory(self):
-        result = self.run_script('scripts/release/windows/New-MicrosoftStoreMsix.ps1',
+        result = self.run_script('platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1',
             '-IdentityName', 'Legends77.OTPHarbor', '-Publisher', 'CN=Synthetic',
             '-PublisherDisplayName', 'Synthetic', '-Version', '3.6.65535.0',
             '-OutputDirectory', 'artifacts-outside/forbidden')

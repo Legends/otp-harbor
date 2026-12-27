@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts/release/windows"))
+sys.path.insert(0, str(ROOT / "platforms/windows/distribution/microsoft-store/scripts"))
 import partner_center as pc
 import partner_center_screenshots as screenshots
 

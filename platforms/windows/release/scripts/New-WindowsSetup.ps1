@@ -14,8 +14,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $resolvedMsi = (Resolve-Path -LiteralPath $MsiPath).Path
-$resourceRoot = Join-Path $PSScriptRoot 'installer'
-$repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
+$resourceRoot = Join-Path $PSScriptRoot '../../packaging/installer'
+$repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
 $resolvedOutput = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Path $resolvedOutput -Force | Out-Null
 $outputPath = Join-Path $resolvedOutput "OTP-Harbor-windows-x64-setup-$ReleaseVersion.exe"

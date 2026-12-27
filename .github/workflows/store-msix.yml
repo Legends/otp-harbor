@@ -6,8 +6,9 @@ on:
     paths:
       - '.github/workflows/store-msix.yml'
       - '.github/actions/package-store/**'
-      - 'packaging/windows-store/**'
-      - 'scripts/release/windows/**'
+      - 'platforms/windows/distribution/microsoft-store/**'
+      - 'platforms/windows/packaging/msix/**'
+      - 'platforms/windows/distribution/microsoft-store/scripts/**'
       - 'scripts/validation/Test-MicrosoftStorePackaging.ps1'
       - 'scripts/validation/dotnet_runtime_policy.py'
       - 'src/platforms/OtpHarbor.Platform.Windows/**'

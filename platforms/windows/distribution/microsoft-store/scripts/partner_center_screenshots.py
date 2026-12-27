@@ -45,7 +45,7 @@ def load_campaign(root):
             entry = records[expected]
             if entry["locale"] != locale or entry["version"] != version:
                 raise StoreError("Screenshot metadata differs from the campaign.")
-            staged = root / "packaging/windows-store/screenshots" / locale / "marketing" / name
+            staged = root / "platforms/windows/distribution/microsoft-store/screenshots" / locale / "marketing" / name
             if staged.stat().st_size > 50_000_000:
                 raise StoreError("Screenshot exceeds the Store size limit.")
             image = staged.read_bytes()
@@ -206,7 +206,7 @@ def main():
     locales = LOCALES if "all" in args.locale else tuple(dict.fromkeys(args.locale))
     if args.apply and not re.fullmatch(r"[0-9]+", args.draft or ""):
         parser.error("--apply requires the numeric submission ID. Run --show-draft to look it up.")
-    root = Path(__file__).resolve().parents[3]
+    root = next(p for p in Path(__file__).resolve().parents if (p / "OtpHarbor.sln").is_file())
     version, campaign = load_campaign(root)
     for locale in locales:
         print(f"{locale} · {version} · {len(campaign[locale])} desktop screenshots")

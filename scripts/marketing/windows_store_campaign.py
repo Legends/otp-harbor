@@ -10,7 +10,7 @@ from PIL import Image
 VERSION = "3.0.11"
 CAPTURE_ROOT = Path("source/desktop") / f"store-v{VERSION}"
 OUTPUT_ROOT = Path("store/windows/promotional")
-ARTWORK_ROOT = Path("packaging/windows-store/assets/source")
+ARTWORK_ROOT = Path("platforms/windows/distribution/microsoft-store/assets/source")
 THEME_VIEWS = ("accounts-light", "accounts-dark")
 STATUS = "branded Store candidate; review required"
 SCREEN_NAMES = (

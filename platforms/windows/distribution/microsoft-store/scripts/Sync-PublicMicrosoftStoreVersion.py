@@ -18,7 +18,7 @@ CATALOG_URL = (
 )
 VERSION = r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
 PACKAGE = re.compile(rf"^{re.escape(IDENTITY)}_({VERSION})_x64__{PUBLISHER_ID}$")
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "OtpHarbor.sln").is_file())
 
 
 def package_version(catalog, now=None):
@@ -72,10 +72,10 @@ def fetch_catalog():
 
 def sync(catalog, repository_root=ROOT, check=False):
     version = package_version(catalog)
-    current = json.loads((repository_root / "packaging/windows-store/public-version.json").read_text(encoding="utf-8-sig"))
+    current = json.loads((repository_root / "platforms/windows/distribution/microsoft-store/metadata/public-version.json").read_text(encoding="utf-8-sig"))
     if tuple(map(int, version.split("."))) < tuple(map(int, current["packageVersion"].split("."))):
         raise ValueError("The Store catalog is older than the last confirmed public version")
-    command = ["pwsh", "-NoProfile", "-File", str(repository_root / "scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1"),
+    command = ["pwsh", "-NoProfile", "-File", str(repository_root / "platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1"),
                "-RepositoryRoot", str(repository_root), "-PackageVersion", version]
     if check:
         command.append("-Check")

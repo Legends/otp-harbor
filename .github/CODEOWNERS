@@ -2,7 +2,8 @@
 /.github/workflows/ @Legends
 /.github/ISSUE_TEMPLATE/ @Legends
 /.github/pull_request_template.md @Legends
-/packaging/windows-store/ @Legends
+/platforms/windows/distribution/microsoft-store/ @Legends
+/platforms/windows/packaging/msix/ @Legends
 /site/ @Legends
 /scripts/release/ @Legends
 /scripts/validation/Test-MicrosoftStorePackaging.ps1 @Legends

@@ -33,7 +33,7 @@ runs:
       run: |
         $ErrorActionPreference = 'Stop'
         ./scripts/release/shared/Test-ReleaseSource.ps1 -ReleaseTag $env:STORE_RELEASE_TAG -SourceCommit $env:GITHUB_SHA
-        $version = ./scripts/release/windows/Get-MicrosoftStoreVersion.ps1 -ReleaseTag $env:STORE_RELEASE_TAG
+        $version = ./platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1 -ReleaseTag $env:STORE_RELEASE_TAG
         $parameters = @{
           IdentityName = 'Legends77.OTPHarbor'
           Publisher = 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9'
@@ -43,9 +43,9 @@ runs:
           OutputDirectory = $env:STORE_OUTPUT_DIRECTORY
         }
         if ($env:STORE_PUBLISH_DIRECTORY) { $parameters.PublishDirectory = $env:STORE_PUBLISH_DIRECTORY }
-        ./scripts/release/windows/New-MicrosoftStoreMsix.ps1 @parameters
+        ./platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1 @parameters
         $directory = [IO.Path]::GetFullPath((Join-Path $PWD $env:STORE_OUTPUT_DIRECTORY))
-        ./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag $env:STORE_RELEASE_TAG -VerifyOnly -ArtifactDirectory $directory
+        ./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag $env:STORE_RELEASE_TAG -VerifyOnly -ArtifactDirectory $directory
         $msix = @(Get-ChildItem -LiteralPath $directory -Filter '*.msix' -File)
         if ($msix.Count -ne 1) { throw 'Expected one verified Store MSIX.' }
         python scripts/validation/dotnet_runtime_policy.py --rid win-x64 --packages $msix[0].FullName

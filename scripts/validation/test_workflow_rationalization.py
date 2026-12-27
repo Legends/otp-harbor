@@ -238,7 +238,7 @@ class WorkflowRationalizationTests(unittest.TestCase):
                 for target, packages in json.loads(canonical.read_text())['dependencies'].items():
                     for name, value in packages.items():
                         self.assertEqual(value, current.get(target, {}).get(name), 'A Windows profile changed an existing dependency.')
-        packager = (ROOT / 'scripts/release/windows/New-MicrosoftStoreMsix.ps1').read_text()
+        packager = (ROOT / 'platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1').read_text()
         self.assertIn('--locked-mode -p:NuGetLockFilePath=packages.store-win-x64.lock.json', packager)
 
     def test_metadata_writer_is_master_only_and_confirmation_is_not_an_update_fallback(self):

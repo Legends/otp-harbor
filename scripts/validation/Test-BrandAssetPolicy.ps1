@@ -218,7 +218,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
     foreach ($entry in $marketingManifest.generated | Where-Object kind -eq 'localized-windows-store-campaign') {
         $culture = [string]$entry.locale
         $name = [IO.Path]::GetFileName([string]$entry.path)
-        $source = "packaging/windows-store/assets/source/$culture-campaign/$name"
+        $source = "platforms/windows/distribution/microsoft-store/assets/source/$culture-campaign/$name"
         if ($culture -cnotin $storeCultures -or
             $name -cnotmatch '^0[1-8]-[a-z-]+\.png$' -or
             $entry.artwork.path -cne $source -or $entry.artwork.sha256 -cne $entry.sha256) {
@@ -238,7 +238,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
             if (-not (Test-Path -LiteralPath $canonicalPath -PathType Leaf)) {
                 throw "Canonical Store campaign asset is missing: $canonicalPath"
             }
-            $relativePath = "packaging/windows-store/screenshots/$culture/marketing/" +
+            $relativePath = "platforms/windows/distribution/microsoft-store/screenshots/$culture/marketing/" +
                 [IO.Path]::GetFileName([string]$entry.path)
             $hash = (Get-FileHash -LiteralPath $canonicalPath -Algorithm SHA256).Hash.ToLowerInvariant()
             if (-not $reviewedAssets.TryAdd($relativePath, $hash)) {

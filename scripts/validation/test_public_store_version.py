@@ -12,7 +12,7 @@ from unittest.mock import patch
 import urllib.error
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("public_store_version", ROOT / "scripts/release/windows/Sync-PublicMicrosoftStoreVersion.py")
+SPEC = importlib.util.spec_from_file_location("public_store_version", ROOT / "platforms/windows/distribution/microsoft-store/scripts/Sync-PublicMicrosoftStoreVersion.py")
 SYNC = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SYNC)
 NOW = datetime(2026, 11, 10, tzinfo=timezone.utc)
@@ -98,11 +98,11 @@ class PublicStoreVersionTests(unittest.TestCase):
 
     def fixture(self, directory):
         root = Path(directory)
-        for path in ("packaging/windows-store", "scripts/release/windows", "site"):
+        for path in ("platforms/windows/distribution/microsoft-store/metadata", "platforms/windows/distribution/microsoft-store/scripts", "site"):
             (root / path).mkdir(parents=True)
-        shutil.copyfile(ROOT / "scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1",
-                        root / "scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1")
-        (root / "packaging/windows-store/public-version.json").write_text(json.dumps({
+        shutil.copyfile(ROOT / "platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1",
+                        root / "platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1")
+        (root / "platforms/windows/distribution/microsoft-store/metadata/public-version.json").write_text(json.dumps({
             "displayVersion": "2.0.1", "packageVersion": "2.1.65535.0"
         }), encoding="utf-8")
         (root / "readme.md").write_text(
@@ -110,7 +110,7 @@ class PublicStoreVersionTests(unittest.TestCase):
             "(https://apps.microsoft.com/detail/9P31KH5L924P)\nOTP Harbor `2.0.1` is publicly available\n"
             "[Desktop](https://img.shields.io/github/v/release/Legends/otp-harbor?filter=v%2A)\n",
             encoding="utf-8")
-        (root / "packaging/windows-store/STORE_LISTING.md").write_text("## Version 2.0.1 release notes\n", encoding="utf-8")
+        (root / "platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md").write_text("## Version 2.0.1 release notes\n", encoding="utf-8")
         (root / "site/index.html").write_text(
             '<span data-release-channel="store">2.0.1</span>\n'
             '<span data-release-channel="desktop">9.1.0</span>\n'
@@ -124,7 +124,7 @@ class PublicStoreVersionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = self.fixture(directory)
             self.assertEqual("3.2.65535.0", SYNC.sync(catalog(), root))
-            data = json.loads((root / "packaging/windows-store/public-version.json").read_text(encoding="utf-8"))
+            data = json.loads((root / "platforms/windows/distribution/microsoft-store/metadata/public-version.json").read_text(encoding="utf-8"))
             self.assertEqual({"displayVersion": "3.0.2", "packageVersion": "3.2.65535.0"}, data)
             readme = (root / "readme.md").read_text(encoding="utf-8")
             self.assertIn("Microsoft%20Store-3.2.65535.0-0078D4?logo=microsoft", readme)
@@ -137,7 +137,7 @@ class PublicStoreVersionTests(unittest.TestCase):
                 '<span data-release-channel="android">8.2.0</span>\n',
                 (root / "site/index.html").read_text(encoding="utf-8"))
             self.assertIn("## Version 3.0.2 release notes",
-                          (root / "packaging/windows-store/STORE_LISTING.md").read_text(encoding="utf-8"))
+                          (root / "platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md").read_text(encoding="utf-8"))
             before = self.snapshot(root)
             SYNC.sync(catalog(), root)
             SYNC.sync(catalog(), root, check=True)
@@ -146,7 +146,7 @@ class PublicStoreVersionTests(unittest.TestCase):
     def test_older_catalog_does_not_overwrite_confirmed_version(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self.fixture(directory)
-            (root / "packaging/windows-store/public-version.json").write_text(json.dumps({
+            (root / "platforms/windows/distribution/microsoft-store/metadata/public-version.json").write_text(json.dumps({
                 "displayVersion": "3.0.3", "packageVersion": "3.3.65535.0"
             }), encoding="utf-8")
             before = self.snapshot(root)
@@ -176,7 +176,7 @@ class PublicStoreVersionTests(unittest.TestCase):
     def test_workflow_checks_store_and_stages_all_synchronized_files(self):
         workflow = (ROOT / ".github/workflows/readme-releases.yml").read_text(encoding="utf-8")
         self.assertIn("Sync-PublicMicrosoftStoreVersion.py --keep-current-on-error", workflow)
-        self.assertIn("git add -- readme.md site/index.html packaging/windows-store/public-version.json packaging/windows-store/STORE_LISTING.md", workflow)
+        self.assertIn("git add -- readme.md site/index.html platforms/windows/distribution/microsoft-store/metadata/public-version.json platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md", workflow)
         self.assertNotIn("github", SYNC.CATALOG_URL.lower())
 
 

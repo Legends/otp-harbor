@@ -10,4 +10,4 @@ if ($LASTEXITCODE -ne 0 -or $actual -cne $SourceCommit) { throw 'Release source 
 if ($ReleaseTag.StartsWith('android-v', [StringComparison]::Ordinal)) {
     & (Join-Path $PSScriptRoot '../android/Get-AndroidReleaseVersion.ps1') -ReleaseTag $ReleaseTag | Out-Null
 }
-else { & (Join-Path $PSScriptRoot '../windows/Get-MicrosoftStoreVersion.ps1') -ReleaseTag $ReleaseTag | Out-Null }
+else { & (Join-Path $PSScriptRoot '../../../platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1') -ReleaseTag $ReleaseTag | Out-Null }

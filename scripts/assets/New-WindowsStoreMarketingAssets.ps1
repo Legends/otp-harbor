@@ -10,9 +10,9 @@ authentic.
 #>
 [CmdletBinding()]
 param(
-    [string]$BackgroundPath = 'packaging/windows-store/assets/source/store-abstract-background.png',
+    [string]$BackgroundPath = 'platforms/windows/distribution/microsoft-store/assets/source/store-abstract-background.png',
     [string]$IconPath = 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png',
-    [string]$OutputDirectory = 'packaging/windows-store/assets'
+    [string]$OutputDirectory = 'platforms/windows/distribution/microsoft-store/assets'
 )
 
 Set-StrictMode -Version Latest

@@ -77,7 +77,7 @@ jobs:
           & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:RECOVERY_TARGET -in @('store-status','inspect-desktop'))
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json
           if ($env:RECOVERY_TARGET -ceq 'store-latest') {
-            python "$env:GITHUB_WORKSPACE/scripts/release/windows/submit_latest_store.py" --verify-published candidate.json
+            python "$env:GITHUB_WORKSPACE/platforms/windows/distribution/microsoft-store/scripts/submit_latest_store.py" --verify-published candidate.json
             if ($LASTEXITCODE -ne 0) { throw 'The latest desktop release could not be verified.' }
             "Store approval requested for desktop $($candidate.plan.desktopVersion), candidate $env:CANDIDATE_SHA256." >> $env:GITHUB_STEP_SUMMARY
           }

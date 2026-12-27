@@ -105,11 +105,11 @@ jobs:
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json
           if ($env:STORE_ACTION -ne 'reconcile' -and $candidate.plan.mode -cne $env:RELEASE_MODE) { throw 'Store mode differs from the approved candidate.' }
           if ($env:STORE_ACTION -ceq 'submit-latest') {
-            python "$env:GITHUB_WORKSPACE/scripts/release/windows/submit_latest_store.py" --verify-published candidate.json
+            python "$env:GITHUB_WORKSPACE/platforms/windows/distribution/microsoft-store/scripts/submit_latest_store.py" --verify-published candidate.json
             if ($LASTEXITCODE -ne 0) { throw 'The published desktop release changed while awaiting Store approval.' }
           }
           $statePath = if ($env:STATE_ARTIFACT) { Join-Path $env:GITHUB_WORKSPACE 'store-state-input/store-state.json' } else { 'store-state.json' }
-          & "$env:GITHUB_WORKSPACE/scripts/release/windows/Restore-StoreSubmissionState.ps1" -ArtifactId $env:STATE_ARTIFACT -RunId $env:STATE_RUN -CandidateDigest $env:CANDIDATE_SHA256 -StatePath $statePath
+          & "$env:GITHUB_WORKSPACE/platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1" -ArtifactId $env:STATE_ARTIFACT -RunId $env:STATE_RUN -CandidateDigest $env:CANDIDATE_SHA256 -StatePath $statePath
       - name: Operate on the exact approved MSIX without replacing pending submissions
         shell: pwsh
         env:
@@ -119,7 +119,7 @@ jobs:
           STORE_ACTION: ${{ inputs.action }}
           CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
         run: |
-          python "$env:GITHUB_WORKSPACE/scripts/release/windows/partner_center.py" $env:STORE_ACTION --candidate candidate.json --digest $env:CANDIDATE_SHA256 --root candidate-payload --state store-state.json
+          python "$env:GITHUB_WORKSPACE/platforms/windows/distribution/microsoft-store/scripts/partner_center.py" $env:STORE_ACTION --candidate candidate.json --digest $env:CANDIDATE_SHA256 --root candidate-payload --state store-state.json
           if ($LASTEXITCODE -ne 0) { throw 'Store operation requires reconciliation; inspect retained state.' }
       - name: Report certification independently from publication
         id: report

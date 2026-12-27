@@ -109,7 +109,7 @@ def main():
     parser.add_argument("--releases-json", type=Path, required=True)
     parser.add_argument("--readme", type=Path, default=Path("readme.md"))
     parser.add_argument("--website", type=Path, help="Update this HTML file instead of the README")
-    parser.add_argument("--store-metadata", type=Path, default=Path("packaging/windows-store/public-version.json"))
+    parser.add_argument("--store-metadata", type=Path, default=Path("platforms/windows/distribution/microsoft-store/metadata/public-version.json"))
     parser.add_argument("--repository", default="Legends/otp-harbor")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()

@@ -69,7 +69,7 @@ Duplicate website push/dispatch executions were observed and the refresh logic a
 
 Changed/new files are enumerated in the PR's Files changed view. Principal locations are
 `.github/actions/validate-application`, `.github/workflows`, `scripts/release/shared`,
-`scripts/release/windows`, the F-Droid recovery helper, focused infrastructure tests,
+`platforms/windows/distribution/microsoft-store/scripts`, the F-Droid recovery helper, focused infrastructure tests,
 `AGENTS.md` and existing release documentation. No working release path was removed.
 Metadata generation was extracted from the original workflow and reused. Store restore
 now precedes build fingerprinting; publish uses `--no-restore`, preserving input integrity.

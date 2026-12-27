@@ -132,11 +132,11 @@ distributed with the original [SIL Open Font License 1.1](../../src/ui/OtpHarbor
 
 ## Windows installer artwork
 
-`scripts/release/windows/installer/InstallerDialog.bmp` and `InstallerBanner.bmp` were rendered in the project workspace on 2026-09-08 from geometric shapes and the reviewed project-owned `app-1024.png`. They provide the branded WiX welcome/license and banner surfaces. No downloaded or third-party artwork is included. Both bitmaps were visually reviewed at their exact Windows Installer dimensions.
+`platforms/windows/packaging/installer/InstallerDialog.bmp` and `InstallerBanner.bmp` were rendered in the project workspace on 2026-09-08 from geometric shapes and the reviewed project-owned `app-1024.png`. They provide the branded WiX welcome/license and banner surfaces. No downloaded or third-party artwork is included. Both bitmaps were visually reviewed at their exact Windows Installer dimensions.
 
 ## Microsoft Store promotional artwork
 
-`packaging/windows-store/assets/source/store-abstract-background.png` was generated specifically for the Microsoft Store listing on 2026-09-10 with OpenAI's built-in image-generation tool. It contains no application UI, user data, third-party branding, claims, text, or generated version of the app logo.
+`platforms/windows/distribution/microsoft-store/assets/source/store-abstract-background.png` was generated specifically for the Microsoft Store listing on 2026-09-10 with OpenAI's built-in image-generation tool. It contains no application UI, user data, third-party branding, claims, text, or generated version of the app logo.
 
 Generation prompt:
 
@@ -155,7 +155,7 @@ The final images were visually reviewed for exact logo geometry, safe placement,
 
 ## Microsoft Store marketing screenshot campaign
 
-`packaging/windows-store/assets/source/store-marketing-screenshot-background.png` was generated on
+`platforms/windows/distribution/microsoft-store/assets/source/store-marketing-screenshot-background.png` was generated on
 2026-09-11 with OpenAI's built-in image-generation tool using only the existing project-owned
 abstract Store background as a visual reference. Competitor screenshots supplied as general layout
 inspiration were not passed to the generation tool and no third-party UI, logo, text, or artwork is
@@ -165,7 +165,7 @@ Final generation prompt:
 
 > Use case: ads-marketing. Asset type: reusable 16:9 Microsoft Store marketing screenshot backdrop for OTP Harbor. Preserve the reference image's deep navy, cyan, and violet visual identity, but create a new original campaign composition. Create a premium futuristic cybersecurity backdrop with a calm dark navy text zone across the left 42 percent and an illuminated dimensional product stage across the right 58 percent. Use restrained flowing cyan and violet light ribbons, subtle encrypted-data particles, soft depth, and a polished desktop-software launch aesthetic. Make the center and right suitable for compositing authentic app windows later. Keep an exact landscape 16:9 feel, clean hierarchy, generous safe margins, no critical detail at the edges, a darker upper-left for large white copy, and a brighter right-side halo behind future UI. Background only: no text, letters, numbers, logos, icons, shields, locks, fingerprints, QR codes, app UI, devices, monitors, phones, people, or watermarks.
 
-The campaign began with eight 1672 × 941 English promotional illustrations supplied by the maintainer under `packaging/windows-store/assets/source/en-US-campaign/`. OpenAI's built-in image editor created the German, French, and Spanish variants. In all four locales it replaced the 2FAS logo in the import card with a generic transfer glyph and replaced the OneDrive and Google Drive icons in the backup card with generic cloud and folder symbols. Plain-text import labels describe supported formats. The backup artwork depicts user-selected destinations.
+The campaign began with eight 1672 × 941 English promotional illustrations supplied by the maintainer under `platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/`. OpenAI's built-in image editor created the German, French, and Spanish variants. In all four locales it replaced the 2FAS logo in the import card with a generic transfer glyph and replaced the OneDrive and Google Drive icons in the backup card with generic cloud and folder symbols. Plain-text import labels describe supported formats. The backup artwork depicts user-selected destinations.
 
 The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 40 local submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
 
@@ -231,7 +231,7 @@ source of v3 publication assets.
 
 ## Microsoft Store screenshots
 
-The review candidates in `packaging/windows-store/screenshots/<culture>/marketing` mirror the
+The review candidates in `platforms/windows/distribution/microsoft-store/screenshots/<culture>/marketing` mirror the
 canonical campaign under `artifacts/marketing`. Each locale opens with an illustrated comparison
 of the light and dark account views. The remaining cards illustrate features and keyboard shortcuts.
 The manifest ties the localized artwork to its English references by hash.
@@ -301,22 +301,22 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/otp-harbor-mark.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
 | `packaging/marketing/source/recraft/biometric-fingerprint-master.svg` | `eb8d9731e7884ed53d5bb5ff2e542e37a51e5518d63b72d68f658de313f1534b` |
 | `packaging/marketing/source/recraft/biometric-lock-screen-master.svg` | `1ffb46aab0b9247fa1ee3f9543b3c9e6f4a8bb70385acb24bcf0312a3aafeee0` |
-| `scripts/release/windows/installer/InstallerDialog.bmp` | `be89b19fbb5e0c3abcf6e6d6df916e8f79fa9c3528a3c2cdf5881f5b419ddacc` |
-| `scripts/release/windows/installer/InstallerBanner.bmp` | `7ba45f2c67dafb51e370d97cc31ac7555d986703ea1dcada4403b458108e8a58` |
-| `packaging/windows-store/assets/source/store-abstract-background.png` | `9a45a1d07a9b3912af600cd0156847117b2cf2f9367665cf5c439df8324eb102` |
-| `packaging/windows-store/assets/source/store-marketing-screenshot-background.png` | `2a08328ae20abe713330235b08071262ce00827838966cd474009a23b1e2bef4` |
-| `packaging/windows-store/assets/source/store-campaign-account-import.png` | `453ac2f699386234c70f97f3045d936f6293819adb77dd7606944798cd0528fd` |
-| `packaging/windows-store/assets/source/store-campaign-app-lock.png` | `05dc3ad07daad7bbcb80ca54fffa03e959750935f4509f621e3e7553a3f06c9f` |
-| `packaging/windows-store/assets/source/store-campaign-backup.png` | `c3936d24835603cda13363857c580263782fbdbe4948cf73a008714b728107aa` |
-| `packaging/windows-store/assets/source/store-campaign-groups-favorites.png` | `f01d7c52c08300984da6bd13ec96805ae4a8c07415c9d1dc3c6903f98a29a0d1` |
-| `packaging/windows-store/assets/source/store-campaign-icon-pack-builder.png` | `d69db0a0742b976d7fe3d25c7170dd3bb700c27dac3b9584c6ef3d1cb027e3e5` |
-| `packaging/windows-store/assets/source/store-campaign-settings.png` | `621d73b1c22526fe429bb455684de77a52458d5cb116cd149c6403049ea895cd` |
-| `packaging/windows-store/assets/store-super-hero-1920x1080.png` | `1df8efd083a88c7aaef390ec3b5c9774458aa8ff5db8055e188a737a30184a41` |
-| `packaging/windows-store/assets/store-poster-art-720x1080.png` | `ec5893f4574003d64376c18a720596a5a55ff3039d408e52c10665f04d93e65f` |
-| `packaging/windows-store/assets/store-box-art-1080x1080.png` | `243ea8dabc8371a18582aa451fb053b8235b679b670caffa5908350c904248f0` |
-| `packaging/windows-store/assets/store-app-tile-300x300.png` | `cab7d95f5b6e8d20a39d6b60af33f034dc904409783adfb9eb2eb5bca57faf30` |
-| `packaging/windows-store/assets/store-logo-150x150.png` | `796e08817f41658d05c25e1826ece092df73602b9072b31c76c00e85adb95979` |
-| `packaging/windows-store/assets/store-logo-71x71.png` | `d7716fa64f2e7aafcb85d3ee6bb98647f874a5328500a3e140dddf42bfe4ab20` |
+| `platforms/windows/packaging/installer/InstallerDialog.bmp` | `be89b19fbb5e0c3abcf6e6d6df916e8f79fa9c3528a3c2cdf5881f5b419ddacc` |
+| `platforms/windows/packaging/installer/InstallerBanner.bmp` | `7ba45f2c67dafb51e370d97cc31ac7555d986703ea1dcada4403b458108e8a58` |
+| `platforms/windows/distribution/microsoft-store/assets/source/store-abstract-background.png` | `9a45a1d07a9b3912af600cd0156847117b2cf2f9367665cf5c439df8324eb102` |
+| `platforms/windows/distribution/microsoft-store/assets/source/store-marketing-screenshot-background.png` | `2a08328ae20abe713330235b08071262ce00827838966cd474009a23b1e2bef4` |
+| `platforms/windows/distribution/microsoft-store/assets/source/store-campaign-account-import.png` | `453ac2f699386234c70f97f3045d936f6293819adb77dd7606944798cd0528fd` |
+| `platforms/windows/distribution/microsoft-store/assets/source/store-campaign-app-lock.png` | `05dc3ad07daad7bbcb80ca54fffa03e959750935f4509f621e3e7553a3f06c9f` |
+| `platforms/windows/distribution/microsoft-store/assets/source/store-campaign-backup.png` | `c3936d24835603cda13363857c580263782fbdbe4948cf73a008714b728107aa` |
+| `platforms/windows/distribution/microsoft-store/assets/source/store-campaign-groups-favorites.png` | `f01d7c52c08300984da6bd13ec96805ae4a8c07415c9d1dc3c6903f98a29a0d1` |
+| `platforms/windows/distribution/microsoft-store/assets/source/store-campaign-icon-pack-builder.png` | `d69db0a0742b976d7fe3d25c7170dd3bb700c27dac3b9584c6ef3d1cb027e3e5` |
+| `platforms/windows/distribution/microsoft-store/assets/source/store-campaign-settings.png` | `621d73b1c22526fe429bb455684de77a52458d5cb116cd149c6403049ea895cd` |
+| `platforms/windows/distribution/microsoft-store/assets/store-super-hero-1920x1080.png` | `1df8efd083a88c7aaef390ec3b5c9774458aa8ff5db8055e188a737a30184a41` |
+| `platforms/windows/distribution/microsoft-store/assets/store-poster-art-720x1080.png` | `ec5893f4574003d64376c18a720596a5a55ff3039d408e52c10665f04d93e65f` |
+| `platforms/windows/distribution/microsoft-store/assets/store-box-art-1080x1080.png` | `243ea8dabc8371a18582aa451fb053b8235b679b670caffa5908350c904248f0` |
+| `platforms/windows/distribution/microsoft-store/assets/store-app-tile-300x300.png` | `cab7d95f5b6e8d20a39d6b60af33f034dc904409783adfb9eb2eb5bca57faf30` |
+| `platforms/windows/distribution/microsoft-store/assets/store-logo-150x150.png` | `796e08817f41658d05c25e1826ece092df73602b9072b31c76c00e85adb95979` |
+| `platforms/windows/distribution/microsoft-store/assets/store-logo-71x71.png` | `d7716fa64f2e7aafcb85d3ee6bb98647f874a5328500a3e140dddf42bfe4ab20` |
 | `tests/OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-1.png` | `8187e829ce68e29abed16a344ef9bcc3057e52f02f7e98348f921a2d8fa90640` |
 | `tests/OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-2.png` | `c0df83d925168869e81798a2974c7f90c4443dd31eabe8068759108076d130b3` |
 

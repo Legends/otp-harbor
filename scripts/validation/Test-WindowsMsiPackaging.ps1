@@ -12,11 +12,11 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
-$packagerPath = Join-Path $repositoryRoot 'scripts/release/windows/New-WindowsMsi.ps1'
-$setupPackagerPath = Join-Path $repositoryRoot 'scripts/release/windows/New-WindowsSetup.ps1'
+$packagerPath = Join-Path $repositoryRoot 'platforms/windows/release/scripts/New-WindowsMsi.ps1'
+$setupPackagerPath = Join-Path $repositoryRoot 'platforms/windows/release/scripts/New-WindowsSetup.ps1'
 $workflowPath = Join-Path $repositoryRoot '.github/workflows/ci.yml'
 $manifestPath = Join-Path $repositoryRoot 'scripts/release/shared/New-ReleaseArtifactManifest.ps1'
-$installerResourceRoot = Join-Path $repositoryRoot 'scripts/release/windows/installer'
+$installerResourceRoot = Join-Path $repositoryRoot 'platforms/windows/packaging/installer'
 $customInstallerProject = Join-Path $repositoryRoot 'src/components/OtpHarbor.Installer/OtpHarbor.Installer.csproj'
 $customInstallerView = Join-Path $repositoryRoot 'src/components/OtpHarbor.Installer/Views/InstallerWindow.axaml'
 

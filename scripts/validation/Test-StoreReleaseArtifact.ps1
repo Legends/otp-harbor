@@ -1,7 +1,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
-$verifier = Join-Path $repositoryRoot 'scripts/release/windows/Save-StoreReleaseArtifact.ps1'
+$verifier = Join-Path $repositoryRoot 'platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1'
 $testRoot = Join-Path $repositoryRoot ('artifacts/shared/testing/store-release-artifact-tests/' + [guid]::NewGuid().ToString('N'))
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 

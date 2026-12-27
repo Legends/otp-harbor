@@ -84,7 +84,7 @@ assert not manifest['generated'] or files,'Generated images lack source captures
 source_hashes={item['sha256'] for item in manifest['captures']}
 app_icon=ROOT.parents[1]/'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
 source_hashes.add(hashlib.sha256(app_icon.read_bytes()).hexdigest())
-campaign_background=ROOT.parents[1]/'packaging/windows-store/assets/source/store-marketing-screenshot-background.png'
+campaign_background=ROOT.parents[1]/'platforms/windows/distribution/microsoft-store/assets/source/store-marketing-screenshot-background.png'
 source_hashes.add(hashlib.sha256(campaign_background.read_bytes()).hexdigest())
 source_hashes.update(
     file_sha256(ROOT.parents[1] / windows_store_campaign.artwork_path(culture, name))

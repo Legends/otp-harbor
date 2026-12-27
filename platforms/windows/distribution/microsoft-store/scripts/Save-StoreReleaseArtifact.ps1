@@ -15,7 +15,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
+$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../../..')).Path
 $canonicalDirectory = Join-Path $repositoryRoot "artifacts/windows/release/$ReleaseTag"
 if (-not $ArtifactDirectory) { $ArtifactDirectory = $canonicalDirectory }
 $ArtifactDirectory = [IO.Path]::GetFullPath($ArtifactDirectory)

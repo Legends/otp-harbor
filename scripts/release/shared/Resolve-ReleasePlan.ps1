@@ -60,13 +60,13 @@ $state = @{
     artifacts = @(Read-GitHubJson "repos/$env:GITHUB_REPOSITORY/actions/artifacts?per_page=100" | ForEach-Object { $_.artifacts })
 }
 if ($Scope -ne 'mobile') {
-    $publicPackageVersion = & python (Join-Path $PSScriptRoot '../windows/Get-PublicMicrosoftStoreVersion.py')
+    $publicPackageVersion = & python (Join-Path $PSScriptRoot '../../../platforms/windows/distribution/microsoft-store/scripts/Get-PublicMicrosoftStoreVersion.py')
     if ($LASTEXITCODE -ne 0) {
         if ($Mode -ne 'validate') { throw 'Cannot confirm the public Store version before allocating a production desktop version.' }
-        $publicPackageVersion = (Get-Content packaging/windows-store/public-version.json -Raw | ConvertFrom-Json).packageVersion
+        $publicPackageVersion = (Get-Content platforms/windows/distribution/microsoft-store/metadata/public-version.json -Raw | ConvertFrom-Json).packageVersion
         Write-Warning 'Public Store catalog is unavailable; validation uses the last confirmed repository snapshot.'
     }
-    $publicDisplayVersion = & (Join-Path $PSScriptRoot '../windows/Set-PublicMicrosoftStoreVersion.ps1') -PackageVersion $publicPackageVersion -ResolveOnly
+    $publicDisplayVersion = & (Join-Path $PSScriptRoot '../../../platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1') -PackageVersion $publicPackageVersion -ResolveOnly
     $state.releases += @{ tag_name = "v$publicDisplayVersion" }
 }
 $statePath = Join-Path $env:RUNNER_TEMP 'otp-release-state.json'
@@ -90,7 +90,7 @@ if ($plan.desktopVersion) {
             throw 'Normal desktop releases require the published immutable bridge release.'
         }
     }
-    $storeVersion = & (Join-Path $PSScriptRoot '../windows/Get-MicrosoftStoreVersion.ps1') -ReleaseTag "v$($plan.desktopVersion)"
+    $storeVersion = & (Join-Path $PSScriptRoot '../../../platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1') -ReleaseTag "v$($plan.desktopVersion)"
     "store_version=$storeVersion" >> $env:GITHUB_OUTPUT
 }
 if ($plan.androidVersion) {

@@ -1027,6 +1027,249 @@ On the Debian test machine, place the package beside the script before invoking 
 
 ## Windows
 
+### Get-MicrosoftStoreVersion.ps1
+
+[platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1](../platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1)
+
+Converts an OTP Harbor release tag into a Microsoft Store package version.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1 -ReleaseTag <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-ReleaseTag` | `string` | Yes | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1 -ReleaseTag v3.0.13
+```
+
+### New-CurrentSourceMicrosoftStoreMsix.ps1
+
+[platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1](../platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1)
+
+Builds a Partner Center MSIX from the current OTP Harbor source tree.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1 [-ReleaseTag <string>] [-OutputDirectory <string>] [-AllowDirtySource]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-ReleaseTag` | `string` | No | None declared | Pattern `'^v\d+\.\d+\.\d+$'` |
+| `-OutputDirectory` | `string` | No | None declared |  |
+| `-AllowDirtySource` | `switch` | No | `$false` |  |
+
+**Example**
+
+Uses the latest published desktop version on GitHub and writes to `artifacts/windows/release/<tag>`, for example `artifacts/windows/release/v3.0.13`. Add `-AllowDirtySource` for a local test build with uncommitted changes.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1
+```
+
+### New-MicrosoftStoreMsix.ps1
+
+[platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1](../platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1)
+
+Builds an unsigned Microsoft Store submission MSIX for OTP Harbor.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1 -IdentityName <string> -Publisher <string> -PublisherDisplayName <string> -Version <string> [-ProductVersion <string>] [-OutputDirectory <string>] [-PublishDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-IdentityName` | `string` | Yes | None declared | Pattern `'^[A-Za-z0-9][A-Za-z0-9.-]{1,48}[A-Za-z0-9]$'` |
+| `-Publisher` | `string` | Yes | None declared | Pattern `'^CN=.+'` |
+| `-PublisherDisplayName` | `string` | Yes | None declared |  |
+| `-Version` | `string` | Yes | None declared | Pattern `'^[0-9]+\.[0-9]+\.[0-9]+\.0$'` |
+| `-ProductVersion` | `string` | No | None declared | Pattern `'^\d+\.\d+\.\d+$'` |
+| `-OutputDirectory` | `string` | No | None declared |  |
+| `-PublishDirectory` | `string` | No | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1 -IdentityName 'Legends77.OTPHarbor' -Publisher 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9' -PublisherDisplayName 'Legends77' -Version '3.13.65535.0' -ProductVersion '3.0.13'
+```
+
+### Restore-StoreSubmissionState.ps1
+
+[platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1](../platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1)
+
+Restores and validates retained Store submission evidence for a retry without creating another submission.
+
+Requires PowerShell 7.0 or later.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1 [-ArtifactId <string>] [-RunId <string>] -CandidateDigest <string> [-StatePath <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-ArtifactId` | `string` | No | None declared | When omitted, searches the current workflow run for prior Store state. |
+| `-RunId` | `string` | No | None declared |  |
+| `-CandidateDigest` | `string` | Yes | None declared |  |
+| `-StatePath` | `string` | No | `'store-state.json'` |  |
+
+**Example**
+
+Use the retained state artifact, original run ID, and approved candidate digest.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1 -ArtifactId $env:ORIGINAL_STATE_ARTIFACT_ID -RunId $env:ORIGINAL_RUN -CandidateDigest $env:APPROVED_CANDIDATE_SHA256
+```
+
+### Save-StoreReleaseArtifact.ps1
+
+[platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1](../platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1)
+
+Retains the non-public Partner Center output of a successful desktop tag build locally.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag <string> [-RunId <long>] [-VerifyOnly] [-ArtifactDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-ReleaseTag` | `string` | Yes | None declared | Pattern `'^v\d+\.\d+\.\d+$'` |
+| `-RunId` | `long` | No | `0` | Range `0`, `[long]::MaxValue` |
+| `-VerifyOnly` | `switch` | No | `$false` |  |
+| `-ArtifactDirectory` | `string` | No | None declared |  |
+
+**Example**
+
+Ensure the tag is available locally and the authenticated GitHub CLI can read the original Actions run.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.13
+```
+
+### Set-PublicMicrosoftStoreVersion.ps1
+
+[platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1](../platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1)
+
+Updates or verifies the Microsoft Store version shown in public project metadata.
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion <string> [-DisplayVersion <string>] [-RepositoryRoot <string>] [-Check] [-ResolveOnly]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-PackageVersion` | `string` | Yes | None declared | Pattern `'^\d+\.\d+\.\d+\.0$'` |
+| `-DisplayVersion` | `string` | No | None declared | Pattern `'^\d+\.\d+\.\d+$'` |
+| `-RepositoryRoot` | `string` | No | `(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../../..')).Path` |  |
+| `-Check` | `switch` | No | `$false` |  |
+| `-ResolveOnly` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion '3.13.65535.0' -ResolveOnly
+```
+
+### Apply-SignPathSignedPayload.ps1
+
+[platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1](../platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1)
+
+Applies a SignPath result to prepared Windows release directories.
+
+```powershell
+./platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1 -SignedRoot <string> -TargetDirectory <string[]> -ExpectedProductVersion <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-SignedRoot` | `string` | Yes | None declared |  |
+| `-TargetDirectory` | `string[]` | Yes | None declared |  |
+| `-ExpectedProductVersion` | `string` | Yes | None declared | Pattern `'^\d+\.\d+\.\d+(?:-rc\d+)?$'` |
+
+**Example**
+
+Use the returned signed payload and the corresponding staged publish directory.
+
+```powershell
+./platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1 -SignedRoot 'artifacts/signpath/signed' -TargetDirectory 'artifacts/windows/publish' -ExpectedProductVersion 3.0.13
+```
+
+### New-WindowsMsi.ps1
+
+[platforms/windows/release/scripts/New-WindowsMsi.ps1](../platforms/windows/release/scripts/New-WindowsMsi.ps1)
+
+Builds the custom WiX Windows MSI installer for OTP Harbor.
+
+```powershell
+./platforms/windows/release/scripts/New-WindowsMsi.ps1 -PublishDirectory <string> -OutputDirectory <string> -ReleaseVersion <string> -ProductVersion <string> [-WixExecutable <string>] [-Culture <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-PublishDirectory` | `string` | Yes | None declared |  |
+| `-OutputDirectory` | `string` | Yes | None declared |  |
+| `-ReleaseVersion` | `string` | Yes | None declared | Pattern `'^\d+\.\d+\.\d+(?:-rc\d+)?$'` |
+| `-ProductVersion` | `string` | Yes | None declared | Pattern `'^\d{1,3}\.\d{1,3}\.\d{1,5}$'` |
+| `-WixExecutable` | `string` | No | `'wix'` |  |
+| `-Culture` | `string` | No | `'en-us'` | Allowed values `'en-us'`, `'de-de'`, `'fr-fr'`, `'es-es'` |
+
+**Example**
+
+```powershell
+./platforms/windows/release/scripts/New-WindowsMsi.ps1 -PublishDirectory 'artifacts/windows/publish' -OutputDirectory 'artifacts/windows/installer-test' -ReleaseVersion 3.0.13 -ProductVersion 3.0.13 -Culture en-us
+```
+
+### New-WindowsSetup.ps1
+
+[platforms/windows/release/scripts/New-WindowsSetup.ps1](../platforms/windows/release/scripts/New-WindowsSetup.ps1)
+
+Builds the custom Avalonia OTP Harbor setup around the validated Windows MSI.
+
+```powershell
+./platforms/windows/release/scripts/New-WindowsSetup.ps1 -MsiPath <string> -OutputDirectory <string> -ReleaseVersion <string> [-WixExecutable <string>] [-DotNetExecutable <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-MsiPath` | `string` | Yes | None declared |  |
+| `-OutputDirectory` | `string` | Yes | None declared |  |
+| `-ReleaseVersion` | `string` | Yes | None declared | Pattern `'^\d+\.\d+\.\d+(?:-rc\d+)?$'` |
+| `-WixExecutable` | `string` | No | `'wix'` |  |
+| `-DotNetExecutable` | `string` | No | `'dotnet'` |  |
+
+**Example**
+
+```powershell
+./platforms/windows/release/scripts/New-WindowsSetup.ps1 -MsiPath 'artifacts/windows/installer-test/OTP-Harbor-windows-x64-3.0.13.msi' -OutputDirectory 'artifacts/windows/setup-test' -ReleaseVersion 3.0.13
+```
+
+### Publish-And-Run-AvaloniaWindows.ps1
+
+[platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1](../platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1)
+
+Publishes and starts a local Windows Avalonia build of OTP Harbor.
+
+```powershell
+./platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1 [-Configuration <string>] [-Runtime <string>] [-OutputPath <string>] [-SelfContained] [-StopRunningInstance]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Configuration` | `string` | No | `"Release"` | Allowed values `"Debug"`, `"Release"` |
+| `-Runtime` | `string` | No | `"win-x64"` |  |
+| `-OutputPath` | `string` | No | None declared | Defaults to a configuration-specific folder under artifacts/windows/testing. |
+| `-SelfContained` | `switch` | No | `$false` |  |
+| `-StopRunningInstance` | `switch` | No | `$true` |  |
+
+**Example**
+
+```powershell
+./platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained
+```
+
 ### Clear-DesktopDevelopmentAccounts.ps1
 
 [platforms/windows/testing/Clear-DesktopDevelopmentAccounts.ps1](../platforms/windows/testing/Clear-DesktopDevelopmentAccounts.ps1)
@@ -1343,38 +1586,14 @@ Builds exact-size Partner Center marketing images from the reviewed abstract bac
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-BackgroundPath` | `string` | No | `'packaging/windows-store/assets/source/store-abstract-background.png'` |  |
+| `-BackgroundPath` | `string` | No | `'platforms/windows/distribution/microsoft-store/assets/source/store-abstract-background.png'` |  |
 | `-IconPath` | `string` | No | `'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'` |  |
-| `-OutputDirectory` | `string` | No | `'packaging/windows-store/assets'` |  |
+| `-OutputDirectory` | `string` | No | `'platforms/windows/distribution/microsoft-store/assets'` |  |
 
 **Example**
 
 ```powershell
 ./scripts/assets/New-WindowsStoreMarketingAssets.ps1
-```
-
-### Publish-And-Run-AvaloniaWindows.ps1
-
-[scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1](../scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1)
-
-Publishes and starts a local Windows Avalonia build of OTP Harbor.
-
-```powershell
-./scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1 [-Configuration <string>] [-Runtime <string>] [-OutputPath <string>] [-SelfContained] [-StopRunningInstance]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Configuration` | `string` | No | `"Release"` | Allowed values `"Debug"`, `"Release"` |
-| `-Runtime` | `string` | No | `"win-x64"` |  |
-| `-OutputPath` | `string` | No | None declared | Defaults to a configuration-specific folder under artifacts/windows/testing. |
-| `-SelfContained` | `switch` | No | `$false` |  |
-| `-StopRunningInstance` | `switch` | No | `$true` |  |
-
-**Example**
-
-```powershell
-./scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained
 ```
 
 ### Capture-Desktop.ps1
@@ -1436,225 +1655,6 @@ Synchronizes the localized Windows Store campaign into the local submission tree
 
 ```powershell
 ./scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1
-```
-
-### Apply-SignPathSignedPayload.ps1
-
-[scripts/release/windows/Apply-SignPathSignedPayload.ps1](../scripts/release/windows/Apply-SignPathSignedPayload.ps1)
-
-Applies a SignPath result to prepared Windows release directories.
-
-```powershell
-./scripts/release/windows/Apply-SignPathSignedPayload.ps1 -SignedRoot <string> -TargetDirectory <string[]> -ExpectedProductVersion <string>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-SignedRoot` | `string` | Yes | None declared |  |
-| `-TargetDirectory` | `string[]` | Yes | None declared |  |
-| `-ExpectedProductVersion` | `string` | Yes | None declared | Pattern `'^\d+\.\d+\.\d+(?:-rc\d+)?$'` |
-
-**Example**
-
-Use the returned signed payload and the corresponding staged publish directory.
-
-```powershell
-./scripts/release/windows/Apply-SignPathSignedPayload.ps1 -SignedRoot 'artifacts/signpath/signed' -TargetDirectory 'artifacts/windows/publish' -ExpectedProductVersion 3.0.13
-```
-
-### Get-MicrosoftStoreVersion.ps1
-
-[scripts/release/windows/Get-MicrosoftStoreVersion.ps1](../scripts/release/windows/Get-MicrosoftStoreVersion.ps1)
-
-Converts an OTP Harbor release tag into a Microsoft Store package version.
-
-```powershell
-./scripts/release/windows/Get-MicrosoftStoreVersion.ps1 -ReleaseTag <string>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-ReleaseTag` | `string` | Yes | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/release/windows/Get-MicrosoftStoreVersion.ps1 -ReleaseTag v3.0.13
-```
-
-### New-CurrentSourceMicrosoftStoreMsix.ps1
-
-[scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1](../scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1)
-
-Builds a Partner Center MSIX from the current OTP Harbor source tree.
-
-```powershell
-./scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1 [-ReleaseTag <string>] [-OutputDirectory <string>] [-AllowDirtySource]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-ReleaseTag` | `string` | No | None declared | Pattern `'^v\d+\.\d+\.\d+$'` |
-| `-OutputDirectory` | `string` | No | None declared |  |
-| `-AllowDirtySource` | `switch` | No | `$false` |  |
-
-**Example**
-
-Uses the latest published desktop version on GitHub and writes to `artifacts/windows/release/<tag>`, for example `artifacts/windows/release/v3.0.13`. Add `-AllowDirtySource` for a local test build with uncommitted changes.
-
-```powershell
-./scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1
-```
-
-### New-MicrosoftStoreMsix.ps1
-
-[scripts/release/windows/New-MicrosoftStoreMsix.ps1](../scripts/release/windows/New-MicrosoftStoreMsix.ps1)
-
-Builds an unsigned Microsoft Store submission MSIX for OTP Harbor.
-
-```powershell
-./scripts/release/windows/New-MicrosoftStoreMsix.ps1 -IdentityName <string> -Publisher <string> -PublisherDisplayName <string> -Version <string> [-ProductVersion <string>] [-OutputDirectory <string>] [-PublishDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-IdentityName` | `string` | Yes | None declared | Pattern `'^[A-Za-z0-9][A-Za-z0-9.-]{1,48}[A-Za-z0-9]$'` |
-| `-Publisher` | `string` | Yes | None declared | Pattern `'^CN=.+'` |
-| `-PublisherDisplayName` | `string` | Yes | None declared |  |
-| `-Version` | `string` | Yes | None declared | Pattern `'^[0-9]+\.[0-9]+\.[0-9]+\.0$'` |
-| `-ProductVersion` | `string` | No | None declared | Pattern `'^\d+\.\d+\.\d+$'` |
-| `-OutputDirectory` | `string` | No | None declared |  |
-| `-PublishDirectory` | `string` | No | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/release/windows/New-MicrosoftStoreMsix.ps1 -IdentityName 'Legends77.OTPHarbor' -Publisher 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9' -PublisherDisplayName 'Legends77' -Version '3.13.65535.0' -ProductVersion '3.0.13'
-```
-
-### New-WindowsMsi.ps1
-
-[scripts/release/windows/New-WindowsMsi.ps1](../scripts/release/windows/New-WindowsMsi.ps1)
-
-Builds the custom WiX Windows MSI installer for OTP Harbor.
-
-```powershell
-./scripts/release/windows/New-WindowsMsi.ps1 -PublishDirectory <string> -OutputDirectory <string> -ReleaseVersion <string> -ProductVersion <string> [-WixExecutable <string>] [-Culture <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-PublishDirectory` | `string` | Yes | None declared |  |
-| `-OutputDirectory` | `string` | Yes | None declared |  |
-| `-ReleaseVersion` | `string` | Yes | None declared | Pattern `'^\d+\.\d+\.\d+(?:-rc\d+)?$'` |
-| `-ProductVersion` | `string` | Yes | None declared | Pattern `'^\d{1,3}\.\d{1,3}\.\d{1,5}$'` |
-| `-WixExecutable` | `string` | No | `'wix'` |  |
-| `-Culture` | `string` | No | `'en-us'` | Allowed values `'en-us'`, `'de-de'`, `'fr-fr'`, `'es-es'` |
-
-**Example**
-
-```powershell
-./scripts/release/windows/New-WindowsMsi.ps1 -PublishDirectory 'artifacts/windows/publish' -OutputDirectory 'artifacts/windows/installer-test' -ReleaseVersion 3.0.13 -ProductVersion 3.0.13 -Culture en-us
-```
-
-### New-WindowsSetup.ps1
-
-[scripts/release/windows/New-WindowsSetup.ps1](../scripts/release/windows/New-WindowsSetup.ps1)
-
-Builds the custom Avalonia OTP Harbor setup around the validated Windows MSI.
-
-```powershell
-./scripts/release/windows/New-WindowsSetup.ps1 -MsiPath <string> -OutputDirectory <string> -ReleaseVersion <string> [-WixExecutable <string>] [-DotNetExecutable <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-MsiPath` | `string` | Yes | None declared |  |
-| `-OutputDirectory` | `string` | Yes | None declared |  |
-| `-ReleaseVersion` | `string` | Yes | None declared | Pattern `'^\d+\.\d+\.\d+(?:-rc\d+)?$'` |
-| `-WixExecutable` | `string` | No | `'wix'` |  |
-| `-DotNetExecutable` | `string` | No | `'dotnet'` |  |
-
-**Example**
-
-```powershell
-./scripts/release/windows/New-WindowsSetup.ps1 -MsiPath 'artifacts/windows/installer-test/OTP-Harbor-windows-x64-3.0.13.msi' -OutputDirectory 'artifacts/windows/setup-test' -ReleaseVersion 3.0.13
-```
-
-### Restore-StoreSubmissionState.ps1
-
-[scripts/release/windows/Restore-StoreSubmissionState.ps1](../scripts/release/windows/Restore-StoreSubmissionState.ps1)
-
-Restores and validates retained Store submission evidence for a retry without creating another submission.
-
-Requires PowerShell 7.0 or later.
-
-```powershell
-./scripts/release/windows/Restore-StoreSubmissionState.ps1 [-ArtifactId <string>] [-RunId <string>] -CandidateDigest <string> [-StatePath <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-ArtifactId` | `string` | No | None declared | When omitted, searches the current workflow run for prior Store state. |
-| `-RunId` | `string` | No | None declared |  |
-| `-CandidateDigest` | `string` | Yes | None declared |  |
-| `-StatePath` | `string` | No | `'store-state.json'` |  |
-
-**Example**
-
-Use the retained state artifact, original run ID, and approved candidate digest.
-
-```powershell
-./scripts/release/windows/Restore-StoreSubmissionState.ps1 -ArtifactId $env:ORIGINAL_STATE_ARTIFACT_ID -RunId $env:ORIGINAL_RUN -CandidateDigest $env:APPROVED_CANDIDATE_SHA256
-```
-
-### Save-StoreReleaseArtifact.ps1
-
-[scripts/release/windows/Save-StoreReleaseArtifact.ps1](../scripts/release/windows/Save-StoreReleaseArtifact.ps1)
-
-Retains the non-public Partner Center output of a successful desktop tag build locally.
-
-```powershell
-./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag <string> [-RunId <long>] [-VerifyOnly] [-ArtifactDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-ReleaseTag` | `string` | Yes | None declared | Pattern `'^v\d+\.\d+\.\d+$'` |
-| `-RunId` | `long` | No | `0` | Range `0`, `[long]::MaxValue` |
-| `-VerifyOnly` | `switch` | No | `$false` |  |
-| `-ArtifactDirectory` | `string` | No | None declared |  |
-
-**Example**
-
-Ensure the tag is available locally and the authenticated GitHub CLI can read the original Actions run.
-
-```powershell
-./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.13
-```
-
-### Set-PublicMicrosoftStoreVersion.ps1
-
-[scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1](../scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1)
-
-Updates or verifies the Microsoft Store version shown in public project metadata.
-
-```powershell
-./scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion <string> [-DisplayVersion <string>] [-RepositoryRoot <string>] [-Check] [-ResolveOnly]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-PackageVersion` | `string` | Yes | None declared | Pattern `'^\d+\.\d+\.\d+\.0$'` |
-| `-DisplayVersion` | `string` | No | None declared | Pattern `'^\d+\.\d+\.\d+$'` |
-| `-RepositoryRoot` | `string` | No | `(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path` |  |
-| `-Check` | `switch` | No | `$false` |  |
-| `-ResolveOnly` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion '3.13.65535.0' -ResolveOnly
 ```
 
 ### Test-MicrosoftStorePackaging.ps1

@@ -46,7 +46,7 @@ New-Item -ItemType Directory -Path candidate-payload/validation -Force | Out-Nul
 Copy-Item -LiteralPath test-evidence/test-evidence.json -Destination candidate-payload/validation/test-evidence.json
 $arguments = @('create', '--root', 'candidate-payload', '--manifest', 'candidate.json', '--plan', $PlanPath, '--artifacts', 'artifacts.json', '--evidence', 'evidence.json', '--test-evidence', 'candidate-payload/validation/test-evidence.json')
 if ($plan.desktopVersion) {
-    $storeVersion = & (Join-Path $PSScriptRoot '../windows/Get-MicrosoftStoreVersion.ps1') -ReleaseTag "v$($plan.desktopVersion)"
+    $storeVersion = & (Join-Path $PSScriptRoot '../../../platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1') -ReleaseTag "v$($plan.desktopVersion)"
     $arguments += @('--store-version', $storeVersion)
 }
 if ($plan.androidVersion -and $plan.productionEligible) {

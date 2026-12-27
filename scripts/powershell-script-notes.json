@@ -6,11 +6,11 @@
   "scripts/Get-PowerShellScriptCatalog.ps1": {
     "example": "./scripts/Get-PowerShellScriptCatalog.ps1 -Platform Android"
   },
-  "scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1": {
+  "platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1": {
     "parameters": {
       "OutputPath": "Defaults to a configuration-specific folder under artifacts/windows/testing."
     },
-    "example": "./scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained"
+    "example": "./platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained"
   },
   "scripts/marketing/Capture-Android.ps1": {
     "purpose": "Captures a reviewed OTP Harbor screen from an Android development device after synthetic-data confirmation.",
@@ -125,12 +125,12 @@
     "example": "./scripts/release/shared/Write-TestEvidence.ps1",
     "exampleNote": "Run in the validation job with its TRX reports and GitHub Actions environment."
   },
-  "scripts/release/windows/Restore-StoreSubmissionState.ps1": {
+  "platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1": {
     "purpose": "Restores and validates retained Store submission evidence for a retry without creating another submission.",
     "parameters": {
       "ArtifactId": "When omitted, searches the current workflow run for prior Store state."
     },
-    "example": "./scripts/release/windows/Restore-StoreSubmissionState.ps1 -ArtifactId $env:ORIGINAL_STATE_ARTIFACT_ID -RunId $env:ORIGINAL_RUN -CandidateDigest $env:APPROVED_CANDIDATE_SHA256",
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1 -ArtifactId $env:ORIGINAL_STATE_ARTIFACT_ID -RunId $env:ORIGINAL_RUN -CandidateDigest $env:APPROVED_CANDIDATE_SHA256",
     "exampleNote": "Use the retained state artifact, original run ID, and approved candidate digest."
   },
   "scripts/shared/Build.Common.ps1": {
@@ -324,32 +324,32 @@
     "example": "./scripts/assets/Capture-WindowsStoreScreenshot.ps1 -OutputPath 'artifacts/marketing/store-capture.png' -ConfirmSyntheticData",
     "exampleNote": "Review the visible app data before confirming a synthetic capture."
   },
-  "scripts/release/windows/Apply-SignPathSignedPayload.ps1": {
-    "example": "./scripts/release/windows/Apply-SignPathSignedPayload.ps1 -SignedRoot 'artifacts/signpath/signed' -TargetDirectory 'artifacts/windows/publish' -ExpectedProductVersion 3.0.13",
+  "platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1": {
+    "example": "./platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1 -SignedRoot 'artifacts/signpath/signed' -TargetDirectory 'artifacts/windows/publish' -ExpectedProductVersion 3.0.13",
     "exampleNote": "Use the returned signed payload and the corresponding staged publish directory."
   },
-  "scripts/release/windows/Get-MicrosoftStoreVersion.ps1": {
-    "example": "./scripts/release/windows/Get-MicrosoftStoreVersion.ps1 -ReleaseTag v3.0.13"
+  "platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1 -ReleaseTag v3.0.13"
   },
-  "scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1": {
-    "example": "./scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1",
+  "platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1",
     "exampleNote": "Uses the latest published desktop version on GitHub and writes to `artifacts/windows/release/<tag>`, for example `artifacts/windows/release/v3.0.13`. Add `-AllowDirtySource` for a local test build with uncommitted changes."
   },
-  "scripts/release/windows/New-MicrosoftStoreMsix.ps1": {
-    "example": "./scripts/release/windows/New-MicrosoftStoreMsix.ps1 -IdentityName 'Legends77.OTPHarbor' -Publisher 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9' -PublisherDisplayName 'Legends77' -Version '3.13.65535.0' -ProductVersion '3.0.13'"
+  "platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1 -IdentityName 'Legends77.OTPHarbor' -Publisher 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9' -PublisherDisplayName 'Legends77' -Version '3.13.65535.0' -ProductVersion '3.0.13'"
   },
-  "scripts/release/windows/New-WindowsMsi.ps1": {
-    "example": "./scripts/release/windows/New-WindowsMsi.ps1 -PublishDirectory 'artifacts/windows/publish' -OutputDirectory 'artifacts/windows/installer-test' -ReleaseVersion 3.0.13 -ProductVersion 3.0.13 -Culture en-us"
+  "platforms/windows/release/scripts/New-WindowsMsi.ps1": {
+    "example": "./platforms/windows/release/scripts/New-WindowsMsi.ps1 -PublishDirectory 'artifacts/windows/publish' -OutputDirectory 'artifacts/windows/installer-test' -ReleaseVersion 3.0.13 -ProductVersion 3.0.13 -Culture en-us"
   },
-  "scripts/release/windows/New-WindowsSetup.ps1": {
-    "example": "./scripts/release/windows/New-WindowsSetup.ps1 -MsiPath 'artifacts/windows/installer-test/OTP-Harbor-windows-x64-3.0.13.msi' -OutputDirectory 'artifacts/windows/setup-test' -ReleaseVersion 3.0.13"
+  "platforms/windows/release/scripts/New-WindowsSetup.ps1": {
+    "example": "./platforms/windows/release/scripts/New-WindowsSetup.ps1 -MsiPath 'artifacts/windows/installer-test/OTP-Harbor-windows-x64-3.0.13.msi' -OutputDirectory 'artifacts/windows/setup-test' -ReleaseVersion 3.0.13"
   },
-  "scripts/release/windows/Save-StoreReleaseArtifact.ps1": {
-    "example": "./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.13",
+  "platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.13",
     "exampleNote": "Ensure the tag is available locally and the authenticated GitHub CLI can read the original Actions run."
   },
-  "scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1": {
-    "example": "./scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion '3.13.65535.0' -ResolveOnly"
+  "platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion '3.13.65535.0' -ResolveOnly"
   },
   "platforms/windows/testing/Invoke-StoreUpgradeTest.ps1": {
     "example": "& \"$storeTestKit/Invoke-StoreUpgradeTest.ps1\" -Phase Initialize",

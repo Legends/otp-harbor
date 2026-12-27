@@ -25,7 +25,7 @@ if (-not $IsWindows) {
     throw 'Microsoft Store MSIX packages must be built on Windows with the Windows SDK installed.'
 }
 
-$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
+$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../../..')).Path
 $gitRoot = (& git -C $repositoryRoot rev-parse --show-toplevel 2>$null)
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($gitRoot)) {
     throw 'The repository root is not a Git worktree.'
