@@ -201,14 +201,14 @@ foreach ($match in [Text.RegularExpressions.Regex]::Matches($assetProvenance, $r
     }
 }
 
-$marketingManifestPath = Join-Path $repositoryRoot 'artifacts/marketing/manifest.json'
+$marketingManifestPath = Join-Path $repositoryRoot 'marketing/manifest.json'
 if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
     $marketingManifest = [IO.File]::ReadAllText($marketingManifestPath) | ConvertFrom-Json
     $marketingEntries = @($marketingManifest.captures) +
         @($marketingManifest.generated) +
         @($marketingManifest.demoIconMasters)
     foreach ($entry in $marketingEntries) {
-        $relativePath = 'artifacts/marketing/' + ([string]$entry.path).Replace('\', '/')
+        $relativePath = 'marketing/' + ([string]$entry.path).Replace('\', '/')
         if (-not $reviewedAssets.TryAdd($relativePath, [string]$entry.sha256)) {
             throw "Marketing manifest duplicates a reviewed asset path: $relativePath"
         }
@@ -234,7 +234,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
             if (-not ([string]$entry.status).StartsWith('branded', [StringComparison]::Ordinal)) {
                 continue
             }
-            $canonicalPath = Join-Path $repositoryRoot ('artifacts/marketing/' + [string]$entry.path)
+            $canonicalPath = Join-Path $repositoryRoot ('marketing/' + [string]$entry.path)
             if (-not (Test-Path -LiteralPath $canonicalPath -PathType Leaf)) {
                 throw "Canonical Store campaign asset is missing: $canonicalPath"
             }
@@ -248,7 +248,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
     }
 
     foreach ($entry in @($marketingManifest.androidWebsiteCampaignOrder)) {
-        $canonicalPath = Join-Path $repositoryRoot ('artifacts/marketing/' + [string]$entry.path)
+        $canonicalPath = Join-Path $repositoryRoot ('marketing/' + [string]$entry.path)
         if (-not (Test-Path -LiteralPath $canonicalPath -PathType Leaf)) {
             throw "Canonical Android campaign asset is missing: $canonicalPath"
         }
@@ -261,7 +261,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
     }
 
     foreach ($entry in @($marketingManifest.androidPhoneScreenshotOrder)) {
-        $canonicalPath = Join-Path $repositoryRoot ('artifacts/marketing/' + [string]$entry.path)
+        $canonicalPath = Join-Path $repositoryRoot ('marketing/' + [string]$entry.path)
         if (-not (Test-Path -LiteralPath $canonicalPath -PathType Leaf)) {
             throw "Canonical Android phone screenshot is missing: $canonicalPath"
         }
@@ -274,7 +274,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
     }
 
     foreach ($fileName in @('featureGraphic.png', 'icon.png')) {
-        $canonicalPath = Join-Path $repositoryRoot "artifacts/marketing/store/android/$fileName"
+        $canonicalPath = Join-Path $repositoryRoot "marketing/store/android/$fileName"
         if (-not (Test-Path -LiteralPath $canonicalPath -PathType Leaf)) {
             throw "Canonical Android store asset is missing: $canonicalPath"
         }

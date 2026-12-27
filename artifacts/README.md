@@ -53,13 +53,13 @@ The lower-level packager uses `v<product-version>` when supplied, otherwise
 ## Website locations
 
 - Source: `site/`.
-- Canonical images and provenance: `artifacts/marketing/`.
-- Derived gallery images/data: `artifacts/marketing/website/`.
+- Canonical images and provenance: `marketing/`.
+- Derived gallery images/data: `marketing/website/`.
 - Complete assembled output: `artifacts/website/` (replaced on refresh).
 - Published site: <https://legends.github.io/otp-harbor/>.
 
 Build the complete local site using
-`scripts/marketing/Publish-LocalPreview.ps1 -NoServe -PythonExecutable <pinned-python>`.
+`marketing/scripts/Publish-LocalPreview.ps1 -NoServe -PythonExecutable <pinned-python>`.
 Omit `-NoServe` to serve it on localhost. This local review includes candidate
 gallery assets; public Pages publication retains its approval and integrity gates.
 

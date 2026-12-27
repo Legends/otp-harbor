@@ -385,7 +385,7 @@ foreach ($culture in @('en-US', 'de-DE', 'fr-FR', 'es-ES', 'zh-CN')) {
     }
     foreach ($marketingScreenshot in $expectedV3Campaign) {
         $relativeSubmission = "platforms/windows/distribution/microsoft-store/screenshots/$culture/marketing/$marketingScreenshot"
-        $generated = Join-Path $repositoryRoot "artifacts/marketing/store/windows/promotional/$culture/$marketingScreenshot"
+        $generated = Join-Path $repositoryRoot "marketing/store/windows/promotional/$culture/$marketingScreenshot"
         Assert-PngDimensions $relativeSubmission 1672 941
         if (-not (Test-Path -LiteralPath $generated -PathType Leaf)) {
             throw "Canonical generated Store campaign file is missing: $generated"
@@ -409,7 +409,7 @@ foreach ($obsoleteSource in @(
         throw "Obsolete v2 Store UI source remains: $obsoleteSource"
     }
 }
-if (Test-Path -LiteralPath (Join-Path $repositoryRoot 'scripts/assets/New-WindowsStoreMarketingScreenshots.ps1')) {
+if (Test-Path -LiteralPath (Join-Path $repositoryRoot 'marketing/scripts/assets/New-WindowsStoreMarketingScreenshots.ps1')) {
     throw 'The obsolete v2 Store screenshot generator must not remain in the release tree.'
 }
 if (-not $listing.Contains('### Draft version 3.0.0 release notes', [StringComparison]::Ordinal)) {

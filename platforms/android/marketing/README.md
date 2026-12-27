@@ -2,15 +2,15 @@
 
 This folder contains the committed Android campaign mirrored to
 `https://legends.github.io/otp-harbor/android/`. The canonical, manifest-backed derivatives live
-under `artifacts/marketing/store/android`; do not edit the committed mirrors directly.
+under `marketing/store/android`; do not edit the committed mirrors directly.
 
 ## Synthetic capture data
 
 All captures must use the deterministic fictional roster and project-owned geometric icons from
-`artifacts/marketing/demo-data`. Never capture a real account, OTP seed, backup password,
+`marketing/demo-data`. Never capture a real account, OTP seed, backup password,
 notification, device identifier, or personal file name. The reviewed source captures are stored in
-`artifacts/marketing/source/android/<theme>` and their hashes are recorded in
-`artifacts/marketing/manifest.json`.
+`marketing/source/android/<theme>` and their hashes are recorded in
+`marketing/manifest.json`.
 
 The QR scanner campaign uses a labeled demonstration QR that resolves only to the OTP Harbor
 GitHub repository. It is not an OTP account or migration payload.
@@ -41,7 +41,7 @@ generated from the same reviewed sources.
 From the repository root, run:
 
 ```powershell
-./scripts/marketing/Generate-MarketingAssets.ps1 -Platform android
+./marketing/scripts/Generate-MarketingAssets.ps1 -Platform android
 ```
 
 The workflow generates and validates the canonical derivatives, synchronizes this folder and

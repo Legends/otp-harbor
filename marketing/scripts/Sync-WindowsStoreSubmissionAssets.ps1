@@ -3,7 +3,7 @@
 Synchronizes the localized Windows Store campaign into the local submission tree.
 
 .DESCRIPTION
-Copies the deterministic localized campaign generated under artifacts/marketing into
+Copies the deterministic localized campaign generated under marketing into
 platforms/windows/distribution/microsoft-store/screenshots. Each locale's campaign directory retains only the current
 campaign PNGs. Every source and copied file is hash-verified.
 #>
@@ -14,10 +14,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
-$sourceRoot = (Resolve-Path -LiteralPath (Join-Path $repositoryRoot 'artifacts/marketing/store/windows/promotional')).Path
+$sourceRoot = (Resolve-Path -LiteralPath (Join-Path $repositoryRoot 'marketing/store/windows/promotional')).Path
 $destinationRoot = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'platforms/windows/distribution/microsoft-store/screenshots'))
 $cultures = @('en-US', 'de-DE', 'fr-FR', 'es-ES', 'zh-CN')
-$manifest = Get-Content -Raw -LiteralPath (Join-Path $repositoryRoot 'artifacts/marketing/manifest.json') | ConvertFrom-Json
+$manifest = Get-Content -Raw -LiteralPath (Join-Path $repositoryRoot 'marketing/manifest.json') | ConvertFrom-Json
 $hashes = @{}
 $manifest.generated | Where-Object kind -eq 'localized-windows-store-campaign' | ForEach-Object {
     $hashes[$_.path] = $_.sha256

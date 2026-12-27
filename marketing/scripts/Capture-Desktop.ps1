@@ -11,8 +11,8 @@ $process = @(Get-Process -Name 'TOTP.UI.Avalonia.Desktop' -ErrorAction SilentlyC
 if ($process.Count -ne 1 -or $process[0].Path -notlike (Join-Path $root 'artifacts/windows/testing/avalonia-windows-debug/*')) {
     throw 'Exactly one published Debug desktop app must be running.'
 }
-$output = Join-Path $root "artifacts/marketing/source/desktop/$Theme/$Screen.png"
-& (Join-Path $root 'scripts/assets/Capture-WindowsStoreScreenshot.ps1') -OutputPath $output -WindowWidth 1366 -WindowHeight 768 -Scale 1 -ConfirmSyntheticData
+$output = Join-Path $root "marketing/source/desktop/$Theme/$Screen.png"
+& (Join-Path $root 'marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1') -OutputPath $output -WindowWidth 1366 -WindowHeight 768 -Scale 1 -ConfirmSyntheticData
 if (-not (Test-Path -LiteralPath $output -PathType Leaf)) { throw 'Desktop capture failed.' }
 & python (Join-Path $PSScriptRoot 'Record-MarketingCaptures.py')
 if ($LASTEXITCODE -ne 0) { throw 'Could not record desktop capture.' }

@@ -13,7 +13,7 @@ $entryPoints = @{
     'platforms/android/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/windows/testing/Prepare-StoreUpgradeTestKit.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/windows/testing/Test-StoreUpgradeTestKit.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'scripts/marketing/Prepare-DemoData.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'marketing/scripts/Prepare-DemoData.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/linux/testing/run-avalonia-wsl.sh' = 'otp_harbor_build_for_run'
     'platforms/linux/testing/Sync-Restore-Run-AvaloniaLinuxVm.ps1' = 'otp_harbor_cached_build'
 }

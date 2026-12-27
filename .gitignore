@@ -10,8 +10,7 @@ obj/
 .codex
 artifacts/*
 !artifacts/README.md
-!artifacts/marketing/
-artifacts/marketing/staging/
+marketing/staging/
 __pycache__/
 *.pyc
 

@@ -130,7 +130,7 @@ class ReadmeReleaseTests(unittest.TestCase):
 
     def test_readme_screenshot_paths_exist(self):
         readme = (ROOT / "readme.md").read_text(encoding="utf-8")
-        screenshots = re.findall(r'<img\s+src="(artifacts/[^"]+)"', readme)
+        screenshots = re.findall(r'<img\s+src="(marketing/[^"]+)"', readme)
         self.assertTrue(screenshots)
         for screenshot in screenshots:
             with self.subTest(screenshot=screenshot):

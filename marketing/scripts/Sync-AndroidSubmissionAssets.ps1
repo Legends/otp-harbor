@@ -13,7 +13,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
-$canonicalRoot = (Resolve-Path -LiteralPath (Join-Path $repositoryRoot 'artifacts/marketing/store/android')).Path
+$canonicalRoot = (Resolve-Path -LiteralPath (Join-Path $repositoryRoot 'marketing/store/android')).Path
 
 function Sync-AssetSet {
     param(

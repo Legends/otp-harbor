@@ -5,8 +5,8 @@ import subprocess
 
 WEBSITE_PREFIXES = (
     'site/',
-    'artifacts/marketing/',
-    'scripts/marketing/',
+    'marketing/',
+    'marketing/scripts/',
 )
 MARKETING_ARTWORK_PREFIXES = (
     'fastlane/metadata/android/en-US/images/',

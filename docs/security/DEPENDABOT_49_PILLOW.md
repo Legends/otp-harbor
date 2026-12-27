@@ -4,7 +4,7 @@ Status: reviewed; remediation deferred to a separate change at the user's reques
 The alert remains open and has not been dismissed.
 
 [Alert 49](https://github.com/Legends/otp-harbor/security/dependabot/49) identifies
-`Pillow==11.2.1` in `scripts/marketing/requirements.txt` as affected by critical
+`Pillow==11.2.1` in `marketing/scripts/requirements.txt` as affected by critical
 [CVE-2026-96639 / GHSA-v9pv-5gc8-w2m6](https://github.com/python-pillow/Pillow/security/advisories/GHSA-v9pv-5gc8-w2m6).
 Upstream lists Pillow 13.0.0 as patched. The issue concerns native buffer reuse
 when image frames change modes and can cause memory corruption or code execution.

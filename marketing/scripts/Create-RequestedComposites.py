@@ -12,7 +12,7 @@ from scanner_marketing import android_demo_qr_bounds, desktop_demo_qr_bounds
 from screenshot_cleanup import clean_android, clean_desktop
 
 
-ROOT = Path(__file__).resolve().parents[2] / "artifacts/marketing"
+ROOT = Path(__file__).resolve().parents[2] / "marketing"
 URL = "https://legends.github.io/otp-harbor/"
 
 

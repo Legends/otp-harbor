@@ -4,7 +4,7 @@ import hashlib, io, json, uuid, zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[2] / 'artifacts/marketing/demo-data'
+ROOT = Path(__file__).resolve().parents[2] / 'marketing/demo-data'
 BRANDS = [
  ('Qelvorith','qelvorith','#4964A8'), ('Vunqelora','vunqelora','#8A5A38'),
  ('Zevqoralis','zevqoralis','#0B8076'), ('Fenqaviel','fenqaviel','#7159A8'),

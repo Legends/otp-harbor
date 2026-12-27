@@ -10,7 +10,7 @@ from marketing_environment import require_pinned_dependencies
 
 
 REPO = Path(__file__).resolve().parents[2]
-ROOT = REPO / 'artifacts/marketing'
+ROOT = REPO / 'marketing'
 MANIFEST = ROOT / 'manifest.json'
 STORE_ROOT = ROOT / 'store/android'
 APP_ICON = REPO / 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'

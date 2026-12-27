@@ -12,39 +12,39 @@
     },
     "example": "./platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained"
   },
-  "scripts/marketing/Capture-Android.ps1": {
+  "marketing/scripts/Capture-Android.ps1": {
     "purpose": "Captures a reviewed OTP Harbor screen from an Android development device after synthetic-data confirmation.",
-    "example": "./scripts/marketing/Capture-Android.ps1 -Device emulator-5554 -Theme light -Screen account-list -ConfirmedSyntheticData",
+    "example": "./marketing/scripts/Capture-Android.ps1 -Device emulator-5554 -Theme light -Screen account-list -ConfirmedSyntheticData",
     "exampleNote": "Open the Debug app on the selected emulator and review the screen for synthetic data before capturing it."
   },
-  "scripts/marketing/Capture-Desktop.ps1": {
+  "marketing/scripts/Capture-Desktop.ps1": {
     "platform": "Windows",
     "purpose": "Captures a reviewed OTP Harbor desktop screen on Windows after synthetic-data confirmation.",
-    "example": "./scripts/marketing/Capture-Desktop.ps1 -Theme light -Screen account-list -ConfirmedSyntheticData",
+    "example": "./marketing/scripts/Capture-Desktop.ps1 -Theme light -Screen account-list -ConfirmedSyntheticData",
     "exampleNote": "Run one published Debug app and review the visible data before capturing it."
   },
-  "scripts/marketing/Create-RequestedComposites.ps1": {
+  "marketing/scripts/Create-RequestedComposites.ps1": {
     "purpose": "Creates the requested marketing image composites from the existing capture assets."
   },
-  "scripts/marketing/Generate-MarketingAssets.ps1": {
+  "marketing/scripts/Generate-MarketingAssets.ps1": {
     "purpose": "Generates the website and store campaign assets from reviewed synthetic captures.",
-    "example": "./scripts/marketing/Generate-MarketingAssets.ps1 -Platform desktop"
+    "example": "./marketing/scripts/Generate-MarketingAssets.ps1 -Platform desktop"
   },
-  "scripts/marketing/Import-MarketingCapture.ps1": {
+  "marketing/scripts/Import-MarketingCapture.ps1": {
     "purpose": "Imports a reviewed screenshot into the marketing capture set for the selected platform, theme, and screen.",
-    "example": "./scripts/marketing/Import-MarketingCapture.ps1 -Source 'artifacts/marketing/store-capture.png' -Platform desktop -Theme light -Screen account-list"
+    "example": "./marketing/scripts/Import-MarketingCapture.ps1 -Source 'marketing/store-capture.png' -Platform desktop -Theme light -Screen account-list"
   },
-  "scripts/marketing/Prepare-DemoData.ps1": {
+  "marketing/scripts/Prepare-DemoData.ps1": {
     "purpose": "Generates synthetic marketing data and verifies that the application can import the generated icon pack."
   },
-  "scripts/marketing/Publish-LocalPreview.ps1": {
+  "marketing/scripts/Publish-LocalPreview.ps1": {
     "purpose": "Stages the marketing website preview and optionally serves it locally.",
-    "example": "./scripts/marketing/Publish-LocalPreview.ps1 -NoServe"
+    "example": "./marketing/scripts/Publish-LocalPreview.ps1 -NoServe"
   },
-  "scripts/marketing/Refresh-DesktopMarketing.ps1": {
+  "marketing/scripts/Refresh-DesktopMarketing.ps1": {
     "platform": "Windows"
   },
-  "scripts/marketing/Validate-MarketingAssets.ps1": {
+  "marketing/scripts/Validate-MarketingAssets.ps1": {
     "purpose": "Validates marketing assets and optionally requires the capture set to be present."
   },
   "scripts/release/shared/Get-NetSparkleBridgeFeed.ps1": {
@@ -320,8 +320,8 @@
     "example": "./platforms/linux/testing/Install-OtpHarborDeb.ps1 -FileName 'otp-harbor_3.0.13_amd64.deb'",
     "exampleNote": "On the Debian test machine, place the package beside the script before invoking it."
   },
-  "scripts/assets/Capture-WindowsStoreScreenshot.ps1": {
-    "example": "./scripts/assets/Capture-WindowsStoreScreenshot.ps1 -OutputPath 'artifacts/marketing/store-capture.png' -ConfirmSyntheticData",
+  "marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1": {
+    "example": "./marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1 -OutputPath 'marketing/store-capture.png' -ConfirmSyntheticData",
     "exampleNote": "Review the visible app data before confirming a synthetic capture."
   },
   "platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1": {

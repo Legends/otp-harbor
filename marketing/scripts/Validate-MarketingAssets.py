@@ -7,7 +7,7 @@ from scanner_marketing import android_demo_qr_bounds, desktop_demo_qr_bounds
 from screenshot_cleanup import rounded_alpha, clean_desktop
 from marketing_environment import require_pinned_dependencies
 import windows_store_campaign
-ROOT=Path(__file__).resolve().parents[2]/'artifacts/marketing'
+ROOT=Path(__file__).resolve().parents[2]/'marketing'
 def normalized_text_sha256(path):
     text=path.read_text(encoding='utf-8').replace('\r\n','\n').replace('\r','\n')
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
@@ -43,6 +43,7 @@ assert len({a['issuer'] for a in accounts})==26
 assert {a['issuer'] for a in accounts}=={b['displayName'] for b in icons}
 for entry in manifest['captures']+manifest['generated']:
     text=(json.dumps(entry,ensure_ascii=False)
+          .replace('platforms/windows/distribution/microsoft-store/', 'STORE_ASSET_DIRECTORY/')
           .replace('https://legends.github.io/otp-harbor/','PROJECT_WEBSITE_URL')
           .replace('https://github.com/Legends/otp-harbor','PROJECT_REPOSITORY_URL'))
     assert not re.search(r'(?i)(?:gmail|outlook|microsoft|google|github|proton|simple.icons|aegis|dashboard.icons)',text),f'Known third-party name in manifest: {entry["path"]}'
@@ -82,18 +83,18 @@ if files:
                 assert light.size==dark.size,f'{platform} theme capture dimensions differ'
 assert not manifest['generated'] or files,'Generated images lack source captures'
 source_hashes={item['sha256'] for item in manifest['captures']}
-app_icon=ROOT.parents[1]/'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
+app_icon=ROOT.parent/'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
 source_hashes.add(hashlib.sha256(app_icon.read_bytes()).hexdigest())
-campaign_background=ROOT.parents[1]/'platforms/windows/distribution/microsoft-store/assets/source/store-marketing-screenshot-background.png'
+campaign_background=ROOT.parent/'platforms/windows/distribution/microsoft-store/assets/source/store-marketing-screenshot-background.png'
 source_hashes.add(hashlib.sha256(campaign_background.read_bytes()).hexdigest())
 source_hashes.update(
-    file_sha256(ROOT.parents[1] / windows_store_campaign.artwork_path(culture, name))
+    file_sha256(ROOT.parent / windows_store_campaign.artwork_path(culture, name))
     for culture in windows_store_campaign.CAPTIONS
     for name in windows_store_campaign.SCREEN_NAMES
 )
-android_background=ROOT.parents[1]/'platforms/android/marketing/source/android-marketing-background.png'
+android_background=ROOT.parent/'platforms/android/marketing/source/android-marketing-background.png'
 source_hashes.add(hashlib.sha256(android_background.read_bytes()).hexdigest())
-onboarding_root=ROOT.parents[1]/'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding'
+onboarding_root=ROOT.parent/'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding'
 onboarding_art={
     'organize-accounts.png','icon-pack.png','move-accounts.png','add-account.png',
 }
@@ -173,8 +174,8 @@ for item in manifest['generated']:
         if item['platform']=='desktop' and path.stem in ('settings','import-formats','backup-restore'):
             assert capture==ROOT/'source/desktop'/item['theme']/'settings.png',f'Desktop settings cards must share one capture: {path}'
         expected_background=(campaign_background if item['platform']=='desktop' else android_background)
-        assert item['backgroundPath']==expected_background.relative_to(ROOT.parents[1]).as_posix()
-        illustration=(ROOT.parents[1]/item['illustrationPath']) if 'illustrationPath' in item else None
+        assert item['backgroundPath']==expected_background.relative_to(ROOT.parent).as_posix()
+        illustration=(ROOT.parent/item['illustrationPath']) if 'illustrationPath' in item else None
         parents=[capture,expected_background,app_icon]+([illustration] if illustration else [])
         assert item['sourceSha256']==[hashlib.sha256(p.read_bytes()).hexdigest() for p in parents]
         if illustration:

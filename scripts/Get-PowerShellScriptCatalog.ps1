@@ -115,6 +115,7 @@ if (Test-Path -LiteralPath (Join-Path $root '.git')) {
         Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter '*.ps1' -Recurse
         Get-ChildItem -LiteralPath (Join-Path $root 'platforms') -File -Filter '*.ps1' -Recurse
         Get-ChildItem -LiteralPath (Join-Path $root 'testing') -File -Filter '*.ps1' -Recurse
+        Get-ChildItem -LiteralPath (Join-Path $root 'marketing/scripts') -File -Filter '*.ps1' -Recurse
     ) | ForEach-Object { [IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/') }
 }
 [Array]::Sort($paths, [StringComparer]::Ordinal)

@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MARKETING = ROOT / 'artifacts/marketing'
+MARKETING = ROOT / 'marketing'
 
 
 def local_review_allowed(output):

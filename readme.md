@@ -33,8 +33,8 @@ Windows is delivered through the [Microsoft Store](https://apps.microsoft.com/de
 <table cellpadding="12" cellspacing="0" style="background-color: #F3F4F5; width: 100%; table-layout: fixed;">
   <tr><th width="50%">Light theme</th><th width="50%">Dark theme</th></tr>
   <tr>
-    <td align="center" style="padding: 12px;"><img src="artifacts/marketing/source/desktop/light/account-list.png" alt="OTP Harbor desktop account list in Light theme with fictional demo accounts and original icons" width="420" style="max-width: 100%; height: auto;" /></td>
-    <td align="center" style="padding: 12px;"><img src="artifacts/marketing/source/desktop/dark/account-list.png" alt="OTP Harbor desktop account list in Dark theme with the same fictional demo accounts and icons" width="420" style="max-width: 100%; height: auto;" /></td>
+    <td align="center" style="padding: 12px;"><img src="marketing/source/desktop/light/account-list.png" alt="OTP Harbor desktop account list in Light theme with fictional demo accounts and original icons" width="420" style="max-width: 100%; height: auto;" /></td>
+    <td align="center" style="padding: 12px;"><img src="marketing/source/desktop/dark/account-list.png" alt="OTP Harbor desktop account list in Dark theme with the same fictional demo accounts and icons" width="420" style="max-width: 100%; height: auto;" /></td>
   </tr>
 </table>
 
@@ -43,8 +43,8 @@ Windows is delivered through the [Microsoft Store](https://apps.microsoft.com/de
 <table cellpadding="12" cellspacing="0" style="background-color: #F3F4F5; width: 100%; table-layout: fixed;">
   <tr><th width="50%">Light theme</th><th width="50%">Dark theme</th></tr>
   <tr>
-    <td align="center" style="padding: 12px;"><img src="artifacts/marketing/website/optimized/android/light/account-list.png" alt="OTP Harbor Android account list in Light theme with fictional demo accounts and original icons" width="280" style="max-width: 100%; height: auto;" /></td>
-    <td align="center" style="padding: 12px;"><img src="artifacts/marketing/website/optimized/android/dark/account-list.png" alt="OTP Harbor Android account list in Dark theme with the same fictional demo accounts and icons" width="280" style="max-width: 100%; height: auto;" /></td>
+    <td align="center" style="padding: 12px;"><img src="marketing/website/optimized/android/light/account-list.png" alt="OTP Harbor Android account list in Light theme with fictional demo accounts and original icons" width="280" style="max-width: 100%; height: auto;" /></td>
+    <td align="center" style="padding: 12px;"><img src="marketing/website/optimized/android/dark/account-list.png" alt="OTP Harbor Android account list in Dark theme with the same fictional demo accounts and icons" width="280" style="max-width: 100%; height: auto;" /></td>
   </tr>
 </table>
 

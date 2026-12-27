@@ -21,7 +21,7 @@ def main() -> None:
     if not args.source.is_file():
         parser.error(f"Capture does not exist: {args.source}")
 
-    root = Path(__file__).resolve().parents[2] / "artifacts/marketing"
+    root = Path(__file__).resolve().parents[2] / "marketing"
     destination = root / "source" / args.platform / args.theme / f"{args.screen}.png"
     if args.source.resolve() == destination.resolve():
         parser.error("Save the original outside the canonical source tree, then import it")

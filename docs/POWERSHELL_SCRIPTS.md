@@ -196,6 +196,47 @@ AVALONIA_GLOBAL_SCALE_FACTOR=1 bash platforms/linux/testing/run-avalonia-wsl.sh 
 
 ## Android
 
+### Capture-Android.ps1
+
+[marketing/scripts/Capture-Android.ps1](../marketing/scripts/Capture-Android.ps1)
+
+Captures a reviewed OTP Harbor screen from an Android development device after synthetic-data confirmation.
+
+```powershell
+./marketing/scripts/Capture-Android.ps1 -Device <string> -Theme <string> -Screen <string> [-ConfirmedSyntheticData]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | Yes | None declared |  |
+| `-Theme` | `string` | Yes | None declared | Allowed values `'light'`, `'dark'` |
+| `-Screen` | `string` | Yes | None declared | Pattern `'^[a-z0-9-]+$'` |
+| `-ConfirmedSyntheticData` | `switch` | No | `$false` |  |
+
+**Example**
+
+Open the Debug app on the selected emulator and review the screen for synthetic data before capturing it.
+
+```powershell
+./marketing/scripts/Capture-Android.ps1 -Device emulator-5554 -Theme light -Screen account-list -ConfirmedSyntheticData
+```
+
+### Sync-AndroidSubmissionAssets.ps1
+
+[marketing/scripts/Sync-AndroidSubmissionAssets.ps1](../marketing/scripts/Sync-AndroidSubmissionAssets.ps1)
+
+Synchronizes reviewed v3 Android marketing derivatives into the committed submission trees.
+
+```powershell
+./marketing/scripts/Sync-AndroidSubmissionAssets.ps1
+```
+
+**Example**
+
+```powershell
+./marketing/scripts/Sync-AndroidSubmissionAssets.ps1
+```
+
 ### Initialize-FDroidRepositorySigning.ps1
 
 [platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1](../platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1)
@@ -732,47 +773,6 @@ Requires PowerShell 5.1 or later.
 ./platforms/android/testing/Test-AndroidReleaseInstaller.ps1
 ```
 
-### Capture-Android.ps1
-
-[scripts/marketing/Capture-Android.ps1](../scripts/marketing/Capture-Android.ps1)
-
-Captures a reviewed OTP Harbor screen from an Android development device after synthetic-data confirmation.
-
-```powershell
-./scripts/marketing/Capture-Android.ps1 -Device <string> -Theme <string> -Screen <string> [-ConfirmedSyntheticData]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | Yes | None declared |  |
-| `-Theme` | `string` | Yes | None declared | Allowed values `'light'`, `'dark'` |
-| `-Screen` | `string` | Yes | None declared | Pattern `'^[a-z0-9-]+$'` |
-| `-ConfirmedSyntheticData` | `switch` | No | `$false` |  |
-
-**Example**
-
-Open the Debug app on the selected emulator and review the screen for synthetic data before capturing it.
-
-```powershell
-./scripts/marketing/Capture-Android.ps1 -Device emulator-5554 -Theme light -Screen account-list -ConfirmedSyntheticData
-```
-
-### Sync-AndroidSubmissionAssets.ps1
-
-[scripts/marketing/Sync-AndroidSubmissionAssets.ps1](../scripts/marketing/Sync-AndroidSubmissionAssets.ps1)
-
-Synchronizes reviewed v3 Android marketing derivatives into the committed submission trees.
-
-```powershell
-./scripts/marketing/Sync-AndroidSubmissionAssets.ps1
-```
-
-**Example**
-
-```powershell
-./scripts/marketing/Sync-AndroidSubmissionAssets.ps1
-```
-
 ### Prepare-AndroidReleaseMetadata.ps1
 
 [scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1](../scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1)
@@ -1026,6 +1026,116 @@ On the Debian test machine, place the package beside the script before invoking 
 ```
 
 ## Windows
+
+### Capture-Desktop.ps1
+
+[marketing/scripts/Capture-Desktop.ps1](../marketing/scripts/Capture-Desktop.ps1)
+
+Captures a reviewed OTP Harbor desktop screen on Windows after synthetic-data confirmation.
+
+```powershell
+./marketing/scripts/Capture-Desktop.ps1 -Theme <string> -Screen <string> [-ConfirmedSyntheticData]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Theme` | `string` | Yes | None declared | Allowed values `'light'`, `'dark'` |
+| `-Screen` | `string` | Yes | None declared | Pattern `'^[a-z0-9-]+$'` |
+| `-ConfirmedSyntheticData` | `switch` | No | `$false` |  |
+
+**Example**
+
+Run one published Debug app and review the visible data before capturing it.
+
+```powershell
+./marketing/scripts/Capture-Desktop.ps1 -Theme light -Screen account-list -ConfirmedSyntheticData
+```
+
+### Refresh-DesktopMarketing.ps1
+
+[marketing/scripts/Refresh-DesktopMarketing.ps1](../marketing/scripts/Refresh-DesktopMarketing.ps1)
+
+Refreshes desktop marketing derivatives from the canonical live-app captures.
+
+```powershell
+./marketing/scripts/Refresh-DesktopMarketing.ps1 [-SettingsCornerRadius <int>] [-PythonExecutable <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-SettingsCornerRadius` | `int` | No | None declared | Range `1`, `300` |
+| `-PythonExecutable` | `string` | No | `'python'` |  |
+
+**Example**
+
+```powershell
+./marketing/scripts/Refresh-DesktopMarketing.ps1
+```
+
+### Sync-WindowsStoreSubmissionAssets.ps1
+
+[marketing/scripts/Sync-WindowsStoreSubmissionAssets.ps1](../marketing/scripts/Sync-WindowsStoreSubmissionAssets.ps1)
+
+Synchronizes the localized Windows Store campaign into the local submission tree.
+
+```powershell
+./marketing/scripts/Sync-WindowsStoreSubmissionAssets.ps1
+```
+
+**Example**
+
+```powershell
+./marketing/scripts/Sync-WindowsStoreSubmissionAssets.ps1
+```
+
+### Capture-WindowsStoreScreenshot.ps1
+
+[marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1](../marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1)
+
+Captures the running OTP Harbor window for a Microsoft Store listing.
+
+```powershell
+./marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1 -OutputPath <string> [-WindowName <string>] [-Scale <int>] [-WindowWidth <int>] [-WindowHeight <int>] [-ConfirmSyntheticData]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-OutputPath` | `string` | Yes | None declared |  |
+| `-WindowName` | `string` | No | None declared |  |
+| `-Scale` | `int` | No | `2` | Range `1`, `4` |
+| `-WindowWidth` | `int` | No | `0` |  |
+| `-WindowHeight` | `int` | No | `0` |  |
+| `-ConfirmSyntheticData` | `switch` | No | `$false` |  |
+
+**Example**
+
+Review the visible app data before confirming a synthetic capture.
+
+```powershell
+./marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1 -OutputPath 'marketing/store-capture.png' -ConfirmSyntheticData
+```
+
+### New-WindowsStoreMarketingAssets.ps1
+
+[marketing/scripts/assets/New-WindowsStoreMarketingAssets.ps1](../marketing/scripts/assets/New-WindowsStoreMarketingAssets.ps1)
+
+Builds exact-size Partner Center marketing images from the reviewed abstract background and official icon.
+
+```powershell
+./marketing/scripts/assets/New-WindowsStoreMarketingAssets.ps1 [-BackgroundPath <string>] [-IconPath <string>] [-OutputDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-BackgroundPath` | `string` | No | `'platforms/windows/distribution/microsoft-store/assets/source/store-abstract-background.png'` |  |
+| `-IconPath` | `string` | No | `'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'` |  |
+| `-OutputDirectory` | `string` | No | `'platforms/windows/distribution/microsoft-store/assets'` |  |
+
+**Example**
+
+```powershell
+./marketing/scripts/assets/New-WindowsStoreMarketingAssets.ps1
+```
 
 ### Get-MicrosoftStoreVersion.ps1
 
@@ -1547,116 +1657,6 @@ Runs synthetic verifier regressions and test-kit script safety checks without ac
 ./platforms/windows/testing/Test-StoreUpgradeTestKit.ps1 -ScriptsOnly
 ```
 
-### Capture-WindowsStoreScreenshot.ps1
-
-[scripts/assets/Capture-WindowsStoreScreenshot.ps1](../scripts/assets/Capture-WindowsStoreScreenshot.ps1)
-
-Captures the running OTP Harbor window for a Microsoft Store listing.
-
-```powershell
-./scripts/assets/Capture-WindowsStoreScreenshot.ps1 -OutputPath <string> [-WindowName <string>] [-Scale <int>] [-WindowWidth <int>] [-WindowHeight <int>] [-ConfirmSyntheticData]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-OutputPath` | `string` | Yes | None declared |  |
-| `-WindowName` | `string` | No | None declared |  |
-| `-Scale` | `int` | No | `2` | Range `1`, `4` |
-| `-WindowWidth` | `int` | No | `0` |  |
-| `-WindowHeight` | `int` | No | `0` |  |
-| `-ConfirmSyntheticData` | `switch` | No | `$false` |  |
-
-**Example**
-
-Review the visible app data before confirming a synthetic capture.
-
-```powershell
-./scripts/assets/Capture-WindowsStoreScreenshot.ps1 -OutputPath 'artifacts/marketing/store-capture.png' -ConfirmSyntheticData
-```
-
-### New-WindowsStoreMarketingAssets.ps1
-
-[scripts/assets/New-WindowsStoreMarketingAssets.ps1](../scripts/assets/New-WindowsStoreMarketingAssets.ps1)
-
-Builds exact-size Partner Center marketing images from the reviewed abstract background and official icon.
-
-```powershell
-./scripts/assets/New-WindowsStoreMarketingAssets.ps1 [-BackgroundPath <string>] [-IconPath <string>] [-OutputDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-BackgroundPath` | `string` | No | `'platforms/windows/distribution/microsoft-store/assets/source/store-abstract-background.png'` |  |
-| `-IconPath` | `string` | No | `'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'` |  |
-| `-OutputDirectory` | `string` | No | `'platforms/windows/distribution/microsoft-store/assets'` |  |
-
-**Example**
-
-```powershell
-./scripts/assets/New-WindowsStoreMarketingAssets.ps1
-```
-
-### Capture-Desktop.ps1
-
-[scripts/marketing/Capture-Desktop.ps1](../scripts/marketing/Capture-Desktop.ps1)
-
-Captures a reviewed OTP Harbor desktop screen on Windows after synthetic-data confirmation.
-
-```powershell
-./scripts/marketing/Capture-Desktop.ps1 -Theme <string> -Screen <string> [-ConfirmedSyntheticData]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Theme` | `string` | Yes | None declared | Allowed values `'light'`, `'dark'` |
-| `-Screen` | `string` | Yes | None declared | Pattern `'^[a-z0-9-]+$'` |
-| `-ConfirmedSyntheticData` | `switch` | No | `$false` |  |
-
-**Example**
-
-Run one published Debug app and review the visible data before capturing it.
-
-```powershell
-./scripts/marketing/Capture-Desktop.ps1 -Theme light -Screen account-list -ConfirmedSyntheticData
-```
-
-### Refresh-DesktopMarketing.ps1
-
-[scripts/marketing/Refresh-DesktopMarketing.ps1](../scripts/marketing/Refresh-DesktopMarketing.ps1)
-
-Refreshes desktop marketing derivatives from the canonical live-app captures.
-
-```powershell
-./scripts/marketing/Refresh-DesktopMarketing.ps1 [-SettingsCornerRadius <int>] [-PythonExecutable <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-SettingsCornerRadius` | `int` | No | None declared | Range `1`, `300` |
-| `-PythonExecutable` | `string` | No | `'python'` |  |
-
-**Example**
-
-```powershell
-./scripts/marketing/Refresh-DesktopMarketing.ps1
-```
-
-### Sync-WindowsStoreSubmissionAssets.ps1
-
-[scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1](../scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1)
-
-Synchronizes the localized Windows Store campaign into the local submission tree.
-
-```powershell
-./scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1
-```
-
-**Example**
-
-```powershell
-./scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1
-```
-
 ### Test-MicrosoftStorePackaging.ps1
 
 [scripts/validation/Test-MicrosoftStorePackaging.ps1](../scripts/validation/Test-MicrosoftStorePackaging.ps1)
@@ -2044,6 +2044,166 @@ Requires a clean Git checkout for a fast-forward update. It restores or builds w
 ./Start-OTP-Harbor.ps1
 ```
 
+### Create-RequestedComposites.ps1
+
+[marketing/scripts/Create-RequestedComposites.ps1](../marketing/scripts/Create-RequestedComposites.ps1)
+
+Creates the requested marketing image composites from the existing capture assets.
+
+```powershell
+./marketing/scripts/Create-RequestedComposites.ps1
+```
+
+**Example**
+
+```powershell
+./marketing/scripts/Create-RequestedComposites.ps1
+```
+
+### Generate-MarketingAssets.ps1
+
+[marketing/scripts/Generate-MarketingAssets.ps1](../marketing/scripts/Generate-MarketingAssets.ps1)
+
+Generates the website and store campaign assets from reviewed synthetic captures.
+
+```powershell
+./marketing/scripts/Generate-MarketingAssets.ps1 [-Platform <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Platform` | `string` | No | `'all'` | Allowed values `'all'`, `'desktop'`, `'android'` |
+
+**Example**
+
+```powershell
+./marketing/scripts/Generate-MarketingAssets.ps1 -Platform desktop
+```
+
+### Import-MarketingCapture.ps1
+
+[marketing/scripts/Import-MarketingCapture.ps1](../marketing/scripts/Import-MarketingCapture.ps1)
+
+Imports a reviewed screenshot into the marketing capture set for the selected platform, theme, and screen.
+
+```powershell
+./marketing/scripts/Import-MarketingCapture.ps1 -Source <string> -Platform <string> -Theme <string> -Screen <string> [-Replace]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Source` | `string` | Yes | None declared |  |
+| `-Platform` | `string` | Yes | None declared | Allowed values `'desktop'`, `'android'` |
+| `-Theme` | `string` | Yes | None declared | Allowed values `'light'`, `'dark'` |
+| `-Screen` | `string` | Yes | None declared | Pattern `'^[a-z0-9]+(-[a-z0-9]+)*$'` |
+| `-Replace` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./marketing/scripts/Import-MarketingCapture.ps1 -Source 'marketing/store-capture.png' -Platform desktop -Theme light -Screen account-list
+```
+
+### Prepare-DemoData.ps1
+
+[marketing/scripts/Prepare-DemoData.ps1](../marketing/scripts/Prepare-DemoData.ps1)
+
+Generates synthetic marketing data and verifies that the application can import the generated icon pack.
+
+```powershell
+./marketing/scripts/Prepare-DemoData.ps1
+```
+
+**Example**
+
+```powershell
+./marketing/scripts/Prepare-DemoData.ps1
+```
+
+### Publish-LocalPreview.ps1
+
+[marketing/scripts/Publish-LocalPreview.ps1](../marketing/scripts/Publish-LocalPreview.ps1)
+
+Stages the marketing website preview and optionally serves it locally.
+
+```powershell
+./marketing/scripts/Publish-LocalPreview.ps1 [-Port <int>] [-NoServe] [-PythonExecutable <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Port` | `int` | No | `8765` |  |
+| `-NoServe` | `switch` | No | `$false` |  |
+| `-PythonExecutable` | `string` | No | `'python'` |  |
+
+**Example**
+
+```powershell
+./marketing/scripts/Publish-LocalPreview.ps1 -NoServe
+```
+
+### Validate-MarketingAssets.ps1
+
+[marketing/scripts/Validate-MarketingAssets.ps1](../marketing/scripts/Validate-MarketingAssets.ps1)
+
+Validates marketing assets and optionally requires the capture set to be present.
+
+```powershell
+./marketing/scripts/Validate-MarketingAssets.ps1 [-RequireCaptures] [-PythonExecutable <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-RequireCaptures` | `switch` | No | `$false` |  |
+| `-PythonExecutable` | `string` | No | `'python'` |  |
+
+**Example**
+
+```powershell
+./marketing/scripts/Validate-MarketingAssets.ps1
+```
+
+### Generate-AdditionalLanguageFlags.ps1
+
+[marketing/scripts/assets/Generate-AdditionalLanguageFlags.ps1](../marketing/scripts/assets/Generate-AdditionalLanguageFlags.ps1)
+
+Generates the additional desktop language-flag PNG assets.
+
+```powershell
+./marketing/scripts/assets/Generate-AdditionalLanguageFlags.ps1 [-OutputDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-OutputDirectory` | `string` | No | `'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags'` |  |
+
+**Example**
+
+```powershell
+./marketing/scripts/assets/Generate-AdditionalLanguageFlags.ps1
+```
+
+### Generate-AppIcon.ps1
+
+[marketing/scripts/assets/Generate-AppIcon.ps1](../marketing/scripts/assets/Generate-AppIcon.ps1)
+
+Builds the Windows and PNG application-icon assets from a source image.
+
+```powershell
+./marketing/scripts/assets/Generate-AppIcon.ps1 [-SourcePath <string>] [-OutputDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-SourcePath` | `string` | No | `(Join-Path $PSScriptRoot '../../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png')` |  |
+| `-OutputDirectory` | `string` | No | `(Join-Path $PSScriptRoot '../../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons')` |  |
+
+**Example**
+
+```powershell
+./marketing/scripts/assets/Generate-AppIcon.ps1
+```
+
 ### Get-PowerShellScriptCatalog.ps1
 
 [scripts/Get-PowerShellScriptCatalog.ps1](../scripts/Get-PowerShellScriptCatalog.ps1)
@@ -2069,166 +2229,6 @@ Requires PowerShell 7.0 or later.
 
 ```powershell
 ./scripts/Get-PowerShellScriptCatalog.ps1 -Platform Android
-```
-
-### Generate-AdditionalLanguageFlags.ps1
-
-[scripts/assets/Generate-AdditionalLanguageFlags.ps1](../scripts/assets/Generate-AdditionalLanguageFlags.ps1)
-
-Generates the additional desktop language-flag PNG assets.
-
-```powershell
-./scripts/assets/Generate-AdditionalLanguageFlags.ps1 [-OutputDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-OutputDirectory` | `string` | No | `'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags'` |  |
-
-**Example**
-
-```powershell
-./scripts/assets/Generate-AdditionalLanguageFlags.ps1
-```
-
-### Generate-AppIcon.ps1
-
-[scripts/assets/Generate-AppIcon.ps1](../scripts/assets/Generate-AppIcon.ps1)
-
-Builds the Windows and PNG application-icon assets from a source image.
-
-```powershell
-./scripts/assets/Generate-AppIcon.ps1 [-SourcePath <string>] [-OutputDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-SourcePath` | `string` | No | `(Join-Path $PSScriptRoot '../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png')` |  |
-| `-OutputDirectory` | `string` | No | `(Join-Path $PSScriptRoot '../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons')` |  |
-
-**Example**
-
-```powershell
-./scripts/assets/Generate-AppIcon.ps1
-```
-
-### Create-RequestedComposites.ps1
-
-[scripts/marketing/Create-RequestedComposites.ps1](../scripts/marketing/Create-RequestedComposites.ps1)
-
-Creates the requested marketing image composites from the existing capture assets.
-
-```powershell
-./scripts/marketing/Create-RequestedComposites.ps1
-```
-
-**Example**
-
-```powershell
-./scripts/marketing/Create-RequestedComposites.ps1
-```
-
-### Generate-MarketingAssets.ps1
-
-[scripts/marketing/Generate-MarketingAssets.ps1](../scripts/marketing/Generate-MarketingAssets.ps1)
-
-Generates the website and store campaign assets from reviewed synthetic captures.
-
-```powershell
-./scripts/marketing/Generate-MarketingAssets.ps1 [-Platform <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Platform` | `string` | No | `'all'` | Allowed values `'all'`, `'desktop'`, `'android'` |
-
-**Example**
-
-```powershell
-./scripts/marketing/Generate-MarketingAssets.ps1 -Platform desktop
-```
-
-### Import-MarketingCapture.ps1
-
-[scripts/marketing/Import-MarketingCapture.ps1](../scripts/marketing/Import-MarketingCapture.ps1)
-
-Imports a reviewed screenshot into the marketing capture set for the selected platform, theme, and screen.
-
-```powershell
-./scripts/marketing/Import-MarketingCapture.ps1 -Source <string> -Platform <string> -Theme <string> -Screen <string> [-Replace]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Source` | `string` | Yes | None declared |  |
-| `-Platform` | `string` | Yes | None declared | Allowed values `'desktop'`, `'android'` |
-| `-Theme` | `string` | Yes | None declared | Allowed values `'light'`, `'dark'` |
-| `-Screen` | `string` | Yes | None declared | Pattern `'^[a-z0-9]+(-[a-z0-9]+)*$'` |
-| `-Replace` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/marketing/Import-MarketingCapture.ps1 -Source 'artifacts/marketing/store-capture.png' -Platform desktop -Theme light -Screen account-list
-```
-
-### Prepare-DemoData.ps1
-
-[scripts/marketing/Prepare-DemoData.ps1](../scripts/marketing/Prepare-DemoData.ps1)
-
-Generates synthetic marketing data and verifies that the application can import the generated icon pack.
-
-```powershell
-./scripts/marketing/Prepare-DemoData.ps1
-```
-
-**Example**
-
-```powershell
-./scripts/marketing/Prepare-DemoData.ps1
-```
-
-### Publish-LocalPreview.ps1
-
-[scripts/marketing/Publish-LocalPreview.ps1](../scripts/marketing/Publish-LocalPreview.ps1)
-
-Stages the marketing website preview and optionally serves it locally.
-
-```powershell
-./scripts/marketing/Publish-LocalPreview.ps1 [-Port <int>] [-NoServe] [-PythonExecutable <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Port` | `int` | No | `8765` |  |
-| `-NoServe` | `switch` | No | `$false` |  |
-| `-PythonExecutable` | `string` | No | `'python'` |  |
-
-**Example**
-
-```powershell
-./scripts/marketing/Publish-LocalPreview.ps1 -NoServe
-```
-
-### Validate-MarketingAssets.ps1
-
-[scripts/marketing/Validate-MarketingAssets.ps1](../scripts/marketing/Validate-MarketingAssets.ps1)
-
-Validates marketing assets and optionally requires the capture set to be present.
-
-```powershell
-./scripts/marketing/Validate-MarketingAssets.ps1 [-RequireCaptures] [-PythonExecutable <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-RequireCaptures` | `switch` | No | `$false` |  |
-| `-PythonExecutable` | `string` | No | `'python'` |  |
-
-**Example**
-
-```powershell
-./scripts/marketing/Validate-MarketingAssets.ps1
 ```
 
 ### Generate-AvaloniaAppcast.ps1

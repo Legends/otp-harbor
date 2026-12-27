@@ -21,7 +21,7 @@ This record covers every versioned visual-media file in the repository, includin
 
 ## Application icon
 
-The application icon was generated specifically for the project, now named OTP Harbor, on 2026-08-29 using OpenAI's built-in image-generation tool at the maintainer's request. It was generated without an input or reference image. [`Generate-AppIcon.ps1`](../../scripts/assets/Generate-AppIcon.ps1) resizes a supplied master with high-quality bicubic interpolation and packages independently resized PNG frames at 16, 24, 32, 48, 64, 128, and 256 pixels in the Windows ICO. The production outputs are retained below; discarded candidates remain available in Git history.
+The application icon was generated specifically for the project, now named OTP Harbor, on 2026-08-29 using OpenAI's built-in image-generation tool at the maintainer's request. It was generated without an input or reference image. [`Generate-AppIcon.ps1`](../../marketing/scripts/assets/Generate-AppIcon.ps1) resizes a supplied master with high-quality bicubic interpolation and packages independently resized PNG frames at 16, 24, 32, 48, 64, 128, and 256 pixels in the Windows ICO. The production outputs are retained below; discarded candidates remain available in Git history.
 
 Final generation prompt:
 
@@ -29,7 +29,7 @@ Final generation prompt:
 
 The generated image was visually reviewed for prohibited text, third-party branding, and small-size legibility before conversion.
 
-The desktop master is [app-1024.png](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png). Run `scripts/assets/Generate-AppIcon.ps1` on Windows to regenerate the checked-in Windows ICO and 128-pixel Linux PNG from that master. The macOS, Microsoft Store and Flatpak packaging steps resize the same master for their required sizes. The Debian package and Ubuntu VM launcher install the same 128-pixel PNG used in the corresponding Windows ICO frame.
+The desktop master is [app-1024.png](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png). Run `marketing/scripts/assets/Generate-AppIcon.ps1` on Windows to regenerate the checked-in Windows ICO and 128-pixel Linux PNG from that master. The macOS, Microsoft Store and Flatpak packaging steps resize the same master for their required sizes. The Debian package and Ubuntu VM launcher install the same 128-pixel PNG used in the corresponding Windows ICO frame.
 
 The Ubuntu VM launcher uses the [Flatpak desktop entry](../../platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.desktop) as the template for its Wayland application ID and icon name, and sets the X11 startup window class to the deployed Avalonia app host's assembly name.
 
@@ -114,7 +114,7 @@ for its chevron, information icon, and switch track.
 
 ## Language flags
 
-`en.png` and `de.png` were rendered inside the project workspace on 2026-08-29 from geometric primitives. `fr.png` and `es.png` were rendered on 2026-09-03 by [`Generate-AdditionalLanguageFlags.ps1`](../../scripts/assets/Generate-AdditionalLanguageFlags.ps1), also from geometric primitives. They do not derive from downloaded image files:
+`en.png` and `de.png` were rendered inside the project workspace on 2026-08-29 from geometric primitives. `fr.png` and `es.png` were rendered on 2026-09-03 by [`Generate-AdditionalLanguageFlags.ps1`](../../marketing/scripts/assets/Generate-AdditionalLanguageFlags.ps1), also from geometric primitives. They do not derive from downloaded image files:
 
 - `en.png` is a project-rendered representation of the public-domain United States flag design, used for the English locale.
 - `de.png` is a project-rendered representation of the public-domain German federal flag design, used for the German locale.
@@ -142,7 +142,7 @@ Generation prompt:
 
 > Edit this existing 16:9 Microsoft Store promotional background. Remove the OTP Harbor emblem/logo completely and naturally continue the surrounding deep navy background and cyan/violet flowing light ribbons through that area. Preserve the premium futuristic local-security mood, layered soft glows, subtle particles, depth, and ample calm negative space. No logos, no icons, no text, no letters, no user interface, no devices, no QR codes. The result must be a clean polished abstract background suitable for later compositing with the exact official logo. Keep important visual energy centered and in the upper two-thirds; keep the bottom third quiet and dark. Landscape 16:9.
 
-[`New-WindowsStoreMarketingAssets.ps1`](../../scripts/assets/New-WindowsStoreMarketingAssets.ps1) composites the canonical project-owned `app-1024.png` without modification and exports the reviewed background at the exact Partner Center dimensions:
+[`New-WindowsStoreMarketingAssets.ps1`](../../marketing/scripts/assets/New-WindowsStoreMarketingAssets.ps1) composites the canonical project-owned `app-1024.png` without modification and exports the reviewed background at the exact Partner Center dimensions:
 
 - `store-super-hero-1920x1080.png`
 - `store-poster-art-720x1080.png`
@@ -167,7 +167,7 @@ Final generation prompt:
 
 The campaign began with eight 1672 × 941 English promotional illustrations supplied by the maintainer under `platforms/windows/distribution/microsoft-store/assets/source/en-US-campaign/`. OpenAI's built-in image editor created the German, French, and Spanish variants. In all four locales it replaced the 2FAS logo in the import card with a generic transfer glyph and replaced the OneDrive and Google Drive icons in the backup card with generic cloud and folder symbols. Plain-text import labels describe supported formats. The backup artwork depicts user-selected destinations.
 
-The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 40 local submission copies by SHA-256. [Campaign generator](../../scripts/marketing/windows_store_campaign.py)
+The German backup export was one pixel narrower. Its rightmost column was repeated to match the campaign dimensions. The generator copies each locale's PNGs byte for byte and records the artwork and English reference hashes. The sync script verifies all 40 local submission copies by SHA-256. [Campaign generator](../../marketing/scripts/windows_store_campaign.py)
 
 The Simplified Chinese Windows illustrations use the English gallery as their source. OpenAI's image editor cleared the English copy in the text areas, and the translated copy was set in Microsoft YaHei. The reviewed source PNGs come from [PR #125](https://github.com/Legends/otp-harbor/pull/125).
 
@@ -188,7 +188,7 @@ The other four cards use the group diagram as their reference for line, color, a
 
 ## Light and dark theme showcase draft
 
-`packaging/marketing/source/theme-showcase-background-draft.png` was generated on 2026-10-13 with
+`marketing/branding/source/theme-showcase-background-draft.png` was generated on 2026-10-13 with
 OpenAI's built-in image-generation tool. A maintainer-provided third-party marketing screenshot was
 used only as broad composition inspiration. The prompt explicitly excluded its interface, copy,
 logos, service icons, badges, and other artwork. The resulting draft is an abstract background only:
@@ -216,11 +216,11 @@ Final generation prompt:
 
 The v3 capture plan and synthetic-data policy are documented in
 [`platforms/android/marketing/README.md`](../../platforms/android/marketing/README.md). Reviewed
-Dark and Light captures live under `artifacts/marketing/source/android`; the v3 marketing manifest
+Dark and Light captures live under `marketing/source/android`; the v3 marketing manifest
 records their hashes, purposes, crops, and every generated derivative. The deterministic marketing
 pipeline creates eight 1920×1080 website campaign images, six 1080×1920 Play/Fastlane phone
 screenshots, the feature graphic, and the high-resolution icon. The committed packaging and
-Fastlane files are hash-verified mirrors of `artifacts/marketing/store/android`.
+Fastlane files are hash-verified mirrors of `marketing/store/android`.
 
 The account-list, settings, and scanner visuals preserve genuine app pixels. The backup/restore
 campaign is explicitly recorded as a marketing promotion using a genuine settings capture and the
@@ -232,10 +232,10 @@ source of v3 publication assets.
 ## Microsoft Store screenshots
 
 The review candidates in `platforms/windows/distribution/microsoft-store/screenshots/<culture>/marketing` mirror the
-canonical campaign under `artifacts/marketing`. Each locale opens with an illustrated comparison
+canonical campaign under `marketing`. Each locale opens with an illustrated comparison
 of the light and dark account views. The remaining cards illustrate features and keyboard shortcuts.
 The manifest ties the localized artwork to its English references by hash.
-[Marketing manifest](../../artifacts/marketing/manifest.json)
+[Marketing manifest](../../marketing/manifest.json)
 
 ## QR import test fixtures
 
@@ -276,7 +276,7 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-light.png` | `d85bc5e8aa21bdfa78747299c20f79637dd19f03372f4d91907a2e5f5b928e31` |
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock-light.png` | `a538031256f03d9f343aeb71178394a665325214e3763f107c0e50ce6aa65632` |
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock.png` | `cf4c42dcd2c8183512d9dfe9411200f88a263172c5905de740b84c89d0c42bad` |
-| `packaging/marketing/source/theme-showcase-background-draft.png` | `affcf38996d604a03b09c9be994f55c4cba017bb4631c1ba6ffdd0ff4f190740` |
+| `marketing/branding/source/theme-showcase-background-draft.png` | `affcf38996d604a03b09c9be994f55c4cba017bb4631c1ba6ffdd0ff4f190740` |
 | `platforms/android/marketing/source/android-marketing-background.png` | `282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383` |
 | `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png` | `66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4` |
 | `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
@@ -299,8 +299,8 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-dark.png` | `4af14f62d27b27d68a0c2312c1f40e8a369461e34cbc1ee1d190e55402eae327` |
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/lock-screen-light.png` | `176bdef9bec8a6596efa256a36e2ad3c87f1a2a298ff9df77d3a02d771590ba4` |
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Biometric/otp-harbor-mark.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
-| `packaging/marketing/source/recraft/biometric-fingerprint-master.svg` | `eb8d9731e7884ed53d5bb5ff2e542e37a51e5518d63b72d68f658de313f1534b` |
-| `packaging/marketing/source/recraft/biometric-lock-screen-master.svg` | `1ffb46aab0b9247fa1ee3f9543b3c9e6f4a8bb70385acb24bcf0312a3aafeee0` |
+| `marketing/branding/source/recraft/biometric-fingerprint-master.svg` | `eb8d9731e7884ed53d5bb5ff2e542e37a51e5518d63b72d68f658de313f1534b` |
+| `marketing/branding/source/recraft/biometric-lock-screen-master.svg` | `1ffb46aab0b9247fa1ee3f9543b3c9e6f4a8bb70385acb24bcf0312a3aafeee0` |
 | `platforms/windows/packaging/installer/InstallerDialog.bmp` | `be89b19fbb5e0c3abcf6e6d6df916e8f79fa9c3528a3c2cdf5881f5b419ddacc` |
 | `platforms/windows/packaging/installer/InstallerBanner.bmp` | `7ba45f2c67dafb51e370d97cc31ac7555d986703ea1dcada4403b458108e8a58` |
 | `platforms/windows/distribution/microsoft-store/assets/source/store-abstract-background.png` | `9a45a1d07a9b3912af600cd0156847117b2cf2f9367665cf5c439df8324eb102` |

@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 from screenshot_cleanup import clean_android, clean_desktop, DESKTOP_CORNER_RADIUS
 from marketing_environment import require_pinned_dependencies
 import windows_store_campaign
-ROOT=Path(__file__).resolve().parents[2]/'artifacts/marketing'
+ROOT=Path(__file__).resolve().parents[2]/'marketing'
 parser=argparse.ArgumentParser()
 parser.add_argument('--platform',choices=('all','desktop','android'),default='all')
 parser.add_argument('--windows-store-only', action='store_true')
@@ -117,7 +117,7 @@ for platform in selected:
             canvas.save(target,optimize=True)
             generated.append(record(target,'designed-comparison',[left,right],platform))
 if 'desktop' in selected:
-    app_icon=ROOT.parents[1]/'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
+    app_icon=ROOT.parent/'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
     with Image.open(app_icon) as original:
         if original.width<300 or original.height<300 or original.width!=original.height:
             raise SystemExit(f'App icon master must be square and at least 300 pixels: {app_icon}')
@@ -126,7 +126,7 @@ if 'desktop' in selected:
     tile_path.parent.mkdir(parents=True,exist_ok=True)
     tile.save(tile_path,optimize=True)
     entry=record(tile_path,'store-app-tile-icon',[app_icon],'desktop')
-    entry['sourcePath']=app_icon.relative_to(ROOT.parents[1]).as_posix()
+    entry['sourcePath']=app_icon.relative_to(ROOT.parent).as_posix()
     generated.append(entry)
 
 manifest['generated']=sorted(generated,key=lambda entry:entry['path'])

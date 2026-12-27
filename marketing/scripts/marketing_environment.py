@@ -19,7 +19,7 @@ def require_pinned_dependencies():
             mismatches.append(f'{package}: expected {expected}, found {actual}')
     if mismatches:
         raise RuntimeError('Marketing dependencies differ from CI: ' + '; '.join(mismatches)
-                           + '. Install scripts/marketing/requirements.txt in the selected Python environment.')
+                           + '. Install marketing/scripts/requirements.txt in the selected Python environment.')
 
 
 if __name__ == '__main__':

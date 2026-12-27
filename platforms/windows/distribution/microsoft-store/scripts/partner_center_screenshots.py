@@ -24,7 +24,7 @@ DELETE = "PendingDelete"
 
 
 def load_campaign(root):
-    assets = root / "artifacts/marketing"
+    assets = root / "marketing"
     manifest = json.loads((assets / "manifest.json").read_text(encoding="utf-8"))
     version = manifest["windowsStoreCampaign"]["version"]
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):

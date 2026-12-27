@@ -55,12 +55,12 @@ use eight 1672 × 941 promotional illustrations, in this order.
 8. `08-keyboard-shortcuts.png`
 
 Available culture folders are `en-US`, `de-DE`, `fr-FR`, `es-ES`, and `zh-CN`.
-[`Generate-MarketingAssets.ps1`](../../../../../scripts/marketing/Generate-MarketingAssets.ps1) copies the
+[`Generate-MarketingAssets.ps1`](../../../../../marketing/scripts/Generate-MarketingAssets.ps1) copies the
 canonical artwork and verifies the submission copies through `Sync-WindowsStoreSubmissionAssets.ps1`.
 The manifest records the source hashes and `storeCampaignOrder`. Review the artwork,
 localized wording, and permission to use any third-party marks before submission.
-For a Store-only refresh, use `python scripts/marketing/Generate-MarketingAssets.py --windows-store-only`
-with the pinned image dependencies, then run `scripts/marketing/Sync-WindowsStoreSubmissionAssets.ps1`.
+For a Store-only refresh, use `python marketing/scripts/Generate-MarketingAssets.py --windows-store-only`
+with the pinned image dependencies, then run `marketing/scripts/Sync-WindowsStoreSubmissionAssets.ps1`.
 
 Run `python platforms/windows/distribution/microsoft-store/scripts/partner_center_screenshots.py --locale all` to validate
 the upload plan locally. Use `--locale zh-CN` for Simplified Chinese or select another
@@ -72,7 +72,7 @@ before uploading the new gallery. Store artwork is delivered separately from the
 and submitting the draft requires a separate action.
 
 The illustrations depict sample workflows and synthetic accounts. Genuine screenshot
-candidates are under `artifacts/marketing/store/windows/screenshots/`. The icon-pack
+candidates are under `marketing/store/windows/screenshots/`. The icon-pack
 card describes local import of packs from the [OTP Harbor Icon Pack Builder](https://github.com/Legends/otp-harbor-icon-pack-builder).
 Third-party assets remain subject to their own licenses, trademark rights, and usage
 terms. Users are responsible for compliant use.

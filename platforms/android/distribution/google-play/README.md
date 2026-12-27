@@ -1,8 +1,8 @@
 # Google Play listing artwork
 
 The English Google Play artwork is generated from reviewed v3 synthetic-data Android captures by
-`scripts/marketing/Generate-MarketingAssets.ps1`. Canonical, manifest-backed files live under
-`artifacts/marketing/store/android` and are synchronized into
+`marketing/scripts/Generate-MarketingAssets.ps1`. Canonical, manifest-backed files live under
+`marketing/store/android` and are synchronized into
 `fastlane/metadata/android/en-US/images` so F-Droid-compatible tooling and Google Play use the same
 reviewed images.
 

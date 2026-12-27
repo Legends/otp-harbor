@@ -53,13 +53,13 @@ def assemble(target):
     shutil.copytree(ROOT / 'site', target, dirs_exist_ok=True)
     assets = target / 'assets'
     (assets / 'android').mkdir(parents=True)
-    shutil.copytree(ROOT / 'artifacts/marketing/website/optimized', assets / 'marketing')
-    shutil.copy2(ROOT / 'artifacts/marketing/website/gallery.json', assets / 'marketing/gallery.json')
+    shutil.copytree(ROOT / 'marketing/website/optimized', assets / 'marketing')
+    shutil.copy2(ROOT / 'marketing/website/gallery.json', assets / 'marketing/gallery.json')
     shutil.copy2(ROOT / 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png', assets / 'app-icon.png')
-    shutil.copy2(ROOT / 'artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png', assets / 'otp-harbor-totp-authenticator-windows.png')
+    shutil.copy2(ROOT / 'marketing/store/windows/promotional/en-US/01-light-dark.png', assets / 'otp-harbor-totp-authenticator-windows.png')
     for image in (ROOT / 'platforms/android/marketing/en-US').glob('*.png'):
         shutil.copy2(image, assets / 'android' / image.name)
-    spec = importlib.util.spec_from_file_location('prepare_gallery', ROOT / 'scripts/marketing/Prepare-PublicGallery.py')
+    spec = importlib.util.spec_from_file_location('prepare_gallery', ROOT / 'marketing/scripts/Prepare-PublicGallery.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     original = (target / 'index.html').read_bytes()
@@ -67,7 +67,7 @@ def assemble(target):
     assert original == (target / 'index.html').read_bytes(), 'Unapproved gallery changed HTML'
     assert not (assets / 'desktop-hero').exists(), 'Unapproved desktop captures were copied'
     # An isolated fixture exercises the approved path without changing real approval metadata.
-    manifest = json.loads((ROOT / 'artifacts/marketing/manifest.json').read_text(encoding='utf-8'))
+    manifest = json.loads((ROOT / 'marketing/manifest.json').read_text(encoding='utf-8'))
     manifest['publicationStatus'] = 'approved for website publication'
     assert module.prepare(target, manifest)
     html = (target / 'index.html').read_text(encoding='utf-8')

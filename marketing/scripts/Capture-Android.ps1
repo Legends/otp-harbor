@@ -15,7 +15,7 @@ $foreground = & $connection.Adb -s $connection.Device shell dumpsys activity act
 if (-not $foreground -or $foreground.Line -notmatch [regex]::Escape($script:AndroidPackageName)) {
     throw 'The Android Debug app must be foreground before capture.'
 }
-$output = Join-Path $root "artifacts/marketing/source/android/$Theme/$Screen.png"
+$output = Join-Path $root "marketing/source/android/$Theme/$Screen.png"
 New-Item -ItemType Directory -Path (Split-Path -Parent $output) -Force | Out-Null
 & $connection.Adb -s $connection.Device exec-out screencap -p > $output
 if ($LASTEXITCODE -ne 0) { throw 'ADB capture failed.' }

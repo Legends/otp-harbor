@@ -7,9 +7,9 @@ Regenerates desktop icon sizes from the canonical OTP Harbor image by default. A
 #>
 [CmdletBinding()]
 param(
-    [string]$SourcePath = (Join-Path $PSScriptRoot '../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'),
+    [string]$SourcePath = (Join-Path $PSScriptRoot '../../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'),
 
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons')
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons')
 )
 
 $ErrorActionPreference = "Stop"

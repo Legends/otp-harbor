@@ -17,12 +17,12 @@ runs:
     - name: Validate approved v3 gallery before publishing it
       shell: bash
       run: |
-        if python3 -c 'import json; from pathlib import Path; m=json.loads(Path("artifacts/marketing/manifest.json").read_text()); raise SystemExit(0 if m.get("publicationStatus")=="approved for website publication" else 1)'; then
-          test -f artifacts/marketing/website/gallery.json
+        if python3 -c 'import json; from pathlib import Path; m=json.loads(Path("marketing/manifest.json").read_text()); raise SystemExit(0 if m.get("publicationStatus")=="approved for website publication" else 1)'; then
+          test -f marketing/website/gallery.json
           python3 -m venv "$RUNNER_TEMP/otp-marketing-venv"
-          "$RUNNER_TEMP/otp-marketing-venv/bin/pip" install -r scripts/marketing/requirements.txt
+          "$RUNNER_TEMP/otp-marketing-venv/bin/pip" install -r marketing/scripts/requirements.txt
           "$RUNNER_TEMP/otp-marketing-venv/bin/python" -m unittest discover -s scripts/validation -p test_screenshot_cleanup.py
-          "$RUNNER_TEMP/otp-marketing-venv/bin/python" scripts/marketing/Validate-MarketingAssets.py --require-captures
+          "$RUNNER_TEMP/otp-marketing-venv/bin/python" marketing/scripts/Validate-MarketingAssets.py --require-captures
         fi
 
     - name: Test preview switching and full-size dialogs in Chromium

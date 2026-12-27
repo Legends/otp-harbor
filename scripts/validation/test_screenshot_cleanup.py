@@ -12,14 +12,14 @@ from unittest.mock import patch
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'scripts/marketing'))
+sys.path.insert(0, str(ROOT / 'marketing/scripts'))
 from screenshot_cleanup import clean_desktop, mask_desktop_corners
 from marketing_environment import require_pinned_dependencies
 
 
 class ScreenshotCleanupTests(unittest.TestCase):
     def test_candidate_gallery_review_is_local_only_and_cannot_override_ci_approval(self):
-        spec = importlib.util.spec_from_file_location('public_gallery', ROOT / 'scripts/marketing/Prepare-PublicGallery.py')
+        spec = importlib.util.spec_from_file_location('public_gallery', ROOT / 'marketing/scripts/Prepare-PublicGallery.py')
         gallery = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(gallery)
         with patch.dict(gallery.os.environ, {'CI': '', 'GITHUB_ACTIONS': ''}):
@@ -66,7 +66,7 @@ class ScreenshotCleanupTests(unittest.TestCase):
                 mask_desktop_corners(source, radius)
 
     def test_zoom_frame_resolution_uses_original_capture_without_upscaling(self):
-        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'scripts/marketing/Generate-WebsiteShowcase.py')
+        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'marketing/scripts/Generate-WebsiteShowcase.py')
         showcase = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(showcase)
         for platform, size in [('desktop', (1330, 1010)), ('desktop', (2394, 1794)),
@@ -85,7 +85,7 @@ class ScreenshotCleanupTests(unittest.TestCase):
                     self.assertGreater(delivered.height, base.height)
 
     def test_preview_still_uses_reviewed_frame_when_full_is_higher_resolution(self):
-        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'scripts/marketing/Generate-WebsiteShowcase.py')
+        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'marketing/scripts/Generate-WebsiteShowcase.py')
         showcase = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(showcase)
         with tempfile.TemporaryDirectory() as temporary:
@@ -111,7 +111,7 @@ class ScreenshotCleanupTests(unittest.TestCase):
                 self.assertGreater(red, blue * 2)
 
     def test_lossless_full_delivery_preserves_pixels_and_original_png(self):
-        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'scripts/marketing/Generate-WebsiteShowcase.py')
+        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'marketing/scripts/Generate-WebsiteShowcase.py')
         showcase = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(showcase)
         with tempfile.TemporaryDirectory() as temporary:
@@ -137,7 +137,7 @@ class ScreenshotCleanupTests(unittest.TestCase):
             self.assertLess(png.with_suffix('.webp').stat().st_size, png.stat().st_size)
 
     def test_desktop_refresh_only_selects_desktop_assets_for_replacement(self):
-        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'scripts/marketing/Generate-WebsiteShowcase.py')
+        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'marketing/scripts/Generate-WebsiteShowcase.py')
         showcase = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(showcase)
         for folder in ('desktop', 'framed/desktop', 'previews/desktop', 'composites/desktop'):
@@ -149,7 +149,7 @@ class ScreenshotCleanupTests(unittest.TestCase):
             self.assertFalse(showcase.selected_website_asset({'path': f'website/optimized/{folder}/dark/settings.png'}, ('desktop',)))
 
     def test_desktop_gallery_reuses_the_eight_english_store_illustrations_in_order(self):
-        marketing = ROOT / 'artifacts/marketing'
+        marketing = ROOT / 'marketing'
         gallery = json.loads((marketing / 'website/gallery.json').read_text(encoding='utf-8'))
         manifest = json.loads((marketing / 'manifest.json').read_text(encoding='utf-8'))
         cards = [item for item in gallery['items'] if item['platform'] == 'desktop']
@@ -163,7 +163,7 @@ class ScreenshotCleanupTests(unittest.TestCase):
                              (marketing / 'website/optimized' / frame).read_bytes())
 
     def test_desktop_refresh_retains_android_previews_and_gallery_metadata(self):
-        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'scripts/marketing/Generate-WebsiteShowcase.py')
+        spec = importlib.util.spec_from_file_location('website_showcase', ROOT / 'marketing/scripts/Generate-WebsiteShowcase.py')
         showcase = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(showcase)
         with tempfile.TemporaryDirectory() as temporary:

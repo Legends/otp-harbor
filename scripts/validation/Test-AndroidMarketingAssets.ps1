@@ -62,7 +62,7 @@ foreach ($file in $websiteFiles) {
         throw "Website campaign asset must be an opaque 24-bit 1920x1080 PNG: $file"
     }
     Assert-CanonicalMirror `
-        "artifacts/marketing/store/android/website-campaign/en-US/$file" `
+        "marketing/store/android/website-campaign/en-US/$file" `
         "platforms/android/marketing/en-US/$file"
 }
 $actualWebsiteFiles = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'platforms/android/marketing/en-US') -File |
@@ -85,7 +85,7 @@ foreach ($file in $phoneFiles) {
         throw "Android store phone asset must be an opaque 24-bit 1080x1920 PNG: $file"
     }
     Assert-CanonicalMirror `
-        "artifacts/marketing/store/android/phone-screenshots/$file" `
+        "marketing/store/android/phone-screenshots/$file" `
         "fastlane/metadata/android/en-US/images/phoneScreenshots/$file"
 }
 $actualPhoneFiles = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'fastlane/metadata/android/en-US/images/phoneScreenshots') -File |
@@ -98,13 +98,13 @@ $feature = Get-PngInfo 'fastlane/metadata/android/en-US/images/featureGraphic.pn
 if ($feature.Width -ne 1024 -or $feature.Height -ne 500 -or $feature.BitDepth -ne 8 -or $feature.ColorType -ne 2) {
     throw 'The Android store feature graphic must be an opaque 24-bit 1024x500 PNG.'
 }
-Assert-CanonicalMirror 'artifacts/marketing/store/android/featureGraphic.png' 'fastlane/metadata/android/en-US/images/featureGraphic.png'
+Assert-CanonicalMirror 'marketing/store/android/featureGraphic.png' 'fastlane/metadata/android/en-US/images/featureGraphic.png'
 
 $icon = Get-PngInfo 'fastlane/metadata/android/en-US/images/icon.png'
 if ($icon.Width -ne 512 -or $icon.Height -ne 512 -or $icon.BitDepth -ne 8 -or $icon.ColorType -ne 6 -or $icon.Length -ge 1MB) {
     throw 'The Android store app icon must be a 32-bit 512x512 PNG with alpha below 1,024 KB.'
 }
-Assert-CanonicalMirror 'artifacts/marketing/store/android/icon.png' 'fastlane/metadata/android/en-US/images/icon.png'
+Assert-CanonicalMirror 'marketing/store/android/icon.png' 'fastlane/metadata/android/en-US/images/icon.png'
 
 $englishChangelogs = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'fastlane/metadata/android/en-US/changelogs') -File -Filter '*.txt')
 if ($englishChangelogs.Count -eq 0) { throw 'Android store versioned changelogs are missing.' }
@@ -135,7 +135,7 @@ foreach ($locale in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
     }
 }
 
-if (Test-Path -LiteralPath (Join-Path $repositoryRoot 'scripts/assets/New-AndroidMarketingImages.ps1')) {
+if (Test-Path -LiteralPath (Join-Path $repositoryRoot 'marketing/scripts/assets/New-AndroidMarketingImages.ps1')) {
     throw 'The obsolete v2 Android marketing generator must not be restored.'
 }
 $obsoleteCaptureRoot = Join-Path $repositoryRoot 'platforms/android/marketing/source/captures'

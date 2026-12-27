@@ -63,7 +63,7 @@ def artwork_path(culture, filename):
 
 
 def approved_gallery(root):
-    repository = root.parents[1]
+    repository = root.parent
     references = {}
     for culture, captions in CAPTIONS.items():
         for filename, caption in zip(SCREEN_NAMES, captions, strict=True):

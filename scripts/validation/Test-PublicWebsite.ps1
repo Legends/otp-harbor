@@ -62,7 +62,7 @@ if (-not $compactIndex.Contains('id="showcase"', [StringComparison]::Ordinal) -o
     -not $compactIndex.Contains('src="gallery-runtime.js?v=5"', [StringComparison]::Ordinal) -or
     -not $compactAndroidIndex.Contains('src="../gallery-runtime.js?v=5"', [StringComparison]::Ordinal) -or
     -not $galleryScript.Contains("platform: 'desktop'", [StringComparison]::Ordinal) -or
-    -not $pagesWorkflow.Contains('cp -R artifacts/marketing/website/optimized/. artifacts/website/assets/marketing/', [StringComparison]::Ordinal) -or
+    -not $pagesWorkflow.Contains('cp -R marketing/website/optimized/. artifacts/website/assets/marketing/', [StringComparison]::Ordinal) -or
     -not $pagesWorkflow.Contains('Prepare-PublicGallery.py --output artifacts/website', [StringComparison]::Ordinal) -or
     -not $pagesWorkflow.Contains('approved for website publication', [StringComparison]::Ordinal)) {
     throw 'The shared preview gallery and publication gate must be wired into both product pages.'
@@ -85,7 +85,7 @@ if ($galleryRuntime -match 'hero\.src\s*=') {
 }
 Read-RequiredFile 'scripts/validation/test_gallery_browser.py' | Out-Null
 
-$preferredImageRelativePath = 'artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png'
+$preferredImageRelativePath = 'marketing/store/windows/promotional/en-US/01-light-dark.png'
 $preferredImageUrl = 'https://legends.github.io/otp-harbor/assets/otp-harbor-totp-authenticator-windows.png'
 $preferredImagePath = Join-Path $repositoryRoot $preferredImageRelativePath
 if (-not (Test-Path -LiteralPath $preferredImagePath -PathType Leaf)) {

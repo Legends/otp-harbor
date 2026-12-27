@@ -3,7 +3,7 @@ param([int]$Port = 8765, [switch]$NoServe, [string]$PythonExecutable = 'python')
 
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$marketing = Join-Path $repo 'artifacts/marketing'
+$marketing = Join-Path $repo 'marketing'
 $preview = Join-Path $repo 'artifacts/website'
 $resolvedPreview = [System.IO.Path]::GetFullPath($preview)
 $expectedPreview = [System.IO.Path]::GetFullPath((Join-Path $repo 'artifacts/website'))

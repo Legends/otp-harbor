@@ -22,7 +22,7 @@ def main():
     require_pinned_dependencies()
     if not args.replace or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', args.screen):
         parser.error('Supply --replace and a lowercase, hyphen-separated screen name.')
-    root = Path(__file__).resolve().parents[2] / 'artifacts/marketing'
+    root = Path(__file__).resolve().parents[2] / 'marketing'
     manifest_path = root / 'manifest.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
     records = {entry['path']: entry for entry in manifest['captures']}

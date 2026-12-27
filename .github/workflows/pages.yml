@@ -5,12 +5,12 @@ on:
     branches: [master]
     paths:
       - 'site/**'
-      - 'artifacts/marketing/source/desktop/dark/account-list.png'
-      - 'artifacts/marketing/source/desktop/store-v3.0.11/en-US/accounts-*.png'
-      - 'artifacts/marketing/website/**'
-      - 'artifacts/marketing/store/windows/promotional/en-US/**'
-      - 'artifacts/marketing/manifest.json'
-      - 'scripts/marketing/**'
+      - 'marketing/source/desktop/dark/account-list.png'
+      - 'marketing/source/desktop/store-v3.0.11/en-US/accounts-*.png'
+      - 'marketing/website/**'
+      - 'marketing/store/windows/promotional/en-US/**'
+      - 'marketing/manifest.json'
+      - 'marketing/scripts/**'
       - 'scripts/validation/Test-PublicWebsite.ps1'
       - 'scripts/validation/test_gallery_browser.py'
       - 'scripts/validation/gallery-browser-requirements.txt'
@@ -100,18 +100,18 @@ jobs:
           cp site/android/index.html site/android/gallery.js artifacts/website/android/
           cp site/android/guide/index.html artifacts/website/android/guide/index.html
           cp site/1b6f7ab9795743588fa8e24157ad1541.txt artifacts/website/
-          cp artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png artifacts/website/assets/otp-harbor-totp-authenticator-windows.png
+          cp marketing/store/windows/promotional/en-US/01-light-dark.png artifacts/website/assets/otp-harbor-totp-authenticator-windows.png
           cp platforms/android/marketing/en-US/*.png artifacts/website/assets/android/
           cp src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png artifacts/website/assets/app-icon.png
-          if [ -f artifacts/marketing/website/gallery.json ] && \
-             python3 -c 'import json; from pathlib import Path; m=json.loads(Path("artifacts/marketing/manifest.json").read_text()); raise SystemExit(0 if m.get("publicationStatus")=="approved for website publication" else 1)'; then
-            cp artifacts/marketing/website/gallery.json artifacts/website/assets/marketing/gallery.json
-            cp -R artifacts/marketing/website/optimized/. artifacts/website/assets/marketing/
+          if [ -f marketing/website/gallery.json ] && \
+             python3 -c 'import json; from pathlib import Path; m=json.loads(Path("marketing/manifest.json").read_text()); raise SystemExit(0 if m.get("publicationStatus")=="approved for website publication" else 1)'; then
+            cp marketing/website/gallery.json artifacts/website/assets/marketing/gallery.json
+            cp -R marketing/website/optimized/. artifacts/website/assets/marketing/
           fi
           # Keep the existing AppStream screenshot URL usable for already tagged versions.
           mkdir -p artifacts/website/assets/marketing/zoom/desktop/dark
-          cp artifacts/marketing/source/desktop/dark/account-list.png artifacts/website/assets/marketing/zoom/desktop/dark/account-list.png
-          python3 scripts/marketing/Prepare-PublicGallery.py --output artifacts/website
+          cp marketing/source/desktop/dark/account-list.png artifacts/website/assets/marketing/zoom/desktop/dark/account-list.png
+          python3 marketing/scripts/Prepare-PublicGallery.py --output artifacts/website
 
       - name: Add verified F-Droid repository and setup page
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

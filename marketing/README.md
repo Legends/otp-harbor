@@ -8,30 +8,30 @@ The 26-account dataset and 26 original geometric icons are generated and the `.o
 
 ## Prepare the demo apps
 
-1. Run `./scripts/marketing/Prepare-DemoData.ps1`. This regenerates `demo-data/otp-harbor-demo-accounts.json`, `demo-data/otp-harbor-demo-icons.otphicons`, and the 512-pixel original icon masters deterministically. Python 3 and the pinned Pillow dependency in `scripts/marketing/requirements.txt` are required. Every account uses an `example.com` identity and a deterministic synthetic secret. The JSON is **only for disposable Debug vaults**; never ship it with a production package.
+1. Run `./marketing/scripts/Prepare-DemoData.ps1`. This regenerates `demo-data/otp-harbor-demo-accounts.json`, `demo-data/otp-harbor-demo-icons.otphicons`, and the 512-pixel original icon masters deterministically. Python 3 and the pinned Pillow dependency in `marketing/scripts/requirements.txt` are required. Every account uses an `example.com` identity and a deterministic synthetic secret. The JSON is **only for disposable Debug vaults**; never ship it with a production package.
 2. Verify that the Windows process comes from `artifacts/windows/testing/avalonia-windows-debug/`, is unlocked, and is the intended disposable demo instance. The existing desktop vault path is shared with other local builds; do **not** run the reset script against a normal vault. `./platforms/windows/testing/Clear-DesktopDevelopmentAccounts.ps1` creates an encrypted recovery snapshot and requires confirmation. The separate Debug CLI accepts `--debug-import-accounts <json>` and `--debug-import-icon-pack <otphicons>` after reset.
 3. Verify the ADB serial and that `io.github.legends.otpharbor.debug` is installed and unlocked. `./platforms/android/testing/Clear-AndroidDevelopmentAccounts.ps1 -Device <serial>` creates an encrypted recovery snapshot and requires confirmation. The Android Debug receiver accepts `IMPORT_ACCOUNTS` and `IMPORT_ICON_PACK` from files under the app's private cache. Install a Debug build with `-p:EnableMarketingCapture=true` to allow ADB screen capture; Release builds reject that flag. Never use `pm clear` on a production package.
 4. Check the account count is 26 and every issuer resolves to a distinct demo icon on **both** apps before any capture. Select Light and Dark explicitly. Keep account ordering the same on both platforms. Remove temporary JSON copies from Android cache after import.
 
 ## Capture and generate
 
-The user will take the screenshots directly on both apps. Save each screenshot to a local PNG or JPEG and import it with, for example, `./scripts/marketing/Import-MarketingCapture.ps1 -Source C:\path\to\desktop-light.png -Platform desktop -Theme light -Screen account-list -Replace`. Use `-Platform android` for Android images. The import re-encodes pixels losslessly as PNG to strip EXIF and other identifying metadata without upscaling, checks for blank images, and records a hash of both the source and canonical file. `-Replace` is required to replace an existing capture. Inspect the image before importing: the script cannot detect personal information, notifications, real logos, or secrets.
+The user will take the screenshots directly on both apps. Save each screenshot to a local PNG or JPEG and import it with, for example, `./marketing/scripts/Import-MarketingCapture.ps1 -Source C:\path\to\desktop-light.png -Platform desktop -Theme light -Screen account-list -Replace`. Use `-Platform android` for Android images. The import re-encodes pixels losslessly as PNG to strip EXIF and other identifying metadata without upscaling, checks for blank images, and records a hash of both the source and canonical file. `-Replace` is required to replace an existing capture. Inspect the image before importing: the script cannot detect personal information, notifications, real logos, or secrets.
 
 For Desktop, capture the fixed-width Windows Debug application at its native size and at 100% display scale; do not enlarge the app or upscale its pixels to meet Store dimensions. The generator handles the Store canvas separately. For Android, use the installed Debug app on the designated phone and retain its full native resolution. Show the same 26 account names and icons in the same order, scroll the main list to the top, close Windows Hello or biometric prompts, and select the matching Light or Dark theme inside the app. Capture the Light and Dark account lists first. Then capture account editing, search, appearance, backups and other actually implemented screens in each theme; keep scanner views free of real QR payloads. Name `-Screen` values consistently, such as `account-list`, `account-editor`, `search`, `appearance`, and `backup`. Keep each platform's captures at matching dimensions and content. Linux uses the shared desktop UI, but any Linux-specific visual claim needs a Linux capture.
 
-The existing `Capture-Desktop.ps1` and `Capture-Android.ps1` remain available as optional reproducible app capture tools. They are not required when the user supplies screenshots. After import, run `./scripts/marketing/Generate-MarketingAssets.ps1` and `./scripts/marketing/Validate-MarketingAssets.ps1`.
+The existing `Capture-Desktop.ps1` and `Capture-Android.ps1` remain available as optional reproducible app capture tools. They are not required when the user supplies screenshots. After import, run `./marketing/scripts/Generate-MarketingAssets.ps1` and `./marketing/scripts/Validate-MarketingAssets.ps1`.
 
 `source/desktop/{light,dark}/` and `source/android/{light,dark}/` contain the source UI captures. The manifest distinguishes live-app captures from the isolated production Data & backup renders with synthetic state. `composites/` contains theme comparisons, scanner QR overlays, and transparent Windows Security prompt cutouts. `store/windows/screenshots/` contains genuine comparison candidates. For captures below Store dimensions, the generator centers native app pixels on a neutral frame and records the bounds and source crop.
 
 `store/windows/promotional/<culture>/` contains the branded campaign. The eight English illustrations use the supplied 1672 × 941 originals. The German, French, Spanish, and Simplified Chinese variants follow the same order. The manifest records each localized image and its English reference by hash. `store/android/` contains eight website campaign images, six phone screenshots, the feature graphic, and the high-resolution icon. The website generator crops Android system bars, places the app captures in phone frames, and adds a labeled concept illustration to the Backup and Restore card. Validation checks source and output hashes, crops, frame placements, capture pixels, and QR decoding.
 
-Run `./scripts/marketing/Create-RequestedComposites.ps1` to recreate the four scanner composites and two transparent prompt cutouts. The QR generator encodes exactly `https://legends.github.io/otp-harbor/` and decodes all four results as a check. These are **designed composites**, not genuine camera views or Store screenshots. The transparent cutouts preserve the original Windows Security prompt pixels, while removing the surrounding loading window. The full resolution source stays under `source/`. The Desktop scanner displays a third-party authenticator name, and the Windows Security prompt carries OS branding; both conflict with the fictional-only marketing rule and are **review-only assets**, excluded from published galleries. The Android scanner composites also need manual review before use.
+Run `./marketing/scripts/Create-RequestedComposites.ps1` to recreate the four scanner composites and two transparent prompt cutouts. The QR generator encodes exactly `https://legends.github.io/otp-harbor/` and decodes all four results as a check. These are **designed composites**, not genuine camera views or Store screenshots. The transparent cutouts preserve the original Windows Security prompt pixels, while removing the surrounding loading window. The full resolution source stays under `source/`. The Desktop scanner displays a third-party authenticator name, and the Windows Security prompt carries OS branding; both conflict with the fictional-only marketing rule and are **review-only assets**, excluded from published galleries. The Android scanner composites also need manual review before use.
 
 The website gallery opens with the eight English Windows Store illustrations in submission order, beginning with the Light and Dark comparison. `Generate-WebsiteShowcase.py` derives previews and pixel-identical full-size WebPs from those illustrations. On Android it builds four cards per theme from the app captures. The account list, Settings, and scanner were refreshed from a Debug build running with synthetic data on an isolated Android 14 emulator. The Android scanner marketing cards identify the overlaid demonstration code with a `GITHUB DEMO QR` badge. Android also retains the theme selector.
 
 Pages loads `website/gallery.json` and the optimized gallery images only after `manifest.json` says `approved for website publication`. The desktop hero shows the original English light and dark demo captures side by side. Social metadata uses the Store Light and Dark artwork. The published AppStream screenshot URL remains available for earlier release tags.
 
-For a private approval preview, run `./scripts/marketing/Publish-LocalPreview.ps1`. It validates the assets, assembles the same static site into ignored `artifacts/website/`, includes the candidate gallery locally, and starts a server bound to `127.0.0.1:8765`. Review both `http://127.0.0.1:8765/` and `http://127.0.0.1:8765/android/`. The Android page defaults to genuine Dark captures, with a Light switch and keyboard-accessible enlarged viewing. This local preview does not alter the public Pages approval gate or publish any release.
+For a private approval preview, run `./marketing/scripts/Publish-LocalPreview.ps1`. It validates the assets, assembles the same static site into ignored `artifacts/website/`, includes the candidate gallery locally, and starts a server bound to `127.0.0.1:8765`. Review both `http://127.0.0.1:8765/` and `http://127.0.0.1:8765/android/`. The Android page defaults to genuine Dark captures, with a Light switch and keyboard-accessible enlarged viewing. This local preview does not alter the public Pages approval gate or publish any release.
 
 Microsoft's [MSIX screenshot requirements](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/screenshots-and-images) require PNG, at least 1366 × 768 pixels for Desktop, and at most 50 MB. Up to ten Desktop images are supported. `storeCampaignOrder` lists the branded gallery candidates by locale. The campaign uses promotional illustrations and includes third-party marks that need usage-rights review before public distribution. The separate `storeUploadOrder` contains conservative gallery candidates: main Light, main Dark, settings Light, settings Dark and account actions. Their app UI was not enlarged, repainted or replaced; a neutral frame brings each file to the size minimum. Captions must be 200 characters or less. The optional `store/windows/icons/otp-harbor-tile-300.png` is generated from the application's 1024-pixel original icon, with its source path and hash recorded in the manifest. Submit nothing without explicit authorization.
 
@@ -56,13 +56,13 @@ Create an isolated environment once using the same pinned dependencies as CI:
 
 ```powershell
 python -m venv "$env:LOCALAPPDATA/OTP-Harbor/marketing-venv"
-& "$env:LOCALAPPDATA/OTP-Harbor/marketing-venv/Scripts/python.exe" -m pip install -r scripts/marketing/requirements.txt
+& "$env:LOCALAPPDATA/OTP-Harbor/marketing-venv/Scripts/python.exe" -m pip install -r marketing/scripts/requirements.txt
 ```
 
 After replacing the two canonical Settings captures, run from the repository root:
 
 ```powershell
-./scripts/marketing/Refresh-DesktopMarketing.ps1 -SettingsCornerRadius 45 -PythonExecutable "$env:LOCALAPPDATA/OTP-Harbor/marketing-venv/Scripts/python.exe"
+./marketing/scripts/Refresh-DesktopMarketing.ps1 -SettingsCornerRadius 45 -PythonExecutable "$env:LOCALAPPDATA/OTP-Harbor/marketing-venv/Scripts/python.exe"
 ```
 
 The supplied 2250 × 1630 Settings captures use a 45 physical-pixel corner radius
@@ -78,7 +78,7 @@ transparency. The canonical sources remain reusable for other layouts.
 
 `Capture-Desktop.ps1` already captures a running published Debug demo app and
 requires `-ConfirmedSyntheticData`. The lower-level
-`scripts/assets/Capture-WindowsStoreScreenshot.ps1` also supports `-WindowName`
+`marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1` also supports `-WindowName`
 to target an open Settings window. These tools capture the currently selected
 view; they do not navigate tabs. Existing Avalonia headless tests already select
 Settings tabs, change themes, and render the actual controls with isolated fake
@@ -104,7 +104,7 @@ or an OTP seed.
 
 ### Website preview delivery
 
-`python scripts/marketing/Generate-WebsiteShowcase.py --previews-only` derives 1200 × 675
+`python marketing/scripts/Generate-WebsiteShowcase.py --previews-only` derives 1200 × 675
 quality-95 WebP previews from the existing reviewed 1920 × 1080 campaign PNGs.
 It never rewrites canonical captures or full-resolution
 frames. A normal generator run also creates these delivery assets. Both modes record

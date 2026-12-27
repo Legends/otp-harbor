@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 from screenshot_cleanup import clean_android, clean_desktop
 
 REPO = Path(__file__).resolve().parents[2]
-ROOT = REPO / 'artifacts/marketing'
+ROOT = REPO / 'marketing'
 SOURCE = ROOT / 'source'
 REVIEW = ROOT / 'staging/screenshot-review'
 LOCAL_SITE = ROOT / 'staging/local-site'

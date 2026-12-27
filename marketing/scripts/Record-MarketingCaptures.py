@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 from windows_store_campaign import CAPTURE_ROOT, assert_capture
 
-root = Path(__file__).resolve().parents[2] / "artifacts/marketing"
+root = Path(__file__).resolve().parents[2] / "marketing"
 manifest_path = root / "manifest.json"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 previous = {item["path"]: item for item in manifest.get("captures", [])}

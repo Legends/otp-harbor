@@ -13,7 +13,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
 $resolvedOutput = (Resolve-Path -LiteralPath (Join-Path $repositoryRoot $OutputDirectory)).Path
 $expectedOutput = (Resolve-Path -LiteralPath (
     Join-Path $repositoryRoot 'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/flags')).Path

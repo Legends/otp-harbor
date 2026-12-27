@@ -5,7 +5,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '../../testing/scripts/Testing.Common.ps1')
 $repositoryRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
-$scriptsRoot = @('scripts', 'platforms', 'testing') | ForEach-Object { Join-Path $repositoryRoot $_ }
+$scriptsRoot = @('scripts', 'platforms', 'testing', 'marketing/scripts') | ForEach-Object { Join-Path $repositoryRoot $_ }
 
 # Parse and resolve references without running installers, device commands or vault operations.
 $scriptCount = 0
@@ -38,7 +38,7 @@ foreach ($script in Get-ChildItem -LiteralPath $scriptsRoot -Filter '*.ps1' -Fil
 }
 
 $referenceCount = 0
-foreach ($relativeDirectory in @('scripts', 'platforms', 'testing', 'docs', '.github', 'artifacts/marketing', 'tests/OtpHarbor.Tests/Fixtures')) {
+foreach ($relativeDirectory in @('scripts', 'platforms', 'testing', 'docs', '.github', 'marketing', 'tests/OtpHarbor.Tests/Fixtures')) {
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $repositoryRoot $relativeDirectory) -File -Recurse |
              Where-Object Extension -In '.ps1', '.sh', '.md', '.yml', '.yaml') {
         $content = [IO.File]::ReadAllText($file.FullName)
@@ -47,7 +47,7 @@ foreach ($relativeDirectory in @('scripts', 'platforms', 'testing', 'docs', '.gi
         $referencePattern = if ($file.DirectoryName -eq (Join-Path $repositoryRoot 'scripts/validation')) {
             '(?:platforms[\\/]+[a-z]+[\\/]+testing|testing[\\/]+(?:scripts|fixtures))[\\/]+[A-Za-z0-9_./\\-]+\.(?:ps1|sh|md|json|2fas|csv|txt)\b'
         } else {
-            '(?:platforms[\\/]+[A-Za-z0-9_./\\-]+[\\/]+|testing[\\/]+(?:scripts|fixtures)[\\/]+|scripts[\\/]+)[A-Za-z0-9_./\\-]+\.(?:ps1|py|sh|md|json|2fas|csv|txt)\b'
+            '(?:platforms[\\/]+[A-Za-z0-9_./\\-]+[\\/]+|testing[\\/]+(?:scripts|fixtures)[\\/]+|marketing[\\/]+scripts[\\/]+|scripts[\\/]+)[A-Za-z0-9_./\\-]+\.(?:ps1|py|sh|md|json|2fas|csv|txt)\b'
         }
         foreach ($match in [regex]::Matches($content, $referencePattern)) {
             $relative = $match.Value.Replace('\.', '.') -replace '[\\/]+', '/'

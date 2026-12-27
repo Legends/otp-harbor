@@ -18,7 +18,7 @@ from windows_store_campaign import SCREEN_NAMES, OUTPUT_ROOT
 
 
 REPO = Path(__file__).resolve().parents[2]
-ROOT = REPO / 'artifacts/marketing'
+ROOT = REPO / 'marketing'
 SOURCE = ROOT / 'source'
 OPTIMIZED = ROOT / 'website/optimized'
 MANIFEST = ROOT / 'manifest.json'
