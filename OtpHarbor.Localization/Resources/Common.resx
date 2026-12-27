@@ -464,6 +464,8 @@ Keep an additional recovery copy in a separate safe location, and check that you
   <data name="AccountLayout" xml:space="preserve"><value>Account layout</value></data>
   <data name="ExpandedAccountLayout" xml:space="preserve"><value>Expanded</value></data>
   <data name="CompactAccountLayout" xml:space="preserve"><value>Compact</value></data>
+  <data name="CompactAccountLayoutHelp" xml:space="preserve"><value>Code beside the account.</value></data>
+  <data name="ExpandedAccountLayoutHelp" xml:space="preserve"><value>Larger code below the account.</value></data>
   <data name="NextAccountToken" xml:space="preserve"><value>Next</value></data>
   <data name="CreatePasswordHeading" xml:space="preserve"><value>Create your master password</value></data>
   <data name="VaultSetupHeading" xml:space="preserve"><value>Set up your secure vault</value></data>

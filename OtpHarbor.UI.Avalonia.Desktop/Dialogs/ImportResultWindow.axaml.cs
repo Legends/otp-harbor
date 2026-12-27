@@ -14,7 +14,7 @@ public partial class ImportResultWindow : Window
     {
         InitializeComponent();
         DesktopWindowFrame.Attach(this, ResultFrame, ResultSurface);
-        ImportResultCloseButton.Command = new AsyncCommand(() =>
+        ResultPanel.CloseCommand = new AsyncCommand(() =>
         {
             Close();
             return Task.CompletedTask;

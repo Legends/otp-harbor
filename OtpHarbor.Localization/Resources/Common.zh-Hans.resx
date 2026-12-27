@@ -509,7 +509,9 @@
   <data name="AccountLayout" xml:space="preserve"><value>账户布局</value></data>
   <data name="ExpandedAccountLayout" xml:space="preserve"><value>宽松</value></data>
   <data name="CompactAccountLayout" xml:space="preserve"><value>紧凑</value></data>
-  <data name="NextAccountToken" xml:space="preserve"><value>下一步</value></data>
+  <data name="CompactAccountLayoutHelp" xml:space="preserve"><value>验证码与账户信息并排显示。</value></data>
+  <data name="ExpandedAccountLayoutHelp" xml:space="preserve"><value>在账户信息下方放大显示验证码。</value></data>
+  <data name="NextAccountToken" xml:space="preserve"><value>下一个验证码</value></data>
   <data name="CreatePasswordHeading" xml:space="preserve"><value>创建主密码</value></data>
   <data name="VaultSetupHeading" xml:space="preserve"><value>设置安全保险库</value></data>
   <data name="VaultSetupIntro" xml:space="preserve"><value>创建主密码，或恢复现有备份。</value></data>

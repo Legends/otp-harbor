@@ -24,7 +24,16 @@ public sealed class ImportReviewPanelTests
     [InlineData(false, 1050)]
     [InlineData(false, 640)]
     [InlineData(true, 390)]
-    public void FirstRunBackupReview_AllowsChangingTheDuplicateAction(bool mobile, int width)
+    [InlineData(true, 320, "de")]
+    [InlineData(true, 360, "de")]
+    [InlineData(true, 360, "fr")]
+    [InlineData(true, 360, "es")]
+    [InlineData(true, 360, "zh-Hans")]
+    [InlineData(false, 420, "de")]
+    [InlineData(false, 420, "fr")]
+    [InlineData(false, 420, "es")]
+    [InlineData(false, 420, "zh-Hans")]
+    public void FirstRunBackupReview_AllowsChangingTheDuplicateAction(bool mobile, int width, string language = "en")
     {
         var catalog = new AvaloniaStringCatalog();
         var entry = new AccountImportEntryPreview("Example", "demo", "SHA1", 6, 30) { ImportIndex = 0 };
@@ -32,7 +41,7 @@ public sealed class ImportReviewPanelTests
         {
             Entries = [entry, entry with { ImportIndex = 1, Existing = entry, ExistingIsFromExport = true, PeriodSeconds = 60 }],
             ChangedConflicts = [new(1, "Example", "demo", "Example", "demo", false, false, false, true)]
-        }, null, "OTP Harbor", "synthetic.otphbp", key => catalog.Get(key, CultureInfo.GetCultureInfo("en")),
+        }, null, "OTP Harbor", "synthetic.otphbp", key => catalog.Get(key, CultureInfo.GetCultureInfo(language)),
             allowKeepBoth: false, isNewVaultBackup: true);
         UserControl panel = mobile ? new ImportReviewMobilePage() : new ImportReviewPanel();
         panel.DataContext = model;
@@ -42,6 +51,7 @@ public sealed class ImportReviewPanelTests
             window.Show();
             window.UpdateLayout();
             var duplicate = Assert.Single(model.VisibleRows);
+            LocalizedButtonAssertions.Check(panel, language);
             Assert.True(duplicate.IsSkip);
             if (!mobile && width >= 900)
             {
@@ -534,6 +544,8 @@ public sealed class ImportReviewPanelTests
     [AvaloniaTheory]
     [InlineData(360, false, "en")]
     [InlineData(430, true, "de")]
+    [InlineData(360, false, "de")]
+    [InlineData(360, false, "zh-Hans")]
     [InlineData(360, true, "fr")]
     [InlineData(430, false, "es")]
     public void MobilePage_SummaryTilesFilterWithSingleSelectionAndNoCategoryDropdown(int width, bool dark, string language)
@@ -557,6 +569,9 @@ public sealed class ImportReviewPanelTests
             Button[] Tiles() => page.GetVisualDescendants().OfType<Button>()
                 .Where(button => button.Classes.Contains("review-filter-tile")).ToArray();
             Assert.Equal(6, Tiles().Length);
+            LocalizedButtonAssertions.Check(page, language);
+            Assert.Equal(width == 360 ? 2 : 3, Tiles().Count(tile => tile.TranslatePoint(default, page)!.Value.Y ==
+                Tiles()[0].TranslatePoint(default, page)!.Value.Y));
             Assert.Equal(ImportReviewCategory.Conflicts, model.SelectedCategory.Category);
             Assert.Same(model.SelectedCategory, Assert.Single(Tiles(), tile => tile.Classes.Contains("selected")).DataContext);
             Assert.DoesNotContain(page.GetVisualDescendants().OfType<ComboBox>(), box => ReferenceEquals(box.ItemsSource, model.Categories));

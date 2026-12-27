@@ -90,14 +90,4 @@ public sealed class ImportResultPresentation(
         new(localize(key), count.ToString("N0", culture), icon, success && count > 0, warning && count > 0);
 }
 
-public sealed record ImportResultMetric(string Label, string Count, SymbolIconKind Icon, bool Success, bool Warning)
-{
-    public SymbolIconKind DesktopIcon => Icon switch
-    {
-        SymbolIconKind.Edit => SymbolIconKind.Refresh,
-        SymbolIconKind.Copy => SymbolIconKind.Bookmark,
-        SymbolIconKind.EqualsSign => SymbolIconKind.Edit,
-        SymbolIconKind.SkipForward => SymbolIconKind.BranchArrows,
-        _ => Icon
-    };
-}
+public sealed record ImportResultMetric(string Label, string Count, SymbolIconKind Icon, bool Success, bool Warning);

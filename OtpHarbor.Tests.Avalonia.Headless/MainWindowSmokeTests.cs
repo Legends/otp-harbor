@@ -119,6 +119,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.Same(card, form.Parent);
             Assert.Equal(new CornerRadius(14), card.CornerRadius);
             var create = Named<Button>(form, "CreateProtectedVaultButton");
+            LocalizedButtonAssertions.Check(setup, culture);
             Assert.Same(passwordSetup.ConfigureCommand, create.Command);
             Assert.True(create.IsDefault);
             AssertFits(create);
@@ -3184,7 +3185,9 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(881, 570, 0)]
     [InlineData(1080, 680, 0)]
     [InlineData(600, 500, 1)]
+    [InlineData(1080, 680, 1)]
     [InlineData(600, 500, 2)]
+    [InlineData(1080, 680, 2)]
     [InlineData(600, 500, 3)]
     [InlineData(720, 500, 3)]
     [InlineData(1080, 680, 3)]
@@ -3265,6 +3268,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Same(language.Icon, selectedFlag.Source);
                 Assert.DoesNotContain(picker.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible);
                 Assert.Equal(localization.GetString(headingKey), heading.Text);
+                LocalizedButtonAssertions.Check(window, language.CultureName);
                 Assert.Equal(step, shell.OnboardingSlideIndex);
                 Assert.Equal(initialBounds, fixedControls.Select(BoundsInWindow));
                 Assert.Equal(initialViewport, body.Viewport);
@@ -3332,6 +3336,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.True(window.TryFindResource("BrushButtonPrimary", window.ActualThemeVariant, out var selectedThemeBrush));
             Assert.Same(selectedThemeBrush, selectedTheme.Background);
             var art = Named<Grid>(window, "OnboardingArtworkLayer");
+            var options = Named<StackPanel>(window, "OnboardingAppearancePage");
             var card = Named<Border>(window, "OnboardingAccountCard");
             var layout = Assert.IsType<Grid>(card.Child);
             var account = Named<AccountRow>(window, "OnboardingPreviewAccount");
@@ -3354,8 +3359,9 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(card.IsEffectivelyVisible);
                 Assert.True(account.Bounds.Width >= 60, $"The account label has only {account.Bounds.Width} pixels in the {card.Bounds.Width}-pixel card (compact: {compact}).");
                 Assert.Equal(new PixelSize(960, 690), Assert.IsType<Bitmap>(backdrop.Source).PixelSize);
-                Assert.Equal(artworkBelowOptions ? 1 : 0, Grid.GetRow(art));
-                Assert.Equal(artworkBelowOptions ? 0 : 1, Grid.GetColumn(art));
+                var artOrigin = art.TranslatePoint(default, scroller)!.Value;
+                var optionsEnd = options.TranslatePoint(new Point(options.Bounds.Width, options.Bounds.Height), scroller)!.Value;
+                Assert.True(artworkBelowOptions ? artOrigin.Y >= optionsEnd.Y : artOrigin.X >= optionsEnd.X);
                 if (artworkBelowOptions)
                 {
                     card.BringIntoView();
@@ -3434,6 +3440,116 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(new PixelSize(1080, dark ? 720 : 741), Assert.IsType<Bitmap>(art.Source).PixelSize);
             var body = Named<ScrollViewer>(window, "OnboardingBodyScroll");
             Assert.True(body.Extent.Width <= body.Viewport.Width + 1);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1, "OnboardingOrganizePage", "OnboardingOrganizeAccountsSlide", 1080, 680, 530)]
+    [InlineData(2, "OnboardingSecurityPage", "OnboardingSecuritySlide", 1080, 680, 530)]
+    [InlineData(2, "OnboardingSecurityPage", "OnboardingSecuritySlide", 1080, 680, 530, true)]
+    [InlineData(2, "OnboardingSecurityPage", "OnboardingSecuritySlide", 1080, 500, 350)]
+    [InlineData(1, "OnboardingOrganizePage", "OnboardingOrganizeAccountsSlide", 720, 500, 300)]
+    public async Task DesktopOnboardingWindow_UsesAvailableRoomForArtwork(
+        int step, string pageName, string artworkName, int width, int height, int minimumArtworkWidth, bool dark = false)
+    {
+        var window = new OnboardingWindow();
+        using var flags = new AvaloniaLanguageFlagProvider();
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog(), flags);
+        localization.ApplyCulture("de");
+        var dialogs = new LayoutDialogs();
+        var preferences = new TestSettingsService();
+        using var accounts = new AccountListViewModel(Moq.Mock.Of<IAccountManager>(), Moq.Mock.Of<IAccountTotpService>(),
+            Moq.Mock.Of<IAsyncClipboardService>(), Moq.Mock.Of<IAccountQrCodeService>(),
+            Moq.Mock.Of<IAvaloniaQrImageFactory>(), dialogs, localization, settingsService: preferences);
+        using var shell = CreateStoreShell(accounts, localization, dialogs, preferences,
+            TOTP.Avalonia.Desktop.Startup.AvaloniaStartupOutcome.ReadyForPasswordSetup);
+        await shell.InitializeAsync();
+        if (dark) shell.OnboardingDarkTheme = true;
+        else shell.OnboardingLightTheme = true;
+        shell.SelectOnboardingStepCommand.Execute(step);
+        window.DataContext = shell;
+        try
+        {
+            window.Show();
+            window.Width = width;
+            window.Height = height;
+            var page = Named<StackPanel>(window, pageName);
+            var artwork = Named<Image>(window, artworkName);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+
+            var body = Named<ScrollViewer>(window, "OnboardingBodyScroll");
+            var cards = Named<UniformGrid>(window, step == 1 ? "OnboardingOrganizeCards" : "OnboardingSecurityCards");
+            Assert.Equal(step == 1 ? 5 : 4, cards.Children.Count);
+            Assert.Equal(width >= 920 ? 2 : 1, cards.Columns);
+            var firstCard = cards.Children[0].Bounds;
+            var secondCard = cards.Children[1].Bounds;
+            if (width >= 920)
+            {
+                Assert.Equal(firstCard.Top, secondCard.Top, .5);
+                Assert.True(secondCard.Left >= firstCard.Right);
+            }
+            else
+            {
+                Assert.Equal(firstCard.Left, secondCard.Left, .5);
+                Assert.True(secondCard.Top >= firstCard.Bottom);
+            }
+            Assert.All(cards.GetVisualDescendants().OfType<TextBlock>(), label =>
+            {
+                Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1, label.Text);
+                Assert.True(label.TextLayout.Height <= label.Bounds.Height + 1, label.Text);
+            });
+            var steps = Named<Grid>(window, "OnboardingSteps");
+            var activeStep = Assert.Single(steps.Children.OfType<RadioButton>(), button => button.IsChecked == true);
+            var pill = Assert.Single(activeStep.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("onboarding-step-pill"));
+            Assert.True(window.TryFindResource("IntroBadge", window.ActualThemeVariant, out var pillBrush));
+            Assert.Same(pillBrush, pill.Background);
+            Assert.Equal(2, window.GetVisualDescendants().OfType<AvaloniaPath>().Count(path => path.Classes.Contains("onboarding-wave")));
+            var sourceSize = Assert.IsAssignableFrom<IImage>(artwork.Source).Size;
+            var renderedWidth = Math.Min(artwork.Bounds.Width, artwork.Bounds.Height * sourceSize.Width / sourceSize.Height);
+            var topLeft = artwork.TranslatePoint(default, body)!.Value;
+            var copyRight = page.TranslatePoint(new Point(page.Bounds.Width, 0), body)!.Value.X;
+            Assert.InRange(renderedWidth, minimumArtworkWidth, body.Viewport.Width);
+            Assert.True(topLeft.X >= copyRight);
+            Assert.True(topLeft.Y + artwork.Bounds.Height <= body.Viewport.Height + 1,
+                $"Artwork ends at {topLeft.Y + artwork.Bounds.Height:F1} in a {body.Viewport.Height:F1}-high viewport.");
+            Assert.True(body.Extent.Width <= body.Viewport.Width + 1);
+
+            if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
+            {
+                Directory.CreateDirectory(directory);
+                window.CaptureRenderedFrame()?.Dispose();
+                await WaitUntilAsync(() => artwork.Opacity >= .999);
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                var themeSuffix = dark ? "-dark" : string.Empty;
+                frame.Save(System.IO.Path.Combine(directory, $"desktop-{artworkName}-{width}-{height}{themeSuffix}.png"), new PngBitmapEncoderOptions());
+            }
+
+            foreach (var button in new[] { Named<Button>(window, "PreviousOnboardingButton"), Named<Button>(window, "NextOnboardingButton") })
+            {
+                var content = Assert.IsType<Grid>(button.Content);
+                var arrow = Assert.Single(content.Children.OfType<SymbolIcon>());
+                Assert.True(button.Bounds.Height >= 42);
+                AssertCentered();
+                window.MouseMove(button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value);
+                Assert.True(button.IsPointerOver);
+                AssertCentered();
+                Assert.True(button.Focus(NavigationMethod.Tab));
+                AssertCentered();
+                button.IsEnabled = false;
+                AssertCentered();
+
+                void AssertCentered()
+                {
+                    window.UpdateLayout();
+                    Assert.Equal(VerticalAlignment.Center, button.VerticalContentAlignment);
+                    Assert.Equal(button.Foreground, arrow.Foreground);
+                    var top = content.TranslatePoint(default, button)!.Value.Y;
+                    Assert.Equal((button.Bounds.Height - content.Bounds.Height) / 2, top, 1.0);
+                }
+            }
         }
         finally { window.Close(); }
     }
@@ -4074,15 +4190,22 @@ public sealed partial class MainWindowSmokeTests
         }
     }
 
-    [AvaloniaFact]
-    public void SettingsWindow_RegularViewportFitsCommonAppearanceCardsAndScrollsToPlatformOptions()
+    [AvaloniaTheory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("zh-Hans")]
+    public void SettingsWindow_RegularViewportFitsCommonAppearanceCardsAndScrollsToPlatformOptions(string culture)
     {
         var window = new SettingsWindow
         {
             Width = 960,
             Height = 820
         };
-        using var settingsPage = new SettingsPageViewModel(new TestSettingsService());
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        localization.ApplyCulture(culture);
+        using var settingsPage = new SettingsPageViewModel(new TestSettingsService(), localization);
 
         try
         {
@@ -4099,7 +4222,9 @@ public sealed partial class MainWindowSmokeTests
             Assert.True(scroller.Viewport.Height > 0);
             var panel = window.GetVisualDescendants().OfType<StackPanel>().Single(control => control.Name == "AppearanceSettingsPanel");
             var qrCard = panel.GetVisualDescendants().OfType<Border>().Single(control => control.Name == "AppearanceQrPreviewCard");
-            Assert.True(qrCard.Bounds.Bottom <= scroller.Viewport.Height + .5);
+            var qrBottom = qrCard.TranslatePoint(new Point(0, qrCard.Bounds.Height), scroller)!.Value.Y;
+            Assert.True(qrBottom <= scroller.Viewport.Height + .5,
+                $"QR preview ends at {qrBottom:F1} in a {scroller.Viewport.Height:F1}-high Appearance viewport.");
             var interfaceCard = panel.GetVisualDescendants().OfType<Border>().Single(control => control.Name == "AppearanceInterfaceScaleCard");
             Assert.Equal(OperatingSystem.IsLinux(), interfaceCard.IsVisible);
             // Exercise the additional platform row on every test host.

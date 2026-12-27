@@ -85,6 +85,10 @@ public sealed class PasswordDialogWindowTests
 
     [AvaloniaTheory]
     [InlineData(328, 380, "fr", false)]
+    [InlineData(328, 380, "de", false)]
+    [InlineData(328, 380, "en", false)]
+    [InlineData(328, 380, "es", true)]
+    [InlineData(328, 380, "zh-Hans", true)]
     [InlineData(360, 230, "de", true)]
     [InlineData(416, 460, "es", true)]
     [InlineData(360, 380, "zh-Hans", false)]
@@ -168,6 +172,7 @@ public sealed class PasswordDialogWindowTests
             }
 
             var actions = dialog.GetVisualDescendants().OfType<Button>().Where(button => button.IsCancel || button.IsDefault);
+            LocalizedButtonAssertions.Check(dialog, culture);
             foreach (var button in actions)
             {
                 var content = Assert.IsAssignableFrom<Control>(button.Content);

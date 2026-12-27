@@ -62,7 +62,7 @@ public sealed class ImportResultWindowTests
             var summary = Assert.Single(dialog.GetVisualDescendants().OfType<UniformGrid>());
             Assert.Equal(expectedColumns, summary.Columns);
             Assert.Equal(6, summary.Children.Count);
-            var close = dialog.FindControl<Button>("ImportResultCloseButton")!;
+            var close = dialog.FindControl<ImportResultPanel>("ResultPanel")!.FindControl<Button>("ImportResultCloseButton")!;
             AssertContentFits(dialog, summary, close);
             Assert.True(close.Bounds.Height >= 48);
             AssertCloseContentCentered(dialog, close);
@@ -87,6 +87,7 @@ public sealed class ImportResultWindowTests
     [InlineData(380, 490, "de", true, false, true, 2.5)]
     [InlineData(900, 760, "fr", false)]
     [InlineData(420, 320, "de", true, true, false, 1, 416)]
+    [InlineData(900, 760, "en", false, false, true)]
     [InlineData(900, 760, "de", true, false, true)]
     [InlineData(900, 760, "de", false, false, true)]
     [InlineData(360, 190, "de", true)]
@@ -136,21 +137,37 @@ public sealed class ImportResultWindowTests
             dialog.UpdateLayout();
             var expectedWidth = availableWidth ?? 568;
             Assert.Equal(expectedWidth, dialog.ClientSize.Width, tolerance: 1.0);
+            var panel = dialog.FindControl<ImportResultPanel>("ResultPanel")!;
+            Assert.False(panel.FindControl<TextBlock>("ImportResultSkippedDetails")!.IsEffectivelyVisible);
             var metrics = Assert.Single(dialog.GetVisualDescendants().OfType<UniformGrid>());
+            var title = panel.FindControl<TextBlock>("ImportResultTitle")!;
+            Assert.Equal(TextAlignment.Center, title.TextAlignment);
+            var badge = panel.FindControl<SymbolIcon>("ImportResultStatusIcon")!;
+            Assert.Equal(dialog.ClientSize.Width / 2, badge.TranslatePoint(new Point(badge.Bounds.Width / 2, 0), dialog)!.Value.X, 1.0);
+            if (success && expectedWidth == 568)
+                Assert.Equal(361, dialog.ClientSize.Height, 1.0);
             Assert.Equal(expectedWidth <= 360 ? 2 : 3, metrics.Columns);
             Assert.Equal(6, metrics.Children.Count);
             Assert.Equal(success ? new[] { "42", "0", "0", "0", "1", "0" } : new[] { "12", "3", "2", "4", "5", "1" },
                 metrics.Children.Select(cell => cell.GetVisualDescendants().OfType<TextBlock>().Last().Text));
             Assert.Equal(new[]
             {
-                SymbolIconKind.Add, SymbolIconKind.Refresh, SymbolIconKind.Bookmark,
-                SymbolIconKind.Edit, SymbolIconKind.BranchArrows, SymbolIconKind.Warning
-            }, metrics.Children.Select(card => AssertIconPadding(card, expectedWidth)));
-            Assert.Equal(success ? SymbolIconKind.Check : SymbolIconKind.Warning,
-                dialog.FindControl<SymbolIcon>("ImportResultStatusIcon")!.Kind);
+                SymbolIconKind.Add, SymbolIconKind.Edit, SymbolIconKind.Copy,
+                SymbolIconKind.EqualsSign, SymbolIconKind.SkipForward, SymbolIconKind.Warning
+            }, metrics.Children.Select(card => AssertMetricLayout(card)));
+            AssertMetricColors(dialog, metrics, success);
+            AssertBrush(dialog, "BrushDialogSurface", dialog.FindControl<Grid>("ResultSurface")!.Background);
+            Assert.Equal(success ? SymbolIconKind.Check : SymbolIconKind.Warning, badge.Kind);
+            if (success)
+            {
+                var ring = Assert.Single(panel.GetVisualDescendants().OfType<Border>(), element => element.Classes.Contains("import-result-status-ring"));
+                Assert.Equal(new Thickness(2), ring.BorderThickness);
+                AssertBrush(dialog, "ImportResultGreen", ring.BorderBrush);
+                AssertBrush(dialog, "BrushTextPrimary", badge.Foreground);
+            }
             Assert.Empty(dialog.GetVisualDescendants().OfType<ScrollViewer>());
             Assert.Empty(dialog.GetVisualDescendants().OfType<ScrollBar>());
-            var subtitle = dialog.FindControl<TextBlock>("ImportResultSubtitle")!;
+            var subtitle = panel.FindControl<TextBlock>("ImportResultSubtitle")!;
             Assert.Equal(qrBatch
                 ? string.Format(culture, catalog.Get(CommonStringKeys.ImportResultNextBatch, culture), 1, 2)
                 : catalog.Get(success ? CommonStringKeys.ImportResultSaved : CommonStringKeys.ImportResultFailures, culture),
@@ -164,10 +181,10 @@ public sealed class ImportResultWindowTests
                 frame.Save(Path.Combine(directory, $"desktop-import-result-{width}-{height}-{locale}-{themeName}.png"),
                     new PngBitmapEncoderOptions());
             }
-            var close = dialog.FindControl<Button>("ImportResultCloseButton")!;
+            var close = dialog.FindControl<ImportResultPanel>("ResultPanel")!.FindControl<Button>("ImportResultCloseButton")!;
             AssertContentFits(dialog, metrics, close);
             Assert.True(close.Bounds.Height >= 48);
-            Assert.IsAssignableFrom<ILinearGradientBrush>(close.Background);
+            Assert.IsAssignableFrom<ISolidColorBrush>(close.Background);
             AssertCloseContentCentered(dialog, close);
 
             owner.Width = 360;
@@ -201,9 +218,11 @@ public sealed class ImportResultWindowTests
         {
             var texts = card.GetVisualDescendants().OfType<TextBlock>().ToArray();
             Assert.All(texts, text => AssertInsideContainer(card, text));
-            var label = Assert.Single(texts, text => text.Classes.Contains("result-metric-label"));
-            var count = Assert.Single(texts, text => text.Classes.Contains("result-metric-count"));
-            Assert.True(label.Bounds.Bottom <= count.Bounds.Top);
+            var label = Assert.Single(texts, text => text.Classes.Contains("import-result-metric-label"));
+            var count = Assert.Single(texts, text => text.Classes.Contains("import-result-metric-count"));
+            var labelRight = label.TranslatePoint(new Point(label.Bounds.Width, 0), card)!.Value.X;
+            var countLeft = count.TranslatePoint(default, card)!.Value.X;
+            Assert.True(labelRight <= countLeft + .5);
         }
         AssertInsideDialog(dialog, summary);
         AssertInsideDialog(dialog, close);
@@ -248,25 +267,53 @@ public sealed class ImportResultWindowTests
         Assert.InRange(origin.Y, -1, container.Bounds.Height - control.Bounds.Height + 1);
     }
 
-    private static SymbolIconKind AssertIconPadding(Control card, double dialogWidth)
+    private static SymbolIconKind AssertMetricLayout(Control card)
     {
-        var tile = Assert.Single(card.GetVisualDescendants().OfType<Grid>(),
-            grid => grid.Classes.Contains("result-card-icon"));
-        var icon = Assert.Single(tile.GetVisualDescendants().OfType<SymbolIcon>());
+        var icon = Assert.Single(card.GetVisualDescendants().OfType<SymbolIcon>());
         Assert.True(icon.IsEffectivelyVisible);
-        var origin = icon.TranslatePoint(default, tile)!.Value;
-        var minimumIconPadding = dialogWidth > 530 ? 8 : 4;
-        Assert.InRange(origin.X, minimumIconPadding, tile.Bounds.Width - icon.Bounds.Width - minimumIconPadding);
-        Assert.InRange(origin.Y, minimumIconPadding, tile.Bounds.Height - icon.Bounds.Height - minimumIconPadding);
-        var cardInset = tile.TranslatePoint(default, card)!.Value.X;
-        Assert.True(cardInset >= (dialogWidth > 530 ? 13 : 6));
-        if (dialogWidth > 440)
-        {
-            var label = Assert.Single(card.GetVisualDescendants().OfType<TextBlock>(),
-                text => text.Classes.Contains("result-metric-label"));
-            var labelInset = label.TranslatePoint(default, card)!.Value.X;
-            Assert.True(labelInset - cardInset - tile.Bounds.Width >= (dialogWidth > 530 ? 10 : 7));
-        }
+        var label = Assert.Single(card.GetVisualDescendants().OfType<TextBlock>(), text => text.Classes.Contains("import-result-metric-label"));
+        var count = Assert.Single(card.GetVisualDescendants().OfType<TextBlock>(), text => text.Classes.Contains("import-result-metric-count"));
+        var tint = Assert.Single(card.GetVisualDescendants().OfType<Border>(), element => element.Classes.Contains("import-result-icon-tile"));
+        var iconOrigin = icon.TranslatePoint(default, tint)!.Value;
+        Assert.Equal(TextAlignment.Left, label.TextAlignment);
+        Assert.Equal(TextAlignment.Right, count.TextAlignment);
+        Assert.InRange(iconOrigin.X, 4, tint.Bounds.Width - icon.Bounds.Width - 4);
+        Assert.InRange(iconOrigin.Y, 4, tint.Bounds.Height - icon.Bounds.Height - 4);
+        var tileOrigin = tint.TranslatePoint(default, card)!.Value;
+        var countOrigin = count.TranslatePoint(default, card)!.Value;
+        Assert.True(tileOrigin.X >= 8 && tileOrigin.Y >= 8);
+        Assert.True(tileOrigin.X + tint.Bounds.Width <= countOrigin.X);
+        Assert.True(card.Bounds.Width - countOrigin.X - count.Bounds.Width >= 8);
         return icon.Kind;
+    }
+
+    private static void AssertMetricColors(Window dialog, UniformGrid metrics, bool success)
+    {
+        Assert.Collection(metrics.Children,
+            card => Check(card, "ImportResultGreen", "ImportResultGreen"),
+            card => Check(card, "ImportResultBlue", success ? "ImportResultCardOutline" : "ImportResultGreen"),
+            card => Check(card, "ImportResultViolet", success ? "ImportResultCardOutline" : "ImportResultGreen"),
+            card => Check(card, "BrushWarning", "ImportResultCardOutline"),
+            card => Check(card, "ImportResultBlue", "ImportResultCardOutline"),
+            card => Check(card, "BrushDanger", success ? "ImportResultCardOutline" : "BrushDanger"));
+
+        void Check(Control card, string iconBrush, string outlineBrush)
+        {
+            var border = card as Border ?? Assert.Single(card.GetVisualDescendants().OfType<Border>(),
+                element => element.Classes.Contains("import-result-metric"));
+            Assert.Equal(new Thickness(1), border.BorderThickness);
+            AssertBrush(dialog, outlineBrush, border.BorderBrush);
+            var icon = Assert.Single(card.GetVisualDescendants().OfType<SymbolIcon>());
+            AssertBrush(dialog, iconBrush, icon.Foreground);
+            var tint = Assert.Single(card.GetVisualDescendants().OfType<Border>(), element => element.Classes.Contains("import-result-icon-tile"));
+            Assert.True(tint.IsEffectivelyVisible);
+            AssertBrush(dialog, iconBrush, tint.Background);
+        }
+    }
+
+    private static void AssertBrush(Window dialog, string key, IBrush? actual)
+    {
+        Assert.True(dialog.TryFindResource(key, dialog.ActualThemeVariant, out var resource), key);
+        Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(resource).Color, Assert.IsAssignableFrom<ISolidColorBrush>(actual).Color);
     }
 }

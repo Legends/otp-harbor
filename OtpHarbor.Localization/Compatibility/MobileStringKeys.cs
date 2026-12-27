@@ -243,6 +243,8 @@ public static class MobileStringKeys
     public const string AccountLayout = global::TOTP.Localization.CommonStringKeys.AccountLayout;
     public const string ExpandedAccountLayout = global::TOTP.Localization.CommonStringKeys.ExpandedAccountLayout;
     public const string CompactAccountLayout = global::TOTP.Localization.CommonStringKeys.CompactAccountLayout;
+    public const string CompactAccountLayoutHelp = global::TOTP.Localization.CommonStringKeys.CompactAccountLayoutHelp;
+    public const string ExpandedAccountLayoutHelp = global::TOTP.Localization.CommonStringKeys.ExpandedAccountLayoutHelp;
     public const string NextAccountToken = global::TOTP.Localization.CommonStringKeys.NextAccountToken;
     public const string QrScannerUnavailable = nameof(QrScannerUnavailable);
     public const string QrScanFailed = nameof(QrScanFailed);
@@ -1170,6 +1172,8 @@ public static class MobileStringKeys
         AccountLayout,
         ExpandedAccountLayout,
         CompactAccountLayout,
+        CompactAccountLayoutHelp,
+        ExpandedAccountLayoutHelp,
         NextAccountToken,
         "ViewImportFormatsFaq",
     ];

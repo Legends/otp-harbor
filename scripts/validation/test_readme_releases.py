@@ -128,6 +128,14 @@ class ReadmeReleaseTests(unittest.TestCase):
             self.assertNotIn("include_prereleases", query)
             self.assertEqual("https://github.com/Legends/otp-harbor/releases", link)
 
+    def test_readme_screenshot_paths_exist(self):
+        readme = (ROOT / "readme.md").read_text(encoding="utf-8")
+        screenshots = re.findall(r'<img\s+src="(artifacts/[^"]+)"', readme)
+        self.assertTrue(screenshots)
+        for screenshot in screenshots:
+            with self.subTest(screenshot=screenshot):
+                self.assertTrue((ROOT / screenshot).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

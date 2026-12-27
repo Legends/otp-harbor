@@ -229,6 +229,7 @@ public sealed partial class NativeStartupSplashTests
                 Assert.Same(button, Assert.Single(stepButtons, step => step.IsChecked == true));
                 var heading = Assert.Single(page.GetVisualDescendants().OfType<TextBlock>(), text => text.Classes.Contains("heading"));
                 Assert.Equal(headings[index], heading.Text);
+                LocalizedButtonAssertions.Check(onboarding, culture);
                 Assert.True(heading.TextLayout.Width <= heading.Bounds.Width + 1);
                 if (index == 3)
                 {
@@ -373,6 +374,7 @@ public sealed partial class NativeStartupSplashTests
     [AvaloniaTheory]
     [InlineData(320, 420, "de", true)]
     [InlineData(360, 540, "es", false)]
+    [InlineData(360, 640, "zh-Hans", false)]
     [InlineData(360, 640, "fr", true)]
     [InlineData(390, 650, "en", false)]
     [InlineData(390, 740, "en", false)]
@@ -417,6 +419,7 @@ public sealed partial class NativeStartupSplashTests
             Assert.Equal(Color.Parse(dark ? "#102131" : "#FBFDFF"),
                 Assert.IsAssignableFrom<ISolidColorBrush>(card.Background).Color);
             AssertFits(card);
+            LocalizedButtonAssertions.Check(setup, culture);
             if (height >= 640)
             {
                 var appHeader = Assert.IsType<Border>(view.FindControl<Border>("MobileAppHeader"));

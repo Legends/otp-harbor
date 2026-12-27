@@ -10,6 +10,8 @@ public static class CommonStringKeys
     public const string AccountLayout = nameof(AccountLayout);
     public const string ExpandedAccountLayout = nameof(ExpandedAccountLayout);
     public const string CompactAccountLayout = nameof(CompactAccountLayout);
+    public const string CompactAccountLayoutHelp = nameof(CompactAccountLayoutHelp);
+    public const string ExpandedAccountLayoutHelp = nameof(ExpandedAccountLayoutHelp);
     public const string NextAccountToken = nameof(NextAccountToken);
     public const string ScanQr = nameof(ScanQr);
     public const string InitialRestoreTitle = nameof(InitialRestoreTitle);
@@ -474,6 +476,8 @@ public static class CommonStringKeys
         AccountLayout,
         ExpandedAccountLayout,
         CompactAccountLayout,
+        CompactAccountLayoutHelp,
+        ExpandedAccountLayoutHelp,
         NextAccountToken,
         InitialRestoreTitle,
         InitialRestoreSetupDetail,

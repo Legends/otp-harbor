@@ -33,8 +33,8 @@ Windows is delivered through the [Microsoft Store](https://apps.microsoft.com/de
 <table cellpadding="12" cellspacing="0" style="background-color: #F3F4F5; width: 100%; table-layout: fixed;">
   <tr><th width="50%">Light theme</th><th width="50%">Dark theme</th></tr>
   <tr>
-    <td align="center" style="padding: 12px;"><img src="artifacts/marketing/website/optimized/desktop/light/account-list.png" alt="OTP Harbor desktop account list in Light theme with fictional demo accounts and original icons" width="420" style="max-width: 100%; height: auto;" /></td>
-    <td align="center" style="padding: 12px;"><img src="artifacts/marketing/website/optimized/desktop/dark/account-list.png" alt="OTP Harbor desktop account list in Dark theme with the same fictional demo accounts and icons" width="420" style="max-width: 100%; height: auto;" /></td>
+    <td align="center" style="padding: 12px;"><img src="artifacts/marketing/source/desktop/light/account-list.png" alt="OTP Harbor desktop account list in Light theme with fictional demo accounts and original icons" width="420" style="max-width: 100%; height: auto;" /></td>
+    <td align="center" style="padding: 12px;"><img src="artifacts/marketing/source/desktop/dark/account-list.png" alt="OTP Harbor desktop account list in Dark theme with the same fictional demo accounts and icons" width="420" style="max-width: 100%; height: auto;" /></td>
   </tr>
 </table>
 
@@ -48,7 +48,7 @@ Windows is delivered through the [Microsoft Store](https://apps.microsoft.com/de
   </tr>
 </table>
 
-These are optimized captures from live apps using disposable demo vaults. Each pair shows the same account list in Light and Dark themes. [Browse the full screenshot gallery](https://legends.github.io/otp-harbor/#showcase) when the v3 marketing review is complete.
+These captures are from live apps using disposable demo vaults. Each pair shows the same account list in Light and Dark themes. [Browse the full screenshot gallery](https://legends.github.io/otp-harbor/#showcase) when the v3 marketing review is complete.
 
 ## Optional brand icons in v3
 

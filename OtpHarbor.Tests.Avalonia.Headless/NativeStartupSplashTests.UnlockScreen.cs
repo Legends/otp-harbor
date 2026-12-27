@@ -27,6 +27,7 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(PreferredUnlockMethod.Password, false, 360, 340, "fr")]
     [InlineData(PreferredUnlockMethod.PlatformDeviceCredential, true, 360, 340, "de")]
     [InlineData(PreferredUnlockMethod.PlatformQuickUnlock, false, 360, 340, "es")]
+    [InlineData(PreferredUnlockMethod.PlatformDeviceCredential, false, 360, 340, "zh-Hans")]
     public async Task AndroidUnlockScreen_ShowsSelectedMethodAndKeepsPasswordRecoveryReachable(
         PreferredUnlockMethod method, bool dark, int width, int height, string culture)
     {
@@ -54,6 +55,7 @@ public sealed partial class NativeStartupSplashTests
             var biometric = screen.FindControl<Button>("FingerprintUnlockButton")!;
             var alternative = screen.FindControl<Button>("UnlockAlternativeButton")!;
             Assert.True(screen.IsEffectivelyVisible);
+            LocalizedButtonAssertions.Check(screen, culture);
             Assert.Equal(method == PreferredUnlockMethod.Password, password.IsEffectivelyVisible);
             Assert.Equal(method == PreferredUnlockMethod.PlatformDeviceCredential, device.IsEffectivelyVisible);
             Assert.Equal(method == PreferredUnlockMethod.PlatformQuickUnlock, biometric.IsEffectivelyVisible);
