@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Print the SDK root for the current checkout. Diagnostics go to stderr.
 set -euo pipefail
-cd -- "$(dirname -- "$0")/../.."
+cd -- "$(dirname -- "$0")/../../.."
 version=$(python3 -c 'import json; print(json.load(open("global.json"))["sdk"]["version"])')
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 matches() { [[ -x "$1" && "$("$1" --version 2>/dev/null)" == "$version" ]]; }

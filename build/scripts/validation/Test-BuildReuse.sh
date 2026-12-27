@@ -53,3 +53,13 @@ build Debug; assert_count 13
 printf 'new build settings' > "$fixture/build/Directory.Build.props"
 build Debug; assert_count 14
 printf 'PASS: Bash unchanged content, source/config/argument/SDK/output changes, failed builds and file additions/removals.\n'
+
+mkdir -p -- "$fixture/build/scripts/common" "$fixture/sdk"
+cp -- "$(dirname -- "${BASH_SOURCE[0]}")/../common/resolve-linux-sdk.sh" "$fixture/build/scripts/common/resolve-linux-sdk.sh"
+printf '%s\n' '{"sdk":{"version":"10.0.405"}}' > "$fixture/global.json"
+printf '%s\n' '#!/usr/bin/env bash' 'printf "10.0.405\n"' > "$fixture/sdk/dotnet"
+chmod +x -- "$fixture/sdk/dotnet"
+resolved_sdk="$(cd -- "$fixture/artifacts" && PATH="$fixture/sdk:$PATH" \
+    bash ../build/scripts/common/resolve-linux-sdk.sh --offline)"
+[[ "$resolved_sdk" == "$(realpath -- "$fixture/sdk")" ]] || { printf 'The resolver did not identify the checkout SDK.\n' >&2; exit 1; }
+printf 'PASS: the Linux SDK resolver finds the root pin from outside the repository root.\n'
