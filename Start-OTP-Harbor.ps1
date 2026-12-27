@@ -213,7 +213,7 @@ function Invoke-OtpHarborSourceLauncher {
     }
 
     if ($plan -in @('UpdateBuildAndRun', 'BuildAndRun', 'Run')) {
-        . (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
+        . (Join-Path $repositoryRoot 'build/scripts/common/Build.Common.ps1')
         $launcherBuildArguments = @(
             'build', $projectPath, '--configuration', $Configuration,
             '--no-restore', '--nologo', '--verbosity', 'minimal')

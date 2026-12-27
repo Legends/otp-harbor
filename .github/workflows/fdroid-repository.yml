@@ -11,7 +11,7 @@ on:
   pull_request:
     paths:
       - 'platforms/android/distribution/fdroid/scripts/Build-FDroidRepository.py'
-      - 'scripts/validation/test_fdroid_repository.py'
+      - 'build/scripts/validation/test_fdroid_repository.py'
       - 'platforms/android/distribution/fdroid/**'
       - 'site/fdroid/**'
       - '.github/workflows/fdroid-repository.yml'
@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Test repository safety boundaries without signing secrets
-        run: python -m unittest discover -s scripts/validation -p test_fdroid_repository.py -v
+        run: python -m unittest discover -s build/scripts/validation -p test_fdroid_repository.py -v
 
   build:
     if: github.ref == 'refs/heads/master'

@@ -191,8 +191,8 @@ scanner preview QR codes decode to the project repository. Validation checks
 dimensions, hashes, provenance, image quality, and QR decoding.
 
 Install test-only dependencies from
-`scripts/validation/gallery-browser-requirements.txt`, install Playwright Chromium,
-then run `python scripts/validation/test_gallery_browser.py --report gallery-performance.json`.
+`build/scripts/validation/gallery-browser-requirements.txt`, install Playwright Chromium,
+then run `python build/scripts/validation/test_gallery_browser.py --report gallery-performance.json`.
 Pages runs this test before deployment. It checks all three groups, cached node reuse,
 no extra downloads/decoding on repeated switches, the decode barrier, rapid selection,
 retry after failures, hidden-page scheduling, two-worker concurrency, constrained

@@ -91,7 +91,7 @@ alias the common constants where applicable.
    common key rather than repeat its literal value.
 4. Avoid incidental line-ending changes. Explicit `&#xA;`, `&#xD;` and `&#x9;`
    entities preserve runtime text independently of source-file line endings.
-5. Run `scripts/validation/Test-LocalizationResources.ps1` and the localization
+5. Run `build/scripts/validation/Test-LocalizationResources.ps1` and the localization
    tests. The validator checks every group's keys, values and placeholders and
    rejects context entries that redundantly copy a common value in all locales.
 
@@ -113,7 +113,7 @@ updater executable.
 Build desktop and Android compilations sequentially, or isolate their shared
 `bin`/`obj` directories, to avoid contention over common assemblies and symbols.
 
-Use `scripts/validation/Test-LocalizationPackaging.ps1 -PublishDirectory <output>`
+Use `build/scripts/validation/Test-LocalizationPackaging.ps1 -PublishDirectory <output>`
 to check managed publish directories (including the updater when present), and
 `-AndroidApkPath <apk>` to check the managed assembly-store names in an Android
 release APK. These checks prove inclusion; native language-switch interaction

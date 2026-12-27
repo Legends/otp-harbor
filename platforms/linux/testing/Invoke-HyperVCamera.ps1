@@ -35,7 +35,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 if (-not $IsWindows) { throw 'Run this script on the Windows Hyper-V host.' }
-$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
+$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
 if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
 if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 if (-not $PSBoundParameters.ContainsKey('Port')) { $Port = $vmDefaults.cameraForwardPort }

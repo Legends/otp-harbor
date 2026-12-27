@@ -35,7 +35,7 @@ dotnet --version
 dotnet workload install android --skip-manifest-update
 dotnet restore OtpHarbor.Android.sln --locked-mode --configfile NuGet.config
 dotnet build OtpHarbor.Android.sln -c Release --no-restore
-./scripts/validation/Test-AndroidFossBuild.ps1
+./build/scripts/validation/Test-AndroidFossBuild.ps1
 ```
 
 `dotnet --version` must print `10.0.405`. A package update is an explicit review operation: update
@@ -49,7 +49,7 @@ Compare two APKs without treating ZIP timestamps, entry order, compression choic
 records, or APK signing blocks as application payload differences:
 
 ```powershell
-./scripts/validation/Compare-AndroidApkPayload.ps1 `
+./build/scripts/validation/Compare-AndroidApkPayload.ps1 `
   -ReferenceApk path/to/first.apk `
   -CandidateApk path/to/second.apk `
   -ReportPath path/to/payload-comparison.json

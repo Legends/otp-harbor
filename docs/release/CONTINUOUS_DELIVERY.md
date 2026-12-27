@@ -467,7 +467,7 @@ compilation. No application telemetry or individual productivity scoring is intr
 
 ```bash
 gh workflow run delivery-metrics.yml --ref master
-python scripts/release/shared/delivery_metrics.py --output delivery-metrics.json
+python build/scripts/orchestration/delivery_metrics.py --output delivery-metrics.json
 ```
 
 Use the evidence before setting targets. The latest successful baseline CI run took

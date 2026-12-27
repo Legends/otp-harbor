@@ -25,7 +25,7 @@ from urllib.parse import urlencode, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
 
-sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "OtpHarbor.sln").is_file()) / "scripts/release/shared"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "OtpHarbor.sln").is_file()) / "build/scripts/orchestration"))
 from release_candidate import check_msix, safe_file, sha256, verify_candidate
 
 API = "https://manage.devcenter.microsoft.com/v1.0/my/applications/"

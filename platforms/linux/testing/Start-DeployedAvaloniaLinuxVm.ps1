@@ -27,7 +27,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
+$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
 if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
 if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
@@ -72,7 +72,7 @@ done <<<"$session_environment"
 
 exec 9>"$XDG_RUNTIME_DIR/otp-harbor-deployed-launch.lock"
 flock -w 10 9
-dotnet_root=$(bash scripts/shared/resolve-linux-sdk.sh --offline)
+dotnet_root=$(bash build/scripts/common/resolve-linux-sdk.sh --offline)
 app=$(python3 platforms/linux/testing/register-avalonia-vm-desktop.py "$configuration" "$dotnet_root")
 for pid in $(pgrep -u "$(id -u)" -f 'TOTP[.]UI[.]Avalonia[.]Desktop' || :); do
     running_app=$(readlink -- "/proc/$pid/exe" || :)

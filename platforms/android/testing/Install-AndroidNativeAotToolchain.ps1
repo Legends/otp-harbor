@@ -12,7 +12,7 @@ if ([string]::IsNullOrWhiteSpace($SdkDirectory)) {
 }
 if ([string]::IsNullOrWhiteSpace($SdkDirectory)) { throw 'Supply -SdkDirectory or configure ANDROID_HOME.' }
 $ndkSdkRoot = (Resolve-Path -LiteralPath $SdkDirectory).Path
-$ndkVersion = (Get-Content (Join-Path $PSScriptRoot '../../../scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).android.ndk
+$ndkVersion = (Get-Content (Join-Path $PSScriptRoot '../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).android.ndk
 $ndkDirectory = Join-Path $ndkSdkRoot "ndk/$ndkVersion"
 if (-not (Test-Path -LiteralPath (Join-Path $ndkDirectory 'source.properties') -PathType Leaf)) {
     $ndkManagerName = if ($IsWindows) { 'sdkmanager.bat' } else { 'sdkmanager' }

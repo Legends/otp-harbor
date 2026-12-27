@@ -41,7 +41,7 @@ Use the `primary`, `secondary`, `outline`, `warning`, or `danger` button class d
 ## Local build reuse
 
 Release, publish, phone-install, and test/run launchers reuse successful build outputs
-through `scripts/shared/Build.Common.ps1` or its Bash counterpart. A cache hit requires
+through `build/scripts/common/Build.Common.ps1` or its Bash counterpart. A cache hit requires
 unchanged source/configuration content, Git revision metadata, selected SDK/workload, build arguments, extra
 inputs, and output hashes. Timestamps alone do not trigger compilation. Missing or
 modified artifacts, compiler failures, corrupt metadata, or source changes during a
@@ -62,11 +62,11 @@ its clean-checkout, safe-remote and fast-forward-only update checks.
 Regression checks:
 
 ```powershell
-./scripts/validation/Test-BuildReuse.ps1
-./scripts/validation/Test-BuildScriptCoverage.ps1
+./build/scripts/validation/Test-BuildReuse.ps1
+./build/scripts/validation/Test-BuildScriptCoverage.ps1
 ```
 
-On Linux, also run `bash scripts/validation/Test-BuildReuse.sh`.
+On Linux, also run `bash build/scripts/validation/Test-BuildReuse.sh`.
 
 ## Pull requests
 

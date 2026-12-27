@@ -2,7 +2,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-. (Join-Path $root 'scripts/shared/Build.Common.ps1')
+. (Join-Path $root 'build/scripts/common/Build.Common.ps1')
 & python (Join-Path $PSScriptRoot 'Prepare-DemoData.py')
 if ($LASTEXITCODE -ne 0) { throw 'Demo generation failed.' }
 Invoke-OtpHarborCachedBuild -RepositoryRoot $root -CacheName 'Unit tests Debug' `

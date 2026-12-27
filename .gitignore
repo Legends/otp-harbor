@@ -4,6 +4,10 @@ bin/
 obj/
 .flatpak-builder/
 [Bb]uild/
+!/build/
+/build/*
+!/build/README.md
+!/build/scripts/
 [Bb]uilds/
 .vs/
 .git-commands/

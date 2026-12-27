@@ -1,4 +1,4 @@
-. (Join-Path $PSScriptRoot '../../scripts/shared/Build.Common.ps1')
+. (Join-Path $PSScriptRoot '../../build/scripts/common/Build.Common.ps1')
 
 function Get-OtpHarborRepositoryRoot {
     [CmdletBinding()]

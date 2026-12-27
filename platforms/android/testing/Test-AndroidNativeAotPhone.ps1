@@ -11,16 +11,16 @@ Set-StrictMode -Version Latest
 $testRoot = Join-Path (Get-OtpHarborRepositoryRoot) ('artifacts/android/testing/native-phone-tests/' + [guid]::NewGuid().ToString('N') + '/source with spaces')
 $testScripts = Join-Path $testRoot 'platforms/android/testing'
 $testShared = Join-Path $testRoot 'testing/scripts'
-$testToolchainPath = Join-Path $PSScriptRoot '../../../scripts/shared/toolchain.json'
+$testToolchainPath = Join-Path $PSScriptRoot '../../../build/scripts/common/toolchain.json'
 $testNdkVersion = (Get-Content $testToolchainPath -Raw | ConvertFrom-Json).android.ndk
 $testNdk = Join-Path $testRoot ".codex/tools/android-sdk/ndk/$testNdkVersion"
 foreach ($directory in @($testScripts, $testShared, $testNdk)) { $null = New-Item -ItemType Directory -Path $directory -Force }
 [IO.File]::WriteAllText((Join-Path $testRoot 'OtpHarbor.sln'), '')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install-AndroidNativeAotPhone.ps1') -Destination $testScripts
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../../../testing/scripts/Testing.Common.ps1') -Destination $testShared
-$testBuildShared = Join-Path $testRoot 'scripts/shared'
+$testBuildShared = Join-Path $testRoot 'build/scripts/common'
 $null = New-Item -ItemType Directory -Path $testBuildShared -Force
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../../../scripts/shared/Build.Common.ps1') -Destination $testBuildShared
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../../../build/scripts/common/Build.Common.ps1') -Destination $testBuildShared
 Copy-Item -LiteralPath $testToolchainPath -Destination $testBuildShared
 $testInstaller = Join-Path $testScripts 'Install-AndroidNativeAotPhone.ps1'
 $testAdb = Join-Path $testRoot 'adb fixture.ps1'

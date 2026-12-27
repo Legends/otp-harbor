@@ -34,7 +34,7 @@ param(
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
-$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
+$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
 if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
 if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 

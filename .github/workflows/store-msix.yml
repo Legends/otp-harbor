@@ -9,8 +9,8 @@ on:
       - 'platforms/windows/distribution/microsoft-store/**'
       - 'platforms/windows/packaging/msix/**'
       - 'platforms/windows/distribution/microsoft-store/scripts/**'
-      - 'scripts/validation/Test-MicrosoftStorePackaging.ps1'
-      - 'scripts/validation/dotnet_runtime_policy.py'
+      - 'build/scripts/validation/Test-MicrosoftStorePackaging.ps1'
+      - 'build/scripts/validation/dotnet_runtime_policy.py'
       - 'src/platforms/OtpHarbor.Platform.Windows/**'
       - 'src/ui/OtpHarbor.UI.Avalonia.Desktop/**'
       - 'src/components/OtpHarbor.Updater/**'
@@ -68,7 +68,7 @@ jobs:
           }
       - name: Validate Store packaging controls
         shell: pwsh
-        run: ./scripts/validation/Test-MicrosoftStorePackaging.ps1
+        run: ./build/scripts/validation/Test-MicrosoftStorePackaging.ps1
       - name: Prepare diagnostic MSIX using the shared implementation
         id: package
         uses: ./.github/actions/package-store

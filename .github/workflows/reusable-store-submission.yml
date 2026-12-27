@@ -65,7 +65,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REQUIRED_ENVIRONMENT: ${{ inputs.action == 'reconcile' && 'store-reconciliation' || inputs.mode == 'automatic' && 'store-automatic' || 'store-release' }}
           REQUIRE_APPROVAL: "${{ inputs.action != 'reconcile' && inputs.mode == 'approval' }}"
-        run: '& "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-ReleaseEnvironment.ps1" -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq ''true'')'
+        run: '& "$env:GITHUB_WORKSPACE/build/scripts/orchestration/Test-ReleaseEnvironment.ps1" -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq ''true'')'
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -101,7 +101,7 @@ jobs:
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: |
           if ($env:STORE_ACTION -notin @('submit', 'submit-latest', 'reconcile')) { throw 'Unsupported Store operation.' }
-          & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:STORE_ACTION -eq 'reconcile')
+          & "$env:GITHUB_WORKSPACE/build/scripts/orchestration/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:STORE_ACTION -eq 'reconcile')
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json
           if ($env:STORE_ACTION -ne 'reconcile' -and $candidate.plan.mode -cne $env:RELEASE_MODE) { throw 'Store mode differs from the approved candidate.' }
           if ($env:STORE_ACTION -ceq 'submit-latest') {

@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '../../../testing/scripts/Testing.Common.ps1')
 $aotRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
-& (Join-Path $aotRoot 'scripts/validation/Test-AndroidToolchain.ps1')
+& (Join-Path $aotRoot 'build/scripts/validation/Test-AndroidToolchain.ps1')
 $aotPackage = 'io.github.legends.otpharbor.nativeaotprobe'
 $aotProject = Join-Path $aotRoot 'src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {

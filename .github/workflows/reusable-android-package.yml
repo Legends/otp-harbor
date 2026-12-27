@@ -53,20 +53,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REQUIRED_ENVIRONMENT: android-release
           REQUIRE_APPROVAL: 'true'
-        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq 'true')
+        run: ./build/scripts/orchestration/Test-ReleaseEnvironment.ps1 -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq 'true')
 
       - name: Verify immutable release inputs
         shell: pwsh
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_SOURCE: ${{ inputs.source_sha }}
-        run: ./scripts/release/shared/Test-ReleaseSource.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE
+        run: ./build/scripts/orchestration/Test-ReleaseSource.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE
 
       - name: Read the Android toolchain pins
         id: android-toolchain
         shell: pwsh
         run: |
-          $androidToolchain = (Get-Content scripts/shared/toolchain.json -Raw | ConvertFrom-Json).android
+          $androidToolchain = (Get-Content build/scripts/common/toolchain.json -Raw | ConvertFrom-Json).android
           "java=$($androidToolchain.java)" >> $env:GITHUB_OUTPUT
       - name: Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -92,16 +92,16 @@ jobs:
       - name: Install Android workload
         shell: pwsh
         run: |
-          $androidToolchain = (Get-Content scripts/shared/toolchain.json -Raw | ConvertFrom-Json).android
+          $androidToolchain = (Get-Content build/scripts/common/toolchain.json -Raw | ConvertFrom-Json).android
           dotnet workload install android --version $androidToolchain.workload
 
       - name: Restore Android release graph
         shell: pwsh
         run: |
-          ./scripts/validation/Test-AndroidToolchain.ps1
+          ./build/scripts/validation/Test-AndroidToolchain.ps1
           dotnet restore src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj --locked-mode --nologo --verbosity minimal --configfile NuGet.config -p:RuntimeIdentifier= -p:UseCurrentRuntimeIdentifier=false -p:EnableAndroidNativeAot=true -p:AndroidAotExperiment=false
           if ($LASTEXITCODE -ne 0) { throw 'Android release restore failed.' }
-          python scripts/validation/dotnet_runtime_policy.py --android-assets src/ui/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
+          python build/scripts/validation/dotnet_runtime_policy.py --android-assets src/ui/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
 
       - name: Install NativeAOT compiler
         shell: pwsh

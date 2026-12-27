@@ -38,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REQUIRED_ENVIRONMENT: signing-rehearsal
           REQUIRE_APPROVAL: 'true'
-        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq 'true')
+        run: ./build/scripts/orchestration/Test-ReleaseEnvironment.ps1 -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq 'true')
 
       - name: Validate rehearsal source and metadata
         id: versioning
@@ -100,8 +100,8 @@ jobs:
             --configuration Release --runtime win-x64 --self-contained false --no-restore `
             --nologo --verbosity minimal -p:PublishSingleFile=false -p:PublishTrimmed=false `
             -p:PublishReadyToRun=true -p:DebugType=None -p:DebugSymbols=false @metadata --output release-fast
-          ./scripts/release/shared/Prepare-AvaloniaReleasePayload.ps1 -PublishDirectory release-publish
-          ./scripts/release/shared/Prepare-AvaloniaReleasePayload.ps1 -PublishDirectory release-fast
+          ./build/scripts/orchestration/Prepare-AvaloniaReleasePayload.ps1 -PublishDirectory release-publish
+          ./build/scripts/orchestration/Prepare-AvaloniaReleasePayload.ps1 -PublishDirectory release-fast
 
       - name: Upload unsigned Windows rehearsal payload
         id: upload-signpath-rehearsal

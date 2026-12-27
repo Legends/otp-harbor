@@ -38,7 +38,7 @@ param(
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
-$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
+$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
 if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
 if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
@@ -349,7 +349,7 @@ export NUGET_PACKAGES="${NUGET_PACKAGES:-$HOME/.cache/otp-harbor/nuget-packages}
 mkdir -p -- "$DOTNET_CLI_HOME" "$NUGET_PACKAGES"
 chmod 700 -- "$DOTNET_CLI_HOME" "$NUGET_PACKAGES"
 
-DOTNET_ROOT="$(bash "$target_root/scripts/shared/resolve-linux-sdk.sh")"
+DOTNET_ROOT="$(bash "$target_root/build/scripts/common/resolve-linux-sdk.sh")"
 export DOTNET_ROOT
 export PATH="$DOTNET_ROOT:$PATH"
 printf 'Restoring the Avalonia desktop project...\n'
@@ -373,7 +373,7 @@ while IFS= read -r entry; do
     case "$entry" in XDG_DATA_HOME=*|XDG_STATE_HOME=*) export "$entry" ;; esac
 done <<<"$session_environment"
 
-source "$target_root/scripts/shared/Build.Common.sh"
+source "$target_root/build/scripts/common/Build.Common.sh"
 otp_harbor_cached_build "$target_root" 'Linux VM desktop' "$target_root/src/ui/OtpHarbor.UI.Avalonia.Desktop/bin/$configuration" -- \
     build src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \
     --configuration "$configuration" --no-restore \

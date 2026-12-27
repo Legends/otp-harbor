@@ -35,7 +35,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../../../.."))
-. (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
+. (Join-Path $repositoryRoot 'build/scripts/common/Build.Common.ps1')
 $projectPath = Join-Path $repositoryRoot "src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj"
 
 foreach ($requiredFile in @($projectPath, $KeyStorePath, $StorePasswordFile, $KeyPasswordFile)) {
@@ -46,7 +46,7 @@ foreach ($requiredFile in @($projectPath, $KeyStorePath, $StorePasswordFile, $Ke
 if ([string]::IsNullOrWhiteSpace($KeyAlias)) {
     throw "KeyAlias must not be empty."
 }
-& (Join-Path $repositoryRoot 'scripts/validation/Test-AndroidToolchain.ps1')
+& (Join-Path $repositoryRoot 'build/scripts/validation/Test-AndroidToolchain.ps1')
 
 $version = & (Join-Path $PSScriptRoot "Get-AndroidReleaseVersion.ps1") -ReleaseTag $ReleaseTag |
     ConvertFrom-Json
@@ -84,7 +84,7 @@ try {
         if ([string]::IsNullOrWhiteSpace($NdkDirectory)) { throw 'NativeAOT release publishing requires -NdkDirectory.' }
         $releaseNdk = (Resolve-Path -LiteralPath $NdkDirectory).Path
         $releaseNdkProperties = Get-Content (Join-Path $releaseNdk 'source.properties') -Raw
-        $releaseNdkVersion = (Get-Content (Join-Path $repositoryRoot 'scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).android.ndk
+        $releaseNdkVersion = (Get-Content (Join-Path $repositoryRoot 'build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).android.ndk
         if ($releaseNdkProperties -notmatch "(?m)^Pkg\.Revision\s*=\s*$([regex]::Escape($releaseNdkVersion))\s*$") {
             throw "The NativeAOT release requires the validated NDK $releaseNdkVersion."
         }

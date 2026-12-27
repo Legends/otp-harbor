@@ -22,7 +22,7 @@ jobs:
       - name: Measure recent GitHub evidence without application telemetry
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/release/shared/delivery_metrics.py --output delivery-metrics.json
+        run: python build/scripts/orchestration/delivery_metrics.py --output delivery-metrics.json
       - name: Summarize observed evidence and missing classifications
         shell: python
         run: |

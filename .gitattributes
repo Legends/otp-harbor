@@ -3,13 +3,13 @@
 ###############################################################################
 * text=auto
 /platforms/linux/packaging/auth/* text eol=lf
-/scripts/shared/resolve-linux-sdk.sh text eol=lf
-/scripts/shared/linux-x64-sdk.sha512 text eol=lf
-/scripts/shared/Build.Common.sh text eol=lf
-/scripts/shared/FlatpakSource.Common.sh text eol=lf
-/scripts/validation/Test-FlatpakSourceSnapshot.sh text eol=lf
+/build/scripts/common/resolve-linux-sdk.sh text eol=lf
+/build/scripts/common/linux-x64-sdk.sha512 text eol=lf
+/build/scripts/common/Build.Common.sh text eol=lf
+/build/scripts/common/FlatpakSource.Common.sh text eol=lf
+/build/scripts/validation/Test-FlatpakSourceSnapshot.sh text eol=lf
 /platforms/linux/testing/*.sh text eol=lf
-/scripts/release/shared/Test-MetadataWriter.sh text eol=lf
+/build/scripts/orchestration/Test-MetadataWriter.sh text eol=lf
 /platforms/linux/packaging/flatpak/*.desktop text eol=lf
 /platforms/linux/packaging/flatpak/*.metainfo.xml text eol=lf
 /platforms/linux/packaging/flatpak/appstream-release.patch text eol=lf

@@ -49,16 +49,20 @@ branch=local-validation
 output="$repo/artifacts/flatpak"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/otp-harbor/local-flatpak"
 state=${OTP_HARBOR_FLATPAK_STATE_DIR:-$cache/builder}
-snapshot_helper="$repo/scripts/shared/FlatpakSource.Common.sh"
+snapshot_helper="$repo/build/scripts/common/FlatpakSource.Common.sh"
 
 for tool in flatpak flatpak-builder appstreamcli desktop-file-validate ostree python3 flock; do
     command -v "$tool" >/dev/null || { printf 'Required tool is missing: %s\n' "$tool" >&2; exit 1; }
 done
 recipe_dir=platforms/linux/packaging/flatpak
+sdk_dir=build/scripts/common
 if [[ -n "$tag" ]]; then
     source_commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
     if ! git cat-file -e "$source_commit:$recipe_dir/$app.yml" 2>/dev/null; then
         recipe_dir=packaging/flatpak
+    fi
+    if ! git cat-file -e "$source_commit:$sdk_dir/toolchain.json" 2>/dev/null; then
+        sdk_dir=scripts/shared
     fi
     python3 - "$app" "$tag" "$source_commit" "$recipe_dir" <<'PY'
 import subprocess
@@ -98,7 +102,7 @@ fi
 # Use the same snapshot for the recipe, dependency pins, and build sources.
 source_root="$workspace/inputs"
 mkdir -- "$source_root"
-tar -xf "$workspace/source.tar" -C "$source_root" "$recipe_dir" scripts/shared global.json
+tar -xf "$workspace/source.tar" -C "$source_root" "$recipe_dir" "$sdk_dir" global.json
 manifest="$source_root/$recipe_dir/$app.yml"
 cp -- "$source_root/$recipe_dir/nuget-sources.json" "$workspace/nuget-sources.json"
 source_hash=$(sha256sum "$workspace/source.tar" | cut -d' ' -f1)
@@ -118,13 +122,13 @@ sdk_commit=$(flatpak info --arch="$arch" --show-commit "$sdk" "$platform")
 extension_location=$(flatpak info --arch="$arch" --show-location "$extension" "$platform" 2>/dev/null || true)
 local_manifest="$workspace/$app.json"
 extension_used=$(python3 - "$workspace/upstream.json" "$local_manifest" "$source_hash" \
-    "$source_root/global.json" "$rid" "$extension_location" "$system_authentication" <<'PY'
+    "$source_root/global.json" "$sdk_dir" "$rid" "$extension_location" "$system_authentication" <<'PY'
 import json
 import re
 import sys
 from pathlib import Path
 
-original, destination, source_hash, sdk_policy, rid, extension_location, system_authentication = sys.argv[1:]
+original, destination, source_hash, sdk_policy, sdk_dir, rid, extension_location, system_authentication = sys.argv[1:]
 manifest = json.loads(Path(original).read_text(encoding="utf-8"))
 module = next(module for module in manifest["modules"] if module["name"] == "otp-harbor")
 sources = module["sources"]
@@ -137,7 +141,7 @@ if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", sdk_version):
 module["build-commands"].insert(0, f'test "$(dotnet --version)" = {sdk_version}')
 use_extension = bool(extension_location) and (Path(extension_location) / "files/lib/sdk" / sdk_version).is_dir()
 if not use_extension:
-    pin = Path(sdk_policy).parent / f"scripts/shared/{rid}-sdk.sha512"
+    pin = Path(sdk_policy).parent / sdk_dir / f"{rid}-sdk.sha512"
     sdk_digest, archive = pin.read_text().split()
     if archive != f"dotnet-sdk-{sdk_version}-{rid}.tar.gz" or not re.fullmatch(r"[0-9a-f]{128}", sdk_digest):
         raise SystemExit(f"Update {pin.name} to match global.json.")

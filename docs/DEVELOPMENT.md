@@ -175,18 +175,18 @@ From the repository root in PowerShell 7, filter the current checkout or check
 the generated catalog.
 
 ```powershell
-./scripts/Get-PowerShellScriptCatalog.ps1 -Platform Android
-./scripts/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'
-./scripts/Get-PowerShellScriptCatalog.ps1 -Name '*Flatpak*'
-./scripts/Get-PowerShellScriptCatalog.ps1 -Check
+./build/scripts/Get-PowerShellScriptCatalog.ps1 -Platform Android
+./build/scripts/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'
+./build/scripts/Get-PowerShellScriptCatalog.ps1 -Name '*Flatpak*'
+./build/scripts/Get-PowerShellScriptCatalog.ps1 -Check
 ```
 
 When adding or changing a script, keep its comment-based help current. Use
-[script notes](../scripts/powershell-script-notes.json) for platform overrides,
+[script notes](../build/scripts/powershell-script-notes.json) for platform overrides,
 runtime-dependent defaults, or examples that need extra context. Regenerate
-with `./scripts/Get-PowerShellScriptCatalog.ps1 -Write`. The catalog reads
+with `./build/scripts/Get-PowerShellScriptCatalog.ps1 -Write`. The catalog reads
 PowerShell syntax and help without running the listed scripts. Run
-`./scripts/validation/Test-TestingScriptLayout.ps1` to validate script paths
+`./build/scripts/validation/Test-TestingScriptLayout.ps1` to validate script paths
 and references after moving files.
 
 ## Related developer documentation

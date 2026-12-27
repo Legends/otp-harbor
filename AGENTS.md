@@ -143,8 +143,14 @@ Releases, auto-update metadata, signatures, and CI behavior are part of the prod
   - updater/install support UI and logic
 - `OtpHarbor.UI.Avalonia.Mobile`, `OtpHarbor.UI.Avalonia.Android`, and `OtpHarbor.Platform.Android`
   - adjacent shared mobile UI, Android host, and Android platform projects built by the Android workflow rather than `OtpHarbor.sln`
-- `scripts`
-  - release, security, and local update/testing helpers
+- `build/scripts`
+  - shared release orchestration, security and validation helpers
+- `platforms`
+  - platform packaging, distribution, local launch and acceptance workflows
+- `testing`
+  - shared synthetic fixtures and test environment helpers
+- `marketing`
+  - tracked assets, provenance records and capture tooling
 - `docs/security`
   - threat model, verification notes, branch protection, signing/update documentation
 
@@ -153,7 +159,7 @@ Releases, auto-update metadata, signatures, and CI behavior are part of the prod
 For .NET SDK or runtime updates, trace the pin from `global.json` through local
 launchers, CI, packaging, workload sets, release metadata, and their validation
 tests and documentation. Update the Linux SDK archive checksums under
-`scripts/shared` for the VM and local Flatpak builder.
+`build/scripts/common` for the VM and local Flatpak builder.
 Check independently versioned Android workloads and runtime packs for compatibility.
 Preserve the toolchain recorded in recipes that build historical release tags.
 
@@ -379,14 +385,14 @@ dotnet run --project .\src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avaloni
 
 ### Debug auto-update locally
 
-Use the scripts under `scripts/release` and the guidance in
+Use the scripts under `build/scripts/orchestration` and the guidance in
 [`docs/security/AUTO_UPDATE.md`](docs/security/AUTO_UPDATE.md).
 
 Relevant helpers include:
 
-- `scripts/release/shared/Generate-AvaloniaAppcast.ps1`
-- `scripts/release/shared/Test-AvaloniaAppcast.ps1`
-- `scripts/release/shared/Set-PackageUpdatePolicy.ps1`
+- `build/scripts/orchestration/Generate-AvaloniaAppcast.ps1`
+- `build/scripts/orchestration/Test-AvaloniaAppcast.ps1`
+- `build/scripts/orchestration/Set-PackageUpdatePolicy.ps1`
 
 ## CI / Release Reality
 
@@ -550,7 +556,7 @@ start with exact terms in the relevant docs. Inspect implementation when a claim
 
 Scripts that build before release, publishing, installation, running, or testing must reuse a
 successful build when source, configuration, toolchain, arguments, and verified outputs match.
-Use the shared helpers under `scripts/shared` , keep explicit force and clean options, and
+Use the shared helpers under `build/scripts/common` , keep explicit force and clean options, and
 invalidate reuse when an output is missing or changed or a build fails. Reuse compilation and
 publish outputs only. Always run requested tests, signature and package validation,
 installation, and startup checks. Keep secrets out of cache metadata and preserve clean release

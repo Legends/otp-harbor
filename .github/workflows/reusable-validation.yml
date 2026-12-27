@@ -41,7 +41,7 @@ jobs:
         id: android-toolchain
         shell: pwsh
         run: |
-          $androidToolchain = (Get-Content scripts/shared/toolchain.json -Raw | ConvertFrom-Json).android
+          $androidToolchain = (Get-Content build/scripts/common/toolchain.json -Raw | ConvertFrom-Json).android
           "java=$($androidToolchain.java)" >> $env:GITHUB_OUTPUT
       - name: Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -67,7 +67,7 @@ jobs:
       - name: Install Android workload
         shell: pwsh
         run: |
-          $androidToolchain = (Get-Content scripts/shared/toolchain.json -Raw | ConvertFrom-Json).android
+          $androidToolchain = (Get-Content build/scripts/common/toolchain.json -Raw | ConvertFrom-Json).android
           dotnet workload install android --version $androidToolchain.workload
 
       - name: Restore Android solution
@@ -75,7 +75,7 @@ jobs:
         # Validate the workload installed from global.json before consuming lock files.
         shell: pwsh
         run: |
-          ./scripts/validation/Test-AndroidToolchain.ps1
+          ./build/scripts/validation/Test-AndroidToolchain.ps1
           dotnet restore OtpHarbor.Android.sln --locked-mode --nologo --verbosity minimal --configfile NuGet.config
 
       - name: Build Android development package
@@ -97,7 +97,7 @@ jobs:
         shell: pwsh
         run: |
           dotnet run --project platforms/android/testing/NativeAotCompatibilitySmoke -c Release
-          ./scripts/validation/Test-AndroidRuntimePayload.ps1
+          ./build/scripts/validation/Test-AndroidRuntimePayload.ps1
 
       - name: Build universal NativeAOT Release test package
         shell: pwsh
@@ -105,7 +105,7 @@ jobs:
 
       - name: Audit the runtime used by the NativeAOT validation APK
         shell: pwsh
-        run: python scripts/validation/dotnet_runtime_policy.py --android-assets artifacts/android/testing/aot/NativeAOT/universal/build/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
+        run: python build/scripts/validation/dotnet_runtime_policy.py --android-assets artifacts/android/testing/aot/NativeAOT/universal/build/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
 
       - name: Retain explicitly test-signed validation package
         if: inputs.validation_only && inputs.release_scope != 'desktop'
@@ -118,7 +118,7 @@ jobs:
 
       - name: Audit Android dependency licenses
         shell: pwsh
-        run: ./scripts/validation/Test-AndroidDependencyLicenses.ps1
+        run: ./build/scripts/validation/Test-AndroidDependencyLicenses.ps1
 
   unix-file-security:
     if: inputs.release_scope != 'mobile'
@@ -160,25 +160,25 @@ jobs:
 
       - name: Validate Bash build reuse
         if: runner.os == 'Linux'
-        run: bash scripts/validation/Test-BuildReuse.sh
+        run: bash build/scripts/validation/Test-BuildReuse.sh
 
       - name: Validate Flatpak source snapshots
         if: runner.os == 'Linux'
-        run: bash scripts/validation/Test-FlatpakSourceSnapshot.sh
+        run: bash build/scripts/validation/Test-FlatpakSourceSnapshot.sh
 
       - name: Validate desktop AppStream release preparation
         if: runner.os == 'Linux'
-        run: python3 -m unittest discover -s scripts/validation -p test_release_appstream.py
+        run: python3 -m unittest discover -s build/scripts/validation -p test_release_appstream.py
 
       - name: Validate release signature verification
         if: runner.os == 'Linux'
-        run: python3 -m unittest discover -s scripts/validation -p test_release_ed25519.py
+        run: python3 -m unittest discover -s build/scripts/validation -p test_release_ed25519.py
 
       - name: Rehearse the bridge with disposable signing keys
         if: runner.os == 'Linux'
         run: |
           dotnet tool install --tool-path "$RUNNER_TEMP/bridge-test-tools" NetSparkleUpdater.Tools.AppCastGenerator --version 2.9.0
-          PATH="$RUNNER_TEMP/bridge-test-tools:$PATH" python3 -m unittest discover -s scripts/validation -p test_release_bridge.py -v
+          PATH="$RUNNER_TEMP/bridge-test-tools:$PATH" python3 -m unittest discover -s build/scripts/validation -p test_release_bridge.py -v
 
       - name: Restore Avalonia desktop host
         run: dotnet restore src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj --nologo --verbosity minimal --configfile NuGet.config
@@ -276,7 +276,7 @@ jobs:
         env:
           RELEASE_RUNTIME: ${{ matrix.rid }}
         run: |
-          ./scripts/validation/Package-M3Target.ps1 `
+          ./build/scripts/validation/Package-M3Target.ps1 `
             -PublishDirectory m3-publish `
             -RuntimeIdentifier "${env:RELEASE_RUNTIME}" `
             -OutputDirectory m3-package
@@ -313,7 +313,7 @@ jobs:
         env:
           RELEASE_RUNTIME: ${{ matrix.rid }}
         run: |
-          ./scripts/validation/Test-NativePackageDependencies.ps1 `
+          ./build/scripts/validation/Test-NativePackageDependencies.ps1 `
             -PackageDirectory m3-package `
             -RuntimeIdentifier "${env:RELEASE_RUNTIME}"
 
@@ -388,12 +388,12 @@ jobs:
           }
 
           $manifestPath = "m7-release/release-artifacts-${env:RELEASE_RUNTIME}.json"
-          ./scripts/release/shared/New-ReleaseArtifactManifest.ps1 `
+          ./build/scripts/orchestration/New-ReleaseArtifactManifest.ps1 `
             -ReleaseVersion "2.0.0" `
             -SourceCommit "${env:SOURCE_COMMIT}" `
             -ArtifactPath $artifactPaths `
             -OutputPath $manifestPath
-          ./scripts/release/shared/Test-ReleaseArtifactManifest.ps1 `
+          ./build/scripts/orchestration/Test-ReleaseArtifactManifest.ps1 `
             -ManifestPath $manifestPath `
             -ArtifactDirectory m7-release
 
@@ -422,13 +422,13 @@ jobs:
           PROBE_EXECUTABLE: ${{ matrix.executable }}
           RELEASE_RUNTIME: ${{ matrix.rid }}
         run: |
-          ./scripts/validation/Measure-M3Target.ps1 `
+          ./build/scripts/validation/Measure-M3Target.ps1 `
             -PackageDirectory m3-package `
             -ExecutableName "${env:PROBE_EXECUTABLE}" `
             -OutputPath "m3-measurement-${env:RELEASE_RUNTIME}.json" `
             -Iterations 5
 
-          ./scripts/validation/Test-M3MeasurementBudget.ps1 `
+          ./build/scripts/validation/Test-M3MeasurementBudget.ps1 `
             -ReportPath "m3-measurement-${env:RELEASE_RUNTIME}.json"
 
           $measurement = Get-Content "m3-measurement-${env:RELEASE_RUNTIME}.json" -Raw | ConvertFrom-Json
@@ -478,4 +478,4 @@ jobs:
             $required += @('unix-file-security', 'avalonia-ui-smoke')
             if ($env:GITHUB_REF.StartsWith('refs/tags/android-v')) { $optional += 'm3-package-probe' } else { $required += 'm3-package-probe' }
           }
-          ./scripts/release/shared/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional
+          ./build/scripts/orchestration/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional

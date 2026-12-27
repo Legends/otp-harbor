@@ -68,7 +68,7 @@ Duplicate website push/dispatch executions were observed and the refresh logic a
   or vault, password, backup-format, application authorization or signing-identity changes.
 
 Changed/new files are enumerated in the PR's Files changed view. Principal locations are
-`.github/actions/validate-application`, `.github/workflows`, `scripts/release/shared`,
+`.github/actions/validate-application`, `.github/workflows`, `build/scripts/orchestration`,
 `platforms/windows/distribution/microsoft-store/scripts`, the F-Droid recovery helper, focused infrastructure tests,
 `AGENTS.md` and existing release documentation. No working release path was removed.
 Metadata generation was extracted from the original workflow and reused. Store restore
@@ -101,7 +101,7 @@ and [Dashboard Icons license](https://github.com/homarr-labs/dashboard-icons/blo
 | [Full validation-only orchestration](https://github.com/Legends/otp-harbor/actions/runs/46140617530) | Failed safely on historical secret scan | No production operations; detailed results below |
 
 Commands included `dotnet test OtpHarbor.Tests/OtpHarbor.Tests.csproj -c Release`, its
-72-test focused filter, `python -m unittest discover -s scripts/validation -p <suite>`,
+72-test focused filter, `python -m unittest discover -s build/scripts/validation -p <suite>`,
 the 18 policy scripts referenced by the shared validation action, actionlint, and
 `git diff --check`. The real MSIX build used `New-MicrosoftStoreMsix.ps1` with the
 existing Store identity and validation output below `artifacts`.

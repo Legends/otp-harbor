@@ -19,7 +19,7 @@ Add `--offline` once the sources are cached.
 
 The local builder uses the .NET extension when it supplies the exact SDK in
 `global.json`. Its fallback verifies the Microsoft SDK archive for the
-requested architecture against `scripts/shared/linux-*-sdk.sha512`.
+requested architecture against `build/scripts/common/linux-*-sdk.sha512`.
 The aarch64 recipe builds OpenCV and its matching OpenCvSharp wrapper against
 the Freedesktop SDK. The Camera portal supplies live PNG frames, and OpenCV
 decodes QR images and frames. The native runtime probe runs as part of the build.
@@ -109,7 +109,7 @@ gdbus call --session --dest org.freedesktop.portal.Desktop \
    matches the desktop version before reserving a candidate. The Flatpak manifest
    builds the executable with that version from the tagged source.
 2. When dependencies change, refresh `nuget-sources.json` from Linux with
-   `python3 scripts/validation/update_flatpak_nuget_sources.py`. Include the
+   `python3 build/scripts/validation/update_flatpak_nuget_sources.py`. Include the
    resulting pins in the release commit along with `global.json` and the
    corresponding SDK checksums. The archive fallback uses the architecture's pin.
 3. Keep the default AppStream screenshot on the public product site. Open the

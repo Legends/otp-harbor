@@ -75,7 +75,7 @@ the signed-in desktop session. Pass `-Configuration Debug` if you deployed Debug
 ```
 
 The launch, synchronization and transfer scripts read the Ubuntu address and SSH port from
-[`scripts/shared/toolchain.json`](../../scripts/shared/toolchain.json). The camera bridge uses the
+[`build/scripts/common/toolchain.json`](../../build/scripts/common/toolchain.json). The camera bridge uses the
 same SSH endpoint and its own loopback forwarding port from that file.
 
 ### Windows webcam in Ubuntu Camera
@@ -115,7 +115,7 @@ loopback listeners on both machines. It does not record images or set camera por
 
 ## Ubuntu WSL2/WSLg — fast Linux development test
 
-See the [WSL script guide](../../scripts/README.md#wsl) for the checkout path,
+See the [WSL script guide](../../build/README.md#wsl) for the checkout path,
 the Flatpak build and install commands, and the launcher for the current source.
 
 Use WSL/WSLg for quick development checks. Use the full Hyper-V VM for Linux desktop and end-user acceptance testing.

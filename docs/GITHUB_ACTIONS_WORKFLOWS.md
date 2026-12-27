@@ -68,7 +68,7 @@ Manual dispatch through [`release-recovery.yml`](../.github/workflows/release-re
 
 ### OTP Harbor application CI
 
-[`ci.yml`](../.github/workflows/ci.yml) runs on pushes to `master`, PRs targeting `master`, and manual dispatches. It builds and tests the solution, checks policies and localization, audits NuGet dependencies, and calls the shared platform checks. Release preparation calls those same shared checks with the unit checks enabled. The strict **Audit NuGet dependency graph** step fails the validation job on any reported package advisory, including transitive dependencies. [Blocking NuGet audit](../scripts/validation/Test-NuGetVulnerabilities.ps1)
+[`ci.yml`](../.github/workflows/ci.yml) runs on pushes to `master`, PRs targeting `master`, and manual dispatches. It builds and tests the solution, checks policies and localization, audits NuGet dependencies, and calls the shared platform checks. Release preparation calls those same shared checks with the unit checks enabled. The strict **Audit NuGet dependency graph** step fails the validation job on any reported package advisory, including transitive dependencies. [Blocking NuGet audit](../build/scripts/validation/Test-NuGetVulnerabilities.ps1)
 
 | Input | Type and default | Effect |
 | --- | --- | --- |
@@ -82,10 +82,10 @@ Manual dispatch through [`release-recovery.yml`](../.github/workflows/release-re
 | --- | --- | --- |
 | `pull_request` | Number, required for manual dispatch | Open Dependabot dependency PR to refresh. |
 
-Maintainers can apply the same refresh to a local dependency branch on Windows with the pinned Android workload. [Lock refresh script](../scripts/validation/Update-NuGetLockProfiles.ps1)
+Maintainers can apply the same refresh to a local dependency branch on Windows with the pinned Android workload. [Lock refresh script](../build/scripts/validation/Update-NuGetLockProfiles.ps1)
 
 ```powershell
-./scripts/validation/Update-NuGetLockProfiles.ps1
+./build/scripts/validation/Update-NuGetLockProfiles.ps1
 ```
 
 After the workflow is on `master`, dispatch it for an existing dependency PR if its original CI run predates the lock-refresh automation.

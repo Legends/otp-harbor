@@ -92,7 +92,7 @@ try {
     }
 
     $channel = if ($ReleaseVersion -match '-rc\d+$') { 'rc' } else { 'stable' }
-    & (Join-Path $PSScriptRoot '../../../../scripts/release/shared/Set-PackageUpdatePolicy.ps1') `
+    & (Join-Path $PSScriptRoot '../../../../build/scripts/orchestration/Set-PackageUpdatePolicy.ps1') `
         -PackageDirectory $payloadRoot `
         -DistributionMode package-manager `
         -Channel $channel `

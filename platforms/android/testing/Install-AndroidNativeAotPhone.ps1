@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot '../../../testing/scripts/Testing.Common.ps1')
 $phoneRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
-$phoneNdkVersion = (Get-Content (Join-Path $phoneRoot 'scripts/shared/toolchain.json') -Raw | ConvertFrom-Json).android.ndk
+$phoneNdkVersion = (Get-Content (Join-Path $phoneRoot 'build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).android.ndk
 $phonePackage = 'io.github.legends.otpharbor.nativeaotprobe'
 $phoneSdkRoots = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT)
 if ($env:LOCALAPPDATA) { $phoneSdkRoots += Join-Path $env:LOCALAPPDATA 'Android/Sdk' }

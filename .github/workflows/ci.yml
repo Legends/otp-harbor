@@ -34,18 +34,18 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - run: python3 scripts/validation/check_version_consistency.py --verify-sdk
+      - run: python3 build/scripts/validation/check_version_consistency.py --verify-sdk
       - id: scope
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD -- global.json Directory.Build.props Directory.Packages.props \
-            platforms/linux/packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'platforms/linux/testing/*Flatpak*.sh' \
+            platforms/linux/packaging/flatpak build/scripts/common/linux-arm64-sdk.sha512 'platforms/linux/testing/*Flatpak*.sh' \
             src/ui/OtpHarbor.UI.Avalonia.Desktop src/platforms/OtpHarbor.Platform.Linux src/components/OtpHarbor.Camera.OpenCv)
           if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
           # Use the policy from the base so this PR cannot change how it is classified.
           website_only=false
-          if scope_policy=$(git show HEAD^1:scripts/validation/website_pr_scope.py 2>/dev/null); then
+          if scope_policy=$(git show HEAD^1:build/scripts/validation/website_pr_scope.py 2>/dev/null); then
             website_only=$(printf '%s\n' "$scope_policy" | python3 -)
           fi
           printf 'website-only=%s\n' "$website_only" >> "$GITHUB_OUTPUT"
@@ -73,10 +73,10 @@ jobs:
         if: needs.version-consistency.outputs.website-only == 'true'
         shell: pwsh
         run: |
-          python -m unittest discover -s scripts/validation -p test_workflow_rationalization.py
+          python -m unittest discover -s build/scripts/validation -p test_workflow_rationalization.py
           if ($LASTEXITCODE -ne 0) { throw 'Workflow regression tests failed.' }
-          ./scripts/validation/Test-BrandAssetPolicy.ps1
-          ./scripts/validation/Test-MicrosoftStorePackaging.ps1
+          ./build/scripts/validation/Test-BrandAssetPolicy.ps1
+          ./build/scripts/validation/Test-MicrosoftStorePackaging.ps1
 
       - name: Validate application and packaging policy
         if: needs.version-consistency.outputs.website-only != 'true'

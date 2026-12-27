@@ -35,7 +35,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../../..')).Path
-. (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
+. (Join-Path $repositoryRoot 'build/scripts/common/Build.Common.ps1')
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $releaseFolder = if ($ProductVersion) { "v$ProductVersion" } else { "msix-$Version" }
     $OutputDirectory = "artifacts/windows/release/$releaseFolder"
@@ -154,9 +154,9 @@ try {
         }
     }
 
-    & (Join-Path $repositoryRoot 'scripts/release/shared/Prepare-AvaloniaReleasePayload.ps1') `
+    & (Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-AvaloniaReleasePayload.ps1') `
         -PublishDirectory $packageRoot
-    & (Join-Path $repositoryRoot 'scripts/release/shared/Set-PackageUpdatePolicy.ps1') `
+    & (Join-Path $repositoryRoot 'build/scripts/orchestration/Set-PackageUpdatePolicy.ps1') `
         -PackageDirectory $packageRoot `
         -DistributionMode store `
         -Channel stable `

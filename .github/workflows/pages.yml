@@ -11,18 +11,18 @@ on:
       - 'marketing/store/windows/promotional/en-US/**'
       - 'marketing/manifest.json'
       - 'marketing/scripts/**'
-      - 'scripts/validation/Test-PublicWebsite.ps1'
-      - 'scripts/validation/test_gallery_browser.py'
-      - 'scripts/validation/gallery-browser-requirements.txt'
+      - 'build/scripts/validation/Test-PublicWebsite.ps1'
+      - 'build/scripts/validation/test_gallery_browser.py'
+      - 'build/scripts/validation/gallery-browser-requirements.txt'
       - 'platforms/windows/distribution/microsoft-store/screenshots/**'
       - 'platforms/windows/distribution/microsoft-store/metadata/public-version.json'
       - 'platforms/android/marketing/en-US/**'
       - 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
       - 'src/ui/OtpHarbor.UI.Avalonia.Desktop/appsettings.json'
-      - 'scripts/release/shared/Select-PublishedUpdateFeed.ps1'
-      - 'scripts/release/shared/Update-ReadmeReleases.py'
+      - 'build/scripts/orchestration/Select-PublishedUpdateFeed.ps1'
+      - 'build/scripts/orchestration/Update-ReadmeReleases.py'
       - 'platforms/android/distribution/fdroid/scripts/Build-FDroidRepository.py'
-      - 'scripts/validation/test_fdroid_repository.py'
+      - 'build/scripts/validation/test_fdroid_repository.py'
       - 'platforms/android/distribution/fdroid/**'
       - 'fastlane/metadata/android/**'
       - '.github/workflows/fdroid-repository.yml'
@@ -135,7 +135,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/website-releases.json"
-          python3 scripts/release/shared/Update-ReadmeReleases.py --website artifacts/website/index.html \
+          python3 build/scripts/orchestration/Update-ReadmeReleases.py --website artifacts/website/index.html \
             --releases-json "$RUNNER_TEMP/website-releases.json" \
             --store-metadata platforms/windows/distribution/microsoft-store/metadata/public-version.json
 
@@ -150,8 +150,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Cannot read published release inventory.' }
           $releasesJson = ConvertTo-Json -InputObject @($releases | ForEach-Object { $_ }) -Depth 30
           [IO.File]::WriteAllText($releasesPath, $releasesJson, [Text.UTF8Encoding]::new($false))
-          $policy = ./scripts/release/shared/Get-NetSparkleReleasePolicy.ps1
-          $selectedTag = ./scripts/release/shared/Select-PublishedUpdateFeed.ps1 `
+          $policy = ./build/scripts/orchestration/Get-NetSparkleReleasePolicy.ps1
+          $selectedTag = ./build/scripts/orchestration/Select-PublishedUpdateFeed.ps1 `
             -ReleasesJsonPath $releasesPath -BridgeTag $policy.bridgeTag
           if ([string]::IsNullOrWhiteSpace($selectedTag)) {
             Write-Host "No published signed GitHub appcast is available yet."
@@ -161,7 +161,7 @@ jobs:
           $feedDirectory = Join-Path $PWD 'artifacts/website/updates/rc'
           New-Item -ItemType Directory -Path $feedDirectory -Force | Out-Null
           if ($selectedTag -ceq $policy.bridgeTag) {
-            ./scripts/release/shared/Get-NetSparkleBridgeFeed.ps1 -Directory $feedDirectory
+            ./build/scripts/orchestration/Get-NetSparkleBridgeFeed.ps1 -Directory $feedDirectory
           }
           else {
             gh release download $selectedTag `
@@ -170,7 +170,7 @@ jobs:
               --pattern 'appcast-v2.xml.signature' `
               --dir $feedDirectory
             if ($LASTEXITCODE -ne 0) { throw 'Could not download the selected legacy update feed.' }
-            ./scripts/release/shared/Test-Ed25519Signature.ps1 `
+            ./build/scripts/orchestration/Test-Ed25519Signature.ps1 `
               -FilePath (Join-Path $feedDirectory 'appcast-v2.xml') `
               -SignaturePath (Join-Path $feedDirectory 'appcast-v2.xml.signature') `
               -PublicKey $policy.originalPublicKey

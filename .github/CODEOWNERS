@@ -6,9 +6,9 @@
 /platforms/windows/packaging/msix/ @Legends
 /site/ @Legends
 /scripts/release/ @Legends
-/scripts/validation/Test-MicrosoftStorePackaging.ps1 @Legends
-/scripts/validation/Test-LocalizationResources.ps1 @Legends
-/scripts/validation/Test-PublicWebsite.ps1 @Legends
+/build/scripts/validation/Test-MicrosoftStorePackaging.ps1 @Legends
+/build/scripts/validation/Test-LocalizationResources.ps1 @Legends
+/build/scripts/validation/Test-PublicWebsite.ps1 @Legends
 /docs/release/MICROSOFT_STORE.md @Legends
 /docs/security/ @Legends
 /CODE_SIGNING_POLICY.md @Legends
