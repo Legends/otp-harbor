@@ -11,13 +11,13 @@
     Android's Downloads / Files app. No app sandbox access or root is required.
     Does NOT modify OTP Harbor's master.vault, preferences.json, or envelope.
 .EXAMPLE
-    .\platforms/android/scripts/testing\Copy-desktop_backup-to-android-downloads_folder.ps1
+    .\platforms/android/scripts/testing\Copy-DesktopBackupToAndroid.ps1
 .EXAMPLE
-    .\platforms/android/scripts/testing\Copy-desktop_backup-to-android-downloads_folder.ps1 -Device "192.168.1.13:43101"
+    .\platforms/android/scripts/testing\Copy-DesktopBackupToAndroid.ps1 -Device "192.168.1.13:43101"
 .EXAMPLE
-    .\platforms/android/scripts/testing\Copy-desktop_backup-to-android-downloads_folder.ps1 -DeviceAddress 192.168.1.13 -Port 43101
+    .\platforms/android/scripts/testing\Copy-DesktopBackupToAndroid.ps1 -DeviceAddress 192.168.1.13 -Port 43101
 .EXAMPLE
-    .\platforms/android/scripts/testing\Copy-desktop_backup-to-android-downloads_folder.ps1 -Force
+    .\platforms/android/scripts/testing\Copy-DesktopBackupToAndroid.ps1 -Force
 #>
 [CmdletBinding(DefaultParameterSetName = 'Endpoint', SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param(

@@ -21,7 +21,7 @@
     - [Copy-FileToAndroidDownloads.ps1](#copy-filetoandroiddownloadsps1)
     - [Copy-MixedAccountConflictScenarioToAndroid.ps1](#copy-mixedaccountconflictscenariotoandroidps1)
     - [Copy-V3ReleasePhysicalTestKitToAndroid.ps1](#copy-v3releasephysicaltestkittoandroidps1)
-    - [Copy-desktop_backup-to-android-downloads_folder.ps1](#copy-desktop_backup-to-android-downloads_folderps1)
+    - [Copy-DesktopBackupToAndroid.ps1](#copy-desktop_backup-to-android-downloads_folderps1)
     - [Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1](#fill-androiddevelopmentaccountsfromdesktopsnapshotps1)
     - [Get-AndroidRuntimeIdentifier.ps1](#get-androidruntimeidentifierps1)
     - [Install-AndroidDevelopmentBuild.ps1](#install-androiddevelopmentbuildps1)
@@ -46,7 +46,7 @@
   - [Windows](#windows)
     - [Capture-WindowsStoreScreenshot.ps1](#capture-windowsstorescreenshotps1)
     - [New-WindowsStoreMarketingAssets.ps1](#new-windowsstoremarketingassetsps1)
-    - [Publish-And-Run-AvaloniaWindows.ps1](#publish-and-run-avaloniawindowsps1)
+    - [Start-WindowsDevelopmentBuild.ps1](#publish-and-run-avaloniawindowsps1)
     - [Capture-Desktop.ps1](#capture-desktopps1)
     - [Refresh-DesktopMarketing.ps1](#refresh-desktopmarketingps1)
     - [Sync-WindowsStoreSubmissionAssets.ps1](#sync-windowsstoresubmissionassetsps1)
@@ -78,14 +78,14 @@
     - [Test-StoreReleaseArtifact.ps1](#test-storereleaseartifactps1)
     - [Test-WindowsMsiPackaging.ps1](#test-windowsmsipackagingps1)
   - [Windows → Linux](#windows-→-linux)
-    - [Copy-IconPack-To-AvaloniaLinuxVm.ps1](#copy-iconpack-to-avalonialinuxvmps1)
-    - [CopyFileToUbuntu.ps1](#copyfiletoubuntups1)
+    - [Copy-IconPackToLinuxVm.ps1](#copy-iconpack-to-avalonialinuxvmps1)
+    - [Copy-FileToUbuntu.ps1](#copyfiletoubuntups1)
     - [Ensure-UbuntuHyperVNetwork.ps1](#ensure-ubuntuhypervnetworkps1)
     - [Install-OtpHarborFlatpakOnUbuntuVm.ps1](#install-otpharborflatpakonubuntuvmps1)
     - [Invoke-HyperVCamera.ps1](#invoke-hypervcameraps1)
     - [New-OtpHarborLocalFlatpak.ps1](#new-otpharborlocalflatpakps1)
     - [Start-DeployedAvaloniaLinuxVm.ps1](#start-deployedavalonialinuxvmps1)
-    - [Sync-Restore-Run-AvaloniaLinuxVm.ps1](#sync-restore-run-avalonialinuxvmps1)
+    - [Start-LinuxVmDevelopmentBuild.ps1](#sync-restore-run-avalonialinuxvmps1)
     - [Test-LinuxVmSourceArchive.ps1](#test-linuxvmsourcearchiveps1)
   - [macOS](#macos)
     - [Package-AvaloniaMacOS.ps1](#package-avaloniamacosps1)
@@ -597,6 +597,37 @@ Requires PowerShell 5.1 or later.
 ./platforms/android/scripts/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1
 ```
 
+### Copy-DesktopBackupToAndroid.ps1
+
+[platforms/android/scripts/testing/Copy-DesktopBackupToAndroid.ps1](../platforms/android/scripts/testing/Copy-DesktopBackupToAndroid.ps1)
+
+Copies a Windows OTP Harbor .otphbp backup into Android's public Download folder.
+
+**Category** Testing · **Channel** None
+
+Requires PowerShell 5.1 or later.
+
+```powershell
+./platforms/android/scripts/testing/Copy-DesktopBackupToAndroid.ps1 -Port <int> [-DeviceAddress <string>] [-Source <string>] [-Force]
+./platforms/android/scripts/testing/Copy-DesktopBackupToAndroid.ps1 [-Device <string>] [-Source <string>] [-Force]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | None declared |  |
+| `-Port` | `int` | In Components | None declared | Range `1`, `65535` |
+| `-DeviceAddress` | `string` | No | `'192.168.1.13'` |  |
+| `-Source` | `string` | No | `(Join-Path $env:USERPROFILE 'Downloads\totp-backup-2026-10-21.otphbp')` |  |
+| `-Force` | `switch` | No | `$false` |  |
+
+**Example**
+
+Replace the address and port with the endpoint on the phone's Wireless debugging screen. Use an existing dated backup from the test setup.
+
+```powershell
+./platforms/android/scripts/testing/Copy-DesktopBackupToAndroid.ps1 -Device '192.0.2.10:37123' -Source './artifacts/testing/synthetic-2026-12-01.otphbp'
+```
+
 ### Copy-FileToAndroidDownloads.ps1
 
 [platforms/android/scripts/testing/Copy-FileToAndroidDownloads.ps1](../platforms/android/scripts/testing/Copy-FileToAndroidDownloads.ps1)
@@ -668,37 +699,6 @@ Copies the OTP Harbor v3 physical-device release test kit to the selected Androi
 
 ```powershell
 ./platforms/android/scripts/testing/Copy-V3ReleasePhysicalTestKitToAndroid.ps1
-```
-
-### Copy-desktop_backup-to-android-downloads_folder.ps1
-
-[platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1](../platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1)
-
-Copies a Windows OTP Harbor .otphbp backup into Android's public Download folder.
-
-**Category** Testing · **Channel** None
-
-Requires PowerShell 5.1 or later.
-
-```powershell
-./platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1 -Port <int> [-DeviceAddress <string>] [-Source <string>] [-Force]
-./platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1 [-Device <string>] [-Source <string>] [-Force]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | None declared |  |
-| `-Port` | `int` | In Components | None declared | Range `1`, `65535` |
-| `-DeviceAddress` | `string` | No | `'192.168.1.13'` |  |
-| `-Source` | `string` | No | `(Join-Path $env:USERPROFILE 'Downloads\totp-backup-2026-10-21.otphbp')` |  |
-| `-Force` | `switch` | No | `$false` |  |
-
-**Example**
-
-Replace the address and port with the endpoint on the phone's Wireless debugging screen. Use an existing dated backup from the test setup.
-
-```powershell
-./platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1 -Device '192.0.2.10:37123' -Source './artifacts/testing/synthetic-2026-12-01.otphbp'
 ```
 
 ### Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1
@@ -1195,37 +1195,9 @@ On the Debian test machine, place the package beside the script before invoking 
 ./platforms/linux/scripts/testing/antix/Install-OtpHarborDeb.ps1 -FileName 'otp-harbor_3.0.13_amd64.deb'
 ```
 
-### Copy-IconPack-To-AvaloniaLinuxVm.ps1
+### Copy-FileToUbuntu.ps1
 
-[platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1](../platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1)
-
-Copies the OTP Harbor icon pack from Windows to the Ubuntu test VM Downloads folder.
-
-**Category** Testing · **Channel** None
-
-- Execution host: Windows
-
-```powershell
-./platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1 [-SourceFile <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-SourceFile` | `string` | No | `( Join-Path $env:USERPROFILE "Downloads\otp-harbor-icons.otphicons")` |  |
-| `-VmHost` | `string` | No | None declared |  |
-| `-VmUser` | `string` | No | `"bushido"` |  |
-| `-SshIdentityFile` | `string` | No | None declared |  |
-| `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
-
-**Example**
-
-```powershell
-./platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1
-```
-
-### CopyFileToUbuntu.ps1
-
-[platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1](../platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1)
+[platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1](../platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1)
 
 Copies any file from Windows to the Ubuntu VM Downloads folder.
 
@@ -1234,7 +1206,7 @@ Copies any file from Windows to the Ubuntu VM Downloads folder.
 - Execution host: Windows
 
 ```powershell
-./platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1 -SourceFile <string> [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
+./platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1 -SourceFile <string> [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1248,7 +1220,35 @@ Copies any file from Windows to the Ubuntu VM Downloads folder.
 **Example**
 
 ```powershell
-./platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1 -SourceFile './readme.md'
+./platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1 -SourceFile './readme.md'
+```
+
+### Copy-IconPackToLinuxVm.ps1
+
+[platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPackToLinuxVm.ps1](../platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPackToLinuxVm.ps1)
+
+Copies the OTP Harbor icon pack from Windows to the Ubuntu test VM Downloads folder.
+
+**Category** Testing · **Channel** None
+
+- Execution host: Windows
+
+```powershell
+./platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPackToLinuxVm.ps1 [-SourceFile <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-SourceFile` | `string` | No | `( Join-Path $env:USERPROFILE "Downloads\otp-harbor-icons.otphicons")` |  |
+| `-VmHost` | `string` | No | None declared |  |
+| `-VmUser` | `string` | No | `"bushido"` |  |
+| `-SshIdentityFile` | `string` | No | None declared |  |
+| `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
+
+**Example**
+
+```powershell
+./platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPackToLinuxVm.ps1
 ```
 
 ### Ensure-UbuntuHyperVNetwork.ps1
@@ -1360,7 +1360,7 @@ Opens the Avalonia desktop app previously deployed to the Ubuntu VM.
 
 - Execution host: Windows
 
-Opens the deployed build in the signed-in desktop session. To deploy a fresh build, use Sync-Restore-Run-AvaloniaLinuxVm.ps1.
+Opens the deployed build in the signed-in desktop session. To deploy a fresh build, use Start-LinuxVmDevelopmentBuild.ps1.
 
 ```powershell
 ./platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
@@ -1381,9 +1381,9 @@ Opens the deployed build in the signed-in desktop session. To deploy a fresh bui
 ./platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1
 ```
 
-### Sync-Restore-Run-AvaloniaLinuxVm.ps1
+### Start-LinuxVmDevelopmentBuild.ps1
 
-[platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1](../platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1)
+[platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1](../platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1)
 
 Synchronizes the Windows working tree into an Ubuntu VM-local directory, restores it, and starts the Avalonia desktop application in the VM's active desktop session.
 
@@ -1426,7 +1426,7 @@ cd /mnt/otp-harbor &&
 The PowerShell sync script's `-MountedRepository` option copies the mounted checkout into `-VmRepository` before building and launching it.
 
 ```powershell
-./platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmName <string>] [-VmUser <string>] [-PreferredNetworkAdapter <string>] [-SshIdentityFile <string>] [-GitExecutable <string>] [-LocalRepository <string>] [-MountedRepository <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
+./platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 [-VmHost <string>] [-VmName <string>] [-VmUser <string>] [-PreferredNetworkAdapter <string>] [-SshIdentityFile <string>] [-GitExecutable <string>] [-LocalRepository <string>] [-MountedRepository <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1446,7 +1446,7 @@ The PowerShell sync script's `-MountedRepository` option copies the mounted chec
 **Example**
 
 ```powershell
-./platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1
+./platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1
 ```
 
 ## Windows
@@ -1808,16 +1808,16 @@ Updates or verifies the Microsoft Store version shown in public project metadata
 ./platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion '3.13.65535.0' -ResolveOnly
 ```
 
-### Publish-And-Run-AvaloniaWindows.ps1
+### Start-WindowsDevelopmentBuild.ps1
 
-[platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1](../platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1)
+[platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1](../platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1)
 
 Publishes and starts a local Windows Avalonia build of OTP Harbor.
 
 **Category** Development · **Channel** None
 
 ```powershell
-./platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1 [-Configuration <string>] [-Runtime <string>] [-OutputPath <string>] [-SelfContained] [-StopRunningInstance]
+./platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1 [-Configuration <string>] [-Runtime <string>] [-OutputPath <string>] [-SelfContained] [-StopRunningInstance]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1831,7 +1831,7 @@ Publishes and starts a local Windows Avalonia build of OTP Harbor.
 **Example**
 
 ```powershell
-./platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained
+./platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1 -Configuration Debug -SelfContained
 ```
 
 ### New-WindowsMsi.ps1

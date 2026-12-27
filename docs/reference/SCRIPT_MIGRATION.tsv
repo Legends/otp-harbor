@@ -5,7 +5,7 @@ scripts/assets/Capture-WindowsStoreScreenshot.ps1	marketing/scripts/assets/Captu
 scripts/assets/Generate-AdditionalLanguageFlags.ps1	marketing/scripts/assets/Generate-AdditionalLanguageFlags.ps1
 scripts/assets/Generate-AppIcon.ps1	marketing/scripts/assets/Generate-AppIcon.ps1
 scripts/assets/New-WindowsStoreMarketingAssets.ps1	marketing/scripts/assets/New-WindowsStoreMarketingAssets.ps1
-scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1	platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1
+scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1	platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1
 scripts/marketing/Capture-Android.ps1	platforms/android/marketing/scripts/Capture-Android.ps1
 scripts/marketing/Capture-Desktop.ps1	marketing/scripts/Capture-Desktop.ps1
 scripts/marketing/Create-RequestedComposites.ps1	marketing/scripts/Create-RequestedComposites.ps1
@@ -106,7 +106,7 @@ scripts/testing/android/Copy-AuthenticatorImportTestKitToAndroid.ps1	platforms/a
 scripts/testing/android/Copy-FileToAndroidDownloads.ps1	platforms/android/scripts/testing/Copy-FileToAndroidDownloads.ps1
 scripts/testing/android/Copy-MixedAccountConflictScenarioToAndroid.ps1	platforms/android/scripts/testing/Copy-MixedAccountConflictScenarioToAndroid.ps1
 scripts/testing/android/Copy-V3ReleasePhysicalTestKitToAndroid.ps1	platforms/android/scripts/testing/Copy-V3ReleasePhysicalTestKitToAndroid.ps1
-scripts/testing/android/Copy-desktop_backup-to-android-downloads_folder.ps1	platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1
+scripts/testing/android/Copy-desktop_backup-to-android-downloads_folder.ps1	platforms/android/scripts/testing/Copy-DesktopBackupToAndroid.ps1
 scripts/testing/android/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1	platforms/android/scripts/testing/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1
 scripts/testing/android/Get-AndroidRuntimeIdentifier.ps1	platforms/android/scripts/development/Get-AndroidRuntimeIdentifier.ps1
 scripts/testing/android/Install-AndroidDevelopmentBuild.ps1	platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1
@@ -115,8 +115,8 @@ scripts/testing/android/Install-AndroidReleasePhone.ps1	platforms/android/script
 scripts/testing/android/Move-EmulatorToScreenCenter.ps1	platforms/android/scripts/testing/Move-EmulatorToScreenCenter.ps1
 scripts/testing/android/Test-AndroidAppLaunch.ps1	platforms/android/scripts/testing/Test-AndroidAppLaunch.ps1
 scripts/testing/android/Test-AndroidReleaseInstaller.ps1	platforms/android/scripts/testing/Test-AndroidReleaseInstaller.ps1
-scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1	platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1
-scripts/testing/linux/CopyFileToUbuntu.ps1	platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1
+scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1	platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPackToLinuxVm.ps1
+scripts/testing/linux/CopyFileToUbuntu.ps1	platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1
 scripts/testing/linux/Ensure-UbuntuHyperVNetwork.ps1	platforms/linux/scripts/testing/ubuntu-vm/Ensure-UbuntuHyperVNetwork.ps1
 scripts/testing/linux/Install-OtpHarborDeb.ps1	platforms/linux/scripts/testing/antix/Install-OtpHarborDeb.ps1
 scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1	platforms/linux/scripts/testing/ubuntu-vm/Install-OtpHarborFlatpakOnUbuntuVm.ps1
@@ -126,7 +126,7 @@ scripts/testing/linux/New-OtpHarborLocalFlatpak.sh	platforms/linux/distribution/
 scripts/testing/linux/New-OtpHarborPolkitPackage.sh	platforms/linux/scripts/packaging/New-OtpHarborPolkitPackage.sh
 scripts/testing/linux/Run-HyperVCamera.sh	platforms/linux/scripts/testing/ubuntu-vm/Run-HyperVCamera.sh
 scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1	platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1
-scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1	platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1
+scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1	platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1
 scripts/testing/linux/Test-OtpHarborFlatpakBundle.sh	platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakBundle.sh
 scripts/testing/linux/Test-OtpHarborFlatpakSession.sh	platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakSession.sh
 scripts/testing/linux/configure-ubuntu-hyperv-network.sh	platforms/linux/scripts/testing/ubuntu-vm/configure-ubuntu-hyperv-network.sh

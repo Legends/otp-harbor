@@ -38,7 +38,7 @@ current host.
 ## Common commands
 
 ```powershell
-./platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1
+./platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1
 ./platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1 -BuildOnly
 ./platforms/android/scripts/testing/Test-AndroidReleaseInstaller.ps1
 ./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.4

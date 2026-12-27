@@ -6,11 +6,11 @@
   "tools/documentation/Get-PowerShellScriptCatalog.ps1": {
     "example": "./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Platform Android"
   },
-  "platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1": {
+  "platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1": {
     "parameters": {
       "OutputPath": "Defaults to a configuration-specific folder under artifacts/windows/testing."
     },
-    "example": "./platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained"
+    "example": "./platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1 -Configuration Debug -SelfContained"
   },
   "platforms/android/marketing/scripts/Capture-Android.ps1": {
     "purpose": "Captures a reviewed OTP Harbor screen from an Android development device after synthetic-data confirmation.",
@@ -182,15 +182,15 @@
   "platforms/android/scripts/testing/Move-EmulatorToScreenCenter.ps1": {
     "purpose": "Positions the Android emulator window on the Windows host, optionally waiting for its AVD to become ready."
   },
-  "platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1": {
+  "platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPackToLinuxVm.ps1": {
     "platform": "Windows → Linux"
   },
-  "platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1": {
+  "platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1": {
     "platform": "Windows → Linux",
     "parameters": {
       "SshIdentityFile": "When omitted, uses normal OpenSSH identity selection."
     },
-    "example": "./platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1 -SourceFile './readme.md'"
+    "example": "./platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1 -SourceFile './readme.md'"
   },
   "platforms/linux/scripts/testing/ubuntu-vm/Ensure-UbuntuHyperVNetwork.ps1": {
     "platform": "Windows → Linux"
@@ -229,12 +229,12 @@
   },
   "platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1": {
     "platform": "Windows → Linux",
-    "notes": "Opens the deployed build in the signed-in desktop session. To deploy a fresh build, use Sync-Restore-Run-AvaloniaLinuxVm.ps1."
+    "notes": "Opens the deployed build in the signed-in desktop session. To deploy a fresh build, use Start-LinuxVmDevelopmentBuild.ps1."
   },
-  "platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1": {
+  "platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1": {
     "platform": "Windows → Linux",
     "notes": "**Run the synced checkout in the Ubuntu VM.** Open a terminal in the VM's desktop session. Select the SDK pinned by the checkout in each new terminal.\n\n```bash\ncd ~/source/OTP-Harbor\nDOTNET_ROOT=\"$(bash build/scripts/common/resolve-linux-sdk.sh)\" || exit\nexport DOTNET_ROOT\nexport PATH=\"$DOTNET_ROOT:$PATH\"\n\ndotnet run \\\n  --project src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \\\n  --configuration Release \\\n  --no-restore\n```\n\n`--no-restore` reuses dependencies already restored by the VM launcher for this checkout. Run a fresh restore if the dependencies change.\n\n**Run from a mounted Windows checkout.** To run directly from a Windows checkout mounted at `/mnt/otp-harbor`, use the pinned .NET SDK in the Ubuntu VM's desktop terminal. The artifact path keeps Linux build outputs on the VM's disk.\n\n```bash\ncd /mnt/otp-harbor &&\n  DOTNET_ROOT=\"$(bash build/scripts/common/resolve-linux-sdk.sh)\" &&\n  export DOTNET_ROOT PATH=\"$DOTNET_ROOT:$PATH\" &&\n  dotnet run --project src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \\\n    --configuration Release \\\n    --artifacts-path \"$HOME/.cache/otp-harbor/vm-build\"\n```\n\nThe PowerShell sync script's `-MountedRepository` option copies the mounted checkout into `-VmRepository` before building and launching it.",
-    "example": "./platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1",
+    "example": "./platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1",
     "host": "Windows",
     "environment": "Ubuntu Hyper-V VM",
     "tools": "SSH and the pinned .NET SDK on the VM",
@@ -318,8 +318,8 @@
   "platforms/android/scripts/testing/Copy-FileToAndroidDownloads.ps1": {
     "example": "./platforms/android/scripts/testing/Copy-FileToAndroidDownloads.ps1 -Device emulator-5554 -FilePath './artifacts/testing/synthetic-accounts.json'"
   },
-  "platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1": {
-    "example": "./platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1 -Device '192.0.2.10:37123' -Source './artifacts/testing/synthetic-2026-12-01.otphbp'",
+  "platforms/android/scripts/testing/Copy-DesktopBackupToAndroid.ps1": {
+    "example": "./platforms/android/scripts/testing/Copy-DesktopBackupToAndroid.ps1 -Device '192.0.2.10:37123' -Source './artifacts/testing/synthetic-2026-12-01.otphbp'",
     "exampleNote": "Replace the address and port with the endpoint on the phone's Wireless debugging screen. Use an existing dated backup from the test setup."
   },
   "platforms/android/scripts/testing/Test-AndroidAppLaunch.ps1": {

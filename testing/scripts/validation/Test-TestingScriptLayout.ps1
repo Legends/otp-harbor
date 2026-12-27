@@ -62,7 +62,7 @@ foreach ($relativeDirectory in @('build/scripts', 'platforms', 'testing', 'docs'
 }
 
 # Reject legacy folder casing even on Windows, where existence checks alone accept it.
-foreach ($legacyPath in @('Android/Install-AndroidReleasePhone.ps1', 'Windows/StoreUpgrade.Testing.ps1', 'Linux/CopyFileToUbuntu.ps1')) {
+foreach ($legacyPath in @('Android/Install-AndroidReleasePhone.ps1', 'Windows/StoreUpgrade.Testing.ps1', 'Linux/Copy-FileToUbuntu.ps1')) {
     $caseRejected = $false
     try { $null = Resolve-OtpHarborTestingPath $legacyPath }
     catch { $caseRejected = $_.Exception.Message -like '*lowercase platform*' }

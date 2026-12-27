@@ -7,16 +7,16 @@ and starts the Avalonia desktop application in the VM's active desktop session.
 Packages tracked and unignored working-tree files without build outputs or Git metadata, transfers them by SSH, synchronizes a guarded VM-local source directory, and restores the desktop project. Starts the locally versioned Release or Debug build through the Ubuntu desktop user's service manager. A configured identity file makes transfer and execution non-interactive.
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 -VmHost 192.168.1.50
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 -VmHost 192.168.1.50
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 -MountedRepository /mnt/OTP-Harbor
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 -MountedRepository /mnt/OTP-Harbor
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 -SshIdentityFile $env:USERPROFILE\.ssh\id_ed25519
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 -SshIdentityFile $env:USERPROFILE\.ssh\id_ed25519
 #>
 [CmdletBinding()]
 param(

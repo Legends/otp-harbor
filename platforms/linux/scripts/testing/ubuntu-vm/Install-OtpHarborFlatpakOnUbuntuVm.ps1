@@ -61,7 +61,7 @@ if ($SshIdentityFile) {
     $sshOptions += @('-i', $SshIdentityFile, '-o', 'IdentitiesOnly=yes')
 }
 
-& (Join-Path $PSScriptRoot 'CopyFileToUbuntu.ps1') -SourceFile $BundlePath `
+& (Join-Path $PSScriptRoot 'Copy-FileToUbuntu.ps1') -SourceFile $BundlePath `
     -VmHost $VmHost -VmUser $VmUser -SshIdentityFile $SshIdentityFile -SshPort $SshPort
 
 $name = [IO.Path]::GetFileName($BundlePath)

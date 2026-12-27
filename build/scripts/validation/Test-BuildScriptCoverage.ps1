@@ -6,7 +6,7 @@ $entryPoints = @{
     'Start-OTP-Harbor.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/android/scripts/release/New-AndroidRelease.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1' = 'Get-OtpHarborBuildFingerprint'
@@ -15,7 +15,7 @@ $entryPoints = @{
     'platforms/windows/scripts/testing/Test-StoreUpgradeTestKit.ps1' = 'Invoke-OtpHarborCachedBuild'
     'marketing/scripts/Prepare-DemoData.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/linux/scripts/testing/wsl/run-avalonia-wsl.sh' = 'otp_harbor_build_for_run'
-    'platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1' = 'otp_harbor_cached_build'
+    'platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1' = 'otp_harbor_cached_build'
 }
 foreach ($entry in $entryPoints.GetEnumerator()) {
     $text = Get-Content -LiteralPath (Join-Path $repositoryRoot $entry.Key) -Raw

@@ -7,7 +7,7 @@ Use the repository root as the working directory unless stated otherwise.
 Run in **Windows PowerShell** from the repository root:
 
 ```powershell
-.\platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Release
+.\platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1 -Configuration Release
 ```
 
 This publishes and starts the Windows version of `OtpHarbor.UI.Avalonia.Desktop`. It stops an existing
@@ -18,7 +18,7 @@ single-instance process by default so the launched window always uses the newly 
 Run in **Windows PowerShell** from the repository root while the Ubuntu VM is running and its desktop user is signed in:
 
 ```powershell
-.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1
 ```
 
 This packages tracked and unignored files from the current Windows working
@@ -40,7 +40,7 @@ The default VM-local repository is `~/source/OTP-Harbor`. A pre-existing
 shared mount can be used as the input to the sync:
 
 ```powershell
-.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 `
     -MountedRepository /mnt/otp-harbor
 ```
 
@@ -53,7 +53,7 @@ The runner automatically uses `%USERPROFILE%\.ssh\legends` when that key exists.
 Use another identity explicitly when needed:
 
 ```powershell
-.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 `
     -SshIdentityFile "$env:USERPROFILE\.ssh\id_ed25519"
 ```
 
@@ -66,7 +66,7 @@ depending on the changing Hyper-V Default Switch address.
 
 ### Reopen an existing Ubuntu build
 
-After deploying once with `Sync-Restore-Run-AvaloniaLinuxVm.ps1`, use the launcher to reopen the
+After deploying once with `Start-LinuxVmDevelopmentBuild.ps1`, use the launcher to reopen the
 same build for tests such as **Settings → Security → App Lock**. It uses the deployed build and
 the signed-in desktop session. Pass `-Configuration Debug` if you deployed Debug.
 

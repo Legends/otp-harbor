@@ -26,7 +26,7 @@ Run commands from the repository root unless a section specifies another directo
 Publish and launch the current desktop source in Release configuration. The launcher stops the running local instance by default so the new window uses the new build.
 
 ```powershell
-./platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Release
+./platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1 -Configuration Release
 ```
 
 Build a local Store-format diagnostic MSIX with the Windows SDK installed. The wrapper uses the latest published desktop version on GitHub and writes to `artifacts/windows/release/<tag>`. Add `-AllowDirtySource` to test uncommitted changes. Use a separate output directory when you are also retaining the official CI artifact for that version.
@@ -98,7 +98,7 @@ Run from the Windows host while the Ubuntu VM is running and the desktop user is
 
 ```powershell
 # Sync the current working tree, build, and launch the native Release app.
-./platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 -Configuration Release
+./platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 -Configuration Release
 
 # Launch the already deployed build without syncing or building.
 ./platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1 -Configuration Release

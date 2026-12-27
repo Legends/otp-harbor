@@ -47,7 +47,7 @@ repo=$(printf '%s' "$1" | base64 --decode)
 configuration=$2
 case "$repo" in '~/'*) repo="$HOME/${repo:2}" ;; esac
 if [[ ! -d $repo ]]; then
-    printf 'Ubuntu checkout not found: %s. Deploy it with Sync-Restore-Run-AvaloniaLinuxVm.ps1.\n' "$repo" >&2
+    printf 'Ubuntu checkout not found: %s. Deploy it with Start-LinuxVmDevelopmentBuild.ps1.\n' "$repo" >&2
     exit 1
 fi
 cd -P -- "$repo"
@@ -55,7 +55,7 @@ framework=$(python3 -c 'from xml.etree import ElementTree as ET; print(ET.parse(
 deployed_root="$PWD/src/ui/OtpHarbor.UI.Avalonia.Desktop/bin"
 app="$deployed_root/$configuration/$framework/TOTP.UI.Avalonia.Desktop"
 if [[ -z $framework || ! -x $app || ! -f $app.runtimeconfig.json ]]; then
-    printf 'No deployed %s app was found at %s. Run Sync-Restore-Run-AvaloniaLinuxVm.ps1 for this configuration.\n' "$configuration" "$app" >&2
+    printf 'No deployed %s app was found at %s. Run Start-LinuxVmDevelopmentBuild.ps1 for this configuration.\n' "$configuration" "$app" >&2
     exit 1
 fi
 

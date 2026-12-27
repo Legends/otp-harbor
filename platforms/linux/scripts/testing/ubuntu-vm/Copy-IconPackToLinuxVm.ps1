@@ -7,10 +7,10 @@ Creates the remote Downloads directory when necessary and transfers the selected
 .otphicons file to /home/<VM user>/Downloads/otp-harbor-icons.otphicons over SSH.
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1
+.\platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPackToLinuxVm.ps1
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1 `
+.\platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPackToLinuxVm.ps1 `
     -SshIdentityFile $env:USERPROFILE\.ssh\id_ed25519
 #>
 [CmdletBinding()]

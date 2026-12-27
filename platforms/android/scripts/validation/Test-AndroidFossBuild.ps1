@@ -90,7 +90,7 @@ foreach ($lockFile in $lockFiles) {
 
 foreach ($localRidBuildScript in @(
     'platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1',
-    'platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1')) {
+    'platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1')) {
     $localRidBuild = Read-RequiredFile $localRidBuildScript
     foreach ($requiredLockIsolationControl in @(
         'NuGetLockFilePath',

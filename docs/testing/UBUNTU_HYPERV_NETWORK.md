@@ -20,7 +20,7 @@ lease can change after a Windows restart, VM restore, or Hyper-V networking rese
 
 The original `Network Adapter` remains connected to the Default Switch as a lower-priority DHCP
 fallback. Scripts and RDP/SSH access should always use `192.168.250.10`.
-`Sync-Restore-Run-AvaloniaLinuxVm.ps1` therefore uses this address by default; its `-VmHost`
+`Start-LinuxVmDevelopmentBuild.ps1` therefore uses this address by default; its `-VmHost`
 parameter remains available for an intentional override.
 
 ## Root cause and applied repair

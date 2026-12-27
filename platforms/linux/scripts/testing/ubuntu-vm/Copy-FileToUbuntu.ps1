@@ -9,14 +9,14 @@ Creates the remote Downloads directory if necessary and transfers
 the specified file over SSH, preserving its original filename.
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1 "C:\Users\Admin\Downloads\myfile.zip"
+.\platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1 "C:\Users\Admin\Downloads\myfile.zip"
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1 "C:\Users\Admin\Downloads\icons.otphicons" `
+.\platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1 "C:\Users\Admin\Downloads\icons.otphicons" `
     -SshIdentityFile "$env:USERPROFILE\.ssh\id_ed25519"
 
 .EXAMPLE
-.\platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1 -SourceFile "C:\Temp\test.txt"
+.\platforms/linux/scripts/testing/ubuntu-vm/Copy-FileToUbuntu.ps1 -SourceFile "C:\Temp\test.txt"
 #>
 [CmdletBinding()]
 param(
