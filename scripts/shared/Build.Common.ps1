@@ -14,7 +14,7 @@ function Get-OtpHarborBuildFiles {
     }
     $pending = [Collections.Generic.Queue[string]]::new()
     Get-ChildItem -LiteralPath $RepositoryRoot -Directory | Where-Object {
-        $_.Name -in 'src', 'scripts', 'tests'
+        $_.Name -in 'src', 'scripts', 'tests', 'platforms', 'testing'
     } | ForEach-Object { $pending.Enqueue($_.FullName) }
     while ($pending.Count -gt 0) {
         foreach ($item in Get-ChildItem -LiteralPath $pending.Dequeue() -Force) {

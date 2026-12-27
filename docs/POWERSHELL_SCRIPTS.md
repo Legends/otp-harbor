@@ -185,13 +185,13 @@ sudo mkdir -p /mnt/e && sudo mount -t drvfs E: /mnt/e
 Enter the mounted repository and run the current source.
 
 ```bash
-cd /mnt/e/Repos/OTP-Harbor && bash scripts/testing/linux/run-avalonia-wsl.sh
+cd /mnt/e/Repos/OTP-Harbor && bash platforms/linux/testing/run-avalonia-wsl.sh
 ```
 
 From the same directory, run the current source at 100% scale using the local NuGet feed.
 
 ```bash
-AVALONIA_GLOBAL_SCALE_FACTOR=1 bash scripts/testing/linux/run-avalonia-wsl.sh --offline
+AVALONIA_GLOBAL_SCALE_FACTOR=1 bash platforms/linux/testing/run-avalonia-wsl.sh --offline
 ```
 
 ## Android
@@ -239,6 +239,401 @@ Use the protected signing directory from the F-Droid initialization step and an 
 
 ```powershell
 ./platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1 -SigningDirectory "$env:LOCALAPPDATA/OTP-Harbor/fdroid-repository-signing"
+```
+
+### Build-AndroidAotExperiment.ps1
+
+[platforms/android/testing/Build-AndroidAotExperiment.ps1](../platforms/android/testing/Build-AndroidAotExperiment.ps1)
+
+Builds an isolated Release APK for a Mono AOT versus NativeAOT phone comparison.
+
+Requires PowerShell 7.0 or later.
+
+```powershell
+./platforms/android/testing/Build-AndroidAotExperiment.ps1 [-Runtime <string>] [-Architecture <string>] [-NdkDirectory <string>] [-OutputDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Runtime` | `string` | No | `'NativeAOT'` | Allowed values `'Mono'`, `'NativeAOT'` |
+| `-Architecture` | `string` | No | `'arm64'` | Allowed values `'arm64'`, `'x64'`, `'universal'` |
+| `-NdkDirectory` | `string` | No | None declared |  |
+| `-OutputDirectory` | `string` | No | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Build-AndroidAotExperiment.ps1
+```
+
+### Clear-AndroidDevelopmentAccounts.ps1
+
+[platforms/android/testing/Clear-AndroidDevelopmentAccounts.ps1](../platforms/android/testing/Clear-AndroidDevelopmentAccounts.ps1)
+
+Backs up and clears accounts from the selected Android development package using the guarded test-data workflow.
+
+```powershell
+./platforms/android/testing/Clear-AndroidDevelopmentAccounts.ps1 [-Device <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Clear-AndroidDevelopmentAccounts.ps1
+```
+
+### Copy-AuthenticatorImportTestKitToAndroid.ps1
+
+[platforms/android/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1](../platforms/android/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1)
+
+Creates production-parser-validated synthetic authenticator imports and copies them to Android Downloads.
+
+Requires PowerShell 5.1 or later.
+
+```powershell
+./platforms/android/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1 [-Device <string>] [-AdbPath <string>] [-KitDirectory <string>] [-RemoteRoot <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | `'emulator-5554'` | Pattern `'^[A-Za-z0-9_.:-]+$'` |
+| `-AdbPath` | `string` | No | `'adb'` |  |
+| `-KitDirectory` | `string` | No | None declared |  |
+| `-RemoteRoot` | `string` | No | `'/sdcard/Download/OTP-Harbor-Import-Tests'` | Pattern `'^/sdcard/Download/[A-Za-z0-9._-]+$'` |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1
+```
+
+### Copy-FileToAndroidDownloads.ps1
+
+[platforms/android/testing/Copy-FileToAndroidDownloads.ps1](../platforms/android/testing/Copy-FileToAndroidDownloads.ps1)
+
+Copies any local Windows file to a connected Android device's Downloads folder.
+
+Requires PowerShell 5.1 or later.
+
+```powershell
+./platforms/android/testing/Copy-FileToAndroidDownloads.ps1 -Port <int> [-DeviceAddress <string>] -FilePath <string> [-Force]
+./platforms/android/testing/Copy-FileToAndroidDownloads.ps1 [-Device <string>] -FilePath <string> [-Force]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | None declared |  |
+| `-Port` | `int` | In Components | None declared | Range `1`, `65535` |
+| `-DeviceAddress` | `string` | No | `'192.168.1.13'` |  |
+| `-FilePath` | `string` | Yes | None declared | Aliases `'Source'`, `'SourceFile'` |
+| `-Force` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Copy-FileToAndroidDownloads.ps1 -Device emulator-5554 -FilePath './artifacts/testing/synthetic-accounts.json'
+```
+
+### Copy-MixedAccountConflictScenarioToAndroid.ps1
+
+[platforms/android/testing/Copy-MixedAccountConflictScenarioToAndroid.ps1](../platforms/android/testing/Copy-MixedAccountConflictScenarioToAndroid.ps1)
+
+Copies the synthetic mixed-account conflict scenario to Android for import testing.
+
+```powershell
+./platforms/android/testing/Copy-MixedAccountConflictScenarioToAndroid.ps1 [-Device <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Copy-MixedAccountConflictScenarioToAndroid.ps1
+```
+
+### Copy-V3ReleasePhysicalTestKitToAndroid.ps1
+
+[platforms/android/testing/Copy-V3ReleasePhysicalTestKitToAndroid.ps1](../platforms/android/testing/Copy-V3ReleasePhysicalTestKitToAndroid.ps1)
+
+Copies the OTP Harbor v3 physical-device release test kit to the selected Android device.
+
+```powershell
+./platforms/android/testing/Copy-V3ReleasePhysicalTestKitToAndroid.ps1 [-Device <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Copy-V3ReleasePhysicalTestKitToAndroid.ps1
+```
+
+### Copy-desktop_backup-to-android-downloads_folder.ps1
+
+[platforms/android/testing/Copy-desktop_backup-to-android-downloads_folder.ps1](../platforms/android/testing/Copy-desktop_backup-to-android-downloads_folder.ps1)
+
+Copies a Windows OTP Harbor .otphbp backup into Android's public Download folder.
+
+Requires PowerShell 5.1 or later.
+
+```powershell
+./platforms/android/testing/Copy-desktop_backup-to-android-downloads_folder.ps1 -Port <int> [-DeviceAddress <string>] [-Source <string>] [-Force]
+./platforms/android/testing/Copy-desktop_backup-to-android-downloads_folder.ps1 [-Device <string>] [-Source <string>] [-Force]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | None declared |  |
+| `-Port` | `int` | In Components | None declared | Range `1`, `65535` |
+| `-DeviceAddress` | `string` | No | `'192.168.1.13'` |  |
+| `-Source` | `string` | No | `(Join-Path $env:USERPROFILE 'Downloads\totp-backup-2026-10-21.otphbp')` |  |
+| `-Force` | `switch` | No | `$false` |  |
+
+**Example**
+
+Replace the address and port with the endpoint on the phone's Wireless debugging screen. Use an existing dated backup from the test setup.
+
+```powershell
+./platforms/android/testing/Copy-desktop_backup-to-android-downloads_folder.ps1 -Device '192.0.2.10:37123' -Source './artifacts/testing/synthetic-2026-12-01.otphbp'
+```
+
+### Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1
+
+[platforms/android/testing/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1](../platforms/android/testing/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1)
+
+Transfers a development desktop account snapshot to the selected Android development app after preserving its current test data.
+
+```powershell
+./platforms/android/testing/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1 [-Snapshot <string>] [-Device <string>] [-NoLaunch]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Snapshot` | `string` | No | None declared |  |
+| `-Device` | `string` | No | None declared |  |
+| `-NoLaunch` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1
+```
+
+### Get-AndroidRuntimeIdentifier.ps1
+
+[platforms/android/testing/Get-AndroidRuntimeIdentifier.ps1](../platforms/android/testing/Get-AndroidRuntimeIdentifier.ps1)
+
+Maps a supported Android ABI to its .NET runtime identifier.
+
+```powershell
+./platforms/android/testing/Get-AndroidRuntimeIdentifier.ps1 -Abi <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Abi` | `string` | Yes | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Get-AndroidRuntimeIdentifier.ps1 -Abi 'arm64-v8a'
+```
+
+### Install-AndroidDevelopmentBuild.ps1
+
+[platforms/android/testing/Install-AndroidDevelopmentBuild.ps1](../platforms/android/testing/Install-AndroidDevelopmentBuild.ps1)
+
+Builds when needed and deploys the OTP Harbor Android development APK to a specific device.
+
+Runs from a Windows build host and targets the selected Android device. It preserves app data and launches the debug app after installation.
+
+```powershell
+./platforms/android/testing/Install-AndroidDevelopmentBuild.ps1 -Port <int> [-DeviceAddress <string>] [-ForceBuild] [-CleanBuild] [-FastDeploy]
+./platforms/android/testing/Install-AndroidDevelopmentBuild.ps1 [-Device <string>] [-ForceBuild] [-CleanBuild] [-FastDeploy]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | None declared | Uses the previously used physical device when discoverable. Choose an ADB serial explicitly to use a different device. |
+| `-Port` | `int` | In Components | None declared | Range `1`, `65535` |
+| `-DeviceAddress` | `string` | No | `'192.168.1.13'` |  |
+| `-ForceBuild` | `switch` | No | `$false` |  |
+| `-CleanBuild` | `switch` | No | `$false` |  |
+| `-FastDeploy` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Install-AndroidDevelopmentBuild.ps1
+```
+
+### Install-AndroidNativeAotPhone.ps1
+
+[platforms/android/testing/Install-AndroidNativeAotPhone.ps1](../platforms/android/testing/Install-AndroidNativeAotPhone.ps1)
+
+Builds current source in NativeAOT Release mode and updates the USB phone's AOT Test app.
+
+Requires PowerShell 7.0 or later.
+
+```powershell
+./platforms/android/testing/Install-AndroidNativeAotPhone.ps1
+```
+
+**Example**
+
+```powershell
+./platforms/android/testing/Install-AndroidNativeAotPhone.ps1
+```
+
+### Install-AndroidNativeAotToolchain.ps1
+
+[platforms/android/testing/Install-AndroidNativeAotToolchain.ps1](../platforms/android/testing/Install-AndroidNativeAotToolchain.ps1)
+
+Installs the pinned Android NDK needed for NativeAOT compilation.
+
+Requires PowerShell 7.0 or later.
+
+```powershell
+./platforms/android/testing/Install-AndroidNativeAotToolchain.ps1 [-SdkDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-SdkDirectory` | `string` | No | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Install-AndroidNativeAotToolchain.ps1
+```
+
+### Install-AndroidReleasePhone.ps1
+
+[platforms/android/testing/Install-AndroidReleasePhone.ps1](../platforms/android/testing/Install-AndroidReleasePhone.ps1)
+
+Builds current source and installs the isolated ARM64 Release Test app without clearing app data.
+
+Requires PowerShell 5.1 or later.
+
+Use BuildOnly to build and verify without connecting to a device. A normal run installs the isolated Release Test app and launches it once.
+
+```powershell
+./platforms/android/testing/Install-AndroidReleasePhone.ps1 [-Device <string>] [-BuildOnly] [-TestStartup] [-AdbPath <string>] [-BuildToolsPath <string>] [-AaptPath <string>] [-JavaPath <string>] [-VersionCode <int>] [-ArtifactDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | No | None declared | Defaults to the single physical USB phone when one is connected. Emulators are skipped during automatic selection. |
+| `-BuildOnly` | `switch` | No | `$false` |  |
+| `-TestStartup` | `switch` | No | `$false` |  |
+| `-AdbPath` | `string` | No | None declared |  |
+| `-BuildToolsPath` | `string` | No | None declared |  |
+| `-AaptPath` | `string` | No | None declared |  |
+| `-JavaPath` | `string` | No | None declared |  |
+| `-VersionCode` | `int` | No | `3` | Range `3`, `2100000000` |
+| `-ArtifactDirectory` | `string` | No | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Install-AndroidReleasePhone.ps1 -BuildOnly
+```
+
+### Move-EmulatorToScreenCenter.ps1
+
+[platforms/android/testing/Move-EmulatorToScreenCenter.ps1](../platforms/android/testing/Move-EmulatorToScreenCenter.ps1)
+
+Positions the Android emulator window on the Windows host, optionally waiting for its AVD to become ready.
+
+```powershell
+./platforms/android/testing/Move-EmulatorToScreenCenter.ps1 [-AvdName <string>] [-WaitSeconds <int>] [-Margin <int>] [-StabilizeSeconds <int>] [-RunInBackground] [-IgnoreMissing]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-AvdName` | `string` | No | None declared |  |
+| `-WaitSeconds` | `int` | No | `30` | Range `0`, `300` |
+| `-Margin` | `int` | No | `16` | Range `0`, `200` |
+| `-StabilizeSeconds` | `int` | No | `0` | Range `0`, `60` |
+| `-RunInBackground` | `switch` | No | `$false` |  |
+| `-IgnoreMissing` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Move-EmulatorToScreenCenter.ps1
+```
+
+### Test-AndroidAppLaunch.ps1
+
+[platforms/android/testing/Test-AndroidAppLaunch.ps1](../platforms/android/testing/Test-AndroidAppLaunch.ps1)
+
+Checks that an Android app survives repeated process-cold launches.
+
+Requires PowerShell 5.1 or later.
+
+```powershell
+./platforms/android/testing/Test-AndroidAppLaunch.ps1 -Device <string> -PackageName <string> [-AdbPath <string>] [-LaunchCount <int>] [-ObservationSeconds <int>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Device` | `string` | Yes | None declared |  |
+| `-PackageName` | `string` | Yes | None declared | Pattern `'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$'` |
+| `-AdbPath` | `string` | No | None declared |  |
+| `-LaunchCount` | `int` | No | `3` | Range `1`, `10` |
+| `-ObservationSeconds` | `int` | No | `20` | Range `10`, `60` |
+
+**Example**
+
+```powershell
+./platforms/android/testing/Test-AndroidAppLaunch.ps1 -Device emulator-5554 -PackageName 'io.github.legends.otpharbor.debug' -LaunchCount 3
+```
+
+### Test-AndroidNativeAotPhone.ps1
+
+[platforms/android/testing/Test-AndroidNativeAotPhone.ps1](../platforms/android/testing/Test-AndroidNativeAotPhone.ps1)
+
+Checks the no-argument NativeAOT installer using fake build/device tools only.
+
+Requires PowerShell 7.0 or later.
+
+```powershell
+./platforms/android/testing/Test-AndroidNativeAotPhone.ps1
+```
+
+**Example**
+
+```powershell
+./platforms/android/testing/Test-AndroidNativeAotPhone.ps1
+```
+
+### Test-AndroidReleaseInstaller.ps1
+
+[platforms/android/testing/Test-AndroidReleaseInstaller.ps1](../platforms/android/testing/Test-AndroidReleaseInstaller.ps1)
+
+Tests Release Test installer behavior with fake build, signing and device tools.
+
+Requires PowerShell 5.1 or later.
+
+```powershell
+./platforms/android/testing/Test-AndroidReleaseInstaller.ps1
+```
+
+**Example**
+
+```powershell
+./platforms/android/testing/Test-AndroidReleaseInstaller.ps1
 ```
 
 ### Capture-Android.ps1
@@ -401,401 +796,6 @@ Run with the Android package artifacts and source SHA from the release job.
 
 ```powershell
 ./scripts/release/shared/Prepare-AndroidReleaseMetadata.ps1 -ReleaseTag android-v3.0.13 -SourceCommit $env:GITHUB_SHA
-```
-
-### Install-AndroidNativeAotPhone.ps1
-
-[scripts/testing/Android/Install-AndroidNativeAotPhone.ps1](../scripts/testing/Android/Install-AndroidNativeAotPhone.ps1)
-
-Builds current source in NativeAOT Release mode and updates the USB phone's AOT Test app.
-
-Requires PowerShell 7.0 or later.
-
-```powershell
-./scripts/testing/Android/Install-AndroidNativeAotPhone.ps1
-```
-
-**Example**
-
-```powershell
-./scripts/testing/Android/Install-AndroidNativeAotPhone.ps1
-```
-
-### Test-AndroidNativeAotPhone.ps1
-
-[scripts/testing/Android/Test-AndroidNativeAotPhone.ps1](../scripts/testing/Android/Test-AndroidNativeAotPhone.ps1)
-
-Checks the no-argument NativeAOT installer using fake build/device tools only.
-
-Requires PowerShell 7.0 or later.
-
-```powershell
-./scripts/testing/Android/Test-AndroidNativeAotPhone.ps1
-```
-
-**Example**
-
-```powershell
-./scripts/testing/Android/Test-AndroidNativeAotPhone.ps1
-```
-
-### Build-AndroidAotExperiment.ps1
-
-[scripts/testing/android/Build-AndroidAotExperiment.ps1](../scripts/testing/android/Build-AndroidAotExperiment.ps1)
-
-Builds an isolated Release APK for a Mono AOT versus NativeAOT phone comparison.
-
-Requires PowerShell 7.0 or later.
-
-```powershell
-./scripts/testing/android/Build-AndroidAotExperiment.ps1 [-Runtime <string>] [-Architecture <string>] [-NdkDirectory <string>] [-OutputDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Runtime` | `string` | No | `'NativeAOT'` | Allowed values `'Mono'`, `'NativeAOT'` |
-| `-Architecture` | `string` | No | `'arm64'` | Allowed values `'arm64'`, `'x64'`, `'universal'` |
-| `-NdkDirectory` | `string` | No | None declared |  |
-| `-OutputDirectory` | `string` | No | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Build-AndroidAotExperiment.ps1
-```
-
-### Clear-AndroidDevelopmentAccounts.ps1
-
-[scripts/testing/android/Clear-AndroidDevelopmentAccounts.ps1](../scripts/testing/android/Clear-AndroidDevelopmentAccounts.ps1)
-
-Backs up and clears accounts from the selected Android development package using the guarded test-data workflow.
-
-```powershell
-./scripts/testing/android/Clear-AndroidDevelopmentAccounts.ps1 [-Device <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Clear-AndroidDevelopmentAccounts.ps1
-```
-
-### Copy-AuthenticatorImportTestKitToAndroid.ps1
-
-[scripts/testing/android/Copy-AuthenticatorImportTestKitToAndroid.ps1](../scripts/testing/android/Copy-AuthenticatorImportTestKitToAndroid.ps1)
-
-Creates production-parser-validated synthetic authenticator imports and copies them to Android Downloads.
-
-Requires PowerShell 5.1 or later.
-
-```powershell
-./scripts/testing/android/Copy-AuthenticatorImportTestKitToAndroid.ps1 [-Device <string>] [-AdbPath <string>] [-KitDirectory <string>] [-RemoteRoot <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | `'emulator-5554'` | Pattern `'^[A-Za-z0-9_.:-]+$'` |
-| `-AdbPath` | `string` | No | `'adb'` |  |
-| `-KitDirectory` | `string` | No | None declared |  |
-| `-RemoteRoot` | `string` | No | `'/sdcard/Download/OTP-Harbor-Import-Tests'` | Pattern `'^/sdcard/Download/[A-Za-z0-9._-]+$'` |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Copy-AuthenticatorImportTestKitToAndroid.ps1
-```
-
-### Copy-FileToAndroidDownloads.ps1
-
-[scripts/testing/android/Copy-FileToAndroidDownloads.ps1](../scripts/testing/android/Copy-FileToAndroidDownloads.ps1)
-
-Copies any local Windows file to a connected Android device's Downloads folder.
-
-Requires PowerShell 5.1 or later.
-
-```powershell
-./scripts/testing/android/Copy-FileToAndroidDownloads.ps1 -Port <int> [-DeviceAddress <string>] -FilePath <string> [-Force]
-./scripts/testing/android/Copy-FileToAndroidDownloads.ps1 [-Device <string>] -FilePath <string> [-Force]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | None declared |  |
-| `-Port` | `int` | In Components | None declared | Range `1`, `65535` |
-| `-DeviceAddress` | `string` | No | `'192.168.1.13'` |  |
-| `-FilePath` | `string` | Yes | None declared | Aliases `'Source'`, `'SourceFile'` |
-| `-Force` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Copy-FileToAndroidDownloads.ps1 -Device emulator-5554 -FilePath './artifacts/testing/synthetic-accounts.json'
-```
-
-### Copy-MixedAccountConflictScenarioToAndroid.ps1
-
-[scripts/testing/android/Copy-MixedAccountConflictScenarioToAndroid.ps1](../scripts/testing/android/Copy-MixedAccountConflictScenarioToAndroid.ps1)
-
-Copies the synthetic mixed-account conflict scenario to Android for import testing.
-
-```powershell
-./scripts/testing/android/Copy-MixedAccountConflictScenarioToAndroid.ps1 [-Device <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Copy-MixedAccountConflictScenarioToAndroid.ps1
-```
-
-### Copy-V3ReleasePhysicalTestKitToAndroid.ps1
-
-[scripts/testing/android/Copy-V3ReleasePhysicalTestKitToAndroid.ps1](../scripts/testing/android/Copy-V3ReleasePhysicalTestKitToAndroid.ps1)
-
-Copies the OTP Harbor v3 physical-device release test kit to the selected Android device.
-
-```powershell
-./scripts/testing/android/Copy-V3ReleasePhysicalTestKitToAndroid.ps1 [-Device <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Copy-V3ReleasePhysicalTestKitToAndroid.ps1
-```
-
-### Copy-desktop_backup-to-android-downloads_folder.ps1
-
-[scripts/testing/android/Copy-desktop_backup-to-android-downloads_folder.ps1](../scripts/testing/android/Copy-desktop_backup-to-android-downloads_folder.ps1)
-
-Copies a Windows OTP Harbor .otphbp backup into Android's public Download folder.
-
-Requires PowerShell 5.1 or later.
-
-```powershell
-./scripts/testing/android/Copy-desktop_backup-to-android-downloads_folder.ps1 -Port <int> [-DeviceAddress <string>] [-Source <string>] [-Force]
-./scripts/testing/android/Copy-desktop_backup-to-android-downloads_folder.ps1 [-Device <string>] [-Source <string>] [-Force]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | None declared |  |
-| `-Port` | `int` | In Components | None declared | Range `1`, `65535` |
-| `-DeviceAddress` | `string` | No | `'192.168.1.13'` |  |
-| `-Source` | `string` | No | `(Join-Path $env:USERPROFILE 'Downloads\totp-backup-2026-10-21.otphbp')` |  |
-| `-Force` | `switch` | No | `$false` |  |
-
-**Example**
-
-Replace the address and port with the endpoint on the phone's Wireless debugging screen. Use an existing dated backup from the test setup.
-
-```powershell
-./scripts/testing/android/Copy-desktop_backup-to-android-downloads_folder.ps1 -Device '192.0.2.10:37123' -Source './artifacts/testing/synthetic-2026-12-01.otphbp'
-```
-
-### Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1
-
-[scripts/testing/android/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1](../scripts/testing/android/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1)
-
-Transfers a development desktop account snapshot to the selected Android development app after preserving its current test data.
-
-```powershell
-./scripts/testing/android/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1 [-Snapshot <string>] [-Device <string>] [-NoLaunch]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Snapshot` | `string` | No | None declared |  |
-| `-Device` | `string` | No | None declared |  |
-| `-NoLaunch` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1
-```
-
-### Get-AndroidRuntimeIdentifier.ps1
-
-[scripts/testing/android/Get-AndroidRuntimeIdentifier.ps1](../scripts/testing/android/Get-AndroidRuntimeIdentifier.ps1)
-
-Maps a supported Android ABI to its .NET runtime identifier.
-
-```powershell
-./scripts/testing/android/Get-AndroidRuntimeIdentifier.ps1 -Abi <string>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Abi` | `string` | Yes | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Get-AndroidRuntimeIdentifier.ps1 -Abi 'arm64-v8a'
-```
-
-### Install-AndroidDevelopmentBuild.ps1
-
-[scripts/testing/android/Install-AndroidDevelopmentBuild.ps1](../scripts/testing/android/Install-AndroidDevelopmentBuild.ps1)
-
-Builds when needed and deploys the OTP Harbor Android development APK to a specific device.
-
-Runs from a Windows build host and targets the selected Android device. It preserves app data and launches the debug app after installation.
-
-```powershell
-./scripts/testing/android/Install-AndroidDevelopmentBuild.ps1 -Port <int> [-DeviceAddress <string>] [-ForceBuild] [-CleanBuild] [-FastDeploy]
-./scripts/testing/android/Install-AndroidDevelopmentBuild.ps1 [-Device <string>] [-ForceBuild] [-CleanBuild] [-FastDeploy]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | None declared | Uses the previously used physical device when discoverable. Choose an ADB serial explicitly to use a different device. |
-| `-Port` | `int` | In Components | None declared | Range `1`, `65535` |
-| `-DeviceAddress` | `string` | No | `'192.168.1.13'` |  |
-| `-ForceBuild` | `switch` | No | `$false` |  |
-| `-CleanBuild` | `switch` | No | `$false` |  |
-| `-FastDeploy` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Install-AndroidDevelopmentBuild.ps1
-```
-
-### Install-AndroidNativeAotToolchain.ps1
-
-[scripts/testing/android/Install-AndroidNativeAotToolchain.ps1](../scripts/testing/android/Install-AndroidNativeAotToolchain.ps1)
-
-Installs the pinned Android NDK needed for NativeAOT compilation.
-
-Requires PowerShell 7.0 or later.
-
-```powershell
-./scripts/testing/android/Install-AndroidNativeAotToolchain.ps1 [-SdkDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-SdkDirectory` | `string` | No | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Install-AndroidNativeAotToolchain.ps1
-```
-
-### Install-AndroidReleasePhone.ps1
-
-[scripts/testing/android/Install-AndroidReleasePhone.ps1](../scripts/testing/android/Install-AndroidReleasePhone.ps1)
-
-Builds current source and installs the isolated ARM64 Release Test app without clearing app data.
-
-Requires PowerShell 5.1 or later.
-
-Use BuildOnly to build and verify without connecting to a device. A normal run installs the isolated Release Test app and launches it once.
-
-```powershell
-./scripts/testing/android/Install-AndroidReleasePhone.ps1 [-Device <string>] [-BuildOnly] [-TestStartup] [-AdbPath <string>] [-BuildToolsPath <string>] [-AaptPath <string>] [-JavaPath <string>] [-VersionCode <int>] [-ArtifactDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | No | None declared | Defaults to the single physical USB phone when one is connected. Emulators are skipped during automatic selection. |
-| `-BuildOnly` | `switch` | No | `$false` |  |
-| `-TestStartup` | `switch` | No | `$false` |  |
-| `-AdbPath` | `string` | No | None declared |  |
-| `-BuildToolsPath` | `string` | No | None declared |  |
-| `-AaptPath` | `string` | No | None declared |  |
-| `-JavaPath` | `string` | No | None declared |  |
-| `-VersionCode` | `int` | No | `3` | Range `3`, `2100000000` |
-| `-ArtifactDirectory` | `string` | No | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Install-AndroidReleasePhone.ps1 -BuildOnly
-```
-
-### Move-EmulatorToScreenCenter.ps1
-
-[scripts/testing/android/Move-EmulatorToScreenCenter.ps1](../scripts/testing/android/Move-EmulatorToScreenCenter.ps1)
-
-Positions the Android emulator window on the Windows host, optionally waiting for its AVD to become ready.
-
-```powershell
-./scripts/testing/android/Move-EmulatorToScreenCenter.ps1 [-AvdName <string>] [-WaitSeconds <int>] [-Margin <int>] [-StabilizeSeconds <int>] [-RunInBackground] [-IgnoreMissing]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-AvdName` | `string` | No | None declared |  |
-| `-WaitSeconds` | `int` | No | `30` | Range `0`, `300` |
-| `-Margin` | `int` | No | `16` | Range `0`, `200` |
-| `-StabilizeSeconds` | `int` | No | `0` | Range `0`, `60` |
-| `-RunInBackground` | `switch` | No | `$false` |  |
-| `-IgnoreMissing` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Move-EmulatorToScreenCenter.ps1
-```
-
-### Test-AndroidAppLaunch.ps1
-
-[scripts/testing/android/Test-AndroidAppLaunch.ps1](../scripts/testing/android/Test-AndroidAppLaunch.ps1)
-
-Checks that an Android app survives repeated process-cold launches.
-
-Requires PowerShell 5.1 or later.
-
-```powershell
-./scripts/testing/android/Test-AndroidAppLaunch.ps1 -Device <string> -PackageName <string> [-AdbPath <string>] [-LaunchCount <int>] [-ObservationSeconds <int>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Device` | `string` | Yes | None declared |  |
-| `-PackageName` | `string` | Yes | None declared | Pattern `'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$'` |
-| `-AdbPath` | `string` | No | None declared |  |
-| `-LaunchCount` | `int` | No | `3` | Range `1`, `10` |
-| `-ObservationSeconds` | `int` | No | `20` | Range `10`, `60` |
-
-**Example**
-
-```powershell
-./scripts/testing/android/Test-AndroidAppLaunch.ps1 -Device emulator-5554 -PackageName 'io.github.legends.otpharbor.debug' -LaunchCount 3
-```
-
-### Test-AndroidReleaseInstaller.ps1
-
-[scripts/testing/android/Test-AndroidReleaseInstaller.ps1](../scripts/testing/android/Test-AndroidReleaseInstaller.ps1)
-
-Tests Release Test installer behavior with fake build, signing and device tools.
-
-Requires PowerShell 5.1 or later.
-
-```powershell
-./scripts/testing/android/Test-AndroidReleaseInstaller.ps1
-```
-
-**Example**
-
-```powershell
-./scripts/testing/android/Test-AndroidReleaseInstaller.ps1
 ```
 
 ### Compare-AndroidApkPayload.ps1
@@ -975,6 +975,30 @@ Validates Windows signing-key storage using a fresh, disposable test identity.
 
 ## Linux
 
+### Install-OtpHarborDeb.ps1
+
+[platforms/linux/testing/Install-OtpHarborDeb.ps1](../platforms/linux/testing/Install-OtpHarborDeb.ps1)
+
+Replaces an installed native OTP Harbor package on antiX or Debian.
+
+Requires PowerShell 7.2 or later.
+
+```powershell
+./platforms/linux/testing/Install-OtpHarborDeb.ps1 -FileName <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-FileName` | `string` | Yes | None declared | Pattern `'^[^/\\]+\.deb$'` |
+
+**Example**
+
+On the Debian test machine, place the package beside the script before invoking it.
+
+```powershell
+./platforms/linux/testing/Install-OtpHarborDeb.ps1 -FileName 'otp-harbor_3.0.13_amd64.deb'
+```
+
 ### Package-AvaloniaLinux.ps1
 
 [scripts/release/linux/Package-AvaloniaLinux.ps1](../scripts/release/linux/Package-AvaloniaLinux.ps1)
@@ -1001,31 +1025,284 @@ Packages an Avalonia Linux publish as OTP Harbor release artifacts.
 ./scripts/release/linux/Package-AvaloniaLinux.ps1 -PublishDirectory 'artifacts/linux/publish' -OutputDirectory 'artifacts/linux/package-example' -ReleaseVersion 3.0.13 -FrameworkDependent -DisableUpdates
 ```
 
-### Install-OtpHarborDeb.ps1
+## Windows
 
-[scripts/testing/linux/Install-OtpHarborDeb.ps1](../scripts/testing/linux/Install-OtpHarborDeb.ps1)
+### Clear-DesktopDevelopmentAccounts.ps1
 
-Replaces an installed native OTP Harbor package on antiX or Debian.
+[platforms/windows/testing/Clear-DesktopDevelopmentAccounts.ps1](../platforms/windows/testing/Clear-DesktopDevelopmentAccounts.ps1)
 
-Requires PowerShell 7.2 or later.
+Preserves a development account snapshot before clearing the Windows desktop development account store.
 
 ```powershell
-./scripts/testing/linux/Install-OtpHarborDeb.ps1 -FileName <string>
+./platforms/windows/testing/Clear-DesktopDevelopmentAccounts.ps1
+```
+
+**Example**
+
+```powershell
+./platforms/windows/testing/Clear-DesktopDevelopmentAccounts.ps1
+```
+
+### DevelopmentAccountSnapshot.Common.ps1
+
+[platforms/windows/testing/DevelopmentAccountSnapshot.Common.ps1](../platforms/windows/testing/DevelopmentAccountSnapshot.Common.ps1)
+
+Defines shared routines for encrypted test-account snapshots and guarded desktop and Android transfers.
+
+```powershell
+. ./platforms/windows/testing/DevelopmentAccountSnapshot.Common.ps1
+```
+
+**Example**
+
+```powershell
+. ./platforms/windows/testing/DevelopmentAccountSnapshot.Common.ps1
+```
+
+### Fill-DesktopDevelopmentAccountsFromSnapshot.ps1
+
+[platforms/windows/testing/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1](../platforms/windows/testing/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1)
+
+Restores a development account snapshot into the Windows desktop test app after preserving current data.
+
+```powershell
+./platforms/windows/testing/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1 [-Snapshot <string>] [-DesktopExecutable <string>] [-NoLaunch]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-FileName` | `string` | Yes | None declared | Pattern `'^[^/\\]+\.deb$'` |
+| `-Snapshot` | `string` | No | None declared |  |
+| `-DesktopExecutable` | `string` | No | None declared |  |
+| `-NoLaunch` | `switch` | No | `$false` |  |
 
 **Example**
 
-On the Debian test machine, place the package beside the script before invoking it.
-
 ```powershell
-./scripts/testing/linux/Install-OtpHarborDeb.ps1 -FileName 'otp-harbor_3.0.13_amd64.deb'
+./platforms/windows/testing/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1
 ```
 
-## Windows
+### Generate-BrandAccountFixture.ps1
+
+[platforms/windows/testing/Generate-BrandAccountFixture.ps1](../platforms/windows/testing/Generate-BrandAccountFixture.ps1)
+
+Generates synthetic test accounts whose issuer names match the supplied icon pack.
+
+```powershell
+./platforms/windows/testing/Generate-BrandAccountFixture.ps1 -IconPackPath <string> [-OutputPath <string>] [-Count <int>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-IconPackPath` | `string` | Yes | None declared |  |
+| `-OutputPath` | `string` | No | None declared |  |
+| `-Count` | `int` | No | `600` | Range `1`, `5000` |
+
+**Example**
+
+```powershell
+./platforms/windows/testing/Generate-BrandAccountFixture.ps1 -IconPackPath 'artifacts/testing/otp-harbor.icons.otphicons' -Count 20
+```
+
+### Generate-ProminentPlatformAccountFixture.ps1
+
+[platforms/windows/testing/Generate-ProminentPlatformAccountFixture.ps1](../platforms/windows/testing/Generate-ProminentPlatformAccountFixture.ps1)
+
+Generates a deterministic synthetic account fixture from a pinned Tranco domain ranking.
+
+```powershell
+./platforms/windows/testing/Generate-ProminentPlatformAccountFixture.ps1 [-OutputPath <string>] [-Count <int>] [-TrancoListId <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-OutputPath` | `string` | No | None declared |  |
+| `-Count` | `int` | No | `500` | Range `1`, `5000` |
+| `-TrancoListId` | `string` | No | `"Y83YG"` |  |
+
+**Example**
+
+```powershell
+./platforms/windows/testing/Generate-ProminentPlatformAccountFixture.ps1
+```
+
+### Get-LatestIconPackCompatibilityAssets.ps1
+
+[platforms/windows/testing/Get-LatestIconPackCompatibilityAssets.ps1](../platforms/windows/testing/Get-LatestIconPackCompatibilityAssets.ps1)
+
+Downloads bounded icon-pack compatibility fixtures and records their versions and SHA-256 hashes.
+
+```powershell
+./platforms/windows/testing/Get-LatestIconPackCompatibilityAssets.ps1 -OutputDirectory <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-OutputDirectory` | `string` | Yes | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/windows/testing/Get-LatestIconPackCompatibilityAssets.ps1 -OutputDirectory 'artifacts/testing/icon-compatibility'
+```
+
+### Invoke-StoreUpgradeTest.ps1
+
+[platforms/windows/testing/Invoke-StoreUpgradeTest.ps1](../platforms/windows/testing/Invoke-StoreUpgradeTest.ps1)
+
+Captures and verifies a synthetic Store v2-to-v3 upgrade in a clean test profile.
+
+```powershell
+./platforms/windows/testing/Invoke-StoreUpgradeTest.ps1 -Phase <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Phase` | `string` | Yes | None declared | Allowed values `'Initialize'`, `'CaptureV2'`, `'VerifyV3'` |
+
+**Example**
+
+Set `$storeTestKit` to the full path of a prepared Store upgrade test kit.
+
+```powershell
+& "$storeTestKit/Invoke-StoreUpgradeTest.ps1" -Phase Initialize
+```
+
+### Invoke-SyntheticV2UpgradeTest.ps1
+
+[platforms/windows/testing/Invoke-SyntheticV2UpgradeTest.ps1](../platforms/windows/testing/Invoke-SyntheticV2UpgradeTest.ps1)
+
+Seeds encrypted synthetic v2 data for migration by the real installed v3 app.
+
+```powershell
+./platforms/windows/testing/Invoke-SyntheticV2UpgradeTest.ps1 -Phase <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Phase` | `string` | Yes | None declared | Allowed values `'Seed'`, `'Verify'` |
+
+**Example**
+
+Set `$storeTestKit` to the full path of a prepared Store upgrade test kit on the disposable test profile.
+
+```powershell
+& "$storeTestKit/Invoke-SyntheticV2UpgradeTest.ps1" -Phase Seed
+```
+
+### Prepare-StoreUpgradeTestKit.ps1
+
+[platforms/windows/testing/Prepare-StoreUpgradeTestKit.ps1](../platforms/windows/testing/Prepare-StoreUpgradeTestKit.ps1)
+
+Prepares a portable, synthetic Windows Store v2-to-v3 acceptance kit.
+
+```powershell
+./platforms/windows/testing/Prepare-StoreUpgradeTestKit.ps1 [-OutputDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-OutputDirectory` | `string` | No | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/windows/testing/Prepare-StoreUpgradeTestKit.ps1
+```
+
+### Prepare-V3ReleasePhysicalTestKit.ps1
+
+[platforms/windows/testing/Prepare-V3ReleasePhysicalTestKit.ps1](../platforms/windows/testing/Prepare-V3ReleasePhysicalTestKit.ps1)
+
+Builds a local synthetic-data kit for v3 physical acceptance.
+
+```powershell
+./platforms/windows/testing/Prepare-V3ReleasePhysicalTestKit.ps1 [-OutputDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-OutputDirectory` | `string` | No | `'artifacts/shared/testing/v3-release-physical'` |  |
+
+**Example**
+
+```powershell
+./platforms/windows/testing/Prepare-V3ReleasePhysicalTestKit.ps1
+```
+
+### Start-OnboardingPreview.ps1
+
+[platforms/windows/testing/Start-OnboardingPreview.ps1](../platforms/windows/testing/Start-OnboardingPreview.ps1)
+
+Starts the desktop or Android debug app with the onboarding preview visible.
+
+```powershell
+./platforms/windows/testing/Start-OnboardingPreview.ps1 [-Target <string>] [-Theme <string>] [-Device <string>] [-Install]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-Target` | `string` | No | `'Desktop'` | Allowed values `'Desktop'`, `'Mobile'` |
+| `-Theme` | `string` | No | None declared | Allowed values `'Light'`, `'Dark'` |
+| `-Device` | `string` | No | None declared |  |
+| `-Install` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./platforms/windows/testing/Start-OnboardingPreview.ps1 -Target Desktop -Theme Light
+```
+
+### StoreUpgrade.Preflight.ps1
+
+[platforms/windows/testing/StoreUpgrade.Preflight.ps1](../platforms/windows/testing/StoreUpgrade.Preflight.ps1)
+
+Defines prerequisite checks for the Windows Store migration test scripts.
+
+```powershell
+. ./platforms/windows/testing/StoreUpgrade.Preflight.ps1
+```
+
+**Example**
+
+```powershell
+. ./platforms/windows/testing/StoreUpgrade.Preflight.ps1
+```
+
+### StoreUpgrade.Testing.ps1
+
+[platforms/windows/testing/StoreUpgrade.Testing.ps1](../platforms/windows/testing/StoreUpgrade.Testing.ps1)
+
+Defines Windows Store migration test helpers for staging, vault paths, account evidence, and file safety.
+
+```powershell
+. ./platforms/windows/testing/StoreUpgrade.Testing.ps1
+```
+
+**Example**
+
+```powershell
+. ./platforms/windows/testing/StoreUpgrade.Testing.ps1
+```
+
+### Test-StoreUpgradeTestKit.ps1
+
+[platforms/windows/testing/Test-StoreUpgradeTestKit.ps1](../platforms/windows/testing/Test-StoreUpgradeTestKit.ps1)
+
+Runs synthetic verifier regressions and test-kit script safety checks without accessing app data.
+
+```powershell
+./platforms/windows/testing/Test-StoreUpgradeTestKit.ps1 [-ScriptsOnly]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-ScriptsOnly` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./platforms/windows/testing/Test-StoreUpgradeTestKit.ps1 -ScriptsOnly
+```
 
 ### Capture-WindowsStoreScreenshot.ps1
 
@@ -1380,283 +1657,6 @@ Updates or verifies the Microsoft Store version shown in public project metadata
 ./scripts/release/windows/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion '3.13.65535.0' -ResolveOnly
 ```
 
-### Clear-DesktopDevelopmentAccounts.ps1
-
-[scripts/testing/windows/Clear-DesktopDevelopmentAccounts.ps1](../scripts/testing/windows/Clear-DesktopDevelopmentAccounts.ps1)
-
-Preserves a development account snapshot before clearing the Windows desktop development account store.
-
-```powershell
-./scripts/testing/windows/Clear-DesktopDevelopmentAccounts.ps1
-```
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Clear-DesktopDevelopmentAccounts.ps1
-```
-
-### DevelopmentAccountSnapshot.Common.ps1
-
-[scripts/testing/windows/DevelopmentAccountSnapshot.Common.ps1](../scripts/testing/windows/DevelopmentAccountSnapshot.Common.ps1)
-
-Defines shared routines for encrypted test-account snapshots and guarded desktop and Android transfers.
-
-```powershell
-. ./scripts/testing/windows/DevelopmentAccountSnapshot.Common.ps1
-```
-
-**Example**
-
-```powershell
-. ./scripts/testing/windows/DevelopmentAccountSnapshot.Common.ps1
-```
-
-### Fill-DesktopDevelopmentAccountsFromSnapshot.ps1
-
-[scripts/testing/windows/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1](../scripts/testing/windows/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1)
-
-Restores a development account snapshot into the Windows desktop test app after preserving current data.
-
-```powershell
-./scripts/testing/windows/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1 [-Snapshot <string>] [-DesktopExecutable <string>] [-NoLaunch]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Snapshot` | `string` | No | None declared |  |
-| `-DesktopExecutable` | `string` | No | None declared |  |
-| `-NoLaunch` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1
-```
-
-### Generate-BrandAccountFixture.ps1
-
-[scripts/testing/windows/Generate-BrandAccountFixture.ps1](../scripts/testing/windows/Generate-BrandAccountFixture.ps1)
-
-Generates synthetic test accounts whose issuer names match the supplied icon pack.
-
-```powershell
-./scripts/testing/windows/Generate-BrandAccountFixture.ps1 -IconPackPath <string> [-OutputPath <string>] [-Count <int>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-IconPackPath` | `string` | Yes | None declared |  |
-| `-OutputPath` | `string` | No | None declared |  |
-| `-Count` | `int` | No | `600` | Range `1`, `5000` |
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Generate-BrandAccountFixture.ps1 -IconPackPath 'artifacts/testing/otp-harbor.icons.otphicons' -Count 20
-```
-
-### Generate-ProminentPlatformAccountFixture.ps1
-
-[scripts/testing/windows/Generate-ProminentPlatformAccountFixture.ps1](../scripts/testing/windows/Generate-ProminentPlatformAccountFixture.ps1)
-
-Generates a deterministic synthetic account fixture from a pinned Tranco domain ranking.
-
-```powershell
-./scripts/testing/windows/Generate-ProminentPlatformAccountFixture.ps1 [-OutputPath <string>] [-Count <int>] [-TrancoListId <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-OutputPath` | `string` | No | None declared |  |
-| `-Count` | `int` | No | `500` | Range `1`, `5000` |
-| `-TrancoListId` | `string` | No | `"Y83YG"` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Generate-ProminentPlatformAccountFixture.ps1
-```
-
-### Get-LatestIconPackCompatibilityAssets.ps1
-
-[scripts/testing/windows/Get-LatestIconPackCompatibilityAssets.ps1](../scripts/testing/windows/Get-LatestIconPackCompatibilityAssets.ps1)
-
-Downloads bounded icon-pack compatibility fixtures and records their versions and SHA-256 hashes.
-
-```powershell
-./scripts/testing/windows/Get-LatestIconPackCompatibilityAssets.ps1 -OutputDirectory <string>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-OutputDirectory` | `string` | Yes | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Get-LatestIconPackCompatibilityAssets.ps1 -OutputDirectory 'artifacts/testing/icon-compatibility'
-```
-
-### Invoke-StoreUpgradeTest.ps1
-
-[scripts/testing/windows/Invoke-StoreUpgradeTest.ps1](../scripts/testing/windows/Invoke-StoreUpgradeTest.ps1)
-
-Captures and verifies a synthetic Store v2-to-v3 upgrade in a clean test profile.
-
-```powershell
-./scripts/testing/windows/Invoke-StoreUpgradeTest.ps1 -Phase <string>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Phase` | `string` | Yes | None declared | Allowed values `'Initialize'`, `'CaptureV2'`, `'VerifyV3'` |
-
-**Example**
-
-Set `$storeTestKit` to the full path of a prepared Store upgrade test kit.
-
-```powershell
-& "$storeTestKit/Invoke-StoreUpgradeTest.ps1" -Phase Initialize
-```
-
-### Invoke-SyntheticV2UpgradeTest.ps1
-
-[scripts/testing/windows/Invoke-SyntheticV2UpgradeTest.ps1](../scripts/testing/windows/Invoke-SyntheticV2UpgradeTest.ps1)
-
-Seeds encrypted synthetic v2 data for migration by the real installed v3 app.
-
-```powershell
-./scripts/testing/windows/Invoke-SyntheticV2UpgradeTest.ps1 -Phase <string>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Phase` | `string` | Yes | None declared | Allowed values `'Seed'`, `'Verify'` |
-
-**Example**
-
-Set `$storeTestKit` to the full path of a prepared Store upgrade test kit on the disposable test profile.
-
-```powershell
-& "$storeTestKit/Invoke-SyntheticV2UpgradeTest.ps1" -Phase Seed
-```
-
-### Prepare-StoreUpgradeTestKit.ps1
-
-[scripts/testing/windows/Prepare-StoreUpgradeTestKit.ps1](../scripts/testing/windows/Prepare-StoreUpgradeTestKit.ps1)
-
-Prepares a portable, synthetic Windows Store v2-to-v3 acceptance kit.
-
-```powershell
-./scripts/testing/windows/Prepare-StoreUpgradeTestKit.ps1 [-OutputDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-OutputDirectory` | `string` | No | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Prepare-StoreUpgradeTestKit.ps1
-```
-
-### Prepare-V3ReleasePhysicalTestKit.ps1
-
-[scripts/testing/windows/Prepare-V3ReleasePhysicalTestKit.ps1](../scripts/testing/windows/Prepare-V3ReleasePhysicalTestKit.ps1)
-
-Builds a local synthetic-data kit for v3 physical acceptance.
-
-```powershell
-./scripts/testing/windows/Prepare-V3ReleasePhysicalTestKit.ps1 [-OutputDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-OutputDirectory` | `string` | No | `'artifacts/shared/testing/v3-release-physical'` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Prepare-V3ReleasePhysicalTestKit.ps1
-```
-
-### Start-OnboardingPreview.ps1
-
-[scripts/testing/windows/Start-OnboardingPreview.ps1](../scripts/testing/windows/Start-OnboardingPreview.ps1)
-
-Starts the desktop or Android debug app with the onboarding preview visible.
-
-```powershell
-./scripts/testing/windows/Start-OnboardingPreview.ps1 [-Target <string>] [-Theme <string>] [-Device <string>] [-Install]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-Target` | `string` | No | `'Desktop'` | Allowed values `'Desktop'`, `'Mobile'` |
-| `-Theme` | `string` | No | None declared | Allowed values `'Light'`, `'Dark'` |
-| `-Device` | `string` | No | None declared |  |
-| `-Install` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Start-OnboardingPreview.ps1 -Target Desktop -Theme Light
-```
-
-### StoreUpgrade.Preflight.ps1
-
-[scripts/testing/windows/StoreUpgrade.Preflight.ps1](../scripts/testing/windows/StoreUpgrade.Preflight.ps1)
-
-Defines prerequisite checks for the Windows Store migration test scripts.
-
-```powershell
-. ./scripts/testing/windows/StoreUpgrade.Preflight.ps1
-```
-
-**Example**
-
-```powershell
-. ./scripts/testing/windows/StoreUpgrade.Preflight.ps1
-```
-
-### StoreUpgrade.Testing.ps1
-
-[scripts/testing/windows/StoreUpgrade.Testing.ps1](../scripts/testing/windows/StoreUpgrade.Testing.ps1)
-
-Defines Windows Store migration test helpers for staging, vault paths, account evidence, and file safety.
-
-```powershell
-. ./scripts/testing/windows/StoreUpgrade.Testing.ps1
-```
-
-**Example**
-
-```powershell
-. ./scripts/testing/windows/StoreUpgrade.Testing.ps1
-```
-
-### Test-StoreUpgradeTestKit.ps1
-
-[scripts/testing/windows/Test-StoreUpgradeTestKit.ps1](../scripts/testing/windows/Test-StoreUpgradeTestKit.ps1)
-
-Runs synthetic verifier regressions and test-kit script safety checks without accessing app data.
-
-```powershell
-./scripts/testing/windows/Test-StoreUpgradeTestKit.ps1 [-ScriptsOnly]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-ScriptsOnly` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/testing/windows/Test-StoreUpgradeTestKit.ps1 -ScriptsOnly
-```
-
 ### Test-MicrosoftStorePackaging.ps1
 
 [scripts/validation/Test-MicrosoftStorePackaging.ps1](../scripts/validation/Test-MicrosoftStorePackaging.ps1)
@@ -1725,12 +1725,12 @@ Validates the Windows MSI packaging implementation and workflow.
 
 ### Copy-IconPack-To-AvaloniaLinuxVm.ps1
 
-[scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1](../scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1)
+[platforms/linux/testing/Copy-IconPack-To-AvaloniaLinuxVm.ps1](../platforms/linux/testing/Copy-IconPack-To-AvaloniaLinuxVm.ps1)
 
 Copies the OTP Harbor icon pack from Windows to the Ubuntu test VM Downloads folder.
 
 ```powershell
-./scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1 [-SourceFile <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
+./platforms/linux/testing/Copy-IconPack-To-AvaloniaLinuxVm.ps1 [-SourceFile <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1744,17 +1744,17 @@ Copies the OTP Harbor icon pack from Windows to the Ubuntu test VM Downloads fol
 **Example**
 
 ```powershell
-./scripts/testing/linux/Copy-IconPack-To-AvaloniaLinuxVm.ps1
+./platforms/linux/testing/Copy-IconPack-To-AvaloniaLinuxVm.ps1
 ```
 
 ### CopyFileToUbuntu.ps1
 
-[scripts/testing/linux/CopyFileToUbuntu.ps1](../scripts/testing/linux/CopyFileToUbuntu.ps1)
+[platforms/linux/testing/CopyFileToUbuntu.ps1](../platforms/linux/testing/CopyFileToUbuntu.ps1)
 
 Copies any file from Windows to the Ubuntu VM Downloads folder.
 
 ```powershell
-./scripts/testing/linux/CopyFileToUbuntu.ps1 -SourceFile <string> [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
+./platforms/linux/testing/CopyFileToUbuntu.ps1 -SourceFile <string> [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1768,17 +1768,17 @@ Copies any file from Windows to the Ubuntu VM Downloads folder.
 **Example**
 
 ```powershell
-./scripts/testing/linux/CopyFileToUbuntu.ps1 -SourceFile './readme.md'
+./platforms/linux/testing/CopyFileToUbuntu.ps1 -SourceFile './readme.md'
 ```
 
 ### Ensure-UbuntuHyperVNetwork.ps1
 
-[scripts/testing/linux/Ensure-UbuntuHyperVNetwork.ps1](../scripts/testing/linux/Ensure-UbuntuHyperVNetwork.ps1)
+[platforms/linux/testing/Ensure-UbuntuHyperVNetwork.ps1](../platforms/linux/testing/Ensure-UbuntuHyperVNetwork.ps1)
 
 Creates or repairs the persistent host-side Hyper-V network used by the Ubuntu test VM.
 
 ```powershell
-./scripts/testing/linux/Ensure-UbuntuHyperVNetwork.ps1 [-VmName <string>] [-SwitchName <string>] [-AdapterName <string>] [-AdapterMacAddress <string>] [-HostAddress <string>] [-PrefixLength <int>] [-NatName <string>] [-LegacyNatName <string>] [-LegacyNatPrefix <string>]
+./platforms/linux/testing/Ensure-UbuntuHyperVNetwork.ps1 [-VmName <string>] [-SwitchName <string>] [-AdapterName <string>] [-AdapterMacAddress <string>] [-HostAddress <string>] [-PrefixLength <int>] [-NatName <string>] [-LegacyNatName <string>] [-LegacyNatPrefix <string>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1796,19 +1796,19 @@ Creates or repairs the persistent host-side Hyper-V network used by the Ubuntu t
 **Example**
 
 ```powershell
-./scripts/testing/linux/Ensure-UbuntuHyperVNetwork.ps1
+./platforms/linux/testing/Ensure-UbuntuHyperVNetwork.ps1
 ```
 
 ### Install-OtpHarborFlatpakOnUbuntuVm.ps1
 
-[scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1](../scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1)
+[platforms/linux/testing/Install-OtpHarborFlatpakOnUbuntuVm.ps1](../platforms/linux/testing/Install-OtpHarborFlatpakOnUbuntuVm.ps1)
 
 Copies, verifies, and installs an OTP Harbor local-validation Flatpak on the Ubuntu VM.
 
 Targets an Ubuntu VM over SSH. The host can also run PowerShell on Linux. On Windows, the default local build runs through WSL.
 
 ```powershell
-./scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1 [-BundlePath <string>] [-ExpectedSha256 <string>] [-ExpectedCommit <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
+./platforms/linux/testing/Install-OtpHarborFlatpakOnUbuntuVm.ps1 [-BundlePath <string>] [-ExpectedSha256 <string>] [-ExpectedCommit <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1824,12 +1824,12 @@ Targets an Ubuntu VM over SSH. The host can also run PowerShell on Linux. On Win
 **Example**
 
 ```powershell
-./scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1
+./platforms/linux/testing/Install-OtpHarborFlatpakOnUbuntuVm.ps1
 ```
 
 ### Invoke-HyperVCamera.ps1
 
-[scripts/testing/linux/Invoke-HyperVCamera.ps1](../scripts/testing/linux/Invoke-HyperVCamera.ps1)
+[platforms/linux/testing/Invoke-HyperVCamera.ps1](../platforms/linux/testing/Invoke-HyperVCamera.ps1)
 
 Streams a Windows webcam to the Ubuntu Hyper-V desktop for local camera testing.
 
@@ -1838,7 +1838,7 @@ Requires PowerShell 7.0 or later.
 Start the bridge in Windows PowerShell 7. The Ubuntu loopback setup is documented in [Desktop test commands](testing/DESKTOP_APP_TEST_COMMANDS.md#windows-webcam-in-ubuntu-camera).
 
 ```powershell
-./scripts/testing/linux/Invoke-HyperVCamera.ps1 [-Action <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-CameraName <string>] [-FfmpegExecutable <string>] [-Port <int>] [-SshPort <int>]
+./platforms/linux/testing/Invoke-HyperVCamera.ps1 [-Action <string>] [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-CameraName <string>] [-FfmpegExecutable <string>] [-Port <int>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1855,12 +1855,12 @@ Start the bridge in Windows PowerShell 7. The Ubuntu loopback setup is documente
 **Example**
 
 ```powershell
-./scripts/testing/linux/Invoke-HyperVCamera.ps1 -Action Start
+./platforms/linux/testing/Invoke-HyperVCamera.ps1 -Action Start
 ```
 
 ### New-OtpHarborLocalFlatpak.ps1
 
-[scripts/testing/linux/New-OtpHarborLocalFlatpak.ps1](../scripts/testing/linux/New-OtpHarborLocalFlatpak.ps1)
+[platforms/linux/testing/New-OtpHarborLocalFlatpak.ps1](../platforms/linux/testing/New-OtpHarborLocalFlatpak.ps1)
 
 Builds a local OTP Harbor Flatpak and prints its absolute file path.
 
@@ -1869,7 +1869,7 @@ Requires PowerShell 5.1 or later.
 Runs the [local Flatpak builder](../packaging/flatpak/README.md#local-validation) in WSL on Windows or directly on Linux. It prints the absolute path under `artifacts/flatpak` after verifying the bundle. Copy the file to the target Linux machine and install it with `flatpak install --user --or-update --bundle /path/to/bundle.flatpak`. Run it with `flatpak run --branch=local-validation io.github.legends.otp-harbor`. The target needs the matching architecture and the Freedesktop runtime, which it can download from Flathub when needed.
 
 ```powershell
-./scripts/testing/linux/New-OtpHarborLocalFlatpak.ps1 [-WslDistribution <string>] [-Offline] [-Rebuild] [-Tag <string>] [-SystemAuthentication] [-PassThru]
+./platforms/linux/testing/New-OtpHarborLocalFlatpak.ps1 [-WslDistribution <string>] [-Offline] [-Rebuild] [-Tag <string>] [-SystemAuthentication] [-PassThru]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1884,19 +1884,19 @@ Runs the [local Flatpak builder](../packaging/flatpak/README.md#local-validation
 **Example**
 
 ```powershell
-./scripts/testing/linux/New-OtpHarborLocalFlatpak.ps1
+./platforms/linux/testing/New-OtpHarborLocalFlatpak.ps1
 ```
 
 ### Start-DeployedAvaloniaLinuxVm.ps1
 
-[scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1](../scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1)
+[platforms/linux/testing/Start-DeployedAvaloniaLinuxVm.ps1](../platforms/linux/testing/Start-DeployedAvaloniaLinuxVm.ps1)
 
 Opens the Avalonia desktop app previously deployed to the Ubuntu VM.
 
 Opens the deployed build in the signed-in desktop session. To deploy a fresh build, use Sync-Restore-Run-AvaloniaLinuxVm.ps1.
 
 ```powershell
-./scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
+./platforms/linux/testing/Start-DeployedAvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmUser <string>] [-SshIdentityFile <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1911,12 +1911,12 @@ Opens the deployed build in the signed-in desktop session. To deploy a fresh bui
 **Example**
 
 ```powershell
-./scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1
+./platforms/linux/testing/Start-DeployedAvaloniaLinuxVm.ps1
 ```
 
 ### Sync-Restore-Run-AvaloniaLinuxVm.ps1
 
-[scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1](../scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1)
+[platforms/linux/testing/Sync-Restore-Run-AvaloniaLinuxVm.ps1](../platforms/linux/testing/Sync-Restore-Run-AvaloniaLinuxVm.ps1)
 
 Synchronizes the Windows working tree into an Ubuntu VM-local directory, restores it, and starts the Avalonia desktop application in the VM's active desktop session.
 
@@ -1950,7 +1950,7 @@ cd /mnt/otp-harbor &&
 The PowerShell sync script's `-MountedRepository` option copies the mounted checkout into `-VmRepository` before building and launching it.
 
 ```powershell
-./scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmName <string>] [-VmUser <string>] [-PreferredNetworkAdapter <string>] [-SshIdentityFile <string>] [-GitExecutable <string>] [-LocalRepository <string>] [-MountedRepository <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
+./platforms/linux/testing/Sync-Restore-Run-AvaloniaLinuxVm.ps1 [-VmHost <string>] [-VmName <string>] [-VmUser <string>] [-PreferredNetworkAdapter <string>] [-SshIdentityFile <string>] [-GitExecutable <string>] [-LocalRepository <string>] [-MountedRepository <string>] [-VmRepository <string>] [-Configuration <string>] [-SshPort <int>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -1970,7 +1970,7 @@ The PowerShell sync script's `-MountedRepository` option copies the mounted chec
 **Example**
 
 ```powershell
-./scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1
+./platforms/linux/testing/Sync-Restore-Run-AvaloniaLinuxVm.ps1
 ```
 
 ### Test-LinuxVmSourceArchive.ps1
@@ -2858,22 +2858,6 @@ Defines shared helpers for content-verified build reuse and output validation.
 . ./scripts/shared/Build.Common.ps1
 ```
 
-### Testing.Common.ps1
-
-[scripts/testing/shared/Testing.Common.ps1](../scripts/testing/shared/Testing.Common.ps1)
-
-Defines shared helpers for locating the checkout, resolving testing-script paths, and creating filtered Linux VM source archives.
-
-```powershell
-. ./scripts/testing/shared/Testing.Common.ps1
-```
-
-**Example**
-
-```powershell
-. ./scripts/testing/shared/Testing.Common.ps1
-```
-
 ### Measure-M3Target.ps1
 
 [scripts/validation/Measure-M3Target.ps1](../scripts/validation/Measure-M3Target.ps1)
@@ -3170,4 +3154,20 @@ Requires PowerShell 7.0 or later.
 
 ```powershell
 ./scripts/validation/Update-NuGetLockProfiles.ps1
+```
+
+### Testing.Common.ps1
+
+[testing/scripts/Testing.Common.ps1](../testing/scripts/Testing.Common.ps1)
+
+Defines shared helpers for locating the checkout, resolving testing-script paths, and creating filtered Linux VM source archives.
+
+```powershell
+. ./testing/scripts/Testing.Common.ps1
+```
+
+**Example**
+
+```powershell
+. ./testing/scripts/Testing.Common.ps1
 ```

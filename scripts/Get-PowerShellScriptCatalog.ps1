@@ -26,11 +26,11 @@ $platforms = @('Android', 'Linux', 'Windows', 'Windows → Linux', 'Linux → Wi
 
 function Get-ScriptPlatform([string]$Path) {
     switch -Regex ($Path) {
-        '^scripts/(?:dev|testing|release)/android/|(?:^|/)[^/]*(?:Android|FDroid)[^/]*\.ps1$' { 'Android'; return }
-        '^scripts/(?:dev|testing|release)/linux/' { 'Linux'; return }
-        '^scripts/(?:dev|testing|release)/windows/|(?:^|/)[^/]*(?:Windows|MicrosoftStore|StoreReleaseArtifact|SignPath)[^/]*\.ps1$' { 'Windows'; return }
-        '^scripts/(?:dev|testing|release)/macos/' { 'macOS'; return }
-        '^scripts/(?:dev|testing|release)/ios/' { 'iOS'; return }
+        '^(?:platforms/|scripts/(?:dev|testing|release)/)android/|(?:^|/)[^/]*(?:Android|FDroid)[^/]*\.ps1$' { 'Android'; return }
+        '^(?:platforms/|scripts/(?:dev|testing|release)/)linux/' { 'Linux'; return }
+        '^(?:platforms/|scripts/(?:dev|testing|release)/)windows/|(?:^|/)[^/]*(?:Windows|MicrosoftStore|StoreReleaseArtifact|SignPath)[^/]*\.ps1$' { 'Windows'; return }
+        '^(?:platforms/|scripts/(?:dev|testing|release)/)macos/' { 'macOS'; return }
+        '^(?:platforms/|scripts/(?:dev|testing|release)/)ios/' { 'iOS'; return }
         default { 'Shared' }
     }
 }
@@ -114,6 +114,7 @@ if (Test-Path -LiteralPath (Join-Path $root '.git')) {
         Get-ChildItem -LiteralPath $root -File -Filter '*.ps1'
         Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter '*.ps1' -Recurse
         Get-ChildItem -LiteralPath (Join-Path $root 'platforms') -File -Filter '*.ps1' -Recurse
+        Get-ChildItem -LiteralPath (Join-Path $root 'testing') -File -Filter '*.ps1' -Recurse
     ) | ForEach-Object { [IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/') }
 }
 [Array]::Sort($paths, [StringComparer]::Ordinal)
@@ -201,13 +202,13 @@ $markdown = @(
         'Enter the mounted repository and run the current source.'
         ''
         '```bash'
-        'cd /mnt/e/Repos/OTP-Harbor && bash scripts/testing/linux/run-avalonia-wsl.sh'
+        'cd /mnt/e/Repos/OTP-Harbor && bash platforms/linux/testing/run-avalonia-wsl.sh'
         '```'
         ''
         'From the same directory, run the current source at 100% scale using the local NuGet feed.'
         ''
         '```bash'
-        'AVALONIA_GLOBAL_SCALE_FACTOR=1 bash scripts/testing/linux/run-avalonia-wsl.sh --offline'
+        'AVALONIA_GLOBAL_SCALE_FACTOR=1 bash platforms/linux/testing/run-avalonia-wsl.sh --offline'
         '```'
         ''
     }

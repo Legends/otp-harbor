@@ -15,7 +15,7 @@ function Read-RequiredFile([string]$RelativePath) {
 
 $project = Read-RequiredFile "src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj"
 $manifest = Read-RequiredFile "src\ui\OtpHarbor.UI.Avalonia.Android\Properties\AndroidManifest.xml"
-$installer = Read-RequiredFile "scripts/testing/android\Install-AndroidDevelopmentBuild.ps1"
+$installer = Read-RequiredFile "platforms/android/testing\Install-AndroidDevelopmentBuild.ps1"
 $workflow = Read-RequiredFile ".github\workflows\ci.yml"
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-desktop-package.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
@@ -50,7 +50,7 @@ if ($null -ne $sdkPolicy.PSObject.Properties['workloadVersion']) {
 if ([regex]::Matches($workflow, '(?m)^\s*dotnet workload install android --version \$androidToolchain\.workload\s*$').Count -ne 2) {
     throw 'Both Android build and production release jobs must install the workload pinned in scripts/shared/toolchain.json.'
 }
-foreach ($buildHelper in @($releasePackager, (Read-RequiredFile 'scripts/testing/android/Build-AndroidAotExperiment.ps1'))) {
+foreach ($buildHelper in @($releasePackager, (Read-RequiredFile 'platforms/android/testing/Build-AndroidAotExperiment.ps1'))) {
     if (-not $buildHelper.Contains('scripts/validation/Test-AndroidToolchain.ps1', [StringComparison]::Ordinal)) {
         throw 'Local Android release and runtime comparison builds must validate the pinned toolchain.'
     }
@@ -145,7 +145,7 @@ foreach ($requiredInstallerControl in @(
 }
 
 $runtimeIdentifierResolver = Join-Path $repositoryRoot `
-    'scripts/testing/android\Get-AndroidRuntimeIdentifier.ps1'
+    'platforms/android/testing\Get-AndroidRuntimeIdentifier.ps1'
 foreach ($case in @(
     @{ Abi = 'arm64-v8a'; RuntimeIdentifier = 'android-arm64' },
     @{ Abi = 'x86_64'; RuntimeIdentifier = 'android-x64' })) {

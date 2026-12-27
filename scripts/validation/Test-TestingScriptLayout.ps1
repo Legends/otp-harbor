@@ -3,9 +3,9 @@ param()
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '../testing/shared/Testing.Common.ps1')
+. (Join-Path $PSScriptRoot '../../testing/scripts/Testing.Common.ps1')
 $repositoryRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
-$scriptsRoot = @('scripts', 'platforms') | ForEach-Object { Join-Path $repositoryRoot $_ }
+$scriptsRoot = @('scripts', 'platforms', 'testing') | ForEach-Object { Join-Path $repositoryRoot $_ }
 
 # Parse and resolve references without running installers, device commands or vault operations.
 $scriptCount = 0
@@ -38,16 +38,16 @@ foreach ($script in Get-ChildItem -LiteralPath $scriptsRoot -Filter '*.ps1' -Fil
 }
 
 $referenceCount = 0
-foreach ($relativeDirectory in @('scripts', 'platforms', 'docs', '.github', 'artifacts/marketing', 'tests/OtpHarbor.Tests/Fixtures')) {
+foreach ($relativeDirectory in @('scripts', 'platforms', 'testing', 'docs', '.github', 'artifacts/marketing', 'tests/OtpHarbor.Tests/Fixtures')) {
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $repositoryRoot $relativeDirectory) -File -Recurse |
              Where-Object Extension -In '.ps1', '.sh', '.md', '.yml', '.yaml') {
         $content = [IO.File]::ReadAllText($file.FullName)
         # Policy tests deliberately refer to absent retired scripts; keep their
         # existing testing-reference checks and validate their execution separately.
         $referencePattern = if ($file.DirectoryName -eq (Join-Path $repositoryRoot 'scripts/validation')) {
-            'scripts[\\/]+testing[\\/]+[A-Za-z0-9_./\\-]+\.(?:ps1|sh|md|json|2fas|csv|txt)\b'
+            '(?:platforms[\\/]+[a-z]+[\\/]+testing|testing[\\/]+(?:scripts|fixtures))[\\/]+[A-Za-z0-9_./\\-]+\.(?:ps1|sh|md|json|2fas|csv|txt)\b'
         } else {
-            '(?:platforms[\\/]+[A-Za-z0-9_./\\-]+[\\/]+|scripts[\\/]+)[A-Za-z0-9_./\\-]+\.(?:ps1|py|sh|md|json|2fas|csv|txt)\b'
+            '(?:platforms[\\/]+[A-Za-z0-9_./\\-]+[\\/]+|testing[\\/]+(?:scripts|fixtures)[\\/]+|scripts[\\/]+)[A-Za-z0-9_./\\-]+\.(?:ps1|py|sh|md|json|2fas|csv|txt)\b'
         }
         foreach ($match in [regex]::Matches($content, $referencePattern)) {
             $relative = $match.Value -replace '[\\/]+', '/'
@@ -69,7 +69,7 @@ foreach ($legacyPath in @('Android/Install-AndroidReleasePhone.ps1', 'Windows/St
 
 # A source archive without .git, extra nesting and spaces must also resolve correctly.
 $temporaryRoot = Join-Path ([IO.Path]::GetTempPath()) ('otp-testing-layout-' + [guid]::NewGuid().ToString('N'))
-$nested = Join-Path $temporaryRoot 'source archive/scripts/testing/android/nested'
+$nested = Join-Path $temporaryRoot 'source archive/platforms/android/testing/nested'
 $archiveRoot = Join-Path $temporaryRoot 'source archive'
 try {
     [IO.Directory]::CreateDirectory($nested) | Out-Null

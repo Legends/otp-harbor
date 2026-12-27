@@ -247,9 +247,9 @@ an owner attestation rather than a mathematical generation proof.
 | F040 | U030 | `artifacts/marketing/demo-data/otp-harbor-demo-accounts.json:197` | `c72ba6270d91` / R06 | First | Verified test fixture / E02 | Exact fixture fingerprint |
 | F041 | U031 | `artifacts/marketing/demo-data/otp-harbor-demo-accounts.json:205` | `c72ba6270d91` / R06 | First | Verified test fixture / E02 | Exact fixture fingerprint |
 | F042 | U002 | `readme.md:15` | `60607037c1c1` / R03 | F002 | Owner-attested synthetic TOTP example / E06,E07 | Exact owner-attested fixture fingerprint |
-| F043 | U032 | `scripts/testing/fixtures/mixed-account-older.json:13` | `c72ba6270d91` / R06 | First | Verified test fixture / E04 | Exact fixture fingerprint |
-| F044 | U033 | `scripts/testing/fixtures/mixed-account-older.json:21` | `c72ba6270d91` / R06 | First | Verified test fixture / E04 | Exact fixture fingerprint |
-| F045 | U033 | `scripts/testing/fixtures/release-twofas.2fas:5` | `c72ba6270d91` / R06 | F044 | Verified test fixture / E04 | Exact fixture fingerprint |
+| F043 | U032 | `testing/fixtures/mixed-account-older.json:13` | `c72ba6270d91` / R06 | First | Verified test fixture / E04 | Exact fixture fingerprint |
+| F044 | U033 | `testing/fixtures/mixed-account-older.json:21` | `c72ba6270d91` / R06 | First | Verified test fixture / E04 | Exact fixture fingerprint |
+| F045 | U033 | `testing/fixtures/release-twofas.2fas:5` | `c72ba6270d91` / R06 | F044 | Verified test fixture / E04 | Exact fixture fingerprint |
 | F046 | U001 | `scripts/validation/Test-PublicWebsite.ps1:29` | `23837c18eb58` / R01 | F001 | Authorized public IndexNow protocol key / E05 | Exact authorized protocol fingerprint |
 
 ## Detection commits and affected refs

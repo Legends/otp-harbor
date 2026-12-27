@@ -136,7 +136,7 @@ verification are unchanged. Ordinary development builds retain Mono unless
 NativeAOT is selected.
 
 For the isolated NativeAOT candidate, use
-`scripts/testing/android/Build-AndroidAotExperiment.ps1` and the validation steps
+`platforms/android/testing/Build-AndroidAotExperiment.ps1` and the validation steps
 in [Android NativeAOT validation](../performance/ANDROID_NATIVEAOT.md). That test
 identity has its own vault and never replaces production. The Release Phone
 helper below continues to test the ordinary Mono build.
@@ -144,7 +144,7 @@ helper below continues to test the ordinary Mono build.
 For local ARM64 Release testing on the connected physical USB phone, run:
 
 ```powershell
-./scripts/testing/android/Install-AndroidReleasePhone.ps1
+./platforms/android/testing/Install-AndroidReleasePhone.ps1
 ```
 
 The installer builds **current source** as the isolated
@@ -176,7 +176,7 @@ be checked against the installed APK's build date.
 Installer behavior can be checked without real build tools or a device:
 
 ```powershell
-./scripts/testing/android/Test-AndroidReleaseInstaller.ps1
+./platforms/android/testing/Test-AndroidReleaseInstaller.ps1
 ```
 
 After installing a candidate, verify that it survives startup. A successful
@@ -186,7 +186,7 @@ it does not prove that the managed runtime initialized successfully.
 Keep the device unlocked and its screen on, then run:
 
 ```powershell
-./scripts/testing/android/Test-AndroidAppLaunch.ps1 `
+./platforms/android/testing/Test-AndroidAppLaunch.ps1 `
   -Device '<adb-device-serial>' `
   -PackageName 'io.github.legends.otpharbor' `
   -LaunchCount 3 -ObservationSeconds 20

@@ -40,8 +40,8 @@ be caused by the verifier converting the vault first.
 From the repository, using PowerShell 7 and the .NET 10 SDK:
 
 ```powershell
-pwsh -File .\scripts/testing/windows\Test-StoreUpgradeTestKit.ps1
-pwsh -File .\scripts/testing/windows\Prepare-StoreUpgradeTestKit.ps1
+pwsh -File .\platforms/windows/testing\Test-StoreUpgradeTestKit.ps1
+pwsh -File .\platforms/windows/testing\Prepare-StoreUpgradeTestKit.ps1
 ```
 
 Preparation prints the new directory under `artifacts/windows/testing/store-v2-v3-...`.

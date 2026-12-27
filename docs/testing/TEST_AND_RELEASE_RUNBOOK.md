@@ -61,17 +61,17 @@ Use this command only for a release with no manual upload or existing Store subm
 On the Windows build host, build and install Debug onto the phone found by the wireless ADB helper. To choose another phone, pass its IPv4 address and port from the Wireless debugging screen with `-Device`.
 
 ```powershell
-./scripts/testing/android/Install-AndroidDevelopmentBuild.ps1
+./platforms/android/testing/Install-AndroidDevelopmentBuild.ps1
 ```
 
 For a Release build, build and verify the isolated ARM64 test APK, or run the second command to install and cold-launch it on the connected physical phone. Each command reuses eligible build outputs.
 
 ```powershell
-./scripts/testing/android/Install-AndroidReleasePhone.ps1 -BuildOnly
-./scripts/testing/android/Install-AndroidReleasePhone.ps1 -TestStartup
+./platforms/android/testing/Install-AndroidReleasePhone.ps1 -BuildOnly
+./platforms/android/testing/Install-AndroidReleasePhone.ps1 -TestStartup
 ```
 
-The APK is written under `artifacts/android/testing/release-phone`. This helper exercises Mono Release and uses the `.releasetest` application ID. [Test-AndroidReleaseInstaller.ps1](../../scripts/testing/android/Test-AndroidReleaseInstaller.ps1) checks installer logic with synthetic APKs. For an isolated NativeAOT check, use [Build-AndroidAotExperiment.ps1](../../scripts/testing/android/Build-AndroidAotExperiment.ps1) and the [NativeAOT device guide](../performance/ANDROID_NATIVEAOT.md). Use the retained production-signed APK for an in-place production upgrade test. [Android signing and device checks](../release/ANDROID.md#verify-startup-on-a-device)
+The APK is written under `artifacts/android/testing/release-phone`. This helper exercises Mono Release and uses the `.releasetest` application ID. [Test-AndroidReleaseInstaller.ps1](../../platforms/android/testing/Test-AndroidReleaseInstaller.ps1) checks installer logic with synthetic APKs. For an isolated NativeAOT check, use [Build-AndroidAotExperiment.ps1](../../platforms/android/testing/Build-AndroidAotExperiment.ps1) and the [NativeAOT device guide](../performance/ANDROID_NATIVEAOT.md). Use the retained production-signed APK for an in-place production upgrade test. [Android signing and device checks](../release/ANDROID.md#verify-startup-on-a-device)
 
 ## Native Linux desktop
 
@@ -94,14 +94,14 @@ if ($LASTEXITCODE -ne 0) { throw 'Linux publish failed.' }
 ./scripts/release/linux/Package-AvaloniaLinux.ps1 -PublishDirectory $publish -OutputDirectory $packages -ReleaseVersion $version -DisableUpdates
 ```
 
-For a Flatpak build from current source, use [New-OtpHarborLocalFlatpak.sh](../../scripts/testing/linux/New-OtpHarborLocalFlatpak.sh). [Flatpak prerequisites, installation, and smoke tests](../../packaging/flatpak/README.md#local-validation)
+For a Flatpak build from current source, use [New-OtpHarborLocalFlatpak.sh](../../platforms/linux/testing/New-OtpHarborLocalFlatpak.sh). [Flatpak prerequisites, installation, and smoke tests](../../packaging/flatpak/README.md#local-validation)
 
 ## WSL2 and WSLg
 
 In the Ubuntu WSL terminal, open the checkout and launch the current Debug desktop build through WSLg. Use your actual mount path if it differs.
 
 ```bash
-cd /mnt/e/Repos/OTP-Harbor && bash scripts/testing/linux/run-avalonia-wsl.sh
+cd /mnt/e/Repos/OTP-Harbor && bash platforms/linux/testing/run-avalonia-wsl.sh
 ```
 
 Use the [WSL Flatpak instructions](../../scripts/README.md#wsl) to build, install, or reopen the `local-validation` Flatpak in WSL. Use WSLg for fast UI checks and the Ubuntu VM or a native Linux desktop for login-session, keyring, and PolicyKit acceptance.
@@ -112,20 +112,20 @@ Run from the Windows host while the Ubuntu VM is running and the desktop user is
 
 ```powershell
 # Sync the current working tree, build, and launch the native Release app.
-./scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1 -Configuration Release
+./platforms/linux/testing/Sync-Restore-Run-AvaloniaLinuxVm.ps1 -Configuration Release
 
 # Launch the already deployed build without syncing or building.
-./scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1 -Configuration Release
+./platforms/linux/testing/Start-DeployedAvaloniaLinuxVm.ps1 -Configuration Release
 
 # Build or reuse the local Flatpak and install it on the Ubuntu VM.
-./scripts/testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1
+./platforms/linux/testing/Install-OtpHarborFlatpakOnUbuntuVm.ps1
 ```
 
 The native launchers use the signed-in desktop user's systemd service manager. For a single-instance regression check, leave the first native launch running and invoke the sync-and-run script from a second PowerShell terminal. The running app should receive activation and remain the only instance. [VM setup, SSH options, and webcam bridge](DESKTOP_APP_TEST_COMMANDS.md#ubuntu-hyper-v-vm--full-linux-desktop-test)
 
 ## antiX or Debian
 
-On an x64 test machine, put a matching `otp-harbor_*_amd64.deb` beside [Install-OtpHarborDeb.ps1](../../scripts/testing/linux/Install-OtpHarborDeb.ps1). Use the `.deb` from a local Linux package build for a diagnostic check, or the published `.deb` and its release integrity evidence for shipped-package acceptance. From the directory containing both files, run with PowerShell 7.2 or later.
+On an x64 test machine, put a matching `otp-harbor_*_amd64.deb` beside [Install-OtpHarborDeb.ps1](../../platforms/linux/testing/Install-OtpHarborDeb.ps1). Use the `.deb` from a local Linux package build for a diagnostic check, or the published `.deb` and its release integrity evidence for shipped-package acceptance. From the directory containing both files, run with PowerShell 7.2 or later.
 
 ```bash
 pwsh -File ./Install-OtpHarborDeb.ps1 -FileName 'otp-harbor_3.0.13_amd64.deb' && otp-harbor

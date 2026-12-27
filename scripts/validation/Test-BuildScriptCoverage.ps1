@@ -7,15 +7,15 @@ $entryPoints = @{
     'scripts/release/android/New-AndroidRelease.ps1' = 'Invoke-OtpHarborCachedBuild'
     'scripts/release/windows/New-MicrosoftStoreMsix.ps1' = 'Invoke-OtpHarborCachedBuild'
     'scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'scripts/testing/android/Build-AndroidAotExperiment.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'scripts/testing/android/Install-AndroidReleasePhone.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'scripts/testing/android/Install-AndroidDevelopmentBuild.ps1' = 'Get-OtpHarborBuildFingerprint'
-    'scripts/testing/android/Copy-AuthenticatorImportTestKitToAndroid.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'scripts/testing/windows/Prepare-StoreUpgradeTestKit.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'scripts/testing/windows/Test-StoreUpgradeTestKit.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'platforms/android/testing/Build-AndroidAotExperiment.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'platforms/android/testing/Install-AndroidReleasePhone.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'platforms/android/testing/Install-AndroidDevelopmentBuild.ps1' = 'Get-OtpHarborBuildFingerprint'
+    'platforms/android/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'platforms/windows/testing/Prepare-StoreUpgradeTestKit.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'platforms/windows/testing/Test-StoreUpgradeTestKit.ps1' = 'Invoke-OtpHarborCachedBuild'
     'scripts/marketing/Prepare-DemoData.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'scripts/testing/linux/run-avalonia-wsl.sh' = 'otp_harbor_build_for_run'
-    'scripts/testing/linux/Sync-Restore-Run-AvaloniaLinuxVm.ps1' = 'otp_harbor_cached_build'
+    'platforms/linux/testing/run-avalonia-wsl.sh' = 'otp_harbor_build_for_run'
+    'platforms/linux/testing/Sync-Restore-Run-AvaloniaLinuxVm.ps1' = 'otp_harbor_cached_build'
 }
 foreach ($entry in $entryPoints.GetEnumerator()) {
     $text = Get-Content -LiteralPath (Join-Path $repositoryRoot $entry.Key) -Raw
@@ -25,7 +25,7 @@ foreach ($entry in $entryPoints.GetEnumerator()) {
     }
 }
 foreach ($source in Get-OtpHarborBuildFiles $repositoryRoot | Where-Object {
-    ($_.DirectoryName -eq $repositoryRoot -or $_.FullName.StartsWith((Join-Path $repositoryRoot 'scripts'), [StringComparison]::OrdinalIgnoreCase)) -and
+    ($_.DirectoryName -eq $repositoryRoot -or $_.FullName -match '[\\/](scripts|platforms|testing)[\\/]') -and
     $_.Extension -in '.ps1', '.sh', '.py', '.cmd', '.bat'
 }) {
     $relativePath = $source.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/')

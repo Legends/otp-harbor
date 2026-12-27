@@ -31,7 +31,7 @@ updated recipe/toolchain hashes.
 | NuGet packages and native libraries | Blocked | Review [the tagged dependency inventory](NUGET_DEPENDENCIES.json): 137 package/version pairs across seven Android solution projects. Source correspondence and an accepted acquisition/build strategy are still required. SDK/workload packs are outside this inventory. |
 | Buildserver recipe | Unverified | Clean Linux build with the specified SDK/workload, Java 21, SDK dependencies and locked restore. Confirm the unsigned APK filename, manifest identity/version and scanner result. |
 | Automatic updates | Disabled | The Android version is injected by CI. Default tag scanning cannot infer CI-injected release versions from the csproj; do not enable the pasted `Version`/`Tags` example without a tested extraction strategy for the existing version-code formula. |
-| Signing | Decided | F-Droid-managed signing, as documented in [the channel policy](../../../docs/android/FDROID_SIGNING_AND_UPDATES.md). Cross-signature installation requires encrypted-backup migration. |
+| Signing | Decided | F-Droid-managed signing, as documented in [the channel policy](../../../../../docs/android/FDROID_SIGNING_AND_UPDATES.md). Cross-signature installation requires encrypted-backup migration. |
 | Listing and images | Existing baseline | Use all four locales under `fastlane/metadata/android` at the chosen tag. The draft omits top-level Summary/Description fields so they do not override upstream translations. Review screenshots and release changelog before submission. |
 
 The recipe intentionally has no `Binaries`, upstream signing-key allowlist,
@@ -110,4 +110,4 @@ Authoritative references reviewed on 2026-11-22:
 - [Build metadata reference](https://f-droid.org/docs/Build_Metadata_Reference/)
 - [Official category configuration](https://gitlab.com/fdroid/fdroiddata/-/raw/master/config/categories.yml)
 - [Microsoft .NET 10 SDK release metadata](https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json)
-- [Repository readiness evidence](../../../docs/android/FDROID_READINESS.md)
+- [Repository readiness evidence](../../../../../docs/android/FDROID_READINESS.md)

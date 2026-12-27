@@ -16,19 +16,21 @@ scripts/
   dev/windows/            local Windows publish/run
   marketing/              capture, provenance, generation, local website preview
   release/
-    android/              APK versioning/signing, F-Droid repository
+    android/              APK versioning and signing
     linux/                Linux packaging
     macos/                macOS packaging
     windows/              MSIX/MSI/setup, Store metadata, installer resources
     shared/               appcasts, integrity manifests, policy, release summaries
   security/               security validation entry points
-  testing/
-    android/              device installation and synthetic installer tests
-    linux/                WSL launch, local Flatpak builds, Linux VM setup and sync
-    windows/              Store migration, desktop fixtures and previews
-    shared/               repository/path discovery helpers
-    fixtures/             reviewed synthetic fixtures and generators
   validation/             deterministic repository/packaging/localization checks
+platforms/
+  android/testing/        device installation and synthetic installer tests
+  android/distribution/fdroid/  repository configuration and signing scripts
+  linux/testing/          WSL launch, local Flatpak builds, Linux VM setup and sync
+  windows/testing/        Store migration, desktop fixtures and previews
+testing/
+  scripts/                repository and test path discovery
+  fixtures/               synthetic fixtures and generators
 ```
 
 Add platform-specific scripts to the relevant task or platform folder. iOS has no
@@ -38,8 +40,8 @@ current host.
 
 ```powershell
 ./scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1
-./scripts/testing/android/Install-AndroidReleasePhone.ps1 -BuildOnly
-./scripts/testing/android/Test-AndroidReleaseInstaller.ps1
+./platforms/android/testing/Install-AndroidReleasePhone.ps1 -BuildOnly
+./platforms/android/testing/Test-AndroidReleaseInstaller.ps1
 ./scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.4
 ./scripts/validation/Test-TestingScriptLayout.ps1
 python -m unittest discover -s scripts/validation -p 'test_*.py'
@@ -65,7 +67,7 @@ cd /mnt/e/Repos/OTP-Harbor
 
 ### 1. Build, install, and run the local Flatpak
 
-The [Flatpak builder](testing/linux/New-OtpHarborLocalFlatpak.sh) builds or
+The [Flatpak builder](../platforms/linux/testing/New-OtpHarborLocalFlatpak.sh) builds or
 reuses the bundle from the working tree. It automatically includes new,
 non-ignored application source files and resources. It saves the bundle under
 `artifacts/flatpak`. Set up the SDK and runtime from the
@@ -74,7 +76,7 @@ The install uses the existing runtime and launches the `local-validation`
 branch after the install succeeds.
 
 ```bash
-metadata=$(bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh) &&
+metadata=$(bash platforms/linux/testing/New-OtpHarborLocalFlatpak.sh) &&
   bundle=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$metadata") &&
   flatpak install --user --or-update --no-deps --no-related --bundle "artifacts/flatpak/$bundle" &&
   flatpak run --branch=local-validation io.github.legends.otp-harbor
@@ -88,7 +90,7 @@ flatpak run --branch=local-validation io.github.legends.otp-harbor
 
 ### 2. Run the current source
 
-The [WSL launcher](testing/linux/run-avalonia-wsl.sh) builds or reuses a
+The [WSL launcher](../platforms/linux/testing/run-avalonia-wsl.sh) builds or reuses a
 desktop Debug build and opens it through WSLg. It uses the SDK pinned by
 `global.json` and checks `DOTNET_ROOT`, `~/.dotnet`, and the local OTP Harbor
 Flatpak SDK setup when the SDK on `PATH` cannot satisfy the pin.
@@ -99,14 +101,14 @@ requires an existing installation.
 To start or reopen the app from the current source, run this from the checkout.
 
 ```bash
-bash scripts/testing/linux/run-avalonia-wsl.sh
+bash platforms/linux/testing/run-avalonia-wsl.sh
 ```
 
 To run at 100% scale with offline restore, use a local feed with the required
 `.nupkg` files and run this from the checkout.
 
 ```bash
-AVALONIA_GLOBAL_SCALE_FACTOR=1 bash scripts/testing/linux/run-avalonia-wsl.sh --offline
+AVALONIA_GLOBAL_SCALE_FACTOR=1 bash platforms/linux/testing/run-avalonia-wsl.sh --offline
 ```
 
 The default offline feed is `${XDG_CACHE_HOME:-$HOME/.cache}/otp-harbor/wsl-nuget-feed`.
@@ -114,5 +116,5 @@ Set `OTP_HARBOR_WSL_NUGET_FEED` to use a different local feed.
 Offline restore uses cached certificate revocation data and skips the live
 vulnerability audit for this local run. [NuGet revocation checks](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3028).
 
-Use the [Ubuntu VM installer](testing/linux/Install-OtpHarborFlatpakOnUbuntuVm.ps1)
+Use the [Ubuntu VM installer](../platforms/linux/testing/Install-OtpHarborFlatpakOnUbuntuVm.ps1)
 for an Ubuntu VM reached over SSH.

@@ -91,21 +91,21 @@ jobs:
 
       - name: Install NativeAOT compiler
         shell: pwsh
-        run: ./scripts/testing/android/Install-AndroidNativeAotToolchain.ps1
+        run: ./platforms/android/testing/Install-AndroidNativeAotToolchain.ps1
 
       - name: Validate NativeAOT JSON and runtime payload controls
         shell: pwsh
         run: |
-          dotnet run --project scripts/testing/android/NativeAotCompatibilitySmoke -c Release
+          dotnet run --project platforms/android/testing/NativeAotCompatibilitySmoke -c Release
           ./scripts/validation/Test-AndroidRuntimePayload.ps1
 
       - name: Build universal NativeAOT Release test package
         shell: pwsh
-        run: ./scripts/testing/android/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT -Architecture universal -NdkDirectory $env:ANDROID_NDK_HOME
+        run: ./platforms/android/testing/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT -Architecture universal -NdkDirectory $env:ANDROID_NDK_HOME
 
       - name: Audit the runtime used by the NativeAOT validation APK
         shell: pwsh
-        run: python scripts/validation/dotnet_runtime_policy.py --android-assets artifacts/android/testing/aot/NativeAOT/universal/build/src/ui/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
+        run: python scripts/validation/dotnet_runtime_policy.py --android-assets artifacts/android/testing/aot/NativeAOT/universal/build/OtpHarbor.UI.Avalonia.Android/obj/project.assets.json
 
       - name: Retain explicitly test-signed validation package
         if: inputs.validation_only && inputs.release_scope != 'desktop'

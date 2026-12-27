@@ -16,7 +16,7 @@ be used for real accounts.
 Generate the fixture with:
 
 ```powershell
-.\scripts/testing/windows\Generate-ProminentPlatformAccountFixture.ps1
+.\platforms/windows/testing\Generate-ProminentPlatformAccountFixture.ps1
 ```
 
 This Tranco-based fixture intentionally uses ranked domains and is therefore
@@ -25,7 +25,7 @@ accounts whose issuers are guaranteed to resolve against a particular imported
 OTP Harbor icon pack, run:
 
 ```powershell
-.\scripts/testing/windows\Generate-BrandAccountFixture.ps1 `
+.\platforms/windows/testing\Generate-BrandAccountFixture.ps1 `
   -IconPackPath C:\path\to\otp-harbor-icons.otphicons `
   -Count 600
 ```

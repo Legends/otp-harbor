@@ -146,7 +146,7 @@ It validates Git and the pinned .NET SDK, checks `origin/master`, permits only a
 
 ### Android device testing
 
-Use [`scripts/testing/android/Install-AndroidDevelopmentBuild.ps1`](../scripts/testing/android/Install-AndroidDevelopmentBuild.ps1) to build only when inputs changed, select the connected device ABI, install the isolated `.debug` application with `adb install -r`, preserve app data, and relaunch it. See [Android foundation](android/FOUNDATION.md) for platform architecture and [Android release and signing](release/ANDROID.md) for production packaging.
+Use [`platforms/android/testing/Install-AndroidDevelopmentBuild.ps1`](../platforms/android/testing/Install-AndroidDevelopmentBuild.ps1) to build only when inputs changed, select the connected device ABI, install the isolated `.debug` application with `adb install -r`, preserve app data, and relaunch it. See [Android foundation](android/FOUNDATION.md) for platform architecture and [Android release and signing](release/ANDROID.md) for production packaging.
 
 ### Linux testing
 

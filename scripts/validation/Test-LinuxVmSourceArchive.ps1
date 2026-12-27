@@ -7,7 +7,7 @@ param()
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '../testing/shared/Testing.Common.ps1')
+. (Join-Path $PSScriptRoot '../../testing/scripts/Testing.Common.ps1')
 
 $git = (Get-Command git -CommandType Application | Select-Object -First 1).Source
 $tar = (Get-Command tar -CommandType Application | Select-Object -First 1).Source

@@ -105,7 +105,7 @@ jobs:
 
       - name: Install NativeAOT compiler
         shell: pwsh
-        run: ./scripts/testing/android/Install-AndroidNativeAotToolchain.ps1
+        run: ./platforms/android/testing/Install-AndroidNativeAotToolchain.ps1
 
       - name: Materialize protected signing inputs
         shell: pwsh

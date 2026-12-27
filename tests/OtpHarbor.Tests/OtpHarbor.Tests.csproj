@@ -43,9 +43,9 @@
     <Using Include="Xunit" />
     <Compile Include="$(OtpHarborRepositoryRoot)src\ui\OtpHarbor.UI.Avalonia.Android\NativeTextSizing.cs"
              Link="Fixtures\Android\NativeTextSizing.cs" />
-    <Compile Include="$(OtpHarborRepositoryRoot)scripts/testing/windows\StoreUpgradeVerifier\UpgradeVerifier.cs"
+    <Compile Include="$(OtpHarborRepositoryRoot)platforms/windows/testing\StoreUpgradeVerifier\UpgradeVerifier.cs"
              Link="Fixtures\StoreUpgrade\UpgradeVerifier.cs" />
-    <Compile Include="$(OtpHarborRepositoryRoot)scripts/testing/windows\StoreUpgradeVerifier\SyntheticV2Vault.cs"
+    <Compile Include="$(OtpHarborRepositoryRoot)platforms/windows/testing\StoreUpgradeVerifier\SyntheticV2Vault.cs"
              Link="Fixtures\StoreUpgrade\SyntheticV2Vault.cs" />
   </ItemGroup>
 

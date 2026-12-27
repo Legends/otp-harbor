@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD -- global.json Directory.Build.props Directory.Packages.props \
-            packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'scripts/testing/linux/*Flatpak*.sh' \
+            packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'platforms/linux/testing/*Flatpak*.sh' \
             src/ui/OtpHarbor.UI.Avalonia.Desktop src/platforms/OtpHarbor.Platform.Linux src/components/OtpHarbor.Camera.OpenCv)
           if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
           # Use the policy from the base so this PR cannot change how it is classified.
@@ -112,8 +112,8 @@ jobs:
       - name: Build and verify the ARM64 bundle
         shell: bash
         run: |
-          result=$(bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh)
+          result=$(bash platforms/linux/testing/New-OtpHarborLocalFlatpak.sh)
           bundle=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$result")
-          bash scripts/testing/linux/Test-OtpHarborFlatpakBundle.sh "artifacts/flatpak/$bundle"
+          bash platforms/linux/testing/Test-OtpHarborFlatpakBundle.sh "artifacts/flatpak/$bundle"
           flatpak install --user --noninteractive --no-deps --no-related --bundle "artifacts/flatpak/$bundle"
-          dbus-run-session -- bash scripts/testing/linux/Test-OtpHarborFlatpakSession.sh
+          dbus-run-session -- bash platforms/linux/testing/Test-OtpHarborFlatpakSession.sh
