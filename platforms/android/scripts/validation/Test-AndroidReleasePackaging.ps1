@@ -55,6 +55,13 @@ foreach ($buildHelper in @($releasePackager, (Read-RequiredFile 'platforms/andro
         throw 'Local Android release and runtime comparison builds must validate the pinned toolchain.'
     }
 }
+foreach ($manifestOwner in @($project,
+        (Read-RequiredFile 'platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1'),
+        (Read-RequiredFile 'platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1'))) {
+    if (-not $manifestOwner.Contains('<AndroidManifest>$([MSBuild]::MakeRelative(''$(MSBuildProjectDirectory)''', [StringComparison]::Ordinal)) {
+        throw 'Diagnostic Android manifests must be relative to the project directory for the Android SDK.'
+    }
+}
 if ($workflow.Contains('dotnet workload install android --skip-manifest-update', [StringComparison]::Ordinal)) {
     throw 'Android CI must install the pinned workload set instead of reusing runner manifests.'
 }

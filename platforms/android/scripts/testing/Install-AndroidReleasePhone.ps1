@@ -129,7 +129,7 @@ try {
     <BaseOutputPath>__BIN__</BaseOutputPath>
     <BaseIntermediateOutputPath>__OBJ__</BaseIntermediateOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
-    <AndroidManifest>$(OtpHarborRepositoryRoot)platforms/android/scripts/testing/AndroidReleaseTestManifest.xml</AndroidManifest>
+    <AndroidManifest>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)', '$(OtpHarborRepositoryRoot)platforms/android/scripts/testing/AndroidReleaseTestManifest.xml'))</AndroidManifest>
     <DefineConstants>$(DefineConstants);OTP_HARBOR_RELEASE_TEST</DefineConstants>
   </PropertyGroup>
 </Project>

@@ -179,9 +179,8 @@ Installer behavior can be checked without real build tools or a device:
 ./platforms/android/scripts/testing/Test-AndroidReleaseInstaller.ps1
 ```
 
-After installing a candidate, verify that it survives startup. A successful
-`adb install` or `am start -W` result confirms installation or a launch request;
-it does not prove that the managed runtime initialized successfully.
+After installing a candidate, verify that it survives startup. Check the app
+process and resumed activity to establish that the managed runtime initialized.
 
 Keep the device unlocked and its screen on, then run:
 
@@ -192,12 +191,12 @@ Keep the device unlocked and its screen on, then run:
   -LaunchCount 3 -ObservationSeconds 20
 ```
 
-Supply `-AdbPath` if platform-tools is not on `PATH`. The check force-stops only
-the named app between launches, verifies that its process does not exit or
-restart, and requires the launcher activity to remain resumed. It does not clear
-app data, read vault files, or capture account contents. Finish any pending app
-work before running it. Visual interaction, unlock, import and backup checks
-remain necessary after this startup check passes.
+Supply `-AdbPath` if platform-tools is absent from `PATH`. The check force-stops
+the named app between launches and waits up to 30 seconds for its launcher
+activity to resume. It observes the original process for the requested period
+and verifies that the launcher is still resumed at the end. Finish any pending
+work before running the check. Follow it with visual interaction, unlock, import
+and backup checks.
 
 Use a separate application ID and development signing key for local Release
 experiments so they do not replace a production or Debug installation. The

@@ -35,7 +35,7 @@
     <ApplicationId>$(AndroidProductionApplicationId).nativeaotprobe</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>0.1.0-nativeaot</ApplicationDisplayVersion>
-    <AndroidManifest>$(OtpHarborRepositoryRoot)platforms/android/scripts/testing/native-aot/AndroidNativeAotTestManifest.xml</AndroidManifest>
+    <AndroidManifest>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)', '$(OtpHarborRepositoryRoot)platforms/android/scripts/testing/native-aot/AndroidNativeAotTestManifest.xml'))</AndroidManifest>
   </PropertyGroup>
 
   <Target Name="RejectProductionNativeAotExperiment" BeforeTargets="PrepareForBuild"

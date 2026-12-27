@@ -3,12 +3,11 @@
 .SYNOPSIS
 Checks that an Android app survives repeated process-cold launches.
 .DESCRIPTION
-Force-stops only the specified package, launches its normal launcher activity,
-and verifies that the same process remains alive and its activity is resumed.
-A successful am start request alone is insufficient: native runtime failures can
-occur after Android accepts the request. No app data is cleared, no vault is
-read, and no screenshots or account contents are collected. Close any unfinished
-work in the app before running this check.
+Force-stops only the specified package, starts its launcher activity, and waits
+up to 30 seconds for the activity to resume. Verifies that the original process
+stays alive for the observation period and the activity remains resumed. No app
+data is cleared, no vault is read, and no screenshots or account contents are
+collected. Close any unfinished work in the app before running this check.
 .EXAMPLE
 .\Test-AndroidAppLaunch.ps1 -Device emulator-5554 -PackageName io.github.legends.otpharbor.debug
 #>
@@ -56,37 +55,63 @@ function Invoke-LaunchAdb {
     return $output
 }
 
+function Get-LaunchProcessId {
+    $output = @(& $AdbPath -s $Device shell pidof $PackageName 2>$null)
+    $processId = ($output -join ' ').Trim()
+    if ($LASTEXITCODE -eq 0 -and $processId -cmatch '^\d+$') { return $processId }
+}
+
+function Test-LauncherActivityResumed {
+    $activities = Invoke-LaunchAdb -Arguments @('shell', 'dumpsys', 'activity', 'activities')
+    return [bool]($activities -match $resumedPattern)
+}
+
 $resolved = Invoke-LaunchAdb -Arguments @('shell', 'cmd', 'package', 'resolve-activity', '--brief', $PackageName)
 $component = @($resolved | ForEach-Object { $_.ToString().Trim() } |
     Where-Object { $_ -match '^[A-Za-z0-9_.$]+/[A-Za-z0-9_.$]+$' } | Select-Object -Last 1)
 if ($component.Count -ne 1 -or -not $component[0].StartsWith($PackageName + '/', [StringComparison]::Ordinal)) {
     throw 'No launcher activity resolved for the requested package.'
 }
+$resumedPattern = '(?:mResumedActivity|topResumedActivity)[:=].*\s' + [regex]::Escape($component[0]) + '(?:\s|\})'
 
 foreach ($launchIndex in 1..$LaunchCount) {
-    $launch = Invoke-LaunchAdb -Arguments @('shell', 'am', 'start', '-W', '-S', '-n', $component[0])
-    if (-not ($launch -match '^Status:\s+ok\s*$')) {
+    Invoke-LaunchAdb -Arguments @('shell', 'am', 'force-stop', $PackageName) | Out-Null
+    $launch = Invoke-LaunchAdb -Arguments @('shell', 'am', 'start', '-n', $component[0])
+    if ($launch -match '^\s*(?:Error\b|Exception\b)') {
         throw "Launch $launchIndex was not accepted by Android."
     }
 
     $initialProcess = $null
+    $resumed = $false
+    $startup = [Diagnostics.Stopwatch]::StartNew()
+    while ($startup.Elapsed.TotalSeconds -lt 30) {
+        $processId = Get-LaunchProcessId
+        if ($null -ne $initialProcess -and $processId -cne $initialProcess) {
+            throw "Launch $launchIndex failed: app process exited or restarted before the activity resumed."
+        }
+        if ($processId) {
+            $initialProcess = $processId
+            if (Test-LauncherActivityResumed) {
+                $resumed = $true
+                break
+            }
+        }
+        Start-Sleep -Seconds 1
+    }
+    if (-not $resumed) { throw "Launch $launchIndex failed: launcher activity did not resume within 30 seconds." }
+
     foreach ($second in 1..$ObservationSeconds) {
-        $processOutput = @(& $AdbPath -s $Device shell pidof $PackageName 2>$null)
-        $processExit = $LASTEXITCODE
-        $processId = ($processOutput -join ' ').Trim()
-        if ($processExit -ne 0 -or $processId -notmatch '^\d+$') {
+        $processId = Get-LaunchProcessId
+        if (-not $processId) {
             throw "Launch $launchIndex failed: app process exited during startup observation."
         }
-        if ($null -eq $initialProcess) { $initialProcess = $processId }
         if ($processId -cne $initialProcess) {
             throw "Launch $launchIndex failed: app process restarted during startup observation."
         }
         Start-Sleep -Seconds 1
     }
 
-    $activities = Invoke-LaunchAdb -Arguments @('shell', 'dumpsys', 'activity', 'activities')
-    $resumedPattern = '(?:mResumedActivity|topResumedActivity)[:=].*\s' + [regex]::Escape($component[0]) + '(?:\s|\})'
-    if (-not ($activities -match $resumedPattern)) {
+    if ((Get-LaunchProcessId) -cne $initialProcess -or -not (Test-LauncherActivityResumed)) {
         throw "Launch $launchIndex failed: launcher activity is not resumed after startup."
     }
     Write-Output "PASS: launch $launchIndex/$LaunchCount remained alive for $ObservationSeconds seconds with its launcher activity resumed."

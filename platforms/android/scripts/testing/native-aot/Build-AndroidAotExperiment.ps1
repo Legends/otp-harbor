@@ -32,7 +32,7 @@ $aotProps = @'
     <BaseOutputPath>__OUTPUT__/build/$(MSBuildProjectName)/bin/</BaseOutputPath>
     <BaseIntermediateOutputPath>__OUTPUT__/build/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
-    <AndroidManifest>$(OtpHarborRepositoryRoot)platforms/android/scripts/testing/native-aot/AndroidNativeAotTestManifest.xml</AndroidManifest>
+    <AndroidManifest>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)', '$(OtpHarborRepositoryRoot)platforms/android/scripts/testing/native-aot/AndroidNativeAotTestManifest.xml'))</AndroidManifest>
   </PropertyGroup>
 </Project>
 '@
