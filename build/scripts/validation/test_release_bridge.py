@@ -12,7 +12,9 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-SHARED = Path("build/scripts/release")
+SCRIPTS = Path("build/scripts")
+SHARED = SCRIPTS / "release"
+STORE_VERSION = Path("platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1")
 UPDATE_URL = "https://github.com/Legends/otp-harbor/releases/latest/download/appcast-v3.xml"
 
 MOCK_GH = """#!/usr/bin/env python3
@@ -64,7 +66,9 @@ class BridgeTests(unittest.TestCase):
     def test_prepare_bridge_then_carry_legacy_feed_without_original_key(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            shutil.copytree(ROOT / "scripts/release", root / "scripts/release")
+            shutil.copytree(ROOT / SCRIPTS, root / SCRIPTS)
+            (root / STORE_VERSION.parent).mkdir(parents=True)
+            shutil.copyfile(ROOT / STORE_VERSION, root / STORE_VERSION)
             (root / "docs/release").mkdir(parents=True)
             (root / "bin").mkdir()
             mock = root / "bin/gh"
