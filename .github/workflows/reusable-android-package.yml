@@ -151,7 +151,7 @@ jobs:
           ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          ./scripts/release/android/New-AndroidRelease.ps1 `
+          ./platforms/android/release/scripts/New-AndroidRelease.ps1 `
             -ReleaseTag "${env:RELEASE_TAG}" `
             -OutputDirectory android-release-assets `
             -KeyStorePath $env:ANDROID_KEYSTORE_PATH `

@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference = 'Stop'
-$payloadValidator = Join-Path $PSScriptRoot '../release/android/Test-AndroidRuntimePayload.ps1'
+$payloadValidator = Join-Path $PSScriptRoot '../../platforms/android/release/scripts/Test-AndroidRuntimePayload.ps1'
 $payloadTempBase = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 $payloadTestRoot = Join-Path $payloadTempBase ('otp-harbor-aot-payload-test-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $payloadTestRoot | Out-Null

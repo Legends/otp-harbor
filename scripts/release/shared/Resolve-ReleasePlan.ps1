@@ -94,7 +94,7 @@ if ($plan.desktopVersion) {
     "store_version=$storeVersion" >> $env:GITHUB_OUTPUT
 }
 if ($plan.androidVersion) {
-    $android = & (Join-Path $PSScriptRoot '../android/Get-AndroidReleaseVersion.ps1') -ReleaseTag "android-v$($plan.androidVersion)" | ConvertFrom-Json
+    $android = & (Join-Path $PSScriptRoot '../../../platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1') -ReleaseTag "android-v$($plan.androidVersion)" | ConvertFrom-Json
     "android_code=$($android.versionCode)" >> $env:GITHUB_OUTPUT
 }
 $desktopTag = if ($plan.desktopVersion) { "v$($plan.desktopVersion)" } else { 'none' }

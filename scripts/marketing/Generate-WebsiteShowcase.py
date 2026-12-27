@@ -27,7 +27,7 @@ GITHUB_REPO = 'https://github.com/Legends/otp-harbor'
 ICON = REPO / 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
 BACKGROUNDS = {
     'desktop': REPO / 'platforms/windows/distribution/microsoft-store/assets/source/store-marketing-screenshot-background.png',
-    'android': REPO / 'packaging/android/marketing/source/android-marketing-background.png',
+    'android': REPO / 'platforms/android/marketing/source/android-marketing-background.png',
 }
 ORDER = {
     'desktop': {

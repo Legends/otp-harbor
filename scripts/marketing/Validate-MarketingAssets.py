@@ -91,7 +91,7 @@ source_hashes.update(
     for culture in windows_store_campaign.CAPTIONS
     for name in windows_store_campaign.SCREEN_NAMES
 )
-android_background=ROOT.parents[1]/'packaging/android/marketing/source/android-marketing-background.png'
+android_background=ROOT.parents[1]/'platforms/android/marketing/source/android-marketing-background.png'
 source_hashes.add(hashlib.sha256(android_background.read_bytes()).hexdigest())
 onboarding_root=ROOT.parents[1]/'src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding'
 onboarding_art={

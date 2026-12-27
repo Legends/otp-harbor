@@ -34,7 +34,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../../.."))
+$repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../../../.."))
 . (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
 $projectPath = Join-Path $repositoryRoot "src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj"
 

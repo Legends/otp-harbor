@@ -16,7 +16,7 @@ on:
       - 'scripts/validation/gallery-browser-requirements.txt'
       - 'platforms/windows/distribution/microsoft-store/screenshots/**'
       - 'platforms/windows/distribution/microsoft-store/metadata/public-version.json'
-      - 'packaging/android/marketing/en-US/**'
+      - 'platforms/android/marketing/en-US/**'
       - 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png'
       - 'src/ui/OtpHarbor.UI.Avalonia.Desktop/appsettings.json'
       - 'scripts/release/shared/Select-PublishedUpdateFeed.ps1'
@@ -101,7 +101,7 @@ jobs:
           cp site/android/guide/index.html artifacts/website/android/guide/index.html
           cp site/1b6f7ab9795743588fa8e24157ad1541.txt artifacts/website/
           cp artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png artifacts/website/assets/otp-harbor-totp-authenticator-windows.png
-          cp packaging/android/marketing/en-US/*.png artifacts/website/assets/android/
+          cp platforms/android/marketing/en-US/*.png artifacts/website/assets/android/
           cp src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png artifacts/website/assets/app-icon.png
           if [ -f artifacts/marketing/website/gallery.json ] && \
              python3 -c 'import json; from pathlib import Path; m=json.loads(Path("artifacts/marketing/manifest.json").read_text()); raise SystemExit(0 if m.get("publicationStatus")=="approved for website publication" else 1)'; then

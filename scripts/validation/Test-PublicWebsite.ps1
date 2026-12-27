@@ -49,12 +49,12 @@ $androidCampaignFiles = @(
     '08-light-backup-restore.png'
 )
 foreach ($file in $androidCampaignFiles) {
-    Read-RequiredFile "packaging/android/marketing/en-US/$file" | Out-Null
+    Read-RequiredFile "platforms/android/marketing/en-US/$file" | Out-Null
     if (-not $compactAndroidIndex.Contains("../assets/android/$file", [StringComparison]::Ordinal)) {
         throw "The Android product page does not reference campaign asset $file."
     }
 }
-if (-not $pagesWorkflow.Contains('cp packaging/android/marketing/en-US/*.png artifacts/website/assets/android/', [StringComparison]::Ordinal)) {
+if (-not $pagesWorkflow.Contains('cp platforms/android/marketing/en-US/*.png artifacts/website/assets/android/', [StringComparison]::Ordinal)) {
     throw 'The Android campaign assets are not included in the Pages artifact.'
 }
 if (-not $compactIndex.Contains('id="showcase"', [StringComparison]::Ordinal) -or

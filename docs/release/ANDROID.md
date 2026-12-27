@@ -97,7 +97,7 @@ fails closed unless exactly one signer fingerprint is present.
 ## Versioning
 
 The visible Android version matches its `android-v` tag without that prefix. Android's integer
-`versionCode` is mapped deterministically by `scripts/release/android/Get-AndroidReleaseVersion.ps1`:
+`versionCode` is mapped deterministically by `platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1`:
 
 ```text
 major * 10,000,000 + minor * 100,000 + patch * 100 + 99

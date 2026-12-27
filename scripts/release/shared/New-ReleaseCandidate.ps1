@@ -50,7 +50,7 @@ if ($plan.desktopVersion) {
     $arguments += @('--store-version', $storeVersion)
 }
 if ($plan.androidVersion -and $plan.productionEligible) {
-    $android = & (Join-Path $PSScriptRoot '../android/Get-AndroidReleaseVersion.ps1') -ReleaseTag "android-v$($plan.androidVersion)" | ConvertFrom-Json
+    $android = & (Join-Path $PSScriptRoot '../../../platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1') -ReleaseTag "android-v$($plan.androidVersion)" | ConvertFrom-Json
     $arguments += @('--android-code', [string]$android.versionCode, '--certificate', $env:ANDROID_SIGNING_CERTIFICATE_SHA256)
 }
 & python (Join-Path $PSScriptRoot 'release_candidate.py') @arguments

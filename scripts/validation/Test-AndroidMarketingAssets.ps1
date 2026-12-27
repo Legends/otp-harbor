@@ -57,15 +57,15 @@ $websiteFiles = @(
     '08-light-backup-restore.png'
 )
 foreach ($file in $websiteFiles) {
-    $info = Get-PngInfo "packaging/android/marketing/en-US/$file"
+    $info = Get-PngInfo "platforms/android/marketing/en-US/$file"
     if ($info.Width -ne 1920 -or $info.Height -ne 1080 -or $info.BitDepth -ne 8 -or $info.ColorType -ne 2) {
         throw "Website campaign asset must be an opaque 24-bit 1920x1080 PNG: $file"
     }
     Assert-CanonicalMirror `
         "artifacts/marketing/store/android/website-campaign/en-US/$file" `
-        "packaging/android/marketing/en-US/$file"
+        "platforms/android/marketing/en-US/$file"
 }
-$actualWebsiteFiles = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'packaging/android/marketing/en-US') -File |
+$actualWebsiteFiles = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'platforms/android/marketing/en-US') -File |
     Select-Object -ExpandProperty Name | Sort-Object)
 if (Compare-Object ($websiteFiles | Sort-Object) $actualWebsiteFiles) {
     throw 'The committed Android campaign contains stale or missing files.'
@@ -138,7 +138,7 @@ foreach ($locale in @('en-US', 'de-DE', 'fr-FR', 'es-ES')) {
 if (Test-Path -LiteralPath (Join-Path $repositoryRoot 'scripts/assets/New-AndroidMarketingImages.ps1')) {
     throw 'The obsolete v2 Android marketing generator must not be restored.'
 }
-$obsoleteCaptureRoot = Join-Path $repositoryRoot 'packaging/android/marketing/source/captures'
+$obsoleteCaptureRoot = Join-Path $repositoryRoot 'platforms/android/marketing/source/captures'
 if ((Test-Path -LiteralPath $obsoleteCaptureRoot) -and
     @(Get-ChildItem -LiteralPath $obsoleteCaptureRoot -Recurse -File).Count -ne 0) {
     throw 'Obsolete v2 Android marketing captures remain in the packaging source tree.'

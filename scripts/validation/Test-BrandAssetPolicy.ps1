@@ -252,7 +252,7 @@ if (Test-Path -LiteralPath $marketingManifestPath -PathType Leaf) {
         if (-not (Test-Path -LiteralPath $canonicalPath -PathType Leaf)) {
             throw "Canonical Android campaign asset is missing: $canonicalPath"
         }
-        $relativePath = 'packaging/android/marketing/en-US/' +
+        $relativePath = 'platforms/android/marketing/en-US/' +
             [IO.Path]::GetFileName([string]$entry.path)
         $hash = (Get-FileHash -LiteralPath $canonicalPath -Algorithm SHA256).Hash.ToLowerInvariant()
         if (-not $reviewedAssets.TryAdd($relativePath, $hash)) {

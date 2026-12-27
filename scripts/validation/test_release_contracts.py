@@ -95,13 +95,13 @@ class ScriptContractTests(unittest.TestCase):
     def test_existing_android_upgrade_mapping_is_monotonic_and_bounded(self):
         values = []
         for tag in ('android-v3.0.6', 'android-v3.0.7', 'android-v3.1.0'):
-            result = self.run_script('scripts/release/android/Get-AndroidReleaseVersion.ps1', '-ReleaseTag', tag)
+            result = self.run_script('platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1', '-ReleaseTag', tag)
             self.assertEqual(0, result.returncode, result.stderr)
             metadata = json.loads(result.stdout)
             self.assertEqual('io.github.legends.otpharbor', metadata['applicationId'])
             values.append(metadata['versionCode'])
         self.assertEqual([30000699, 30000799, 30100099], values)
-        self.assertNotEqual(0, self.run_script('scripts/release/android/Get-AndroidReleaseVersion.ps1', '-ReleaseTag', 'android-v210.0.0').returncode)
+        self.assertNotEqual(0, self.run_script('platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1', '-ReleaseTag', 'android-v210.0.0').returncode)
 
     def test_downloaded_archive_cannot_supply_verification_code(self):
         with tempfile.TemporaryDirectory() as directory:

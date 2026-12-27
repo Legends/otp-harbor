@@ -27,7 +27,7 @@ $orchestrator = Read-RequiredFile '.github/workflows/release.yml'
 $publisher = Read-RequiredFile 'scripts/release/shared/github_release.py'
 $androidWorkflow = Read-RequiredFile '.github/workflows/reusable-android-package.yml'
 $documentation = Read-RequiredFile "docs\release\ANDROID.md"
-$releasePackager = Read-RequiredFile "scripts/release/android/New-AndroidRelease.ps1"
+$releasePackager = Read-RequiredFile "platforms/android/release/scripts/New-AndroidRelease.ps1"
 $nativeLock = Read-RequiredFile 'src/ui/OtpHarbor.UI.Avalonia.Android/packages.nativeaot.lock.json' | ConvertFrom-Json
 $nativeCompiler = $nativeLock.dependencies.'net10.0-android36.0'.'Microsoft.DotNet.ILCompiler'
 if ($nativeCompiler.type -ne 'Direct' -or $nativeCompiler.resolved -cnotmatch '^10\.0\.[0-9]+$' -or [string]::IsNullOrWhiteSpace($nativeCompiler.contentHash)) {
@@ -67,7 +67,7 @@ foreach ($runtimeControl in @('-p:RuntimeIdentifier=', '-p:UseCurrentRuntimeIden
     }
 }
 $fingerprintParserPath = Join-Path $repositoryRoot `
-    "scripts/release/android/Get-AndroidSigningCertificateFingerprint.ps1"
+    "platforms/android/release/scripts/Get-AndroidSigningCertificateFingerprint.ps1"
 
 foreach ($required in @(
     '<AndroidProductionApplicationId>io.github.legends.otpharbor</AndroidProductionApplicationId>',
@@ -167,7 +167,7 @@ $versionCases = @(
     @{ Tag = "android-v2.0.17"; Code = 20001799L; Name = "2.0.17" },
     @{ Tag = "android-v2.1.0"; Code = 20100099L; Name = "2.1.0" })
 foreach ($case in $versionCases) {
-    $actual = & (Join-Path $repositoryRoot "scripts/release/android/Get-AndroidReleaseVersion.ps1") `
+    $actual = & (Join-Path $repositoryRoot "platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1") `
         -ReleaseTag $case.Tag | ConvertFrom-Json
     if ($actual.applicationId -cne "io.github.legends.otpharbor" -or
         [int64]$actual.versionCode -ne $case.Code -or
@@ -183,7 +183,7 @@ foreach ($invalidTag in @(
     "android-v2.0.0-rc1",
     "android-v210.0.0")) {
     try {
-        & (Join-Path $repositoryRoot "scripts/release/android/Get-AndroidReleaseVersion.ps1") `
+        & (Join-Path $repositoryRoot "platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1") `
             -ReleaseTag $invalidTag 2>$null | Out-Null
         throw "Android version mapping accepted invalid tag $invalidTag."
     }

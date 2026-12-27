@@ -87,7 +87,7 @@ finally { $env:PATH = $aotOriginalPath }
 $aotApk = Join-Path $aotOutput "publish/$aotPackage-Signed.apk"
 if (-not (Test-Path -LiteralPath $aotApk -PathType Leaf)) { throw 'The isolated signed APK is missing.' }
 $aotAbis = if ($Architecture -eq 'universal') { @('arm64-v8a', 'x86_64') } elseif ($Architecture -eq 'arm64') { @('arm64-v8a') } else { @('x86_64') }
-& (Join-Path $aotRoot 'scripts/release/android/Test-AndroidRuntimePayload.ps1') -ApkPath $aotApk -Runtime $Runtime -Architectures $aotAbis
+& (Join-Path $aotRoot 'platforms/android/release/scripts/Test-AndroidRuntimePayload.ps1') -ApkPath $aotApk -Runtime $Runtime -Architectures $aotAbis
 $aotArtifact = Join-Path $aotOutput "OTP-Harbor-AOT-Test-$Runtime.apk"
 Copy-Item -LiteralPath $aotApk -Destination $aotArtifact -Force
 Write-Output "$Runtime experiment APK: $aotArtifact"

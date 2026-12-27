@@ -10,7 +10,7 @@ WEBSITE_PREFIXES = (
 )
 MARKETING_ARTWORK_PREFIXES = (
     'fastlane/metadata/android/en-US/images/',
-    'packaging/android/marketing/',
+    'platforms/android/marketing/',
     'platforms/windows/distribution/microsoft-store/assets/source/',
     'platforms/windows/distribution/microsoft-store/screenshots/',
 )

@@ -2065,7 +2065,7 @@
       "theme": "dark",
       "sourcePath": "source/android/dark/account-list.png",
       "cleanedPath": "website/optimized/android/dark/account-list.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2097,7 +2097,7 @@
       "theme": "dark",
       "sourcePath": "source/android/dark/settings.png",
       "cleanedPath": "website/optimized/android/dark/settings.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2136,7 +2136,7 @@
       "theme": "dark",
       "sourcePath": "source/android/dark/scanner.png",
       "cleanedPath": "website/optimized/composites/android/dark/scanner-project-repo-qr.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2170,7 +2170,7 @@
       "theme": "dark",
       "sourcePath": "source/android/dark/settings.png",
       "cleanedPath": "website/optimized/android/dark/settings.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2201,7 +2201,7 @@
       "theme": "light",
       "sourcePath": "source/android/light/account-list.png",
       "cleanedPath": "website/optimized/android/light/account-list.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2233,7 +2233,7 @@
       "theme": "light",
       "sourcePath": "source/android/light/settings.png",
       "cleanedPath": "website/optimized/android/light/settings.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2272,7 +2272,7 @@
       "theme": "light",
       "sourcePath": "source/android/light/scanner.png",
       "cleanedPath": "website/optimized/composites/android/light/scanner-project-repo-qr.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2306,7 +2306,7 @@
       "theme": "light",
       "sourcePath": "source/android/light/settings.png",
       "cleanedPath": "website/optimized/android/light/settings.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2529,7 +2529,7 @@
       "theme": "dark",
       "sourcePath": "source/android/dark/account-list.png",
       "cleanedPath": "website/optimized/android/dark/account-list.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2577,7 +2577,7 @@
       "theme": "dark",
       "sourcePath": "source/android/dark/settings.png",
       "cleanedPath": "website/optimized/android/dark/settings.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2632,7 +2632,7 @@
       "theme": "dark",
       "sourcePath": "source/android/dark/scanner.png",
       "cleanedPath": "website/optimized/composites/android/dark/scanner-project-repo-qr.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2682,7 +2682,7 @@
       "theme": "dark",
       "sourcePath": "source/android/dark/settings.png",
       "cleanedPath": "website/optimized/android/dark/settings.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2729,7 +2729,7 @@
       "theme": "light",
       "sourcePath": "source/android/light/account-list.png",
       "cleanedPath": "website/optimized/android/light/account-list.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2777,7 +2777,7 @@
       "theme": "light",
       "sourcePath": "source/android/light/settings.png",
       "cleanedPath": "website/optimized/android/light/settings.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2832,7 +2832,7 @@
       "theme": "light",
       "sourcePath": "source/android/light/scanner.png",
       "cleanedPath": "website/optimized/composites/android/light/scanner-project-repo-qr.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,
@@ -2882,7 +2882,7 @@
       "theme": "light",
       "sourcePath": "source/android/light/settings.png",
       "cleanedPath": "website/optimized/android/light/settings.png",
-      "backgroundPath": "packaging/android/marketing/source/android-marketing-background.png",
+      "backgroundPath": "platforms/android/marketing/source/android-marketing-background.png",
       "sourceCrop": [
         0,
         100,

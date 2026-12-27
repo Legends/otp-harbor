@@ -3,7 +3,7 @@
 Synchronizes reviewed v3 Android marketing derivatives into the committed submission trees.
 
 .DESCRIPTION
-Copies the manifest-backed v3 campaign into packaging/android/marketing and the Play/Fastlane
+Copies the manifest-backed v3 campaign into platforms/android/marketing and the Play/Fastlane
 assets into fastlane/metadata. Stale v2 images are removed and every copy is hash-verified.
 #>
 [CmdletBinding()]
@@ -75,7 +75,7 @@ $phoneFiles = @(
 
 Sync-AssetSet `
     -SourceDirectory (Join-Path $canonicalRoot 'website-campaign/en-US') `
-    -DestinationDirectory (Join-Path $repositoryRoot 'packaging/android/marketing/en-US') `
+    -DestinationDirectory (Join-Path $repositoryRoot 'platforms/android/marketing/en-US') `
     -ExpectedFiles $websiteFiles
 Sync-AssetSet `
     -SourceDirectory (Join-Path $canonicalRoot 'phone-screenshots') `

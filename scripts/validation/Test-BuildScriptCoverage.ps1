@@ -4,7 +4,7 @@ $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 . (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
 $entryPoints = @{
     'Start-OTP-Harbor.ps1' = 'Invoke-OtpHarborCachedBuild'
-    'scripts/release/android/New-AndroidRelease.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'platforms/android/release/scripts/New-AndroidRelease.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/android/testing/Build-AndroidAotExperiment.ps1' = 'Invoke-OtpHarborCachedBuild'

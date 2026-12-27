@@ -57,7 +57,7 @@ def assemble(target):
     shutil.copy2(ROOT / 'artifacts/marketing/website/gallery.json', assets / 'marketing/gallery.json')
     shutil.copy2(ROOT / 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png', assets / 'app-icon.png')
     shutil.copy2(ROOT / 'artifacts/marketing/store/windows/promotional/en-US/01-light-dark.png', assets / 'otp-harbor-totp-authenticator-windows.png')
-    for image in (ROOT / 'packaging/android/marketing/en-US').glob('*.png'):
+    for image in (ROOT / 'platforms/android/marketing/en-US').glob('*.png'):
         shutil.copy2(image, assets / 'android' / image.name)
     spec = importlib.util.spec_from_file_location('prepare_gallery', ROOT / 'scripts/marketing/Prepare-PublicGallery.py')
     module = importlib.util.module_from_spec(spec)

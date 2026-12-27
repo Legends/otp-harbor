@@ -205,7 +205,7 @@ reviewed and composited. Generated or recolored UI must not be substituted for t
 
 ## Android website marketing campaign
 
-`packaging/android/marketing/source/android-marketing-background.png` was generated on 2026-09-12
+`platforms/android/marketing/source/android-marketing-background.png` was generated on 2026-09-12
 with OpenAI's built-in image-generation tool without an input image. It is a background-only source
 for authentic Android screenshots and contains no app UI, text, logo, device, QR code, user data, or
 third-party artwork.
@@ -215,7 +215,7 @@ Final generation prompt:
 > Use case: ads-marketing. Asset type: reusable 16:9 website campaign backdrop for OTP Harbor Android. Create an original premium futuristic cybersecurity background suitable for compositing authentic Android phone screenshots and editable HTML-generated marketing copy later. Use a deep navy abstract digital space with restrained cyan and violet flowing light ribbons, subtle encrypted-data particles, and a softly illuminated dimensional stage. Keep a dark calm copy-safe area across the left 42 percent and a brighter cyan-violet halo and product stage across the right 58 percent, with generous safe margins and no important details at the edges. The mood should be a calm, high-trust security product. Background only: no text, letters, numbers, logos, brands, icons, shields, locks, fingerprints, QR codes, app UI, devices, phones, monitors, people, watermarks, or borders.
 
 The v3 capture plan and synthetic-data policy are documented in
-[`packaging/android/marketing/README.md`](../../packaging/android/marketing/README.md). Reviewed
+[`platforms/android/marketing/README.md`](../../platforms/android/marketing/README.md). Reviewed
 Dark and Light captures live under `artifacts/marketing/source/android`; the v3 marketing manifest
 records their hashes, purposes, crops, and every generated derivative. The deterministic marketing
 pipeline creates eight 1920×1080 website campaign images, six 1080×1920 Play/Fastlane phone
@@ -226,7 +226,7 @@ The account-list, settings, and scanner visuals preserve genuine app pixels. The
 campaign is explicitly recorded as a marketing promotion using a genuine settings capture and the
 project-owned `move-accounts.png` onboarding illustration; it must not be represented as a literal
 application screen. The labeled scanner demonstration QR points only to the OTP Harbor GitHub
-repository. The retired v2 capture set under `packaging/android/marketing/source/captures` is not a
+repository. The retired v2 capture set under `platforms/android/marketing/source/captures` is not a
 source of v3 publication assets.
 
 ## Microsoft Store screenshots
@@ -277,7 +277,7 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock-light.png` | `a538031256f03d9f343aeb71178394a665325214e3763f107c0e50ce6aa65632` |
 | `src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock.png` | `cf4c42dcd2c8183512d9dfe9411200f88a263172c5905de740b84c89d0c42bad` |
 | `packaging/marketing/source/theme-showcase-background-draft.png` | `affcf38996d604a03b09c9be994f55c4cba017bb4631c1ba6ffdd0ff4f190740` |
-| `packaging/android/marketing/source/android-marketing-background.png` | `282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383` |
+| `platforms/android/marketing/source/android-marketing-background.png` | `282b99c342a4713b830cd905035eb579f81c05a5b92914b50adf8151d6cd7383` |
 | `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png` | `66748954507b3f9f9cff87dc23c97134c1d7d029e8275de179b9f3872f2d12b4` |
 | `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-128.png` | `26fe7fe9a91c7f2e939c7d794cbade4d1e22090ef3c40a59b8ae9ffb3c9aaf88` |
 | `src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app.ico` | `7a71a423982499c438177e3b58126f003c3ece9a66cb2b91c07dc50a812ab81e` |

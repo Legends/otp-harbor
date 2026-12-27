@@ -13,7 +13,7 @@ if ($Family -eq 'desktop') {
 }
 else {
     $metadata = Get-Content "$directory/android-release.json" -Raw | ConvertFrom-Json
-    $android = & (Join-Path $PSScriptRoot '../android/Get-AndroidReleaseVersion.ps1') -ReleaseTag "android-v$number" | ConvertFrom-Json
+    $android = & (Join-Path $PSScriptRoot '../../../platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1') -ReleaseTag "android-v$number" | ConvertFrom-Json
     $package = Join-Path $directory $metadata.fileName
     $tools = Get-ChildItem (Join-Path $env:ANDROID_HOME 'build-tools') -Directory |
         Where-Object { (Test-Path (Join-Path $_.FullName 'apksigner.bat')) -and (Test-Path (Join-Path $_.FullName 'aapt.exe')) } |
@@ -21,7 +21,7 @@ else {
     if ($null -eq $tools) { throw 'Official Android signature/manifest verification tools are missing.' }
     $signature = & (Join-Path $tools.FullName 'apksigner.bat') verify --verbose --print-certs-pem $package 2>&1
     if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
-    $fingerprint = & (Join-Path $PSScriptRoot '../android/Get-AndroidSigningCertificateFingerprint.ps1') -VerificationOutput $signature
+    $fingerprint = & (Join-Path $PSScriptRoot '../../../platforms/android/release/scripts/Get-AndroidSigningCertificateFingerprint.ps1') -VerificationOutput $signature
     if ($fingerprint -ine $metadata.certificateSha256) { throw 'APK signing identity differs from the verified candidate.' }
     $badging = & (Join-Path $tools.FullName 'aapt.exe') dump badging $package
     if ($LASTEXITCODE -ne 0 -or ($badging -match '^application-debuggable')) { throw 'Invalid or debuggable production APK.' }
@@ -30,5 +30,5 @@ else {
         $identity[0] -notmatch "versionCode='$($android.versionCode)'" -or $identity[0] -notmatch "versionName='$([regex]::Escape($number))'") {
         throw 'APK manifest identity/version does not match the candidate.'
     }
-    & (Join-Path $PSScriptRoot '../android/Test-AndroidRuntimePayload.ps1') -ApkPath $package -Runtime NativeAOT
+    & (Join-Path $PSScriptRoot '../../../platforms/android/release/scripts/Test-AndroidRuntimePayload.ps1') -ApkPath $package -Runtime NativeAOT
 }

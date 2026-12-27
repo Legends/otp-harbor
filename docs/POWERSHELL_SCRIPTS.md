@@ -241,6 +241,102 @@ Use the protected signing directory from the F-Droid initialization step and an 
 ./platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1 -SigningDirectory "$env:LOCALAPPDATA/OTP-Harbor/fdroid-repository-signing"
 ```
 
+### Get-AndroidReleaseVersion.ps1
+
+[platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1](../platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1)
+
+Maps an OTP Harbor release tag to Android versionName and monotonic versionCode values.
+
+```powershell
+./platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1 -ReleaseTag <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-ReleaseTag` | `string` | Yes | None declared |  |
+
+**Example**
+
+```powershell
+./platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1 -ReleaseTag android-v3.0.13
+```
+
+### Get-AndroidSigningCertificateFingerprint.ps1
+
+[platforms/android/release/scripts/Get-AndroidSigningCertificateFingerprint.ps1](../platforms/android/release/scripts/Get-AndroidSigningCertificateFingerprint.ps1)
+
+Extracts the single APK signing-certificate SHA-256 fingerprint from apksigner PEM output.
+
+```powershell
+./platforms/android/release/scripts/Get-AndroidSigningCertificateFingerprint.ps1 -VerificationOutput <string[]>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-VerificationOutput` | `string[]` | Yes | None declared |  |
+
+**Example**
+
+Use the saved output of `apksigner verify --print-certs` for the APK.
+
+```powershell
+./platforms/android/release/scripts/Get-AndroidSigningCertificateFingerprint.ps1 -VerificationOutput (Get-Content 'artifacts/android/apksigner-verify.txt')
+```
+
+### New-AndroidRelease.ps1
+
+[platforms/android/release/scripts/New-AndroidRelease.ps1](../platforms/android/release/scripts/New-AndroidRelease.ps1)
+
+Builds and verifies the production-signed OTP Harbor APK for direct distribution.
+
+Requires PowerShell 7.0 or later.
+
+```powershell
+./platforms/android/release/scripts/New-AndroidRelease.ps1 -ReleaseTag <string> -OutputDirectory <string> -KeyStorePath <string> -KeyAlias <string> -StorePasswordFile <string> -KeyPasswordFile <string> [-ExpectedCertificateSha256 <string>] [-UseNativeAot] [-NdkDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-ReleaseTag` | `string` | Yes | None declared |  |
+| `-OutputDirectory` | `string` | Yes | None declared |  |
+| `-KeyStorePath` | `string` | Yes | None declared |  |
+| `-KeyAlias` | `string` | Yes | None declared |  |
+| `-StorePasswordFile` | `string` | Yes | None declared |  |
+| `-KeyPasswordFile` | `string` | Yes | None declared |  |
+| `-ExpectedCertificateSha256` | `string` | No | None declared |  |
+| `-UseNativeAot` | `switch` | No | `$false` |  |
+| `-NdkDirectory` | `string` | No | None declared |  |
+
+**Example**
+
+Set the environment variables to the authorized Android signing inputs. The password-file variables contain file paths.
+
+```powershell
+./platforms/android/release/scripts/New-AndroidRelease.ps1 -ReleaseTag android-v3.0.13 -OutputDirectory 'artifacts/android/release-example' -KeyStorePath $env:OTP_ANDROID_KEYSTORE -KeyAlias $env:OTP_ANDROID_KEY_ALIAS -StorePasswordFile $env:OTP_ANDROID_STORE_PASSWORD_FILE -KeyPasswordFile $env:OTP_ANDROID_KEY_PASSWORD_FILE
+```
+
+### Test-AndroidRuntimePayload.ps1
+
+[platforms/android/release/scripts/Test-AndroidRuntimePayload.ps1](../platforms/android/release/scripts/Test-AndroidRuntimePayload.ps1)
+
+Validates runtime libraries, ELF architectures, NativeAOT localization and the Java bootstrap class.
+
+```powershell
+./platforms/android/release/scripts/Test-AndroidRuntimePayload.ps1 -ApkPath <string> -Runtime <string> [-Architectures <string[]>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-ApkPath` | `string` | Yes | None declared |  |
+| `-Runtime` | `string` | Yes | None declared | Allowed values `'Mono'`, `'NativeAOT'` |
+| `-Architectures` | `string[]` | No | `@('arm64-v8a', 'x86_64')` | Allowed values `'arm64-v8a'`, `'x86_64'` |
+
+**Example**
+
+```powershell
+./platforms/android/release/scripts/Test-AndroidRuntimePayload.ps1 -ApkPath 'artifacts/android/OTP-Harbor-android.apk' -Runtime NativeAOT
+```
+
 ### Build-AndroidAotExperiment.ps1
 
 [platforms/android/testing/Build-AndroidAotExperiment.ps1](../platforms/android/testing/Build-AndroidAotExperiment.ps1)
@@ -675,102 +771,6 @@ Synchronizes reviewed v3 Android marketing derivatives into the committed submis
 
 ```powershell
 ./scripts/marketing/Sync-AndroidSubmissionAssets.ps1
-```
-
-### Get-AndroidReleaseVersion.ps1
-
-[scripts/release/android/Get-AndroidReleaseVersion.ps1](../scripts/release/android/Get-AndroidReleaseVersion.ps1)
-
-Maps an OTP Harbor release tag to Android versionName and monotonic versionCode values.
-
-```powershell
-./scripts/release/android/Get-AndroidReleaseVersion.ps1 -ReleaseTag <string>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-ReleaseTag` | `string` | Yes | None declared |  |
-
-**Example**
-
-```powershell
-./scripts/release/android/Get-AndroidReleaseVersion.ps1 -ReleaseTag android-v3.0.13
-```
-
-### Get-AndroidSigningCertificateFingerprint.ps1
-
-[scripts/release/android/Get-AndroidSigningCertificateFingerprint.ps1](../scripts/release/android/Get-AndroidSigningCertificateFingerprint.ps1)
-
-Extracts the single APK signing-certificate SHA-256 fingerprint from apksigner PEM output.
-
-```powershell
-./scripts/release/android/Get-AndroidSigningCertificateFingerprint.ps1 -VerificationOutput <string[]>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-VerificationOutput` | `string[]` | Yes | None declared |  |
-
-**Example**
-
-Use the saved output of `apksigner verify --print-certs` for the APK.
-
-```powershell
-./scripts/release/android/Get-AndroidSigningCertificateFingerprint.ps1 -VerificationOutput (Get-Content 'artifacts/android/apksigner-verify.txt')
-```
-
-### New-AndroidRelease.ps1
-
-[scripts/release/android/New-AndroidRelease.ps1](../scripts/release/android/New-AndroidRelease.ps1)
-
-Builds and verifies the production-signed OTP Harbor APK for direct distribution.
-
-Requires PowerShell 7.0 or later.
-
-```powershell
-./scripts/release/android/New-AndroidRelease.ps1 -ReleaseTag <string> -OutputDirectory <string> -KeyStorePath <string> -KeyAlias <string> -StorePasswordFile <string> -KeyPasswordFile <string> [-ExpectedCertificateSha256 <string>] [-UseNativeAot] [-NdkDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-ReleaseTag` | `string` | Yes | None declared |  |
-| `-OutputDirectory` | `string` | Yes | None declared |  |
-| `-KeyStorePath` | `string` | Yes | None declared |  |
-| `-KeyAlias` | `string` | Yes | None declared |  |
-| `-StorePasswordFile` | `string` | Yes | None declared |  |
-| `-KeyPasswordFile` | `string` | Yes | None declared |  |
-| `-ExpectedCertificateSha256` | `string` | No | None declared |  |
-| `-UseNativeAot` | `switch` | No | `$false` |  |
-| `-NdkDirectory` | `string` | No | None declared |  |
-
-**Example**
-
-Set the environment variables to the authorized Android signing inputs. The password-file variables contain file paths.
-
-```powershell
-./scripts/release/android/New-AndroidRelease.ps1 -ReleaseTag android-v3.0.13 -OutputDirectory 'artifacts/android/release-example' -KeyStorePath $env:OTP_ANDROID_KEYSTORE -KeyAlias $env:OTP_ANDROID_KEY_ALIAS -StorePasswordFile $env:OTP_ANDROID_STORE_PASSWORD_FILE -KeyPasswordFile $env:OTP_ANDROID_KEY_PASSWORD_FILE
-```
-
-### Test-AndroidRuntimePayload.ps1
-
-[scripts/release/android/Test-AndroidRuntimePayload.ps1](../scripts/release/android/Test-AndroidRuntimePayload.ps1)
-
-Validates runtime libraries, ELF architectures, NativeAOT localization and the Java bootstrap class.
-
-```powershell
-./scripts/release/android/Test-AndroidRuntimePayload.ps1 -ApkPath <string> -Runtime <string> [-Architectures <string[]>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-ApkPath` | `string` | Yes | None declared |  |
-| `-Runtime` | `string` | Yes | None declared | Allowed values `'Mono'`, `'NativeAOT'` |
-| `-Architectures` | `string[]` | No | `@('arm64-v8a', 'x86_64')` | Allowed values `'arm64-v8a'`, `'x86_64'` |
-
-**Example**
-
-```powershell
-./scripts/release/android/Test-AndroidRuntimePayload.ps1 -ApkPath 'artifacts/android/OTP-Harbor-android.apk' -Runtime NativeAOT
 ```
 
 ### Prepare-AndroidReleaseMetadata.ps1

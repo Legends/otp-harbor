@@ -8,6 +8,6 @@ if ($SourceCommit -cnotmatch '^[0-9a-f]{40}$') { throw 'A full immutable source 
 $actual = & git rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $actual -cne $SourceCommit) { throw 'Release source checkout mismatch.' }
 if ($ReleaseTag.StartsWith('android-v', [StringComparison]::Ordinal)) {
-    & (Join-Path $PSScriptRoot '../android/Get-AndroidReleaseVersion.ps1') -ReleaseTag $ReleaseTag | Out-Null
+    & (Join-Path $PSScriptRoot '../../../platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1') -ReleaseTag $ReleaseTag | Out-Null
 }
 else { & (Join-Path $PSScriptRoot '../../../platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1') -ReleaseTag $ReleaseTag | Out-Null }

@@ -25,7 +25,7 @@ Copy-Item -LiteralPath (Join-Path $repo 'site/android/index.html') -Destination 
 Copy-Item -LiteralPath (Join-Path $repo 'site/android/gallery.js') -Destination (Join-Path $resolvedPreview 'android/gallery.js')
 Copy-Item -LiteralPath (Join-Path $repo 'site/android/guide/index.html') -Destination (Join-Path $resolvedPreview 'android/guide/index.html')
 Copy-Item -LiteralPath (Join-Path $marketing 'store/windows/promotional/en-US/01-light-dark.png') -Destination (Join-Path $resolvedPreview 'assets/otp-harbor-totp-authenticator-windows.png')
-Copy-Item -Path (Join-Path $repo 'packaging/android/marketing/en-US/*.png') -Destination (Join-Path $resolvedPreview 'assets/android')
+Copy-Item -Path (Join-Path $repo 'platforms/android/marketing/en-US/*.png') -Destination (Join-Path $resolvedPreview 'assets/android')
 Copy-Item -LiteralPath (Join-Path $repo 'src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png') -Destination (Join-Path $resolvedPreview 'assets/app-icon.png')
 
 # The local preview deliberately includes reviewed candidates before the public Pages gate is opened.
