@@ -33,8 +33,8 @@ $sources = [ordered]@{
     'release-aegis.json' = 'scripts/testing/fixtures/release-aegis.json'
     'release-twofas.2fas' = 'scripts/testing/fixtures/release-twofas.2fas'
     'release-native.csv' = 'scripts/testing/fixtures/release-native.csv'
-    'google-authenticator-10-account-export-1.png' = 'OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-1.png'
-    'google-authenticator-10-account-export-2.png' = 'OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-2.png'
+    'google-authenticator-10-account-export-1.png' = 'tests/OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-1.png'
+    'google-authenticator-10-account-export-2.png' = 'tests/OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-2.png'
     'otp-harbor-demo-icons.otphicons' = 'artifacts/marketing/demo-data/otp-harbor-demo-icons.otphicons'
     'README.md' = 'docs/testing/V3_RELEASE_PHYSICAL_ACCEPTANCE.md'
 }

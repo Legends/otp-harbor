@@ -38,7 +38,7 @@ foreach ($script in Get-ChildItem -LiteralPath $scriptsRoot -Filter '*.ps1' -Fil
 }
 
 $referenceCount = 0
-foreach ($relativeDirectory in @('scripts', 'docs', '.github', 'artifacts/marketing', 'OtpHarbor.Tests/Fixtures')) {
+foreach ($relativeDirectory in @('scripts', 'docs', '.github', 'artifacts/marketing', 'tests/OtpHarbor.Tests/Fixtures')) {
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $repositoryRoot $relativeDirectory) -File -Recurse |
              Where-Object Extension -In '.ps1', '.sh', '.md', '.yml', '.yaml') {
         $content = [IO.File]::ReadAllText($file.FullName)

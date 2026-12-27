@@ -42,11 +42,12 @@ __pycache__/
 *.rej
 *.dmp
 OtpHarbor.Tests/TestResults/
+tests/*/TestResults/
 /TestResults/
 
 # Encrypted user exports; reviewed synthetic fixtures are explicitly allowlisted.
 *.totp
-!OtpHarbor.Tests/Fixtures/PortableBackups/*.totp
+!tests/OtpHarbor.Tests/Fixtures/PortableBackups/*.totp
 
 # NuGet packages
 *.nupkg

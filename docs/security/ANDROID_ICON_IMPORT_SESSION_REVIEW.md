@@ -38,7 +38,7 @@ language; no new user-facing strings are introduced.
 
 ## Automated evidence
 
-`dotnet test OtpHarbor.Tests/OtpHarbor.Tests.csproj -c Debug --filter
+`dotnet test tests/OtpHarbor.Tests/OtpHarbor.Tests.csproj -c Debug --filter
 "FullyQualifiedName~MobileShellViewModelTests|FullyQualifiedName~MobileAccountInteractionTests|FullyQualifiedName~AndroidSplashResourceTests|FullyQualifiedName~MobileStringCatalogTests"`
 
 230 tests pass. Regressions cover repeated initialization before/during/after

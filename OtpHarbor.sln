@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.2.11415.280
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Tests", "OtpHarbor.Tests\OtpHarbor.Tests.csproj", "{62E4D9EC-B6CA-5E34-51D3-4D10E1D4B5D9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Tests", "tests\OtpHarbor.Tests\OtpHarbor.Tests.csproj", "{62E4D9EC-B6CA-5E34-51D3-4D10E1D4B5D9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Core", "OtpHarbor.Core\OtpHarbor.Core.csproj", "{25A137BF-0219-49F8-AC95-304DC0A62C89}"
 EndProject
@@ -27,11 +27,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Platform.Linux", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Platform.Unix", "OtpHarbor.Platform.Unix\OtpHarbor.Platform.Unix.csproj", "{8FBF07F2-8841-4F56-ADD2-3271A1FE10D6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Tests.Unix", "OtpHarbor.Tests.Unix\OtpHarbor.Tests.Unix.csproj", "{D7854DB2-EA50-4E7B-A269-74F3A084A633}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Tests.Unix", "tests\OtpHarbor.Tests.Unix\OtpHarbor.Tests.Unix.csproj", "{D7854DB2-EA50-4E7B-A269-74F3A084A633}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Camera.OpenCv", "OtpHarbor.Camera.OpenCv\OtpHarbor.Camera.OpenCv.csproj", "{A1D1B182-E2A1-4D9D-88B4-25C283768A29}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Tests.Avalonia.Headless", "OtpHarbor.Tests.Avalonia.Headless\OtpHarbor.Tests.Avalonia.Headless.csproj", "{E6CC46EE-7FD2-4D73-9FEE-6AF71962811E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Tests.Avalonia.Headless", "tests\OtpHarbor.Tests.Avalonia.Headless\OtpHarbor.Tests.Avalonia.Headless.csproj", "{E6CC46EE-7FD2-4D73-9FEE-6AF71962811E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "root", "root", "{C344A2F9-12E4-457E-B500-F20D53441119}"
 	ProjectSection(SolutionItems) = preProject

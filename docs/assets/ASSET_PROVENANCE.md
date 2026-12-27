@@ -239,7 +239,7 @@ The manifest ties the localized artwork to its English references by hash.
 
 ## QR import test fixtures
 
-`OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-1.png` and
+`tests/OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-1.png` and
 `google-authenticator-10-account-export-2.png` are machine-readable transfer QR fixtures containing
 only synthetic test accounts. They contain no logo, brand artwork, real OTP secret, or personal
 account data. They are retained solely to exercise the offline Google Authenticator migration parser.
@@ -317,7 +317,7 @@ The desktop and Android language pickers use the same 330 × 220 PNG of the flag
 | `packaging/windows-store/assets/store-app-tile-300x300.png` | `cab7d95f5b6e8d20a39d6b60af33f034dc904409783adfb9eb2eb5bca57faf30` |
 | `packaging/windows-store/assets/store-logo-150x150.png` | `796e08817f41658d05c25e1826ece092df73602b9072b31c76c00e85adb95979` |
 | `packaging/windows-store/assets/store-logo-71x71.png` | `d7716fa64f2e7aafcb85d3ee6bb98647f874a5328500a3e140dddf42bfe4ab20` |
-| `OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-1.png` | `8187e829ce68e29abed16a344ef9bcc3057e52f02f7e98348f921a2d8fa90640` |
-| `OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-2.png` | `c0df83d925168869e81798a2974c7f90c4443dd31eabe8068759108076d130b3` |
+| `tests/OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-1.png` | `8187e829ce68e29abed16a344ef9bcc3057e52f02f7e98348f921a2d8fa90640` |
+| `tests/OtpHarbor.Tests/Fixtures/Qr/google-authenticator-10-account-export-2.png` | `c0df83d925168869e81798a2974c7f90c4443dd31eabe8068759108076d130b3` |
 
 Any replacement requires a new provenance record, license review, updated hashes, and visual/build validation.

@@ -170,4 +170,4 @@ Do not log decrypted JSON, Base64 authorization fields, DPAPI blobs, key identif
 - `OtpHarbor.Infrastructure/Security/MasterPasswordService.cs`
 - `OtpHarbor.Platform.Windows/Security/HelloGate.cs`
 - `OtpHarbor.Platform.Windows/WindowsFileSecurity.cs`
-- `OtpHarbor.Tests/Fixtures/LegacySettings` (synthetic evidence retained)
+- `tests/OtpHarbor.Tests/Fixtures/LegacySettings` (synthetic evidence retained)

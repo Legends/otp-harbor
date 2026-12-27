@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <SignAssembly>True</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\OtpHarbor.Core\totp-sign-key.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>$(OtpHarborRepositoryRoot)OtpHarbor.Core\totp-sign-key.snk</AssemblyOriginatorKeyFile>
     <PublicSign>true</PublicSign>
   </PropertyGroup>
 
@@ -22,11 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OtpHarbor.Camera.OpenCv\OtpHarbor.Camera.OpenCv.csproj" />
-    <ProjectReference Include="..\OtpHarbor.Infrastructure\OtpHarbor.Infrastructure.csproj" />
-    <ProjectReference Include="..\OtpHarbor.Platform.Linux\OtpHarbor.Platform.Linux.csproj" />
-    <ProjectReference Include="..\OtpHarbor.Platform.MacOS\OtpHarbor.Platform.MacOS.csproj" />
-    <ProjectReference Include="..\OtpHarbor.Platform.Unix\OtpHarbor.Platform.Unix.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)OtpHarbor.Camera.OpenCv\OtpHarbor.Camera.OpenCv.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)OtpHarbor.Infrastructure\OtpHarbor.Infrastructure.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)OtpHarbor.Platform.Linux\OtpHarbor.Platform.Linux.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)OtpHarbor.Platform.MacOS\OtpHarbor.Platform.MacOS.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)OtpHarbor.Platform.Unix\OtpHarbor.Platform.Unix.csproj" />
   </ItemGroup>
 
   <ItemGroup>

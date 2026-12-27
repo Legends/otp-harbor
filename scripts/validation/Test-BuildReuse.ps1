@@ -66,7 +66,8 @@ try {
     $script:reuseChangeDuringBuild = $false
     Invoke-FixtureBuild -Mode Debug; Assert-BuildCount 13
     [IO.File]::WriteAllText($source, 'Added or removed files must invalidate the cache')
-    $added = Join-Path (Split-Path $source) 'Added.cs'
+    $added = Join-Path $testRoot 'tests/OtpHarbor.Tests/Added.cs'
+    $null = New-Item -ItemType Directory -Path (Split-Path $added) -Force
     [IO.File]::WriteAllText($added, 'New source file')
     Invoke-FixtureBuild -Mode Debug; Assert-BuildCount 14
     Remove-Item -LiteralPath $added

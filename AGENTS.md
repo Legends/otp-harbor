@@ -130,11 +130,11 @@ Releases, auto-update metadata, signatures, and CI behavior are part of the prod
   - Avalonia views, view models, commands, bootstrap, platform UI adapters, and assets
 - `OtpHarbor.Installer`
   - installer-related functionality
-- `OtpHarbor.Tests`
+- `tests/OtpHarbor.Tests`
   - unit, regression, security-adjacent, and integration tests
-- `OtpHarbor.Tests.Avalonia.Headless`
+- `tests/OtpHarbor.Tests.Avalonia.Headless`
   - Avalonia headless UI and interaction tests
-- `OtpHarbor.Tests.Unix`
+- `tests/OtpHarbor.Tests.Unix`
   - Unix/platform-specific tests
 - `OtpHarbor.Updater`
   - updater/install support UI and logic

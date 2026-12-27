@@ -30,7 +30,7 @@ The complete coding-agent and architecture contract is in [AGENTS.md](AGENTS.md)
 | `TOTP.Platform.*` | Operating-system integrations |
 | `OtpHarbor.Camera.OpenCv` | Camera capture and QR decoding boundary |
 | `OtpHarbor.Updater` | Windows update installation helper |
-| `OtpHarbor.Tests*` | Unit, integration, platform, and headless UI tests |
+| `tests/OtpHarbor.Tests*` | Unit, integration, platform, and headless UI tests |
 
 ## Shared Avalonia styles
 

@@ -189,7 +189,7 @@ All 42 full commit/path/detector/line fingerprints are identical. Their evidence
 | E07 | Explicit owner attestation of synthetic TOTP data, accepted for the historical examples under discussion |
 
 Primary public-vector reference: [RFC 6238 Appendix B](https://www.rfc-editor.org/rfc/rfc6238#appendix-B).
-Repository proof sources: `OtpHarbor.Tests/Fixtures/LegacySettings/README.md`,
+Repository proof sources: `tests/OtpHarbor.Tests/Fixtures/LegacySettings/README.md`,
 `LegacySettingsFixtureTests`, `docs/testing/MIXED_ACCOUNT_CONFLICT_SCENARIO.md`,
 `docs/testing/V3_RELEASE_PHYSICAL_ACCEPTANCE.md` and the physical acceptance-kit builder.
 Historical demo generator: `scripts/marketing/Prepare-DemoData.py` at
@@ -385,7 +385,7 @@ python -m unittest discover -s scripts/validation -p 'test_*gitleaks*.py'
 python scripts/validation/Audit-HistoricalGitleaks.py --output .codex/tasks/historical-verification.json
 python scripts/validation/Audit-HistoricalGitleaks.py --repository .codex/tasks/historical-security-baseline-20261128.git --ignore-path .gitleaksignore --output .codex/tasks/historical-all-refs-verification.json
 python -m unittest discover -s scripts/validation -p 'test_release_*.py'
-dotnet test OtpHarbor.Tests/OtpHarbor.Tests.csproj -c Release --no-build --filter FullyQualifiedName~LegacySettingsFixtureTests --nologo --verbosity minimal
+dotnet test tests/OtpHarbor.Tests/OtpHarbor.Tests.csproj -c Release --no-build --filter FullyQualifiedName~LegacySettingsFixtureTests --nologo --verbosity minimal
 ```
 
 To reproduce the original 46 without altering the current policy, scan the untouched

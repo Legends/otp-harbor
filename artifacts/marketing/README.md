@@ -44,7 +44,7 @@ To reproduce them without accessing a vault or launching the desktop app:
 
 ```powershell
 $env:OTP_HARBOR_MARKETING_OUTPUT = Join-Path $PWD '.codex/data-backup-captures'
-dotnet test OtpHarbor.Tests.Avalonia.Headless/OtpHarbor.Tests.Avalonia.Headless.csproj -c Release --filter 'FullyQualifiedName~DataBackupMarketingView'
+dotnet test tests/OtpHarbor.Tests.Avalonia.Headless/OtpHarbor.Tests.Avalonia.Headless.csproj -c Release --filter 'FullyQualifiedName~DataBackupMarketingView'
 Remove-Item Env:OTP_HARBOR_MARKETING_OUTPUT
 ```
 

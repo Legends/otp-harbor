@@ -41,8 +41,9 @@ if build; then printf 'A failed compiler was accepted.\n' >&2; exit 1; fi
 assert_count 8
 rm -- "$fixture/fail"
 build Debug; assert_count 9
-printf 'new file' > "$fixture/OtpHarbor.Core/Added.cs"
+mkdir -p -- "$fixture/tests/OtpHarbor.Tests"
+printf 'new file' > "$fixture/tests/OtpHarbor.Tests/Added.cs"
 build Debug; assert_count 10
-rm -- "$fixture/OtpHarbor.Core/Added.cs"
+rm -- "$fixture/tests/OtpHarbor.Tests/Added.cs"
 build Debug; assert_count 11
 printf 'PASS: Bash unchanged content, source/config/argument/SDK/output changes, failed builds and file additions/removals.\n'
