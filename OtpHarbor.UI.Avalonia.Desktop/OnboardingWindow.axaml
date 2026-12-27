@@ -349,7 +349,7 @@
         </Style>
         <Style Selector="TextBlock.onboarding-step-label"><Setter Property="Grid.Column" Value="1" /></Style>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:1050">
-            <Style Selector="RadioButton.desktop-step"><Setter Property="MinHeight" Value="70" /></Style>
+            <Style Selector="RadioButton.desktop-step"><Setter Property="MinHeight" Value="80" /></Style>
             <Style Selector="Border.onboarding-step-pill"><Setter Property="Padding" Value="3,2" /></Style>
             <Style Selector="Grid.onboarding-step-content"><Setter Property="RowSpacing" Value="3" /></Style>
             <Style Selector="TextBlock.onboarding-step-label">
@@ -394,7 +394,7 @@
                 <Setter Property="MaxHeight" Value="238" />
             </Style>
             <Style Selector="StackPanel#OnboardingAddPage"><Setter Property="MinHeight" Value="290" /></Style>
-            <Style Selector="StackPanel#OnboardingOrganizePage"><Setter Property="MinHeight" Value="370" /></Style>
+            <Style Selector="StackPanel#OnboardingOrganizePage"><Setter Property="MinHeight" Value="380" /></Style>
             <Style Selector="StackPanel#OnboardingSecurityPage"><Setter Property="MinHeight" Value="340" /></Style>
             <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="332" /></Style>
             <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="29" /></Style>

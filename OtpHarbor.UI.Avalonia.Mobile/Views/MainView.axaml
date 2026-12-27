@@ -31,7 +31,7 @@
                             <Image Source="avares://TOTP.UI.Avalonia.Mobile/Assets/app-1024.png" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Classes="preview-issuer" FontWeight="SemiBold" Text="{Binding AppTitle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="preview-issuer" FontWeight="SemiBold" Text="{Binding AppTitle}" TextWrapping="Wrap" />
                             <TextBlock Foreground="{DynamicResource BrushAccountName}" Text="demo@example.test" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <controls:SymbolIcon Classes="preview-favorite" Kind="Favorite" IconSize="21" VerticalAlignment="Center"
@@ -142,7 +142,11 @@
         <Style Selector="RadioButton.expanded TextBlock.preview-token">
             <Setter Property="FontSize" Value="26" />
         </Style>
+        <Style Selector="Border#ImportPasswordDialogSurface"><Setter Property="Padding" Value="16" /></Style>
+        <Style Selector="Button.import-password-action"><Setter Property="Padding" Value="8,10" /></Style>
         <ContainerQuery Name="MobileShell" Query="max-width:340">
+            <Style Selector="Border#ImportPasswordDialogSurface"><Setter Property="Padding" Value="12" /></Style>
+            <Style Selector="Button.import-password-action"><Setter Property="Padding" Value="4,10" /></Style>
             <Style Selector="RadioButton.compact Grid.preview-card">
                 <Setter Property="ColumnSpacing" Value="2" />
             </Style>
@@ -1197,7 +1201,7 @@
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <controls:SymbolIcon Grid.Column="0" VerticalAlignment="Center" IconSize="24" Kind="Palette" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding AppearanceText}" />
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding AppearanceText}" TextWrapping="Wrap" />
                                         <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding AppearanceSettingsDescriptionText}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -1209,7 +1213,7 @@
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <controls:SymbolIcon Grid.Column="0" VerticalAlignment="Center" IconSize="24" Kind="ImageStack" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding BrandIconsText}" />
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding BrandIconsText}" TextWrapping="Wrap" />
                                         <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding BrandIconSettingsDescriptionText}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -1221,7 +1225,7 @@
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <controls:SymbolIcon Grid.Column="0" VerticalAlignment="Center" IconSize="24" Kind="Vault" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding SecurityText}" />
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding SecurityText}" TextWrapping="Wrap" />
                                         <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding SecuritySettingsDescriptionText}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -1233,7 +1237,7 @@
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <controls:SymbolIcon Grid.Column="0" VerticalAlignment="Center" IconSize="24" Kind="BackupRestore" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding BackupTitle}" />
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding BackupTitle}" TextWrapping="Wrap" />
                                         <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding BackupSettingsDescriptionText}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -1246,7 +1250,7 @@
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <controls:SymbolIcon Grid.Column="0" VerticalAlignment="Center" IconSize="24" Kind="Diagnostics" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding MiscellaneousText}" />
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding MiscellaneousText}" TextWrapping="Wrap" />
                                         <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding MiscSettingsDescriptionText}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -1258,7 +1262,7 @@
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <controls:SymbolIcon Grid.Column="0" VerticalAlignment="Center" IconSize="24" Kind="Help" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding FaqText}" />
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding FaqText}" TextWrapping="Wrap" />
                                         <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding FaqSettingsDescriptionText}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -1270,7 +1274,7 @@
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <controls:SymbolIcon Grid.Column="0" VerticalAlignment="Center" IconSize="24" Kind="Information" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding InfoText}" />
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding InfoText}" TextWrapping="Wrap" />
                                         <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding InfoDescriptionText}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -2791,7 +2795,7 @@
             <DataTemplate x:DataType="vm:MobileShellViewModel">
                 <Grid x:Name="EncryptedAccountImportPasswordDialog"
                       Background="{DynamicResource BrushOverlayStrong}" Grid.RowSpan="3" Panel.ZIndex="100">
-                    <Border x:Name="ImportPasswordDialogSurface" MaxWidth="440" Margin="16" Padding="16" CornerRadius="12" VerticalAlignment="Center"
+                    <Border x:Name="ImportPasswordDialogSurface" MaxWidth="440" Margin="16" CornerRadius="12" VerticalAlignment="Center"
                             Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
                         <Grid RowDefinitions="*,Auto" RowSpacing="12">
                             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
@@ -2805,10 +2809,10 @@
                                 </StackPanel>
                             </ScrollViewer>
                             <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                                <Button Classes="wide secondary" Padding="8,10" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding CancelImportBackupUnlockCommand}">
+                                <Button Classes="wide secondary import-password-action" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding CancelImportBackupUnlockCommand}">
                                     <TextBlock Text="{Binding CancelText}" TextWrapping="Wrap" TextAlignment="Center" />
                                 </Button>
-                                <Button Grid.Column="1" Classes="wide primary" Padding="8,10" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding UnlockImportBackupCommand}">
+                                <Button Grid.Column="1" Classes="wide primary import-password-action" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" Command="{Binding UnlockImportBackupCommand}">
                                     <TextBlock Text="{Binding ImportBackupUnlockText}" TextWrapping="Wrap" TextAlignment="Center" />
                                 </Button>
                             </Grid>
