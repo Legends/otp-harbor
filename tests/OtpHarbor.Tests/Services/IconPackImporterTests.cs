@@ -19,7 +19,7 @@ public sealed class IconPackImporterTests
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "OtpHarbor.sln")))
             directory = directory.Parent;
         Assert.NotNull(directory);
-        var path = Path.Combine(directory.FullName, "artifacts", "marketing", "demo-data", "otp-harbor-demo-icons.otphicons");
+        var path = Path.Combine(directory.FullName, "marketing", "demo-data", "otp-harbor-demo-icons.otphicons");
         await using var stream = File.OpenRead(path);
         var result = await new OtpHarborIconPackImporter().ImportAsync(
             new IconPackSource { Stream = stream, FileName = Path.GetFileName(path) },

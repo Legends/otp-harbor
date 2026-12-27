@@ -23,7 +23,7 @@ public sealed class ExportServiceTests
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "OtpHarbor.sln")))
             directory = directory.Parent;
         Assert.NotNull(directory);
-        var path = Path.Combine(directory.FullName, "scripts", "testing", "fixtures", fileName);
+        var path = Path.Combine(directory.FullName, "testing", "fixtures", fileName);
         await using var stream = File.OpenRead(path);
 
         var result = await _sut.ImportFromStreamAsync(
@@ -44,7 +44,7 @@ public sealed class ExportServiceTests
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "OtpHarbor.sln")))
             directory = directory.Parent;
         Assert.NotNull(directory);
-        var path = Path.Combine(directory.FullName, "artifacts", "marketing", "demo-data", "otp-harbor-demo-accounts.json");
+        var path = Path.Combine(directory.FullName, "marketing", "demo-data", "otp-harbor-demo-accounts.json");
         await using var stream = File.OpenRead(path);
 
         var result = await _sut.ImportFromStreamAsync(

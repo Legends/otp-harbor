@@ -6842,7 +6842,7 @@ public sealed partial class MobileShellViewModelTests
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "OtpHarbor.sln")))
             directory = directory.Parent;
         Assert.NotNull(directory);
-        return Path.Combine(directory.FullName, "scripts", "testing", "fixtures", name);
+        return Path.Combine(directory.FullName, "testing", "fixtures", name);
     }
 
     private sealed class ManualTimeProvider : TimeProvider

@@ -866,7 +866,7 @@ public sealed class AccountImportServiceTests
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "OtpHarbor.sln")))
             directory = directory.Parent;
         Assert.NotNull(directory);
-        var path = Path.Combine(directory.FullName, "scripts", "testing", "fixtures", name);
+        var path = Path.Combine(directory.FullName, "testing", "fixtures", name);
         await using var stream = File.OpenRead(path);
         var export = new ExportService(NullLogger<ExportService>.Instance);
         var decoded = await export.ImportFromStreamAsync(
