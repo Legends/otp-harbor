@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD -- global.json Directory.Build.props Directory.Packages.props \
-            packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'platforms/linux/testing/*Flatpak*.sh' \
+            platforms/linux/packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'platforms/linux/testing/*Flatpak*.sh' \
             src/ui/OtpHarbor.UI.Avalonia.Desktop src/platforms/OtpHarbor.Platform.Linux src/components/OtpHarbor.Camera.OpenCv)
           if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
           # Use the policy from the base so this PR cannot change how it is classified.
@@ -105,7 +105,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends flatpak flatpak-builder ostree appstream desktop-file-utils dbus-daemon elfutils
-          read -r runtime sdk branch < <(flatpak-builder --show-manifest packaging/flatpak/io.github.legends.otp-harbor.yml | \
+          read -r runtime sdk branch < <(flatpak-builder --show-manifest platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.yml | \
             python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["runtime"], m["sdk"], m["runtime-version"])')
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user --noninteractive flathub "$runtime//$branch" "$sdk//$branch"

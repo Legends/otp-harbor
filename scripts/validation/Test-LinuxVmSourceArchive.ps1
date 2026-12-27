@@ -32,7 +32,7 @@ try {
         'deleted.txt' = 'old tracked content'
         'ignored-local.txt' = 'synthetic ignored data'
         'project/bin/compiled.txt' = 'synthetic compiled output'
-        'packaging/flatpak/.flatpak-builder/cache.txt' = 'synthetic cache'
+        'platforms/linux/packaging/flatpak/.flatpak-builder/cache.txt' = 'synthetic cache'
         '.codex/work.txt' = 'synthetic local work'
         $unicodeName = 'unfinished notes'
     }
@@ -55,7 +55,7 @@ try {
         [IO.File]::ReadAllText((Join-Path $extracted $unicodeName)) -cne 'unfinished notes') {
         throw 'The archive did not preserve the current working tree.'
     }
-    foreach ($excluded in @('.git', '.codex', 'deleted.txt', 'ignored-local.txt', 'project/bin', 'packaging/flatpak/.flatpak-builder')) {
+    foreach ($excluded in @('.git', '.codex', 'deleted.txt', 'ignored-local.txt', 'project/bin', 'platforms/linux/packaging/flatpak/.flatpak-builder')) {
         if (Test-Path -LiteralPath (Join-Path $extracted $excluded)) {
             throw "Unexpected source archive entry '$excluded'."
         }

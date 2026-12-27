@@ -975,6 +975,32 @@ Validates Windows signing-key storage using a fresh, disposable test identity.
 
 ## Linux
 
+### Package-AvaloniaLinux.ps1
+
+[platforms/linux/release/scripts/Package-AvaloniaLinux.ps1](../platforms/linux/release/scripts/Package-AvaloniaLinux.ps1)
+
+Packages an Avalonia Linux publish as OTP Harbor release artifacts.
+
+```powershell
+./platforms/linux/release/scripts/Package-AvaloniaLinux.ps1 -PublishDirectory <string> -OutputDirectory <string> -ReleaseVersion <string> [-AppcastUrl <string>] [-UpdatePublicKey <string>] [-FrameworkDependent] [-DisableUpdates]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-PublishDirectory` | `string` | Yes | None declared |  |
+| `-OutputDirectory` | `string` | Yes | None declared |  |
+| `-ReleaseVersion` | `string` | Yes | None declared |  |
+| `-AppcastUrl` | `string` | No | None declared |  |
+| `-UpdatePublicKey` | `string` | No | None declared |  |
+| `-FrameworkDependent` | `switch` | No | `$false` |  |
+| `-DisableUpdates` | `switch` | No | `$false` |  |
+
+**Example**
+
+```powershell
+./platforms/linux/release/scripts/Package-AvaloniaLinux.ps1 -PublishDirectory 'artifacts/linux/publish' -OutputDirectory 'artifacts/linux/package-example' -ReleaseVersion 3.0.13 -FrameworkDependent -DisableUpdates
+```
+
 ### Install-OtpHarborDeb.ps1
 
 [platforms/linux/testing/Install-OtpHarborDeb.ps1](../platforms/linux/testing/Install-OtpHarborDeb.ps1)
@@ -997,32 +1023,6 @@ On the Debian test machine, place the package beside the script before invoking 
 
 ```powershell
 ./platforms/linux/testing/Install-OtpHarborDeb.ps1 -FileName 'otp-harbor_3.0.13_amd64.deb'
-```
-
-### Package-AvaloniaLinux.ps1
-
-[scripts/release/linux/Package-AvaloniaLinux.ps1](../scripts/release/linux/Package-AvaloniaLinux.ps1)
-
-Packages an Avalonia Linux publish as OTP Harbor release artifacts.
-
-```powershell
-./scripts/release/linux/Package-AvaloniaLinux.ps1 -PublishDirectory <string> -OutputDirectory <string> -ReleaseVersion <string> [-AppcastUrl <string>] [-UpdatePublicKey <string>] [-FrameworkDependent] [-DisableUpdates]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-PublishDirectory` | `string` | Yes | None declared |  |
-| `-OutputDirectory` | `string` | Yes | None declared |  |
-| `-ReleaseVersion` | `string` | Yes | None declared |  |
-| `-AppcastUrl` | `string` | No | None declared |  |
-| `-UpdatePublicKey` | `string` | No | None declared |  |
-| `-FrameworkDependent` | `switch` | No | `$false` |  |
-| `-DisableUpdates` | `switch` | No | `$false` |  |
-
-**Example**
-
-```powershell
-./scripts/release/linux/Package-AvaloniaLinux.ps1 -PublishDirectory 'artifacts/linux/publish' -OutputDirectory 'artifacts/linux/package-example' -ReleaseVersion 3.0.13 -FrameworkDependent -DisableUpdates
 ```
 
 ## Windows
@@ -1866,7 +1866,7 @@ Builds a local OTP Harbor Flatpak and prints its absolute file path.
 
 Requires PowerShell 5.1 or later.
 
-Runs the [local Flatpak builder](../packaging/flatpak/README.md#local-validation) in WSL on Windows or directly on Linux. It prints the absolute path under `artifacts/flatpak` after verifying the bundle. Copy the file to the target Linux machine and install it with `flatpak install --user --or-update --bundle /path/to/bundle.flatpak`. Run it with `flatpak run --branch=local-validation io.github.legends.otp-harbor`. The target needs the matching architecture and the Freedesktop runtime, which it can download from Flathub when needed.
+Runs the [local Flatpak builder](../platforms/linux/packaging/flatpak/README.md#local-validation) in WSL on Windows or directly on Linux. It prints the absolute path under `artifacts/flatpak` after verifying the bundle. Copy the file to the target Linux machine and install it with `flatpak install --user --or-update --bundle /path/to/bundle.flatpak`. Run it with `flatpak run --branch=local-validation io.github.legends.otp-harbor`. The target needs the matching architecture and the Freedesktop runtime, which it can download from Flathub when needed.
 
 ```powershell
 ./platforms/linux/testing/New-OtpHarborLocalFlatpak.ps1 [-WslDistribution <string>] [-Offline] [-Rebuild] [-Tag <string>] [-SystemAuthentication] [-PassThru]
@@ -1993,12 +1993,12 @@ Verifies Linux VM source archives with a synthetic Git checkout and local tar.
 
 ### Package-AvaloniaMacOS.ps1
 
-[scripts/release/macos/Package-AvaloniaMacOS.ps1](../scripts/release/macos/Package-AvaloniaMacOS.ps1)
+[platforms/macos/release/scripts/Package-AvaloniaMacOS.ps1](../platforms/macos/release/scripts/Package-AvaloniaMacOS.ps1)
 
 Packages an Avalonia macOS publish as an OTP Harbor application bundle.
 
 ```powershell
-./scripts/release/macos/Package-AvaloniaMacOS.ps1 -PublishDirectory <string> -OutputDirectory <string> -ReleaseVersion <string> [-SigningIdentity <string>] [-NotaryKeychainProfile <string>] [-NotaryKeyPath <string>] [-NotaryKeyId <string>] [-NotaryIssuerId <string>]
+./platforms/macos/release/scripts/Package-AvaloniaMacOS.ps1 -PublishDirectory <string> -OutputDirectory <string> -ReleaseVersion <string> [-SigningIdentity <string>] [-NotaryKeychainProfile <string>] [-NotaryKeyPath <string>] [-NotaryKeyId <string>] [-NotaryIssuerId <string>]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
@@ -2015,7 +2015,7 @@ Packages an Avalonia macOS publish as an OTP Harbor application bundle.
 **Example**
 
 ```powershell
-./scripts/release/macos/Package-AvaloniaMacOS.ps1 -PublishDirectory 'artifacts/macos/publish' -OutputDirectory 'artifacts/macos/package-example' -ReleaseVersion 3.0.13
+./platforms/macos/release/scripts/Package-AvaloniaMacOS.ps1 -PublishDirectory 'artifacts/macos/publish' -OutputDirectory 'artifacts/macos/package-example' -ReleaseVersion 3.0.13
 ```
 
 ## Shared

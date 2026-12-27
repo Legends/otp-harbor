@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 from release_plan import version
 
 
-METAINFO = Path('packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml')
+METAINFO = Path('platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml')
 COMPONENT_ID = 'io.github.legends.otp-harbor'
 RELEASE_URL = 'https://github.com/Legends/otp-harbor/releases/tag/v'
 

@@ -83,7 +83,7 @@ modules:
         NUGET_PACKAGES: /run/build/otp-harbor/.nuget/packages
     build-commands:
       - >-
-        cc $CPPFLAGS $CFLAGS packaging/flatpak/camera-portal.c -o otp-harbor-camera
+        cc $CPPFLAGS $CFLAGS platforms/linux/packaging/flatpak/camera-portal.c -o otp-harbor-camera
         $LDFLAGS $(pkg-config --cflags --libs gio-unix-2.0 gstreamer-app-1.0)
       - install -Dm755 otp-harbor-camera /app/libexec/otp-harbor-camera
       - |
@@ -94,7 +94,7 @@ modules:
           *) exit 1 ;;
         esac
         project=src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
-        metainfo=packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
+        metainfo=platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
         version=$(python3 -c 'import sys; from xml.etree import ElementTree as ET; print(ET.parse(sys.argv[1]).find("releases/release").attrib["version"])' "$metainfo")
         dotnet restore "$project" -p:RuntimeIdentifier="$rid" -p:Configuration=Release \
           -p:SelfContained=true -p:NuGetAudit=false --source "$PWD/nuget-sources"
@@ -120,8 +120,8 @@ modules:
         #!/bin/sh
         exec /app/lib/otp-harbor/TOTP.UI.Avalonia.Desktop "$@"
         EOF
-      - install -Dm644 packaging/flatpak/io.github.legends.otp-harbor.desktop /app/share/applications/io.github.legends.otp-harbor.desktop
-      - install -Dm644 packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml /app/share/metainfo/io.github.legends.otp-harbor.metainfo.xml
+      - install -Dm644 platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.desktop /app/share/applications/io.github.legends.otp-harbor.desktop
+      - install -Dm644 platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml /app/share/metainfo/io.github.legends.otp-harbor.metainfo.xml
       - >-
         gdk-pixbuf-thumbnailer -s 256
         src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png otp-harbor-icon-256.png

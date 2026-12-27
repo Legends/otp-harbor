@@ -330,7 +330,7 @@ jobs:
         if: ${{ matrix.rid == 'linux-x64' }}
         shell: pwsh
         run: |
-          ./scripts/release/linux/Package-AvaloniaLinux.ps1 `
+          ./platforms/linux/release/scripts/Package-AvaloniaLinux.ps1 `
             -PublishDirectory m3-publish `
             -OutputDirectory m6-linux-distribution `
             -ReleaseVersion "2.0.0" `
@@ -355,7 +355,7 @@ jobs:
         if: ${{ matrix.rid == 'osx-arm64' }}
         shell: pwsh
         run: |
-          ./scripts/release/macos/Package-AvaloniaMacOS.ps1 `
+          ./platforms/macos/release/scripts/Package-AvaloniaMacOS.ps1 `
             -PublishDirectory m3-publish `
             -OutputDirectory m6-macos-distribution `
             -ReleaseVersion "2.0.0"

@@ -263,7 +263,7 @@ jobs:
             }
             "linux-x64" {
               $policy = ./scripts/release/shared/Get-NetSparkleReleasePolicy.ps1
-              ./scripts/release/linux/Package-AvaloniaLinux.ps1 `
+              ./platforms/linux/release/scripts/Package-AvaloniaLinux.ps1 `
                 -PublishDirectory release-publish `
                 -OutputDirectory linux-distribution `
                 -ReleaseVersion "${env:RELEASE_VERSION}" `
@@ -273,7 +273,7 @@ jobs:
               Copy-Item linux-distribution/*.deb release-assets/
             }
             "osx-arm64" {
-              ./scripts/release/macos/Package-AvaloniaMacOS.ps1 `
+              ./platforms/macos/release/scripts/Package-AvaloniaMacOS.ps1 `
                 -PublishDirectory release-publish `
                 -OutputDirectory macos-distribution `
                 -ReleaseVersion "${env:RELEASE_VERSION}" `

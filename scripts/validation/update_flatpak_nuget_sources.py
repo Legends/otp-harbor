@@ -82,7 +82,7 @@ def main():
                 raise SystemExit(f"Restore produced no dependency graph for {rid}.")
             graphs.extend((arch, file) for file in files)
         source_text = json.dumps(sources_from_graphs(graphs), indent=4) + "\n"
-    destination = ROOT / "packaging/flatpak/nuget-sources.json"
+    destination = ROOT / "platforms/linux/packaging/flatpak/nuget-sources.json"
     if args.check:
         if destination.read_text(encoding="utf-8") != source_text:
             raise SystemExit("The Flatpak feed is stale. Run this command without --check to refresh it.")

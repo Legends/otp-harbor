@@ -127,7 +127,7 @@ the recipe's SDK and runtime, and `org.flatpak.Builder` for the Flathub linter.
 sudo apt-get update &&
   sudo apt-get install -y flatpak flatpak-builder ostree appstream desktop-file-utils &&
   flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo &&
-  recipe=$(flatpak-builder --show-manifest packaging/flatpak/io.github.legends.otp-harbor.yml) &&
+  recipe=$(flatpak-builder --show-manifest platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.yml) &&
   read -r runtime sdk platform < <(python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["runtime"], m["sdk"], m["runtime-version"])' <<< "$recipe") &&
   flatpak install --user flathub "$runtime//$platform" "$sdk//$platform" org.flatpak.Builder
 ```
@@ -183,7 +183,7 @@ flatpak run io.github.legends.otp-harbor//local-validation
    and confirm a synthetic QR code is decoded. The helper uses the Camera portal
    and receives PNG frames over the portal's PipeWire connection.
 3. Export and restore a synthetic encrypted `.otphbp` backup using the native
-   file chooser. Check the [migration steps](../../docs/RECOVERY.md#migrate-between-native-linux-and-flatpak)
+   file chooser. Check the [migration steps](../../../../docs/RECOVERY.md#migrate-between-native-linux-and-flatpak)
    and confirm the destination vault is independent. The sandbox stores the vault
    and its backups in `~/.var/app/io.github.legends.otp-harbor/data/totp-manager/`,
    preferences in `config/totp-manager/`, and logs in `.local/state/totp-manager/logs/`

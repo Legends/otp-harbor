@@ -61,9 +61,9 @@ else {
 $portableRoot = Join-Path $resolvedOutput "OTP-Harbor-linux-x64-$ReleaseVersion"
 New-Item -ItemType Directory -Path $portableRoot | Out-Null
 Copy-Item -Path (Join-Path $resolvedPublish "*") -Destination $portableRoot -Recurse
-$authProfiles = Join-Path $PSScriptRoot "../../../packaging/linux/auth"
+$authProfiles = Join-Path $PSScriptRoot "../../packaging/auth"
 Copy-Item -LiteralPath $authProfiles -Destination (Join-Path $portableRoot "linux-auth") -Recurse
-& (Join-Path $PSScriptRoot "../shared/Set-PackageUpdatePolicy.ps1") `
+& (Join-Path $PSScriptRoot "../../../../scripts/release/shared/Set-PackageUpdatePolicy.ps1") `
     -PackageDirectory $portableRoot `
     -DistributionMode direct `
     -Channel $releaseChannel `
@@ -91,7 +91,7 @@ Copy-Item -Path (Join-Path $resolvedPublish "*") -Destination $debApp -Recurse
 $polkitActions = New-Item -ItemType Directory -Path (Join-Path $debRoot "usr/share/polkit-1/actions") -Force
 Copy-Item -LiteralPath (Join-Path $authProfiles "io.github.legends.otp-harbor.policy") -Destination $polkitActions.FullName
 Copy-Item -LiteralPath (Join-Path $authProfiles "otp-harbor") -Destination (Join-Path $debApp "otp-harbor.pam")
-& (Join-Path $PSScriptRoot "../shared/Set-PackageUpdatePolicy.ps1") `
+& (Join-Path $PSScriptRoot "../../../../scripts/release/shared/Set-PackageUpdatePolicy.ps1") `
     -PackageDirectory $debApp `
     -DistributionMode package-manager `
     -Channel $releaseChannel `

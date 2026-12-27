@@ -11,11 +11,11 @@ cd -- "$scratch/repo"
 git init -q
 
 project=src/ui/OtpHarbor.UI.Avalonia.Shared
-mkdir -p -- "$project/Assets/Onboarding" "$project/Import" "$project/obj" personal packaging/flatpak scripts/shared
+mkdir -p -- "$project/Assets/Onboarding" "$project/Import" "$project/obj" personal platforms/linux/packaging/flatpak scripts/shared
 printf 'obj/\nIgnored.cs\n' > .gitignore
 printf 'old source\n' > "$project/Existing.cs"
-touch -- "$project/Deleted.cs" global.json packaging/flatpak/app.yml scripts/shared/sdk.sha512
-git add -- .gitignore "$project/Existing.cs" "$project/Deleted.cs" global.json packaging/flatpak/app.yml scripts/shared/sdk.sha512
+touch -- "$project/Deleted.cs" global.json platforms/linux/packaging/flatpak/app.yml scripts/shared/sdk.sha512
+git add -- .gitignore "$project/Existing.cs" "$project/Deleted.cs" global.json platforms/linux/packaging/flatpak/app.yml scripts/shared/sdk.sha512
 rm -- "$project/Deleted.cs"
 printf 'edited source\n' > "$project/Existing.cs"
 printf 'new source\n' > "$project/Import/Import Result.cs"
@@ -27,7 +27,7 @@ tar -tf "$scratch/first.tar" > "$scratch/actual"
 cat > "$scratch/expected" <<'EOF'
 .gitignore
 global.json
-packaging/flatpak/app.yml
+platforms/linux/packaging/flatpak/app.yml
 scripts/shared/sdk.sha512
 src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/adding-light.jpg
 src/ui/OtpHarbor.UI.Avalonia.Shared/Existing.cs
@@ -37,8 +37,8 @@ diff -u -- "$scratch/expected" "$scratch/actual"
 [[ $(tar -xOf "$scratch/first.tar" "$project/Existing.cs") == 'edited source' ]]
 
 mkdir -- "$scratch/inputs"
-tar -xf "$scratch/first.tar" -C "$scratch/inputs" packaging/flatpak scripts/shared global.json
-[[ -f "$scratch/inputs/packaging/flatpak/app.yml" && -f "$scratch/inputs/scripts/shared/sdk.sha512" ]]
+tar -xf "$scratch/first.tar" -C "$scratch/inputs" platforms/linux/packaging/flatpak scripts/shared global.json
+[[ -f "$scratch/inputs/platforms/linux/packaging/flatpak/app.yml" && -f "$scratch/inputs/scripts/shared/sdk.sha512" ]]
 
 git add -N -- "$project/Import/Import Result.cs"
 touch -- "$project/Import/Import Result.cs"

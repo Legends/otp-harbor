@@ -11,7 +11,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 APP_ID = "io.github.legends.otp-harbor"
 REGISTRATION = Path("platforms/linux/testing/register-avalonia-vm-desktop.py")
-TEMPLATE = Path(f"packaging/flatpak/{APP_ID}.desktop")
+TEMPLATE = Path(f"platforms/linux/packaging/flatpak/{APP_ID}.desktop")
 
 
 class LinuxDesktopEntryTests(unittest.TestCase):

@@ -71,7 +71,7 @@ $resources = Join-Path $contents "Resources"
 New-Item -ItemType Directory -Path $macOS -Force | Out-Null
 New-Item -ItemType Directory -Path $resources -Force | Out-Null
 Copy-Item -Path (Join-Path $resolvedPublish "*") -Destination $macOS -Recurse
-& (Join-Path $PSScriptRoot "../shared/Set-PackageUpdatePolicy.ps1") `
+& (Join-Path $PSScriptRoot "../../../../scripts/release/shared/Set-PackageUpdatePolicy.ps1") `
     -PackageDirectory $macOS `
     -DistributionMode direct `
     -Channel $releaseChannel

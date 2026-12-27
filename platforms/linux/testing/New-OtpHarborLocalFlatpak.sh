@@ -7,7 +7,7 @@ Usage: bash platforms/linux/testing/New-OtpHarborLocalFlatpak.sh [--offline] [--
 Builds a local-validation Flatpak from the working tree, including new,
 non-ignored application source files and resources.
 Use --tag to build an existing stable desktop tag from its archived contents.
-Requires the Flatpak manifest and NuGet source list under packaging/flatpak,
+Requires the Flatpak manifest and NuGet source list under platforms/linux/packaging/flatpak,
 the manifest's native SDK and runtime, flatpak-builder, ostree, appstreamcli,
 desktop-file-validate, and Python 3. Outputs bundle metadata as JSON.
 Use --offline to require previously downloaded sources and --rebuild to rerun
@@ -54,15 +54,19 @@ snapshot_helper="$repo/scripts/shared/FlatpakSource.Common.sh"
 for tool in flatpak flatpak-builder appstreamcli desktop-file-validate ostree python3 flock; do
     command -v "$tool" >/dev/null || { printf 'Required tool is missing: %s\n' "$tool" >&2; exit 1; }
 done
+recipe_dir=platforms/linux/packaging/flatpak
 if [[ -n "$tag" ]]; then
     source_commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
-    python3 - "$app" "$tag" "$source_commit" <<'PY'
+    if ! git cat-file -e "$source_commit:$recipe_dir/$app.yml" 2>/dev/null; then
+        recipe_dir=packaging/flatpak
+    fi
+    python3 - "$app" "$tag" "$source_commit" "$recipe_dir" <<'PY'
 import subprocess
 import sys
 from xml.etree import ElementTree
 
-app, tag, commit = sys.argv[1:]
-metainfo = subprocess.check_output(["git", "show", f"{commit}:packaging/flatpak/{app}.metainfo.xml"])
+app, tag, commit, recipe_dir = sys.argv[1:]
+metainfo = subprocess.check_output(["git", "show", f"{commit}:{recipe_dir}/{app}.metainfo.xml"])
 release = ElementTree.fromstring(metainfo).find("releases/release")
 if release is None or release.get("version") != tag[1:]:
     raise SystemExit(f"The first AppStream release in {tag} must be {tag[1:]}.")
@@ -94,9 +98,9 @@ fi
 # Use the same snapshot for the recipe, dependency pins, and build sources.
 source_root="$workspace/inputs"
 mkdir -- "$source_root"
-tar -xf "$workspace/source.tar" -C "$source_root" packaging/flatpak scripts/shared global.json
-manifest="$source_root/packaging/flatpak/$app.yml"
-cp -- "$source_root/packaging/flatpak/nuget-sources.json" "$workspace/nuget-sources.json"
+tar -xf "$workspace/source.tar" -C "$source_root" "$recipe_dir" scripts/shared global.json
+manifest="$source_root/$recipe_dir/$app.yml"
+cp -- "$source_root/$recipe_dir/nuget-sources.json" "$workspace/nuget-sources.json"
 source_hash=$(sha256sum "$workspace/source.tar" | cut -d' ' -f1)
 
 arch=$(flatpak --default-arch)

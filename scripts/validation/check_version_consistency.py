@@ -79,7 +79,7 @@ def verify(repo: Path, verify_sdk: bool = False) -> None:
             if not (framework.text or "").startswith("$(OtpHarbor"):
                 raise ValueError(f"{relative} must use a target framework from Directory.Build.props.")
 
-    feed = json.loads((repo / "packaging/flatpak/nuget-sources.json").read_text(encoding="utf-8"))
+    feed = json.loads((repo / "platforms/linux/packaging/flatpak/nuget-sources.json").read_text(encoding="utf-8"))
     flatpak_archives = {item["dest-filename"] for item in feed}
     if any(not re.fullmatch(r"[a-f0-9]{128}", item["sha512"]) for item in feed):
         raise ValueError("The offline Flatpak feed must pin every archive checksum.")

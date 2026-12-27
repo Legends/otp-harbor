@@ -16,7 +16,7 @@ on:
     branches: [master]
     types: [closed]
     paths:
-      - packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
+      - platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
 
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
       desktop_tag: ${{ steps.resolve.outputs.desktop_tag }}
       changed: ${{ steps.appstream.outputs.changed }}
     env:
-      METAINFO: packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
+      METAINFO: platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

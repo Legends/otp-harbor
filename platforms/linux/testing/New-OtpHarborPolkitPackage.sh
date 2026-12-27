@@ -12,7 +12,7 @@ fi
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
 app=io.github.legends.otp-harbor
-version=$(python3 - "$repo/packaging/flatpak/$app.metainfo.xml" <<'PY'
+version=$(python3 - "$repo/platforms/linux/packaging/flatpak/$app.metainfo.xml" <<'PY'
 import re
 import sys
 from xml.etree import ElementTree
@@ -36,7 +36,7 @@ policy="$actions/$app.flatpak.policy"
 
 # Use the existing reviewed defaults and translations with a separate action so both packages can coexist.
 sed "s/id=\"$app\.unlock\"/id=\"$app.flatpak.unlock\"/" \
-    "$repo/packaging/linux/auth/$app.policy" > "$policy"
+    "$repo/platforms/linux/packaging/auth/$app.policy" > "$policy"
 grep -Fq "<action id=\"$app.flatpak.unlock\">" "$policy"
 chmod 0644 "$policy"
 

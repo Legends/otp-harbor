@@ -42,7 +42,7 @@ def main(configuration, dotnet_root):
         raise SystemExit(f"Build OTP Harbor before registering the VM desktop entry. Missing executable {app}")
     icon = (output / "Assets/Icons/app-128.png").read_bytes()
 
-    template = repo / "packaging/flatpak/io.github.legends.otp-harbor.desktop"
+    template = repo / "platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.desktop"
     app_id = template.stem
     launcher = "env " + desktop_argument(f"DOTNET_ROOT={dotnet_root}") + " " + desktop_argument(str(app))
     overrides = {"Exec": launcher, "StartupWMClass": app.name}
