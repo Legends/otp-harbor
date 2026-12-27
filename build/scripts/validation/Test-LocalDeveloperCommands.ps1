@@ -136,3 +136,6 @@ finally {
     }
     if (Test-Path -LiteralPath $fixture) { Remove-Item -LiteralPath $fixture -Recurse -Force }
 }
+
+# The fixture deliberately invokes failing commands and checks their exit codes.
+exit 0
