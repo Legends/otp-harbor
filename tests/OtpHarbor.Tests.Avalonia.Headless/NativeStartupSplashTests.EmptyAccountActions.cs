@@ -23,6 +23,7 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(430, 800, true, "de")]
     [InlineData(360, 640, true, "fr")]
     [InlineData(430, 800, false, "es")]
+    [InlineData(360, 640, false, "zh-Hans")]
     public async Task EmptyAccountActions_RenderVisibleLocalizedText(int width, int height, bool dark, string culture)
     {
         var context = CreateContext(culture: culture);
@@ -45,6 +46,7 @@ public sealed partial class NativeStartupSplashTests
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             using var bitmap = window.CaptureRenderedFrame();
+            LocalizedButtonAssertions.Check(view, culture);
             Assert.NotNull(bitmap);
             using var encoded = new MemoryStream();
             bitmap.Save(encoded, new PngBitmapEncoderOptions());

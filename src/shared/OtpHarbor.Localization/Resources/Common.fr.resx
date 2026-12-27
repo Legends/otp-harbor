@@ -464,6 +464,8 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
   <data name="AccountLayout" xml:space="preserve"><value>Disposition des comptes</value></data>
   <data name="ExpandedAccountLayout" xml:space="preserve"><value>Développée</value></data>
   <data name="CompactAccountLayout" xml:space="preserve"><value>Compacte</value></data>
+  <data name="CompactAccountLayoutHelp" xml:space="preserve"><value>Code à côté du compte.</value></data>
+  <data name="ExpandedAccountLayoutHelp" xml:space="preserve"><value>Code plus grand sous le compte.</value></data>
   <data name="NextAccountToken" xml:space="preserve"><value>Suivant</value></data>
   <data name="CreatePasswordHeading" xml:space="preserve"><value>Créez votre mot de passe principal</value></data>
   <data name="VaultSetupHeading" xml:space="preserve"><value>Configurez votre coffre-fort sécurisé</value></data>

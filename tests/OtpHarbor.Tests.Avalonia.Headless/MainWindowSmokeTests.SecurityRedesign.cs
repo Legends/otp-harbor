@@ -110,7 +110,7 @@ public sealed partial class MainWindowSmokeTests
             window.FindControl<ContentControl>("AuthorizationSettingsHost")!.Content = authorization;
             window.FindControl<ContentControl>("SecurityBehaviorSettingsHost")!.Content = settings;
             await authorization.RefreshAsync();
-            foreach (var language in new[] { "en", "de", "fr", "es" })
+            foreach (var language in new[] { "en", "de", "fr", "es", "zh-Hans" })
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             {
                 localization.ApplyCulture(language);
@@ -162,11 +162,12 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal("test-password", authorization.CurrentPassword);
                 Assert.Equal("test-password", authorization.NewPassword);
                 Assert.Equal("test-password", authorization.ConfirmPassword);
-                Assert.Equal(language switch { "de" => "Speichern", "fr" => "Enregistrer", "es" => "Guardar", _ => "Save" },
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.Save),
                     Named<Button>(editor, "SaveMasterPasswordButton").Content);
                 Assert.Equal(8, Named<ProgressBar>(editor, "PasswordLengthIndicator").Value);
                 Assert.Equal(authorization.PasswordMinimumLengthHelp, Named<TextBlock>(editor, "PasswordMinimumLengthHelp").Text);
                 AssertButtonTextCentered(window, Named<Button>(editor, "SaveMasterPasswordButton"));
+                LocalizedButtonAssertions.Check(window, language);
                 AssertButtonTextCentered(window, Named<Button>(editor, "CancelMasterPasswordButton"));
                 await ClickPasswordAction<AuthorizationSettingsViewModel.PasswordSummaryPresentation>(window, Named<Button>(editor, "CancelMasterPasswordButton"), transition);
                 Assert.DoesNotContain(editor, master.GetVisualDescendants());

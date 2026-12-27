@@ -31,6 +31,7 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(430, 720, "es", false, 1200)]
     [InlineData(360, 320, "de", false, 1234567)]
     [InlineData(360, 320, "fr", true, 1234567)]
+    [InlineData(360, 640, "zh-Hans", false, 1200)]
     public async Task FileImportResult_RendersStructuredLocalizedCountsAndReachableDone(
         int width, int height, string culture, bool dark, int added)
     {
@@ -65,6 +66,7 @@ public sealed partial class NativeStartupSplashTests
             var surface = Assert.Single(view.GetVisualDescendants().OfType<Border>(), control => control.Name == "ImportResultDialogSurface");
             var summary = Assert.Single(surface.GetVisualDescendants().OfType<Border>(), control => control.Name == "ImportResultSummary");
             var done = Assert.Single(surface.GetVisualDescendants().OfType<Button>());
+            LocalizedButtonAssertions.Check(surface, culture);
             var doneOrigin = done.TranslatePoint(default, window)!.Value;
             Assert.InRange(doneOrigin.Y, 0, height - done.Bounds.Height);
             Assert.True(done.Bounds.Height >= 48);

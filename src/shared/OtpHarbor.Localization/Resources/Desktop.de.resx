@@ -486,8 +486,8 @@
   <data name="AutomaticBackupAccessAvailable" xml:space="preserve"><value>Verfügbar</value></data>
   <data name="AutomaticBackupAccessUnavailable" xml:space="preserve"><value>Nicht verfügbar</value></data>
   <data name="AutomaticBackupAccessUnknown" xml:space="preserve"><value>Noch nicht geprüft</value></data>
-  <data name="SecurityLinuxQuickUnlockTitle" xml:space="preserve"><value>Sichere Linux-Authentifizierung</value></data>
-  <data name="SecurityLinuxQuickUnlockHelp" xml:space="preserve"><value>Nutze die Authentifizierungsabfrage deines Desktops oder den von der Systemverwaltung eingerichteten Fingerabdruck oder Sicherheitsschlüssel.</value></data>
+  <data name="SecurityLinuxQuickUnlockTitle" xml:space="preserve"><value>Sichere Anmeldung unter Linux</value></data>
+  <data name="SecurityLinuxQuickUnlockHelp" xml:space="preserve"><value>Bestätige die Anmeldung am Desktop oder nutze den von der Systemverwaltung eingerichteten Fingerabdruck oder Sicherheitsschlüssel.</value></data>
   <data name="SecurityLinuxQuickUnlockRecoveryNotice" xml:space="preserve"><value>Die sichere Linux-Authentifizierung ist optional. Dein Masterpasswort bleibt die Wiederherstellungsmethode.</value></data>
   <data name="UnlockWithLinuxQuickUnlock" xml:space="preserve"><value>Mit sicherer Linux-Authentifizierung entsperren</value></data>
   <data name="ReturnToLinuxQuickUnlock" xml:space="preserve"><value>Zurück zur sicheren Linux-Authentifizierung</value></data>
@@ -516,6 +516,6 @@
   <data name="DesktopOnboardingComfortable" xml:space="preserve"><value>Komfortabel</value></data>
   <data name="DesktopOnboardingSystem" xml:space="preserve"><value>System</value></data>
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Weiter</value></data>
-  <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Weiter zur Tresoreinrichtung</value></data>
+  <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Tresor einrichten</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>Der neue Tresor wurde erstellt, aber die Wiederherstellung wurde nicht abgeschlossen. Versuchen Sie es unter „Daten und Backup“ in den Einstellungen erneut.</value></data>
 </root>

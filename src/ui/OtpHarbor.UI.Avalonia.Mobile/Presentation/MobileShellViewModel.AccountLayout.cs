@@ -21,6 +21,8 @@ public sealed partial class MobileShellViewModel
     public string AccountLayoutText => Get(MobileStringKeys.AccountLayout);
     public string ExpandedAccountLayoutText => Get(MobileStringKeys.ExpandedAccountLayout);
     public string CompactAccountLayoutText => Get(MobileStringKeys.CompactAccountLayout);
+    public string CompactAccountLayoutHelpText => Get(MobileStringKeys.CompactAccountLayoutHelp);
+    public string ExpandedAccountLayoutHelpText => Get(MobileStringKeys.ExpandedAccountLayoutHelp);
     public string NextAccountTokenText => Get(MobileStringKeys.NextAccountToken);
 
     private bool CanSelectAccountLayout() => CanChooseAccountLayout

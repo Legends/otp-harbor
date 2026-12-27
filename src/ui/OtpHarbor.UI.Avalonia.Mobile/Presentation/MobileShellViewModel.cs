@@ -7461,6 +7461,8 @@ public sealed partial class MobileShellViewModel :
         nameof(AccountLayoutText),
         nameof(ExpandedAccountLayoutText),
         nameof(CompactAccountLayoutText),
+        nameof(CompactAccountLayoutHelpText),
+        nameof(ExpandedAccountLayoutHelpText),
         nameof(NextAccountTokenText),
         nameof(AllowScreenshotsText),
         nameof(AllowScreenshotsHelpText),

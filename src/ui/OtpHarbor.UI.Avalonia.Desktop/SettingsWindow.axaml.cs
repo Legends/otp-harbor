@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using TOTP.Avalonia.Desktop.Controls;
 
 namespace TOTP.Avalonia.Desktop;
@@ -50,6 +52,18 @@ public partial class SettingsWindow : global::Avalonia.Controls.Window
             workArea.X + (int)Math.Floor((workArea.Width - preferred.Width * scaling) / 2),
             workArea.Y + (int)Math.Floor((workArea.Height - preferred.Height * scaling) / 2));
         return (preferred, minimum, maximum, position);
+    }
+
+    private void AppearancePreviewSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is not Border preview || Grid.GetRow(preview) != 1 || e.PreviousSize.Height <= 0
+            || e.NewSize.Height <= e.PreviousSize.Height || !preview.IsEffectivelyVisible) return;
+
+        var scroll = preview.FindAncestorOfType<ScrollViewer>();
+        if (scroll is null || preview.TranslatePoint(default, scroll) is not { } origin
+            || origin.Y < 0 || origin.Y >= scroll.Viewport.Height) return;
+
+        preview.BringIntoView();
     }
 
     private void FaqSectionPropertyChanged(object? sender, global::Avalonia.AvaloniaPropertyChangedEventArgs e)

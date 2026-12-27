@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -23,12 +24,23 @@ namespace TOTP.Tests.Avalonia.Headless;
 
 public sealed partial class MainWindowSmokeTests
 {
-    [AvaloniaFact]
-    public void Appearance_AccountLayoutChoicesSwitchBetweenCompactAndExpanded()
+    [AvaloniaTheory]
+    [InlineData(520, 480, "en", false)]
+    [InlineData(680, 540, "de", true)]
+    [InlineData(900, 720, "en", true)]
+    [InlineData(960, 820, "fr", false)]
+    [InlineData(1024, 720, "es", true)]
+    [InlineData(900, 720, "zh-Hans", false)]
+    public void Appearance_AccountLayoutChoicesSwitchBetweenCompactAndExpanded(int width, int height, string language, bool dark)
     {
-        var window = new SettingsWindow { Width = 520, Height = 480 };
+        var window = new SettingsWindow { Width = width, Height = height, RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light };
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
-        using var settings = new SettingsPageViewModel(new TestSettingsService(), localization);
+        localization.ApplyCulture(language);
+        using var settings = new SettingsPageViewModel(new TestSettingsService(), localization)
+        {
+            ShowIssuerLogo = true,
+            ShowNextToken = true
+        };
         try
         {
             window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
@@ -38,15 +50,77 @@ public sealed partial class MainWindowSmokeTests
             window.UpdateLayout();
             var compact = Named<RadioButton>(window, "AppearanceCompactLayoutChoice");
             var expanded = Named<RadioButton>(window, "AppearanceExpandedLayoutChoice");
+            var choices = Named<StackPanel>(window, "AppearanceLayoutChoices");
+            var preview = Named<Border>(window, "AppearanceLayoutPreview");
+            var card = Named<Grid>(window, "AppearancePreviewCard");
+            var logo = Named<Border>(window, "AppearancePreviewLogo");
+            var scroller = Named<ScrollViewer>(window, "AppearanceSettingsScroll");
+            var account = Assert.Single(card.Children.OfType<AccountRow>());
+            var timer = Assert.Single(card.Children.OfType<Grid>(), grid => grid.Classes.Contains("account-countdown"));
+            var band = Assert.Single(card.Children.OfType<Border>(), border => border.Classes.Contains("account-code-band"));
+            var code = Assert.Single(card.GetVisualDescendants().OfType<TextBlock>(), text => text.Classes.Contains("account-current-code"));
+            var next = Assert.Single(card.GetVisualDescendants().OfType<Grid>(), grid => grid.Classes.Contains("account-next-code"));
+            Assert.NotNull(Assert.IsType<Image>(logo.Child).Source);
+            Assert.Equal(localization.GetString(AvaloniaStringKeys.AppTitle), account.Issuer);
+            Assert.DoesNotContain(card.GetVisualDescendants(), child => child is Button);
+            Assert.Same(card, preview.Child);
+            Assert.Equal(localization.GetString(AvaloniaStringKeys.OnboardingSampleAccount), AutomationProperties.GetName(preview));
+            Assert.Contains(compact.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == localization.GetString(AvaloniaStringKeys.CompactAccountLayoutHelp));
+            Assert.Contains(expanded.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == localization.GetString(AvaloniaStringKeys.ExpandedAccountLayoutHelp));
             Assert.True(compact.IsChecked);
             Assert.False(expanded.IsChecked);
+            CheckPreview(false);
 
             expanded.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
             Assert.False(settings.UseCompactAccountLayout);
             Assert.False(compact.IsChecked);
+            CheckPreview(true);
             compact.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
             Assert.True(settings.UseCompactAccountLayout);
             Assert.False(expanded.IsChecked);
+            CheckPreview(false);
+            settings.ShowNextToken = false;
+            settings.ShowIssuerLogo = false;
+            window.UpdateLayout();
+            Assert.False(next.IsEffectivelyVisible);
+            Assert.False(logo.IsEffectivelyVisible);
+
+            void CheckPreview(bool isExpanded)
+            {
+                if (!isExpanded) preview.BringIntoView();
+                window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                Assert.True(preview.IsEffectivelyVisible);
+                Assert.True(logo.IsEffectivelyVisible);
+                Assert.True(next.IsEffectivelyVisible);
+                Assert.Equal(isExpanded, band.IsEffectivelyVisible);
+                Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
+                Assert.True(preview.Bounds.Right <= ((Grid)preview.Parent!).Bounds.Width + 1);
+                Assert.True(preview.TranslatePoint(default, scroller)!.Value.Y + preview.Bounds.Height <= scroller.Viewport.Height + 1);
+                if (width < 700)
+                    Assert.True(preview.Bounds.Top >= choices.Bounds.Bottom);
+                else
+                {
+                    Assert.True(preview.Bounds.Left >= choices.Bounds.Right);
+                    Assert.InRange(Math.Abs(preview.Bounds.Center.Y - choices.Bounds.Center.Y), 0, 1);
+                }
+                var location = code.TranslatePoint(default, card)!.Value;
+                Assert.True(location.X + code.Bounds.Width <= card.Bounds.Width + 1);
+                Assert.True(code.TextLayout.Width <= code.Bounds.Width + 1);
+                Assert.True(code.FontSize >= (isExpanded ? 22 : 16), $"Code font size {code.FontSize}, expanded {isExpanded}");
+                var issuer = Assert.Single(account.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == account.Issuer);
+                Assert.All(issuer.TextLayout.TextLines, line => Assert.False(line.HasCollapsed));
+                Assert.Equal(isExpanded, location.Y >= account.Bounds.Bottom);
+                if (!isExpanded) Assert.True(location.X >= timer.Bounds.Right);
+                if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
+                {
+                    Directory.CreateDirectory(directory);
+                    using var frame = window.CaptureRenderedFrame();
+                    Assert.NotNull(frame);
+                    frame.Save(System.IO.Path.Combine(directory, $"settings-layout-{width}-{language}-{isExpanded}.png"), new PngBitmapEncoderOptions());
+                }
+            }
         }
         finally
         {
@@ -133,6 +207,7 @@ public sealed partial class MainWindowSmokeTests
                 tabs.SelectedIndex = 0;
                 window.UpdateLayout();
                 var items = tabs.GetVisualDescendants().OfType<TabItem>().ToArray();
+                LocalizedButtonAssertions.Check(window, language);
                 Assert.Equal(7, items.Length);
                 Assert.All(items, item => Assert.True(item.Bounds.Height >= 44));
                 Assert.All(items.Zip(items.Skip(1)), pair => Assert.True(pair.First.Bounds.Bottom <= pair.Second.Bounds.Top));
@@ -233,7 +308,7 @@ public sealed partial class MainWindowSmokeTests
             window.Show();
             window.FindControl<TabControl>("SettingsCategories")!.SelectedIndex = 4;
             window.FindControl<ContentControl>("SupportDiagnosticsHost")!.Content = diagnostics;
-            foreach (var language in new[] { "en", "de", "fr", "es" })
+            foreach (var language in new[] { "en", "de", "fr", "es", "zh-Hans" })
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             {
                 localization.ApplyCulture(language);
@@ -241,6 +316,7 @@ public sealed partial class MainWindowSmokeTests
                 await diagnostics.RefreshAsync();
                 window.UpdateLayout();
                 var expander = Named<Expander>(window, "DiagnosticsDetailsExpander");
+                LocalizedButtonAssertions.Check(window, language);
                 foreach (var expanded in new[] { false, true })
                 {
                     expander.IsExpanded = expanded;

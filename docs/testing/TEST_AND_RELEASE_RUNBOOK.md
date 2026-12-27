@@ -2,7 +2,7 @@
 **Table of Contents**
 - [OTP Harbor testing and release runbook](#otp-harbor-testing-and-release-runbook)
   - [Windows](#windows)
-    - [Submit the latest Windows MSIX](#submit-the-latest-windows-msix)
+    - [Submit the latest Windows MSIX to MS App Store](#submit-the-latest-windows-msix-to-ms-app-store)
   - [Android](#android)
   - [Native Linux desktop](#native-linux-desktop)
   - [WSL2 and WSLg](#wsl2-and-wslg)
@@ -38,7 +38,7 @@ Build a local Store-format diagnostic MSIX with the Windows SDK installed. The w
 
 For an actual Store install or v2-to-v3 upgrade, use the Store-signed app with the [Store upgrade test kit](STORE_V2_V3_UPGRADE.md). The unsigned local MSIX is a packaging diagnostic. The [Microsoft Store release guide](../release/MICROSOFT_STORE.md) covers the approved submission artifact.
 
-### Submit the latest Windows MSIX
+### Submit the latest Windows MSIX to MS App Store
 
 Use Python 3.13, PowerShell 7 and an authenticated GitHub CLI. Run the [Store script](../../scripts/release/windows/submit_latest_store.py) from the repository root to preview the latest published stable desktop release.
 

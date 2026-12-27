@@ -144,11 +144,22 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(390, 800, 360, "de")]
     [InlineData(430, 720, 350, "fr")]
     [InlineData(360, 580, 300, "es")]
+    [InlineData(360, 640, 300, "zh-Hans")]
+    [InlineData(320, 600, 300, "en", true)]
+    [InlineData(320, 600, 300, "de", true)]
+    [InlineData(360, 800, 360, "de", true)]
+    [InlineData(375, 800, 400, "de", true)]
+    [InlineData(390, 800, 360, "de", true)]
+    [InlineData(360, 640, 300, "fr", true)]
+    [InlineData(360, 640, 300, "es", true)]
+    [InlineData(360, 640, 300, "zh-Hans", true)]
     public async Task BackupPasswordDialog_KeepsActionsAboveKeyboardAndRestoresAfterClosing(
-        int width, int height, int keyboardHeight, string culture)
+        int width, int height, int keyboardHeight, string culture, bool initialRestore = false)
     {
         var documents = new Mock<IMobileDocumentService>();
         documents.Setup(service => service.OpenAccountImportAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MobileReadableDocument(new MemoryStream([1]), "synthetic.otphbp"));
+        documents.Setup(service => service.OpenEncryptedBackupAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MobileReadableDocument(new MemoryStream([1]), "synthetic.otphbp"));
         var exports = new Mock<IExportService>();
         exports.Setup(service => service.ImportFromStreamWithFormatSelectionAsync(It.IsAny<Stream>(), It.IsAny<string>(),
@@ -157,10 +168,11 @@ public sealed partial class NativeStartupSplashTests
             .Returns((Stream _, string _, Func<IReadOnlyList<AccountImportFormat>, CancellationToken, Task<AccountImportFormat?>> _,
                 Func<AccountImportPasswordRequest, CancellationToken, Task<Result<List<Account>>>> unlock, CancellationToken token) =>
                 unlock(new(false, (_, _) => Task.FromResult(Result.Fail<List<Account>>("Synthetic wrong password"))), token));
-        var context = CreateContext(culture: culture, documents: documents, exports: exports);
+        var context = CreateContext(configured: !initialRestore, culture: culture, documents: documents, exports: exports);
         await context.Model.InitializeAsync();
-        await context.Model.ShowSettingsAsync();
-        var importing = context.Model.ImportAccountFileAsync();
+        if (initialRestore) await context.Model.FinishOnboardingAsync();
+        else await context.Model.ShowSettingsAsync();
+        var importing = initialRestore ? context.Model.RestoreInitialBackupAsync() : context.Model.ImportAccountFileAsync();
         Assert.True(context.Model.IsImportBackupPasswordVisible);
         var view = CreateView(context.Model);
         var window = new Window { Width = width, Height = height, Content = view };
@@ -182,7 +194,11 @@ public sealed partial class NativeStartupSplashTests
                 button.Command == context.Model.CancelImportBackupUnlockCommand || button.Command == context.Model.UnlockImportBackupCommand).ToArray();
             Assert.Equal(2, actions.Length);
             var unlock = Assert.Single(actions, button => button.Command == context.Model.UnlockImportBackupCommand);
-            Assert.Contains(unlock.GetVisualDescendants().OfType<TextBlock>(), label => label.Text == context.Model.UnlockText);
+            var expectedAction = initialRestore ? context.Model.ImportBackupText : context.Model.UnlockText;
+            var actionLabel = Assert.Single(unlock.GetVisualDescendants().OfType<TextBlock>(), label => label.Text == expectedAction);
+            var overlay = view.GetVisualDescendants().OfType<Grid>().Single(control => control.Name == "EncryptedAccountImportPasswordDialog");
+            LocalizedButtonAssertions.Check(overlay, culture);
+            Assert.Single(actionLabel.TextLayout.TextLines);
             foreach (var action in actions)
             {
                 var origin = action.TranslatePoint(default, window)!.Value;
@@ -200,7 +216,6 @@ public sealed partial class NativeStartupSplashTests
                 Assert.All(action.GetVisualDescendants().OfType<TextBlock>(), label =>
                     Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1, $"Password action is clipped in {culture}."));
             }
-            var overlay = view.GetVisualDescendants().OfType<Grid>().Single(control => control.Name == "EncryptedAccountImportPasswordDialog");
             var input = overlay.GetVisualDescendants().OfType<TOTP.Avalonia.Shared.Controls.RevealableSecretInput>().Single();
             var scroll = overlay.GetVisualDescendants().OfType<ScrollViewer>().First();
             void AssertVisible()

@@ -10,6 +10,7 @@ using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Platform;
 using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Desktop.Presentation.Dialogs;
+using TOTP.Avalonia.Shared.Controls;
 using TOTP.Core.Models;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Infrastructure.Security;
@@ -71,7 +72,7 @@ public sealed partial class MainWindowSmokeTests
 
             await WaitForStoreShellAsync(window, shell, () => windows.CurrentActivationTarget is ImportResultWindow);
             var result = Assert.IsType<ImportResultWindow>(windows.CurrentActivationTarget);
-            result.FindControl<Button>("ImportResultCloseButton")!.Command!.Execute(null);
+            result.FindControl<ImportResultPanel>("ResultPanel")!.CloseCommand!.Execute(null);
 
             await WaitForStoreShellAsync(window, shell, () => windows.CurrentActivationTarget == window && list.Accounts.Count == 1);
             Assert.Equal("Synthetic", Assert.Single(list.Accounts).Issuer);

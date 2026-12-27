@@ -9,6 +9,10 @@
         <Style Selector="Border.review-card"><Setter Property="Background" Value="{DynamicResource BrushSurface}" /><Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="5" /><Setter Property="Padding" Value="12" /></Style>
         <Style Selector="TextBlock.review-count"><Setter Property="FontSize" Value="24" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="HorizontalAlignment" Value="Center" /></Style>
         <Style Selector="TextBlock.review-metric"><Setter Property="FontSize" Value="12" /><Setter Property="HorizontalAlignment" Value="Center" /><Setter Property="TextAlignment" Value="Center" /></Style>
+        <Style Selector="UniformGrid.review-metrics"><Setter Property="Columns" Value="3" /></Style>
+        <ContainerQuery Name="ReviewMetrics" Query="max-width:310">
+            <Style Selector="UniformGrid.review-metrics"><Setter Property="Columns" Value="2" /></Style>
+        </ContainerQuery>
         <Style Selector="Button.review-filter-tile">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
@@ -72,9 +76,9 @@
                         <TextBlock Classes="review-secondary" FontSize="12" Text="{Binding SourceAndFile}" MaxLines="1" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileName}" />
                     </StackPanel>
                 </Grid>
-                <ItemsControl ItemsSource="{Binding Categories}">
+                <ItemsControl ItemsSource="{Binding Categories}" Container.Name="ReviewMetrics" Container.Sizing="Width">
                     <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><UniformGrid Classes="review-metrics" Columns="3" /></ItemsPanelTemplate>
+                        <ItemsPanelTemplate><UniformGrid Classes="review-metrics" /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="review:ImportReviewViewModel+CategoryOption">

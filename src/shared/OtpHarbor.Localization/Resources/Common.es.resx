@@ -464,6 +464,8 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
   <data name="AccountLayout" xml:space="preserve"><value>Diseño de cuentas</value></data>
   <data name="ExpandedAccountLayout" xml:space="preserve"><value>Ampliado</value></data>
   <data name="CompactAccountLayout" xml:space="preserve"><value>Compacto</value></data>
+  <data name="CompactAccountLayoutHelp" xml:space="preserve"><value>Código junto a la cuenta.</value></data>
+  <data name="ExpandedAccountLayoutHelp" xml:space="preserve"><value>Código más grande debajo de la cuenta.</value></data>
   <data name="NextAccountToken" xml:space="preserve"><value>Siguiente</value></data>
   <data name="CreatePasswordHeading" xml:space="preserve"><value>Crea tu contraseña maestra</value></data>
   <data name="VaultSetupHeading" xml:space="preserve"><value>Configura tu caja fuerte segura</value></data>
