@@ -1,5 +1,20 @@
 #!/usr/bin/env bash
 
+# Windows Git records an absolute drive path in a linked worktree's .git file.
+# Translate it for Linux Git without changing the checkout or the shared index.
+otp_harbor_flatpak_enter_repository() {
+    cd -- "$1"
+    local pointer
+    if [[ -f .git ]] && command -v wslpath >/dev/null; then
+        IFS= read -r pointer < .git
+        if [[ $pointer =~ ^gitdir:\ ([A-Za-z]:[\\/].*)$ ]]; then
+            GIT_DIR=$(wslpath -u "${BASH_REMATCH[1]%$'\r'}")
+            export GIT_DIR GIT_WORK_TREE="$PWD"
+        fi
+    fi
+    [[ $(git rev-parse --show-toplevel) == "$PWD" ]]
+}
+
 # Run from the repository root. Archive working-tree bytes with stable ordering
 # and metadata so staging a file or touching it does not invalidate reuse.
 otp_harbor_flatpak_source_archive() (

@@ -9,6 +9,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 mkdir -- "$scratch/repo"
 cd -- "$scratch/repo"
 git init -q
+otp_harbor_flatpak_enter_repository "$PWD"
 
 project=src/ui/OtpHarbor.UI.Avalonia.Shared
 mkdir -p -- "$project/Assets/Onboarding" "$project/Import" "$project/obj" personal platforms/linux/packaging/flatpak build/scripts/common
@@ -55,4 +56,18 @@ if otp_harbor_flatpak_source_archive "$scratch/unsafe.tar" 2> "$scratch/error"; 
     exit 1
 fi
 grep -Fq -- "Cannot snapshot a symlink or directory: $project/Linked.cs" "$scratch/error"
-printf 'Verified Flatpak working-tree snapshot contents, reuse, and symlink rejection.\n'
+
+# Simulate the Windows worktree pointer even on a native Linux CI runner.
+rm -- "$project/Linked.cs"
+mv -- .git "$scratch/metadata"
+printf 'gitdir: E:/Work trees/metadata\r\n' > .git
+(
+    wslpath() {
+        [[ $1 == -u && $2 == 'E:/Work trees/metadata' ]] || return 1
+        printf '%s\n' "$scratch/metadata"
+    }
+    otp_harbor_flatpak_enter_repository "$PWD"
+    otp_harbor_flatpak_source_archive "$scratch/windows.tar"
+)
+cmp -- "$scratch/revised.tar" "$scratch/windows.tar"
+printf 'Verified Flatpak working-tree snapshot contents, reuse, symlink rejection and Windows worktree paths.\n'

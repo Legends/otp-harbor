@@ -41,8 +41,9 @@ while (( $# )); do
 done
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-repo=$(git -C "$script_dir" rev-parse --show-toplevel)
-cd -- "$repo"
+source "$script_dir/../../../../../build/scripts/common/FlatpakSource.Common.sh"
+otp_harbor_flatpak_enter_repository "$script_dir/../../../../.."
+repo=$PWD
 
 app=io.github.legends.otp-harbor
 branch=local-validation
@@ -95,7 +96,6 @@ if [[ -n "$tag" ]]; then
     git archive --format=tar "$source_commit" > "$workspace/source.tar"
     printf 'Validating %s at %s.\n' "$tag" "$source_commit" >&2
 else
-    source "$snapshot_helper"
     otp_harbor_flatpak_source_archive "$workspace/source.tar"
 fi
 
