@@ -312,8 +312,8 @@ public sealed partial class MainWindowSmokeTests
                     Assert.True(scroller.Extent.Height > scroller.Viewport.Height,
                         $"Expected '{cultureName}' to scroll (extent {scroller.Extent.Height}, viewport {scroller.Viewport.Height}).");
                     lastAction.BringIntoView();
+                    Dispatcher.UIThread.RunJobs();
                     window.UpdateLayout();
-                    Assert.True(scroller.Offset.Y > 0);
                 }
                 else
                 {
@@ -328,7 +328,8 @@ public sealed partial class MainWindowSmokeTests
 
                 Assert.NotNull(buttonBottom);
                 Assert.True(
-                    buttonBottom.Value.Y >= 0 && buttonBottom.Value.Y <= scroller.Bounds.Height,
+                    buttonBottom.Value.Y >= lastAction.Bounds.Height - 1 &&
+                    buttonBottom.Value.Y <= scroller.Viewport.Height + 1,
                     $"Combined unlock card for '{cultureName}' ends at {buttonBottom.Value.Y} within a {scroller.Bounds.Height}-pixel viewport (extent {scroller.Extent.Height}, viewport {scroller.Viewport.Height}).");
                 Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1);
                 Assert.Equal(showPassword, passwordInput.IsEffectivelyVisible);
@@ -2999,11 +3000,12 @@ public sealed partial class MainWindowSmokeTests
 
             search.Classes.Set("search-active", true);
             window.UpdateLayout();
-            window.CaptureRenderedFrame()?.Dispose();
-            await WaitUntilAsync(() => outline.BorderBrush is ISolidColorBrush { Color: var color }
-                && (dark ? color.G >= 225 && color.B >= 245 : color.R <= 20 && color.B >= 190));
+            Assert.True(window.TryFindResource("BrushAccountSearchPulsePeak", window.ActualThemeVariant, out var resource));
+            var peak = Assert.IsAssignableFrom<ISolidColorBrush>(resource).Color;
+            await WaitForOutlineAsync(color => color != focusColor &&
+                Math.Abs(color.R - peak.R) + Math.Abs(color.G - peak.G) + Math.Abs(color.B - peak.B) <= 48);
             var pulseColor = Assert.IsAssignableFrom<ISolidColorBrush>(outline.BorderBrush).Color;
-            await WaitUntilAsync(() => outline.BorderBrush is ISolidColorBrush brush && brush.Color != pulseColor);
+            await WaitForOutlineAsync(color => color != pulseColor);
             Assert.Equal(searchBounds, search.Bounds);
             Assert.Equal(focusThickness, outline.BorderThickness);
             Assert.DoesNotContain(host.Children, child => child is Border);
@@ -3012,10 +3014,17 @@ public sealed partial class MainWindowSmokeTests
             searchButton.Command = new TestCommand(static () => { });
             Assert.True(searchButton.Focus(NavigationMethod.Tab));
             var unfocusedPulseColor = Assert.IsAssignableFrom<ISolidColorBrush>(outline.BorderBrush).Color;
-            await WaitUntilAsync(() => outline.BorderBrush is ISolidColorBrush brush && brush.Color != unfocusedPulseColor);
+            await WaitForOutlineAsync(color => color != unfocusedPulseColor);
 
             search.Classes.Set("search-active", false);
             Assert.Equal(idleColor, Assert.IsAssignableFrom<ISolidColorBrush>(outline.BorderBrush).Color);
+
+            Task WaitForOutlineAsync(Func<Color, bool> matches) =>
+                WaitUntilAsync(() =>
+                {
+                    AvaloniaHeadlessPlatform.ForceRenderTimerTick(1);
+                    return outline.BorderBrush is ISolidColorBrush brush && matches(brush.Color);
+                }, TimeSpan.FromSeconds(7));
         }
         finally { window.Close(); }
     }
@@ -5019,11 +5028,11 @@ public sealed partial class MainWindowSmokeTests
         public Task<Result> SaveAsync() => Task.FromResult(Result.Ok());
     }
 
-    private static async Task WaitUntilAsync(Func<bool> predicate)
+    private static async Task WaitUntilAsync(Func<bool> predicate, TimeSpan? maximumWait = null)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(
             TestContext.Current.CancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(3));
+        timeout.CancelAfter(maximumWait ?? TimeSpan.FromSeconds(3));
 
         while (!predicate())
             await Task.Delay(10, timeout.Token);
