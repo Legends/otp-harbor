@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[3]
-TOOLS = ROOT / 'build/scripts/orchestration'
+TOOLS = ROOT / 'build/scripts/release'
 sys.path.insert(0, str(TOOLS))
 import dispatch_appstream_release as handoff
 import release_appstream as appstream

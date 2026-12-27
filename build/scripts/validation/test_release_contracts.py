@@ -14,7 +14,7 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'build/scripts/orchestration'))
+sys.path.insert(0, str(ROOT / 'build/scripts/release'))
 import delivery_metrics
 
 spec = importlib.util.spec_from_file_location('restore_fdroid', ROOT / 'platforms/android/distribution/fdroid/scripts/Restore-FDroidRepository.py')
@@ -35,7 +35,7 @@ class ScriptContractTests(unittest.TestCase):
                 (results / 'fixture.trx').write_text(f'<TestRun xmlns="urn:trx"><Results><UnitTestResult outcome="Passed"/>'
                     f'<UnitTestResult outcome="{outcome}"/></Results><ResultSummary><Counters total="{total}" '
                     'passed="1" failed="0" notExecuted="0"/></ResultSummary></TestRun>')
-                result = subprocess.run(['pwsh', '-NoProfile', '-File', str(ROOT / 'build/scripts/orchestration/Write-TestEvidence.ps1')],
+                result = subprocess.run(['pwsh', '-NoProfile', '-File', str(ROOT / 'testing/scripts/validation/Write-TestEvidence.ps1')],
                     cwd=root, env=env, capture_output=True, text=True)
                 self.assertEqual(expected, result.returncode, result.stderr)
                 if expected == 0:
@@ -48,7 +48,7 @@ class ScriptContractTests(unittest.TestCase):
     def test_actual_gate_rejects_failure_skip_cancel_and_accepts_intentional_skip(self):
         for value, expected in [('success', 0), ('failure', 1), ('skipped', 1), ('cancelled', 1)]:
             with self.subTest(value=value):
-                result = self.run_script('build/scripts/orchestration/Test-ReleaseGate.ps1', '-NeedsJson',
+                result = self.run_script('build/scripts/validation/Test-ReleaseGate.ps1', '-NeedsJson',
                     json.dumps({'shared': {'result': value}, 'unrelated': {'result': 'skipped'}}), '-Required', 'shared', '-Optional', 'unrelated')
                 self.assertEqual(expected, result.returncode, result.stderr)
 
@@ -95,24 +95,24 @@ class ScriptContractTests(unittest.TestCase):
     def test_existing_android_upgrade_mapping_is_monotonic_and_bounded(self):
         values = []
         for tag in ('android-v3.0.6', 'android-v3.0.7', 'android-v3.1.0'):
-            result = self.run_script('platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1', '-ReleaseTag', tag)
+            result = self.run_script('platforms/android/scripts/release/Get-AndroidReleaseVersion.ps1', '-ReleaseTag', tag)
             self.assertEqual(0, result.returncode, result.stderr)
             metadata = json.loads(result.stdout)
             self.assertEqual('io.github.legends.otpharbor', metadata['applicationId'])
             values.append(metadata['versionCode'])
         self.assertEqual([30000699, 30000799, 30100099], values)
-        self.assertNotEqual(0, self.run_script('platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1', '-ReleaseTag', 'android-v210.0.0').returncode)
+        self.assertNotEqual(0, self.run_script('platforms/android/scripts/release/Get-AndroidReleaseVersion.ps1', '-ReleaseTag', 'android-v210.0.0').returncode)
 
     def test_downloaded_archive_cannot_supply_verification_code(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            injected = root / 'build/scripts/orchestration/Test-CandidateOrigin.ps1'
+            injected = root / 'build/scripts/release/Test-CandidateOrigin.ps1'
             injected.parent.mkdir(parents=True)
             injected.write_text("throw 'Injected verification script executed'", encoding='utf-8')
             (root / 'candidate.json').write_text('{}')
             (root / 'candidate-payload').mkdir()
             result = subprocess.run(['pwsh', '-NoProfile', '-File',
-                str(ROOT / 'build/scripts/orchestration/Test-CandidateOrigin.ps1'),
+                str(ROOT / 'build/scripts/release/Test-CandidateOrigin.ps1'),
                 '-RunId', '1', '-ArtifactId', '1', '-Digest', 'a' * 64], cwd=root,
                 env=os.environ | {'GITHUB_REPOSITORY': 'Legends/otp-harbor', 'GITHUB_REF': 'refs/heads/master'},
                 capture_output=True, text=True)
@@ -137,7 +137,7 @@ class DeliveryContractTests(unittest.TestCase):
             self.assertIn('working-directory: release-input', workflow)
             self.assertIn('path: release-input', workflow)
             self.assertNotIn('path: .\n', workflow)
-            self.assertIn('$env:GITHUB_WORKSPACE/build/scripts/orchestration/Test-CandidateOrigin.ps1', workflow)
+            self.assertIn('$env:GITHUB_WORKSPACE/build/scripts/release/Test-CandidateOrigin.ps1', workflow)
 
     def test_external_actions_are_immutable_and_pr_context_is_unprivileged(self):
         import re
@@ -161,7 +161,7 @@ class DeliveryContractTests(unittest.TestCase):
         self.assertIn("environment: ${{ inputs.mode == 'automatic' && 'release-automatic' || 'release-production' }}", promotion)
         self.assertIn('Test-CandidateOrigin.ps1', promotion)
         self.assertIn('candidate.plan.mode -cne', promotion)
-        self.assertNotIn('--clobber', (ROOT / 'build/scripts/orchestration/github_release.py').read_text(encoding='utf-8').replace('# No --clobber.', ''))
+        self.assertNotIn('--clobber', (ROOT / 'build/scripts/release/github_release.py').read_text(encoding='utf-8').replace('# No --clobber.', ''))
 
     def test_release_summary_rejects_only_unexpected_publication_skips(self):
         release = (ROOT / '.github/workflows/release.yml').read_text(encoding='utf-8')

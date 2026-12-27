@@ -12,10 +12,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
-$packagerPath = Join-Path $repositoryRoot 'platforms/windows/release/scripts/New-WindowsMsi.ps1'
-$setupPackagerPath = Join-Path $repositoryRoot 'platforms/windows/release/scripts/New-WindowsSetup.ps1'
+$packagerPath = Join-Path $repositoryRoot 'platforms/windows/scripts/packaging/New-WindowsMsi.ps1'
+$setupPackagerPath = Join-Path $repositoryRoot 'platforms/windows/scripts/packaging/New-WindowsSetup.ps1'
 $workflowPath = Join-Path $repositoryRoot '.github/workflows/ci.yml'
-$manifestPath = Join-Path $repositoryRoot 'build/scripts/orchestration/New-ReleaseArtifactManifest.ps1'
+$manifestPath = Join-Path $repositoryRoot 'build/scripts/release/New-ReleaseArtifactManifest.ps1'
 $installerResourceRoot = Join-Path $repositoryRoot 'platforms/windows/packaging/installer'
 $customInstallerProject = Join-Path $repositoryRoot 'src/components/OtpHarbor.Installer/OtpHarbor.Installer.csproj'
 $customInstallerView = Join-Path $repositoryRoot 'src/components/OtpHarbor.Installer/Views/InstallerWindow.axaml'
@@ -27,8 +27,8 @@ $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflow
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/validate-application/action.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
-$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-DesktopReleaseMetadata.ps1'))
-$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-AndroidReleaseMetadata.ps1'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/release/Prepare-DesktopReleaseMetadata.ps1'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'platforms/android/scripts/release/Prepare-AndroidReleaseMetadata.ps1'))
 $manifest = Get-Content -LiteralPath $manifestPath -Raw
 
 foreach ($control in @(

@@ -46,7 +46,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./build/scripts/orchestration/Test-ReleaseEnvironment.ps1 -Name release-signing
+        run: ./build/scripts/release/Test-ReleaseEnvironment.ps1 -Name release-signing
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -68,7 +68,7 @@ jobs:
           NETSPARKLE_PRIVATE_KEY: ${{ inputs.prepare_bridge && secrets.NETSPARKLE_PRIVATE_KEY || '' }}
           NETSPARKLE_NEXT_PUBLIC_KEY: ${{ secrets.NETSPARKLE_NEXT_PUBLIC_KEY }}
           NETSPARKLE_NEXT_PRIVATE_KEY: ${{ secrets.NETSPARKLE_NEXT_PRIVATE_KEY }}
-        run: ./build/scripts/orchestration/Prepare-DesktopReleaseMetadata.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
+        run: ./build/scripts/release/Prepare-DesktopReleaseMetadata.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-ready-${{ inputs.source_sha }}
@@ -93,7 +93,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_SOURCE: ${{ inputs.source_sha }}
-        run: ./build/scripts/orchestration/Prepare-DesktopReleaseMetadata.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE -ValidateOnly
+        run: ./build/scripts/release/Prepare-DesktopReleaseMetadata.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE -ValidateOnly
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-ready-${{ inputs.source_sha }}
@@ -118,7 +118,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_SOURCE: ${{ inputs.source_sha }}
-        run: ./build/scripts/orchestration/Prepare-AndroidReleaseMetadata.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE
+        run: ./platforms/android/scripts/release/Prepare-AndroidReleaseMetadata.ps1 -ReleaseTag $env:RELEASE_TAG -SourceCommit $env:RELEASE_SOURCE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-ready-${{ inputs.source_sha }}

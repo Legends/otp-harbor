@@ -146,7 +146,7 @@ It validates Git and the pinned .NET SDK, checks `origin/master`, permits only a
 
 ### Android device testing
 
-Use [`platforms/android/testing/Install-AndroidDevelopmentBuild.ps1`](../platforms/android/testing/Install-AndroidDevelopmentBuild.ps1) to build only when inputs changed, select the connected device ABI, install the isolated `.debug` application with `adb install -r`, preserve app data, and relaunch it. See [Android foundation](android/FOUNDATION.md) for platform architecture and [Android release and signing](release/ANDROID.md) for production packaging.
+Use [`platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1`](../platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1) to build only when inputs changed, select the connected device ABI, install the isolated `.debug` application with `adb install -r`, preserve app data, and relaunch it. See [Android foundation](android/FOUNDATION.md) for platform architecture and [Android release and signing](release/ANDROID.md) for production packaging.
 
 ### Linux testing
 
@@ -159,7 +159,7 @@ GitHub Actions restores through `NuGet.config`, builds Release configurations, a
 - Desktop uses `v<major>.<minor>.<patch>`.
 - Android uses `android-v<major>.<minor>.<patch>`.
 
-Read [Microsoft Store release](release/MICROSOFT_STORE.md), [Android release and signing](release/ANDROID.md), [automatic updates](security/AUTO_UPDATE.md), and [signing-key rotation](security/SIGNING_KEY_ROTATION.md) before changing package identity, signing, update feeds, manifests, or release automation.
+Read [Microsoft Store release](../platforms/windows/distribution/microsoft-store/RUNBOOK.md), [Android release and signing](release/ANDROID.md), [automatic updates](security/AUTO_UPDATE.md), and [signing-key rotation](security/SIGNING_KEY_ROTATION.md) before changing package identity, signing, update feeds, manifests, or release automation.
 
 Password handling, KDF parameters, vault/envelope formats, import/export formats, backups, logging/redaction, quick unlock, update verification, and signing changes require explicit threat, data-flow, compatibility, and test analysis.
 
@@ -175,18 +175,18 @@ From the repository root in PowerShell 7, filter the current checkout or check
 the generated catalog.
 
 ```powershell
-./build/scripts/Get-PowerShellScriptCatalog.ps1 -Platform Android
-./build/scripts/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'
-./build/scripts/Get-PowerShellScriptCatalog.ps1 -Name '*Flatpak*'
-./build/scripts/Get-PowerShellScriptCatalog.ps1 -Check
+./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Platform Android
+./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'
+./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Name '*Flatpak*'
+./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Check
 ```
 
 When adding or changing a script, keep its comment-based help current. Use
-[script notes](../build/scripts/powershell-script-notes.json) for platform overrides,
+[script notes](../tools/documentation/powershell-script-notes.json) for platform overrides,
 runtime-dependent defaults, or examples that need extra context. Regenerate
-with `./build/scripts/Get-PowerShellScriptCatalog.ps1 -Write`. The catalog reads
+with `./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Write`. The catalog reads
 PowerShell syntax and help without running the listed scripts. Run
-`./build/scripts/validation/Test-TestingScriptLayout.ps1` to validate script paths
+`./testing/scripts/validation/Test-TestingScriptLayout.ps1` to validate script paths
 and references after moving files.
 
 ## Related developer documentation
@@ -199,5 +199,5 @@ and references after moving files.
 - [Security verification](security/SECURITY_VERIFICATION.md)
 - [Code-signing policy](../CODE_SIGNING_POLICY.md)
 - [Automatic updates](security/AUTO_UPDATE.md)
-- [Microsoft Store release](release/MICROSOFT_STORE.md)
+- [Microsoft Store release](../platforms/windows/distribution/microsoft-store/RUNBOOK.md)
 - [Android release and signing](release/ANDROID.md)

@@ -68,7 +68,7 @@ Duplicate website push/dispatch executions were observed and the refresh logic a
   or vault, password, backup-format, application authorization or signing-identity changes.
 
 Changed/new files are enumerated in the PR's Files changed view. Principal locations are
-`.github/actions/validate-application`, `.github/workflows`, `build/scripts/orchestration`,
+`.github/actions/validate-application`, `.github/workflows`, `build/scripts/release`,
 `platforms/windows/distribution/microsoft-store/scripts`, the F-Droid recovery helper, focused infrastructure tests,
 `AGENTS.md` and existing release documentation. No working release path was removed.
 Metadata generation was extracted from the original workflow and reused. Store restore

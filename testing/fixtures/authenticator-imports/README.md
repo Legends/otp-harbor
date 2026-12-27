@@ -19,7 +19,7 @@ standard TOTP setup examples rather than native vendor-export claims.
 To generate and copy to an authorized Android emulator/device:
 
 ```powershell
-./platforms/android/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1 -Device emulator-5554 -AdbPath D:/android-platform-tools/adb.exe
+./platforms/android/scripts/testing/Copy-AuthenticatorImportTestKitToAndroid.ps1 -Device emulator-5554 -AdbPath D:/android-platform-tools/adb.exe
 ```
 
 Pass `-KitDirectory` to copy an already generated kit. The script checks the local

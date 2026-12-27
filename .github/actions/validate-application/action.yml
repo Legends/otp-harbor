@@ -60,23 +60,23 @@ runs:
 
     - name: Validate public website
       shell: pwsh
-      run: ./build/scripts/validation/Test-PublicWebsite.ps1
+      run: ./site/scripts/Test-PublicWebsite.ps1
 
     - name: Validate Android marketing assets
       shell: pwsh
-      run: ./build/scripts/validation/Test-AndroidMarketingAssets.ps1
+      run: ./platforms/android/marketing/scripts/Test-AndroidMarketingAssets.ps1
 
     - name: Validate Android FOSS build inputs
       shell: pwsh
-      run: ./build/scripts/validation/Test-AndroidFossBuild.ps1
+      run: ./platforms/android/scripts/validation/Test-AndroidFossBuild.ps1
 
     - name: Validate Android APK payload comparator
       shell: pwsh
-      run: ./build/scripts/validation/Test-AndroidApkPayloadComparison.ps1
+      run: ./platforms/android/scripts/validation/Test-AndroidApkPayloadComparison.ps1
 
     - name: Validate Android distribution channels
       shell: pwsh
-      run: ./build/scripts/validation/Test-AndroidDistributionChannels.ps1
+      run: ./platforms/android/scripts/validation/Test-AndroidDistributionChannels.ps1
 
     - name: Validate source launcher safeguards
       shell: pwsh
@@ -88,12 +88,12 @@ runs:
 
     - name: Validate Android release packaging controls
       shell: pwsh
-      run: ./build/scripts/validation/Test-AndroidReleasePackaging.ps1
+      run: ./platforms/android/scripts/validation/Test-AndroidReleasePackaging.ps1
 
     - name: Validate testing script paths
       shell: pwsh
       run: |
-        ./build/scripts/validation/Test-TestingScriptLayout.ps1
+        ./testing/scripts/validation/Test-TestingScriptLayout.ps1
         ./build/scripts/validation/Test-BuildReuse.ps1
         ./build/scripts/validation/Test-BuildScriptCoverage.ps1
 
@@ -152,7 +152,7 @@ runs:
     - name: Summarize actual test results
       if: always()
       shell: pwsh
-      run: ./build/scripts/orchestration/Write-TestEvidence.ps1
+      run: ./testing/scripts/validation/Write-TestEvidence.ps1
 
     - name: Retain test counts and result files
       if: always()

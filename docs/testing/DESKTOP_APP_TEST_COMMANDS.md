@@ -7,7 +7,7 @@ Use the repository root as the working directory unless stated otherwise.
 Run in **Windows PowerShell** from the repository root:
 
 ```powershell
-.\platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Release
+.\platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Release
 ```
 
 This publishes and starts the Windows version of `OtpHarbor.UI.Avalonia.Desktop`. It stops an existing
@@ -18,7 +18,7 @@ single-instance process by default so the launched window always uses the newly 
 Run in **Windows PowerShell** from the repository root while the Ubuntu VM is running and its desktop user is signed in:
 
 ```powershell
-.\platforms/linux/testing\Sync-Restore-Run-AvaloniaLinuxVm.ps1
+.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1
 ```
 
 This packages tracked and unignored files from the current Windows working
@@ -40,7 +40,7 @@ The default VM-local repository is `~/source/OTP-Harbor`. A pre-existing
 shared mount can be used as the input to the sync:
 
 ```powershell
-.\platforms/linux/testing\Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
+.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
     -MountedRepository /mnt/otp-harbor
 ```
 
@@ -53,7 +53,7 @@ The runner automatically uses `%USERPROFILE%\.ssh\legends` when that key exists.
 Use another identity explicitly when needed:
 
 ```powershell
-.\platforms/linux/testing\Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
+.\platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
     -SshIdentityFile "$env:USERPROFILE\.ssh\id_ed25519"
 ```
 
@@ -71,7 +71,7 @@ same build for tests such as **Settings → Security → App Lock**. It uses the
 the signed-in desktop session. Pass `-Configuration Debug` if you deployed Debug.
 
 ```powershell
-./platforms/linux/testing/Start-DeployedAvaloniaLinuxVm.ps1
+./platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1
 ```
 
 The launch, synchronization and transfer scripts read the Ubuntu address and SSH port from
@@ -98,7 +98,7 @@ sudo setfacl -m "u:$USER:rw" /dev/video42
 Start the bridge from the Windows repository root and leave that terminal open.
 
 ```powershell
-./platforms/linux/testing/Invoke-HyperVCamera.ps1
+./platforms/linux/scripts/testing/ubuntu-vm/Invoke-HyperVCamera.ps1
 ```
 
 When it reports ready, open **Camera** in Ubuntu and select **OTP Harbor Hyper-V Camera** if
@@ -106,7 +106,7 @@ the app lists multiple cameras. To disable the bridge, press Ctrl+C in the start
 the following from a second Windows PowerShell terminal.
 
 ```powershell
-./platforms/linux/testing/Invoke-HyperVCamera.ps1 -Action Stop
+./platforms/linux/scripts/testing/ubuntu-vm/Invoke-HyperVCamera.ps1 -Action Stop
 ```
 
 Stopping releases the Windows webcam and removes the temporary PipeWire source. The loopback

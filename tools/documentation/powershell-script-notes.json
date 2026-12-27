@@ -1,0 +1,455 @@
+{
+  "Start-OTP-Harbor.ps1": {
+    "notes": "Requires a clean Git checkout for a fast-forward update. It restores or builds when needed before starting the desktop app.",
+    "example": "./Start-OTP-Harbor.ps1"
+  },
+  "tools/documentation/Get-PowerShellScriptCatalog.ps1": {
+    "example": "./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Platform Android"
+  },
+  "platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1": {
+    "parameters": {
+      "OutputPath": "Defaults to a configuration-specific folder under artifacts/windows/testing."
+    },
+    "example": "./platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Debug -SelfContained"
+  },
+  "platforms/android/marketing/scripts/Capture-Android.ps1": {
+    "purpose": "Captures a reviewed OTP Harbor screen from an Android development device after synthetic-data confirmation.",
+    "example": "./platforms/android/marketing/scripts/Capture-Android.ps1 -Device emulator-5554 -Theme light -Screen account-list -ConfirmedSyntheticData",
+    "exampleNote": "Open the Debug app on the selected emulator and review the screen for synthetic data before capturing it.",
+    "host": "Windows",
+    "environment": "Authorized Android demo device or emulator",
+    "tools": "ADB",
+    "remote": "Yes, exercises the selected demo device",
+    "signing": "No",
+    "ci": "Requires a configured device and synthetic data"
+  },
+  "marketing/scripts/Capture-Desktop.ps1": {
+    "platform": "Windows",
+    "purpose": "Captures a reviewed OTP Harbor desktop screen on Windows after synthetic-data confirmation.",
+    "example": "./marketing/scripts/Capture-Desktop.ps1 -Theme light -Screen account-list -ConfirmedSyntheticData",
+    "exampleNote": "Run one published Debug app and review the visible data before capturing it."
+  },
+  "marketing/scripts/Create-RequestedComposites.ps1": {
+    "purpose": "Creates the requested marketing image composites from the existing capture assets."
+  },
+  "marketing/scripts/Generate-MarketingAssets.ps1": {
+    "purpose": "Generates the website and store campaign assets from reviewed synthetic captures.",
+    "example": "./marketing/scripts/Generate-MarketingAssets.ps1 -Platform desktop"
+  },
+  "marketing/scripts/Import-MarketingCapture.ps1": {
+    "purpose": "Imports a reviewed screenshot into the marketing capture set for the selected platform, theme, and screen.",
+    "example": "./marketing/scripts/Import-MarketingCapture.ps1 -Source 'marketing/store-capture.png' -Platform desktop -Theme light -Screen account-list"
+  },
+  "marketing/scripts/Prepare-DemoData.ps1": {
+    "purpose": "Generates synthetic marketing data and verifies that the application can import the generated icon pack."
+  },
+  "site/scripts/Publish-LocalPreview.ps1": {
+    "purpose": "Stages the marketing website preview and optionally serves it locally.",
+    "example": "./site/scripts/Publish-LocalPreview.ps1 -NoServe"
+  },
+  "marketing/scripts/Refresh-DesktopMarketing.ps1": {
+    "platform": "Windows"
+  },
+  "marketing/scripts/Validate-MarketingAssets.ps1": {
+    "purpose": "Validates marketing assets and optionally requires the capture set to be present."
+  },
+  "build/scripts/release/netsparkle/Get-NetSparkleBridgeFeed.ps1": {
+    "purpose": "Downloads the immutable NetSparkle bridge feed and manifest from GitHub and verifies their asset identity and integrity.",
+    "example": "./build/scripts/release/netsparkle/Get-NetSparkleBridgeFeed.ps1 -Directory 'artifacts/release/bridge-feed'",
+    "exampleNote": "Run with the trusted GitHub release repository context and a GitHub CLI session."
+  },
+  "build/scripts/release/netsparkle/Get-NetSparkleReleasePolicy.ps1": {
+    "purpose": "Loads and validates the repository's NetSparkle transition policy for release jobs."
+  },
+  "build/scripts/release/New-ReleaseCandidate.ps1": {
+    "purpose": "Assembles verified release candidate metadata and payload inventory from the resolved plan and preparation job results.",
+    "example": "./build/scripts/release/New-ReleaseCandidate.ps1 -NeedsJson $env:GATE_RESULTS -PlanPath 'release-plan.json'",
+    "exampleNote": "Run in the release job with the retained plan, downloaded platform artifacts, and the workflow job results."
+  },
+  "platforms/android/scripts/release/Prepare-AndroidReleaseMetadata.ps1": {
+    "purpose": "Creates and verifies the Android release artifact manifest and prepares the publication metadata from the packaged APK.",
+    "example": "./platforms/android/scripts/release/Prepare-AndroidReleaseMetadata.ps1 -ReleaseTag android-v3.0.13 -SourceCommit $env:GITHUB_SHA",
+    "exampleNote": "Run with the Android package artifacts and source SHA from the release job."
+  },
+  "build/scripts/release/Prepare-DesktopReleaseMetadata.ps1": {
+    "purpose": "Creates and verifies the desktop release inventory and prepares publication metadata and update feeds for the authorized release mode.",
+    "example": "./build/scripts/release/Prepare-DesktopReleaseMetadata.ps1 -ReleaseTag v3.0.13 -SourceCommit $env:GITHUB_SHA -ValidateOnly",
+    "exampleNote": "Run with the prepackaged desktop assets from the corresponding validation run."
+  },
+  "build/scripts/release/Resolve-ReleasePlan.ps1": {
+    "purpose": "Resolves release scope, versions, immutable source, and execution policy into the release plan used by GitHub Actions.",
+    "notes": "Use the release workflow for normal release dispatch. The resolver expects the workflow's repository and ref context.",
+    "example": "./build/scripts/release/Resolve-ReleasePlan.ps1 -Scope all -DesktopVersion auto -AndroidVersion auto -Mode validate -StoreAction prepare",
+    "exampleNote": "Run in the GitHub Actions repository and ref context."
+  },
+  "build/scripts/release/Test-CandidateOrigin.ps1": {
+    "purpose": "Verifies the retained release candidate's trusted GitHub Actions origin and artifact digest.",
+    "example": "./build/scripts/release/Test-CandidateOrigin.ps1 -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:ORIGINAL_DIGEST -ReadOnly",
+    "exampleNote": "Use the original release run, candidate artifact ID, and approved SHA-256 digest."
+  },
+  "build/scripts/validation/Test-Ed25519Signature.ps1": {
+    "purpose": "Verifies a detached Ed25519 signature against the supplied file and public key.",
+    "example": "./build/scripts/validation/Test-Ed25519Signature.ps1 -FilePath 'artifacts/release/appcast-v2.xml' -SignaturePath 'artifacts/release/appcast-v2.xml.signature' -PublicKey $env:OTP_APPCAST_EXPECTED_PUBLIC_KEY",
+    "exampleNote": "Set the public key to the trusted verification pin for this feed."
+  },
+  "build/scripts/release/netsparkle/Test-NetSparkleCustody.ps1": {
+    "purpose": "Verifies that a protected signing environment controls the expected NetSparkle key using a challenge signature.",
+    "notes": "Runs in the trusted Linux custody workflow on master. It uses protected signing credentials.",
+    "example": "./build/scripts/release/netsparkle/Test-NetSparkleCustody.ps1 -Identity original",
+    "exampleNote": "Run in the trusted signing workflow with the original key's protected credentials."
+  },
+  "build/scripts/release/netsparkle/Test-NetSparkleDesktopBundle.ps1": {
+    "purpose": "Verifies a desktop candidate's signed NetSparkle feed, manifest, and packaged payload against release policy.",
+    "example": "./build/scripts/release/netsparkle/Test-NetSparkleDesktopBundle.ps1 -Directory 'artifacts/release/desktop-candidate' -ReleaseTag v3.0.13"
+  },
+  "build/scripts/release/Test-ProductionCandidate.ps1": {
+    "purpose": "Validates the final platform candidate metadata, package identities, and applicable signing or update-feed evidence.",
+    "notes": "Expects candidate.json and the candidate-payload directory in the working directory.",
+    "example": "./build/scripts/release/Test-ProductionCandidate.ps1 -Family desktop",
+    "exampleNote": "Run with `candidate.json` and `candidate-payload` in the current working directory."
+  },
+  "build/scripts/release/Test-ReleaseEnvironment.ps1": {
+    "purpose": "Checks that a GitHub deployment environment satisfies the expected ref and approval rules.",
+    "example": "./build/scripts/release/Test-ReleaseEnvironment.ps1 -Name release-production -RequireApproval",
+    "exampleNote": "Run from the trusted `master` workflow with read access to deployment policy."
+  },
+  "build/scripts/validation/Test-ReleaseGate.ps1": {
+    "purpose": "Evaluates preparation job results and rejects a mandatory release job that did not succeed.",
+    "example": "./build/scripts/validation/Test-ReleaseGate.ps1 -NeedsJson '{\"validation\":{\"result\":\"success\"},\"security\":{\"result\":\"success\"}}' -Required validation,security"
+  },
+  "build/scripts/validation/Test-ReleaseSource.ps1": {
+    "purpose": "Checks the stable release identifier and trusted source commit before release packaging or publication.",
+    "example": "./build/scripts/validation/Test-ReleaseSource.ps1 -ReleaseTag v3.0.13 -SourceCommit (git rev-parse HEAD)"
+  },
+  "build/scripts/release/Test-ReleaseTagProtection.ps1": {
+    "purpose": "Checks whether the selected release tag namespaces have active repository ruleset protection.",
+    "example": "./build/scripts/release/Test-ReleaseTagProtection.ps1 -Scope all",
+    "exampleNote": "Run with `GITHUB_REPOSITORY` set and a GitHub CLI session that can inspect repository rulesets."
+  },
+  "testing/scripts/validation/Write-TestEvidence.ps1": {
+    "purpose": "Collects test result counts from runner evidence and writes the workflow test summary.",
+    "example": "./testing/scripts/validation/Write-TestEvidence.ps1",
+    "exampleNote": "Run in the validation job with its TRX reports and GitHub Actions environment."
+  },
+  "platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1": {
+    "purpose": "Restores and validates retained Store submission evidence for a retry without creating another submission.",
+    "parameters": {
+      "ArtifactId": "When omitted, searches the current workflow run for prior Store state."
+    },
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/Restore-StoreSubmissionState.ps1 -ArtifactId $env:ORIGINAL_STATE_ARTIFACT_ID -RunId $env:ORIGINAL_RUN -CandidateDigest $env:APPROVED_CANDIDATE_SHA256",
+    "exampleNote": "Use the retained state artifact, original run ID, and approved candidate digest."
+  },
+  "build/scripts/common/Build.Common.ps1": {
+    "purpose": "Defines shared helpers for content-verified build reuse and output validation.",
+    "helper": true
+  },
+  "platforms/android/scripts/testing/Clear-AndroidDevelopmentAccounts.ps1": {
+    "purpose": "Backs up and clears accounts from the selected Android development package using the guarded test-data workflow."
+  },
+  "platforms/android/scripts/testing/Copy-MixedAccountConflictScenarioToAndroid.ps1": {
+    "purpose": "Copies the synthetic mixed-account conflict scenario to Android for import testing."
+  },
+  "platforms/android/scripts/testing/Copy-V3ReleasePhysicalTestKitToAndroid.ps1": {
+    "purpose": "Copies the OTP Harbor v3 physical-device release test kit to the selected Android device."
+  },
+  "platforms/android/scripts/testing/Fill-AndroidDevelopmentAccountsFromDesktopSnapshot.ps1": {
+    "purpose": "Transfers a development desktop account snapshot to the selected Android development app after preserving its current test data."
+  },
+  "platforms/android/scripts/development/Get-AndroidRuntimeIdentifier.ps1": {
+    "purpose": "Maps a supported Android ABI to its .NET runtime identifier.",
+    "example": "./platforms/android/scripts/development/Get-AndroidRuntimeIdentifier.ps1 -Abi 'arm64-v8a'"
+  },
+  "platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1": {
+    "notes": "Runs from a Windows build host and targets the selected Android device. It preserves app data and launches the debug app after installation.",
+    "parameters": {
+      "Device": "Uses the previously used physical device when discoverable. Choose an ADB serial explicitly to use a different device."
+    },
+    "example": "./platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1",
+    "host": "Windows",
+    "environment": "Authorized phone over wireless ADB",
+    "tools": "ADB and the pinned Android workload",
+    "remote": "Yes, installs on the selected phone",
+    "signing": "Development key only",
+    "ci": "Requires a configured device"
+  },
+  "platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1": {
+    "notes": "Use BuildOnly to build and verify without connecting to a device. A normal run installs the isolated Release Test app and launches it once.",
+    "parameters": {
+      "Device": "Defaults to the single physical USB phone when one is connected. Emulators are skipped during automatic selection."
+    },
+    "example": "./platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1 -BuildOnly"
+  },
+  "platforms/android/scripts/testing/Move-EmulatorToScreenCenter.ps1": {
+    "purpose": "Positions the Android emulator window on the Windows host, optionally waiting for its AVD to become ready."
+  },
+  "platforms/linux/scripts/testing/ubuntu-vm/Copy-IconPack-To-AvaloniaLinuxVm.ps1": {
+    "platform": "Windows → Linux"
+  },
+  "platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1": {
+    "platform": "Windows → Linux",
+    "parameters": {
+      "SshIdentityFile": "When omitted, uses normal OpenSSH identity selection."
+    },
+    "example": "./platforms/linux/scripts/testing/ubuntu-vm/CopyFileToUbuntu.ps1 -SourceFile './readme.md'"
+  },
+  "platforms/linux/scripts/testing/ubuntu-vm/Ensure-UbuntuHyperVNetwork.ps1": {
+    "platform": "Windows → Linux"
+  },
+  "platforms/linux/scripts/testing/ubuntu-vm/Install-OtpHarborFlatpakOnUbuntuVm.ps1": {
+    "platform": "Windows → Linux",
+    "notes": "Targets an Ubuntu VM over SSH. The host can also run PowerShell on Linux. On Windows, the default local build runs through WSL.",
+    "parameters": {
+      "BundlePath": "When omitted, builds or reuses the tracked working tree bundle under artifacts/flatpak.",
+      "ExpectedSha256": "Uses the checksum reported by the local builder when building automatically.",
+      "ExpectedCommit": "Uses the commit reported by the local builder when building automatically.",
+      "SshIdentityFile": "Uses the existing profile SSH identity when present, otherwise falls back to normal OpenSSH identity selection."
+    },
+    "example": "./platforms/linux/scripts/testing/ubuntu-vm/Install-OtpHarborFlatpakOnUbuntuVm.ps1"
+  },
+  "platforms/linux/scripts/testing/ubuntu-vm/Invoke-HyperVCamera.ps1": {
+    "platform": "Windows → Linux",
+    "notes": "Start the bridge in Windows PowerShell 7. The Ubuntu loopback setup is documented in [Desktop test commands](testing/DESKTOP_APP_TEST_COMMANDS.md#windows-webcam-in-ubuntu-camera).",
+    "parameters": {
+      "FfmpegExecutable": "When omitted, uses FFmpeg from PATH or the user's OTP Harbor tools directory."
+    },
+    "example": "./platforms/linux/scripts/testing/ubuntu-vm/Invoke-HyperVCamera.ps1 -Action Start"
+  },
+  "platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.ps1": {
+    "platform": "Windows → Linux",
+    "notes": "Runs the [local Flatpak builder](../platforms/linux/packaging/flatpak/README.md#local-validation) in WSL on Windows or directly on Linux. It prints the absolute path under `artifacts/flatpak` after verifying the bundle. Copy the file to the target Linux machine and install it with `flatpak install --user --or-update --bundle /path/to/bundle.flatpak`. Run it with `flatpak run --branch=local-validation io.github.legends.otp-harbor`. The target needs the matching architecture and the Freedesktop runtime, which it can download from Flathub when needed.",
+    "parameters": {
+      "WslDistribution": "Uses the default WSL distribution when omitted on Windows.",
+      "Offline": "Requires all inputs to be available in the builder cache.",
+      "Rebuild": "Runs Flatpak Builder even when a verified bundle exists.",
+      "Tag": "Uses the current working tree when omitted.",
+      "SystemAuthentication": "Adds optional host PolicyKit access to a local test bundle. Install the host policy separately.",
+      "PassThru": "Returns the verified path, SHA-256, and OSTree commit."
+    },
+    "example": "./platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.ps1"
+  },
+  "platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1": {
+    "platform": "Windows → Linux",
+    "notes": "Opens the deployed build in the signed-in desktop session. To deploy a fresh build, use Sync-Restore-Run-AvaloniaLinuxVm.ps1."
+  },
+  "platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1": {
+    "platform": "Windows → Linux",
+    "notes": "**Run the synced checkout in the Ubuntu VM.** Open a terminal in the VM's desktop session. Select the SDK pinned by the checkout in each new terminal.\n\n```bash\ncd ~/source/OTP-Harbor\nDOTNET_ROOT=\"$(bash build/scripts/common/resolve-linux-sdk.sh)\" || exit\nexport DOTNET_ROOT\nexport PATH=\"$DOTNET_ROOT:$PATH\"\n\ndotnet run \\\n  --project src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \\\n  --configuration Release \\\n  --no-restore\n```\n\n`--no-restore` reuses dependencies already restored by the VM launcher for this checkout. Run a fresh restore if the dependencies change.\n\n**Run from a mounted Windows checkout.** To run directly from a Windows checkout mounted at `/mnt/otp-harbor`, use the pinned .NET SDK in the Ubuntu VM's desktop terminal. The artifact path keeps Linux build outputs on the VM's disk.\n\n```bash\ncd /mnt/otp-harbor &&\n  DOTNET_ROOT=\"$(bash build/scripts/common/resolve-linux-sdk.sh)\" &&\n  export DOTNET_ROOT PATH=\"$DOTNET_ROOT:$PATH\" &&\n  dotnet run --project src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj \\\n    --configuration Release \\\n    --artifacts-path \"$HOME/.cache/otp-harbor/vm-build\"\n```\n\nThe PowerShell sync script's `-MountedRepository` option copies the mounted checkout into `-VmRepository` before building and launching it.",
+    "example": "./platforms/linux/scripts/testing/ubuntu-vm/Sync-Restore-Run-AvaloniaLinuxVm.ps1",
+    "host": "Windows",
+    "environment": "Ubuntu Hyper-V VM",
+    "tools": "SSH and the pinned .NET SDK on the VM",
+    "remote": "Yes",
+    "signing": "No",
+    "ci": "Requires a configured graphical VM"
+  },
+  "testing/scripts/common/Testing.Common.ps1": {
+    "purpose": "Defines shared helpers for locating the checkout, resolving testing-script paths, and creating filtered Linux VM source archives.",
+    "helper": true
+  },
+  "platforms/windows/scripts/testing/Clear-DesktopDevelopmentAccounts.ps1": {
+    "purpose": "Preserves a development account snapshot before clearing the Windows desktop development account store."
+  },
+  "testing/scripts/common/DevelopmentAccountSnapshot.Common.ps1": {
+    "purpose": "Defines shared routines for encrypted test-account snapshots and guarded desktop and Android transfers.",
+    "helper": true
+  },
+  "platforms/windows/scripts/testing/Fill-DesktopDevelopmentAccountsFromSnapshot.ps1": {
+    "purpose": "Restores a development account snapshot into the Windows desktop test app after preserving current data."
+  },
+  "testing/scripts/accounts/Generate-BrandAccountFixture.ps1": {
+    "purpose": "Generates synthetic test accounts whose issuer names match the supplied icon pack.",
+    "example": "./testing/scripts/accounts/Generate-BrandAccountFixture.ps1 -IconPackPath 'artifacts/testing/otp-harbor.icons.otphicons' -Count 20"
+  },
+  "testing/scripts/accounts/Generate-ProminentPlatformAccountFixture.ps1": {
+    "purpose": "Generates a deterministic synthetic account fixture from a pinned Tranco domain ranking."
+  },
+  "platforms/windows/scripts/testing/Get-LatestIconPackCompatibilityAssets.ps1": {
+    "purpose": "Downloads bounded icon-pack compatibility fixtures and records their versions and SHA-256 hashes.",
+    "example": "./platforms/windows/scripts/testing/Get-LatestIconPackCompatibilityAssets.ps1 -OutputDirectory 'artifacts/testing/icon-compatibility'"
+  },
+  "platforms/windows/scripts/testing/StoreUpgrade.Preflight.ps1": {
+    "purpose": "Defines prerequisite checks for the Windows Store migration test scripts.",
+    "helper": true
+  },
+  "platforms/windows/scripts/testing/StoreUpgrade.Testing.ps1": {
+    "purpose": "Defines Windows Store migration test helpers for staging, vault paths, account evidence, and file safety.",
+    "helper": true
+  },
+  "platforms/android/scripts/validation/Test-AndroidRuntimePayload.ps1": {
+    "purpose": "Exercises Android runtime payload validation with synthetic DEX and package fixtures."
+  },
+  "build/scripts/validation/Test-BuildReuse.ps1": {
+    "purpose": "Tests the shared PowerShell build cache's input, output, failure, and reuse behavior with fixtures."
+  },
+  "build/scripts/validation/Test-BuildScriptCoverage.ps1": {
+    "purpose": "Checks that build-capable scripts use the shared build reuse helpers or a documented exception."
+  },
+  "build/scripts/validation/Test-StoreReleaseArtifact.ps1": {
+    "purpose": "Tests the Windows Store release artifact saving and verification contract with fixtures."
+  },
+  "testing/scripts/validation/Test-TestingScriptLayout.ps1": {
+    "purpose": "Checks PowerShell syntax, script-relative references, and repository root discovery without running the inventoried scripts."
+  },
+  "build/scripts/validation/Test-LinuxVmSourceArchive.ps1": {
+    "platform": "Windows → Linux"
+  },
+  "platforms/android/scripts/release/Get-AndroidReleaseVersion.ps1": {
+    "example": "./platforms/android/scripts/release/Get-AndroidReleaseVersion.ps1 -ReleaseTag android-v3.0.13"
+  },
+  "platforms/android/scripts/release/Get-AndroidSigningCertificateFingerprint.ps1": {
+    "example": "./platforms/android/scripts/release/Get-AndroidSigningCertificateFingerprint.ps1 -VerificationOutput (Get-Content 'artifacts/android/apksigner-verify.txt')",
+    "exampleNote": "Use the saved output of `apksigner verify --print-certs` for the APK."
+  },
+  "platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1": {
+    "example": "./platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1 -KeytoolPath (Get-Command keytool).Source",
+    "exampleNote": "Run on Windows with Java installed. The script creates the local F-Droid repository signing files."
+  },
+  "platforms/android/scripts/release/New-AndroidRelease.ps1": {
+    "example": "./platforms/android/scripts/release/New-AndroidRelease.ps1 -ReleaseTag android-v3.0.13 -OutputDirectory 'artifacts/android/release-example' -KeyStorePath $env:OTP_ANDROID_KEYSTORE -KeyAlias $env:OTP_ANDROID_KEY_ALIAS -StorePasswordFile $env:OTP_ANDROID_STORE_PASSWORD_FILE -KeyPasswordFile $env:OTP_ANDROID_KEY_PASSWORD_FILE",
+    "exampleNote": "Set the environment variables to the authorized Android signing inputs. The password-file variables contain file paths."
+  },
+  "platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1": {
+    "example": "./platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1 -SigningDirectory \"$env:LOCALAPPDATA/OTP-Harbor/fdroid-repository-signing\"",
+    "exampleNote": "Use the protected signing directory from the F-Droid initialization step and an authorized GitHub CLI session. This updates repository secrets."
+  },
+  "platforms/android/scripts/release/Test-AndroidRuntimePayload.ps1": {
+    "example": "./platforms/android/scripts/release/Test-AndroidRuntimePayload.ps1 -ApkPath 'artifacts/android/OTP-Harbor-android.apk' -Runtime NativeAOT"
+  },
+  "platforms/android/scripts/testing/Copy-FileToAndroidDownloads.ps1": {
+    "example": "./platforms/android/scripts/testing/Copy-FileToAndroidDownloads.ps1 -Device emulator-5554 -FilePath './artifacts/testing/synthetic-accounts.json'"
+  },
+  "platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1": {
+    "example": "./platforms/android/scripts/testing/Copy-desktop_backup-to-android-downloads_folder.ps1 -Device '192.0.2.10:37123' -Source './artifacts/testing/synthetic-2026-12-01.otphbp'",
+    "exampleNote": "Replace the address and port with the endpoint on the phone's Wireless debugging screen. Use an existing dated backup from the test setup."
+  },
+  "platforms/android/scripts/testing/Test-AndroidAppLaunch.ps1": {
+    "example": "./platforms/android/scripts/testing/Test-AndroidAppLaunch.ps1 -Device emulator-5554 -PackageName 'io.github.legends.otpharbor.debug' -LaunchCount 3"
+  },
+  "platforms/android/scripts/validation/Compare-AndroidApkPayload.ps1": {
+    "example": "./platforms/android/scripts/validation/Compare-AndroidApkPayload.ps1 -ReferenceApk 'artifacts/android/reference.apk' -CandidateApk 'artifacts/android/candidate.apk'"
+  },
+  "platforms/android/distribution/fdroid/scripts/Test-FDroidRepositorySigning.ps1": {
+    "example": "./platforms/android/distribution/fdroid/scripts/Test-FDroidRepositorySigning.ps1 -TestDirectory 'artifacts/testing/fdroid-repository-signing' -KeytoolPath (Get-Command keytool).Source"
+  },
+  "platforms/linux/scripts/packaging/Package-AvaloniaLinux.ps1": {
+    "example": "./platforms/linux/scripts/packaging/Package-AvaloniaLinux.ps1 -PublishDirectory 'artifacts/linux/publish' -OutputDirectory 'artifacts/linux/package-example' -ReleaseVersion 3.0.13 -FrameworkDependent -DisableUpdates"
+  },
+  "platforms/linux/scripts/testing/antix/Install-OtpHarborDeb.ps1": {
+    "example": "./platforms/linux/scripts/testing/antix/Install-OtpHarborDeb.ps1 -FileName 'otp-harbor_3.0.13_amd64.deb'",
+    "exampleNote": "On the Debian test machine, place the package beside the script before invoking it.",
+    "host": "Linux",
+    "environment": "Debian-compatible x64 test machine",
+    "tools": "PowerShell, dpkg and apt",
+    "remote": "No",
+    "signing": "No",
+    "ci": "Use a disposable native host for installation"
+  },
+  "marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1": {
+    "example": "./marketing/scripts/assets/Capture-WindowsStoreScreenshot.ps1 -OutputPath 'marketing/store-capture.png' -ConfirmSyntheticData",
+    "exampleNote": "Review the visible app data before confirming a synthetic capture."
+  },
+  "platforms/windows/scripts/release/Apply-SignPathSignedPayload.ps1": {
+    "example": "./platforms/windows/scripts/release/Apply-SignPathSignedPayload.ps1 -SignedRoot 'artifacts/signpath/signed' -TargetDirectory 'artifacts/windows/publish' -ExpectedProductVersion 3.0.13",
+    "exampleNote": "Use the returned signed payload and the corresponding staged publish directory."
+  },
+  "platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1 -ReleaseTag v3.0.13"
+  },
+  "platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1",
+    "exampleNote": "Uses the latest published desktop version on GitHub and writes to `artifacts/windows/release/<tag>`, for example `artifacts/windows/release/v3.0.13`. Add `-AllowDirtySource` for a local test build with uncommitted changes.",
+    "host": "Windows",
+    "environment": "Local MSIX diagnostic build",
+    "tools": "Windows SDK packaging tools and the pinned .NET SDK",
+    "remote": "No",
+    "signing": "No",
+    "ci": "Windows host with the required SDK"
+  },
+  "platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1 -IdentityName 'Legends77.OTPHarbor' -Publisher 'CN=84095A7C-6458-436E-ABF2-DC02311E25F9' -PublisherDisplayName 'Legends77' -Version '3.13.65535.0' -ProductVersion '3.0.13'"
+  },
+  "platforms/windows/scripts/packaging/New-WindowsMsi.ps1": {
+    "example": "./platforms/windows/scripts/packaging/New-WindowsMsi.ps1 -PublishDirectory 'artifacts/windows/publish' -OutputDirectory 'artifacts/windows/installer-test' -ReleaseVersion 3.0.13 -ProductVersion 3.0.13 -Culture en-us"
+  },
+  "platforms/windows/scripts/packaging/New-WindowsSetup.ps1": {
+    "example": "./platforms/windows/scripts/packaging/New-WindowsSetup.ps1 -MsiPath 'artifacts/windows/installer-test/OTP-Harbor-windows-x64-3.0.13.msi' -OutputDirectory 'artifacts/windows/setup-test' -ReleaseVersion 3.0.13"
+  },
+  "platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.13",
+    "exampleNote": "Ensure the tag is available locally and the authenticated GitHub CLI can read the original Actions run."
+  },
+  "platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1": {
+    "example": "./platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1 -PackageVersion '3.13.65535.0' -ResolveOnly"
+  },
+  "platforms/windows/scripts/testing/Invoke-StoreUpgradeTest.ps1": {
+    "example": "& \"$storeTestKit/Invoke-StoreUpgradeTest.ps1\" -Phase Initialize",
+    "exampleNote": "Set `$storeTestKit` to the full path of a prepared Store upgrade test kit."
+  },
+  "platforms/windows/scripts/testing/Invoke-SyntheticV2UpgradeTest.ps1": {
+    "example": "& \"$storeTestKit/Invoke-SyntheticV2UpgradeTest.ps1\" -Phase Seed",
+    "exampleNote": "Set `$storeTestKit` to the full path of a prepared Store upgrade test kit on the disposable test profile."
+  },
+  "platforms/windows/scripts/testing/Start-OnboardingPreview.ps1": {
+    "example": "./platforms/windows/scripts/testing/Start-OnboardingPreview.ps1 -Target Desktop -Theme Light"
+  },
+  "platforms/windows/scripts/testing/Test-StoreUpgradeTestKit.ps1": {
+    "example": "./platforms/windows/scripts/testing/Test-StoreUpgradeTestKit.ps1 -ScriptsOnly"
+  },
+  "platforms/macos/scripts/packaging/Package-AvaloniaMacOS.ps1": {
+    "example": "./platforms/macos/scripts/packaging/Package-AvaloniaMacOS.ps1 -PublishDirectory 'artifacts/macos/publish' -OutputDirectory 'artifacts/macos/package-example' -ReleaseVersion 3.0.13"
+  },
+  "build/scripts/release/netsparkle/Generate-AvaloniaAppcast.ps1": {
+    "example": "./build/scripts/release/netsparkle/Generate-AvaloniaAppcast.ps1 -ManifestPath 'artifacts/release/release-artifacts-v2.json' -ArtifactDirectory 'artifacts/release' -BaseDownloadUrl 'https://github.com/Legends/otp-harbor/releases/download/v3.0.13/' -PrivateKeyPath $env:OTP_APPCAST_PRIVATE_KEY_FILE -PublicKeyPath $env:OTP_APPCAST_PUBLIC_KEY_FILE -ExpectedPublicKey $env:OTP_APPCAST_EXPECTED_PUBLIC_KEY -OutputDirectory 'artifacts/release/appcast'",
+    "exampleNote": "Supply the appcast signing key paths and expected public key through the authorized signing setup."
+  },
+  "build/scripts/release/New-ReleaseArtifactManifest.ps1": {
+    "example": "./build/scripts/release/New-ReleaseArtifactManifest.ps1 -ReleaseVersion 3.0.13 -SourceCommit (git rev-parse HEAD) -ArtifactPath 'artifacts/release/OTP-Harbor-linux-x64-3.0.13.tar.gz','artifacts/release/otp-harbor_3.0.13_amd64.deb' -OutputPath 'artifacts/release/release-artifacts-v2.json'"
+  },
+  "build/scripts/release/Prepare-AvaloniaReleasePayload.ps1": {
+    "example": "./build/scripts/release/Prepare-AvaloniaReleasePayload.ps1 -PublishDirectory 'artifacts/windows/publish'"
+  },
+  "build/scripts/release/netsparkle/Select-PublishedUpdateFeed.ps1": {
+    "example": "./build/scripts/release/netsparkle/Select-PublishedUpdateFeed.ps1 -ReleasesJsonPath 'artifacts/release/github-releases.json'",
+    "exampleNote": "Use a saved GitHub Releases API response."
+  },
+  "build/scripts/release/Set-PackageUpdatePolicy.ps1": {
+    "example": "./build/scripts/release/Set-PackageUpdatePolicy.ps1 -PackageDirectory 'artifacts/windows/publish' -DistributionMode store -Channel stable -DisableUpdates"
+  },
+  "build/scripts/release/netsparkle/Test-AvaloniaAppcast.ps1": {
+    "example": "./build/scripts/release/netsparkle/Test-AvaloniaAppcast.ps1 -AppcastPath 'artifacts/release/appcast-v2.xml' -ManifestPath 'artifacts/release/release-artifacts-v2.json' -BaseDownloadUrl 'https://github.com/Legends/otp-harbor/releases/download/v3.0.13/'"
+  },
+  "build/scripts/validation/Test-ReleaseArtifactManifest.ps1": {
+    "example": "./build/scripts/validation/Test-ReleaseArtifactManifest.ps1 -ManifestPath 'artifacts/release/release-artifacts-v2.json' -ArtifactDirectory 'artifacts/release'"
+  },
+  "tools/administration/github/Remove-BranchProtection.ps1": {
+    "example": "./tools/administration/github/Remove-BranchProtection.ps1 -Owner 'example-owner' -Repo 'otp-harbor-sandbox' -Branch 'ci-sandbox'",
+    "exampleNote": "Use an authorized disposable repository and branch for this example. The command removes protection."
+  },
+  "tools/administration/github/Set-BranchProtection.ps1": {
+    "example": "./tools/administration/github/Set-BranchProtection.ps1 -Owner 'example-owner' -Repo 'otp-harbor-sandbox' -Branch 'ci-sandbox' -RequireLastPushApproval $true",
+    "exampleNote": "Use an authorized disposable repository and branch for this example."
+  },
+  "build/scripts/validation/Measure-M3Target.ps1": {
+    "example": "./build/scripts/validation/Measure-M3Target.ps1 -PackageDirectory 'artifacts/windows/m3-package' -ExecutableName 'TOTP.UI.Avalonia.Desktop.exe' -OutputPath 'artifacts/windows/m3-measurement-win-x64.json'"
+  },
+  "build/scripts/validation/Package-M3Target.ps1": {
+    "example": "./build/scripts/validation/Package-M3Target.ps1 -PublishDirectory 'artifacts/windows/publish' -RuntimeIdentifier win-x64 -OutputDirectory 'artifacts/windows/m3-package'"
+  },
+  "build/scripts/validation/Test-LocalizationPackaging.ps1": {
+    "example": "./build/scripts/validation/Test-LocalizationPackaging.ps1 -PublishDirectory 'artifacts/windows/publish'"
+  },
+  "build/scripts/validation/Test-M3MeasurementBudget.ps1": {
+    "example": "./build/scripts/validation/Test-M3MeasurementBudget.ps1 -ReportPath 'artifacts/windows/m3-measurement-win-x64.json'"
+  },
+  "build/scripts/validation/Test-NativePackageDependencies.ps1": {
+    "example": "./build/scripts/validation/Test-NativePackageDependencies.ps1 -PackageDirectory 'artifacts/windows/m3-package' -RuntimeIdentifier win-x64"
+  },
+  "build/scripts/validation/Test-NuGetVulnerabilities.ps1": {
+    "example": "./build/scripts/validation/Test-NuGetVulnerabilities.ps1 -SolutionPath './OtpHarbor.sln' -OutputPath 'artifacts/nuget-vulnerabilities.json'"
+  },
+  "platforms/android/scripts/testing/AndroidDevelopmentDevice.Common.ps1": {
+    "helper": true,
+    "host": "Windows",
+    "tools": "ADB for device operations"
+  }
+}

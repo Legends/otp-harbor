@@ -72,8 +72,8 @@ $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflow
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/validate-application/action.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
-$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-DesktopReleaseMetadata.ps1'))
-$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-AndroidReleaseMetadata.ps1'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/release/Prepare-DesktopReleaseMetadata.ps1'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'platforms/android/scripts/release/Prepare-AndroidReleaseMetadata.ps1'))
 $desktopProject = Read-RepositoryFile 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
 $androidProject = Read-RepositoryFile 'src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'
 

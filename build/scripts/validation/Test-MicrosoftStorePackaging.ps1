@@ -30,11 +30,11 @@ $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/w
 $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
 $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/validate-application/action.yml'))
 $releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
-$releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-DesktopReleaseMetadata.ps1'))
-$releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-AndroidReleaseMetadata.ps1'))
+$releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/release/Prepare-DesktopReleaseMetadata.ps1'))
+$releaseWorkflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'platforms/android/scripts/release/Prepare-AndroidReleaseMetadata.ps1'))
 $versionResolver = Join-Path $repositoryRoot 'platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1'
 $publicVersionUpdater = Join-Path $repositoryRoot 'platforms/windows/distribution/microsoft-store/scripts/Set-PublicMicrosoftStoreVersion.ps1'
-$documentation = Read-RequiredFile 'docs/release/MICROSOFT_STORE.md'
+$documentation = Read-RequiredFile 'platforms/windows/distribution/microsoft-store/RUNBOOK.md'
 $listing = Read-RequiredFile 'platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md'
 $readme = Read-RequiredFile 'readme.md'
 $publicVersionJson = Read-RequiredFile 'platforms/windows/distribution/microsoft-store/metadata/public-version.json'
@@ -238,7 +238,7 @@ Set-Content -LiteralPath $package -Value $Version
     }
 }
 
-$promoter = Read-RequiredFile 'build/scripts/orchestration/github_release.py'
+$promoter = Read-RequiredFile 'build/scripts/release/github_release.py'
 $release = Read-RequiredFile '.github/workflows/release.yml'
 foreach ($control in @('needs: [plan, candidate]', 'uses: ./.github/workflows/reusable-promote.yml')) {
     if (-not $release.Contains($control, [StringComparison]::Ordinal)) { throw "Candidate-based publication control missing: $control" }

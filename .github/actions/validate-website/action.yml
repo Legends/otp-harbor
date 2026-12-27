@@ -11,8 +11,8 @@ runs:
     - name: Validate website content
       shell: pwsh
       run: |
-        ./build/scripts/validation/Test-PublicWebsite.ps1
-        ./build/scripts/validation/Test-AndroidMarketingAssets.ps1
+        ./site/scripts/Test-PublicWebsite.ps1
+        ./platforms/android/marketing/scripts/Test-AndroidMarketingAssets.ps1
 
     - name: Validate approved v3 gallery before publishing it
       shell: bash

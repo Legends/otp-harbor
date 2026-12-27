@@ -13,4 +13,4 @@ The shared [fixtures](fixtures/) contain synthetic accounts and import data. The
 | Android emulator | Layout, localization and API-level coverage |
 | Android device | Camera, biometric unlock, Keystore and upgrade behavior |
 
-Use the platform scripts for [Windows](../platforms/windows/testing/), [Linux](../platforms/linux/testing/) and [Android](../platforms/android/testing/). Record native desktop results separately from WSL results. Store generated evidence under the relevant platform in `artifacts/`.
+Use the platform scripts for [Windows](../platforms/windows/scripts/testing), [Linux](../platforms/linux/scripts/testing) and [Android](../platforms/android/scripts/testing). Record native desktop results separately from WSL results. Store generated evidence under the relevant platform in `artifacts/`.

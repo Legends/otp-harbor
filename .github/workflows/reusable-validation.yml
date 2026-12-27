@@ -75,7 +75,7 @@ jobs:
         # Validate the workload installed from global.json before consuming lock files.
         shell: pwsh
         run: |
-          ./build/scripts/validation/Test-AndroidToolchain.ps1
+          ./platforms/android/scripts/validation/Test-AndroidToolchain.ps1
           dotnet restore OtpHarbor.Android.sln --locked-mode --nologo --verbosity minimal --configfile NuGet.config
 
       - name: Build Android development package
@@ -91,17 +91,17 @@ jobs:
 
       - name: Install NativeAOT compiler
         shell: pwsh
-        run: ./platforms/android/testing/Install-AndroidNativeAotToolchain.ps1
+        run: ./platforms/android/scripts/testing/native-aot/Install-AndroidNativeAotToolchain.ps1
 
       - name: Validate NativeAOT JSON and runtime payload controls
         shell: pwsh
         run: |
-          dotnet run --project platforms/android/testing/NativeAotCompatibilitySmoke -c Release
-          ./build/scripts/validation/Test-AndroidRuntimePayload.ps1
+          dotnet run --project platforms/android/scripts/testing/native-aot/NativeAotCompatibilitySmoke -c Release
+          ./platforms/android/scripts/validation/Test-AndroidRuntimePayload.ps1
 
       - name: Build universal NativeAOT Release test package
         shell: pwsh
-        run: ./platforms/android/testing/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT -Architecture universal -NdkDirectory $env:ANDROID_NDK_HOME
+        run: ./platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT -Architecture universal -NdkDirectory $env:ANDROID_NDK_HOME
 
       - name: Audit the runtime used by the NativeAOT validation APK
         shell: pwsh
@@ -118,7 +118,7 @@ jobs:
 
       - name: Audit Android dependency licenses
         shell: pwsh
-        run: ./build/scripts/validation/Test-AndroidDependencyLicenses.ps1
+        run: ./platforms/android/scripts/validation/Test-AndroidDependencyLicenses.ps1
 
   unix-file-security:
     if: inputs.release_scope != 'mobile'
@@ -330,7 +330,7 @@ jobs:
         if: ${{ matrix.rid == 'linux-x64' }}
         shell: pwsh
         run: |
-          ./platforms/linux/release/scripts/Package-AvaloniaLinux.ps1 `
+          ./platforms/linux/scripts/packaging/Package-AvaloniaLinux.ps1 `
             -PublishDirectory m3-publish `
             -OutputDirectory m6-linux-distribution `
             -ReleaseVersion "2.0.0" `
@@ -355,7 +355,7 @@ jobs:
         if: ${{ matrix.rid == 'osx-arm64' }}
         shell: pwsh
         run: |
-          ./platforms/macos/release/scripts/Package-AvaloniaMacOS.ps1 `
+          ./platforms/macos/scripts/packaging/Package-AvaloniaMacOS.ps1 `
             -PublishDirectory m3-publish `
             -OutputDirectory m6-macos-distribution `
             -ReleaseVersion "2.0.0"
@@ -388,12 +388,12 @@ jobs:
           }
 
           $manifestPath = "m7-release/release-artifacts-${env:RELEASE_RUNTIME}.json"
-          ./build/scripts/orchestration/New-ReleaseArtifactManifest.ps1 `
+          ./build/scripts/release/New-ReleaseArtifactManifest.ps1 `
             -ReleaseVersion "2.0.0" `
             -SourceCommit "${env:SOURCE_COMMIT}" `
             -ArtifactPath $artifactPaths `
             -OutputPath $manifestPath
-          ./build/scripts/orchestration/Test-ReleaseArtifactManifest.ps1 `
+          ./build/scripts/validation/Test-ReleaseArtifactManifest.ps1 `
             -ManifestPath $manifestPath `
             -ArtifactDirectory m7-release
 
@@ -478,4 +478,4 @@ jobs:
             $required += @('unix-file-security', 'avalonia-ui-smoke')
             if ($env:GITHUB_REF.StartsWith('refs/tags/android-v')) { $optional += 'm3-package-probe' } else { $required += 'm3-package-probe' }
           }
-          ./build/scripts/orchestration/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional
+          ./build/scripts/validation/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional

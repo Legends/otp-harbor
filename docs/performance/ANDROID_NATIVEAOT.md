@@ -56,7 +56,7 @@ To build current source and deploy to one connected, authorized USB phone, run
 this from PowerShell 7 without arguments:
 
 ```powershell
-./platforms/android/testing/Install-AndroidNativeAotPhone.ps1
+./platforms/android/scripts/testing/native-aot/Install-AndroidNativeAotPhone.ps1
 ```
 
 It finds adb and the pinned installed NDK, builds the universal NativeAOT Release
@@ -71,11 +71,11 @@ build. Use `Install-AndroidNativeAotPhone.ps1` for the **NativeAOT Release** tes
 
 ```powershell
 dotnet workload install android --version 10.0.405
-dotnet run --project platforms/android/testing/NativeAotCompatibilitySmoke -c Release
+dotnet run --project platforms/android/scripts/testing/native-aot/NativeAotCompatibilitySmoke -c Release
 
-./platforms/android/testing/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT `
+./platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT `
   -NdkDirectory <path-to-ndk-28.2.13676358>
-./platforms/android/testing/Build-AndroidAotExperiment.ps1 -Runtime Mono
+./platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1 -Runtime Mono
 ```
 
 The reflection-disabled smoke exercises preference defaults, authorization and

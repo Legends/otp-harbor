@@ -39,7 +39,7 @@ jobs:
         env:
           RELEASE_VALUE_0: ${{ runner.temp }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./platforms/windows/testing/Get-LatestIconPackCompatibilityAssets.ps1 -OutputDirectory ('__RELEASE_VALUE_0__/icon-pack-compatibility'.Replace('__RELEASE_VALUE_0__', $env:RELEASE_VALUE_0))
+        run: ./platforms/windows/scripts/testing/Get-LatestIconPackCompatibilityAssets.ps1 -OutputDirectory ('__RELEASE_VALUE_0__/icon-pack-compatibility'.Replace('__RELEASE_VALUE_0__', $env:RELEASE_VALUE_0))
 
       - name: Run production importer contract tests
         id: compatibility

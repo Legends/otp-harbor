@@ -6,7 +6,7 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "build/scripts/orchestration"))
+sys.path.insert(0, str(ROOT / "build/scripts/release"))
 import release_candidate as candidate
 from release_plan import make_plan
 

@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[3]
 APP_ID = "io.github.legends.otp-harbor"
-REGISTRATION = Path("platforms/linux/testing/register-avalonia-vm-desktop.py")
+REGISTRATION = Path("platforms/linux/scripts/testing/ubuntu-vm/register-avalonia-vm-desktop.py")
 TEMPLATE = Path(f"platforms/linux/packaging/flatpak/{APP_ID}.desktop")
 
 

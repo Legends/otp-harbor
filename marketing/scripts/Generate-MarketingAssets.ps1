@@ -16,5 +16,5 @@ if ($Platform -in @('all','desktop')) {
     & (Join-Path $PSScriptRoot 'Sync-WindowsStoreSubmissionAssets.ps1')
 }
 if ($Platform -in @('all','android')) {
-    & (Join-Path $PSScriptRoot 'Sync-AndroidSubmissionAssets.ps1')
+    & (Join-Path $PSScriptRoot '../../platforms/android/marketing/scripts/Sync-AndroidSubmissionAssets.ps1')
 }

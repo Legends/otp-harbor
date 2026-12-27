@@ -67,7 +67,7 @@ class WorkflowRationalizationTests(unittest.TestCase):
             self.assertNotIn(name, ci)
         for name in ('reusable-desktop-package.yml',):
             self.assertNotIn('-rc', read(name))
-        metadata = (ROOT / 'build/scripts/orchestration/Prepare-DesktopReleaseMetadata.ps1').read_text()
+        metadata = (ROOT / 'build/scripts/release/Prepare-DesktopReleaseMetadata.ps1').read_text()
         self.assertNotIn('rcNumber', metadata)
         self.assertIn('Test-ReleaseSource.ps1', metadata)
 
@@ -349,12 +349,12 @@ class WorkflowRationalizationTests(unittest.TestCase):
         dispatch = release.split('  workflow_dispatch:', 1)[1].split('\npermissions:', 1)[0]
         self.assertNotIn('legacy', dispatch.lower())
         self.assertIn('LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}', release)
-        resolver = (ROOT / 'build/scripts/orchestration/Resolve-ReleasePlan.ps1').read_text()
+        resolver = (ROOT / 'build/scripts/release/Resolve-ReleasePlan.ps1').read_text()
         self.assertIn("$env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true'", resolver)
         self.assertLess(resolver.index('LEGACY_RELEASE_CREDENTIALS_RETIRED'), resolver.index('Test-ReleaseTagProtection.ps1'))
         for filename in ('release-recovery.yml', 'reusable-promote.yml', 'reusable-store-submission.yml'):
             self.assertIn('LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}', read(filename))
-        origin = (ROOT / 'build/scripts/orchestration/Test-CandidateOrigin.ps1').read_text()
+        origin = (ROOT / 'build/scripts/release/Test-CandidateOrigin.ps1').read_text()
         self.assertIn("-not $ReadOnly -and $env:LEGACY_RELEASE_CREDENTIALS_RETIRED -cne 'true'", origin)
 
     def test_public_metadata_credential_is_owned_by_its_master_environment(self):
@@ -376,14 +376,14 @@ class WorkflowRationalizationTests(unittest.TestCase):
             self.assertLess(section.index('Test-ReleaseEnvironment.ps1'), section.index('actions/download-artifact@'))
             preflight = section.split('      - name: Recheck', 1)[1].split('\n      - ', 1)[0]
             self.assertIn('working-directory: ${{ github.workspace }}', preflight)
-            self.assertIn('$env:GITHUB_WORKSPACE/build/scripts/orchestration/Test-ReleaseEnvironment.ps1', preflight)
+            self.assertIn('$env:GITHUB_WORKSPACE/build/scripts/release/Test-ReleaseEnvironment.ps1', preflight)
 
 
 @unittest.skipUnless(shutil.which('pwsh'), 'PowerShell policy validation requires pwsh')
 class EnvironmentPolicyTests(unittest.TestCase):
     def test_production_planning_stops_before_network_without_retirement_attestation(self):
         source = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-        script = str(ROOT / 'build/scripts/orchestration/Resolve-ReleasePlan.ps1').replace("'", "''")
+        script = str(ROOT / 'build/scripts/release/Resolve-ReleasePlan.ps1').replace("'", "''")
         command = f"function global:gh {{ throw 'Unexpected network operation' }}; & '{script}' -Scope desktop -Mode approval"
         for ref, retired, expected in [('refs/heads/master', 'false', 'LEGACY_RELEASE_CREDENTIALS_RETIRED'),
                                        ('refs/heads/untrusted', 'true', 'trusted master')]:
@@ -397,7 +397,7 @@ class EnvironmentPolicyTests(unittest.TestCase):
     def check(self, *, policies=None, bypass=False, protected=False, custom=True, reviewers=True, require_approval=True):
         environment = dict(deployment_branch_policy=dict(protected_branches=protected, custom_branch_policies=custom),
                            can_admins_bypass=bypass, protection_rules=[dict(type='required_reviewers', reviewers=[dict(type='User', reviewer={'id': 1})])] if reviewers else [])
-        arguments = ['pwsh', '-NoProfile', '-File', str(ROOT / 'build/scripts/orchestration/Test-ReleaseEnvironment.ps1'),
+        arguments = ['pwsh', '-NoProfile', '-File', str(ROOT / 'build/scripts/release/Test-ReleaseEnvironment.ps1'),
                      '-EnvironmentJson', json.dumps(environment), '-DeploymentPoliciesJson', json.dumps(dict(branch_policies=
                         policies if policies is not None else [dict(type='branch', name='master')]))]
         if require_approval:

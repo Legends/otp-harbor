@@ -56,7 +56,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./build/scripts/orchestration/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
+        run: ./build/scripts/release/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -84,8 +84,8 @@ jobs:
             git pull --rebase origin "$DEFAULT_BRANCH"
             python platforms/windows/distribution/microsoft-store/scripts/Sync-PublicMicrosoftStoreVersion.py --keep-current-on-error
             gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
-            python build/scripts/orchestration/Update-ReadmeReleases.py --repository "$GITHUB_REPOSITORY" --releases-json "$RUNNER_TEMP/releases.json"
-            python build/scripts/orchestration/Update-ReadmeReleases.py --website site/index.html --releases-json "$RUNNER_TEMP/releases.json"
+            python build/scripts/release/Update-ReadmeReleases.py --repository "$GITHUB_REPOSITORY" --releases-json "$RUNNER_TEMP/releases.json"
+            python build/scripts/release/Update-ReadmeReleases.py --website site/index.html --releases-json "$RUNNER_TEMP/releases.json"
             if git diff --quiet -- readme.md site/index.html platforms/windows/distribution/microsoft-store/metadata/public-version.json platforms/windows/distribution/microsoft-store/metadata/STORE_LISTING.md; then
               exit 0
             fi
@@ -135,7 +135,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./build/scripts/orchestration/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
+        run: ./build/scripts/release/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
       - name: Set up Python for independent retail publication verification
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -166,7 +166,7 @@ jobs:
         shell: pwsh
         run: |
           ./build/scripts/validation/Test-MicrosoftStorePackaging.ps1
-          ./build/scripts/validation/Test-PublicWebsite.ps1
+          ./site/scripts/Test-PublicWebsite.ps1
 
       - name: Open version update pull request
         shell: pwsh

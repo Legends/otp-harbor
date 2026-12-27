@@ -59,7 +59,7 @@ The lower-level packager uses `v<product-version>` when supplied, otherwise
 - Published site: <https://legends.github.io/otp-harbor/>.
 
 Build the complete local site using
-`marketing/scripts/Publish-LocalPreview.ps1 -NoServe -PythonExecutable <pinned-python>`.
+`site/scripts/Publish-LocalPreview.ps1 -NoServe -PythonExecutable <pinned-python>`.
 Omit `-NoServe` to serve it on localhost. This local review includes candidate
 gallery assets; public Pages publication retains its approval and integrity gates.
 

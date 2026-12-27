@@ -5,10 +5,14 @@
 /platforms/windows/distribution/microsoft-store/ @Legends
 /platforms/windows/packaging/msix/ @Legends
 /site/ @Legends
-/scripts/release/ @Legends
+/build/scripts/release/ @Legends
+/platforms/android/scripts/release/ @Legends
+/platforms/windows/scripts/release/ @Legends
+/platforms/android/distribution/fdroid/scripts/ @Legends
+/tools/administration/ @Legends
 /build/scripts/validation/Test-MicrosoftStorePackaging.ps1 @Legends
 /build/scripts/validation/Test-LocalizationResources.ps1 @Legends
-/build/scripts/validation/Test-PublicWebsite.ps1 @Legends
+/site/scripts/Test-PublicWebsite.ps1 @Legends
 /docs/release/MICROSOFT_STORE.md @Legends
 /docs/security/ @Legends
 /CODE_SIGNING_POLICY.md @Legends

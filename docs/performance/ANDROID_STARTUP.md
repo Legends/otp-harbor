@@ -102,7 +102,7 @@ unsafe assets/corrupt alias references, retained view state, hidden preloading a
 early Settings navigation. Headless checks exercise 360, 430 and 768 logical-pixel
 viewports; they do not establish Android frame pacing.
 
-Use `platforms/android/testing/Install-AndroidReleasePhone.ps1` for an ARM64 Release
+Use `platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1` for an ARM64 Release
 Test build. `-BuildOnly` prepares and verifies the signed non-debuggable AOT APK
 without a device; a normal run installs with `adb install -r` and preserves data.
 The isolated `.releasetest` ID does not replace a production installation.

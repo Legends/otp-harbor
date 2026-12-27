@@ -13,7 +13,7 @@ review gates are tracked separately in the [F-Droid readiness guide](../android/
 Do not share production signing credentials with third-party build infrastructure or describe the app
 as available in the official F-Droid catalog before those gates and the F-Droid review are complete.
 
-The separate [OTP Harbor repository for F-Droid](../android/FDROID_REPOSITORY.md) distributes
+The separate [OTP Harbor repository for F-Droid](../../platforms/android/distribution/fdroid/RUNBOOK.md) distributes
 verified copies of published production APKs. Users explicitly add this maintainer-operated
 repository to their F-Droid client; it retains the GitHub APK signature and does not claim
 official-catalog acceptance.
@@ -97,7 +97,7 @@ fails closed unless exactly one signer fingerprint is present.
 ## Versioning
 
 The visible Android version matches its `android-v` tag without that prefix. Android's integer
-`versionCode` is mapped deterministically by `platforms/android/release/scripts/Get-AndroidReleaseVersion.ps1`:
+`versionCode` is mapped deterministically by `platforms/android/scripts/release/Get-AndroidReleaseVersion.ps1`:
 
 ```text
 major * 10,000,000 + minor * 100,000 + patch * 100 + 99
@@ -136,7 +136,7 @@ verification are unchanged. Ordinary development builds retain Mono unless
 NativeAOT is selected.
 
 For the isolated NativeAOT candidate, use
-`platforms/android/testing/Build-AndroidAotExperiment.ps1` and the validation steps
+`platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1` and the validation steps
 in [Android NativeAOT validation](../performance/ANDROID_NATIVEAOT.md). That test
 identity has its own vault and never replaces production. The Release Phone
 helper below continues to test the ordinary Mono build.
@@ -144,7 +144,7 @@ helper below continues to test the ordinary Mono build.
 For local ARM64 Release testing on the connected physical USB phone, run:
 
 ```powershell
-./platforms/android/testing/Install-AndroidReleasePhone.ps1
+./platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1
 ```
 
 The installer builds **current source** as the isolated
@@ -176,7 +176,7 @@ be checked against the installed APK's build date.
 Installer behavior can be checked without real build tools or a device:
 
 ```powershell
-./platforms/android/testing/Test-AndroidReleaseInstaller.ps1
+./platforms/android/scripts/testing/Test-AndroidReleaseInstaller.ps1
 ```
 
 After installing a candidate, verify that it survives startup. A successful
@@ -186,7 +186,7 @@ it does not prove that the managed runtime initialized successfully.
 Keep the device unlocked and its screen on, then run:
 
 ```powershell
-./platforms/android/testing/Test-AndroidAppLaunch.ps1 `
+./platforms/android/scripts/testing/Test-AndroidAppLaunch.ps1 `
   -Device '<adb-device-serial>' `
   -PackageName 'io.github.legends.otpharbor' `
   -LaunchCount 3 -ObservationSeconds 20

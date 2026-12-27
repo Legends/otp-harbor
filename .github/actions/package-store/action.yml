@@ -32,7 +32,7 @@ runs:
         STORE_PUBLISH_DIRECTORY: ${{ inputs.publish_directory }}
       run: |
         $ErrorActionPreference = 'Stop'
-        ./build/scripts/orchestration/Test-ReleaseSource.ps1 -ReleaseTag $env:STORE_RELEASE_TAG -SourceCommit $env:GITHUB_SHA
+        ./build/scripts/validation/Test-ReleaseSource.ps1 -ReleaseTag $env:STORE_RELEASE_TAG -SourceCommit $env:GITHUB_SHA
         $version = ./platforms/windows/distribution/microsoft-store/scripts/Get-MicrosoftStoreVersion.ps1 -ReleaseTag $env:STORE_RELEASE_TAG
         $parameters = @{
           IdentityName = 'Legends77.OTPHarbor'

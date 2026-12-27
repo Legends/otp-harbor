@@ -6,7 +6,7 @@ import re
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[3]
-SPEC = importlib.util.spec_from_file_location("readme_releases", ROOT / "build/scripts/orchestration/Update-ReadmeReleases.py")
+SPEC = importlib.util.spec_from_file_location("readme_releases", ROOT / "build/scripts/release/Update-ReadmeReleases.py")
 GENERATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GENERATOR)
 

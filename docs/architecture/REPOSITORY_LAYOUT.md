@@ -12,7 +12,8 @@
 | `build/` | Toolchain pins, build reuse, release orchestration and validators |
 | `marketing/` | Approved assets, screenshot provenance and generation tools |
 | `artifacts/` | Local build output and retained CI evidence |
-| `site/` | Website files deployed by GitHub Pages |
+| `site/` | Website files deployed by GitHub Pages and preview tools |
+| `tools/` | Repository administration, dependency maintenance and generated references |
 
 Build the desktop with `dotnet build OtpHarbor.sln -c Release`. Use the separate
 `OtpHarbor.Android.sln` with the locked Android dependencies and pinned
@@ -33,3 +34,11 @@ published release.
 
 The [restructuring proposal](plans/REPOSITORY_RESTRUCTURING_PROPOSAL.md)
 records the migration scope and handoff.
+
+Executable tooling belongs to the platform, channel or shared function it serves.
+For example, Windows-hosted Ubuntu VM commands live under Linux testing.
+Package inputs and manifests live in `packaging/`. Package builders live in
+`scripts/packaging/` or in the distribution channel they serve.
+
+Use the [operations runbook](../../RUNBOOK.md) for procedures, the [PowerShell catalog](../POWERSHELL_SCRIPTS.md) for parameters,
+and the [script migration map](../reference/SCRIPT_MIGRATION.tsv) for previous paths.

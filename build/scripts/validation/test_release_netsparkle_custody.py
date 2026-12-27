@@ -36,7 +36,7 @@ class NetSparkleCustodyTests(unittest.TestCase):
         self.assertIn("Test-NetSparkleCustody.ps1 -Identity replacement", workflow)
 
     def test_signing_script_uses_disposable_challenge_and_public_only_verification(self):
-        script = (ROOT / "build/scripts/orchestration/Test-NetSparkleCustody.ps1").read_text()
+        script = (ROOT / "build/scripts/release/netsparkle/Test-NetSparkleCustody.ps1").read_text()
         self.assertIn("NOT A RELEASE", script)
         self.assertIn("RandomNumberGenerator]::GetBytes(32)", script)
         self.assertIn("Remove-Item Env:OTP_CUSTODY_PRIVATE_KEY", script)

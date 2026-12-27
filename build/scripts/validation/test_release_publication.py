@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'build/scripts/orchestration'))
+sys.path.insert(0, str(ROOT / 'build/scripts/release'))
 sys.path.insert(0, str(ROOT / 'platforms/windows/distribution/microsoft-store/scripts'))
 import github_release as publication
 import release_notes

@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-SHARED = Path("build/scripts/orchestration")
+SHARED = Path("build/scripts/release")
 UPDATE_URL = "https://github.com/Legends/otp-harbor/releases/latest/download/appcast-v3.xml"
 
 MOCK_GH = """#!/usr/bin/env python3
@@ -50,7 +50,7 @@ class BridgeTests(unittest.TestCase):
                                    (["v3.0.5", "v3.0.7"], None)):
                 fixture.write_text(json.dumps([{"tag_name": tag, "draft": False, "assets": names}
                                                for tag in tags]), encoding="utf-8")
-                result = subprocess.run(["pwsh", "-NoProfile", "-File", str(ROOT / SHARED / "Select-PublishedUpdateFeed.ps1"),
+                result = subprocess.run(["pwsh", "-NoProfile", "-File", str(ROOT / SHARED / "netsparkle" / "Select-PublishedUpdateFeed.ps1"),
                                          "-ReleasesJsonPath", str(fixture), "-BridgeTag", "v3.0.6"],
                                         capture_output=True, text=True, timeout=15)
                 if expected is None:

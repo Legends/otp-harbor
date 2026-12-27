@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-PROBE = Path(__file__).resolve().parents[3] / "build/scripts/orchestration/Test-MetadataWriter.sh"
+PROBE = Path(__file__).resolve().parents[3] / "build/scripts/release/Test-MetadataWriter.sh"
 
 MOCK_GH = """#!/usr/bin/env bash
 set -eu

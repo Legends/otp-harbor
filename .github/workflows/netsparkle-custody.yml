@@ -24,7 +24,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./build/scripts/orchestration/Test-ReleaseEnvironment.ps1 -Name release-signing
+        run: ./build/scripts/release/Test-ReleaseEnvironment.ps1 -Name release-signing
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -35,12 +35,12 @@ jobs:
         env:
           OTP_CUSTODY_PUBLIC_KEY: ${{ secrets.NETSPARKLE_PUBLIC_KEY }}
           OTP_CUSTODY_PRIVATE_KEY: ${{ secrets.NETSPARKLE_PRIVATE_KEY }}
-        run: ./build/scripts/orchestration/Test-NetSparkleCustody.ps1 -Identity original
+        run: ./build/scripts/release/netsparkle/Test-NetSparkleCustody.ps1 -Identity original
       - name: Verify replacement signing identity without releasing a package
         shell: pwsh
         env:
           OTP_CUSTODY_PUBLIC_KEY: ${{ secrets.NETSPARKLE_NEXT_PUBLIC_KEY }}
           OTP_CUSTODY_PRIVATE_KEY: ${{ secrets.NETSPARKLE_NEXT_PRIVATE_KEY }}
-        run: ./build/scripts/orchestration/Test-NetSparkleCustody.ps1 -Identity replacement
+        run: ./build/scripts/release/netsparkle/Test-NetSparkleCustody.ps1 -Identity replacement
       - name: Record non-publication evidence
         run: echo 'Both pinned Ed25519 identities verified on disposable challenges. No release, tag, artifact, or credential migration was performed.' >> "$GITHUB_STEP_SUMMARY"

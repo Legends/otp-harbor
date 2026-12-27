@@ -154,9 +154,9 @@ try {
         }
     }
 
-    & (Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-AvaloniaReleasePayload.ps1') `
+    & (Join-Path $repositoryRoot 'build/scripts/release/Prepare-AvaloniaReleasePayload.ps1') `
         -PublishDirectory $packageRoot
-    & (Join-Path $repositoryRoot 'build/scripts/orchestration/Set-PackageUpdatePolicy.ps1') `
+    & (Join-Path $repositoryRoot 'build/scripts/release/Set-PackageUpdatePolicy.ps1') `
         -PackageDirectory $packageRoot `
         -DistributionMode store `
         -Channel stable `

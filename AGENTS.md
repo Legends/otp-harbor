@@ -351,6 +351,16 @@ Examples:
 
 ## Repo-Specific Workflows
 
+Start operational work with the [operations runbook](RUNBOOK.md) and the applicable
+platform and distribution runbooks. Use existing commands and protected workflows.
+A procedure does not grant authorization. Keep procedures current when operations
+change. Refresh the [PowerShell catalog](docs/POWERSHELL_SCRIPTS.md) when commands
+or parameters change. Place scripts by the target platform and responsibility.
+For example, Windows-hosted Ubuntu VM commands belong under Linux testing. Use
+lowercase kebab-case for new script directories and PowerShell Verb-Noun names.
+Report completed checks and unverified environments separately.
+
+
 ### Restore
 
 ```powershell
@@ -385,14 +395,14 @@ dotnet run --project .\src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avaloni
 
 ### Debug auto-update locally
 
-Use the scripts under `build/scripts/orchestration` and the guidance in
+Use the scripts under `build/scripts/release` and the guidance in
 [`docs/security/AUTO_UPDATE.md`](docs/security/AUTO_UPDATE.md).
 
 Relevant helpers include:
 
-- `build/scripts/orchestration/Generate-AvaloniaAppcast.ps1`
-- `build/scripts/orchestration/Test-AvaloniaAppcast.ps1`
-- `build/scripts/orchestration/Set-PackageUpdatePolicy.ps1`
+- `build/scripts/release/netsparkle/Generate-AvaloniaAppcast.ps1`
+- `build/scripts/release/netsparkle/Test-AvaloniaAppcast.ps1`
+- `build/scripts/release/Set-PackageUpdatePolicy.ps1`
 
 ## CI / Release Reality
 

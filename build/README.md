@@ -6,7 +6,7 @@ location; repository discovery also supports source archives without `.git`.
 
 The [PowerShell catalog](../docs/POWERSHELL_SCRIPTS.md) lists each script by
 platform with its purpose, parameter sets, defaults, and invocation syntax.
-Use `./build/scripts/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'` to see both
+Use `./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'` to see both
 Linux scripts and Windows-to-Linux VM scripts. Use `-Write` to refresh the
 catalog after adding or changing scripts and `-Check` to verify it is current.
 
@@ -38,11 +38,11 @@ current host.
 ## Common commands
 
 ```powershell
-./platforms/windows/scripts/run/Publish-And-Run-AvaloniaWindows.ps1
-./platforms/android/testing/Install-AndroidReleasePhone.ps1 -BuildOnly
-./platforms/android/testing/Test-AndroidReleaseInstaller.ps1
+./platforms/windows/scripts/development/Publish-And-Run-AvaloniaWindows.ps1
+./platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1 -BuildOnly
+./platforms/android/scripts/testing/Test-AndroidReleaseInstaller.ps1
 ./platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.4
-./build/scripts/validation/Test-TestingScriptLayout.ps1
+./testing/scripts/validation/Test-TestingScriptLayout.ps1
 python -m unittest discover -s build/scripts/validation -p 'test_*.py'
 ```
 
@@ -66,7 +66,7 @@ cd /mnt/e/Repos/OTP-Harbor
 
 ### 1. Build, install, and run the local Flatpak
 
-The [Flatpak builder](../platforms/linux/testing/New-OtpHarborLocalFlatpak.sh) builds or
+The [Flatpak builder](../platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh) builds or
 reuses the bundle from the working tree. It automatically includes new,
 non-ignored application source files and resources. It saves the bundle under
 `artifacts/flatpak`. Set up the SDK and runtime from the
@@ -75,7 +75,7 @@ The install uses the existing runtime and launches the `local-validation`
 branch after the install succeeds.
 
 ```bash
-metadata=$(bash platforms/linux/testing/New-OtpHarborLocalFlatpak.sh) &&
+metadata=$(bash platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh) &&
   bundle=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$metadata") &&
   flatpak install --user --or-update --no-deps --no-related --bundle "artifacts/flatpak/$bundle" &&
   flatpak run --branch=local-validation io.github.legends.otp-harbor
@@ -89,7 +89,7 @@ flatpak run --branch=local-validation io.github.legends.otp-harbor
 
 ### 2. Run the current source
 
-The [WSL launcher](../platforms/linux/testing/run-avalonia-wsl.sh) builds or reuses a
+The [WSL launcher](../platforms/linux/scripts/testing/wsl/run-avalonia-wsl.sh) builds or reuses a
 desktop Debug build and opens it through WSLg. It uses the SDK pinned by
 `global.json` and checks `DOTNET_ROOT`, `~/.dotnet`, and the local OTP Harbor
 Flatpak SDK setup when the SDK on `PATH` cannot satisfy the pin.
@@ -100,14 +100,14 @@ requires an existing installation.
 To start or reopen the app from the current source, run this from the checkout.
 
 ```bash
-bash platforms/linux/testing/run-avalonia-wsl.sh
+bash platforms/linux/scripts/testing/wsl/run-avalonia-wsl.sh
 ```
 
 To run at 100% scale with offline restore, use a local feed with the required
 `.nupkg` files and run this from the checkout.
 
 ```bash
-AVALONIA_GLOBAL_SCALE_FACTOR=1 bash platforms/linux/testing/run-avalonia-wsl.sh --offline
+AVALONIA_GLOBAL_SCALE_FACTOR=1 bash platforms/linux/scripts/testing/wsl/run-avalonia-wsl.sh --offline
 ```
 
 The default offline feed is `${XDG_CACHE_HOME:-$HOME/.cache}/otp-harbor/wsl-nuget-feed`.
@@ -115,5 +115,5 @@ Set `OTP_HARBOR_WSL_NUGET_FEED` to use a different local feed.
 Offline restore uses cached certificate revocation data and skips the live
 vulnerability audit for this local run. [NuGet revocation checks](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3028).
 
-Use the [Ubuntu VM installer](../platforms/linux/testing/Install-OtpHarborFlatpakOnUbuntuVm.ps1)
+Use the [Ubuntu VM installer](../platforms/linux/scripts/testing/ubuntu-vm/Install-OtpHarborFlatpakOnUbuntuVm.ps1)
 for an Ubuntu VM reached over SSH.

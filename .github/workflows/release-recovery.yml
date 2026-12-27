@@ -74,7 +74,7 @@ jobs:
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: |
-          & "$env:GITHUB_WORKSPACE/build/scripts/orchestration/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:RECOVERY_TARGET -in @('store-status','inspect-desktop'))
+          & "$env:GITHUB_WORKSPACE/build/scripts/release/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256 -ReadOnly:($env:RECOVERY_TARGET -in @('store-status','inspect-desktop'))
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json
           if ($env:RECOVERY_TARGET -ceq 'store-latest') {
             python "$env:GITHUB_WORKSPACE/platforms/windows/distribution/microsoft-store/scripts/submit_latest_store.py" --verify-published candidate.json
@@ -82,7 +82,7 @@ jobs:
             "Store approval requested for desktop $($candidate.plan.desktopVersion), candidate $env:CANDIDATE_SHA256." >> $env:GITHUB_STEP_SUMMARY
           }
           if ($env:RECOVERY_TARGET -ceq 'inspect-desktop') {
-            & "$env:GITHUB_WORKSPACE/build/scripts/orchestration/Test-ProductionCandidate.ps1" -Family desktop
+            & "$env:GITHUB_WORKSPACE/build/scripts/release/Test-ProductionCandidate.ps1" -Family desktop
             'Immutable desktop candidate, portable trust settings, manifest and feed signatures verified.' >> $env:GITHUB_STEP_SUMMARY
           }
           "mode=$($candidate.plan.mode)" >> $env:GITHUB_OUTPUT

@@ -9,7 +9,7 @@ The authoritative external requirements are F-Droid's
 [reproducible-build guidance](https://f-droid.org/docs/Reproducible_Builds/), and
 [metadata and screenshot guidance](https://f-droid.org/docs/All_About_Descriptions_Graphics_and_Screenshots/).
 They were last reviewed for this repository on 2026-11-06. The maintainer-operated binary
-repository is a separate distribution route; see [repository operation](FDROID_REPOSITORY.md).
+repository is a separate distribution route; see [repository operation](../../platforms/android/distribution/fdroid/RUNBOOK.md).
 
 ## Current gate status
 
@@ -35,7 +35,7 @@ dotnet --version
 dotnet workload install android --skip-manifest-update
 dotnet restore OtpHarbor.Android.sln --locked-mode --configfile NuGet.config
 dotnet build OtpHarbor.Android.sln -c Release --no-restore
-./build/scripts/validation/Test-AndroidFossBuild.ps1
+./platforms/android/scripts/validation/Test-AndroidFossBuild.ps1
 ```
 
 `dotnet --version` must print `10.0.405`. A package update is an explicit review operation: update
@@ -49,7 +49,7 @@ Compare two APKs without treating ZIP timestamps, entry order, compression choic
 records, or APK signing blocks as application payload differences:
 
 ```powershell
-./build/scripts/validation/Compare-AndroidApkPayload.ps1 `
+./platforms/android/scripts/validation/Compare-AndroidApkPayload.ps1 `
   -ReferenceApk path/to/first.apk `
   -CandidateApk path/to/second.apk `
   -ReportPath path/to/payload-comparison.json

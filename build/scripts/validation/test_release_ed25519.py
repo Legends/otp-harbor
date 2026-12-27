@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-VERIFIER = ROOT / "build/scripts/orchestration/Test-Ed25519Signature.ps1"
+VERIFIER = ROOT / "build/scripts/validation/Test-Ed25519Signature.ps1"
 VERIFY_CASES = """
 $ErrorActionPreference = 'Stop'
 $passed = 0

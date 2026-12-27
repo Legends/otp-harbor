@@ -40,19 +40,19 @@ for the old release category only.
 From repository root:
 
 ```powershell
-.\build\scripts\integrity\Set-GitHubTokenForCurrentUser.ps1
-.\build\scripts\integrity\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
+.\tools\administration\github\Set-GitHubTokenForCurrentUser.ps1
+.\tools\administration\github\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
 ```
 
 ## Solo vs Team Mode
 Solo developer (recommended for 1-person repo):
 ```powershell
-.\build\scripts\integrity\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
+.\tools\administration\github\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
 ```
 
 Team mode (enforce another reviewer for the latest push):
 ```powershell
-.\build\scripts\integrity\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$true
+.\tools\administration\github\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$true
 ```
 
 ## Token Storage (Current Windows Account Only)
@@ -61,7 +61,7 @@ Recommended options:
 1. DPAPI file (default)
 - Command:
 ```powershell
-.\build\scripts\integrity\Set-GitHubTokenForCurrentUser.ps1
+.\tools\administration\github\Set-GitHubTokenForCurrentUser.ps1
 ```
 - Storage: `%APPDATA%\TOTP-Manager\github-token.dpapi`
 
@@ -77,7 +77,7 @@ Register-SecretVault -Name SecretStore -ModuleName Microsoft.PowerShell.SecretSt
 ```
 - Store token:
 ```powershell
-.\build\scripts\integrity\Set-GitHubTokenForCurrentUser.ps1 -UseSecretStore
+.\tools\administration\github\Set-GitHubTokenForCurrentUser.ps1 -UseSecretStore
 ```
 - Secret name used by script: `GitHub.Token.TOTPManager`
 
@@ -122,7 +122,7 @@ gh api repos/Legends/otp-harbor/rulesets
 If you need to temporarily remove branch protection:
 
 ```powershell
-.\build\scripts\integrity\Remove-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master"
+.\tools\administration\github\Remove-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master"
 ```
 
 Use this only for emergency maintenance. Re-enable protections immediately afterward.

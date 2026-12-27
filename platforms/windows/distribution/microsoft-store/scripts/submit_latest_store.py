@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "OtpHarbor.sln").is_file())
-sys.path.insert(0, str(ROOT / "build/scripts/orchestration"))
+sys.path.insert(0, str(ROOT / "build/scripts/release"))
 from github_release import GitHub, paginated
 from release_candidate import check_msix, sha256, verify_candidate
 from release_plan import stable_tag

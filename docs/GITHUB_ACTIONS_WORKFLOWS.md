@@ -55,7 +55,7 @@ Manual dispatch through [`release-recovery.yml`](../.github/workflows/release-re
 
 ### Validate Microsoft Store MSIX
 
-[`store-msix.yml`](../.github/workflows/store-msix.yml) runs manually and for pull requests to `master` that touch Store packaging or relevant Windows and desktop sources. Its ordinary job produces a separately labeled diagnostic MSIX. Its public-version confirmation job delegates independent retail verification and opens a metadata PR. Use `release.yml` for a production Store submission. [Microsoft Store packaging](release/MICROSOFT_STORE.md)
+[`store-msix.yml`](../.github/workflows/store-msix.yml) runs manually and for pull requests to `master` that touch Store packaging or relevant Windows and desktop sources. Its ordinary job produces a separately labeled diagnostic MSIX. Its public-version confirmation job delegates independent retail verification and opens a metadata PR. Use `release.yml` for a production Store submission. [Microsoft Store packaging](../platforms/windows/distribution/microsoft-store/RUNBOOK.md)
 
 | Input | Type and default | Effect |
 | --- | --- | --- |
@@ -82,10 +82,10 @@ Manual dispatch through [`release-recovery.yml`](../.github/workflows/release-re
 | --- | --- | --- |
 | `pull_request` | Number, required for manual dispatch | Open Dependabot dependency PR to refresh. |
 
-Maintainers can apply the same refresh to a local dependency branch on Windows with the pinned Android workload. [Lock refresh script](../build/scripts/validation/Update-NuGetLockProfiles.ps1)
+Maintainers can apply the same refresh to a local dependency branch on Windows with the pinned Android workload. [Lock refresh script](../tools/maintenance/Update-NuGetLockProfiles.ps1)
 
 ```powershell
-./build/scripts/validation/Update-NuGetLockProfiles.ps1
+./tools/maintenance/Update-NuGetLockProfiles.ps1
 ```
 
 After the workflow is on `master`, dispatch it for an existing dependency PR if its original CI run predates the lock-refresh automation.

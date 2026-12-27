@@ -37,9 +37,9 @@ foreach ($workflowPath in $signPathWorkflows) {
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-validation.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/actions/validate-application/action.yml'))
 $workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot '.github/workflows/reusable-android-package.yml'))
-$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-DesktopReleaseMetadata.ps1'))
-$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/orchestration/Prepare-AndroidReleaseMetadata.ps1'))
-$signedPayloadValidation = Read-RepositoryFile "platforms/windows/release/scripts/Apply-SignPathSignedPayload.ps1"
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'build/scripts/release/Prepare-DesktopReleaseMetadata.ps1'))
+$workflow += [IO.File]::ReadAllText((Join-Path $repositoryRoot 'platforms/android/scripts/release/Prepare-AndroidReleaseMetadata.ps1'))
+$signedPayloadValidation = Read-RepositoryFile "platforms/windows/scripts/release/Apply-SignPathSignedPayload.ps1"
 $codeOwners = Read-RepositoryFile ".github/CODEOWNERS"
 $buildMetadata = Read-RepositoryFile "Directory.Build.props"
 $desktopProject = Read-RepositoryFile "src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj"

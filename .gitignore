@@ -7,6 +7,7 @@ obj/
 !/build/
 /build/*
 !/build/README.md
+!/build/RUNBOOK.md
 !/build/scripts/
 [Bb]uilds/
 .vs/
@@ -98,3 +99,4 @@ App-Store-Paths.docx
 /~$p-Store-Paths.docx
 /scripts/testing/android/Pixel_7_API-36-PIN.txt
 /platforms/android/testing/Pixel_7_API-36-PIN.txt
+/platforms/android/scripts/testing/Pixel_7_API-36-PIN.txt

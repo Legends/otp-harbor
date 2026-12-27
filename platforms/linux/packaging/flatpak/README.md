@@ -12,7 +12,7 @@ The files in this directory are the upstream desktop integration metadata for a 
 ## Local validation
 
 On x86_64 or aarch64 Linux with the matching Freedesktop SDK and runtime, run
-`bash platforms/linux/testing/New-OtpHarborLocalFlatpak.sh` from the checkout.
+`bash platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh` from the checkout.
 The builder hashes a working-tree snapshot, installs upstream AppStream
 metadata directly, and restores NuGet packages from checksum-pinned sources.
 Add `--offline` once the sources are cached.
@@ -53,10 +53,10 @@ policy package registers a separate action so it can coexist with the native
 OTP Harbor installer.
 
 ```bash
-metadata=$(bash platforms/linux/testing/New-OtpHarborLocalFlatpak.sh --system-authentication)
+metadata=$(bash platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh --system-authentication)
 bundle="artifacts/flatpak/$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$metadata")"
-bash platforms/linux/testing/Test-OtpHarborFlatpakBundle.sh "$bundle" --system-authentication
-policy=$(bash platforms/linux/testing/New-OtpHarborPolkitPackage.sh)
+bash platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakBundle.sh "$bundle" --system-authentication
+policy=$(bash platforms/linux/scripts/packaging/New-OtpHarborPolkitPackage.sh)
 printf 'Flatpak %s\nHost policy %s\n' "$bundle" "$policy"
 ```
 
@@ -137,11 +137,11 @@ first build fills the local builder cache.
 
 ```bash
 release_tag=vX.Y.Z
-builder=platforms/linux/testing/New-OtpHarborLocalFlatpak.sh
+builder=platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh
 bash "$builder" --tag "$release_tag" &&
   result=$(bash "$builder" --tag "$release_tag" --offline --rebuild) &&
   bundle="artifacts/flatpak/$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$result")" &&
-  bash platforms/linux/testing/Test-OtpHarborFlatpakBundle.sh "$bundle" --lint
+  bash platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakBundle.sh "$bundle" --lint
 ```
 
 `--offline --rebuild` reruns Flatpak Builder with downloads disabled and the
@@ -159,7 +159,7 @@ step on the test account and run the installed sandbox checks.
 
 ```bash
 flatpak install --user --bundle "$bundle"
-smoke=platforms/linux/testing/Test-OtpHarborFlatpakSession.sh
+smoke=platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakSession.sh
 bash "$smoke"
 bash "$smoke" --keyring
 flatpak run io.github.legends.otp-harbor//local-validation
