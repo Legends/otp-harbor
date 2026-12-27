@@ -196,6 +196,51 @@ AVALONIA_GLOBAL_SCALE_FACTOR=1 bash scripts/testing/linux/run-avalonia-wsl.sh --
 
 ## Android
 
+### Initialize-FDroidRepositorySigning.ps1
+
+[platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1](../platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1)
+
+Creates the separate F-Droid repository-index signing identity outside the checkout.
+
+```powershell
+./platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1 [-OutputDirectory <string>] -KeytoolPath <string>
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-OutputDirectory` | `string` | No | `(Join-Path $env:LOCALAPPDATA 'OTP-Harbor/fdroid-repository-signing')` |  |
+| `-KeytoolPath` | `string` | Yes | None declared |  |
+
+**Example**
+
+Run on Windows with Java installed. The script creates the local F-Droid repository signing files.
+
+```powershell
+./platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1 -KeytoolPath (Get-Command keytool).Source
+```
+
+### Set-FDroidRepositorySecrets.ps1
+
+[platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1](../platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1)
+
+Installs the separate repository-index identity into a master-only GitHub environment using stdin.
+
+```powershell
+./platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1 [-SigningDirectory <string>]
+```
+
+| Parameter | Type | Required | Default | Values or notes |
+| --- | --- | --- | --- | --- |
+| `-SigningDirectory` | `string` | No | `(Join-Path $env:LOCALAPPDATA 'OTP-Harbor/fdroid-repository-signing')` |  |
+
+**Example**
+
+Use the protected signing directory from the F-Droid initialization step and an authorized GitHub CLI session. This updates repository secrets.
+
+```powershell
+./platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1 -SigningDirectory "$env:LOCALAPPDATA/OTP-Harbor/fdroid-repository-signing"
+```
+
 ### Capture-Android.ps1
 
 [scripts/marketing/Capture-Android.ps1](../scripts/marketing/Capture-Android.ps1)
@@ -279,29 +324,6 @@ Use the saved output of `apksigner verify --print-certs` for the APK.
 ./scripts/release/android/Get-AndroidSigningCertificateFingerprint.ps1 -VerificationOutput (Get-Content 'artifacts/android/apksigner-verify.txt')
 ```
 
-### Initialize-FDroidRepositorySigning.ps1
-
-[scripts/release/android/Initialize-FDroidRepositorySigning.ps1](../scripts/release/android/Initialize-FDroidRepositorySigning.ps1)
-
-Creates the separate F-Droid repository-index signing identity outside the checkout.
-
-```powershell
-./scripts/release/android/Initialize-FDroidRepositorySigning.ps1 [-OutputDirectory <string>] -KeytoolPath <string>
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-OutputDirectory` | `string` | No | `(Join-Path $env:LOCALAPPDATA 'OTP-Harbor/fdroid-repository-signing')` |  |
-| `-KeytoolPath` | `string` | Yes | None declared |  |
-
-**Example**
-
-Run on Windows with Java installed. The script creates the local F-Droid repository signing files.
-
-```powershell
-./scripts/release/android/Initialize-FDroidRepositorySigning.ps1 -KeytoolPath (Get-Command keytool).Source
-```
-
 ### New-AndroidRelease.ps1
 
 [scripts/release/android/New-AndroidRelease.ps1](../scripts/release/android/New-AndroidRelease.ps1)
@@ -332,28 +354,6 @@ Set the environment variables to the authorized Android signing inputs. The pass
 
 ```powershell
 ./scripts/release/android/New-AndroidRelease.ps1 -ReleaseTag android-v3.0.13 -OutputDirectory 'artifacts/android/release-example' -KeyStorePath $env:OTP_ANDROID_KEYSTORE -KeyAlias $env:OTP_ANDROID_KEY_ALIAS -StorePasswordFile $env:OTP_ANDROID_STORE_PASSWORD_FILE -KeyPasswordFile $env:OTP_ANDROID_KEY_PASSWORD_FILE
-```
-
-### Set-FDroidRepositorySecrets.ps1
-
-[scripts/release/android/Set-FDroidRepositorySecrets.ps1](../scripts/release/android/Set-FDroidRepositorySecrets.ps1)
-
-Installs the separate repository-index identity into a master-only GitHub environment using stdin.
-
-```powershell
-./scripts/release/android/Set-FDroidRepositorySecrets.ps1 [-SigningDirectory <string>]
-```
-
-| Parameter | Type | Required | Default | Values or notes |
-| --- | --- | --- | --- | --- |
-| `-SigningDirectory` | `string` | No | `(Join-Path $env:LOCALAPPDATA 'OTP-Harbor/fdroid-repository-signing')` |  |
-
-**Example**
-
-Use the protected signing directory from the F-Droid initialization step and an authorized GitHub CLI session. This updates repository secrets.
-
-```powershell
-./scripts/release/android/Set-FDroidRepositorySecrets.ps1 -SigningDirectory "$env:LOCALAPPDATA/OTP-Harbor/fdroid-repository-signing"
 ```
 
 ### Test-AndroidRuntimePayload.ps1

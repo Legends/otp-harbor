@@ -7,10 +7,10 @@ question is already in the request; this update supplies supporting evidence.
 
 Supporting review materials are now public:
 
-- [Review packet and remaining gates](https://github.com/Legends/otp-harbor/blob/master/packaging/fdroid/submission/README.md)
-- [Disabled metadata/build recipe](https://github.com/Legends/otp-harbor/blob/master/packaging/fdroid/submission/metadata/io.github.legends.otpharbor.yml)
-- [Locked NuGet dependency inventory](https://github.com/Legends/otp-harbor/blob/master/packaging/fdroid/submission/NUGET_DEPENDENCIES.json)
-- [Validation results and logs](https://github.com/Legends/otp-harbor/blob/master/packaging/fdroid/submission/validation/validation-results.json)
+- [Review packet and remaining gates](https://github.com/Legends/otp-harbor/blob/master/platforms/android/distribution/fdroid/submission/README.md)
+- [Disabled metadata/build recipe](https://github.com/Legends/otp-harbor/blob/master/platforms/android/distribution/fdroid/submission/metadata/io.github.legends.otpharbor.yml)
+- [Locked NuGet dependency inventory](https://github.com/Legends/otp-harbor/blob/master/platforms/android/distribution/fdroid/submission/NUGET_DEPENDENCIES.json)
+- [Validation results and logs](https://github.com/Legends/otp-harbor/blob/master/platforms/android/distribution/fdroid/submission/validation/validation-results.json)
 
 I have prepared a disabled `fdroiddata` recipe for Android release `3.0.3`
 (`android-v3.0.3`, commit `c801e73224f3d6abed33396f858c54866b8e70f2`).

@@ -11,10 +11,10 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("fdroid_repository", ROOT / "scripts/release/android/Build-FDroidRepository.py")
+spec = importlib.util.spec_from_file_location("fdroid_repository", ROOT / "platforms/android/distribution/fdroid/scripts/Build-FDroidRepository.py")
 repository = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(repository)
-restore_spec = importlib.util.spec_from_file_location('retained_fdroid', ROOT / 'scripts/release/android/Restore-FDroidRepository.py')
+restore_spec = importlib.util.spec_from_file_location('retained_fdroid', ROOT / 'platforms/android/distribution/fdroid/scripts/Restore-FDroidRepository.py')
 restore = importlib.util.module_from_spec(restore_spec)
 restore_spec.loader.exec_module(restore)
 
@@ -34,7 +34,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertFalse(restore.trusted_retained_artifact(artifact, run, 1, now))
 
     def setUp(self):
-        self.settings = json.loads((ROOT / "packaging/fdroid/repository.json").read_text())
+        self.settings = json.loads((ROOT / "platforms/android/distribution/fdroid/config/repository.json").read_text())
 
     def release(self, version="3.0.2", **overrides):
         tag = "android-v" + version

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/release/shared'))
 import delivery_metrics
 
-spec = importlib.util.spec_from_file_location('restore_fdroid', ROOT / 'scripts/release/android/Restore-FDroidRepository.py')
+spec = importlib.util.spec_from_file_location('restore_fdroid', ROOT / 'platforms/android/distribution/fdroid/scripts/Restore-FDroidRepository.py')
 restore = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(restore)
 

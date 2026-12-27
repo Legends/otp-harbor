@@ -131,7 +131,7 @@ jobs:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: |
           export PATH="$JAVA_HOME/bin:$PATH"
-          python scripts/release/android/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-recovery-diagnostic"
+          python platforms/android/distribution/fdroid/scripts/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-recovery-diagnostic"
           echo 'The retained public F-Droid index and APKs passed native signature/identity/hash verification. No signing or publication was performed.' >> "$GITHUB_STEP_SUMMARY"
 
   desktop:

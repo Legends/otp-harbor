@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = next(parent for parent in Path(__file__).resolve().parents if (parent / "OtpHarbor.sln").is_file())
 MAX_FALLBACK_AGE_DAYS = 14
 spec = importlib.util.spec_from_file_location('fdroid_repository', Path(__file__).with_name('Build-FDroidRepository.py'))
 repository = importlib.util.module_from_spec(spec)
@@ -116,7 +116,7 @@ def main():
     if selected.get('digest') != 'sha256:' + hashlib.sha256(data).hexdigest():
         raise ValueError('Retained GitHub artifact digest is missing or differs from the downloaded archive.')
     extract_public(data, output)
-    settings = json.loads((ROOT / 'packaging/fdroid/repository.json').read_text(encoding='utf-8'))
+    settings = json.loads((ROOT / 'platforms/android/distribution/fdroid/config/repository.json').read_text(encoding='utf-8'))
     repository.validate_settings(settings)
     verify(output, settings)
     print(f"Retaining last-known-good signed F-Droid repository from run {selected['workflow_run']['id']}; fresh Android indexing still requires recovery.")

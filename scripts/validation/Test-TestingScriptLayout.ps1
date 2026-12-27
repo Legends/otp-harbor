@@ -5,7 +5,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '../testing/shared/Testing.Common.ps1')
 $repositoryRoot = Get-OtpHarborRepositoryRoot -StartDirectory $PSScriptRoot
-$scriptsRoot = Join-Path $repositoryRoot 'scripts'
+$scriptsRoot = @('scripts', 'platforms') | ForEach-Object { Join-Path $repositoryRoot $_ }
 
 # Parse and resolve references without running installers, device commands or vault operations.
 $scriptCount = 0
@@ -38,7 +38,7 @@ foreach ($script in Get-ChildItem -LiteralPath $scriptsRoot -Filter '*.ps1' -Fil
 }
 
 $referenceCount = 0
-foreach ($relativeDirectory in @('scripts', 'docs', '.github', 'artifacts/marketing', 'tests/OtpHarbor.Tests/Fixtures')) {
+foreach ($relativeDirectory in @('scripts', 'platforms', 'docs', '.github', 'artifacts/marketing', 'tests/OtpHarbor.Tests/Fixtures')) {
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $repositoryRoot $relativeDirectory) -File -Recurse |
              Where-Object Extension -In '.ps1', '.sh', '.md', '.yml', '.yaml') {
         $content = [IO.File]::ReadAllText($file.FullName)
@@ -47,7 +47,7 @@ foreach ($relativeDirectory in @('scripts', 'docs', '.github', 'artifacts/market
         $referencePattern = if ($file.DirectoryName -eq (Join-Path $repositoryRoot 'scripts/validation')) {
             'scripts[\\/]+testing[\\/]+[A-Za-z0-9_./\\-]+\.(?:ps1|sh|md|json|2fas|csv|txt)\b'
         } else {
-            'scripts[\\/]+[A-Za-z0-9_./\\-]+\.(?:ps1|py|sh|md|json|2fas|csv|txt)\b'
+            '(?:platforms[\\/]+[A-Za-z0-9_./\\-]+[\\/]+|scripts[\\/]+)[A-Za-z0-9_./\\-]+\.(?:ps1|py|sh|md|json|2fas|csv|txt)\b'
         }
         foreach ($match in [regex]::Matches($content, $referencePattern)) {
             $relative = $match.Value -replace '[\\/]+', '/'

@@ -13,7 +13,7 @@ import sys
 from urllib.parse import urlparse
 from urllib.request import urlopen
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = next(parent for parent in Path(__file__).resolve().parents if (parent / "OtpHarbor.sln").is_file())
 MAX_APK_BYTES = 256 * 1024 * 1024
 LOCALES = ("en-US", "de-DE", "fr-FR", "es-ES")
 
@@ -144,7 +144,7 @@ def render_page(template, settings):
 
 
 def build(args):
-    settings = json.loads((ROOT / "packaging/fdroid/repository.json").read_text(encoding="utf-8"))
+    settings = json.loads((ROOT / "platforms/android/distribution/fdroid/config/repository.json").read_text(encoding="utf-8"))
     validate_settings(settings)
     releases = select_releases(json.loads(args.releases_json.read_text(encoding="utf-8-sig")), settings)
     workspace = args.workspace.resolve()

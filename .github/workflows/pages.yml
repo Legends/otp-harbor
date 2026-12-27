@@ -21,9 +21,9 @@ on:
       - 'src/ui/OtpHarbor.UI.Avalonia.Desktop/appsettings.json'
       - 'scripts/release/shared/Select-PublishedUpdateFeed.ps1'
       - 'scripts/release/shared/Update-ReadmeReleases.py'
-      - 'scripts/release/android/Build-FDroidRepository.py'
+      - 'platforms/android/distribution/fdroid/scripts/Build-FDroidRepository.py'
       - 'scripts/validation/test_fdroid_repository.py'
-      - 'packaging/fdroid/**'
+      - 'platforms/android/distribution/fdroid/**'
       - 'fastlane/metadata/android/**'
       - '.github/workflows/fdroid-repository.yml'
       - '.github/workflows/pages.yml'
@@ -73,7 +73,7 @@ jobs:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: |
           export PATH="$JAVA_HOME/bin:$PATH"
-          python scripts/release/android/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-fallback"
+          python platforms/android/distribution/fdroid/scripts/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-fallback"
           echo 'Fresh F-Droid refresh failed. The website will retain a cryptographically reverified previous repository; retry the failed F-Droid operation.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -124,8 +124,8 @@ jobs:
         run: |
           import json, pathlib, runpy
           root = pathlib.Path('.')
-          settings = json.loads((root / 'packaging/fdroid/repository.json').read_text())
-          render = runpy.run_path('scripts/release/android/Build-FDroidRepository.py')['render_page']
+          settings = json.loads((root / 'platforms/android/distribution/fdroid/config/repository.json').read_text())
+          render = runpy.run_path('platforms/android/distribution/fdroid/scripts/Build-FDroidRepository.py')['render_page']
           template = (root / 'site/fdroid/index.html').read_text()
           (root / 'artifacts/website/fdroid/index.html').write_text(render(template, settings), encoding='utf-8')
 

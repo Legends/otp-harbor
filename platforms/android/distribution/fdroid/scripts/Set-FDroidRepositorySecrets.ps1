@@ -7,8 +7,13 @@ param([string]$SigningDirectory = (Join-Path $env:LOCALAPPDATA 'OTP-Harbor/fdroi
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if (-not $IsWindows) { throw 'The local repository password is protected with Windows DPAPI.' }
-$repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
-$settings = Get-Content (Join-Path $repositoryRoot 'packaging/fdroid/repository.json') -Raw | ConvertFrom-Json
+$directory = [IO.DirectoryInfo]::new($PSScriptRoot)
+while ($directory -and -not (Test-Path -LiteralPath (Join-Path $directory.FullName 'OtpHarbor.sln') -PathType Leaf)) {
+    $directory = $directory.Parent
+}
+if (-not $directory) { throw 'Cannot locate the OTP Harbor repository.' }
+$repositoryRoot = $directory.FullName
+$settings = Get-Content (Join-Path $repositoryRoot 'platforms/android/distribution/fdroid/config/repository.json') -Raw | ConvertFrom-Json
 $publicInfo = Get-Content (Join-Path $SigningDirectory 'signing-public.json') -Raw | ConvertFrom-Json
 if ($settings.sourceRepository -cne 'Legends/otp-harbor' -or
     $publicInfo.certificateSha256 -cne $settings.indexCertificateSha256) {

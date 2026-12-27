@@ -282,16 +282,16 @@
     "example": "./scripts/release/android/Get-AndroidSigningCertificateFingerprint.ps1 -VerificationOutput (Get-Content 'artifacts/android/apksigner-verify.txt')",
     "exampleNote": "Use the saved output of `apksigner verify --print-certs` for the APK."
   },
-  "scripts/release/android/Initialize-FDroidRepositorySigning.ps1": {
-    "example": "./scripts/release/android/Initialize-FDroidRepositorySigning.ps1 -KeytoolPath (Get-Command keytool).Source",
+  "platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1": {
+    "example": "./platforms/android/distribution/fdroid/scripts/Initialize-FDroidRepositorySigning.ps1 -KeytoolPath (Get-Command keytool).Source",
     "exampleNote": "Run on Windows with Java installed. The script creates the local F-Droid repository signing files."
   },
   "scripts/release/android/New-AndroidRelease.ps1": {
     "example": "./scripts/release/android/New-AndroidRelease.ps1 -ReleaseTag android-v3.0.13 -OutputDirectory 'artifacts/android/release-example' -KeyStorePath $env:OTP_ANDROID_KEYSTORE -KeyAlias $env:OTP_ANDROID_KEY_ALIAS -StorePasswordFile $env:OTP_ANDROID_STORE_PASSWORD_FILE -KeyPasswordFile $env:OTP_ANDROID_KEY_PASSWORD_FILE",
     "exampleNote": "Set the environment variables to the authorized Android signing inputs. The password-file variables contain file paths."
   },
-  "scripts/release/android/Set-FDroidRepositorySecrets.ps1": {
-    "example": "./scripts/release/android/Set-FDroidRepositorySecrets.ps1 -SigningDirectory \"$env:LOCALAPPDATA/OTP-Harbor/fdroid-repository-signing\"",
+  "platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1": {
+    "example": "./platforms/android/distribution/fdroid/scripts/Set-FDroidRepositorySecrets.ps1 -SigningDirectory \"$env:LOCALAPPDATA/OTP-Harbor/fdroid-repository-signing\"",
     "exampleNote": "Use the protected signing directory from the F-Droid initialization step and an authorized GitHub CLI session. This updates repository secrets."
   },
   "scripts/release/android/Test-AndroidRuntimePayload.ps1": {

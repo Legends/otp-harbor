@@ -11,7 +11,12 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if (-not $IsWindows) { throw 'Initialize the repository identity on Windows for current-user DPAPI protection.' }
 
-$repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
+$directory = [IO.DirectoryInfo]::new($PSScriptRoot)
+while ($directory -and -not (Test-Path -LiteralPath (Join-Path $directory.FullName 'OtpHarbor.sln') -PathType Leaf)) {
+    $directory = $directory.Parent
+}
+if (-not $directory) { throw 'Cannot locate the OTP Harbor repository.' }
+$repositoryRoot = $directory.FullName
 $destination = [IO.Path]::GetFullPath($OutputDirectory)
 if ($destination.Equals($repositoryRoot, [StringComparison]::OrdinalIgnoreCase) -or
     $destination.StartsWith($repositoryRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
