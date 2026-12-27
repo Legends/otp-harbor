@@ -3,6 +3,11 @@ $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 . (Join-Path $repositoryRoot 'build/scripts/common/Build.Common.ps1')
 $entryPoints = @{
+    'build.ps1' = 'Invoke-OtpHarborLocalBuild'
+    'build/scripts/common/LocalBuild.Common.ps1' = 'Invoke-OtpHarborCachedBuild'
+    'test.ps1' = 'Invoke-OtpHarborLocalBuild'
+    'run.ps1' = './build.ps1'
+    'package.ps1' = 'Invoke-OtpHarborCachedBuild'
     'Start-OTP-Harbor.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/android/scripts/release/New-AndroidRelease.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/windows/distribution/microsoft-store/scripts/New-MicrosoftStoreMsix.ps1' = 'Invoke-OtpHarborCachedBuild'

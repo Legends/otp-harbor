@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[3]
 LINK = re.compile(r"\]\((<[^>]+>|[^()\s]+)\)")
 HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")
 COMMAND = re.compile(
-    r"""(?<![\w/\\$])(?:\.[/\\])?((?:build|platforms|marketing|site|testing|tools|src)[/\\][\w./\\-]+\.(?:ps1|py|sh|csproj))\b"""
+    r"(?<![\w/\\$])(?:\.[/\\])?((?:build|platforms|marketing|site|testing|tools|src)"
+    r"[/\\][\w./\\-]+\.(?:ps1|py|sh|csproj))\b|(?<!\.)\.[/\\]([\w-]+\.ps1)\b"
 )
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 
@@ -76,7 +77,7 @@ def check_document(path):
                     ):
                         yield number, f"missing Markdown anchor {match[1]}"
         for match in COMMAND.finditer(line):
-            reference = match[1].replace("\\", "/")
+            reference = (match[1] or match[2]).replace("\\", "/")
             if not exists_with_case(ROOT / reference):
                 yield number, f"invalid repository command path {reference}"
 

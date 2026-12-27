@@ -10,13 +10,21 @@ Use the pinned Android SDK and .NET workload documented in the [Android developm
 
 On the Windows build host, follow the [Debug deployment procedure](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#android). The wireless helper installs and launches on the selected phone. Pass an explicit `-Device` when needed. Confirm the Debug application starts and its test data survives reinstall.
 
+~~~powershell
+./build.ps1 -Platform Android
+./run.ps1 -Platform Android -Environment Emulator -Device emulator-5554
+./test.ps1 -Platform Android
+~~~
+
+The emulator command installs the Debug APK on the named authorized emulator. Omit `-Device` when exactly one emulator is authorized. The test command runs the Android headless regression subset on the host.
+
 ## Test environments
 
 Use an emulator for repeatable viewport and startup checks. Use a physical phone for biometric authentication, camera, Android Keystore and production upgrade acceptance. Follow the [ADB and startup checks](../../docs/release/ANDROID.md#verify-startup-on-a-device) and the [isolated NativeAOT device guide](../../docs/performance/ANDROID_NATIVEAOT.md).
 
 ## Packaging
 
-Use the [Android Release test APK procedure](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#android) with `-BuildOnly` to build and validate the isolated test package. The production signed APK is prepared by [continuous delivery](../../docs/release/CONTINUOUS_DELIVERY.md#android-only) under its protected workflow.
+Run `./package.ps1 -Platform Android -Format Apk` on Windows to build and verify the isolated test-signed APK. The production signed APK is prepared by [continuous delivery](../../docs/release/CONTINUOUS_DELIVERY.md#android-only) under its protected workflow.
 
 ## Distribution
 

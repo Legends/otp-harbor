@@ -451,5 +451,28 @@
     "helper": true,
     "host": "Windows",
     "tools": "ADB for device operations"
+  },
+  "build.ps1": {
+    "category": "Build",
+    "example": "./build.ps1 -Platform Windows"
+  },
+  "run.ps1": {
+    "category": "Development",
+    "example": "./run.ps1 -Platform Android -Environment Emulator -Device emulator-5554"
+  },
+  "test.ps1": {
+    "category": "Testing",
+    "example": "./test.ps1 -Platform All"
+  },
+  "package.ps1": {
+    "category": "Packaging",
+    "example": "./package.ps1 -Platform Linux -Format Deb"
+  },
+  "release.ps1": {
+    "category": "Release",
+    "example": "./release.ps1 -Platform Android -Channel GitHub -WhatIf"
+  },
+  "build/scripts/common/LocalBuild.Common.ps1": {
+    "helper": true
   }
 }

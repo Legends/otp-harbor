@@ -8,7 +8,7 @@ Use Windows with PowerShell 7 and the SDK pinned by [global.json](../../global.j
 
 ## Development
 
-On a Windows developer host, use the [desktop launcher](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#windows) to publish or reuse the current source and open it. The launcher stops the running local instance by default. Close active work before invoking it.
+On a Windows developer host, use `./run.ps1 -Platform Windows` to build and launch the current source or activate the running instance. To publish and replace the running local instance, use the [desktop publish launcher](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#windows).
 
 ## Test environments
 
@@ -16,7 +16,7 @@ Use Windows native for desktop workflows and Windows Hello. For a Store update c
 
 ## Packaging
 
-Build and verify a local Store-format diagnostic MSIX from the [Windows testing procedure](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#windows). Use a separate output directory for each local exercise. Store installation tests use the Store-signed package.
+Use `./package.ps1 -Platform Windows -Format Msix` for a local Store-format diagnostic MSIX in a fresh directory. See the [Windows testing procedure](../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#windows) for prerequisites and package checks. Store installation tests use the Store-signed package.
 
 ## Distribution
 

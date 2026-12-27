@@ -4,15 +4,17 @@
 
 ## Restore, build and test
 
-On a development host with the SDK pinned by [global.json](../global.json), run these commands from the root. The host resolves its platform-specific desktop dependencies.
+On a development host with the SDK pinned by [global.json](../global.json), run PowerShell 7 from the repository root.
 
 ~~~powershell
-dotnet restore OtpHarbor.sln --configfile NuGet.config
-dotnet build OtpHarbor.sln -c Debug --no-restore
-dotnet test OtpHarbor.sln -c Debug --no-build
+./build.ps1 -Platform Windows
+./run.ps1 -Platform Windows
+./test.ps1 -Platform All
 ~~~
 
-For Android, use the [platform runbook](../platforms/android/RUNBOOK.md). For cached packaging and launch operations, use the existing platform scripts and the [build tooling guide](README.md#common-commands). Package and release procedures begin in the [operations index](../RUNBOOK.md).
+Select `Linux` or `macOS` for their native desktop builds. `All` runs the automated test projects supported by the current host, including the shared headless suite. `-Force` bypasses build reuse. `-Clean` performs a non-incremental build. Requested tests and launches run on every invocation.
+
+For Android, use the [platform runbook](../platforms/android/RUNBOOK.md). Use the [build tooling guide](README.md#common-commands) for specialized workflows such as WSL and remote targets. Package and release procedures begin in the [operations index](../RUNBOOK.md).
 
 ## Maintain dependencies
 

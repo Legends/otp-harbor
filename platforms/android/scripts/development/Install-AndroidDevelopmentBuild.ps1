@@ -44,6 +44,13 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$DeviceAddress = '192.168.1.13',
 
+    [Parameter(Mandatory, ParameterSetName = 'Emulator')]
+    [switch]$Emulator,
+
+    [Parameter(ParameterSetName = 'Emulator')]
+    [ValidatePattern('^emulator-[0-9]+$')]
+    [string]$EmulatorSerial,
+
     [Parameter()]
     [switch]$ForceBuild,
 
@@ -326,7 +333,19 @@ $deviceCacheDirectory = Join-Path $env:LOCALAPPDATA 'OTP Harbor\Development'
 $deviceSerialCachePath = Join-Path $deviceCacheDirectory 'android-device-serial.txt'
 $buildStatePath = Join-Path $deviceCacheDirectory 'android-development-build-state.json'
 $physicalSerial = $null
-if ($deviceWasSupplied) {
+if ($PSCmdlet.ParameterSetName -eq 'Emulator') {
+    if (-not $Emulator) { throw 'Use -Emulator to select an emulator.' }
+    $emulators = @(Get-AuthorizedAndroidDevices | Where-Object { $_ -cmatch '^emulator-[0-9]+$' })
+    if ($EmulatorSerial) {
+        $emulators = @($emulators | Where-Object { $_ -ceq $EmulatorSerial })
+    }
+    if ($emulators.Count -ne 1) {
+        throw 'Start one authorized Android emulator or select it with -EmulatorSerial.'
+    }
+    $device = $emulators[0]
+    $buildStatePath = Join-Path $deviceCacheDirectory 'android-emulator-build-state.json'
+}
+elseif ($deviceWasSupplied) {
     $device = Connect-AndroidEndpoint $device
 
     $physicalSerial = Get-AndroidPhysicalSerial $device
@@ -409,7 +428,7 @@ else {
 }
 
 New-Item -ItemType Directory -Path $deviceCacheDirectory -Force | Out-Null
-[IO.File]::WriteAllText($deviceSerialCachePath, $physicalSerial)
+if ($physicalSerial) { [IO.File]::WriteAllText($deviceSerialCachePath, $physicalSerial) }
 
 $deviceAbi = Get-AndroidDeviceAbi $device
 $runtimeIdentifier = & (Join-Path $PSScriptRoot 'Get-AndroidRuntimeIdentifier.ps1') -Abi $deviceAbi
