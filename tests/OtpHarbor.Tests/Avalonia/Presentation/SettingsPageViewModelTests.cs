@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentResults;
 using Moq;
 using TOTP.Core.Models;
@@ -272,7 +273,8 @@ public sealed class SettingsPageViewModelTests
 
         Assert.Equal(TimeSpan.FromSeconds(30), current.IdleTimeout);
         Assert.False(current.LockOnMinimize);
-        Assert.Equal("Settings saved automatically.", sut.Message);
+        Assert.Equal(new AvaloniaStringCatalog().Get(AvaloniaStringKeys.SettingsSavedAutomatically, CultureInfo.CurrentUICulture),
+            sut.Message);
         Assert.Equal(NotificationSeverity.Success, sut.MessageSeverity);
     }
 
@@ -484,7 +486,8 @@ public sealed class SettingsPageViewModelTests
 
         await sut.OpenLogFolderAsync();
 
-        Assert.Contains("opened", sut.LogFolderMessage, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(new AvaloniaStringCatalog().Get(AvaloniaStringKeys.LogFolderOpened, CultureInfo.CurrentUICulture),
+            sut.LogFolderMessage);
         Assert.DoesNotContain("synthetic", sut.LogFolderMessage, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(sut.Message);
     }
@@ -568,7 +571,8 @@ public sealed class SettingsPageViewModelTests
 
             folder.Verify(value => value.OpenFolderAsync(
                 root, It.IsAny<CancellationToken>()), Times.Once);
-            Assert.Contains("manually", sut.LogFolderMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(new AvaloniaStringCatalog().Get(AvaloniaStringKeys.DiagnosticLogEmailManualAttachment, CultureInfo.CurrentUICulture),
+                sut.LogFolderMessage);
             Assert.Equal(NotificationSeverity.Information, sut.LogFolderMessageSeverity);
         }
         finally
