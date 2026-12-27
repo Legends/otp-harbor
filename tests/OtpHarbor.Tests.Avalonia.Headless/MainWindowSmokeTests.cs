@@ -1188,17 +1188,20 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [Theory]
-    [InlineData(1080, 1040, 1, true, 864)]
-    [InlineData(1080, 1040, 1.5, true, 576)]
-    [InlineData(2160, 2080, 2, true, 864)]
-    [InlineData(1080, 800, 1, true, 800)]
-    [InlineData(1080, 1040, 1, false, 624)]
-    [InlineData(1080, 1040, 1.5, false, 416)]
-    public void ScreenHeightCap_UsesEightyPercentOnlyForAccountEditor(double screen, double working, double scale, bool editor, double expected)
+    [InlineData(1080, 1040, 1, true, false, 864)]
+    [InlineData(1080, 1040, 1.5, true, false, 576)]
+    [InlineData(2160, 2080, 2, true, false, 864)]
+    [InlineData(1080, 800, 1, true, false, 800)]
+    [InlineData(1080, 1040, 1, false, false, 624)]
+    [InlineData(1080, 1040, 1.5, false, false, 416)]
+    [InlineData(900, 867, 1.5, false, true, 540)]
+    [InlineData(900, 867, 1, false, true, 540)]
+    [InlineData(720, 680, 1.5, false, true, 453.33)]
+    public void ScreenHeightCap_ReservesRoomForAuthorizationWithinWorkingArea(double screen, double working, double scale, bool editor, bool authorizing, double expected)
     {
         var policy = typeof(MainWindow).GetMethod("CalculateScreenHeightLimit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
         Assert.NotNull(policy);
-        Assert.Equal(expected, Assert.IsType<double>(policy.Invoke(null, [screen, working, scale, editor])), precision: 2);
+        Assert.Equal(expected, Assert.IsType<double>(policy.Invoke(null, [screen, working, scale, editor, authorizing])), precision: 2);
     }
 
     [Theory]
@@ -3101,6 +3104,26 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaTheory]
+    [InlineData(900, 867, 1.5, 420)]
+    [InlineData(900, 867, 1, 630)]
+    [InlineData(1080, 1040, 1, 680)]
+    [InlineData(1080, 800, 2, 376)]
+    public void DesktopOnboardingWindow_FitsInitialHeightBeforeShowing(int screenHeight, int workHeight, double scale, int expected)
+    {
+        var window = new OnboardingWindow();
+        try
+        {
+            var fit = typeof(OnboardingWindow).GetMethod("FitToWorkingArea", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            fit.Invoke(window, [screenHeight, new PixelRect(0, 0, 1440, workHeight), scale]);
+            Assert.Equal(expected, window.Height);
+            Assert.True(window.MinHeight <= window.Height && window.Height <= window.MaxHeight);
+            Assert.True(window.Height * scale <= screenHeight * 0.7);
+            Assert.True(window.CanResize);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
     [InlineData(720, 500, false)]
     [InlineData(1080, 680, true)]
     public void DesktopOnboardingWindow_UsesFourStepsAndKeepsNavigationReachable(int width, int height, bool dark)
@@ -3181,6 +3204,14 @@ public sealed partial class MainWindowSmokeTests
 
     [AvaloniaTheory]
     [InlineData(600, 500, 0)]
+    [InlineData(936, 420, 0)]
+    [InlineData(936, 420, 1)]
+    [InlineData(936, 420, 2)]
+    [InlineData(936, 420, 3)]
+    [InlineData(1080, 630, 0)]
+    [InlineData(1080, 630, 1)]
+    [InlineData(1080, 630, 2)]
+    [InlineData(1080, 630, 3)]
     [InlineData(720, 500, 0)]
     [InlineData(881, 570, 0)]
     [InlineData(1080, 680, 0)]
@@ -3212,6 +3243,7 @@ public sealed partial class MainWindowSmokeTests
         {
             window.Show();
             window.MinWidth = Math.Min(window.MinWidth, width);
+            window.MinHeight = Math.Min(window.MinHeight, height);
             window.Width = width;
             window.Height = height;
             var finishButton = step == 3 ? Named<Button>(window, "FinishOnboardingButton") : null;
@@ -3270,6 +3302,18 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(localization.GetString(headingKey), heading.Text);
                 LocalizedButtonAssertions.Check(window, language.CultureName);
                 Assert.Equal(step, shell.OnboardingSlideIndex);
+                if (height is 420 or 630)
+                {
+                    Assert.True(body.Extent.Height <= body.Viewport.Height + 1,
+                        $"Step {step}, {language.CultureName}: {body.Extent.Height} in {body.Viewport.Height}.");
+                    Assert.False(body.GetVisualDescendants().OfType<ScrollBar>().Any(
+                        bar => bar.Orientation == Orientation.Vertical && bar.IsEffectivelyVisible),
+                        $"Step {step}, {language.CultureName}: vertical scrollbar at {body.Extent.Height} in {body.Viewport.Height}.");
+                    var primary = Named<Button>(window, step == 3 ? "FinishOnboardingButton" : "NextOnboardingButton");
+                    var skip = Named<Button>(window, "SkipOnboardingButton");
+                    Assert.False(BoundsInWindow(primary).Intersects(BoundsInWindow(skip)));
+                    Assert.True(BoundsInWindow(skip).Bottom <= window.ClientSize.Height + 1);
+                }
                 Assert.Equal(initialBounds, fixedControls.Select(BoundsInWindow));
                 Assert.Equal(initialViewport, body.Viewport);
                 Assert.Equal(initialHeading, heading.TranslatePoint(default, window));
@@ -3482,6 +3526,7 @@ public sealed partial class MainWindowSmokeTests
             var body = Named<ScrollViewer>(window, "OnboardingBodyScroll");
             var cards = Named<UniformGrid>(window, step == 1 ? "OnboardingOrganizeCards" : "OnboardingSecurityCards");
             Assert.Equal(step == 1 ? 5 : 4, cards.Children.Count);
+            Assert.All(cards.Children.OfType<Border>(), card => Assert.Equal(default, card.BoxShadow));
             Assert.Equal(width >= 920 ? 2 : 1, cards.Columns);
             var firstCard = cards.Children[0].Bounds;
             var secondCard = cards.Children[1].Bounds;

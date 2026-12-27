@@ -48,6 +48,7 @@ public partial class MainWindow : Window
     private PixelRect _sizeLimitWorkingArea;
     private PixelRect _sizeLimitBounds;
     private bool _sizeLimitEditorVisible;
+    private bool _sizeLimitAuthorizing;
     private bool _startupPositionApplied;
     private double _sizeLimitScaling;
 
@@ -751,6 +752,7 @@ public partial class MainWindow : Window
             }
 
             _onboardingWindow = new OnboardingWindow { DataContext = _observedViewModel };
+            _onboardingWindow.FitToOwnerScreen(this);
             _onboardingWindow.Closing += OnboardingWindowClosing;
             _onboardingWindowRegistration = WindowCoordinator?.RegisterOwnedDialog(_onboardingWindow);
             _onboardingActivityRegistration = ActivityMonitor?.Attach(_onboardingWindow);
@@ -1251,11 +1253,13 @@ public partial class MainWindow : Window
         if (screen is null) return;
         var scale = screen.Scaling > 0 ? screen.Scaling : 1;
         var editorVisible = _observedAccountList?.IsEditorVisible == true;
+        var authorizing = (_observedViewModel ?? DataContext as MainWindowViewModel)?.IsShellVisible == false;
         if (!force
             && ReferenceEquals(screen, _sizeLimitScreen)
             && screen.WorkingArea == _sizeLimitWorkingArea
             && screen.Bounds == _sizeLimitBounds
             && editorVisible == _sizeLimitEditorVisible
+            && authorizing == _sizeLimitAuthorizing
             && Math.Abs(scale - _sizeLimitScaling) < 0.0001)
         {
             return;
@@ -1265,11 +1269,12 @@ public partial class MainWindow : Window
         _sizeLimitWorkingArea = screen.WorkingArea;
         _sizeLimitBounds = screen.Bounds;
         _sizeLimitEditorVisible = editorVisible;
+        _sizeLimitAuthorizing = authorizing;
         _sizeLimitScaling = scale;
         var screenWidthLimit = Math.Max(
             1,
             (screen.WorkingArea.Width / scale) * MaximumScreenWidthRatio);
-        var screenHeightLimit = CalculateScreenHeightLimit(screen.Bounds.Height, screen.WorkingArea.Height, scale, editorVisible);
+        var screenHeightLimit = CalculateScreenHeightLimit(screen.Bounds.Height, screen.WorkingArea.Height, scale, editorVisible, authorizing);
         MaxWidth = screenWidthLimit;
         MaxHeight = screenHeightLimit;
         MinWidth = Math.Min(DefaultMinimumWidth, MaxWidth);
@@ -1279,9 +1284,13 @@ public partial class MainWindow : Window
         Height = Math.Clamp(Height, MinHeight, MaxHeight);
     }
 
-    private static double CalculateScreenHeightLimit(double screenHeight, double workingHeight, double scale, bool editorVisible) =>
-        editorVisible ? Math.Min(screenHeight * MaximumEditorScreenHeightRatio, workingHeight) / scale
-            : workingHeight * MaximumScreenHeightRatio / scale;
+    private static double CalculateScreenHeightLimit(double screenHeight, double workingHeight, double scale, bool editorVisible, bool authorizing)
+    {
+        if (editorVisible) return Math.Min(screenHeight * MaximumEditorScreenHeightRatio, workingHeight) / scale;
+        var listLimit = workingHeight * MaximumScreenHeightRatio / scale;
+        // Give the fixed setup and unlock forms room before relying on scrolling.
+        return authorizing ? Math.Max(listLimit, Math.Min(DefaultPageHeight, workingHeight / scale)) : listLimit;
+    }
 
     private void ApplyStartupPosition()
     {

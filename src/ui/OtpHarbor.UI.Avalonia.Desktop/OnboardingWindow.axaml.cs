@@ -15,10 +15,7 @@ namespace TOTP.Avalonia.Desktop;
 
 public partial class OnboardingWindow : Window
 {
-    private const double DesiredWidth = 1080;
-    private const double DesiredHeight = 680;
-    private const double DesiredMinimumWidth = 720;
-    private const double DesiredMinimumHeight = 500;
+    private const double InitialScreenHeightRatio = 0.7;
     private const double WorkingAreaMargin = 24;
     private MainWindowViewModel? _viewModel;
 
@@ -42,7 +39,7 @@ public partial class OnboardingWindow : Window
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        FitToWorkingArea();
+        if (Owner is null) FitToOwnerScreen(this);
         _viewModel = DataContext as MainWindowViewModel;
         if (_viewModel is null) return;
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -82,18 +79,23 @@ public partial class OnboardingWindow : Window
             };
     }
 
-    private void FitToWorkingArea()
+    internal void FitToOwnerScreen(Window owner)
     {
-        var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+        var screen = owner.Screens.ScreenFromWindow(owner) ?? owner.Screens.Primary;
         if (screen is null) return;
 
-        var availableWidth = Math.Max(1, screen.WorkingArea.Width / screen.Scaling - WorkingAreaMargin);
-        var availableHeight = Math.Max(1, screen.WorkingArea.Height / screen.Scaling - WorkingAreaMargin);
-        MaxWidth = availableWidth;
-        MaxHeight = availableHeight;
-        MinWidth = Math.Min(DesiredMinimumWidth, availableWidth);
-        MinHeight = Math.Min(DesiredMinimumHeight, availableHeight);
-        Width = Math.Min(DesiredWidth, availableWidth);
-        Height = Math.Min(DesiredHeight, availableHeight);
+        FitToWorkingArea(screen.Bounds.Height, screen.WorkingArea, screen.Scaling);
+    }
+
+    private void FitToWorkingArea(int screenHeight, PixelRect workingArea, double scaling)
+    {
+        scaling = scaling > 0 ? scaling : 1;
+        MaxWidth = Math.Max(1, Math.Floor(workingArea.Width / scaling - WorkingAreaMargin));
+        MaxHeight = Math.Max(1, Math.Floor(workingArea.Height / scaling - WorkingAreaMargin));
+        var initialHeight = Math.Max(1, Math.Floor(screenHeight * InitialScreenHeightRatio / scaling));
+        Width = Math.Min(Width, MaxWidth);
+        Height = Math.Min(Height, Math.Min(initialHeight, MaxHeight));
+        MinWidth = Math.Min(MinWidth, Width);
+        MinHeight = Math.Min(MinHeight, Height);
     }
 }
