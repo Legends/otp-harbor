@@ -55,8 +55,10 @@ try {
     $project = 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
     $publish = Join-Path $PSScriptRoot "artifacts/linux/build/local/linux-x64/$Version"
     $output = Join-Path $PSScriptRoot "artifacts/linux/packages/local/$Version/$([Guid]::NewGuid().ToString('N'))"
+    # Keep the RID-specific restore in an ignored per-project lock file.
     $command = @('publish', $project, '-c', 'Release', '-r', 'linux-x64', '--self-contained', 'true',
-        "-p:Version=$Version", "-p:RestoreConfigFile=$(Join-Path $PSScriptRoot 'NuGet.config')")
+        "-p:Version=$Version", "-p:RestoreConfigFile=$(Join-Path $PSScriptRoot 'NuGet.config')",
+        "-p:NuGetLockFilePath=obj/otp-harbor-local-linux-x64-$Version.lock.json")
     Invoke-OtpHarborCachedBuild -RepositoryRoot $PSScriptRoot -CacheName "Local Linux packages $Version" `
         -CommandArguments ($command + @('-o', $publish)) `
         -OutputPaths @($publish, (Join-Path $publish 'TOTP.UI.Avalonia.Desktop')) -Force:$Force `
