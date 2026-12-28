@@ -20,7 +20,8 @@ rm -- "$project/Deleted.cs"
 printf 'edited source\n' > "$project/Existing.cs"
 printf 'new source\n' > "$project/Import/Import Result.cs"
 touch -- "$project/Assets/Onboarding/adding-light.jpg" "$project/Assets/vault.otphbp" \
-    "$project/Import/Ignored.cs" "$project/obj/Generated.cs" personal/Scratch.cs
+    "$project/Import/Ignored.cs" "$project/obj/Generated.cs" personal/Scratch.cs \
+    packaging/flatpak/otp-harbor.sh packaging/flatpak/publish-desktop.sh
 
 otp_harbor_flatpak_source_archive "$scratch/first.tar"
 tar -tf "$scratch/first.tar" > "$scratch/actual"
@@ -31,6 +32,8 @@ OtpHarbor.UI.Avalonia.Shared/Existing.cs
 OtpHarbor.UI.Avalonia.Shared/Import/Import Result.cs
 global.json
 packaging/flatpak/app.yml
+packaging/flatpak/otp-harbor.sh
+packaging/flatpak/publish-desktop.sh
 scripts/shared/sdk.sha512
 EOF
 diff -u -- "$scratch/expected" "$scratch/actual"

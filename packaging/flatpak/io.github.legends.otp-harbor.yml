@@ -2,9 +2,9 @@ id: io.github.legends.otp-harbor
 runtime: org.freedesktop.Platform
 runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
+command: otp-harbor
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.dotnet10
-command: otp-harbor
 
 finish-args:
   - --share=ipc
@@ -18,9 +18,9 @@ cleanup:
 
 modules:
   - name: opencv-arm64
-    only-arches: [aarch64]
     buildsystem: cmake-ninja
     builddir: true
+    only-arches: [aarch64]
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_INSTALL_PREFIX=/app/lib/opencv-build
@@ -49,10 +49,10 @@ modules:
         sha256: 1d40ca017ea51c533cf9fd5cbde5b5fe7ae248291ddf2af99d4c17cf8e13017d
 
   - name: opencvsharp-extern-arm64
-    only-arches: [aarch64]
     buildsystem: cmake-ninja
     builddir: true
     subdir: src
+    only-arches: [aarch64]
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
       - -DOpenCV_DIR=/app/lib/opencv-build/lib/cmake/opencv4
@@ -81,45 +81,21 @@ modules:
         DOTNET_NOLOGO: "1"
         DOTNET_ROOT: /usr/lib/sdk/dotnet10/lib
         NUGET_PACKAGES: /run/build/otp-harbor/.nuget/packages
+      arch:
+        x86_64:
+          env:
+            OTP_HARBOR_RID: linux-x64
+        aarch64:
+          env:
+            OTP_HARBOR_RID: linux-arm64
     build-commands:
+      # Build the Camera portal helper that reads frames over PipeWire.
       - >-
         cc $CPPFLAGS $CFLAGS packaging/flatpak/camera-portal.c -o otp-harbor-camera
         $LDFLAGS $(pkg-config --cflags --libs gio-unix-2.0 gstreamer-app-1.0)
       - install -Dm755 otp-harbor-camera /app/libexec/otp-harbor-camera
-      - |
-        set -eu
-        case "$FLATPAK_ARCH" in
-          x86_64) rid=linux-x64 ;;
-          aarch64) rid=linux-arm64 ;;
-          *) exit 1 ;;
-        esac
-        project=OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
-        metainfo=packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml
-        version=$(python3 -c 'import sys; from xml.etree import ElementTree as ET; print(ET.parse(sys.argv[1]).find("releases/release").attrib["version"])' "$metainfo")
-        dotnet restore "$project" -p:RuntimeIdentifier="$rid" -p:Configuration=Release \
-          -p:SelfContained=true -p:NuGetAudit=false --source "$PWD/nuget-sources"
-        dotnet publish "$project" -c Release -r "$rid" --self-contained true --no-restore \
-          -p:Version="$version" -o /app/lib/otp-harbor
-        if [ "$rid" = linux-arm64 ]; then
-          install -m755 /app/lib/libOpenCvSharpExtern.so /app/lib/otp-harbor/libOpenCvSharpExtern.so
-        fi
-        /app/lib/otp-harbor/TOTP.UI.Avalonia.Desktop --m3-native-probe
-      - |
-        python3 - <<'PY'
-        import json
-        from pathlib import Path
-
-        path = Path('/app/lib/otp-harbor/appsettings.json')
-        settings = json.loads(path.read_text(encoding='utf-8-sig'))
-        settings['AutoUpdate']['DistributionMode'] = 'package-manager'
-        settings['AutoUpdate']['Enabled'] = False
-        path.write_text(json.dumps(settings, indent=2) + '\n', encoding='utf-8')
-        PY
-      - |
-        install -Dm755 /dev/stdin /app/bin/otp-harbor <<'EOF'
-        #!/bin/sh
-        exec /app/lib/otp-harbor/TOTP.UI.Avalonia.Desktop "$@"
-        EOF
+      - bash packaging/flatpak/publish-desktop.sh
+      - install -Dm755 packaging/flatpak/otp-harbor.sh /app/bin/otp-harbor
       - install -Dm644 packaging/flatpak/io.github.legends.otp-harbor.desktop /app/share/applications/io.github.legends.otp-harbor.desktop
       - install -Dm644 packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml /app/share/metainfo/io.github.legends.otp-harbor.metainfo.xml
       - >-
