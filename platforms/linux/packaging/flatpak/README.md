@@ -25,10 +25,13 @@ the Freedesktop SDK. The recipe installs the two licenses explicitly because
 the pinned CMake builds omit them on Linux. The native Camera portal helper
 uses GIO for portal calls and GStreamer to read PipeWire frames for QR decoding.
 
-The recipe selects the .NET runtime identifier in its per-architecture build
-environment. `publish-desktop.sh` reads the desktop version from AppStream,
-restores from the offline NuGet feed, publishes, and runs the native runtime
-probe. It sets package-manager update mode in the packaged settings.
+The recipe selects the .NET runtime identifier per architecture, restores
+from the offline NuGet feed and publishes a self-contained desktop application.
+With `OtpHarborFlatpak=true`, the desktop project reads the first AppStream
+release before generating assembly metadata and publishes the Flatpak settings
+as `appsettings.json`. These settings disable in-app updates and select the
+package manager. On ARM64 the project also includes the wrapper built by the
+preceding module. The recipe runs the native probe on the published executable.
 `otp-harbor.sh` is installed as the launcher and forwards its arguments to
 the published executable.
 
