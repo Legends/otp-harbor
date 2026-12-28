@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>TOTP.Camera.OpenCv</AssemblyName>
+    <RootNamespace>TOTP.Camera.OpenCv</RootNamespace>
+    <TargetFramework>$(OtpHarborTargetFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\totp-sign-key.snk</AssemblyOriginatorKeyFile>
+    <NoWarn>$(NoWarn);CS8002</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" />
+    <PackageReference Include="ZXing.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\OtpHarbor.Core.csproj" />
+  </ItemGroup>
+
+</Project>

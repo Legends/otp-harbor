@@ -133,18 +133,24 @@ Releases, auto-update metadata, signatures, and CI behavior are part of the prod
   - Avalonia views, view models, commands, bootstrap, platform UI adapters, and assets
 - `OtpHarbor.Installer`
   - installer-related functionality
-- `OtpHarbor.Tests`
+- `tests/OtpHarbor.Tests`
   - unit, regression, security-adjacent, and integration tests
-- `OtpHarbor.Tests.Avalonia.Headless`
+- `tests/OtpHarbor.Tests.Avalonia.Headless`
   - Avalonia headless UI and interaction tests
-- `OtpHarbor.Tests.Unix`
+- `tests/OtpHarbor.Tests.Unix`
   - Unix/platform-specific tests
 - `OtpHarbor.Updater`
   - updater/install support UI and logic
 - `OtpHarbor.UI.Avalonia.Mobile`, `OtpHarbor.UI.Avalonia.Android`, and `OtpHarbor.Platform.Android`
   - adjacent shared mobile UI, Android host, and Android platform projects built by the Android workflow rather than `OtpHarbor.sln`
-- `scripts`
-  - release, security, and local update/testing helpers
+- `build/scripts`
+  - shared release orchestration, security and validation helpers
+- `platforms`
+  - platform packaging, distribution, local launch and acceptance workflows
+- `testing`
+  - shared synthetic fixtures and test environment helpers
+- `marketing`
+  - tracked assets, provenance records and capture tooling
 - `docs/security`
   - threat model, verification notes, branch protection, signing/update documentation
 
@@ -153,7 +159,7 @@ Releases, auto-update metadata, signatures, and CI behavior are part of the prod
 For .NET SDK or runtime updates, trace the pin from `global.json` through local
 launchers, CI, packaging, workload sets, release metadata, and their validation
 tests and documentation. Update the Linux SDK archive checksums under
-`scripts/shared` for the VM and local Flatpak builder.
+`build/scripts/common` for the VM and local Flatpak builder.
 Check independently versioned Android workloads and runtime packs for compatibility.
 Preserve the toolchain recorded in recipes that build historical release tags.
 
@@ -190,7 +196,7 @@ Preserve the toolchain recorded in recipes that build historical release tags.
 - Keep MVVM boundaries strict.
 - Keep business/security decisions out of Avalonia code-behind.
 - Prefer interface-driven services and constructor injection.
-- Keep desktop composition rooted in `OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
+- Keep desktop composition rooted in `src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
 - Do not add service-locator-style resolution inside feature code unless there is already a clear repo pattern and no cleaner seam.
 
 ### Error handling rules
@@ -345,6 +351,16 @@ Examples:
 
 ## Repo-Specific Workflows
 
+Start operational work with the [operations runbook](RUNBOOK.md) and the applicable
+platform and distribution runbooks. Use existing commands and protected workflows.
+A procedure does not grant authorization. Keep procedures current when operations
+change. Refresh the [PowerShell catalog](docs/POWERSHELL_SCRIPTS.md) when commands
+or parameters change. Place scripts by the target platform and responsibility.
+For example, Windows-hosted Ubuntu VM commands belong under Linux testing. Use
+lowercase kebab-case for new script directories and PowerShell Verb-Noun names.
+Report completed checks and unverified environments separately.
+
+
 ### Restore
 
 ```powershell
@@ -374,19 +390,19 @@ dotnet test OtpHarbor.sln -c Release --no-build --filter "FullyQualifiedName!~In
 ### Run locally
 
 ```powershell
-dotnet run --project .\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj
+dotnet run --project .\src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj
 ```
 
 ### Debug auto-update locally
 
-Use the scripts under `scripts/release` and the guidance in
+Use the scripts under `build/scripts/release` and the guidance in
 [`docs/security/AUTO_UPDATE.md`](docs/security/AUTO_UPDATE.md).
 
 Relevant helpers include:
 
-- `scripts/release/shared/Generate-AvaloniaAppcast.ps1`
-- `scripts/release/shared/Test-AvaloniaAppcast.ps1`
-- `scripts/release/shared/Set-PackageUpdatePolicy.ps1`
+- `build/scripts/release/netsparkle/Generate-AvaloniaAppcast.ps1`
+- `build/scripts/release/netsparkle/Test-AvaloniaAppcast.ps1`
+- `build/scripts/release/Set-PackageUpdatePolicy.ps1`
 
 ## CI / Release Reality
 
@@ -459,10 +475,10 @@ When touching startup code:
 
 Key files:
 
-- [`OtpHarbor.UI.Avalonia.Desktop/Program.cs`](OtpHarbor.UI.Avalonia.Desktop/Program.cs)
-- [`OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`](OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs)
-- [`OtpHarbor.Infrastructure/Logging/LoggingConfigurator.cs`](OtpHarbor.Infrastructure/Logging/LoggingConfigurator.cs)
-- [`OtpHarbor.Infrastructure/Logging/SensitiveTextRedactor.cs`](OtpHarbor.Infrastructure/Logging/SensitiveTextRedactor.cs)
+- [`src/ui/OtpHarbor.UI.Avalonia.Desktop/Program.cs`](src/ui/OtpHarbor.UI.Avalonia.Desktop/Program.cs)
+- [`src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`](src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs)
+- [`src/shared/OtpHarbor.Infrastructure/Logging/LoggingConfigurator.cs`](src/shared/OtpHarbor.Infrastructure/Logging/LoggingConfigurator.cs)
+- [`src/shared/OtpHarbor.Infrastructure/Logging/SensitiveTextRedactor.cs`](src/shared/OtpHarbor.Infrastructure/Logging/SensitiveTextRedactor.cs)
 
 ## Security Review Triggers
 
@@ -550,7 +566,7 @@ start with exact terms in the relevant docs. Inspect implementation when a claim
 
 Scripts that build before release, publishing, installation, running, or testing must reuse a
 successful build when source, configuration, toolchain, arguments, and verified outputs match.
-Use the shared helpers under `scripts/shared` , keep explicit force and clean options, and
+Use the shared helpers under `build/scripts/common` , keep explicit force and clean options, and
 invalidate reuse when an output is missing or changed or a build fails. Reuse compilation and
 publish outputs only. Always run requested tests, signature and package validation,
 installation, and startup checks. Keep secrets out of cache metadata and preserve clean release

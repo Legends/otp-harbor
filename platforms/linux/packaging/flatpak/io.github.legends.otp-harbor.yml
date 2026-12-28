@@ -1,0 +1,112 @@
+id: io.github.legends.otp-harbor
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: otp-harbor
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.dotnet10
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+
+cleanup:
+  - /lib/opencv-build
+  - /lib/libOpenCvSharpExtern.so
+
+modules:
+  - name: opencv-arm64
+    buildsystem: cmake-ninja
+    builddir: true
+    only-arches: [aarch64]
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_PREFIX=/app/lib/opencv-build
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+      - -DBUILD_SHARED_LIBS=OFF
+      - -DBUILD_LIST=core,imgproc,imgcodecs,objdetect,videoio
+      - -DBUILD_TESTS=OFF
+      - -DBUILD_PERF_TESTS=OFF
+      - -DBUILD_EXAMPLES=OFF
+      - -DBUILD_opencv_apps=OFF
+      - -DWITH_FFMPEG=OFF
+      - -DWITH_GSTREAMER=OFF
+      - -DWITH_GTK=OFF
+      - -DWITH_OPENCL=OFF
+      - -DWITH_ITT=OFF
+      - -DWITH_IPP=OFF
+      - -DWITH_PROTOBUF=OFF
+      - -DBUILD_PROTOBUF=OFF
+    post-install:
+      - install -Dm644 /run/build/opencv-arm64/LICENSE /app/share/licenses/opencv/LICENSE
+    sources:
+      - type: archive
+        url: https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/4.13.0
+        archive-type: tar-gzip
+        sha256: 1d40ca017ea51c533cf9fd5cbde5b5fe7ae248291ddf2af99d4c17cf8e13017d
+
+  - name: opencvsharp-extern-arm64
+    buildsystem: cmake-ninja
+    builddir: true
+    subdir: src
+    only-arches: [aarch64]
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DOpenCV_DIR=/app/lib/opencv-build/lib/cmake/opencv4
+      - -DNO_CONTRIB=ON
+      - -DNO_BARCODE=ON
+      - -DNO_DNN=ON
+      - -DNO_HIGHGUI=ON
+      - -DNO_ML=ON
+      - -DNO_PHOTO=ON
+      - -DNO_STITCHING=ON
+      - -DNO_VIDEO=ON
+    post-install:
+      - install -Dm644 /run/build/opencvsharp-extern-arm64/LICENSE /app/share/licenses/opencvsharp/LICENSE
+    sources:
+      - type: archive
+        url: https://codeload.github.com/shimat/opencvsharp/tar.gz/f07f79374fe04ba3236a69ab2f451c46a694a281
+        archive-type: tar-gzip
+        sha256: cb4f83e53f657bfd559c718adb36a34fcc7f84b3aa9c749c8965abf71b8bea4c
+
+  - name: otp-harbor
+    buildsystem: simple
+    build-options:
+      prepend-path: /usr/lib/sdk/dotnet10/bin
+      env:
+        DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+        DOTNET_NOLOGO: "1"
+        DOTNET_ROOT: /usr/lib/sdk/dotnet10/lib
+        NUGET_PACKAGES: /run/build/otp-harbor/.nuget/packages
+      arch:
+        x86_64:
+          env:
+            OTP_HARBOR_RID: linux-x64
+        aarch64:
+          env:
+            OTP_HARBOR_RID: linux-arm64
+    build-commands:
+      # Build the Camera portal helper that reads frames over PipeWire.
+      - >-
+        cc $CPPFLAGS $CFLAGS platforms/linux/packaging/flatpak/camera-portal.c -o otp-harbor-camera
+        $LDFLAGS $(pkg-config --cflags --libs gio-unix-2.0 gstreamer-app-1.0)
+      - install -Dm755 otp-harbor-camera /app/libexec/otp-harbor-camera
+      - bash platforms/linux/packaging/flatpak/publish-desktop.sh
+      - install -Dm755 platforms/linux/packaging/flatpak/otp-harbor.sh /app/bin/otp-harbor
+      - install -Dm644 platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.desktop /app/share/applications/io.github.legends.otp-harbor.desktop
+      - install -Dm644 platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml /app/share/metainfo/io.github.legends.otp-harbor.metainfo.xml
+      - >-
+        gdk-pixbuf-thumbnailer -s 256
+        src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png otp-harbor-icon-256.png
+      - >-
+        install -Dm644 otp-harbor-icon-256.png
+        /app/share/icons/hicolor/256x256/apps/io.github.legends.otp-harbor.png
+      - install -Dm644 LICENSE.txt /app/share/licenses/io.github.legends.otp-harbor/LICENSE.txt
+    sources:
+      - type: archive
+        path: source.tar
+        strip-components: 0
+      - nuget-sources.json

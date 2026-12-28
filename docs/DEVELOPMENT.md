@@ -77,9 +77,9 @@ Package versions are defined by the project files and lock files. Update them on
 | `OtpHarbor.Updater` | Desktop updater/install support. |
 | `OtpHarbor.Tests`, `OtpHarbor.Tests.Avalonia.Headless`, `OtpHarbor.Tests.Unix` | Unit, regression, headless UI, integration, and Unix-specific tests. |
 
-Keep MVVM boundaries strict, keep security and persistence policy out of code-behind, and register desktop composition in `OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
+Keep MVVM boundaries strict, keep security and persistence policy out of code-behind, and register desktop composition in `src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
 
-All translated text is maintained in `OtpHarbor.Localization/Resources`; UI projects
+All translated text is maintained in `src/shared/OtpHarbor.Localization/Resources`; UI projects
 keep only presentation adapters. See [common localization](architecture/COMMON_LOCALIZATION.md)
 for adding keys/languages and [the duplication audit](architecture/DUPLICATION_AUDIT.md)
 for further shared-code opportunities.
@@ -117,7 +117,7 @@ dotnet build OtpHarbor.Android.sln -c Debug --no-restore
 Run the desktop application:
 
 ```powershell
-dotnet run --project .\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj
+dotnet run --project .\src\ui\OtpHarbor.UI.Avalonia.Desktop\OtpHarbor.UI.Avalonia.Desktop.csproj
 ```
 
 Run the full desktop solution tests:
@@ -146,7 +146,7 @@ It validates Git and the pinned .NET SDK, checks `origin/master`, permits only a
 
 ### Android device testing
 
-Use [`scripts/testing/android/Install-AndroidDevelopmentBuild.ps1`](../scripts/testing/android/Install-AndroidDevelopmentBuild.ps1) to build only when inputs changed, select the connected device ABI, install the isolated `.debug` application with `adb install -r`, preserve app data, and relaunch it. See [Android foundation](android/FOUNDATION.md) for platform architecture and [Android release and signing](release/ANDROID.md) for production packaging.
+Use [`platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1`](../platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1) to build only when inputs changed, select the connected device ABI, install the isolated `.debug` application with `adb install -r`, preserve app data, and relaunch it. See [Android foundation](android/FOUNDATION.md) for platform architecture and [Android release and signing](release/ANDROID.md) for production packaging.
 
 ### Linux testing
 
@@ -159,7 +159,7 @@ GitHub Actions restores through `NuGet.config`, builds Release configurations, a
 - Desktop uses `v<major>.<minor>.<patch>`.
 - Android uses `android-v<major>.<minor>.<patch>`.
 
-Read [Microsoft Store release](release/MICROSOFT_STORE.md), [Android release and signing](release/ANDROID.md), [automatic updates](security/AUTO_UPDATE.md), and [signing-key rotation](security/SIGNING_KEY_ROTATION.md) before changing package identity, signing, update feeds, manifests, or release automation.
+Read [Microsoft Store release](../platforms/windows/distribution/microsoft-store/RUNBOOK.md), [Android release and signing](release/ANDROID.md), [automatic updates](security/AUTO_UPDATE.md), and [signing-key rotation](security/SIGNING_KEY_ROTATION.md) before changing package identity, signing, update feeds, manifests, or release automation.
 
 Password handling, KDF parameters, vault/envelope formats, import/export formats, backups, logging/redaction, quick unlock, update verification, and signing changes require explicit threat, data-flow, compatibility, and test analysis.
 
@@ -175,18 +175,18 @@ From the repository root in PowerShell 7, filter the current checkout or check
 the generated catalog.
 
 ```powershell
-./scripts/Get-PowerShellScriptCatalog.ps1 -Platform Android
-./scripts/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'
-./scripts/Get-PowerShellScriptCatalog.ps1 -Name '*Flatpak*'
-./scripts/Get-PowerShellScriptCatalog.ps1 -Check
+./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Platform Android
+./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Platform '*Linux*'
+./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Name '*Flatpak*'
+./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Check
 ```
 
 When adding or changing a script, keep its comment-based help current. Use
-[script notes](../scripts/powershell-script-notes.json) for platform overrides,
+[script notes](../tools/documentation/powershell-script-notes.json) for platform overrides,
 runtime-dependent defaults, or examples that need extra context. Regenerate
-with `./scripts/Get-PowerShellScriptCatalog.ps1 -Write`. The catalog reads
+with `./tools/documentation/Get-PowerShellScriptCatalog.ps1 -Write`. The catalog reads
 PowerShell syntax and help without running the listed scripts. Run
-`./scripts/validation/Test-TestingScriptLayout.ps1` to validate script paths
+`./testing/scripts/validation/Test-TestingScriptLayout.ps1` to validate script paths
 and references after moving files.
 
 ## Related developer documentation
@@ -199,5 +199,5 @@ and references after moving files.
 - [Security verification](security/SECURITY_VERIFICATION.md)
 - [Code-signing policy](../CODE_SIGNING_POLICY.md)
 - [Automatic updates](security/AUTO_UPDATE.md)
-- [Microsoft Store release](release/MICROSOFT_STORE.md)
+- [Microsoft Store release](../platforms/windows/distribution/microsoft-store/RUNBOOK.md)
 - [Android release and signing](release/ANDROID.md)

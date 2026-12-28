@@ -21,7 +21,7 @@ until OTP Harbor has independent reproducibility evidence.
 Every production channel uses application ID `io.github.legends.otpharbor` and the same monotonically
 increasing version-code formula. Matching package names do not make different signatures compatible:
 Android will reject an in-place install from a differently signed channel. The maintainer-operated
-[binary repository](FDROID_REPOSITORY.md) preserves the GitHub APK signature, so compatible
+[binary repository](../../platforms/android/distribution/fdroid/RUNBOOK.md) preserves the GitHub APK signature, so compatible
 GitHub/repository updates can keep app data in place. It is separate from the official F-Droid catalog.
 
 ## Switching channels safely
