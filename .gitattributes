@@ -7,6 +7,7 @@
 /build/scripts/common/linux-x64-sdk.sha512 text eol=lf
 /platforms/linux/packaging/flatpak/*.desktop text eol=lf
 /platforms/linux/packaging/flatpak/*.metainfo.xml text eol=lf
+/platforms/linux/packaging/flatpak/*.yml text eol=lf
 /platforms/linux/packaging/flatpak/appstream-release.patch text eol=lf
 
 ###############################################################################
