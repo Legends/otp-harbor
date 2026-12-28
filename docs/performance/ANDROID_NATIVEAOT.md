@@ -56,7 +56,7 @@ To build current source and deploy to one connected, authorized USB phone, run
 this from PowerShell 7 without arguments:
 
 ```powershell
-./scripts/testing/android/Install-AndroidNativeAotPhone.ps1
+./platforms/android/scripts/testing/native-aot/Install-AndroidNativeAotPhone.ps1
 ```
 
 It finds adb and the pinned installed NDK, builds the universal NativeAOT Release
@@ -71,11 +71,11 @@ build. Use `Install-AndroidNativeAotPhone.ps1` for the **NativeAOT Release** tes
 
 ```powershell
 dotnet workload install android --version 10.0.405
-dotnet run --project scripts/testing/android/NativeAotCompatibilitySmoke -c Release
+dotnet run --project platforms/android/scripts/testing/native-aot/NativeAotCompatibilitySmoke -c Release
 
-./scripts/testing/android/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT `
+./platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1 -Runtime NativeAOT `
   -NdkDirectory <path-to-ndk-28.2.13676358>
-./scripts/testing/android/Build-AndroidAotExperiment.ps1 -Runtime Mono
+./platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1 -Runtime Mono
 ```
 
 The reflection-disabled smoke exercises preference defaults, authorization and
@@ -121,6 +121,13 @@ phone workflow feedback and passing release checks before calling 3.0.5 ready.
 A clean universal test publish contains NativeAOT app libraries for both ARM64
 and x64. Runtime payload checks verify their ELF architecture and reject mixed
 Mono/NativeAOT, missing ABI or empty-library payloads before publication.
+
+The Android SDK forwards the app's own resource assemblies to NativeAOT.
+The `IncludeNativeAotLocalizationSatellites` target also supplies the translations
+from `TOTP.Localization` for each ABI. The APK validator checks for the Common and
+Mobile resource names for German, Spanish, French and Simplified Chinese in both
+native libraries. To verify the displayed text, switch languages on each onboarding
+slide and relaunch the test app to check the saved selection.
 
 The pinned SDK's generic `CopyNativeBinary` post-publish target expects one loose
 outer `.so` even though Android has already built and signed the universal APK

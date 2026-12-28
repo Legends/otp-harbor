@@ -54,7 +54,7 @@ synthetic baseline and read-only migration/recovery checks in steps 2–4.
 
 ## Android — required only for `android-v3.0.0`
 
-1. Review all eight `packaging/android/marketing/en-US` campaign images, all six Fastlane phone
+1. Review all eight `platforms/android/marketing/en-US` campaign images, all six Fastlane phone
    screenshots, the feature graphic, and icon at full resolution. Confirm no personal data,
    unapproved mark, clipping, misleading UI claim, or wrong theme. Backup/restore is a labeled
    concept composition, not a literal backup screen; the scanner QR is a labeled demonstration.

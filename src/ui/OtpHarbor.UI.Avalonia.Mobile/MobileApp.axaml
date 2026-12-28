@@ -1,0 +1,38 @@
+<Application
+    x:Class="TOTP.Avalonia.Mobile.MobileApp"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedThemeVariant="Default">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="BrushSettingsCategoryPressed" Color="#EDEDED" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterBackground" Color="#FFF4C2" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterBackgroundActive" Color="#FFE89A" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterBorder" Color="#D4B95D" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterForeground" Color="#9CA3AF" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterIcon" Color="#FABD62" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BrushSettingsCategoryPressed" Color="#35547F" />
+                    <SolidColorBrush x:Key="BrushRecentAccountHighlight" Color="#66FFD54F" />
+                    <SolidColorBrush x:Key="BrushCountdownIndicator" Color="#0078D4" />
+                    <SolidColorBrush x:Key="BrushCountdownTrack" Color="#45546A" />
+                    <SolidColorBrush x:Key="BrushCountdownExpiring" Color="#F44336" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterBackground" Color="#40361F" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterBackgroundActive" Color="#514526" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterBorder" Color="#8A7139" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterForeground" Color="#E5E7EB" />
+                    <SolidColorBrush x:Key="BrushFavoriteFilterIcon" Color="#FFD58A" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://TOTP.UI.Avalonia.Shared/Styles/SharedStyles.axaml" />
+        <StyleInclude Source="avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml" />
+    </Application.Styles>
+</Application>

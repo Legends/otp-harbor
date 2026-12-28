@@ -22,23 +22,37 @@ These checks map to:
 - `.github/workflows/ci.yml`
 - `.github/workflows/security-audit.yml`
 
+## CodeQL analysis category
+
+The pull request, push, and release audit all analyze the C# solution. The
+workflow uploads their results under the existing
+`.github/workflows/security-audit.yml:sast-codeql` category so GitHub can
+compare the same analysis across runs. Release validation still runs CodeQL.
+
+If GitHub reports that `.github/workflows/release.yml:sast-codeql` is missing
+on a pull request, check the Code Scanning tool status on `master`. GitHub
+retains historical uploads in the old category. After verifying the active
+audit is current, use GitHub's [stale configuration removal
+instructions](https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/resolve-alerts#removing-stale-configurations-and-alerts-from-a-branch)
+for the old release category only.
+
 ## One-Step Setup (PowerShell)
 From repository root:
 
 ```powershell
-.\scripts\security\Set-GitHubTokenForCurrentUser.ps1
-.\scripts\security\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
+.\tools\administration\github\Set-GitHubTokenForCurrentUser.ps1
+.\tools\administration\github\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
 ```
 
 ## Solo vs Team Mode
 Solo developer (recommended for 1-person repo):
 ```powershell
-.\scripts\security\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
+.\tools\administration\github\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$false
 ```
 
 Team mode (enforce another reviewer for the latest push):
 ```powershell
-.\scripts\security\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$true
+.\tools\administration\github\Set-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master" -RequireLastPushApproval:$true
 ```
 
 ## Token Storage (Current Windows Account Only)
@@ -47,7 +61,7 @@ Recommended options:
 1. DPAPI file (default)
 - Command:
 ```powershell
-.\scripts\security\Set-GitHubTokenForCurrentUser.ps1
+.\tools\administration\github\Set-GitHubTokenForCurrentUser.ps1
 ```
 - Storage: `%APPDATA%\TOTP-Manager\github-token.dpapi`
 
@@ -63,7 +77,7 @@ Register-SecretVault -Name SecretStore -ModuleName Microsoft.PowerShell.SecretSt
 ```
 - Store token:
 ```powershell
-.\scripts\security\Set-GitHubTokenForCurrentUser.ps1 -UseSecretStore
+.\tools\administration\github\Set-GitHubTokenForCurrentUser.ps1 -UseSecretStore
 ```
 - Secret name used by script: `GitHub.Token.TOTPManager`
 
@@ -84,7 +98,7 @@ Register-SecretVault -Name SecretStore -ModuleName Microsoft.PowerShell.SecretSt
 - Prevent force-push and branch deletion
 - Require linear history
 
-The build/test workflow runs for every pull request targeting a protected branch. Do not add path filters that prevent the required `build-test` check from being created for documentation-only changes.
+The build/test workflow reports the required `build-test` check for every pull request targeting a protected branch. Pull requests limited to the public site and the allowlisted marketing inputs run website, browser, brand-asset, and Store policy validation. Mixed changes and an unrecognized scope run full application validation. Pushes to `master` and manual runs also use full application validation. The separate security checks and Store workflow keep their own triggers.
 
 Note:
 - The script auto-detects repository owner type (`Organization` vs personal user).
@@ -108,7 +122,7 @@ gh api repos/Legends/otp-harbor/rulesets
 If you need to temporarily remove branch protection:
 
 ```powershell
-.\scripts\security\Remove-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master"
+.\tools\administration\github\Remove-BranchProtection.ps1 -Owner "Legends" -Repo "otp-harbor" -Branch "master"
 ```
 
 Use this only for emergency maintenance. Re-enable protections immediately afterward.

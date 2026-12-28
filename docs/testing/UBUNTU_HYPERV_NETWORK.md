@@ -20,7 +20,7 @@ lease can change after a Windows restart, VM restore, or Hyper-V networking rese
 
 The original `Network Adapter` remains connected to the Default Switch as a lower-priority DHCP
 fallback. Scripts and RDP/SSH access should always use `192.168.250.10`.
-`Sync-Restore-Run-AvaloniaLinuxVm.ps1` therefore uses this address by default; its `-VmHost`
+`Start-LinuxVmDevelopmentBuild.ps1` therefore uses this address by default; its `-VmHost`
 parameter remains available for an intentional override.
 
 ## Root cause and applied repair
@@ -53,7 +53,7 @@ switch is not bridged onto the physical LAN.
 Open PowerShell **as Administrator** in the repository root and run:
 
 ```powershell
-.\scripts/testing/linux\Ensure-UbuntuHyperVNetwork.ps1
+.\platforms/linux/scripts/testing/ubuntu-vm/Ensure-UbuntuHyperVNetwork.ps1
 ```
 
 The script is idempotent. It creates missing expected components, corrects the named VM adapter,
@@ -79,7 +79,7 @@ Ubuntu Desktop uses NetworkManager. Run the guest helper once inside the VM:
 
 ```bash
 cd ~/source/otp-harbor
-sudo bash ./scripts/testing/linux/configure-ubuntu-hyperv-network.sh
+sudo bash ./platforms/linux/scripts/testing/ubuntu-vm/configure-ubuntu-hyperv-network.sh
 ```
 
 The helper identifies both interfaces by their Hyper-V MAC addresses instead of their potentially

@@ -17,8 +17,8 @@ This scenario verifies the same shared account matching and conflict policy on W
 Use a disposable Windows user or VM because v2 and v3 use the profile's roaming application-data directories.
 
 1. Preserve encrypted snapshots of both app-data directories and close every OTP Harbor process.
-2. In v3, import `scripts/testing/fixtures/mixed-account-current-v3.json` into an empty test vault.
-3. In the Store v2 app, import `scripts/testing/fixtures/mixed-account-older.json` into an empty older test vault.
+2. In v3, import `testing/fixtures/mixed-account-current-v3.json` into an empty test vault.
+3. In the Store v2 app, import `testing/fixtures/mixed-account-older.json` into an empty older test vault.
 4. Close v2 and start v3. Choose **Review older vault** and unlock the older vault.
 5. Verify the review reports one unchanged match, one new account, and one changed collision requiring a decision.
 6. Choose to keep or use the older collision, confirm the import, and verify the four expected account labels.
@@ -29,7 +29,7 @@ Use a disposable Windows user or VM because v2 and v3 use the profile's roaming 
 Use the isolated Debug package or another disposable test installation. Copy the fixtures with:
 
 ```powershell
-.\scripts/testing/android\Copy-MixedAccountConflictScenarioToAndroid.ps1 -Device <adb-device-id>
+.\platforms/android/scripts/testing\Copy-MixedAccountConflictScenarioToAndroid.ps1 -Device <adb-device-id>
 ```
 
 1. Unlock an empty v3 test vault and import `mixed-account-current-v3.json` from Downloads.

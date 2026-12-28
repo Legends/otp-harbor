@@ -54,6 +54,25 @@ jobs:
         shell: bash
         run: ./actionlint -color
 
+      - name: Check shell scripts for errors
+        shell: bash
+        run: git ls-files -z -- '*.sh' | xargs -0 -r shellcheck --severity=error --
+
+      - name: Parse PowerShell scripts
+        shell: pwsh
+        run: |
+          $paths = @(git -c core.quotepath=false ls-files -- '*.ps1' '*.psm1' '*.psd1')
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list PowerShell sources.' }
+          $issues = foreach ($path in $paths) {
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+                (Join-Path $PWD $path), [ref]$null, [ref]$parseErrors)
+            foreach ($issue in $parseErrors) {
+              "${path}:$($issue.Extent.StartLineNumber): $($issue.Message)"
+            }
+          }
+          if ($issues) { throw ($issues -join [Environment]::NewLine) }
+
   dependency-review:
     name: Dependency Review (PR)
     if: github.event_name == 'pull_request'
@@ -64,6 +83,9 @@ jobs:
 
       - name: Dependency Review
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # PR #140 relocates the existing marketing-only Pillow pin.
+          allow-ghsas: ${{ github.event.pull_request.number == 140 && 'GHSA-rr9w-vmjp-9cg9' || '' }}
 
   sast-codeql:
     name: SAST (CodeQL C#)
@@ -118,7 +140,7 @@ jobs:
 
       - name: Initialize CodeQL
         if: steps.codeql-capability.outputs.enabled == 'true'
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: csharp
           build-mode: manual
@@ -133,7 +155,10 @@ jobs:
 
       - name: Analyze
         if: steps.codeql-capability.outputs.enabled == 'true'
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          # Standalone and release runs analyze the same C# solution. Keep the existing audit category.
+          category: .github/workflows/security-audit.yml:sast-codeql
 
       - name: CodeQL skipped notice
         if: steps.codeql-capability.outputs.enabled != 'true'
@@ -211,7 +236,7 @@ jobs:
 
       - name: Verify the historical exception remains narrowly scoped
         if: always()
-        run: python3 -m unittest discover -s scripts/validation -p 'test_*gitleaks*.py'
+        run: python3 -m unittest discover -s build/scripts/validation -p 'test_*gitleaks*.py'
 
   dast-zap:
     name: DAST (OWASP ZAP Baseline)

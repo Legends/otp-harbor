@@ -1,0 +1,1291 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:automation="using:Avalonia.Automation"
+    xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:styles="using:TOTP.Avalonia.Shared.Styles">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Light uses this fallback. Dark and High Contrast override the palette below. -->
+                <ResourceDictionary x:Key="Default">
+                    <LinearGradientBrush x:Key="BrushButtonPrimary" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#006CCF" />
+                        <GradientStop Offset="1" Color="#0051BA" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="BrushButtonPrimaryHover" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#0873D3" />
+                        <GradientStop Offset="1" Color="#0064CE" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="BrushButtonPrimaryPressed" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#0759A9" />
+                        <GradientStop Offset="1" Color="#062F70" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BrushButtonPrimaryBorder" Color="#0062C7" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryHoverBorder" Color="#48A7EE" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryPressedBorder" Color="#07448C" />
+                    <SolidColorBrush x:Key="BrushButtonHover" Color="#EDF6FF" />
+                    <SolidColorBrush x:Key="BrushButtonPressed" Color="#D6E8FE" />
+                    <SolidColorBrush x:Key="BrushWindowBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushSurface" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushBiometricCardBackground" Color="#E6FFFFFF" />
+                    <SolidColorBrush x:Key="BrushAccountItemBackground" Color="#F2F4FB" />
+                    <SolidColorBrush x:Key="BrushDesktopAccountItemBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushAccountItemBorder" Color="#D9E5F0" />
+                    <SolidColorBrush x:Key="BrushAccountItemHover" Color="#EAF4FF" />
+                    <SolidColorBrush x:Key="BrushAccountItemSelectedBackground" Color="#E4ECF5" />
+                    <SolidColorBrush x:Key="BrushAccountName" Color="#7E7E84" />
+                    <SolidColorBrush x:Key="BrushDisabledIcon" Color="#9CA3AF" />
+                    <SolidColorBrush x:Key="BrushCountdownIndicator" Color="#10A9E6" />
+                    <SolidColorBrush x:Key="BrushCountdownTrack" Color="#DDEAF5" />
+                    <SolidColorBrush x:Key="BrushCountdownExpiring" Color="#F59E0B" />
+                    <SolidColorBrush x:Key="BrushSurfaceAlternate" Color="#EAF2F9" />
+                    <SolidColorBrush x:Key="BrushStoragePathBackground" Color="#EFEFEF" />
+                    <SolidColorBrush x:Key="BrushSurfaceHover" Color="#DDEAF5" />
+                    <SolidColorBrush x:Key="BrushSurfacePressed" Color="#CFDFEC" />
+                    <SolidColorBrush x:Key="BrushTextPrimary" Color="#172033" />
+                    <SolidColorBrush x:Key="BrushTextSecondary" Color="#526174" />
+                    <SolidColorBrush x:Key="BrushTextBrand" Color="#176FAF" />
+                    <SolidColorBrush x:Key="BrushTextSelection" Color="#185F99" />
+                    <SolidColorBrush x:Key="BrushToolbarSearchIcon" Color="#6B7280" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderForeground" Color="#202336" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderIcon" Color="#4F6EF7" />
+                    <SolidColorBrush x:Key="BrushFaqContentBackground" Color="#F8FAFC" />
+                    <SolidColorBrush x:Key="BrushTextHighlight" Color="#137333" />
+                    <SolidColorBrush x:Key="BrushBorder" Color="#D7E1EB" />
+                    <SolidColorBrush x:Key="BrushControlBorder" Color="#9FB3C7" />
+                    <SolidColorBrush x:Key="BrushControlBorderHover" Color="#70879D" />
+                    <SolidColorBrush x:Key="BrushAccent" Color="#168AE0" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#185F99" />
+                    <SolidColorBrush x:Key="BrushImportExistingChange" Color="#FCE8E6" />
+                    <SolidColorBrush x:Key="BrushImportIncomingChange" Color="#E1F3E7" />
+                    <SolidColorBrush x:Key="BrushImportWarningBackground" Color="#FFF2DF" />
+                    <SolidColorBrush x:Key="BrushAccentHover" Color="#2999EA" />
+                    <SolidColorBrush x:Key="BrushAccentPressed" Color="#0F70BB" />
+                    <SolidColorBrush x:Key="BrushOnAccent" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonBackground" Color="#F1FAFF" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonPressed" Color="#CDEEFF" />
+                    <SolidColorBrush x:Key="BrushBiometricIconSurface" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushBiometricIconPrimary" Color="#087FC1" />
+                    <SolidColorBrush x:Key="BrushBiometricIconSecondary" Color="#6859E8" />
+                    <SolidColorBrush x:Key="BrushBiometricIconHalo" Color="#40168AE0" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonBorder" Color="#168AE0" />
+                    <ImageBrush
+                        x:Key="BrushBiometricLockScreenArtwork"
+                        Opacity="0.72"
+                        Source="avares://TOTP.UI.Avalonia.Shared/Assets/Biometric/lock-screen-light.png"
+                        Stretch="UniformToFill" />
+                    <Bitmap x:Key="OnboardingAddAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/add-account-light.png</Bitmap>
+                    <Bitmap x:Key="OnboardingMoveAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/move-accounts-light.png</Bitmap>
+                    <Bitmap x:Key="OnboardingOrganizeAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts-light.png</Bitmap>
+                    <Bitmap x:Key="OnboardingIconPackArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/icon-pack-light.png</Bitmap>
+                    <Bitmap x:Key="OnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock-light.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingAddAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-add-account-light.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingMoveAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-light.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingOrganizeAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-organize-accounts-light.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingIconPackArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-icon-pack-light.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-light.png</Bitmap>
+                    <LinearGradientBrush
+                        x:Key="BrushMobileOnboardingPanel"
+                        StartPoint="50%,0%"
+                        EndPoint="50%,100%">
+                        <GradientStop Color="#33FFFFFF" Offset="0" />
+                        <GradientStop Color="#80E8ECFF" Offset="0.18" />
+                        <GradientStop Color="#CCE7ECFF" Offset="0.55" />
+                        <GradientStop Color="#D9F3F9FF" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BrushMobileOnboardingForeground" Color="#1C2944" />
+                    <SolidColorBrush x:Key="BrushMobileOnboardingAccentText" Color="#465682" />
+                    <LinearGradientBrush
+                        x:Key="BrushDesktopOnboardingPanel"
+                        StartPoint="50%,0%"
+                        EndPoint="50%,100%">
+                        <GradientStop Color="#669FA9D9" Offset="0" />
+                        <GradientStop Color="#BFC8D0F3" Offset="0.24" />
+                        <GradientStop Color="#D9D7DDF8" Offset="0.58" />
+                        <GradientStop Color="#EBE8E9FF" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BrushDesktopOnboardingForeground" Color="#1C2944" />
+                    <SolidColorBrush x:Key="BrushDesktopOnboardingAccentText" Color="#315F8E" />
+                    <SolidColorBrush x:Key="BrushBiometricLockScreenOverlay" Color="#66FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDanger" Color="#B42318" />
+                    <SolidColorBrush x:Key="BrushDangerHover" Color="#A52016" />
+                    <SolidColorBrush x:Key="BrushDangerPressed" Color="#8F1C13" />
+                    <SolidColorBrush x:Key="BrushOnDanger" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushWarning" Color="#8A4B00" />
+                    <SolidColorBrush x:Key="BrushWarningHover" Color="#9D5800" />
+                    <SolidColorBrush x:Key="BrushWarningPressed" Color="#6C3800" />
+                    <SolidColorBrush x:Key="BrushOnWarning" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushQrInstruction" Color="#282828" />
+                    <SolidColorBrush x:Key="BrushSuccess" Color="#137333" />
+                    <SolidColorBrush x:Key="BrushCopyConfirmation" Color="#137333" />
+                    <SolidColorBrush x:Key="BrushFavoriteStarFill" Color="#168AE0" />
+                    <SolidColorBrush x:Key="BrushFavoriteStarOutline" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonInteractiveBackground" Color="#EAF2F9" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonPressedBackground" Color="#CFDFEC" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonInteractiveBorder" Color="#D7E1EB" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonFocusBorder" Color="#0B6FB8" />
+                    <SolidColorBrush x:Key="BrushFocus" Color="#0B6FB8" />
+                    <SolidColorBrush x:Key="BrushQrBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushQrForeground" Color="#1A2E4E" />
+                    <SolidColorBrush x:Key="BrushBrandTileForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushCustomBrandTileBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushCustomBrandTileForeground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushOverlayLight" Color="#66000000" />
+                    <SolidColorBrush x:Key="BrushOverlayStrong" Color="#99000000" />
+                    <SolidColorBrush x:Key="BrushOverlayForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushOnboardingCaptionBackground" Color="#F2E9EEFF" />
+                    <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#172033" />
+                    <SolidColorBrush x:Key="BrushDialogSurface" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDialogBorder" Color="#A9C3DE" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#70879D" />
+                    <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#0B5A91" />
+                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#F2F3F5" />
+                    <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#172033" />
+                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#CAD2DE" />
+                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#E3E8EF" />
+                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#D4DDE8" />
+                    <SolidColorBrush x:Key="BrushRecentAccountHighlight" Color="#FABD62" />
+                    <SolidColorBrush x:Key="BrushToastBackground" Color="#F7F8FC" />
+                    <SolidColorBrush x:Key="BrushToastForeground" Color="#172033" />
+                    <SolidColorBrush x:Key="BrushToastHeaderForeground" Color="#526174" />
+                    <SolidColorBrush x:Key="BrushToastBorder" Color="#D7E1EB" />
+                    <BoxShadows x:Key="ElevationCard">0 2 8 0 #1A000000</BoxShadows>
+                    <BoxShadows x:Key="ElevationToast">0 10 30 0 #38000000</BoxShadows>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <LinearGradientBrush x:Key="BrushButtonPrimary" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#655FD0" />
+                        <GradientStop Offset="1" Color="#544BCC" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="BrushButtonPrimaryHover" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#6C62D5" />
+                        <GradientStop Offset="1" Color="#6456D7" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="BrushButtonPrimaryPressed" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#5143B4" />
+                        <GradientStop Offset="1" Color="#392BA0" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BrushButtonPrimaryBorder" Color="#8279E9" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryHoverBorder" Color="#A9A1FF" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryPressedBorder" Color="#6555CB" />
+                    <SolidColorBrush x:Key="BrushButtonHover" Color="#273055" />
+                    <SolidColorBrush x:Key="BrushButtonPressed" Color="#181C3C" />
+                    <LinearGradientBrush
+                        x:Key="BrushDesktopOnboardingPanel"
+                        StartPoint="50%,0%"
+                        EndPoint="50%,100%">
+                        <GradientStop Color="#73101A35" Offset="0" />
+                        <GradientStop Color="#C2182549" Offset="0.28" />
+                        <GradientStop Color="#ED202A52" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BrushDesktopOnboardingForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDesktopOnboardingAccentText" Color="#63D4FF" />
+                    <SolidColorBrush x:Key="BrushWindowBackground" Color="#0C1C33" />
+                    <SolidColorBrush x:Key="BrushSurface" Color="#10213F" />
+                    <SolidColorBrush x:Key="BrushBiometricCardBackground" Color="#D610213F" />
+                    <SolidColorBrush x:Key="BrushAccountItemBackground" Color="#10213F" />
+                    <SolidColorBrush x:Key="BrushDesktopAccountItemBackground" Color="#111F3A" />
+                    <SolidColorBrush x:Key="BrushAccountItemBorder" Color="#29446F" />
+                    <SolidColorBrush x:Key="BrushAccountItemHover" Color="#1C3763" />
+                    <SolidColorBrush x:Key="BrushAccountItemSelectedBackground" Color="#1A2E4E" />
+                    <SolidColorBrush x:Key="BrushAccountName" Color="#CBDAF3" />
+                    <SolidColorBrush x:Key="BrushDisabledIcon" Color="#A7B0BE" />
+                    <SolidColorBrush x:Key="BrushCountdownIndicator" Color="#00B8F0" />
+                    <SolidColorBrush x:Key="BrushCountdownTrack" Color="#3B557C" />
+                    <SolidColorBrush x:Key="BrushCountdownExpiring" Color="#F6A300" />
+                    <SolidColorBrush x:Key="BrushSurfaceAlternate" Color="#1A2E4E" />
+                    <SolidColorBrush x:Key="BrushStoragePathBackground" Color="#1A2E4E" />
+                    <SolidColorBrush x:Key="BrushSurfaceHover" Color="#243C63" />
+                    <SolidColorBrush x:Key="BrushSurfacePressed" Color="#152744" />
+                    <SolidColorBrush x:Key="BrushTextPrimary" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushTextSecondary" Color="#CBDAF3" />
+                    <SolidColorBrush x:Key="BrushTextBrand" Color="#AA3ADA" />
+                    <SolidColorBrush x:Key="BrushTextSelection" Color="#97B0DF" />
+                    <SolidColorBrush x:Key="BrushToolbarSearchIcon" Color="#5AA9E6" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderBackground" Color="#0E192D" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderForeground" Color="#F7F9FF" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderIcon" Color="#4EA1FF" />
+                    <SolidColorBrush x:Key="BrushFaqContentBackground" Color="#12203A" />
+                    <SolidColorBrush x:Key="BrushTextHighlight" Color="#87CE3E" />
+                    <SolidColorBrush x:Key="BrushBorder" Color="#1D3366" />
+                    <SolidColorBrush x:Key="BrushControlBorder" Color="#2F5E9E" />
+                    <SolidColorBrush x:Key="BrushControlBorderHover" Color="#4C78B8" />
+                    <SolidColorBrush x:Key="BrushAccent" Color="#7D7FF4" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#63D4FF" />
+                    <SolidColorBrush x:Key="BrushImportExistingChange" Color="#392834" />
+                    <SolidColorBrush x:Key="BrushImportIncomingChange" Color="#17382D" />
+                    <SolidColorBrush x:Key="BrushImportWarningBackground" Color="#392B1B" />
+                    <SolidColorBrush x:Key="BrushAccentHover" Color="#9193FF" />
+                    <SolidColorBrush x:Key="BrushAccentPressed" Color="#6A6CDF" />
+                    <SolidColorBrush x:Key="BrushOnAccent" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonBackground" Color="#07162F" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonPressed" Color="#061127" />
+                    <SolidColorBrush x:Key="BrushBiometricIconSurface" Color="#081B3A" />
+                    <SolidColorBrush x:Key="BrushBiometricIconPrimary" Color="#48DAFF" />
+                    <SolidColorBrush x:Key="BrushBiometricIconSecondary" Color="#8587FF" />
+                    <SolidColorBrush x:Key="BrushBiometricIconHalo" Color="#6629D8FF" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonBorder" Color="#2DD9FF" />
+                    <ImageBrush
+                        x:Key="BrushBiometricLockScreenArtwork"
+                        Opacity="0.72"
+                        Source="avares://TOTP.UI.Avalonia.Shared/Assets/Biometric/lock-screen-dark.png"
+                        Stretch="UniformToFill" />
+                    <Bitmap x:Key="OnboardingAddAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/add-account.png</Bitmap>
+                    <Bitmap x:Key="OnboardingMoveAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png</Bitmap>
+                    <Bitmap x:Key="OnboardingOrganizeAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts.png</Bitmap>
+                    <Bitmap x:Key="OnboardingIconPackArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/icon-pack.png</Bitmap>
+                    <Bitmap x:Key="OnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingAddAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-add-account-dark.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingMoveAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-dark.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingOrganizeAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-organize-accounts-dark.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingIconPackArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-icon-pack-dark.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-dark.png</Bitmap>
+                    <SolidColorBrush x:Key="BrushBiometricLockScreenOverlay" Color="#59071C33" />
+                    <SolidColorBrush x:Key="BrushDanger" Color="#EF5350" />
+                    <SolidColorBrush x:Key="BrushDangerHover" Color="#E44C49" />
+                    <SolidColorBrush x:Key="BrushDangerPressed" Color="#D84340" />
+                    <SolidColorBrush x:Key="BrushOnDanger" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushWarning" Color="#FFD166" />
+                    <SolidColorBrush x:Key="BrushWarningHover" Color="#FFE29A" />
+                    <SolidColorBrush x:Key="BrushWarningPressed" Color="#E9B849" />
+                    <SolidColorBrush x:Key="BrushOnWarning" Color="#15100A" />
+                    <SolidColorBrush x:Key="BrushQrInstruction" Color="#F4CA16" />
+                    <SolidColorBrush x:Key="BrushSuccess" Color="#87CE3E" />
+                    <SolidColorBrush x:Key="BrushCopyConfirmation" Color="#B7FF4A" />
+                    <SolidColorBrush x:Key="BrushFavoriteStarFill" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushFavoriteStarOutline" Color="#FFD166" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonInteractiveBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonPressedBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonInteractiveBorder" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonFocusBorder" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushFocus" Color="#9899FF" />
+                    <SolidColorBrush x:Key="BrushQrBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushQrForeground" Color="#1A2E4E" />
+                    <SolidColorBrush x:Key="BrushBrandTileForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushCustomBrandTileBackground" Color="#334155" />
+                    <SolidColorBrush x:Key="BrushCustomBrandTileForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushOverlayLight" Color="#66000000" />
+                    <SolidColorBrush x:Key="BrushOverlayStrong" Color="#99000000" />
+                    <SolidColorBrush x:Key="BrushOverlayForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushOnboardingCaptionBackground" Color="#D90C1C33" />
+                    <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDialogSurface" Color="#192B52" />
+                    <SolidColorBrush x:Key="BrushDialogBorder" Color="#4D6C9A" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#4C78B8" />
+                    <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#10243C" />
+                    <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#304B6D" />
+                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#213A57" />
+                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#2B4767" />
+                    <SolidColorBrush x:Key="BrushRecentAccountHighlight" Color="#FFD166" />
+                    <SolidColorBrush x:Key="BrushToastBackground" Color="#243C63" />
+                    <SolidColorBrush x:Key="BrushToastForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushToastHeaderForeground" Color="#E2EAFE" />
+                    <SolidColorBrush x:Key="BrushToastBorder" Color="#7D7FF4" />
+                    <BoxShadows x:Key="ElevationCard">0 2 8 0 #40000000</BoxShadows>
+                    <BoxShadows x:Key="ElevationToast">0 12 34 0 #C0000000</BoxShadows>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="{x:Static styles:AvaloniaThemeVariants.HighContrast}">
+                    <SolidColorBrush x:Key="BrushButtonPrimary" Color="Yellow" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryHover" Color="White" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryPressed" Color="Yellow" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryBorder" Color="Yellow" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryHoverBorder" Color="Cyan" />
+                    <SolidColorBrush x:Key="BrushButtonPrimaryPressedBorder" Color="Cyan" />
+                    <SolidColorBrush x:Key="BrushButtonHover" Color="#1C1C1C" />
+                    <SolidColorBrush x:Key="BrushButtonPressed" Color="#333333" />
+                    <LinearGradientBrush
+                        x:Key="BrushDesktopOnboardingPanel"
+                        StartPoint="50%,0%"
+                        EndPoint="50%,100%">
+                        <GradientStop Color="#99000000" Offset="0" />
+                        <GradientStop Color="#E6000000" Offset="0.28" />
+                        <GradientStop Color="#F2000000" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="BrushDesktopOnboardingForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDesktopOnboardingAccentText" Color="#00FFFF" />
+                    <SolidColorBrush x:Key="BrushWindowBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushSurface" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushBiometricCardBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushAccountItemBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushDesktopAccountItemBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushAccountItemBorder" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushAccountItemHover" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushAccountItemSelectedBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushAccountName" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDisabledIcon" Color="#BFC3C9" />
+                    <SolidColorBrush x:Key="BrushCountdownIndicator" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushCountdownTrack" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushCountdownExpiring" Color="#F44336" />
+                    <SolidColorBrush x:Key="BrushSurfaceAlternate" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushStoragePathBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushSurfaceHover" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushSurfacePressed" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushTextPrimary" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushTextSecondary" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushTextBrand" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushTextSelection" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushToolbarSearchIcon" Color="#00FFFF" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderForeground" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushFaqHeaderIcon" Color="#00FFFF" />
+                    <SolidColorBrush x:Key="BrushFaqContentBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushTextHighlight" Color="#00FF00" />
+                    <SolidColorBrush x:Key="BrushBorder" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushControlBorder" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushControlBorderHover" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushAccent" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushImportExistingChange" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushImportIncomingChange" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushImportWarningBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushAccentHover" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushAccentPressed" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushOnAccent" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonBackground" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonPressed" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushBiometricIconSurface" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushBiometricIconPrimary" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushBiometricIconSecondary" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushBiometricIconHalo" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushBiometricButtonBorder" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushBiometricLockScreenArtwork" Color="#000000" />
+                    <Bitmap x:Key="OnboardingAddAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/add-account.png</Bitmap>
+                    <Bitmap x:Key="OnboardingMoveAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/move-accounts.png</Bitmap>
+                    <Bitmap x:Key="OnboardingOrganizeAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/organize-accounts.png</Bitmap>
+                    <Bitmap x:Key="OnboardingIconPackArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/icon-pack.png</Bitmap>
+                    <Bitmap x:Key="OnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/quick-unlock.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingAddAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-add-account-dark.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingMoveAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-move-accounts-dark.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingOrganizeAccountsArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-organize-accounts-dark.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingIconPackArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-icon-pack-dark.png</Bitmap>
+                    <Bitmap x:Key="MobileOnboardingQuickUnlockArtwork">avares://TOTP.UI.Avalonia.Shared/Assets/Onboarding/mobile-quick-unlock-dark.png</Bitmap>
+                    <SolidColorBrush x:Key="BrushBiometricLockScreenOverlay" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushDanger" Color="#FF8080" />
+                    <SolidColorBrush x:Key="BrushDangerHover" Color="#FFA8A8" />
+                    <SolidColorBrush x:Key="BrushDangerPressed" Color="#FF8080" />
+                    <SolidColorBrush x:Key="BrushOnDanger" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushWarning" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushWarningHover" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushWarningPressed" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushOnWarning" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushQrInstruction" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushSuccess" Color="#00FF00" />
+                    <SolidColorBrush x:Key="BrushCopyConfirmation" Color="#00FF00" />
+                    <SolidColorBrush x:Key="BrushFavoriteStarFill" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushFavoriteStarOutline" Color="Transparent" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonInteractiveBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonPressedBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonInteractiveBorder" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushFavoriteButtonFocusBorder" Color="#00FFFF" />
+                    <SolidColorBrush x:Key="BrushFocus" Color="#00FFFF" />
+                    <SolidColorBrush x:Key="BrushQrBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushQrForeground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushBrandTileForeground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushCustomBrandTileBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushCustomBrandTileForeground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushOverlayLight" Color="#CC000000" />
+                    <SolidColorBrush x:Key="BrushOverlayStrong" Color="#EE000000" />
+                    <SolidColorBrush x:Key="BrushOverlayForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushOnboardingCaptionBackground" Color="#FF000000" />
+                    <SolidColorBrush x:Key="BrushOnboardingCaptionForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDialogSurface" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushDialogBorder" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushDialogBorderStrong" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushAccountItemTokenHover" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushTitleBarBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushTitleBarForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushTitleBarBorder" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushTitleBarHover" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushTitleBarPressed" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushRecentAccountHighlight" Color="#FFFF00" />
+                    <SolidColorBrush x:Key="BrushToastBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="BrushToastForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushToastHeaderForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BrushToastBorder" Color="#FFFFFF" />
+                    <BoxShadows x:Key="ElevationCard">0 0 0 0 #00000000</BoxShadows>
+                    <BoxShadows x:Key="ElevationToast">0 0 0 0 #00000000</BoxShadows>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <LinearGradientBrush
+                x:Key="BrushMobileOnboardingPanel"
+                StartPoint="50%,0%"
+                EndPoint="50%,100%">
+                <GradientStop Color="#4D08142F" Offset="0" />
+                <GradientStop Color="#800B1734" Offset="0.22" />
+                <GradientStop Color="#A60B1734" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="BrushMobileOnboardingForeground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="BrushMobileOnboardingAccentText" Color="#9BE7FF" />
+            <x:Double x:Key="Space1">4</x:Double>
+            <x:Double x:Key="Space2">8</x:Double>
+            <x:Double x:Key="Space3">12</x:Double>
+            <x:Double x:Key="Space4">16</x:Double>
+            <x:Double x:Key="Space6">24</x:Double>
+            <x:Double x:Key="Space8">32</x:Double>
+            <x:Double x:Key="FontSizeBody">12</x:Double>
+            <x:Double x:Key="FontSizeHeading">16</x:Double>
+            <x:Double x:Key="FontSizeTitle">19</x:Double>
+            <x:Double x:Key="ControlMinimumHeight">30</x:Double>
+            <x:Double x:Key="ControlDisabledOpacity">0.55</x:Double>
+            <x:Double x:Key="MotionFastMilliseconds">120</x:Double>
+            <x:Double x:Key="MotionStandardMilliseconds">200</x:Double>
+            <CornerRadius x:Key="DesktopWindowCornerRadius">6</CornerRadius>
+            <Thickness x:Key="DesktopWindowBorderThickness">1</Thickness>
+            <Thickness x:Key="DesktopDialogBorderThickness">2</Thickness>
+            <CornerRadius x:Key="RadiusSmall">4</CornerRadius>
+            <CornerRadius x:Key="RadiusMedium">6</CornerRadius>
+            <CornerRadius x:Key="RadiusLarge">8</CornerRadius>
+            <Thickness x:Key="PagePadding">10</Thickness>
+            <Thickness x:Key="ControlPadding">10,5</Thickness>
+            <Thickness x:Key="ControlFocusBorderThickness">2</Thickness>
+            <Thickness x:Key="CardPadding">10</Thickness>
+        </ResourceDictionary>
+    </Styles.Resources>
+    <StyleInclude Source="ButtonStyles.axaml" />
+
+    <Style Selector="Border.account-status-badge">
+        <Setter Property="Background" Value="{DynamicResource BrushSuccess}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.account-status-badge > Path">
+        <Setter Property="Data" Value="M0,6 L2,4 L6,8 L14,0 L16,2 L6,12 Z" />
+        <Setter Property="Fill" Value="{DynamicResource BrushOnAccent}" />
+        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="UseLayoutRounding" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.import-review-status.unresolved">
+        <Setter Property="Background" Value="{DynamicResource BrushImportWarningBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushWarning}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="TextBlock.import-review-status-text">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+    <Style Selector="Border.import-review-status.unresolved TextBlock.import-review-status-text">
+        <Setter Property="Foreground" Value="{DynamicResource BrushWarning}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource BrushWindowBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+        <Setter Property="Win32Properties.WindowCornerPreference" Value="Round" />
+    </Style>
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+        <Setter Property="Padding" Value="{DynamicResource CardPadding}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ElevationCard}" />
+    </Style>
+    <Style Selector="Border.toolbar">
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="5,4" />
+    </Style>
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.unlock-card">
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="Border.flyout">
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.flyout.open">
+        <Style.Animations>
+            <Animation
+                Duration="0:0:0.18"
+                FillMode="Forward"
+                PlaybackBehavior="OnlyIfVisible">
+                <KeyFrame Cue="0%">
+                    <Setter Property="TranslateTransform.X" Value="380" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.secondary">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+    <Style Selector="TextBlock.field-label">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.app-title">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.page-title">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.section-title">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.inline-message">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.countdown">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+    <Style Selector="Border.account-row-container">
+        <Setter Property="Margin" Value="4,3" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="Background" Value="{DynamicResource BrushAccountItemBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccountItemBorder}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <StyleInclude Source="ControlStyles.axaml" />
+    <Style Selector="Border.group-card">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.group-card.selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="Border.account-row-container.recently-added">
+        <Style.Animations>
+            <Animation
+                Duration="0:0:1"
+                FillMode="None"
+                PlaybackBehavior="OnlyIfVisible">
+                <KeyFrame Cue="0%">
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </KeyFrame>
+                <KeyFrame Cue="12.5%">
+                    <Setter Property="BorderBrush" Value="{DynamicResource BrushRecentAccountHighlight}" />
+                </KeyFrame>
+                <KeyFrame Cue="25%">
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </KeyFrame>
+                <KeyFrame Cue="37.5%">
+                    <Setter Property="BorderBrush" Value="{DynamicResource BrushRecentAccountHighlight}" />
+                </KeyFrame>
+                <KeyFrame Cue="50%">
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </KeyFrame>
+                <KeyFrame Cue="62.5%">
+                    <Setter Property="BorderBrush" Value="{DynamicResource BrushRecentAccountHighlight}" />
+                </KeyFrame>
+                <KeyFrame Cue="75%">
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </KeyFrame>
+                <KeyFrame Cue="87.5%">
+                    <Setter Property="BorderBrush" Value="{DynamicResource BrushRecentAccountHighlight}" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Control).onboarding-slide">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Control).onboarding-slide.current">
+        <Setter Property="IsVisible" Value="True" />
+        <Style.Animations>
+            <Animation Duration="0:0:0.22">
+                <Animation.Easing><QuadraticEaseOut /></Animation.Easing>
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="controls|BusyOverlay">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid>
+                    <ContentPresenter
+                        Name="PART_Content"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    <Border
+                        automation:AutomationProperties.LiveSetting="Polite"
+                        automation:AutomationProperties.Name="{TemplateBinding BusyMessage}"
+                        Background="{DynamicResource BrushSurface}"
+                        IsVisible="{TemplateBinding IsBusy}"
+                        Opacity="0.96">
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="12">
+                            <ProgressBar
+                                Width="180"
+                                IsIndeterminate="{TemplateBinding IsBusy}" />
+                            <TextBlock
+                                Classes="secondary"
+                                Text="{TemplateBinding BusyMessage}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:busy /template/ ContentPresenter#PART_Content">
+            <Setter Property="IsEnabled" Value="False" />
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </Style>
+    <Style Selector="controls|ValidationMessage">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <TextBlock
+                    Name="PART_Message"
+                    automation:AutomationProperties.LiveSetting="Assertive"
+                    Text="{TemplateBinding Text}"
+                    TextAlignment="{TemplateBinding TextAlignment}"
+                    TextWrapping="Wrap" />
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|ValidationMessage:information /template/ TextBlock#PART_Message">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    </Style>
+    <Style Selector="controls|ValidationMessage:warning /template/ TextBlock#PART_Message">
+        <Setter Property="Foreground" Value="{DynamicResource BrushWarning}" />
+    </Style>
+    <Style Selector="controls|ValidationMessage:error /template/ TextBlock#PART_Message">
+        <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
+    </Style>
+    <Style Selector="controls|RevealableSecretInput">
+        <Setter Property="MinHeight" Value="{DynamicResource ControlMinimumHeight}" />
+        <Setter Property="RevealButtonAccessibleName" Value="{DynamicResource RevealSecretAutomation}" />
+        <Setter Property="RevealButtonHelpText" Value="{DynamicResource RevealSecretHelp}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid>
+                    <controls:ProtectedTextBox
+                        Name="PART_Input"
+                        automation:AutomationProperties.HelpText="{TemplateBinding HelpText}"
+                        automation:AutomationProperties.IsRequiredForForm="{TemplateBinding IsRequired}"
+                        automation:AutomationProperties.Name="{TemplateBinding AccessibleName}"
+                        PasswordChar="●"
+                        PlaceholderText="{TemplateBinding PlaceholderText}"
+                        Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                    <Button
+                        Name="PART_RevealButton"
+                        automation:AutomationProperties.HelpText="{TemplateBinding RevealButtonHelpText}"
+                        automation:AutomationProperties.Name="{TemplateBinding RevealButtonAccessibleName}"
+                        Width="44"
+                        MinWidth="44"
+                        Padding="0"
+                        HorizontalAlignment="Right"
+                        HorizontalContentAlignment="Center"
+                        VerticalAlignment="Stretch"
+                        VerticalContentAlignment="Center"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ToolTip.Tip="{TemplateBinding RevealButtonAccessibleName}">
+                        <Button.Template>
+                            <ControlTemplate>
+                                <Border
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}">
+                                    <ContentPresenter
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Content="{TemplateBinding Content}"
+                                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <controls:SymbolIcon
+                            Name="PART_RevealIcon"
+                            Foreground="{DynamicResource BrushTextSecondary}"
+                            HorizontalAlignment="Center"
+                            IconSize="18"
+                            Kind="Reveal"
+                            VerticalAlignment="Center">
+                            <controls:SymbolIcon.RenderTransform>
+                                <TranslateTransform Y="3" />
+                            </controls:SymbolIcon.RenderTransform>
+                        </controls:SymbolIcon>
+                    </Button>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|RevealableSecretInput /template/ TextBox#PART_Input">
+        <Setter Property="Padding" Value="12,6,48,6" />
+    </Style>
+    <Style Selector="controls|RevealableSecretInput /template/ TextBox#PART_Input:focus-visible">
+        <Setter Property="Padding" Value="11,5,47,5" />
+    </Style>
+    <Style Selector="controls|RevealableSecretInput:revealed /template/ controls|SymbolIcon#PART_RevealIcon">
+        <Setter Property="Kind" Value="Conceal" />
+    </Style>
+    <Style Selector="controls|SearchableComboBox">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="PopupWidth" Value="320" />
+        <Setter Property="PopupMaxHeight" Value="300" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid HorizontalAlignment="Stretch">
+                    <Button
+                        Name="PART_DropDownButton"
+                        MinHeight="{TemplateBinding MinHeight}"
+                        Padding="12,8"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        Background="{DynamicResource BrushSurface}"
+                        BorderBrush="{DynamicResource BrushControlBorder}"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <ContentPresenter
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding SelectedItem}"
+                                ContentTemplate="{TemplateBinding ItemTemplate}" />
+                            <Path
+                                Grid.Column="1"
+                                Width="12"
+                                Height="7"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Data="M1,1 L6,6 L11,1"
+                                Stroke="{DynamicResource BrushTextPrimary}"
+                                StrokeThickness="1.5" />
+                        </Grid>
+                    </Button>
+                    <Popup
+                        Name="PART_Popup"
+                        IsLightDismissEnabled="True"
+                        Placement="BottomEdgeAlignedLeft"
+                        PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+                        <Border
+                            Width="{Binding EffectivePopupWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                            Padding="8"
+                            Background="{DynamicResource BrushSurface}"
+                            BorderBrush="{DynamicResource BrushControlBorder}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            BoxShadow="0 4 14 0 #40000000">
+                            <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                                <Grid>
+                                    <TextBox
+                                        Name="PART_SearchBox"
+                                        Padding="10,7,40,7"
+                                        automation:AutomationProperties.Name="{TemplateBinding SearchPlaceholder}"
+                                        PlaceholderText="{TemplateBinding SearchPlaceholder}"
+                                        Text="{Binding SearchText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                    <Button
+                                        Name="PART_ClearSearch"
+                                        Width="36"
+                                        Height="36"
+                                        MinWidth="36"
+                                        MinHeight="36"
+                                        Padding="0"
+                                        HorizontalAlignment="Right"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        automation:AutomationProperties.Name="{TemplateBinding ClearSearchText}"
+                                        Background="Transparent"
+                                        BorderBrush="Transparent"
+                                        BorderThickness="0"
+                                        Content="×"
+                                        FontSize="18"
+                                        ToolTip.Tip="{TemplateBinding ClearSearchText}" />
+                                </Grid>
+                                <ListBox
+                                    Name="PART_ItemsList"
+                                    Grid.Row="1"
+                                    MaxHeight="{TemplateBinding PopupMaxHeight}"
+                                    ItemsSource="{Binding FilteredItems, RelativeSource={RelativeSource TemplatedParent}}"
+                                    ItemTemplate="{TemplateBinding ItemTemplate}"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                            </Grid>
+                        </Border>
+                    </Popup>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|SearchableComboBox /template/ Button#PART_DropDownButton:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorderHover}" />
+    </Style>
+    <Style Selector="controls|SearchableComboBox /template/ Button#PART_ClearSearch:pointerover">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="controls|SearchableComboBox /template/ Button#PART_ClearSearch:pressed">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="controls|AccountRow">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel
+                    automation:AutomationProperties.Name="{TemplateBinding AccessibleName}"
+                    VerticalAlignment="Center"
+                    Spacing="1">
+                    <TextBlock
+                        FontWeight="SemiBold"
+                        Text="{TemplateBinding PrimaryText}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        FontSize="11"
+                        Foreground="{DynamicResource BrushAccountName}"
+                        IsVisible="{TemplateBinding HasSecondaryText}"
+                        Text="{TemplateBinding SecondaryText}"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|BrandTile">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="PART_Tile"
+                    Width="40"
+                    Height="40"
+                    Background="{TemplateBinding EffectiveTileBackground}"
+                    CornerRadius="8">
+                    <Grid>
+                        <Border
+                            Name="PART_CustomIconBackground"
+                            Background="{DynamicResource BrushCustomBrandTileBackground}"
+                            CornerRadius="8"
+                            IsVisible="False" />
+                        <Grid Margin="8">
+                            <TextBlock
+                                Name="PART_Initials"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource BrushBrandTileForeground}"
+                                Text="{TemplateBinding Initials}" />
+                            <Viewbox Stretch="Uniform">
+                                <Path
+                                    Name="PART_IconPath"
+                                    Width="24"
+                                    Height="24"
+                                    Data="{TemplateBinding IconData}"
+                                    Fill="{DynamicResource BrushBrandTileForeground}"
+                                    RenderTransform="{TemplateBinding IconTransform}"
+                                    RenderTransformOrigin="0%,0%"
+                                    Stretch="Uniform" />
+                            </Viewbox>
+                            <Image
+                                Width="24"
+                                Height="24"
+                                Source="{TemplateBinding IconImage}"
+                                Stretch="Uniform" />
+                        </Grid>
+                        <Image
+                            Name="PART_RuntimeImage"
+                            Width="24"
+                            Height="24"
+                            Source="{TemplateBinding RuntimeImage}"
+                            Stretch="Uniform" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|BrandTile:has-icon /template/ TextBlock#PART_Initials">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="controls|BrandTile:custom-icon /template/ Border#PART_CustomIconBackground">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="controls|BrandTile:custom-icon /template/ Path#PART_IconPath">
+        <Setter Property="Fill" Value="{DynamicResource BrushCustomBrandTileForeground}" />
+    </Style>
+    <Style Selector="controls|BrandTile:themed-runtime /template/ Image#PART_RuntimeImage">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+    </Style>
+    <Style Selector="controls|NotificationBanner">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="PART_Banner"
+                    automation:AutomationProperties.LiveSetting="{TemplateBinding LiveSetting}"
+                    automation:AutomationProperties.Name="{TemplateBinding Text}"
+                    Background="{DynamicResource BrushSurfaceAlternate}"
+                    BorderThickness="4,0,0,0"
+                    CornerRadius="{DynamicResource RadiusSmall}"
+                    Padding="12,8">
+                    <StackPanel Spacing="3">
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            IsVisible="{TemplateBinding HasTitle}"
+                            Text="{TemplateBinding Title}"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Text="{TemplateBinding Text}"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|NotificationBanner.toast">
+        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="MaxWidth" Value="400" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="PART_Banner"
+                    automation:AutomationProperties.LiveSetting="{TemplateBinding LiveSetting}"
+                    automation:AutomationProperties.Name="{TemplateBinding Text}"
+                    Background="{DynamicResource BrushToastBackground}"
+                    BorderBrush="{DynamicResource BrushToastBorder}"
+                    BorderThickness="1"
+                    CornerRadius="9"
+                    Padding="10,8,12,8">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                        <controls:SymbolIcon
+                            Name="PART_SeverityIcon"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource BrushAccent}"
+                            IconSize="16"
+                            Kind="Information" />
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            FontWeight="Normal"
+                            Foreground="{DynamicResource BrushToastForeground}"
+                            Text="{TemplateBinding Text}"
+                            TextAlignment="Left"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Border.dialog-message-card">
+        <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Border.dialog-message-card TextBlock">
+        <Setter Property="Width" Value="420" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="controls|NotificationBanner:information /template/ Border#PART_Banner">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="controls|NotificationBanner:success /template/ Border#PART_Banner">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushSuccess}" />
+    </Style>
+    <Style Selector="controls|NotificationBanner:warning /template/ Border#PART_Banner">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushWarning}" />
+    </Style>
+    <Style Selector="controls|NotificationBanner:error /template/ Border#PART_Banner">
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushDanger}" />
+    </Style>
+    <Style Selector="controls|NotificationBanner:information /template/ controls|SymbolIcon#PART_SeverityIcon">
+        <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="controls|NotificationBanner:success /template/ controls|SymbolIcon#PART_SeverityIcon">
+        <Setter Property="Foreground" Value="{DynamicResource BrushSuccess}" />
+    </Style>
+    <Style Selector="controls|NotificationBanner:warning /template/ controls|SymbolIcon#PART_SeverityIcon">
+        <Setter Property="Foreground" Value="{DynamicResource BrushWarning}" />
+    </Style>
+    <Style Selector="controls|NotificationBanner:error /template/ controls|SymbolIcon#PART_SeverityIcon">
+        <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
+    </Style>
+    <Style Selector="controls|SymbolIcon">
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Viewbox
+                    Width="{TemplateBinding IconSize}"
+                    Height="{TemplateBinding IconSize}"
+                    Stretch="Uniform">
+                    <Path
+                        Width="24"
+                        Height="24"
+                        Data="{Binding IconData, RelativeSource={RelativeSource TemplatedParent}}"
+                        Fill="{TemplateBinding Foreground}"
+                        Stretch="Uniform" />
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|SymbolIconLabel">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <controls:SymbolIcon
+                        IconSize="{TemplateBinding IconSize}"
+                        Kind="{TemplateBinding Kind}"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        MaxWidth="360"
+                        Text="{TemplateBinding Text}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|FingerprintIcon">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Viewbox
+                    Width="{TemplateBinding IconSize}"
+                    Height="{TemplateBinding IconSize}"
+                    Stretch="Uniform">
+                    <Grid Width="48" Height="48" ClipToBounds="True">
+                        <Ellipse
+                            x:Name="PART_FingerprintRipple"
+                            Width="46"
+                            Height="46"
+                            Opacity="0"
+                            Stroke="{DynamicResource BrushBiometricIconPrimary}"
+                            StrokeThickness="2"
+                            RenderTransformOrigin="50%,50%">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform ScaleX="0.72" ScaleY="0.72" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse
+                            Width="44"
+                            Height="44"
+                            Fill="{DynamicResource BrushBiometricIconSurface}"
+                            Stroke="{DynamicResource BrushBiometricIconHalo}"
+                            StrokeThickness="4" />
+                        <Ellipse
+                            Width="41"
+                            Height="41"
+                            Stroke="{DynamicResource BrushBiometricButtonBorder}"
+                            StrokeThickness="1.4" />
+                        <Image
+                            Width="36"
+                            Height="42"
+                            Source="avares://TOTP.UI.Avalonia.Shared/Assets/Biometric/fingerprint.png"
+                            Stretch="Fill" />
+                        <Grid
+                            x:Name="PART_FingerprintOrbit"
+                            Width="46"
+                            Height="46"
+                            Opacity="0"
+                            RenderTransformOrigin="50%,50%">
+                            <Grid.RenderTransform>
+                                <RotateTransform Angle="0" />
+                            </Grid.RenderTransform>
+                            <Ellipse
+                                Width="3"
+                                Height="3"
+                                Margin="0,1,0,0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Top"
+                                Fill="{DynamicResource BrushBiometricIconPrimary}" />
+                            <Ellipse
+                                Width="2.4"
+                                Height="2.4"
+                                Margin="0,0,2,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Fill="{DynamicResource BrushBiometricIconSecondary}" />
+                            <Ellipse
+                                Width="2.8"
+                                Height="2.8"
+                                Margin="0,0,0,1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom"
+                                Fill="{DynamicResource BrushBiometricIconPrimary}" />
+                            <Ellipse
+                                Width="2"
+                                Height="2"
+                                Margin="2,0,0,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Fill="{DynamicResource BrushBiometricIconSecondary}" />
+                            <Ellipse
+                                Width="2"
+                                Height="2"
+                                Margin="6,5,0,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Fill="{DynamicResource BrushBiometricIconPrimary}" />
+                            <Ellipse
+                                Width="2.6"
+                                Height="2.6"
+                                Margin="0,0,6,5"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Fill="{DynamicResource BrushBiometricIconSecondary}" />
+                        </Grid>
+                        <Border
+                            x:Name="PART_FingerprintScanLine"
+                            Width="34"
+                            Height="2"
+                            Background="{DynamicResource BrushBiometricIconPrimary}"
+                            CornerRadius="1"
+                            Opacity="0"
+                            RenderTransformOrigin="50%,50%">
+                            <Border.RenderTransform>
+                                <TranslateTransform Y="-16" />
+                            </Border.RenderTransform>
+                        </Border>
+                        <Image
+                            Width="12"
+                            Height="12"
+                            Source="avares://TOTP.UI.Avalonia.Shared/Assets/Biometric/otp-harbor-mark.png"
+                            Stretch="Uniform" />
+                    </Grid>
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Window.dialog">
+        <Setter Property="Width" Value="520" />
+        <Setter Property="MinWidth" Value="320" />
+        <Setter Property="MaxWidth" Value="560" />
+        <Setter Property="SizeToContent" Value="Height" />
+        <Setter Property="CanResize" Value="False" />
+        <Setter Property="ShowInTaskbar" Value="False" />
+        <Setter Property="WindowStartupLocation" Value="CenterOwner" />
+        <Setter Property="Background" Value="{DynamicResource BrushDialogSurface}" />
+        <Setter Property="WindowDecorations" Value="None" />
+    </Style>
+    <Style Selector="Window.desktop-frame">
+        <Setter Property="CornerRadius" Value="{DynamicResource DesktopWindowCornerRadius}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="WindowDecorations" Value="None" />
+        <Setter Property="TransparencyLevelHint" Value="Transparent" />
+        <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource BrushWindowBackground}" />
+        <Setter Property="Win32Properties.WindowCornerPreference" Value="DoNotRound" />
+    </Style>
+    <Style Selector="Window.desktop-frame.dialog">
+        <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource BrushDialogSurface}" />
+    </Style>
+    <Style Selector="Border.desktop-window-outline">
+        <Setter Property="Background" Value="{DynamicResource BrushWindowBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushControlBorder}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource DesktopWindowBorderThickness}" />
+    </Style>
+    <Style Selector="Border.desktop-dialog-outline">
+        <Setter Property="Background" Value="{DynamicResource BrushDialogSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushDialogBorder}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource DesktopDialogBorderThickness}" />
+    </Style>
+    <Style Selector="StackPanel.dialog-content">
+        <Setter Property="Margin" Value="28" />
+        <Setter Property="Spacing" Value="18" />
+    </Style>
+    <Style Selector="StackPanel.dialog-actions">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.dialog-actions Button">
+        <Setter Property="MinWidth" Value="112" />
+        <Setter Property="MaxWidth" Value="220" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.dialog-choice-actions Button">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="TextBlock.dialog-description">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="21" />
+    </Style>
+    <Style Selector="Grid.settings-page TextBlock.page-title">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.settings-page TextBlock.section-title">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+    <Style Selector="Grid.settings-page TextBlock.settings-label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Grid.settings-page TextBlock.settings-group-label">
+        <Setter Property="Margin" Value="0,8,0,3" />
+    </Style>
+    <Style Selector="Grid.settings-page TextBlock.secondary">
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+</Styles>

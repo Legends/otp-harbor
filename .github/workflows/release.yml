@@ -71,7 +71,17 @@ jobs:
           PREPARE_BRIDGE: ${{ inputs.prepare_bridge }}
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
-        run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
+        run: ./build/scripts/release/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
+      - name: Require matching desktop AppStream metadata in the release source
+        if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
+        env:
+          DESKTOP_TAG: ${{ steps.resolve.outputs.desktop_tag }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
+        run: |
+          if ! python build/scripts/release/release_appstream.py --plan release-plan.json; then
+            echo "::error::Run Start desktop release on master with scope=$RELEASE_SCOPE and desktop_version=${DESKTOP_TAG#v}. Merging its AppStream PR dispatches the release."
+            exit 1
+          fi
       - name: Reserve candidate versions in immutable workflow evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -121,7 +131,7 @@ jobs:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: |
           export PATH="$JAVA_HOME/bin:$PATH"
-          python scripts/release/android/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-recovery-diagnostic"
+          python platforms/android/distribution/fdroid/scripts/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-recovery-diagnostic"
           echo 'The retained public F-Droid index and APKs passed native signature/identity/hash verification. No signing or publication was performed.' >> "$GITHUB_STEP_SUMMARY"
 
   desktop:
@@ -168,7 +178,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name release-production -RequireApproval
+        run: ./build/scripts/release/Test-ReleaseEnvironment.ps1 -Name release-production -RequireApproval
       - run: echo 'Authorized preparation of the reviewed desktop signing bridge. Publication is disabled for this run.'
 
   desktop_metadata:
@@ -219,6 +229,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Release notes need commit history and tags, without historical file contents.
+          fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -236,7 +249,7 @@ jobs:
           if ($env:PREPARE_BRIDGE -ceq 'true') { $required += 'bridge_approval' } else { $optional += 'bridge_approval' }
           if ($env:RELEASE_SCOPE -ne 'mobile') { $required += @('desktop', 'desktop_metadata') } else { $optional += @('desktop', 'desktop_metadata') }
           if ($env:RELEASE_SCOPE -ne 'desktop' -and $env:RELEASE_MODE -ne 'validate') { $required += @('android', 'android_metadata') } else { $optional += @('android', 'android_metadata') }
-          ./scripts/release/shared/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional
+          ./build/scripts/validation/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.plan.outputs.artifact_name }}
@@ -267,7 +280,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GATE_RESULTS: ${{ toJSON(needs) }}
           ANDROID_SIGNING_CERTIFICATE_SHA256: ${{ needs.android.outputs.certificate_sha256 }}
-        run: ./scripts/release/shared/New-ReleaseCandidate.ps1 -NeedsJson $env:GATE_RESULTS
+        run: ./build/scripts/release/New-ReleaseCandidate.ps1 -NeedsJson $env:GATE_RESULTS
       - name: Attest the manifest which binds every candidate file hash
         if: inputs.mode != 'validate'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -286,7 +299,8 @@ jobs:
 
   publish_desktop:
     needs: [plan, candidate]
-    if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
+    # Optional skipped ancestors must not suppress a verified candidate's promotion.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge }}
     permissions:
       contents: write
       actions: read
@@ -303,7 +317,7 @@ jobs:
 
   publish_android:
     needs: [plan, candidate]
-    if: inputs.scope != 'desktop' && inputs.mode != 'validate' && !inputs.prepare_bridge
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.scope != 'desktop' && inputs.mode != 'validate' && !inputs.prepare_bridge }}
     permissions:
       contents: write
       actions: read
@@ -320,7 +334,7 @@ jobs:
 
   store:
     needs: [plan, candidate]
-    if: inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile' && !inputs.prepare_bridge
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.candidate.result == 'success' && inputs.store_action == 'submit' && inputs.mode != 'validate' && inputs.scope != 'mobile' && !inputs.prepare_bridge }}
     permissions:
       contents: read
       actions: read
@@ -380,3 +394,16 @@ jobs:
               summary.write('Store submission ID: ' + jobs['store'].get('outputs', {}).get('submission_id', 'unavailable') + '\n')
               summary.write('Website / project F-Droid: ' + ('refresh requested; external completion pending/unknown' if jobs['refresh']['result'] == 'success' else 'refresh not completed') + '\n')
               summary.write('\nWorkflow success is distinct from distribution success. Store upload/commit is not Store publication. Read retained store-state artifacts for the submission ID and certification status. README refresh explicitly dispatches website/F-Droid reconciliation; their external workflow completion is independently observable.\n\nRecover with release-recovery.yml using the original run, artifact ID and candidate SHA-256. Never rebuild an approved candidate or replace published assets.\n')
+              if jobs['candidate']['result'] == 'success' and plan.get('productionEligible') and not plan.get('prepareBridge'):
+                  expected = []
+                  if plan.get('desktopVersion'):
+                      expected.append('publish_desktop')
+                      if plan.get('storeAction') == 'submit':
+                          expected.append('store')
+                  if plan.get('androidVersion'):
+                      expected.append('publish_android')
+                  skipped = [job for job in expected if jobs[job]['result'] == 'skipped']
+                  if skipped:
+                      message = 'Required release jobs unexpectedly skipped: ' + ', '.join(skipped)
+                      summary.write(f'\n**{message}**\n')
+                      raise SystemExit(message)

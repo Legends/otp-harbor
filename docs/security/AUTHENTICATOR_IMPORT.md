@@ -113,9 +113,12 @@ vault or reset its master password. The import page directs encrypted OTP Harbor
 backups through the same Import accounts action and a password prompt.
 
 Files and QR imports both build a validated preview before mutation. When every
-entry is new and valid, with no existing matches, within-export duplicates or
-excluded entries, one short localized "Import now?" confirmation replaces the
-summary and full review screens. Missing metadata or inconsistent counts cannot
+entry is new and valid, one short localized "Import now?" confirmation replaces
+the summary and full review screens. A file with new accounts and exact repeats
+of earlier entries in the same file also uses a short confirmation. It shows
+the number to add and the number of repeated entries to skip. Matching an
+account already in the vault still follows the existing review rules. Missing
+metadata, excluded entries or inconsistent counts cannot
 take this shortcut. If every entry is an exact duplicate of an existing account,
 one localized acknowledgement says "Import contains only duplicates. Nothing to
 import!"; no summary/review, backup, mutation or accounts-changed event follows.
@@ -133,6 +136,14 @@ report counts; no supported subset is silently committed. Unreadable documents a
 the existing strict Aegis/2FAS/native format validators fail closed before account
 mutation. They cannot offer an account-level preview when decoding fails.
 
+Android can open the system image picker directly from Data & backup or scan with
+the camera. Selecting an image does not start the camera or request its permission.
+Both routes use the same local QR validation, review and commit flow.
+
+Desktop imports started from the account list refresh it when the vault commit
+succeeds. Imports from Settings refresh the list on return. Locking the desktop
+vault invalidates any in-flight list read so it cannot repopulate cleared rows.
+
 QR review uses the same presentation as file review, replacing the old formatted
 text confirmation and sequential conflict prompts. A secret-free adapter maps the
 QR service's existing decisions into the shared review model. Existing and earlier
@@ -149,9 +160,18 @@ category filters, search, a comparison table and bulk decisions; compact layouts
 use expandable cards. Actions stay outside the scrolling account list. Every
 changed account requires an explicit Replace, Keep both or Skip decision before
 import can proceed. Search and filtering do not discard decisions for hidden rows.
-Exact duplicates are skipped automatically and are not selectable for bulk actions.
-The select-visible checkbox is disabled when the current category/search contains
-no conflicts; the action dropdown requires selected conflict rows.
+Exact duplicates are skipped automatically. Apply to all appears only in Needs
+review and uses the total count of changed entries. Enabling it reveals the
+resolution options and an override hint. Choosing an option sets a decision for
+every conflict, including entries hidden by search. Individual overrides remain
+editable and survive changes to the category, search, or bulk toggle. Opening the
+controls only changes the presentation. A highlighted footer warning directs
+users to Needs review when conflicts block import. Expanded cards label the existing and imported
+algorithm, digits and period, highlight changed values and explain each choice.
+The comparison panels stack when space is limited. Import still requires an
+explicit confirmation after all conflicts are resolved. The review produces the existing
+per-entry decisions and uses the same authorization, recovery backup, and commit
+path for previously supported backup formats.
 Back, window close and Android system Back return without committing accounts.
 Android hosts a native RecyclerView for the scrolling review body, following the
 same NativeControlHost composition used by the account list. Its native summary,
