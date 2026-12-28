@@ -94,7 +94,15 @@ modules:
         cc $CPPFLAGS $CFLAGS platforms/linux/packaging/flatpak/camera-portal.c -o otp-harbor-camera
         $LDFLAGS $(pkg-config --cflags --libs gio-unix-2.0 gstreamer-app-1.0)
       - install -Dm755 otp-harbor-camera /app/libexec/otp-harbor-camera
-      - bash platforms/linux/packaging/flatpak/publish-desktop.sh
+      - >-
+        dotnet restore src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+        -p:RuntimeIdentifier=$OTP_HARBOR_RID -p:Configuration=Release -p:SelfContained=true
+        -p:NuGetAudit=false --source ./nuget-sources
+      - >-
+        dotnet publish src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj
+        -c Release -r $OTP_HARBOR_RID --self-contained true --no-restore
+        -p:OtpHarborFlatpak=true -o /app/lib/otp-harbor
+      - /app/lib/otp-harbor/TOTP.UI.Avalonia.Desktop --m3-native-probe
       - install -Dm755 platforms/linux/packaging/flatpak/otp-harbor.sh /app/bin/otp-harbor
       - install -Dm644 platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.desktop /app/share/applications/io.github.legends.otp-harbor.desktop
       - install -Dm644 platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml /app/share/metainfo/io.github.legends.otp-harbor.metainfo.xml
