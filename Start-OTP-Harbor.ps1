@@ -91,7 +91,7 @@ function Invoke-OtpHarborSourceLauncher {
         throw 'This launcher must be run from a Git clone of the official OTP Harbor repository.'
     }
 
-    $projectPath = Join-Path $repositoryRoot 'OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
+    $projectPath = Join-Path $repositoryRoot 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
     $solutionPath = Join-Path $repositoryRoot 'OtpHarbor.sln'
     $nugetConfigPath = Join-Path $repositoryRoot 'NuGet.config'
     foreach ($requiredPath in @($projectPath, $solutionPath, $nugetConfigPath)) {
@@ -213,7 +213,7 @@ function Invoke-OtpHarborSourceLauncher {
     }
 
     if ($plan -in @('UpdateBuildAndRun', 'BuildAndRun', 'Run')) {
-        . (Join-Path $repositoryRoot 'scripts/shared/Build.Common.ps1')
+        . (Join-Path $repositoryRoot 'build/scripts/common/Build.Common.ps1')
         $launcherBuildArguments = @(
             'build', $projectPath, '--configuration', $Configuration,
             '--no-restore', '--nologo', '--verbosity', 'minimal')

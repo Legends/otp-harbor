@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(OtpHarborTargetFramework)</TargetFramework>
+    <AssemblyName>TOTP.UI.Avalonia.Shared</AssemblyName>
+    <RootNamespace>TOTP.Avalonia.Shared</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\totp-sign-key.snk</AssemblyOriginatorKeyFile>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\OtpHarbor.Core.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Localization\OtpHarbor.Localization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\Biometric\*.png" />
+    <AvaloniaResource Include="Assets\flags\*.png" />
+    <AvaloniaResource Include="Assets\Onboarding\*.png" />
+  </ItemGroup>
+
+</Project>

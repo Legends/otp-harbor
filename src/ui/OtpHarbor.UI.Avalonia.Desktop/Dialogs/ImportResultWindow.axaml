@@ -1,0 +1,45 @@
+<Window x:Class="TOTP.Avalonia.Desktop.Dialogs.ImportResultWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:import="using:TOTP.Avalonia.Shared.Import"
+    xmlns:styles="using:TOTP.Avalonia.Shared.Styles"
+    x:DataType="import:ImportResultPresentation" Title="{Binding Title}"
+    Width="568" MaxWidth="568" MaxHeight="640" Classes="dialog desktop-frame" CornerRadius="20">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="ImportResultCard" Color="#F3F8FF" />
+                    <SolidColorBrush x:Key="ImportResultCardOutline" Color="#9EB4D2" />
+                    <SolidColorBrush x:Key="ImportResultSuccessCard" Color="#EAF8F0" />
+                    <SolidColorBrush x:Key="ImportResultGreen" Color="#168044" />
+                    <SolidColorBrush x:Key="ImportResultBlue" Color="#2168A0" />
+                    <SolidColorBrush x:Key="ImportResultViolet" Color="#6C52AB" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="ImportResultCard" Color="#1A293E" />
+                    <SolidColorBrush x:Key="ImportResultCardOutline" Color="#4A5E7C" />
+                    <SolidColorBrush x:Key="ImportResultSuccessCard" Color="#123A2B" />
+                    <SolidColorBrush x:Key="ImportResultGreen" Color="#55E67E" />
+                    <SolidColorBrush x:Key="ImportResultBlue" Color="#7AC8FF" />
+                    <SolidColorBrush x:Key="ImportResultViolet" Color="#AF9DFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="{x:Static styles:AvaloniaThemeVariants.HighContrast}">
+                    <SolidColorBrush x:Key="ImportResultCard" Color="Black" />
+                    <SolidColorBrush x:Key="ImportResultCardOutline" Color="White" />
+                    <SolidColorBrush x:Key="ImportResultSuccessCard" Color="Black" />
+                    <SolidColorBrush x:Key="ImportResultGreen" Color="Lime" />
+                    <SolidColorBrush x:Key="ImportResultBlue" Color="Cyan" />
+                    <SolidColorBrush x:Key="ImportResultViolet" Color="White" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Border x:Name="ResultFrame" Classes="desktop-dialog-outline">
+        <Grid x:Name="ResultSurface" Background="{DynamicResource BrushDialogSurface}"
+              Container.Name="ImportResultViewport" Container.Sizing="Width">
+            <controls:ImportResultPanel x:Name="ResultPanel" Classes="desktop" />
+        </Grid>
+    </Border>
+</Window>

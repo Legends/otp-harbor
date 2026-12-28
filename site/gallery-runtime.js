@@ -33,6 +33,7 @@
       const queue = [];
       const active = new Set();
       const buttons = [...section.querySelectorAll(options.buttons)];
+      const themeControl = section.querySelector('[data-gallery-theme-control]');
       const current = section.querySelector('.showcase-current') || section.appendChild(document.createElement('p'));
       current.className = 'showcase-current';
       current.setAttribute('role', 'status');
@@ -42,13 +43,16 @@
       retry.hidden = true;
       current.after(retry);
       let state = { platform: options.platform, theme: 'dark' };
-      let displayed = `${state.platform}/${state.theme}`;
+      const galleryKey = (platform, theme) => `${platform}/${platform === 'desktop' ? 'campaign' : theme}`;
+      const requestedKey = () => galleryKey(state.platform, state.theme);
+      let displayed = requestedKey();
       let revision = 0;
       let sequence = 0;
       let backgroundStarted = false;
       let backgroundIssued = 0;
       let used = 0;
-      const title = (key) => key.split('/').map((part) => part[0].toUpperCase() + part.slice(1)).join(' · ') + ' theme';
+      const title = (key) => key === 'desktop/campaign' ? 'Desktop promotional images'
+        : key.split('/').map((part) => part[0].toUpperCase() + part.slice(1)).join(' · ') + ' theme';
 
       function begin(record, counted) {
         const attempt = record.attempt = (record.attempt || 0) + 1;
@@ -185,7 +189,7 @@
       }
 
       function trim() {
-        const candidates = [...groups.values()].filter((group) => group.key !== displayed && group.key !== `${state.platform}/${state.theme}`)
+        const candidates = [...groups.values()].filter((group) => group.key !== displayed && group.key !== requestedKey())
           .sort((a, b) => a.used - b.used);
         while (groups.size > policy().groups && candidates.length) {
           const group = candidates.shift();
@@ -200,7 +204,8 @@
         const token = ++revision;
         const started = performance.now();
         const [platform, theme] = key.split('/');
-        state = { platform, theme };
+        state = { platform, theme: platform === 'desktop' ? state.theme : theme };
+        if (themeControl) themeControl.hidden = platform === 'desktop';
         // A newer selection also supersedes downloads from an earlier selection.
         for (const group of groups.values()) {
           if (group.key === key) continue;
@@ -210,7 +215,7 @@
         }
         for (const button of buttons) {
           const value = button.dataset.galleryPlatform || button.dataset.galleryTheme || button.dataset.androidTheme;
-          button.setAttribute('aria-pressed', String(value === platform || value === theme));
+          button.setAttribute('aria-pressed', String(value === platform || value === state.theme));
         }
         retry.hidden = true;
         grid.setAttribute('aria-busy', 'true');
@@ -233,7 +238,7 @@
           if (token === revision) { grid.setAttribute('aria-busy', 'false'); trim(); scheduleFullPreparation(); }
         }
       }
-      retry.addEventListener('click', () => void select(`${state.platform}/${state.theme}`));
+      retry.addEventListener('click', () => void select(requestedKey()));
 
       const dialogCaption = dialog.querySelector('p');
       dialogCaption.classList.add('showcase-caption');
@@ -678,14 +683,14 @@
         button.addEventListener('click', () => {
           const platform = button.dataset.galleryPlatform || state.platform;
           const theme = button.dataset.galleryTheme || button.dataset.androidTheme || state.theme;
-          void select(`${platform}/${theme}`);
+          void select(galleryKey(platform, theme));
         });
       }
 
       function background() {
         backgroundStarted = true;
         if (!policy().budget) return;
-        let keys = ['desktop/light', 'android/dark', 'android/light', 'desktop/dark']
+        let keys = ['android/dark', 'android/light', 'desktop/campaign']
           .filter((key) => options.platform === 'desktop' || key.startsWith('android/'));
         if (Number.isFinite(policy().budget)) keys = keys.filter((key) => key !== displayed).slice(0, 1);
         const pending = keys.map((key) => data.items.filter((item) => `${item.platform}/${item.theme}` === key));

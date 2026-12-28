@@ -189,7 +189,7 @@ All 42 full commit/path/detector/line fingerprints are identical. Their evidence
 | E07 | Explicit owner attestation of synthetic TOTP data, accepted for the historical examples under discussion |
 
 Primary public-vector reference: [RFC 6238 Appendix B](https://www.rfc-editor.org/rfc/rfc6238#appendix-B).
-Repository proof sources: `OtpHarbor.Tests/Fixtures/LegacySettings/README.md`,
+Repository proof sources: `tests/OtpHarbor.Tests/Fixtures/LegacySettings/README.md`,
 `LegacySettingsFixtureTests`, `docs/testing/MIXED_ACCOUNT_CONFLICT_SCENARIO.md`,
 `docs/testing/V3_RELEASE_PHYSICAL_ACCEPTANCE.md` and the physical acceptance-kit builder.
 Historical demo generator: `scripts/marketing/Prepare-DemoData.py` at
@@ -247,9 +247,9 @@ an owner attestation rather than a mathematical generation proof.
 | F040 | U030 | `artifacts/marketing/demo-data/otp-harbor-demo-accounts.json:197` | `c72ba6270d91` / R06 | First | Verified test fixture / E02 | Exact fixture fingerprint |
 | F041 | U031 | `artifacts/marketing/demo-data/otp-harbor-demo-accounts.json:205` | `c72ba6270d91` / R06 | First | Verified test fixture / E02 | Exact fixture fingerprint |
 | F042 | U002 | `readme.md:15` | `60607037c1c1` / R03 | F002 | Owner-attested synthetic TOTP example / E06,E07 | Exact owner-attested fixture fingerprint |
-| F043 | U032 | `scripts/testing/fixtures/mixed-account-older.json:13` | `c72ba6270d91` / R06 | First | Verified test fixture / E04 | Exact fixture fingerprint |
-| F044 | U033 | `scripts/testing/fixtures/mixed-account-older.json:21` | `c72ba6270d91` / R06 | First | Verified test fixture / E04 | Exact fixture fingerprint |
-| F045 | U033 | `scripts/testing/fixtures/release-twofas.2fas:5` | `c72ba6270d91` / R06 | F044 | Verified test fixture / E04 | Exact fixture fingerprint |
+| F043 | U032 | `testing/fixtures/mixed-account-older.json:13` | `c72ba6270d91` / R06 | First | Verified test fixture / E04 | Exact fixture fingerprint |
+| F044 | U033 | `testing/fixtures/mixed-account-older.json:21` | `c72ba6270d91` / R06 | First | Verified test fixture / E04 | Exact fixture fingerprint |
+| F045 | U033 | `testing/fixtures/release-twofas.2fas:5` | `c72ba6270d91` / R06 | F044 | Verified test fixture / E04 | Exact fixture fingerprint |
 | F046 | U001 | `scripts/validation/Test-PublicWebsite.ps1:29` | `23837c18eb58` / R01 | F001 | Authorized public IndexNow protocol key / E05 | Exact authorized protocol fingerprint |
 
 ## Detection commits and affected refs
@@ -385,7 +385,7 @@ python -m unittest discover -s scripts/validation -p 'test_*gitleaks*.py'
 python scripts/validation/Audit-HistoricalGitleaks.py --output .codex/tasks/historical-verification.json
 python scripts/validation/Audit-HistoricalGitleaks.py --repository .codex/tasks/historical-security-baseline-20261128.git --ignore-path .gitleaksignore --output .codex/tasks/historical-all-refs-verification.json
 python -m unittest discover -s scripts/validation -p 'test_release_*.py'
-dotnet test OtpHarbor.Tests/OtpHarbor.Tests.csproj -c Release --no-build --filter FullyQualifiedName~LegacySettingsFixtureTests --nologo --verbosity minimal
+dotnet test tests/OtpHarbor.Tests/OtpHarbor.Tests.csproj -c Release --no-build --filter FullyQualifiedName~LegacySettingsFixtureTests --nologo --verbosity minimal
 ```
 
 To reproduce the original 46 without altering the current policy, scan the untouched

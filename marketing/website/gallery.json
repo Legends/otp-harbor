@@ -1,0 +1,357 @@
+{
+  "items": [
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "light-dark",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/light-dark.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/light-dark.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Light or dark",
+      "alt": "OTP Harbor Windows promotional illustration: Light or dark",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/light-dark.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "account-import",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/account-import.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/account-import.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Bring your accounts",
+      "alt": "OTP Harbor Windows promotional illustration: Bring your accounts",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/account-import.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "backup",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/backup.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/backup.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Back up on your terms",
+      "alt": "OTP Harbor Windows promotional illustration: Back up on your terms",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/backup.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "icon-pack-builder",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/icon-pack-builder.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/icon-pack-builder.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Customize account icons",
+      "alt": "OTP Harbor Windows promotional illustration: Customize account icons",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/icon-pack-builder.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "settings",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/settings.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/settings.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Settings that fit your workflow",
+      "alt": "OTP Harbor Windows promotional illustration: Settings that fit your workflow",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/settings.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "groups-favorites",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/groups-favorites.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/groups-favorites.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Groups and favorites",
+      "alt": "OTP Harbor Windows promotional illustration: Groups and favorites",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/groups-favorites.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "app-lock",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/app-lock.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/app-lock.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Choose how you unlock",
+      "alt": "OTP Harbor Windows promotional illustration: Choose how you unlock",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/app-lock.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "desktop",
+      "theme": "campaign",
+      "screen": "keyboard-shortcuts",
+      "frame": {
+        "src": "assets/marketing/zoom/desktop/campaign/keyboard-shortcuts.png",
+        "width": 1672,
+        "height": 941
+      },
+      "full": {
+        "src": "assets/marketing/zoom/desktop/campaign/keyboard-shortcuts.webp",
+        "width": 1672,
+        "height": 941
+      },
+      "caption": "Keyboard shortcuts",
+      "alt": "OTP Harbor Windows promotional illustration: Keyboard shortcuts",
+      "preview": {
+        "src": "assets/marketing/previews/desktop/campaign/keyboard-shortcuts.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "android",
+      "theme": "dark",
+      "screen": "account-list",
+      "frame": {
+        "src": "assets/marketing/framed/android/dark/account-list.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "full": {
+        "src": "assets/marketing/zoom/android/dark/account-list.webp",
+        "width": 3840,
+        "height": 2160
+      },
+      "alt": "OTP Harbor android account list in dark theme, with a genuine app capture",
+      "caption": "Account List",
+      "preview": {
+        "src": "assets/marketing/previews/android/dark/account-list.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "android",
+      "theme": "dark",
+      "screen": "settings",
+      "frame": {
+        "src": "assets/marketing/framed/android/dark/settings.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "full": {
+        "src": "assets/marketing/zoom/android/dark/settings.webp",
+        "width": 3840,
+        "height": 2160
+      },
+      "alt": "OTP Harbor android settings in dark theme, with a genuine app capture",
+      "caption": "Settings",
+      "preview": {
+        "src": "assets/marketing/previews/android/dark/settings.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "android",
+      "theme": "dark",
+      "screen": "qr-scanning",
+      "frame": {
+        "src": "assets/marketing/framed/android/dark/qr-scanning.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "full": {
+        "src": "assets/marketing/zoom/android/dark/qr-scanning.webp",
+        "width": 3840,
+        "height": 2160
+      },
+      "alt": "OTP Harbor android qr scanning in dark theme, with a labeled GitHub demonstration QR in a genuine scanner capture",
+      "caption": "QR Scanning",
+      "preview": {
+        "src": "assets/marketing/previews/android/dark/qr-scanning.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "android",
+      "theme": "dark",
+      "screen": "backup-restore",
+      "frame": {
+        "src": "assets/marketing/framed/android/dark/backup-restore.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "full": {
+        "src": "assets/marketing/zoom/android/dark/backup-restore.webp",
+        "width": 3840,
+        "height": 2160
+      },
+      "alt": "OTP Harbor android backup and restore in dark theme, with a concept illustration and genuine app capture",
+      "caption": "Backup and Restore",
+      "preview": {
+        "src": "assets/marketing/previews/android/dark/backup-restore.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "android",
+      "theme": "light",
+      "screen": "account-list",
+      "frame": {
+        "src": "assets/marketing/framed/android/light/account-list.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "full": {
+        "src": "assets/marketing/zoom/android/light/account-list.webp",
+        "width": 3840,
+        "height": 2160
+      },
+      "alt": "OTP Harbor android account list in light theme, with a genuine app capture",
+      "caption": "Account List",
+      "preview": {
+        "src": "assets/marketing/previews/android/light/account-list.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "android",
+      "theme": "light",
+      "screen": "settings",
+      "frame": {
+        "src": "assets/marketing/framed/android/light/settings.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "full": {
+        "src": "assets/marketing/zoom/android/light/settings.webp",
+        "width": 3840,
+        "height": 2160
+      },
+      "alt": "OTP Harbor android settings in light theme, with a genuine app capture",
+      "caption": "Settings",
+      "preview": {
+        "src": "assets/marketing/previews/android/light/settings.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "android",
+      "theme": "light",
+      "screen": "qr-scanning",
+      "frame": {
+        "src": "assets/marketing/framed/android/light/qr-scanning.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "full": {
+        "src": "assets/marketing/zoom/android/light/qr-scanning.webp",
+        "width": 3840,
+        "height": 2160
+      },
+      "alt": "OTP Harbor android qr scanning in light theme, with a labeled GitHub demonstration QR in a genuine scanner capture",
+      "caption": "QR Scanning",
+      "preview": {
+        "src": "assets/marketing/previews/android/light/qr-scanning.webp",
+        "width": 1200,
+        "height": 675
+      }
+    },
+    {
+      "platform": "android",
+      "theme": "light",
+      "screen": "backup-restore",
+      "frame": {
+        "src": "assets/marketing/framed/android/light/backup-restore.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "full": {
+        "src": "assets/marketing/zoom/android/light/backup-restore.webp",
+        "width": 3840,
+        "height": 2160
+      },
+      "alt": "OTP Harbor android backup and restore in light theme, with a concept illustration and genuine app capture",
+      "caption": "Backup and Restore",
+      "preview": {
+        "src": "assets/marketing/previews/android/light/backup-restore.webp",
+        "width": 1200,
+        "height": 675
+      }
+    }
+  ],
+  "schemaVersion": 2
+}

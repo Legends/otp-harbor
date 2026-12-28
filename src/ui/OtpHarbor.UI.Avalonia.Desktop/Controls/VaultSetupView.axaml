@@ -1,0 +1,214 @@
+<UserControl
+    x:Class="TOTP.Avalonia.Desktop.Controls.VaultSetupView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:automation="using:Avalonia.Automation"
+    xmlns:presentation="using:TOTP.Avalonia.Desktop.Presentation"
+    xmlns:shared="using:TOTP.Avalonia.Shared.Controls"
+    x:DataType="presentation:MainWindowViewModel"
+    Background="{DynamicResource VaultSetupBackground}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://TOTP.UI.Avalonia.Shared/Styles/VaultSetupTheme.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="../Styles/VaultPasswordStyles.axaml" />
+        <Style Selector="StackPanel.vault-setup-body">
+            <Setter Property="Margin" Value="20,24,20,20" />
+            <Setter Property="Spacing" Value="18" />
+        </Style>
+        <Style Selector="Grid.vault-heading">
+            <Setter Property="Margin" Value="8,0" />
+            <Setter Property="ColumnSpacing" Value="16" />
+        </Style>
+        <Style Selector="Viewbox.vault-shield">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="Height" Value="72" />
+        </Style>
+        <Style Selector="TextBlock.vault-setup-heading">
+            <Setter Property="FontSize" Value="27" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.vault-password-card">
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style Selector="StackPanel.vault-password-fields">
+            <Setter Property="Spacing" Value="12" />
+        </Style>
+        <Style Selector="Grid.vault-form-heading">
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="ColumnSpacing" Value="14" />
+        </Style>
+        <Style Selector="Border.vault-icon-tile">
+            <Setter Property="Width" Value="51" />
+            <Setter Property="Height" Value="51" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource VaultSetupTile}" />
+        </Style>
+        <Style Selector="Border.vault-icon-tile shared|SymbolIcon">
+            <Setter Property="IconSize" Value="28" />
+            <Setter Property="Foreground" Value="{DynamicResource VaultSetupAccent}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.vault-section-title">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.vault-detail">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="shared|RevealableSecretInput">
+            <Setter Property="MinHeight" Value="43" />
+        </Style>
+        <Style Selector="Button.vault-create">
+            <Setter Property="MinHeight" Value="45" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="FontSize" Value="17" />
+        </Style>
+        <Style Selector="Button.vault-restore">
+            <Setter Property="Background" Value="{DynamicResource VaultSetupCard}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VaultSetupOutline}" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="17,15" />
+        </Style>
+        <Style Selector="Button.vault-restore:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource VaultSetupRestore}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VaultSetupAccent}" />
+        </Style>
+        <ContainerQuery Name="VaultSetupViewport" Query="max-height:590">
+            <Style Selector="StackPanel.vault-setup-body">
+                <Setter Property="Margin" Value="12,14,12,12" />
+                <Setter Property="Spacing" Value="14" />
+            </Style>
+            <Style Selector="Grid.vault-heading">
+                <Setter Property="Margin" Value="3,0" />
+                <Setter Property="ColumnSpacing" Value="10" />
+            </Style>
+            <Style Selector="Viewbox.vault-shield">
+                <Setter Property="Width" Value="43" />
+                <Setter Property="Height" Value="48" />
+            </Style>
+            <Style Selector="TextBlock.vault-setup-heading"><Setter Property="FontSize" Value="21" /></Style>
+            <Style Selector="TextBlock.vault-section-title"><Setter Property="FontSize" Value="16" /></Style>
+            <Style Selector="TextBlock.vault-detail"><Setter Property="FontSize" Value="13" /></Style>
+            <Style Selector="Border.vault-password-card"><Setter Property="Padding" Value="10" /></Style>
+            <Style Selector="Grid.vault-form-heading">
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="ColumnSpacing" Value="9" />
+            </Style>
+            <Style Selector="Border.vault-icon-tile">
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="CornerRadius" Value="8" />
+            </Style>
+            <Style Selector="Border.vault-icon-tile shared|SymbolIcon"><Setter Property="IconSize" Value="21" /></Style>
+            <Style Selector="StackPanel.vault-password-fields"><Setter Property="Spacing" Value="6" /></Style>
+            <Style Selector="shared|RevealableSecretInput"><Setter Property="MinHeight" Value="40" /></Style>
+            <Style Selector="Button.vault-create">
+                <Setter Property="MinHeight" Value="42" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+            <Style Selector="Button.vault-restore"><Setter Property="Padding" Value="11,9" /></Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid Container.Name="VaultSetupViewport" Container.Sizing="Height">
+        <ScrollViewer x:Name="VaultSetupScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+            <StackPanel Classes="vault-setup-body" MaxWidth="570">
+                <Grid x:Name="VaultSetupHeader" Classes="vault-heading" ColumnDefinitions="Auto,*">
+                    <Viewbox Classes="vault-shield" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <Grid Width="58" Height="64">
+                            <Path Data="M29,2 C37,6 46,10 56,14 V29 C56,43 46,54 29,62 C12,54 2,43 2,29 V14 C12,10 21,6 29,2 Z"
+                                  Fill="{DynamicResource VaultSetupTile}" Stroke="{DynamicResource VaultSetupAccent}"
+                                  StrokeThickness="3.5" StrokeJoin="Round" Stretch="Uniform" />
+                            <shared:SymbolIcon Kind="Lock" IconSize="27" Foreground="{DynamicResource VaultSetupAccent}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" Classes="vault-setup-heading" VerticalAlignment="Center"
+                               Text="{DynamicResource VaultSetupHeading}" automation:AutomationProperties.HeadingLevel="1" />
+                </Grid>
+
+                <Border x:Name="VaultSetupPasswordCard" Classes="vault-password-card" CornerRadius="14" BorderThickness="1"
+                        BorderBrush="{DynamicResource VaultSetupOutline}" Background="{DynamicResource VaultSetupCard}">
+                    <ContentControl x:Name="PasswordSetupForm" HorizontalContentAlignment="Stretch"
+                                    Content="{Binding PasswordSetup}" IsEnabled="{Binding !PasswordSetup.IsBusy}">
+                        <ContentControl.ContentTemplate>
+                            <DataTemplate x:DataType="presentation:PasswordSetupViewModel">
+                                <StackPanel Classes="vault-password-fields">
+                                    <Grid Classes="vault-form-heading" ColumnDefinitions="Auto,*">
+                                        <Border Classes="vault-icon-tile" VerticalAlignment="Center">
+                                            <shared:SymbolIcon Kind="Key" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Classes="vault-section-title" Text="{DynamicResource CreatePasswordHeading}"
+                                                       automation:AutomationProperties.HeadingLevel="2" />
+                                            <TextBlock Classes="vault-detail" Text="{DynamicResource SetupPasswordWarning}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Classes="vault-password-field">
+                                        <shared:RevealableSecretInput x:Name="PasswordSetupInput"
+                                            AccessibleName="{DynamicResource NewPassword}" HelpText="{DynamicResource PasswordSetupHelp}"
+                                            IsRequired="True" PlaceholderText="{DynamicResource NewPassword}" Text="{Binding Password, Mode=TwoWay}" />
+                                        <shared:SymbolIcon Kind="Lock" Classes="vault-password-lock" />
+                                    </Grid>
+                                    <Grid Classes="vault-password-field">
+                                        <shared:RevealableSecretInput AccessibleName="{DynamicResource ConfirmPassword}"
+                                            HelpText="{DynamicResource PasswordSetupHelp}" IsRequired="True"
+                                            PlaceholderText="{DynamicResource ConfirmPassword}" Text="{Binding ConfirmPassword, Mode=TwoWay}" />
+                                        <shared:SymbolIcon Kind="Lock" Classes="vault-password-lock" />
+                                    </Grid>
+                                    <shared:ValidationMessage Severity="Error" Text="{Binding Message}" />
+                                    <Button x:Name="CreateProtectedVaultButton" Classes="primary wide vault-primary vault-create"
+                                        Command="{Binding ConfigureCommand}" IsDefault="True"
+                                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                        automation:AutomationProperties.Name="{DynamicResource CreateVault}">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                            <shared:SymbolIcon Kind="ShieldCheck" IconSize="21" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource BrushOnAccent}" />
+                                            <TextBlock Grid.Column="1" Text="{DynamicResource CreateVault}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
+                </Border>
+
+                <Button x:Name="RestoreInitialBackupButton" Classes="wide vault-restore" MinHeight="44"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                    Command="{Binding RestoreInitialBackupCommand}"
+                    automation:AutomationProperties.Name="{DynamicResource InitialRestoreTitle}"
+                    automation:AutomationProperties.HelpText="{DynamicResource InitialRestoreSetupDetail}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Border Classes="vault-icon-tile" VerticalAlignment="Center">
+                            <shared:SymbolIcon Kind="Folder" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Classes="vault-section-title" Text="{DynamicResource InitialRestoreTitle}" />
+                            <TextBlock Classes="vault-detail" Text="{DynamicResource InitialRestoreSetupDetail}" />
+                        </StackPanel>
+                        <Path Grid.Column="2" Data="M2,1 L8,7 L2,13" Stroke="{DynamicResource BrushTextSecondary}"
+                              StrokeThickness="2" StrokeLineCap="Round" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <StackPanel x:Name="VaultRestoreProgress" Margin="3,0" Spacing="4"
+                            IsVisible="{Binding NativeFilePicker.IsImportProgressVisible, FallbackValue=False}">
+                    <TextBlock Classes="vault-detail" Text="{Binding NativeFilePicker.ImportProgressText}" />
+                    <ProgressBar IsIndeterminate="{Binding NativeFilePicker.IsImportProgressVisible}" />
+                </StackPanel>
+                <shared:NotificationBanner Margin="3,0" Text="{Binding NativeFilePicker.Notification.Text}"
+                                           Severity="{Binding NativeFilePicker.Notification.Severity}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

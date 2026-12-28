@@ -1,5 +1,6 @@
 <Project>
   <PropertyGroup>
+    <OtpHarborRepositoryRoot>$(MSBuildThisFileDirectory)</OtpHarborRepositoryRoot>
     <OtpHarborTargetFramework>net10.0</OtpHarborTargetFramework>
     <OtpHarborWindowsTargetFramework>$(OtpHarborTargetFramework)-windows10.0.19041.0</OtpHarborWindowsTargetFramework>
     <OtpHarborAndroidTargetFramework>$(OtpHarborTargetFramework)-android</OtpHarborAndroidTargetFramework>
@@ -11,5 +12,10 @@
     <RepositoryUrl>https://github.com/Legends/otp-harbor</RepositoryUrl>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+  </PropertyGroup>
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>10.0</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 </Project>

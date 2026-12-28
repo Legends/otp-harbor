@@ -5,7 +5,7 @@
 defines the finalized boundaries, historical-credential migration and remaining owner actions. It extends the existing packaging,
 signing, update-feed and distribution scripts. It does not replace the native application
 architecture or create another release service. Read the platform details in
-[Microsoft Store](MICROSOFT_STORE.md), [Android](ANDROID.md), and
+[Microsoft Store](../../platforms/windows/distribution/microsoft-store/RUNBOOK.md), [Android](ANDROID.md), and
 [public release discovery](README_RELEASES.md).
 
 Production publication and administrative configuration require separate authorization.
@@ -34,13 +34,14 @@ See the [GitHub Actions workflow reference](../GITHUB_ACTIONS_WORKFLOWS.md) for 
 | `.github/actions/validate-application/action.yml` | Shared compilation, policy/localization/vulnerability checks, filtered PR or full tests, actual TRX evidence |
 | `reusable-validation.yml` | Reusable full validation, Android NativeAOT, Unix security, three-platform UI/native/package probes, explicit aggregate gate |
 | `security-audit.yml` | Existing actionlint, dependency review, CodeQL capability detection, secret and dependency scans; reusable for releases |
+| `prepare-desktop-appstream.yml` | Start desktop or combined releases by preparing AppStream and dispatching after its PR merges |
 | `release.yml` | Resolve one source, independent versions, selected preparation, candidate inventory/attestation and independent channel promotion |
 | `reusable-desktop-package.yml` | Existing version-specific Windows/Linux preparation and Store MSIX from the validated Windows payload |
 | `reusable-android-package.yml` | Existing permanent identity, NativeAOT universal APK and pinned production certificate; protected signing credentials |
 | `reusable-release-metadata.yml` | Existing manifest/checksum/appcast generation and signature checks; separate unsigned validation path |
 | `reusable-promote.yml` | Protected promotion, original candidate/provenance/signature verification, immutable GitHub assets |
 | `reusable-store-submission.yml` | Protected Store submission or bounded read-only certification reconciliation |
-| `release-recovery.yml` | Targeted recovery using original run/artifact/digest; no build or version allocation |
+| `release-recovery.yml` | Targeted recovery or protected submission of the latest published Store candidate using the original run, artifact and digest |
 | `release-reconciliation.yml` | Scheduled/manual bounded checks of retained Store submissions |
 | `readme-releases.yml`, `pages.yml`, `fdroid-repository.yml` | Existing independently confirmed public metadata, website and signed project F-Droid repository |
 | `delivery-metrics.yml` | Read-only GitHub delivery measurements, with unavailable classifications explicitly unknown |
@@ -54,24 +55,29 @@ The existing required-check configuration was read on
 
 ## Release commands
 
-Start production releases by manually running **Release OTP Harbor** from `master`
-after configuring the production prerequisites below. In GitHub Actions, select
-**Run workflow** and use the inputs from the matching command. Keep `mode=approval`
-and `prepare_bridge=false` for an ordinary release. Approve the protected promotion
-jobs after testing and candidate preparation complete. [Release OTP Harbor](https://github.com/Legends/otp-harbor/actions/workflows/release.yml)
+Start releases from `master` after configuring the prerequisites below. For
+desktop or combined releases, run **Start desktop release** and merge the
+AppStream PR it opens. The merge starts **Release OTP Harbor** in approval mode.
+For Android-only and validation runs, use **Release OTP Harbor** directly.
+Approve protected promotion after candidate preparation and testing complete.
+[Start desktop release](https://github.com/Legends/otp-harbor/actions/workflows/prepare-desktop-appstream.yml)
+[Release OTP Harbor](https://github.com/Legends/otp-harbor/actions/workflows/release.yml)
 
 ### Windows and Linux
 
 ```powershell
-gh workflow run release.yml --repo Legends/otp-harbor --ref master -f scope=desktop -f desktop_version=auto -f mode=approval -f store_action=prepare
+gh workflow run prepare-desktop-appstream.yml --repo Legends/otp-harbor --ref master -f scope=desktop -f desktop_version=auto
 ```
 
 After approval, the workflow publishes the Linux release on GitHub. Download the
 `otp-harbor-microsoft-store-<release-version>` artifact from the run for manual
-Windows submission in Partner Center. If the Store API is provisioned, use
-`store_action=submit` to submit the MSIX after Store approval.
-Store certification can continue after the release workflow finishes.
-[Microsoft Store submission](MICROSOFT_STORE.md)
+Windows submission in Partner Center. For release-time API submission, merge the
+matching AppStream entry through an ordinary PR and run **Release OTP Harbor**
+directly with the explicit desktop version and `store_action=submit`. The Store
+API must be provisioned and requires separate approval.
+[Microsoft Store submission](../../platforms/windows/distribution/microsoft-store/RUNBOOK.md)
+
+For an already published approval-mode desktop release, [submit the latest Windows MSIX](../testing/TEST_AND_RELEASE_RUNBOOK.md#submit-the-latest-windows-msix) through the `store-latest` recovery target. This requests a separate `store-release` approval for the original candidate, including candidates prepared with `store_action=prepare`. The workflow checks the latest published desktop tag, release fingerprint and successful desktop promotion before and after approval. An expired candidate, changed release, bridge build or validation build blocks submission. The original manifest and its digest remain immutable.
 
 ### Android only
 
@@ -87,11 +93,11 @@ separately, wait for the desktop workflow to finish before dispatching Android.
 ### Windows, Linux, and Android together
 
 ```powershell
-gh workflow run release.yml --repo Legends/otp-harbor --ref master -f scope=all -f desktop_version=auto -f android_version=auto -f mode=approval -f store_action=prepare
+gh workflow run prepare-desktop-appstream.yml --repo Legends/otp-harbor --ref master -f scope=all -f desktop_version=auto
 ```
 
-`scope=all` builds both release families from the same commit, with independent
-desktop and Android versions.
+`scope=all` builds both release families from the same commit. The downstream
+release selects the next Android version independently at dispatch.
 
 ### Validation only
 
@@ -134,6 +140,23 @@ two authorized IndexNow protocol exceptions and two owner-attested synthetic TOT
 exceptions now clear the local full-history scan. All exceptions bind immutable
 commits, exact paths, detectors and lines. This follow-up does not claim a new hosted
 security pass or authorize production promotion.
+
+### Prepare desktop AppStream metadata
+
+**Start desktop release** uses the production desktop version rules to select
+the next patch or validate an explicit version. It opens an AppStream-only PR
+with the UTC date and planned release URL. After the usual checks and review,
+merge the PR. The workflow verifies the merged file and automatically dispatches
+**Release OTP Harbor** with the prepared version and chosen scope. If `master`
+already has the exact entry, the starter can dispatch in the initial run.
+
+Preparation uses the protected public metadata environment. The handoff can
+dispatch the release workflow, which reserves versions and runs its existing
+approval gates. Production planning validates the AppStream entry at the actual
+dispatch commit on `master` before reserving either version. If another run
+occupies the version before dispatch, start a new preparation request. If only
+the handoff fails, rerun it before the version is reserved. Resume a retained
+candidate through the existing recovery workflow.
 
 ## Candidate and authorization boundary
 
@@ -375,6 +398,8 @@ gh workflow run release-recovery.yml --ref master -f target=store \
   -f candidate_sha256=ORIGINAL_CANDIDATE_SHA256 \
   -f store_state_artifact_id=STATE_ARTIFACT_ID -f store_state_run_id=STATE_RUN_ID
 
+# For a Store retry originally requested with store-latest, use that target
+# with the same original candidate and retained Store state fields.
 # Android publication retry uses target=android with the same original candidate fields.
 # Read-only targeted Store status uses target=store-status with the Store state fields.
 # A failed README/website/F-Droid refresh can be retried without republishing APKs:
@@ -442,7 +467,7 @@ compilation. No application telemetry or individual productivity scoring is intr
 
 ```bash
 gh workflow run delivery-metrics.yml --ref master
-python scripts/release/shared/delivery_metrics.py --output delivery-metrics.json
+python build/scripts/release/delivery_metrics.py --output delivery-metrics.json
 ```
 
 Use the evidence before setting targets. The latest successful baseline CI run took
