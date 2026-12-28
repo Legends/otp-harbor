@@ -10,7 +10,7 @@ Start with the [developer guide](docs/DEVELOPMENT.md). It documents the required
 
 - Never persist or log OTP seeds, passwords, derived keys, vault keys, backup passwords, or signing material in plaintext.
 - Keep MVVM boundaries strict. Business, persistence, and cryptographic policy do not belong in Avalonia code-behind.
-- Use constructor injection and existing interfaces. Composition belongs in `OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
+- Use constructor injection and existing interfaces. Composition belongs in `src/ui/OtpHarbor.UI.Avalonia.Desktop/Startup/AvaloniaCompositionRoot.cs`.
 - Use typed/result-based outcomes for expected failures and catch exceptions at I/O, OS, crypto, camera, update, and startup boundaries.
 - Localize every user-visible string in every supported locale.
 - Add behavioral tests for new behavior and regression tests for security fixes.
@@ -30,18 +30,18 @@ The complete coding-agent and architecture contract is in [AGENTS.md](AGENTS.md)
 | `TOTP.Platform.*` | Operating-system integrations |
 | `OtpHarbor.Camera.OpenCv` | Camera capture and QR decoding boundary |
 | `OtpHarbor.Updater` | Windows update installation helper |
-| `OtpHarbor.Tests*` | Unit, integration, platform, and headless UI tests |
+| `tests/OtpHarbor.Tests*` | Unit, integration, platform, and headless UI tests |
 
 ## Shared Avalonia styles
 
-Edit `OtpHarbor.UI.Avalonia.Shared/Styles/SharedStyles.axaml` to change the palette, spacing, or control sizing shared by desktop and Android. The default palette serves Light, with separate Dark and High Contrast values.
+Edit `src/ui/OtpHarbor.UI.Avalonia.Shared/Styles/SharedStyles.axaml` to change the palette, spacing, or control sizing shared by desktop and Android. The default palette serves Light, with separate Dark and High Contrast values.
 
 Use the `primary`, `secondary`, `outline`, `warning`, or `danger` button class defined in `ButtonStyles.axaml`. Define reusable control states in `ControlStyles.axaml` and reference the shared palette with dynamic resources. View styles own layout and artwork. Reference the shared resources when a view needs a color for a control.
 
 ## Local build reuse
 
 Release, publish, phone-install, and test/run launchers reuse successful build outputs
-through `scripts/shared/Build.Common.ps1` or its Bash counterpart. A cache hit requires
+through `build/scripts/common/Build.Common.ps1` or its Bash counterpart. A cache hit requires
 unchanged source/configuration content, Git revision metadata, selected SDK/workload, build arguments, extra
 inputs, and output hashes. Timestamps alone do not trigger compilation. Missing or
 modified artifacts, compiler failures, corrupt metadata, or source changes during a
@@ -62,11 +62,11 @@ its clean-checkout, safe-remote and fast-forward-only update checks.
 Regression checks:
 
 ```powershell
-./scripts/validation/Test-BuildReuse.ps1
-./scripts/validation/Test-BuildScriptCoverage.ps1
+./build/scripts/validation/Test-BuildReuse.ps1
+./build/scripts/validation/Test-BuildScriptCoverage.ps1
 ```
 
-On Linux, also run `bash scripts/validation/Test-BuildReuse.sh`.
+On Linux, also run `bash build/scripts/validation/Test-BuildReuse.sh`.
 
 ## Pull requests
 

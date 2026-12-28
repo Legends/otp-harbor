@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REQUIRED_ENVIRONMENT: ${{ inputs.mode == 'automatic' && 'release-automatic' || 'release-production' }}
           REQUIRE_APPROVAL: "${{ inputs.mode == 'approval' }}"
-        run: '& "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-ReleaseEnvironment.ps1" -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq ''true'')'
+        run: '& "$env:GITHUB_WORKSPACE/build/scripts/release/Test-ReleaseEnvironment.ps1" -Name $env:REQUIRED_ENVIRONMENT -RequireApproval:($env:REQUIRE_APPROVAL -eq ''true'')'
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -71,7 +71,7 @@ jobs:
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
         run: |
-          & "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256
+          & "$env:GITHUB_WORKSPACE/build/scripts/release/Test-CandidateOrigin.ps1" -RunId $env:ORIGINAL_RUN -ArtifactId $env:ORIGINAL_ARTIFACT -Digest $env:CANDIDATE_SHA256
           $candidate = Get-Content candidate.json -Raw | ConvertFrom-Json
           if ($candidate.plan.mode -cne $env:RELEASE_MODE) { throw 'Promotion mode differs from the approved candidate.' }
       - name: Revalidate final package and update signatures
@@ -79,7 +79,7 @@ jobs:
         env:
           RELEASE_FAMILY: ${{ inputs.family }}
           GH_TOKEN: ${{ github.token }}
-        run: '& "$env:GITHUB_WORKSPACE/scripts/release/shared/Test-ProductionCandidate.ps1" -Family $env:RELEASE_FAMILY'
+        run: '& "$env:GITHUB_WORKSPACE/build/scripts/release/Test-ProductionCandidate.ps1" -Family $env:RELEASE_FAMILY'
       - name: Require explicit identity before using an optional release App
         if: vars.RELEASE_APP_ID != ''
         shell: pwsh
@@ -114,7 +114,7 @@ jobs:
           CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
           RELEASE_FAMILY: ${{ inputs.family }}
         run: |
-          python "$env:GITHUB_WORKSPACE/scripts/release/shared/github_release.py" --candidate candidate.json --digest $env:CANDIDATE_SHA256 --root candidate-payload --family $env:RELEASE_FAMILY --notes "candidate-payload/$env:RELEASE_FAMILY/release-notes.md" --status distribution-status.json
+          python "$env:GITHUB_WORKSPACE/build/scripts/release/github_release.py" --candidate candidate.json --digest $env:CANDIDATE_SHA256 --root candidate-payload --family $env:RELEASE_FAMILY --notes "candidate-payload/$env:RELEASE_FAMILY/release-notes.md" --status distribution-status.json
           if ($LASTEXITCODE -ne 0) { throw 'Release publication requires recovery with the original candidate.' }
           Get-Content distribution-status.json >> $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

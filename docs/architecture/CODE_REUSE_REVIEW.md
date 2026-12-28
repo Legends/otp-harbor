@@ -82,8 +82,8 @@ reviewable.
 
 ### R1–R3: small shared presentation building blocks
 
-**R1.** [Desktop AsyncCommand](../../OtpHarbor.UI.Avalonia.Desktop/Presentation/AsyncCommand.cs)
-and [MobileAsyncCommand](../../OtpHarbor.UI.Avalonia.Mobile/Presentation/MobileAsyncCommand.cs)
+**R1.** [Desktop AsyncCommand](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Presentation/AsyncCommand.cs)
+and [MobileAsyncCommand](../../src/ui/OtpHarbor.UI.Avalonia.Mobile/Presentation/MobileAsyncCommand.cs)
 have generic/non-generic variants of the same `ICommand` adapter. Mobile already
 uses an atomic execution guard; desktop relies on its supplied predicate. Move
 the execution contract into Shared and preserve the stronger guard. Keep command
@@ -92,15 +92,15 @@ must not silently swallow failures or add unsolicited dialogs. Test rapid taps,
 generic arguments, synchronous exceptions, async exceptions, guard cleanup and
 `CanExecuteChanged`. The expected benefit is consistent execution, not speed.
 
-**R2.** [GroupAccountSelectionViewModel](../../OtpHarbor.UI.Avalonia.Desktop/Presentation/GroupAccountSelectionViewModel.cs)
-and [MobileGroupAccountSelection](../../OtpHarbor.UI.Avalonia.Mobile/Presentation/MobileGroupAccountSelection.cs)
+**R2.** [GroupAccountSelectionViewModel](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Presentation/GroupAccountSelectionViewModel.cs)
+and [MobileGroupAccountSelection](../../src/ui/OtpHarbor.UI.Avalonia.Mobile/Presentation/MobileGroupAccountSelection.cs)
 have identical account/brand fields and `IsSelected` notification. A single Shared
 selection item is sufficient. Migrate compiled bindings and Android native picker
 subscriptions together; temporary wrappers are justified only for compatibility.
 Verify identity, unchanged-value notification suppression, selection round trips
 and native accessibility updates.
 
-**R3.** [NotificationState](../../OtpHarbor.UI.Avalonia.Desktop/Presentation/NotificationState.cs)
+**R3.** [NotificationState](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Presentation/NotificationState.cs)
 and mobile `SetTransientNotification`/`ClearNotificationAfterDelayAsync` duplicate
 replacement, cancellation and expiry. Copy confirmation repeats the same lifetime
 pattern in both account presentations. Share a small lifetime component or
@@ -113,11 +113,11 @@ locale changes and deterministic expiry for both adapters.
 ### R4–R7: shared feature workflows
 
 **R4.** `TryGetCurrentLogFilePath` is repeated in
-[SettingsPageViewModel](../../OtpHarbor.UI.Avalonia.Desktop/Presentation/SettingsPageViewModel.cs)
-and [MobileShellViewModel](../../OtpHarbor.UI.Avalonia.Mobile/Presentation/MobileShellViewModel.cs).
+[SettingsPageViewModel](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Presentation/SettingsPageViewModel.cs)
+and [MobileShellViewModel](../../src/ui/OtpHarbor.UI.Avalonia.Mobile/Presentation/MobileShellViewModel.cs).
 `CopySnapshotAsync` and expired snapshot cleanup are also repeated in
-[WindowsDiagnosticLogEmailService](../../OtpHarbor.Platform.Windows/WindowsDiagnosticLogEmailService.cs)
-and [AndroidDiagnosticLogEmailService](../../OtpHarbor.UI.Avalonia.Android/AndroidDiagnosticLogEmailService.cs).
+[WindowsDiagnosticLogEmailService](../../src/platforms/OtpHarbor.Platform.Windows/WindowsDiagnosticLogEmailService.cs)
+and [AndroidDiagnosticLogEmailService](../../src/ui/OtpHarbor.UI.Avalonia.Android/AndroidDiagnosticLogEmailService.cs).
 Create a filesystem-facing diagnostic-log preparation service in Infrastructure
 behind a Core contract. It should own discovery, filename validation, snapshot
 creation and retention; the OS adapter should open the mail/share draft. Preserve
@@ -162,8 +162,8 @@ in `AccountListViewModelTests`, mobile editor tests and validation/service tests
 
 **R7.** The FAQ translations are shared, but membership/order and nested content
 remain independently declared in
-[SettingsWindow.axaml](../../OtpHarbor.UI.Avalonia.Desktop/SettingsWindow.axaml)
-and [MainView.axaml](../../OtpHarbor.UI.Avalonia.Mobile/Views/MainView.axaml).
+[SettingsWindow.axaml](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/SettingsWindow.axaml)
+and [MainView.axaml](../../src/ui/OtpHarbor.UI.Avalonia.Mobile/Views/MainView.axaml).
 A typed Shared FAQ catalog can supply stable IDs, ordering, question/answer keys
 and explicit platform applicability. Preserve rich/nested content with bounded
 templates keyed by item ID; a plain string list would lose existing content.
@@ -174,8 +174,8 @@ more durably than another pair of manually maintained lists.
 
 ### R8–R11: presentation performance and native drawing
 
-**R8.** [AccountListItemViewModel](../../OtpHarbor.UI.Avalonia.Desktop/Presentation/AccountListItemViewModel.cs)
-and [MobileAccountItem](../../OtpHarbor.UI.Avalonia.Mobile/Presentation/MobileAccountItem.cs)
+**R8.** [AccountListItemViewModel](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/Presentation/AccountListItemViewModel.cs)
+and [MobileAccountItem](../../src/ui/OtpHarbor.UI.Avalonia.Mobile/Presentation/MobileAccountItem.cs)
 repeat countdown, expiring/next-code transitions and dirty-binding handling.
 TOTP generation already has one owner, `AccountTotpService`; share only the
 remaining small presentation state machine. Retain mobile loading state and
@@ -204,8 +204,8 @@ scroll suspension, stale queued callbacks, attach/detach and focus after clear.
 Do not centralize native RecyclerView scrolling through Avalonia container logic.
 
 **R11.** Android `UpdateBrandAppearance` in
-[NativeAccountRowView](../../OtpHarbor.UI.Avalonia.Android/NativeAccountRowView.cs)
-and [NativeGroupAccountPickerRecyclerView](../../OtpHarbor.UI.Avalonia.Android/NativeGroupAccountPickerRecyclerView.cs)
+[NativeAccountRowView](../../src/ui/OtpHarbor.UI.Avalonia.Android/NativeAccountRowView.cs)
+and [NativeGroupAccountPickerRecyclerView](../../src/ui/OtpHarbor.UI.Avalonia.Android/NativeGroupAccountPickerRecyclerView.cs)
 computes the same embedded-background flag and fallback color. An internal
 Android appearance helper can return these values. Keep drawing, cache lifetimes,
 invalidation and the row's scrolling constraints in the respective views. Verify
@@ -214,10 +214,10 @@ rows. A cross-platform drawing abstraction would add more cost than this helper.
 
 ### R12–R16: infrastructure and build consistency
 
-**R12.** [SignedAppcastVerifier](../../OtpHarbor.Infrastructure/Services/SignedAppcastVerifier.cs)
+**R12.** [SignedAppcastVerifier](../../src/shared/OtpHarbor.Infrastructure/Services/SignedAppcastVerifier.cs)
 privately repeats Base64 decoding, Ed25519 key/signature size checks, raw key
 import, verification and buffer cleanup already provided by
-[SignedPayloadVerifier](../../OtpHarbor.Infrastructure/Services/SignedPayloadVerifier.cs).
+[SignedPayloadVerifier](../../src/shared/OtpHarbor.Infrastructure/Services/SignedPayloadVerifier.cs).
 Inject/reuse `ISignedPayloadVerifier` for the signature primitive. Preserve
 appcast size limits, signature-before-XML-parse order, prohibited DTD resolution,
 target/channel selection and failure classification. Keep format-specific policy
@@ -249,7 +249,7 @@ Given the small code saving and compatibility burden, this is low priority.
 
 **R15.** `CopyWindowsUpdaterBundleToOutput` and
 `CopyWindowsUpdaterBundleToPublish` in the
-[desktop project](../../OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj)
+[desktop project](../../src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj)
 repeat updater build properties, exclusions and recursive file lists. Share build
 preparation and the item list, retaining destination-specific targets. Confirm
 MSBuild property context and target ordering rather than depending on the

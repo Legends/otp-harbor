@@ -164,10 +164,10 @@ Do not log decrypted JSON, Base64 authorization fields, DPAPI blobs, key identif
 
 ## Historical implementation and retained evidence
 
-- `OtpHarbor.DAL/Services/AppSettingsDAL.cs` (removed)
-- `OtpHarbor.Core/Models/AppSettings.cs` (current non-secret settings shape; no legacy authorization member)
-- `OtpHarbor.Core/Security/Models/AuthorizationProfile.cs` (removed; represented only by synthetic fixture DTOs in tests)
-- `OtpHarbor.Infrastructure/Security/MasterPasswordService.cs`
-- `OtpHarbor.Platform.Windows/Security/HelloGate.cs`
-- `OtpHarbor.Platform.Windows/WindowsFileSecurity.cs`
-- `OtpHarbor.Tests/Fixtures/LegacySettings` (synthetic evidence retained)
+- `src/shared/OtpHarbor.DAL/Services/AppSettingsDAL.cs` (removed)
+- `src/shared/OtpHarbor.Core/Models/AppSettings.cs` (current non-secret settings shape; no legacy authorization member)
+- `src/shared/OtpHarbor.Core/Security/Models/AuthorizationProfile.cs` (removed; represented only by synthetic fixture DTOs in tests)
+- `src/shared/OtpHarbor.Infrastructure/Security/MasterPasswordService.cs`
+- `src/platforms/OtpHarbor.Platform.Windows/Security/HelloGate.cs`
+- `src/platforms/OtpHarbor.Platform.Windows/WindowsFileSecurity.cs`
+- `tests/OtpHarbor.Tests/Fixtures/LegacySettings` (synthetic evidence retained)

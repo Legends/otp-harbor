@@ -13,7 +13,7 @@ review gates are tracked separately in the [F-Droid readiness guide](../android/
 Do not share production signing credentials with third-party build infrastructure or describe the app
 as available in the official F-Droid catalog before those gates and the F-Droid review are complete.
 
-The separate [OTP Harbor repository for F-Droid](../android/FDROID_REPOSITORY.md) distributes
+The separate [OTP Harbor repository for F-Droid](../../platforms/android/distribution/fdroid/RUNBOOK.md) distributes
 verified copies of published production APKs. Users explicitly add this maintainer-operated
 repository to their F-Droid client; it retains the GitHub APK signature and does not claim
 official-catalog acceptance.
@@ -97,7 +97,7 @@ fails closed unless exactly one signer fingerprint is present.
 ## Versioning
 
 The visible Android version matches its `android-v` tag without that prefix. Android's integer
-`versionCode` is mapped deterministically by `scripts/release/android/Get-AndroidReleaseVersion.ps1`:
+`versionCode` is mapped deterministically by `platforms/android/scripts/release/Get-AndroidReleaseVersion.ps1`:
 
 ```text
 major * 10,000,000 + minor * 100,000 + patch * 100 + 99
@@ -136,7 +136,7 @@ verification are unchanged. Ordinary development builds retain Mono unless
 NativeAOT is selected.
 
 For the isolated NativeAOT candidate, use
-`scripts/testing/android/Build-AndroidAotExperiment.ps1` and the validation steps
+`platforms/android/scripts/testing/native-aot/Build-AndroidAotExperiment.ps1` and the validation steps
 in [Android NativeAOT validation](../performance/ANDROID_NATIVEAOT.md). That test
 identity has its own vault and never replaces production. The Release Phone
 helper below continues to test the ordinary Mono build.
@@ -144,7 +144,7 @@ helper below continues to test the ordinary Mono build.
 For local ARM64 Release testing on the connected physical USB phone, run:
 
 ```powershell
-./scripts/testing/android/Install-AndroidReleasePhone.ps1
+./platforms/android/scripts/testing/Install-AndroidReleasePhone.ps1
 ```
 
 The installer builds **current source** as the isolated
@@ -176,28 +176,27 @@ be checked against the installed APK's build date.
 Installer behavior can be checked without real build tools or a device:
 
 ```powershell
-./scripts/testing/android/Test-AndroidReleaseInstaller.ps1
+./platforms/android/scripts/testing/Test-AndroidReleaseInstaller.ps1
 ```
 
-After installing a candidate, verify that it survives startup. A successful
-`adb install` or `am start -W` result confirms installation or a launch request;
-it does not prove that the managed runtime initialized successfully.
+After installing a candidate, verify that it survives startup. Check the app
+process and resumed activity to establish that the managed runtime initialized.
 
 Keep the device unlocked and its screen on, then run:
 
 ```powershell
-./scripts/testing/android/Test-AndroidAppLaunch.ps1 `
+./platforms/android/scripts/testing/Test-AndroidAppLaunch.ps1 `
   -Device '<adb-device-serial>' `
   -PackageName 'io.github.legends.otpharbor' `
   -LaunchCount 3 -ObservationSeconds 20
 ```
 
-Supply `-AdbPath` if platform-tools is not on `PATH`. The check force-stops only
-the named app between launches, verifies that its process does not exit or
-restart, and requires the launcher activity to remain resumed. It does not clear
-app data, read vault files, or capture account contents. Finish any pending app
-work before running it. Visual interaction, unlock, import and backup checks
-remain necessary after this startup check passes.
+Supply `-AdbPath` if platform-tools is absent from `PATH`. The check force-stops
+the named app between launches and waits up to 30 seconds for its launcher
+activity to resume. It observes the original process for the requested period
+and verifies that the launcher is still resumed at the end. Finish any pending
+work before running the check. Follow it with visual interaction, unlock, import
+and backup checks.
 
 Use a separate application ID and development signing key for local Release
 experiments so they do not replace a production or Debug installation. The

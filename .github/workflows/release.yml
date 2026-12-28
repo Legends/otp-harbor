@@ -71,14 +71,14 @@ jobs:
           PREPARE_BRIDGE: ${{ inputs.prepare_bridge }}
           RELEASE_AUTOMATIC_PROMOTION_ENABLED: ${{ vars.RELEASE_AUTOMATIC_PROMOTION_ENABLED }}
           LEGACY_RELEASE_CREDENTIALS_RETIRED: ${{ vars.LEGACY_RELEASE_CREDENTIALS_RETIRED }}
-        run: ./scripts/release/shared/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
+        run: ./build/scripts/release/Resolve-ReleasePlan.ps1 -Scope $env:RELEASE_SCOPE -DesktopVersion $env:DESKTOP_VERSION -AndroidVersion $env:ANDROID_VERSION -Mode $env:RELEASE_MODE -StoreAction $env:STORE_ACTION -PrepareBridge:($env:PREPARE_BRIDGE -ceq 'true')
       - name: Require matching desktop AppStream metadata in the release source
         if: inputs.scope != 'mobile' && inputs.mode != 'validate' && !inputs.prepare_bridge
         env:
           DESKTOP_TAG: ${{ steps.resolve.outputs.desktop_tag }}
           RELEASE_SCOPE: ${{ inputs.scope }}
         run: |
-          if ! python scripts/release/shared/release_appstream.py --plan release-plan.json; then
+          if ! python build/scripts/release/release_appstream.py --plan release-plan.json; then
             echo "::error::Run Start desktop release on master with scope=$RELEASE_SCOPE and desktop_version=${DESKTOP_TAG#v}. Merging its AppStream PR dispatches the release."
             exit 1
           fi
@@ -131,7 +131,7 @@ jobs:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: |
           export PATH="$JAVA_HOME/bin:$PATH"
-          python scripts/release/android/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-recovery-diagnostic"
+          python platforms/android/distribution/fdroid/scripts/Restore-FDroidRepository.py --output "$RUNNER_TEMP/otp-fdroid-recovery-diagnostic"
           echo 'The retained public F-Droid index and APKs passed native signature/identity/hash verification. No signing or publication was performed.' >> "$GITHUB_STEP_SUMMARY"
 
   desktop:
@@ -178,7 +178,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name release-production -RequireApproval
+        run: ./build/scripts/release/Test-ReleaseEnvironment.ps1 -Name release-production -RequireApproval
       - run: echo 'Authorized preparation of the reviewed desktop signing bridge. Publication is disabled for this run.'
 
   desktop_metadata:
@@ -249,7 +249,7 @@ jobs:
           if ($env:PREPARE_BRIDGE -ceq 'true') { $required += 'bridge_approval' } else { $optional += 'bridge_approval' }
           if ($env:RELEASE_SCOPE -ne 'mobile') { $required += @('desktop', 'desktop_metadata') } else { $optional += @('desktop', 'desktop_metadata') }
           if ($env:RELEASE_SCOPE -ne 'desktop' -and $env:RELEASE_MODE -ne 'validate') { $required += @('android', 'android_metadata') } else { $optional += @('android', 'android_metadata') }
-          ./scripts/release/shared/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional
+          ./build/scripts/validation/Test-ReleaseGate.ps1 -NeedsJson $env:GATE_RESULTS -Required $required -Optional $optional
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.plan.outputs.artifact_name }}
@@ -280,7 +280,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GATE_RESULTS: ${{ toJSON(needs) }}
           ANDROID_SIGNING_CERTIFICATE_SHA256: ${{ needs.android.outputs.certificate_sha256 }}
-        run: ./scripts/release/shared/New-ReleaseCandidate.ps1 -NeedsJson $env:GATE_RESULTS
+        run: ./build/scripts/release/New-ReleaseCandidate.ps1 -NeedsJson $env:GATE_RESULTS
       - name: Attest the manifest which binds every candidate file hash
         if: inputs.mode != 'validate'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
