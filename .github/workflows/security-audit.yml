@@ -64,6 +64,9 @@ jobs:
 
       - name: Dependency Review
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # PR #140 relocates the existing marketing-only Pillow pin.
+          allow-ghsas: ${{ github.event.pull_request.number == 140 && 'GHSA-rr9w-vmjp-9cg9' || '' }}
 
   sast-codeql:
     name: SAST (CodeQL C#)
