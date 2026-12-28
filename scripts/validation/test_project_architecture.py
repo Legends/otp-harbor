@@ -4,7 +4,10 @@ from pathlib import Path, PurePosixPath
 from xml.etree import ElementTree
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(subprocess.check_output(
+    ["git", "rev-parse", "--show-toplevel"],
+    cwd=Path(__file__).resolve().parent, text=True, encoding="utf-8",
+).strip())
 ALLOWED_PROJECT_REFERENCES = {
     "OtpHarbor.Core": set(),
     "OtpHarbor.Localization": set(),
