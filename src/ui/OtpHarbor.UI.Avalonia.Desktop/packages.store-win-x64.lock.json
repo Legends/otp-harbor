@@ -96,9 +96,9 @@
       },
       "OpenCvSharp4.runtime.win": {
         "type": "Direct",
-        "requested": "[4.13.0.20260627, )",
-        "resolved": "4.13.0.20260627",
-        "contentHash": "POIxR+CTpwHJIdam6wd8U2fprWv5QnIUw50jw79WEGb37He3T1h11SdtwSj9p2PLSfrzonMjO2t71wqi5uFsoQ=="
+        "requested": "[4.14.0.20261127, )",
+        "resolved": "4.14.0.20261127",
+        "contentHash": "cOS7u1xyY9O/DPmZuTi//5/rgcNUmT1T1A5zUyavpbTZuXpTveJqFKw02kjRIW2F5Pz/ktcXgvAdyX/znhdAvA=="
       },
       "Serilog": {
         "type": "Direct",
@@ -380,7 +380,7 @@
       "TOTP.Camera.OpenCv": {
         "type": "Project",
         "dependencies": {
-          "OpenCvSharp4": "[4.13.0.20260627, )",
+          "OpenCvSharp4": "[4.14.0.20261127, )",
           "TOTP.Core": "[1.0.0, )",
           "ZXing.Net": "[0.16.11, )"
         }
@@ -491,9 +491,9 @@
       },
       "OpenCvSharp4": {
         "type": "CentralTransitive",
-        "requested": "[4.13.0.20260627, )",
-        "resolved": "4.13.0.20260627",
-        "contentHash": "nYk95jkyYY9f0sF5KqZ3OB1SWkmqsfV7eN0ROiQds/rxpSn0v1G0QIedMbwuqbdPhvQnOIG2DDmpkLnHEJMh8Q=="
+        "requested": "[4.14.0.20261127, )",
+        "resolved": "4.14.0.20261127",
+        "contentHash": "3hryJS8kw169RQHyyr3RWgyFzgvz5G9w+VdLxzqv9NwsiZ/UeMTtL6kQEWjwNVsheaQDN4yeFtv9g9SD+ENS3Q=="
       },
       "Otp.NET": {
         "type": "CentralTransitive",
@@ -604,9 +604,9 @@
     "net10.0-windows10.0.19041/win-x64": {
       "OpenCvSharp4.runtime.win": {
         "type": "Direct",
-        "requested": "[4.13.0.20260627, )",
-        "resolved": "4.13.0.20260627",
-        "contentHash": "POIxR+CTpwHJIdam6wd8U2fprWv5QnIUw50jw79WEGb37He3T1h11SdtwSj9p2PLSfrzonMjO2t71wqi5uFsoQ=="
+        "requested": "[4.14.0.20261127, )",
+        "resolved": "4.14.0.20261127",
+        "contentHash": "cOS7u1xyY9O/DPmZuTi//5/rgcNUmT1T1A5zUyavpbTZuXpTveJqFKw02kjRIW2F5Pz/ktcXgvAdyX/znhdAvA=="
       },
       "Avalonia.Angle.Windows.Natives": {
         "type": "Transitive",

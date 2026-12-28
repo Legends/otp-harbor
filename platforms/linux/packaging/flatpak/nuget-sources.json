@@ -380,17 +380,17 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/opencvsharp4/4.13.0.20260627/opencvsharp4.4.13.0.20260627.nupkg",
-        "sha512": "eb828c50e3f6ed65f689b1fe130a80f135a5ff5d98a87ece2d19e5404aeefadf79ed649f625955fdf7a5938580115222b8c6bd3b0236223b8d068ba0a51add7f",
+        "url": "https://api.nuget.org/v3-flatcontainer/opencvsharp4/4.14.0.20261127/opencvsharp4.4.14.0.20261127.nupkg",
+        "sha512": "0b129bf56b2ad7ccde7e965cf4310750c1533e5cda8bdfdf2fd603e05d001ebf5459b3338777e470ed104d8ac42fff0a553ad296d80e78ea5cbfe65a7bb63817",
         "dest": "nuget-sources",
-        "dest-filename": "opencvsharp4.4.13.0.20260627.nupkg"
+        "dest-filename": "opencvsharp4.4.14.0.20261127.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/opencvsharp4.official.runtime.linux-x64/4.13.0.20260627/opencvsharp4.official.runtime.linux-x64.4.13.0.20260627.nupkg",
-        "sha512": "65986aa18cb31540ce53fc7a2c16a8b579a98d11a1e9e4d5abc5b27703e271fb5eec60ffcd4c6921e49f1844c45a3495f51582c2acca9a51248b65205b6152a4",
+        "url": "https://api.nuget.org/v3-flatcontainer/opencvsharp4.official.runtime.linux-x64/4.14.0.20261127/opencvsharp4.official.runtime.linux-x64.4.14.0.20261127.nupkg",
+        "sha512": "d01354ba310fc4ab91681baef12cb9c2656ba409873f1c3cf3b36e15fd33e665ef6a791301a96dee5a1c2982d773eea0f71f0f97ba4984c182ed4d744801a2b9",
         "dest": "nuget-sources",
-        "dest-filename": "opencvsharp4.official.runtime.linux-x64.4.13.0.20260627.nupkg"
+        "dest-filename": "opencvsharp4.official.runtime.linux-x64.4.14.0.20261127.nupkg"
     },
     {
         "type": "file",

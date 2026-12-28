@@ -44,9 +44,9 @@ modules:
       - install -Dm644 /run/build/opencv-arm64/LICENSE /app/share/licenses/opencv/LICENSE
     sources:
       - type: archive
-        url: https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/4.13.0
+        url: https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/4.14.0
         archive-type: tar-gzip
-        sha256: 1d40ca017ea51c533cf9fd5cbde5b5fe7ae248291ddf2af99d4c17cf8e13017d
+        sha256: ee8fb9b30eb60850431b4656447080e3737b56e45719c92b67f245950609f86e
 
   - name: opencvsharp-extern-arm64
     buildsystem: cmake-ninja
@@ -68,9 +68,9 @@ modules:
       - install -Dm644 /run/build/opencvsharp-extern-arm64/LICENSE /app/share/licenses/opencvsharp/LICENSE
     sources:
       - type: archive
-        url: https://codeload.github.com/shimat/opencvsharp/tar.gz/f07f79374fe04ba3236a69ab2f451c46a694a281
+        url: https://codeload.github.com/shimat/opencvsharp/tar.gz/d8daff7a1f66c08a28f2eaf7971c35fe45843d37
         archive-type: tar-gzip
-        sha256: cb4f83e53f657bfd559c718adb36a34fcc7f84b3aa9c749c8965abf71b8bea4c
+        sha256: a2a023880a322fcc7be82ee592337444cb6cb9ae8cfdece451c8907e79868d10
 
   - name: otp-harbor
     buildsystem: simple

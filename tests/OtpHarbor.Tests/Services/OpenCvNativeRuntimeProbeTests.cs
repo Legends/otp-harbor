@@ -10,6 +10,6 @@ public sealed class OpenCvNativeRuntimeProbeTests
         var result = OpenCvNativeRuntimeProbe.Probe();
 
         Assert.True(result.IsAvailable);
-        Assert.StartsWith("4.13", result.Version, StringComparison.Ordinal);
+        Assert.Equal("4.14.0", result.Version);
     }
 }
