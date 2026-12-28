@@ -19,7 +19,7 @@ public sealed class LinuxSessionPinUnlockTests
         using var session = new LinuxSessionPinUnlock((_, _) =>
         {
             promptCount++;
-            return Task.FromResult(input);
+            return Task.FromResult<string?>(input);
         });
         async Task<PlatformQuickUnlockStatus> Attempt()
         {
