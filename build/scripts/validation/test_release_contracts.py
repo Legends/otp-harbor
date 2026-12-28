@@ -12,6 +12,7 @@ import tempfile
 import textwrap
 import unittest
 import zipfile
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'build/scripts/release'))
@@ -31,16 +32,42 @@ class ScriptContractTests(unittest.TestCase):
             results.mkdir()
             env = os.environ | {'GITHUB_SHA': 'a' * 40, 'GITHUB_RUN_ID': '123',
                                 'GITHUB_EVENT_NAME': 'workflow_dispatch', 'GITHUB_STEP_SUMMARY': str(root / 'summary.md')}
-            for outcome, total, expected in [('NotExecuted', 2, 0), ('Failed', 2, 1), ('Unknown', 2, 1), ('NotExecuted', 3, 1)]:
-                (results / 'fixture.trx').write_text(f'<TestRun xmlns="urn:trx"><Results><UnitTestResult outcome="Passed"/>'
-                    f'<UnitTestResult outcome="{outcome}"/></Results><ResultSummary><Counters total="{total}" '
-                    'passed="1" failed="0" notExecuted="0"/></ResultSummary></TestRun>')
-                result = subprocess.run(['pwsh', '-NoProfile', '-File', str(ROOT / 'testing/scripts/validation/Write-TestEvidence.ps1')],
-                    cwd=root, env=env, capture_output=True, text=True)
-                self.assertEqual(expected, result.returncode, result.stderr)
-                if expected == 0:
-                    self.assertEqual(dict(total=2, passed=1, failed=0, skipped=1),
-                                     json.loads((results / 'test-evidence.json').read_text())['counts'])
+            for outcome, total, headless, expected in (
+                ('NotExecuted', 4, 'Passed', 0),
+                ('Failed', 4, 'Passed', 1),
+                ('Unknown', 4, 'Passed', 1),
+                ('NotExecuted', 5, 'Passed', 1),
+                ('NotExecuted', 3, None, 1),
+                ('NotExecuted', 4, 'NotExecuted', 1),
+            ):
+                with self.subTest(outcome=outcome, total=total, headless=headless):
+                    run = ElementTree.Element('TestRun', xmlns='urn:trx')
+                    outcomes = ElementTree.SubElement(run, 'Results')
+                    definitions = ElementTree.SubElement(run, 'TestDefinitions')
+                    for assembly, status in (
+                        ('TOTP.Tests.dll', 'Passed'),
+                        ('TOTP.Tests.Unix.dll', 'Passed'),
+                        ('TOTP.Tests.Avalonia.Headless.dll', headless),
+                    ):
+                        if status is None:
+                            continue
+                        test = ElementTree.SubElement(definitions, 'UnitTest', id=assembly)
+                        ElementTree.SubElement(test, 'TestMethod', codeBase=str(root / assembly))
+                        ElementTree.SubElement(outcomes, 'UnitTestResult', testId=assembly, outcome=status)
+                    ElementTree.SubElement(outcomes, 'UnitTestResult', testId='extra', outcome=outcome)
+                    summary = ElementTree.SubElement(run, 'ResultSummary')
+                    ElementTree.SubElement(summary, 'Counters', total=str(total), passed='3', failed='0', notExecuted='0')
+                    ElementTree.ElementTree(run).write(results / 'fixture.trx')
+                    result = subprocess.run(
+                        ['pwsh', '-NoProfile', '-File', str(ROOT / 'testing/scripts/validation/Write-TestEvidence.ps1')],
+                        cwd=root, env=env, capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(expected, result.returncode, result.stderr)
+                    if headless != 'Passed':
+                        self.assertIn('Required suites without a passing result: TOTP.Tests.Avalonia.Headless.dll.', result.stderr)
+                    if expected == 0:
+                        self.assertEqual(dict(total=4, passed=3, failed=0, skipped=1),
+                                         json.loads((results / 'test-evidence.json').read_text())['counts'])
 
     def run_script(self, name, *args):
         return subprocess.run(['pwsh', '-NoProfile', '-File', str(ROOT / name), *args], capture_output=True, text=True, encoding='utf-8')

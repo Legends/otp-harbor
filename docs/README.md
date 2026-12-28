@@ -14,6 +14,8 @@ This index lists maintained documentation. Git history preserves completed migra
 ## Development and contribution
 
 - [Developer guide](DEVELOPMENT.md)
+- [Engineering quality gate](engineering/QUALITY_GATE.md)
+- [UI design and verification](engineering/UI-DESIGN-SYSTEM.md)
 - [PowerShell script catalog by platform](POWERSHELL_SCRIPTS.md)
 - [OTP Harbor testing and release runbook](testing/TEST_AND_RELEASE_RUNBOOK.md)
 - [Contribution guide](../CONTRIBUTING.md)

@@ -23,10 +23,11 @@ public sealed class PortableAuthorizationServiceTests
         };
         dependencies.Settings.PreferredUnlockMethod = preference;
         var sut = dependencies.CreateSut();
+        var cancellationToken = TestContext.Current.CancellationToken;
         await sut.InitializeAsync();
-        Assert.Equal(AuthorizationResult.PasswordRequired, await sut.TryUnlockOnStartupAsync());
+        Assert.Equal(AuthorizationResult.PasswordRequired, await sut.TryUnlockOnStartupAsync(cancellationToken));
         sut.State.Unlock();
-        Assert.Equal(AuthorizationResult.PasswordRequired, await sut.TryUnlockWithHelloAsync());
+        Assert.Equal(AuthorizationResult.PasswordRequired, await sut.TryUnlockWithHelloAsync(cancellationToken));
         dependencies.Session.Verify(x => x.TryUnlockWithPlatformAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 

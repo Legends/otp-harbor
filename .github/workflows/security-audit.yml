@@ -54,6 +54,25 @@ jobs:
         shell: bash
         run: ./actionlint -color
 
+      - name: Check shell scripts for errors
+        shell: bash
+        run: git ls-files -z -- '*.sh' | xargs -0 -r shellcheck --severity=error --
+
+      - name: Parse PowerShell scripts
+        shell: pwsh
+        run: |
+          $paths = @(git -c core.quotepath=false ls-files -- '*.ps1' '*.psm1' '*.psd1')
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list PowerShell sources.' }
+          $issues = foreach ($path in $paths) {
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+                (Join-Path $PWD $path), [ref]$null, [ref]$parseErrors)
+            foreach ($issue in $parseErrors) {
+              "${path}:$($issue.Extent.StartLineNumber): $($issue.Message)"
+            }
+          }
+          if ($issues) { throw ($issues -join [Environment]::NewLine) }
+
   dependency-review:
     name: Dependency Review (PR)
     if: github.event_name == 'pull_request'
