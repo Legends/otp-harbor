@@ -98,6 +98,30 @@
     <ProjectReference Include="$(OtpHarborRepositoryRoot)src\platforms\OtpHarbor.Platform.Unix\OtpHarbor.Platform.Unix.csproj" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(OtpHarborFlatpak)' == 'true'">
+    <None Update="appsettings.json" CopyToPublishDirectory="Never" />
+    <None Include="$(OtpHarborRepositoryRoot)platforms/linux/packaging/flatpak/appsettings.json"
+          TargetPath="appsettings.json" CopyToPublishDirectory="Always" />
+    <None Include="$(FLATPAK_DEST)/lib/libOpenCvSharpExtern.so" Condition="'$(RuntimeIdentifier)' == 'linux-arm64'"
+          TargetPath="libOpenCvSharpExtern.so" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+
+  <!-- Set Version before the local Git fallback and SDK assembly metadata targets run. -->
+  <Target Name="PrepareFlatpakPublish" BeforeTargets="PrepareForBuild" Condition="'$(OtpHarborFlatpak)' == 'true'">
+    <Error Condition="'$(RuntimeIdentifier)' != 'linux-x64' and '$(RuntimeIdentifier)' != 'linux-arm64'"
+           Text="Flatpak publishing requires linux-x64 or linux-arm64." />
+    <Error Condition="'$(RuntimeIdentifier)' == 'linux-arm64' and !Exists('$(FLATPAK_DEST)/lib/libOpenCvSharpExtern.so')"
+           Text="Flatpak ARM64 publishing requires the OpenCvSharp wrapper built against the Freedesktop SDK." />
+    <XmlPeek XmlInputPath="$(OtpHarborRepositoryRoot)platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml"
+             Query="/component/releases/release[1]/@version">
+      <Output TaskParameter="Result" PropertyName="_FlatpakVersion" />
+    </XmlPeek>
+    <Error Condition="'$(_FlatpakVersion)' == ''" Text="The AppStream file must declare a desktop release version." />
+    <PropertyGroup>
+      <Version>$(_FlatpakVersion)</Version>
+    </PropertyGroup>
+  </Target>
+
   <Target Name="DeriveLocalVersionFromLatestReleaseTag"
           BeforeTargets="GetAssemblyVersion;AddSourceRevisionToInformationalVersion;GenerateAssemblyInfo"
           Condition="'$(Version)' == '1.0.0' AND Exists('$(OtpHarborRepositoryRoot).git')">
