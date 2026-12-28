@@ -22,7 +22,7 @@ printf 'edited source\n' > "$project/Existing.cs"
 printf 'new source\n' > "$project/Import/Import Result.cs"
 touch -- "$project/Assets/Onboarding/adding-light.jpg" "$project/Assets/vault.otphbp" \
     "$project/Import/Ignored.cs" "$project/obj/Generated.cs" personal/Scratch.cs \
-    platforms/linux/packaging/flatpak/otp-harbor.sh platforms/linux/packaging/flatpak/publish-desktop.sh
+    platforms/linux/packaging/flatpak/otp-harbor.sh platforms/linux/packaging/flatpak/appsettings.json
 
 otp_harbor_flatpak_source_archive "$scratch/first.tar"
 tar -tf "$scratch/first.tar" > "$scratch/actual"
@@ -31,8 +31,8 @@ cat > "$scratch/expected" <<'EOF'
 build/scripts/common/sdk.sha512
 global.json
 platforms/linux/packaging/flatpak/app.yml
+platforms/linux/packaging/flatpak/appsettings.json
 platforms/linux/packaging/flatpak/otp-harbor.sh
-platforms/linux/packaging/flatpak/publish-desktop.sh
 src/ui/OtpHarbor.UI.Avalonia.Shared/Assets/Onboarding/adding-light.jpg
 src/ui/OtpHarbor.UI.Avalonia.Shared/Existing.cs
 src/ui/OtpHarbor.UI.Avalonia.Shared/Import/Import Result.cs
