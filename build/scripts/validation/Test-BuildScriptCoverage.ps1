@@ -2,6 +2,12 @@
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 . (Join-Path $repositoryRoot 'build/scripts/common/Build.Common.ps1')
+$flatpakPublish = 'platforms/linux/packaging/flatpak/publish-desktop.sh'
+$flatpakManifest = Get-Content -LiteralPath (Join-Path $repositoryRoot 'platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.yml') -Raw
+# The Flatpak Builder recipe runs the helper inside the cached package build.
+if ($flatpakManifest -notmatch "(?m)^\s*- bash $([regex]::Escape($flatpakPublish))\s*$") {
+    throw "The cached Flatpak build must run $flatpakPublish from its manifest."
+}
 $entryPoints = @{
     'build.ps1' = 'Invoke-OtpHarborLocalBuild'
     'build/scripts/common/LocalBuild.Common.ps1' = 'Invoke-OtpHarborCachedBuild'
@@ -21,6 +27,8 @@ $entryPoints = @{
     'marketing/scripts/Prepare-DemoData.ps1' = 'Invoke-OtpHarborCachedBuild'
     'platforms/linux/scripts/testing/wsl/run-avalonia-wsl.sh' = 'otp_harbor_build_for_run'
     'platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1' = 'otp_harbor_cached_build'
+    'platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh' = 'sha256sum --check --status; then'
+    $flatpakPublish = 'dotnet publish'
 }
 foreach ($entry in $entryPoints.GetEnumerator()) {
     $text = Get-Content -LiteralPath (Join-Path $repositoryRoot $entry.Key) -Raw

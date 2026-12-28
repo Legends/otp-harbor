@@ -136,6 +136,7 @@ runs:
         if-no-files-found: error
 
     - name: Run fast tests (PR)
+      id: pr-tests
       if: ${{ github.event_name == 'pull_request' }}
       shell: pwsh
       run: |
@@ -144,6 +145,7 @@ runs:
           --filter "FullyQualifiedName!~Integration&FullyQualifiedName!~IdleMonitoringBackgroundServiceTests&FullyQualifiedName!~UserActivityServiceTests"
 
     - name: Run full tests (push/tags)
+      id: full-tests
       if: ${{ github.event_name != 'pull_request' }}
       shell: pwsh
       run: |
@@ -155,12 +157,16 @@ runs:
           --blame-hang-dump-type none
 
     - name: Summarize actual test results
-      if: always()
+      id: test-evidence
+      if: >-
+        ${{ !cancelled() &&
+          (steps.pr-tests.outcome == 'success' || steps.pr-tests.outcome == 'failure' ||
+           steps.full-tests.outcome == 'success' || steps.full-tests.outcome == 'failure') }}
       shell: pwsh
       run: ./testing/scripts/validation/Write-TestEvidence.ps1
 
     - name: Retain test counts and result files
-      if: always()
+      if: ${{ !cancelled() && (steps.test-evidence.outcome == 'success' || steps.test-evidence.outcome == 'failure') }}
       uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
       with:
         name: test-evidence-${{ github.sha }}
