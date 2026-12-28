@@ -5,7 +5,7 @@
 defines the finalized boundaries, historical-credential migration and remaining owner actions. It extends the existing packaging,
 signing, update-feed and distribution scripts. It does not replace the native application
 architecture or create another release service. Read the platform details in
-[Microsoft Store](MICROSOFT_STORE.md), [Android](ANDROID.md), and
+[Microsoft Store](../../platforms/windows/distribution/microsoft-store/RUNBOOK.md), [Android](ANDROID.md), and
 [public release discovery](README_RELEASES.md).
 
 Production publication and administrative configuration require separate authorization.
@@ -75,7 +75,7 @@ Windows submission in Partner Center. For release-time API submission, merge the
 matching AppStream entry through an ordinary PR and run **Release OTP Harbor**
 directly with the explicit desktop version and `store_action=submit`. The Store
 API must be provisioned and requires separate approval.
-[Microsoft Store submission](MICROSOFT_STORE.md)
+[Microsoft Store submission](../../platforms/windows/distribution/microsoft-store/RUNBOOK.md)
 
 For an already published approval-mode desktop release, [submit the latest Windows MSIX](../testing/TEST_AND_RELEASE_RUNBOOK.md#submit-the-latest-windows-msix) through the `store-latest` recovery target. This requests a separate `store-release` approval for the original candidate, including candidates prepared with `store_action=prepare`. The workflow checks the latest published desktop tag, release fingerprint and successful desktop promotion before and after approval. An expired candidate, changed release, bridge build or validation build blocks submission. The original manifest and its digest remain immutable.
 
@@ -467,7 +467,7 @@ compilation. No application telemetry or individual productivity scoring is intr
 
 ```bash
 gh workflow run delivery-metrics.yml --ref master
-python scripts/release/shared/delivery_metrics.py --output delivery-metrics.json
+python build/scripts/release/delivery_metrics.py --output delivery-metrics.json
 ```
 
 Use the evidence before setting targets. The latest successful baseline CI run took

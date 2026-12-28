@@ -30,7 +30,7 @@ root, run the focused gate commands as applicable.
 
 ```text
 dotnet build OtpHarbor.sln -c Release --no-restore -warnaserror
-python -m unittest discover -s scripts/validation -p test_project_architecture.py -v
+python -m unittest discover -s build/scripts/validation -p test_project_architecture.py -v
 actionlint
 ```
 

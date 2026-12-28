@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python scripts/release/windows/store_monitor.py --output monitor.json
+          python platforms/windows/distribution/microsoft-store/scripts/store_monitor.py --output monitor.json
           if ($LASTEXITCODE -ne 0) { throw 'Store state discovery requires attention.' }
           $matrix = Get-Content monitor.json -Raw | ConvertFrom-Json
           "matrix=$($matrix | ConvertTo-Json -Depth 10 -Compress)" >> $env:GITHUB_OUTPUT

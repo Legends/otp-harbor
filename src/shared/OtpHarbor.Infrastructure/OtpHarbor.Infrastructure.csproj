@@ -1,0 +1,47 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	  <AssemblyName>TOTP.Infrastructure</AssemblyName>
+	  <RootNamespace>TOTP.Infrastructure</RootNamespace>
+	  <TargetFramework>$(OtpHarborTargetFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\totp-sign-key.snk</AssemblyOriginatorKeyFile>
+    <NoWarn>$(NoWarn);CS8002</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TOTP.Tests, PublicKey=002400000480000094000000060200000024000052534131000400000100010099f4449145c5f37f4715bbfc7b3393d2fdfd569adcb13022e232f8f06c45337f89a82a346e35ed1695174781565904b34d81922c0d1fbe62febeda403133dcbe7d871c76023605d7bdd9ee6f43771b1c1e248af86424fab9f96f0aceb1d912d52e268cd125f36ff9dcf16e99c410f60a93dac22efbebc5518edf10dd160eeac7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentResults" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="NSec.Cryptography" />
+    <PackageReference Include="Otp.NET" />
+    <PackageReference Include="QRCoder" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Enrichers.Environment" />
+    <PackageReference Include="Serilog.Enrichers.Thread" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Serilog.Sinks.Async" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.Debug" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\OtpHarbor.Core.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.DAL\OtpHarbor.DAL.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Branding\issuer-resolver.v1.json"
+                      LogicalName="TOTP.Infrastructure.Branding.issuer-resolver.v1.json" />
+  </ItemGroup>
+
+</Project>

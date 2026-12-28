@@ -7,7 +7,7 @@ Use the repository root as the working directory unless stated otherwise.
 Run in **Windows PowerShell** from the repository root:
 
 ```powershell
-.\scripts/dev/windows/Publish-And-Run-AvaloniaWindows.ps1 -Configuration Release
+.\platforms/windows/scripts/development/Start-WindowsDevelopmentBuild.ps1 -Configuration Release
 ```
 
 This publishes and starts the Windows version of `OtpHarbor.UI.Avalonia.Desktop`. It stops an existing
@@ -18,7 +18,7 @@ single-instance process by default so the launched window always uses the newly 
 Run in **Windows PowerShell** from the repository root while the Ubuntu VM is running and its desktop user is signed in:
 
 ```powershell
-.\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1
 ```
 
 This packages tracked and unignored files from the current Windows working
@@ -40,7 +40,7 @@ The default VM-local repository is `~/source/OTP-Harbor`. A pre-existing
 shared mount can be used as the input to the sync:
 
 ```powershell
-.\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 `
     -MountedRepository /mnt/otp-harbor
 ```
 
@@ -53,7 +53,7 @@ The runner automatically uses `%USERPROFILE%\.ssh\legends` when that key exists.
 Use another identity explicitly when needed:
 
 ```powershell
-.\scripts/testing/linux\Sync-Restore-Run-AvaloniaLinuxVm.ps1 `
+.\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1 `
     -SshIdentityFile "$env:USERPROFILE\.ssh\id_ed25519"
 ```
 
@@ -66,16 +66,16 @@ depending on the changing Hyper-V Default Switch address.
 
 ### Reopen an existing Ubuntu build
 
-After deploying once with `Sync-Restore-Run-AvaloniaLinuxVm.ps1`, use the launcher to reopen the
+After deploying once with `Start-LinuxVmDevelopmentBuild.ps1`, use the launcher to reopen the
 same build for tests such as **Settings → Security → App Lock**. It uses the deployed build and
 the signed-in desktop session. Pass `-Configuration Debug` if you deployed Debug.
 
 ```powershell
-./scripts/testing/linux/Start-DeployedAvaloniaLinuxVm.ps1
+./platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1
 ```
 
 The launch, synchronization and transfer scripts read the Ubuntu address and SSH port from
-[`scripts/shared/toolchain.json`](../../scripts/shared/toolchain.json). The camera bridge uses the
+[`build/scripts/common/toolchain.json`](../../build/scripts/common/toolchain.json). The camera bridge uses the
 same SSH endpoint and its own loopback forwarding port from that file.
 
 ### Windows webcam in Ubuntu Camera
@@ -98,7 +98,7 @@ sudo setfacl -m "u:$USER:rw" /dev/video42
 Start the bridge from the Windows repository root and leave that terminal open.
 
 ```powershell
-./scripts/testing/linux/Invoke-HyperVCamera.ps1
+./platforms/linux/scripts/testing/ubuntu-vm/Invoke-HyperVCamera.ps1
 ```
 
 When it reports ready, open **Camera** in Ubuntu and select **OTP Harbor Hyper-V Camera** if
@@ -106,7 +106,7 @@ the app lists multiple cameras. To disable the bridge, press Ctrl+C in the start
 the following from a second Windows PowerShell terminal.
 
 ```powershell
-./scripts/testing/linux/Invoke-HyperVCamera.ps1 -Action Stop
+./platforms/linux/scripts/testing/ubuntu-vm/Invoke-HyperVCamera.ps1 -Action Stop
 ```
 
 Stopping releases the Windows webcam and removes the temporary PipeWire source. The loopback
@@ -115,7 +115,7 @@ loopback listeners on both machines. It does not record images or set camera por
 
 ## Ubuntu WSL2/WSLg — fast Linux development test
 
-See the [WSL script guide](../../scripts/README.md#wsl) for the checkout path,
+See the [WSL script guide](../../build/README.md#wsl) for the checkout path,
 the Flatpak build and install commands, and the launcher for the current source.
 
 Use WSL/WSLg for quick development checks. Use the full Hyper-V VM for Linux desktop and end-user acceptance testing.

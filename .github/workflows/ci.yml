@@ -34,18 +34,25 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - run: python3 scripts/validation/check_version_consistency.py --verify-sdk
+      - run: python3 build/scripts/validation/check_version_consistency.py --verify-sdk
+      - name: Validate operations runbooks and generated script catalog
+        run: |
+          python3 -m unittest discover -s build/scripts/validation -p test_check_runbooks.py
+          python3 build/scripts/validation/check_runbooks.py
+          pwsh -NoProfile -File tools/documentation/Get-PowerShellScriptCatalog.ps1 -Check
+      - name: Validate local developer command contracts
+        run: pwsh -NoProfile -NonInteractive -File build/scripts/validation/Test-LocalDeveloperCommands.ps1
       - id: scope
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD -- global.json Directory.Build.props Directory.Packages.props \
-            packaging/flatpak scripts/shared/linux-arm64-sdk.sha512 'scripts/testing/linux/*Flatpak*.sh' \
-            OtpHarbor.UI.Avalonia.Desktop OtpHarbor.Platform.Linux OtpHarbor.Camera.OpenCv)
+            platforms/linux/packaging/flatpak build/scripts/common/linux-arm64-sdk.sha512 platforms/linux/distribution/flathub/scripts \
+            src/ui/OtpHarbor.UI.Avalonia.Desktop src/platforms/OtpHarbor.Platform.Linux src/components/OtpHarbor.Camera.OpenCv)
           if [[ -n $changed ]]; then echo 'flatpak=true' >> "$GITHUB_OUTPUT"; fi
           # Use the policy from the base so this PR cannot change how it is classified.
           website_only=false
-          if scope_policy=$(git show HEAD^1:scripts/validation/website_pr_scope.py 2>/dev/null); then
+          if scope_policy=$(git show HEAD^1:build/scripts/validation/website_pr_scope.py 2>/dev/null); then
             website_only=$(printf '%s\n' "$scope_policy" | python3 -)
           fi
           printf 'website-only=%s\n' "$website_only" >> "$GITHUB_OUTPUT"
@@ -73,10 +80,10 @@ jobs:
         if: needs.version-consistency.outputs.website-only == 'true'
         shell: pwsh
         run: |
-          python -m unittest discover -s scripts/validation -p test_workflow_rationalization.py
+          python -m unittest discover -s build/scripts/validation -p test_workflow_rationalization.py
           if ($LASTEXITCODE -ne 0) { throw 'Workflow regression tests failed.' }
-          ./scripts/validation/Test-BrandAssetPolicy.ps1
-          ./scripts/validation/Test-MicrosoftStorePackaging.ps1
+          ./build/scripts/validation/Test-BrandAssetPolicy.ps1
+          ./build/scripts/validation/Test-MicrosoftStorePackaging.ps1
 
       - name: Validate application and packaging policy
         if: needs.version-consistency.outputs.website-only != 'true'
@@ -105,15 +112,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends flatpak flatpak-builder ostree appstream desktop-file-utils dbus-daemon elfutils
-          read -r runtime sdk branch < <(flatpak-builder --show-manifest packaging/flatpak/io.github.legends.otp-harbor.yml | \
+          read -r runtime sdk branch < <(flatpak-builder --show-manifest platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.yml | \
             python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["runtime"], m["sdk"], m["runtime-version"])')
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user --noninteractive flathub "$runtime//$branch" "$sdk//$branch"
       - name: Build and verify the ARM64 bundle
         shell: bash
         run: |
-          result=$(bash scripts/testing/linux/New-OtpHarborLocalFlatpak.sh)
+          result=$(bash platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh)
           bundle=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$result")
-          bash scripts/testing/linux/Test-OtpHarborFlatpakBundle.sh "artifacts/flatpak/$bundle"
+          bash platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakBundle.sh "artifacts/flatpak/$bundle"
           flatpak install --user --noninteractive --no-deps --no-related --bundle "artifacts/flatpak/$bundle"
-          dbus-run-session -- bash scripts/testing/linux/Test-OtpHarborFlatpakSession.sh
+          dbus-run-session -- bash platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakSession.sh

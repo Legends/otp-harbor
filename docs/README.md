@@ -1,5 +1,7 @@
 # Documentation
 
+[Operations runbook](../RUNBOOK.md)
+
 This index lists maintained documentation. Git history preserves completed migration plans and superseded implementation notes; they are intentionally not retained as parallel sources of truth.
 
 ## User documentation
@@ -23,7 +25,7 @@ This index lists maintained documentation. Git history preserves completed migra
 - [F-Droid readiness](android/FDROID_READINESS.md)
 - [F-Droid dependency audit](android/FDROID_DEPENDENCY_AUDIT.md)
 - [F-Droid signing and update channels](android/FDROID_SIGNING_AND_UPDATES.md)
-- [Microsoft Store release](release/MICROSOFT_STORE.md)
+- [Microsoft Store release](../platforms/windows/distribution/microsoft-store/RUNBOOK.md)
 - [Release commands for Windows, Linux, and Android](release/CONTINUOUS_DELIVERY.md#release-commands)
 - [GitHub Actions workflows and inputs](GITHUB_ACTIONS_WORKFLOWS.md)
 - [Continuous delivery, unified release and recovery](release/CONTINUOUS_DELIVERY.md)
@@ -35,6 +37,7 @@ This index lists maintained documentation. Git history preserves completed migra
 
 ## Architecture
 
+- [Repository directory ownership](architecture/REPOSITORY_LAYOUT.md)
 - [Common localization and translation ownership](architecture/COMMON_LOCALIZATION.md)
 - [Cross-platform source duplication audit](architecture/DUPLICATION_AUDIT.md)
 - [Application code reuse review and priorities](architecture/CODE_REUSE_REVIEW.md)
@@ -67,7 +70,7 @@ This index lists maintained documentation. Git history preserves completed migra
 - [OWASP desktop checklist](security/OWASP_DESKTOP_CHECKLIST.md)
 - [Legacy DPAPI format reference](security/LEGACY_DPAPI_SETTINGS_FORMAT.md)
 
-Acceptance-record templates are under [`architecture/evidence`](architecture/evidence/).
+Acceptance-record templates are under [`architecture/evidence`](architecture/evidence).
 Use [`architecture/M6_PHYSICAL_ACCEPTANCE.md`](architecture/M6_PHYSICAL_ACCEPTANCE.md) for target-host checks and [`architecture/evidence/FINAL_RELEASE_ACCEPTANCE_TEMPLATE.md`](architecture/evidence/FINAL_RELEASE_ACCEPTANCE_TEMPLATE.md) for a release decision.
 
 Workflow architecture and the proposed administration contract: [workflow rationalization](release/WORKFLOW_RATIONALIZATION.md).

@@ -4,14 +4,18 @@ bin/
 obj/
 .flatpak-builder/
 [Bb]uild/
+!/build/
+/build/*
+!/build/README.md
+!/build/RUNBOOK.md
+!/build/scripts/
 [Bb]uilds/
 .vs/
 .git-commands/
 .codex
 artifacts/*
 !artifacts/README.md
-!artifacts/marketing/
-artifacts/marketing/staging/
+marketing/staging/
 __pycache__/
 *.pyc
 
@@ -42,11 +46,12 @@ __pycache__/
 *.rej
 *.dmp
 OtpHarbor.Tests/TestResults/
+tests/*/TestResults/
 /TestResults/
 
 # Encrypted user exports; reviewed synthetic fixtures are explicitly allowlisted.
 *.totp
-!OtpHarbor.Tests/Fixtures/PortableBackups/*.totp
+!tests/OtpHarbor.Tests/Fixtures/PortableBackups/*.totp
 
 # NuGet packages
 *.nupkg
@@ -93,3 +98,5 @@ Moq.AutoMock.Resources.Strings.resources
 App-Store-Paths.docx
 /~$p-Store-Paths.docx
 /scripts/testing/android/Pixel_7_API-36-PIN.txt
+/platforms/android/testing/Pixel_7_API-36-PIN.txt
+/platforms/android/scripts/testing/Pixel_7_API-36-PIN.txt

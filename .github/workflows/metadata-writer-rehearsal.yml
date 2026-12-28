@@ -25,13 +25,13 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./scripts/release/shared/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
+        run: ./build/scripts/release/Test-ReleaseEnvironment.ps1 -Name public-release-metadata
 
       - name: Test scratch branch and draft cleanup
-        run: python3 -m unittest discover -s scripts/validation -p test_metadata_writer_rehearsal.py
+        run: python3 -m unittest discover -s build/scripts/validation -p test_metadata_writer_rehearsal.py
 
       - name: Create and clean up a draft probe PR
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: bash scripts/release/shared/Test-MetadataWriter.sh
+        run: bash build/scripts/release/Test-MetadataWriter.sh

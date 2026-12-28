@@ -89,8 +89,8 @@ dotnet build .\OtpHarbor.Android.sln -c Debug --no-restore
 Or build the application project directly:
 
 ```powershell
-dotnet restore .\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj --locked-mode --configfile .\NuGet.config
-dotnet build .\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj -c Debug --no-restore
+dotnet restore .\src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj --locked-mode --configfile .\NuGet.config
+dotnet build .\src\ui\OtpHarbor.UI.Avalonia.Android\OtpHarbor.UI.Avalonia.Android.csproj -c Debug --no-restore
 ```
 
 The repository pins the .NET SDK in `global.json` and commits the NuGet lock files used by the
@@ -101,7 +101,7 @@ return to `--locked-mode` for validation and CI.
 To install on one authorized Android device and launch the app:
 
 ```powershell
-.\scripts/testing/android\Install-AndroidDevelopmentBuild.ps1 -Port 43101
+.\platforms/android/scripts/development/Install-AndroidDevelopmentBuild.ps1 -Port 43101
 ```
 
 By default, the script detects the connected device ABI, incrementally creates a signed Debug APK

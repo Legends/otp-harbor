@@ -18,7 +18,7 @@ runs:
 
     - name: Audit the pinned SDK runtime
       shell: pwsh
-      run: python scripts/validation/dotnet_runtime_policy.py --sdk
+      run: python build/scripts/validation/dotnet_runtime_policy.py --sdk
 
     - name: Restore with NuGet.config
       shell: pwsh
@@ -26,7 +26,7 @@ runs:
 
     - name: Verify project boundaries
       shell: pwsh
-      run: python -m unittest discover -s scripts/validation -p test_project_architecture.py
+      run: python -m unittest discover -s build/scripts/validation -p test_project_architecture.py
 
     - name: Build solution
       shell: pwsh
@@ -34,95 +34,96 @@ runs:
 
     - name: Validate package update and preview signing policies
       shell: pwsh
-      run: ./scripts/validation/Test-UnsignedPreviewReleasePolicy.ps1
+      run: ./build/scripts/validation/Test-UnsignedPreviewReleasePolicy.ps1
 
     - name: Validate README release automation
       shell: pwsh
       run: |
-        python -m unittest discover -s scripts/validation -p test_readme_releases.py
-        python -m unittest discover -s scripts/validation -p test_public_store_version.py
+        python -m unittest discover -s build/scripts/validation -p test_readme_releases.py
+        python -m unittest discover -s build/scripts/validation -p test_public_store_version.py
 
     - name: Validate code-signing status disclosure
       shell: pwsh
-      run: ./scripts/validation/Test-SignPathFoundationReadiness.ps1
+      run: ./build/scripts/validation/Test-SignPathFoundationReadiness.ps1
 
     - name: Validate third-party brand-asset policy
       shell: pwsh
-      run: ./scripts/validation/Test-BrandAssetPolicy.ps1
+      run: ./build/scripts/validation/Test-BrandAssetPolicy.ps1
 
     - name: Validate repository license policy
       shell: pwsh
-      run: ./scripts/validation/Test-RepositoryLicensePolicy.ps1
+      run: ./build/scripts/validation/Test-RepositoryLicensePolicy.ps1
 
     - name: Validate Microsoft Store packaging controls
       shell: pwsh
-      run: ./scripts/validation/Test-MicrosoftStorePackaging.ps1
+      run: ./build/scripts/validation/Test-MicrosoftStorePackaging.ps1
 
     - name: Validate retained Store release artifacts
       shell: pwsh
-      run: ./scripts/validation/Test-StoreReleaseArtifact.ps1
+      run: ./build/scripts/validation/Test-StoreReleaseArtifact.ps1
 
     - name: Validate public website
       shell: pwsh
-      run: ./scripts/validation/Test-PublicWebsite.ps1
+      run: ./site/scripts/Test-PublicWebsite.ps1
 
     - name: Validate Android marketing assets
       shell: pwsh
-      run: ./scripts/validation/Test-AndroidMarketingAssets.ps1
+      run: ./platforms/android/marketing/scripts/Test-AndroidMarketingAssets.ps1
 
     - name: Validate Android FOSS build inputs
       shell: pwsh
-      run: ./scripts/validation/Test-AndroidFossBuild.ps1
+      run: ./platforms/android/scripts/validation/Test-AndroidFossBuild.ps1
 
     - name: Validate Android APK payload comparator
       shell: pwsh
-      run: ./scripts/validation/Test-AndroidApkPayloadComparison.ps1
+      run: ./platforms/android/scripts/validation/Test-AndroidApkPayloadComparison.ps1
 
     - name: Validate Android distribution channels
       shell: pwsh
-      run: ./scripts/validation/Test-AndroidDistributionChannels.ps1
+      run: ./platforms/android/scripts/validation/Test-AndroidDistributionChannels.ps1
 
     - name: Validate source launcher safeguards
       shell: pwsh
-      run: ./scripts/validation/Test-SourceLauncher.ps1
+      run: ./build/scripts/validation/Test-SourceLauncher.ps1
 
     - name: Validate Windows MSI packaging controls
       shell: pwsh
-      run: ./scripts/validation/Test-WindowsMsiPackaging.ps1
+      run: ./build/scripts/validation/Test-WindowsMsiPackaging.ps1
 
     - name: Validate Android release packaging controls
       shell: pwsh
-      run: ./scripts/validation/Test-AndroidReleasePackaging.ps1
+      run: ./platforms/android/scripts/validation/Test-AndroidReleasePackaging.ps1
 
     - name: Validate testing script paths
       shell: pwsh
       run: |
-        ./scripts/validation/Test-TestingScriptLayout.ps1
-        ./scripts/validation/Test-BuildReuse.ps1
-        ./scripts/validation/Test-BuildScriptCoverage.ps1
+        ./testing/scripts/validation/Test-TestingScriptLayout.ps1
+        ./build/scripts/validation/Test-BuildReuse.ps1
+        ./build/scripts/validation/Test-BuildScriptCoverage.ps1
+        ./build/scripts/validation/Test-LocalDeveloperCommands.ps1
 
     - name: Validate release planning, candidate integrity, and external recovery
       shell: pwsh
       run: |
-        python -m unittest discover -s scripts/validation -p 'test_release*.py'
+        python -m unittest discover -s build/scripts/validation -p 'test_release*.py'
         if ($LASTEXITCODE -ne 0) { throw 'Release infrastructure regression tests failed.' }
-        python -m unittest discover -s scripts/validation -p test_partner_center.py
+        python -m unittest discover -s build/scripts/validation -p test_partner_center.py
         if ($LASTEXITCODE -ne 0) { throw 'Partner Center regression tests failed.' }
-        python -m unittest discover -s scripts/validation -p test_workflow_rationalization.py
+        python -m unittest discover -s build/scripts/validation -p test_workflow_rationalization.py
         if ($LASTEXITCODE -ne 0) { throw 'Workflow trust-boundary regression tests failed.' }
-        python -m unittest discover -s scripts/validation -p test_dotnet_runtime_policy.py
+        python -m unittest discover -s build/scripts/validation -p test_dotnet_runtime_policy.py
         if ($LASTEXITCODE -ne 0) { throw 'Packaged runtime policy regression tests failed.' }
-        python -m unittest discover -s scripts/validation -p test_dependency_lock_update.py
+        python -m unittest discover -s build/scripts/validation -p test_dependency_lock_update.py
         if ($LASTEXITCODE -ne 0) { throw 'Dependency lock refresh regression tests failed.' }
 
     - name: Validate localization resources
       shell: pwsh
-      run: ./scripts/validation/Test-LocalizationResources.ps1
+      run: ./build/scripts/validation/Test-LocalizationResources.ps1
 
     - name: Audit NuGet dependency graph
       shell: pwsh
       run: |
-        ./scripts/validation/Test-NuGetVulnerabilities.ps1 `
+        ./build/scripts/validation/Test-NuGetVulnerabilities.ps1 `
           -SolutionPath OtpHarbor.sln `
           -OutputPath TestResults/nuget-vulnerability-audit.json
 
@@ -156,7 +157,7 @@ runs:
     - name: Summarize actual test results
       if: always()
       shell: pwsh
-      run: ./scripts/release/shared/Write-TestEvidence.ps1
+      run: ./testing/scripts/validation/Write-TestEvidence.ps1
 
     - name: Retain test counts and result files
       if: always()

@@ -3,11 +3,11 @@
 ###############################################################################
 * text=auto
 *.sh text eol=lf
-/packaging/linux/auth/* text eol=lf
-/scripts/shared/linux-x64-sdk.sha512 text eol=lf
-/packaging/flatpak/*.desktop text eol=lf
-/packaging/flatpak/*.metainfo.xml text eol=lf
-/packaging/flatpak/appstream-release.patch text eol=lf
+/platforms/linux/packaging/auth/* text eol=lf
+/build/scripts/common/linux-x64-sdk.sha512 text eol=lf
+/platforms/linux/packaging/flatpak/*.desktop text eol=lf
+/platforms/linux/packaging/flatpak/*.metainfo.xml text eol=lf
+/platforms/linux/packaging/flatpak/appstream-release.patch text eol=lf
 
 ###############################################################################
 # Set default behavior for command prompt diff.

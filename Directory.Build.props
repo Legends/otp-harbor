@@ -1,5 +1,6 @@
 <Project>
   <PropertyGroup>
+    <OtpHarborRepositoryRoot>$(MSBuildThisFileDirectory)</OtpHarborRepositoryRoot>
     <OtpHarborTargetFramework>net10.0</OtpHarborTargetFramework>
     <OtpHarborWindowsTargetFramework>$(OtpHarborTargetFramework)-windows10.0.19041.0</OtpHarborWindowsTargetFramework>
     <OtpHarborAndroidTargetFramework>$(OtpHarborTargetFramework)-android</OtpHarborAndroidTargetFramework>

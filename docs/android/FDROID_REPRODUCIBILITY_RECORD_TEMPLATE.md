@@ -45,7 +45,7 @@ dotnet --version
 dotnet workload install android --skip-manifest-update
 dotnet restore OtpHarbor.Android.sln --locked-mode --configfile NuGet.config
 dotnet build OtpHarbor.Android.sln -c Release --no-restore
-./scripts/validation/Test-AndroidFossBuild.ps1
+./platforms/android/scripts/validation/Test-AndroidFossBuild.ps1
 ```
 
 | Check | Result | Sanitized evidence location |
@@ -72,7 +72,7 @@ Record hashes before moving or comparing the artifact.
 After both artifacts are retained, run the repository comparator without adding exclusions:
 
 ```powershell
-./scripts/validation/Compare-AndroidApkPayload.ps1 `
+./platforms/android/scripts/validation/Compare-AndroidApkPayload.ps1 `
   -ReferenceApk path/to/environment-a.apk `
   -CandidateApk path/to/environment-b.apk `
   -ReportPath path/to/payload-comparison.json

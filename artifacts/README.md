@@ -39,27 +39,27 @@ The retrieved `release-origin.json` identifies the successful tag workflow and
 source commit. Hash checks establish consistency with that authenticated CI
 output; they do not turn an unsigned submission package into a signed installer.
 
-Use `scripts/release/windows/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.4`
+Use `platforms/windows/distribution/microsoft-store/scripts/Save-StoreReleaseArtifact.ps1 -ReleaseTag v3.0.4`
 to retrieve the retained CI output into this location. It checks the successful
 tag build, package identity/version and hashes; it never installs or submits it.
 Linux packages and signed update metadata already available on the public release
 do not need another local release bundle.
 
 Local Store builds use the same directory through
-`scripts/release/windows/New-CurrentSourceMicrosoftStoreMsix.ps1`.
+`platforms/windows/distribution/microsoft-store/scripts/New-CurrentSourceMicrosoftStoreMsix.ps1`.
 The lower-level packager uses `v<product-version>` when supplied, otherwise
 `msix-<package-version>` for manual Store-only builds.
 
 ## Website locations
 
 - Source: `site/`.
-- Canonical images and provenance: `artifacts/marketing/`.
-- Derived gallery images/data: `artifacts/marketing/website/`.
+- Canonical images and provenance: `marketing/`.
+- Derived gallery images/data: `marketing/website/`.
 - Complete assembled output: `artifacts/website/` (replaced on refresh).
 - Published site: <https://legends.github.io/otp-harbor/>.
 
 Build the complete local site using
-`scripts/marketing/Publish-LocalPreview.ps1 -NoServe -PythonExecutable <pinned-python>`.
+`site/scripts/Publish-LocalPreview.ps1 -NoServe -PythonExecutable <pinned-python>`.
 Omit `-NoServe` to serve it on localhost. This local review includes candidate
 gallery assets; public Pages publication retains its approval and integrity gates.
 
