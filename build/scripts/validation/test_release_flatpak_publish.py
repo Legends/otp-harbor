@@ -15,7 +15,8 @@ class FlatpakPublishTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        # MSBuild expands Windows short paths to their long names in FullPath.
+        self.root = Path(temporary.name).resolve()
         self.metainfo = self.root / FLATPAK / METAINFO
         self.metainfo.parent.mkdir(parents=True)
         self.metainfo.write_text(
