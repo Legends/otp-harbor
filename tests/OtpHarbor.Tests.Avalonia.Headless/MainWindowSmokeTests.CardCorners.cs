@@ -26,7 +26,9 @@ public sealed partial class MainWindowSmokeTests
     {
         var window = new SettingsWindow { Width = width, Height = 480 };
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
-        using var settings = new SettingsPageViewModel(new TestSettingsService(), localization);
+        // Render the optional interface-scale card on every test host.
+        using var settings = new SettingsPageViewModel(new TestSettingsService(), localization,
+            supportsInterfaceScale: static () => true);
         try
         {
             window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
@@ -49,7 +51,7 @@ public sealed partial class MainWindowSmokeTests
                 window.UpdateLayout();
                 var panel = Named<StackPanel>(window, tab == 0 ? "AppearanceSettingsPanel" : "BrandIconsPanel");
                 var cards = panel.Children.OfType<Border>().Where(card => card.IsVisible).ToArray();
-                Assert.Equal(tab == 0 ? OperatingSystem.IsLinux() ? 4 : 3 : 4, cards.Length);
+                Assert.Equal(4, cards.Length);
                 foreach (var card in cards)
                 {
                     var header = card.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("settings-card-header"));
