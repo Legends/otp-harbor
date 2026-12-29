@@ -346,7 +346,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or -not ($packageContents -match '\s\./usr/bin/otp-harbor$')) {
             throw 'The Debian package must install the otp-harbor launcher.'
           }
-          $desktopEntry = Get-Content m6-linux-distribution/deb-root/usr/share/applications/io.github.legends.totpmanager.desktop
+          $desktopEntry = Get-Content m6-linux-distribution/deb-root/usr/share/applications/io.github.legends.otp-harbor.desktop
           if ($desktopEntry -cnotcontains 'Exec=otp-harbor') {
             throw 'The Debian desktop entry must launch otp-harbor.'
           }

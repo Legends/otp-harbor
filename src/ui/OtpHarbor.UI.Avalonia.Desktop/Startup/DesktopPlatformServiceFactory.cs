@@ -21,9 +21,15 @@ internal static class DesktopPlatformServiceFactory
             WindowsApplicationDataMigration.MigrateLegacyDirectory(paths);
         return new(paths, new WindowsFileSecurity());
 #elif TOTP_PLATFORM_MACOS
-        return new(new MacOSApplicationPaths(), new UnixFileSecurity());
+        var paths = new MacOSApplicationPaths();
+        if (migrateLegacyApplicationData)
+            paths.MigrateLegacyDirectories();
+        return new(paths, new UnixFileSecurity());
 #elif TOTP_PLATFORM_LINUX
-        return new(new LinuxApplicationPaths(), new UnixFileSecurity());
+        var paths = new LinuxApplicationPaths();
+        if (migrateLegacyApplicationData)
+            paths.MigrateLegacyDirectories();
+        return new(paths, new UnixFileSecurity());
 #else
         throw new PlatformNotSupportedException(
             "The Avalonia desktop host must be built on Windows, macOS, or Linux.");

@@ -518,4 +518,7 @@
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Continue</value></data>
   <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Continue to vault setup</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>The new vault was created, but the restore did not finish. Use Data &amp; backup in Settings to retry the restore.</value></data>
+  <data name="FlatpakPolicyKitPermissionMissing" xml:space="preserve"><value>This Flatpak needs permission to talk to PolicyKit. Follow the setup instructions to allow it, then restart OTP Harbor.</value></data>
+  <data name="FlatpakPolicyKitActionMissing" xml:space="preserve"><value>The OTP Harbor PolicyKit action is missing from this Linux system. Follow the setup instructions to install the host policy, then reopen Settings.</value></data>
+  <data name="FlatpakAuthenticationSetup" xml:space="preserve"><value>Set up Linux system authentication</value></data>
 </root>

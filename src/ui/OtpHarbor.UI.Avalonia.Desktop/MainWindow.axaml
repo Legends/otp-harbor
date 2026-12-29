@@ -110,7 +110,18 @@
     </Window.Styles>
 
     <Border x:Name="MainWindowFrame" Classes="desktop-window-outline">
-    <Grid x:Name="MainWindowSurface" RowDefinitions="Auto,*">
+    <Grid x:Name="MainWindowSurface" RowDefinitions="Auto,*"
+          Container.Name="main-window" Container.Sizing="WidthAndHeight">
+        <Grid.Styles>
+            <Style Selector="ScrollViewer#AuthorizationScroller">
+                <Setter Property="Margin" Value="20,12" />
+            </Style>
+            <ContainerQuery Name="main-window" Query="max-height:500">
+                <Style Selector="ScrollViewer#AuthorizationScroller">
+                    <Setter Property="Margin" Value="16,6" />
+                </Style>
+            </ContainerQuery>
+        </Grid.Styles>
         <controls:ProductTitleBar
             LockCommand="{Binding LockCommand}"
             ShowLockButton="{Binding IsManualLockVisible}"
@@ -136,7 +147,6 @@
             <!-- The startup and unlock flows share the compact authorization gate. -->
             <ScrollViewer
                 x:Name="AuthorizationScroller"
-                Margin="20,12"
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollBarVisibility="Auto">
                 <ScrollViewer.IsVisible>

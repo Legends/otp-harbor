@@ -468,6 +468,7 @@ public sealed class VaultFileNameMigrationTests : IDisposable
             "Fixtures",
             "Android",
             "AndroidCompositionRoot.cs"));
+        var directoryMigration = source.IndexOf("paths.MigrateLegacyDirectory();", StringComparison.Ordinal);
         var migration = source.IndexOf(
             "VaultFileNameMigration.MigrateIfUsingDefaultPath(",
             StringComparison.Ordinal);
@@ -475,7 +476,8 @@ public sealed class VaultFileNameMigrationTests : IDisposable
             "services.AddInfrastructure(configuration, paths, fileSecurity);",
             StringComparison.Ordinal);
 
-        Assert.True(migration >= 0);
+        Assert.True(directoryMigration >= 0);
+        Assert.True(migration > directoryMigration);
         Assert.True(infrastructure > migration);
     }
 

@@ -13,12 +13,16 @@ namespace TOTP.Tests.Avalonia.Platform;
 
 public sealed class AvaloniaPlatformCapabilityReportTests
 {
-    [Fact]
-    public async Task CaptureAsync_ExposesClosedCapabilityStatesWithoutPathsOrSecrets()
+    [Theory]
+    [InlineData(PlatformQuickUnlockAvailability.NotConfigured, PlatformCapabilityStatus.Misconfigured)]
+    [InlineData(PlatformQuickUnlockAvailability.HostAuthenticationPolicyMissing, PlatformCapabilityStatus.Misconfigured)]
+    [InlineData(PlatformQuickUnlockAvailability.SandboxPermissionMissing, PlatformCapabilityStatus.PermissionDenied)]
+    public async Task CaptureAsync_ExposesClosedCapabilityStatesWithoutPathsOrSecrets(
+        PlatformQuickUnlockAvailability availability, PlatformCapabilityStatus expected)
     {
         var quickUnlock = new Mock<IPlatformQuickUnlock>();
         quickUnlock.Setup(value => value.GetAvailabilityAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PlatformQuickUnlockAvailability.NotConfigured);
+            .ReturnsAsync(availability);
         var secretStore = new Mock<IPlatformSecretStore>();
         secretStore.Setup(value => value.GetAvailabilityAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(PlatformSecretStoreAvailability.DisabledByPolicy);
@@ -39,7 +43,7 @@ public sealed class AvaloniaPlatformCapabilityReportTests
 
         var result = await sut.CaptureAsync(TestContext.Current.CancellationToken);
 
-        Assert.Contains(result, value => value is { Name: "Platform quick unlock", Status: PlatformCapabilityStatus.Misconfigured });
+        Assert.Contains(result, value => value.Name == "Platform quick unlock" && value.Status == expected);
         Assert.Contains(result, value => value is { Name: "Device secret store", Status: PlatformCapabilityStatus.PermissionDenied });
         Assert.Contains(result, value => value is { Name: "Session lock detection", Status: PlatformCapabilityStatus.Supported });
         Assert.Contains(result, value => value is { Name: "Conditional clipboard clear", Status: PlatformCapabilityStatus.PermanentlyUnavailable });

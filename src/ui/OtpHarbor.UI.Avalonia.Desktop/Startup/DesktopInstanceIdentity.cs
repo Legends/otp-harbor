@@ -50,10 +50,13 @@ internal static class DesktopInstanceIdentity
 #else
     private static readonly string UserScope = CreateUserScope();
 
-    public static string PipeName => $"totp-manager-avalonia-v2-{UserScope}-activation";
+    public static string PipeName => $"otp-harbor-avalonia-v2-{UserScope}-activation";
 
     public static IInstanceLock CreateLock() =>
-        new NamedMutexInstanceLock($"totp-manager-avalonia-v2-{UserScope}-instance");
+        // The compatibility lock prevents an older binary opening the same profile.
+        new NamedMutexInstanceLock(
+            $"otp-harbor-avalonia-v2-{UserScope}-instance",
+            $"totp-manager-avalonia-v2-{UserScope}-instance");
 
     private static string CreateUserScope()
     {

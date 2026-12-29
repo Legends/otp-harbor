@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="$(OtpHarborRepositoryRoot)src\components\OtpHarbor.Camera.OpenCv\OtpHarbor.Camera.OpenCv.csproj" />
     <ProjectReference Include="$(OtpHarborRepositoryRoot)src\shared\OtpHarbor.Core\OtpHarbor.Core.csproj" />
+    <ProjectReference Include="$(OtpHarborRepositoryRoot)src\platforms\OtpHarbor.Platform.Unix\OtpHarbor.Platform.Unix.csproj" />
   </ItemGroup>
 
 </Project>

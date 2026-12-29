@@ -2,8 +2,10 @@ using TOTP.Core.Platform;
 
 namespace TOTP.Infrastructure.Services;
 
-public sealed class NamedMutexInstanceLock(string mutexName) : IInstanceLock
+public sealed class NamedMutexInstanceLock(string mutexName, string? compatibilityName = null) : IInstanceLock
 {
+    private readonly NamedMutexInstanceLock? _compatibilityLock =
+        compatibilityName is null ? null : new NamedMutexInstanceLock(compatibilityName);
     private Mutex? _mutex;
     private bool _ownsMutex;
     private bool _acquired;
@@ -12,12 +14,18 @@ public sealed class NamedMutexInstanceLock(string mutexName) : IInstanceLock
     {
         if (_acquired) throw new InvalidOperationException("The instance lock can only be acquired once.");
         _acquired = true;
+        var compatibility = _compatibilityLock?.Acquire();
+        if (compatibility == InstanceLockAcquireResult.AlreadyRunning)
+            return InstanceLockAcquireResult.AlreadyRunning;
+
         _mutex = new Mutex(false, mutexName, out var createdNew);
         try
         {
             if (!_mutex.WaitOne(0)) return InstanceLockAcquireResult.AlreadyRunning;
             _ownsMutex = true;
-            return createdNew ? InstanceLockAcquireResult.Acquired : InstanceLockAcquireResult.Recovered;
+            return createdNew && compatibility != InstanceLockAcquireResult.Recovered
+                ? InstanceLockAcquireResult.Acquired
+                : InstanceLockAcquireResult.Recovered;
         }
         catch (AbandonedMutexException)
         {
@@ -29,17 +37,17 @@ public sealed class NamedMutexInstanceLock(string mutexName) : IInstanceLock
     public void Dispose()
     {
         var mutex = Interlocked.Exchange(ref _mutex, null);
-        if (mutex is null) return;
         try
         {
-            if (_ownsMutex) mutex.ReleaseMutex();
+            if (_ownsMutex) mutex?.ReleaseMutex();
         }
         catch (ApplicationException)
         {
         }
         finally
         {
-            mutex.Dispose();
+            mutex?.Dispose();
+            _compatibilityLock?.Dispose();
         }
     }
 }

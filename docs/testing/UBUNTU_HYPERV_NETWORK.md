@@ -20,8 +20,9 @@ lease can change after a Windows restart, VM restore, or Hyper-V networking rese
 
 The original `Network Adapter` remains connected to the Default Switch as a lower-priority DHCP
 fallback. Scripts and RDP/SSH access should always use `192.168.250.10`.
-`Start-LinuxVmDevelopmentBuild.ps1` therefore uses this address by default; its `-VmHost`
-parameter remains available for an intentional override.
+Configure this address under the local `otp-harbor-vm` SSH alias for the
+[desktop launchers](DESKTOP_APP_TEST_COMMANDS.md#ubuntu-hyper-v-vm--full-linux-desktop-test).
+Their `-VmHost` parameter accepts a different address or alias when needed.
 
 ## Root cause and applied repair
 

@@ -1,5 +1,6 @@
 using TOTP.Core.Common;
 using TOTP.Core.Services.Interfaces;
+using TOTP.Platform.Unix;
 
 namespace TOTP.Platform.MacOS;
 
@@ -48,6 +49,10 @@ public sealed class MacOSApplicationPaths : IPlatformApplicationPaths
 
         return Path.GetFullPath(path);
     }
+
+    public void MigrateLegacyDirectories() =>
+        UnixApplicationDataMigration.Migrate(
+            "TOTP-Manager", Path.GetDirectoryName(ApplicationDataDirectory)!, Path.GetDirectoryName(LogDirectory)!);
 
     private static string ResolveExecutableDirectory() =>
         Path.GetDirectoryName(Environment.ProcessPath)

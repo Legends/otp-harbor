@@ -20,13 +20,13 @@ public sealed class LinuxApplicationPathsTests
             dataRoot,
             stateRoot);
 
-        var dataDirectory = Path.Combine(dataRoot, "totp-manager");
-        var stateDirectory = Path.Combine(stateRoot, "totp-manager");
+        var dataDirectory = Path.Combine(dataRoot, "otp-harbor");
+        var stateDirectory = Path.Combine(stateRoot, "otp-harbor");
         Assert.Equal(Path.Combine(executableDirectory, "appsettings.json"), sut.ConfigurationFilePath);
         Assert.Equal(dataDirectory, sut.ApplicationDataDirectory);
         Assert.Equal(Path.Combine(dataDirectory, "master.vault"), sut.VaultFilePath);
         Assert.Equal(Path.Combine(dataDirectory, "authorization-envelope.bin"), sut.AuthorizationEnvelopeFilePath);
-        Assert.Equal(Path.Combine(configurationRoot, "totp-manager", "preferences.json"), sut.PreferencesFilePath);
+        Assert.Equal(Path.Combine(configurationRoot, "otp-harbor", "preferences.json"), sut.PreferencesFilePath);
         Assert.Equal(Path.Combine(dataDirectory, "backups"), sut.BackupDirectory);
         Assert.Equal(Path.Combine(stateDirectory, "logs"), sut.LogDirectory);
         Assert.Equal(Path.Combine(sut.LogDirectory, "app.log"), sut.LogFilePath);
@@ -47,13 +47,13 @@ public sealed class LinuxApplicationPathsTests
             null);
 
         Assert.Equal(
-            Path.Combine(homeDirectory, ".local", "share", "totp-manager"),
+            Path.Combine(homeDirectory, ".local", "share", "otp-harbor"),
             sut.ApplicationDataDirectory);
         Assert.Equal(
-            Path.Combine(homeDirectory, ".config", "totp-manager", "preferences.json"),
+            Path.Combine(homeDirectory, ".config", "otp-harbor", "preferences.json"),
             sut.PreferencesFilePath);
         Assert.Equal(
-            Path.Combine(homeDirectory, ".local", "state", "totp-manager", "logs"),
+            Path.Combine(homeDirectory, ".local", "state", "otp-harbor", "logs"),
             sut.LogDirectory);
     }
 

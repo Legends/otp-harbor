@@ -14,8 +14,8 @@ while that build is running reports the existing process.
 #>
 [CmdletBinding()]
 param(
-    [string]$VmHost,
-    [string]$VmUser = 'bushido',
+    [string]$VmHost = 'otp-harbor-vm',
+    [string]$VmUser,
     [string]$SshIdentityFile,
     [string]$VmRepository = '~/source/OTP-Harbor',
     [ValidateSet('Debug', 'Release')]
@@ -27,16 +27,9 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
-if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
-if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
-
 $ssh = (Get-Command ssh -CommandType Application).Source
-$sshOptions = @('-o', "Port=$SshPort", '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=8')
-if (-not $SshIdentityFile) {
-    $preferredIdentity = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.ssh/legends'
-    if (Test-Path -LiteralPath $preferredIdentity -PathType Leaf) { $SshIdentityFile = $preferredIdentity }
-}
+$sshOptions = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=8')
+if ($PSBoundParameters.ContainsKey('SshPort')) { $sshOptions += @('-o', "Port=$SshPort") }
 if ($SshIdentityFile) {
     $sshOptions += @('-o', 'IdentitiesOnly=yes', '-i', (Resolve-Path -LiteralPath $SshIdentityFile).Path)
 }
@@ -90,5 +83,6 @@ printf 'Opened the deployed %s app in the Ubuntu desktop session.\n' "$configura
 $encodedScript = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($launchScript.Replace("`r`n", "`n")))
 $encodedRepository = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($VmRepository))
 $remoteCommand = "printf '%s' '$encodedScript' | base64 --decode | bash -s -- '$encodedRepository' '$Configuration'"
-& $ssh @sshOptions -- "$VmUser@$VmHost" $remoteCommand
+$destination = if ($VmUser) { "${VmUser}@${VmHost}" } else { $VmHost }
+& $ssh @sshOptions -- $destination $remoteCommand
 if ($LASTEXITCODE -ne 0) { throw "The Ubuntu app launcher failed with exit code $LASTEXITCODE." }

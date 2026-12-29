@@ -30,10 +30,20 @@ public sealed class LinuxPamQuickUnlock(
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!authentication.IsPlatformSupported) return PlatformQuickUnlockAvailability.NotSupported;
-        if (!authentication.IsConfigured) return PlatformQuickUnlockAvailability.NotConfigured;
-
         try
         {
+            var system = authentication as LinuxSystemAuthentication;
+            if (system?.IsFlatpak == true)
+            {
+                var policyKit = await FlatpakPolicyKit.GetAvailabilityAsync(cancellationToken);
+                if (policyKit != PlatformQuickUnlockAvailability.Available)
+                    return policyKit;
+            }
+            else if (!authentication.IsConfigured)
+            {
+                return PlatformQuickUnlockAvailability.NotConfigured;
+            }
+
             var storeAvailability = await store.GetAvailabilityAsync(cancellationToken);
             if (storeAvailability != PlatformSecretStoreAvailability.Available)
                 logger.LogWarning("Linux quick-unlock keyring unavailable. provider={Provider} status={Status}",
@@ -48,7 +58,7 @@ public sealed class LinuxPamQuickUnlock(
                 _ => PlatformQuickUnlockAvailability.TemporarilyUnavailable
             };
             if (availability == PlatformQuickUnlockAvailability.Available &&
-                authentication is LinuxSystemAuthentication system &&
+                system is { IsFlatpak: false } &&
                 !await system.IsChallengeAvailableAsync(cancellationToken))
                 return PlatformQuickUnlockAvailability.TemporarilyUnavailable;
 

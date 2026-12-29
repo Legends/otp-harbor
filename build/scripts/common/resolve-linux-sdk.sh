@@ -5,15 +5,34 @@ cd -- "$(dirname -- "$0")/../../.."
 version=$(python3 -c 'import json; print(json.load(open("global.json"))["sdk"]["version"])')
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 matches() { [[ -x "$1" && "$("$1" --version 2>/dev/null)" == "$version" ]]; }
+
+# The application owns the otp-harbor data directory. Keep development SDKs in the cache.
+cache_root="${XDG_CACHE_HOME:-$HOME/.cache}/otp-harbor"
+base="$cache_root/dotnet"
+move_legacy_tool_cache() (
+    local source="$1" destination="$2" archived
+    [[ "$source" != "$destination" && -d "$source" && ! -L "$source" ]] || return 0
+    mkdir -p -- "$cache_root"
+    exec 8>"$cache_root/.sdk-cache-migration.lock"
+    flock 8
+    [[ -d "$source" && ! -L "$source" ]] || return 0
+    if [[ -e "$destination" || -L "$destination" ]]; then
+        archived="$(mktemp -d "$cache_root/legacy-sdk-cache.XXXXXXXX")"
+        destination="$archived/${source##*/}"
+    fi
+    mv -T --no-clobber -- "$source" "$destination"
+)
+move_legacy_tool_cache "$HOME/.local/share/otp-harbor/dotnet" "$base"
+move_legacy_tool_cache "${XDG_DATA_HOME:-$HOME/.local/share}/otp-harbor/flatpak-setup" "$cache_root/flatpak-setup"
+
 for candidate in "$(command -v dotnet || true)" "${DOTNET_ROOT:-$HOME/.dotnet}/dotnet" "$HOME/.dotnet/dotnet" \
-    "${XDG_DATA_HOME:-$HOME/.local/share}"/otp-harbor/flatpak-setup/dotnet-*/dotnet; do
+    "$cache_root"/flatpak-setup/dotnet-*/dotnet; do
     if matches "$candidate"; then
         dirname -- "$(realpath -- "$candidate")"
         exit 0
     fi
 done
 
-base="$HOME/.local/share/otp-harbor/dotnet"
 root="$base/$version"
 mkdir -p -- "$base"
 exec 9>"$root.install.lock"

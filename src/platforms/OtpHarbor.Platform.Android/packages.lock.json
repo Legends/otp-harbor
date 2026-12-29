@@ -25,6 +25,12 @@
           "Serilog": "[4.4.0, )"
         }
       },
+      "TOTP.Platform.Unix": {
+        "type": "Project",
+        "dependencies": {
+          "TOTP.Core": "[1.0.0, )"
+        }
+      },
       "Microsoft.Extensions.Logging.Abstractions": {
         "type": "CentralTransitive",
         "requested": "[10.0.11, )",

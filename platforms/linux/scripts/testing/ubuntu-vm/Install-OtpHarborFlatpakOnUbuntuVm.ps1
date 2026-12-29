@@ -17,8 +17,8 @@ param(
     [string]$ExpectedSha256,
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
     [string]$ExpectedCommit,
-    [string]$VmHost,
-    [string]$VmUser = 'bushido',
+    [string]$VmHost = 'otp-harbor-vm',
+    [string]$VmUser,
     [string]$SshIdentityFile,
     [ValidateRange(1, 65535)]
     [int]$SshPort
@@ -26,10 +26,6 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-
-$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
-if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
-if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
 if (-not $BundlePath) {
     $built = & (Join-Path $PSScriptRoot '../../../distribution/flathub/scripts/New-OtpHarborLocalFlatpak.ps1') -PassThru
@@ -51,22 +47,23 @@ if ($ExpectedSha256 -and $localHash -ine $ExpectedSha256) {
     throw 'The local Flatpak bundle does not match the expected SHA-256.'
 }
 
-if (-not $SshIdentityFile) {
-    $defaultIdentity = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.ssh/legends'
-    if (Test-Path -LiteralPath $defaultIdentity -PathType Leaf) { $SshIdentityFile = $defaultIdentity }
+$copyOptions = @{ VmHost = $VmHost; VmUser = $VmUser }
+$sshOptions = @('-o', 'ConnectTimeout=15', '-o', 'BatchMode=yes')
+if ($PSBoundParameters.ContainsKey('SshPort')) {
+    $sshOptions += @('-o', "Port=$SshPort")
+    $copyOptions.SshPort = $SshPort
 }
-$sshOptions = @('-o', "Port=$SshPort", '-o', 'ConnectTimeout=15', '-o', 'BatchMode=yes')
 if ($SshIdentityFile) {
     $SshIdentityFile = (Resolve-Path -LiteralPath $SshIdentityFile).Path
     $sshOptions += @('-i', $SshIdentityFile, '-o', 'IdentitiesOnly=yes')
+    $copyOptions.SshIdentityFile = $SshIdentityFile
 }
 
-& (Join-Path $PSScriptRoot 'Copy-FileToUbuntu.ps1') -SourceFile $BundlePath `
-    -VmHost $VmHost -VmUser $VmUser -SshIdentityFile $SshIdentityFile -SshPort $SshPort
+& (Join-Path $PSScriptRoot 'Copy-FileToUbuntu.ps1') -SourceFile $BundlePath @copyOptions
 
 $name = [IO.Path]::GetFileName($BundlePath)
 $encodedName = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($name))
-$destination = "${VmUser}@${VmHost}"
+$destination = if ($VmUser) { "${VmUser}@${VmHost}" } else { $VmHost }
 $remoteScript = @'
 set -euo pipefail
 app=io.github.legends.otp-harbor

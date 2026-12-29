@@ -6,8 +6,8 @@ namespace TOTP.Tests.Unix;
 
 public sealed class LinuxKeyringCompatibilityTests
 {
-    private const string DesktopApplicationId = "io.github.legends.otp-harbor";
-    private const string OriginalApplicationId = "io.github.legends.totpmanager";
+    private const string CurrentApplicationId = "io.github.legends.otp-harbor";
+    private const string LegacyApplicationId = "io.github.legends.totpmanager";
 
     public static bool NativeKeyringTestEnabled => OperatingSystem.IsLinux() &&
         Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_SECRET_SERVICE") == "1";
@@ -23,7 +23,7 @@ public sealed class LinuxKeyringCompatibilityTests
 
         try
         {
-            Assert.Equal(0, await RunSecretToolAsync("store", DesktopApplicationId, reference, alternateKey, cancellationToken));
+            Assert.Equal(0, await RunSecretToolAsync("store", LegacyApplicationId, reference, alternateKey, cancellationToken));
             var alternate = await store.RetrieveAsync(reference, cancellationToken);
             Assert.True(alternate.IsSuccess);
             using var alternateValue = alternate.Value;
@@ -36,6 +36,12 @@ public sealed class LinuxKeyringCompatibilityTests
             using var originalValue = original.Value;
             Assert.NotNull(originalValue);
             Assert.Equal(originalKey, originalValue.Memory.ToArray());
+            Assert.Equal(0, await RunSecretToolAsync("clear", CurrentApplicationId, reference, null, cancellationToken));
+            var fallback = await store.RetrieveAsync(reference, cancellationToken);
+            Assert.True(fallback.IsSuccess);
+            using var fallbackValue = fallback.Value;
+            Assert.NotNull(fallbackValue);
+            Assert.Equal(alternateKey, fallbackValue.Memory.ToArray());
 
             Assert.True((await store.DeleteAsync(reference, cancellationToken)).IsSuccess);
             var deleted = await store.RetrieveAsync(reference, cancellationToken);
@@ -45,8 +51,8 @@ public sealed class LinuxKeyringCompatibilityTests
         finally
         {
             using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            await RunSecretToolAsync("clear", DesktopApplicationId, reference, null, cleanup.Token);
-            await RunSecretToolAsync("clear", OriginalApplicationId, reference, null, cleanup.Token);
+            await RunSecretToolAsync("clear", CurrentApplicationId, reference, null, cleanup.Token);
+            await RunSecretToolAsync("clear", LegacyApplicationId, reference, null, cleanup.Token);
         }
     }
 

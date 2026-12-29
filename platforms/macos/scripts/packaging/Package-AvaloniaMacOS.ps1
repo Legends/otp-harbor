@@ -80,7 +80,7 @@ $iconSource = Join-Path $resolvedPublish "Assets/Icons/app-1024.png"
 if (-not (Test-Path -LiteralPath $iconSource -PathType Leaf)) {
     throw "The published macOS application icon is missing."
 }
-$iconSet = Join-Path $resolvedOutput "TOTPManager.iconset"
+$iconSet = Join-Path $resolvedOutput "otp-harbor.iconset"
 New-Item -ItemType Directory -Path $iconSet | Out-Null
 foreach ($icon in @(
     @{ Name = "icon_16x16.png"; Size = 16 },
@@ -96,7 +96,7 @@ foreach ($icon in @(
     & sips -z $icon.Size $icon.Size $iconSource --out (Join-Path $iconSet $icon.Name) | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Could not render a macOS icon size." }
 }
-$bundleIcon = Join-Path $resources "TOTPManager.icns"
+$bundleIcon = Join-Path $resources "otp-harbor.icns"
 & iconutil -c icns $iconSet -o $bundleIcon
 if ($LASTEXITCODE -ne 0) { throw "Could not create the macOS icon resource." }
 
@@ -108,9 +108,9 @@ $plist = @"
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleDisplayName</key><string>OTP Harbor</string>
   <key>CFBundleExecutable</key><string>TOTP.UI.Avalonia.Desktop</string>
-  <key>CFBundleIdentifier</key><string>io.github.legends.totpmanager</string>
+  <key>CFBundleIdentifier</key><string>io.github.legends.otp-harbor</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleIconFile</key><string>TOTPManager</string>
+  <key>CFBundleIconFile</key><string>otp-harbor</string>
   <key>CFBundleName</key><string>OTP Harbor</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$baseVersion</string>

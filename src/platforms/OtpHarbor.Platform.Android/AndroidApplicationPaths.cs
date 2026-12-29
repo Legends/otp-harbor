@@ -1,6 +1,7 @@
 using Android.Content;
 using TOTP.Core.Common;
 using TOTP.Core.Services.Interfaces;
+using TOTP.Platform.Unix;
 
 namespace TOTP.Platform.Android;
 
@@ -42,6 +43,9 @@ public sealed class AndroidApplicationPaths : IPlatformApplicationPaths
             ApplicationDataDirectory,
             StringsConstants.AutoUpdateStateFileName);
     }
+
+    public void MigrateLegacyDirectory() =>
+        UnixApplicationDataMigration.Migrate("TOTP-Manager", Path.GetDirectoryName(ApplicationDataDirectory)!);
 
     public string ExecutableDirectory { get; }
     public string ConfigurationFilePath { get; }

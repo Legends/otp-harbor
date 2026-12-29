@@ -226,7 +226,7 @@
       "Offline": "Requires all inputs to be available in the builder cache.",
       "Rebuild": "Runs Flatpak Builder even when a verified bundle exists.",
       "Tag": "Uses the current working tree when omitted.",
-      "SystemAuthentication": "Adds optional host PolicyKit access to a local test bundle. Install the host policy separately.",
+      "SystemAuthentication": "Grants PolicyKit access when testing an older manifest that omits the permission.",
       "PassThru": "Returns the verified path, SHA-256, and OSTree commit."
     },
     "example": "./platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.ps1"

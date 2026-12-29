@@ -1,11 +1,12 @@
 using TOTP.Core.Common;
 using TOTP.Core.Services.Interfaces;
+using TOTP.Platform.Unix;
 
 namespace TOTP.Platform.Linux;
 
 public sealed class LinuxApplicationPaths : IPlatformApplicationPaths
 {
-    private const string ApplicationDirectoryName = "totp-manager";
+    private readonly string[] _storageRoots;
 
     public LinuxApplicationPaths()
         : this(
@@ -30,9 +31,10 @@ public sealed class LinuxApplicationPaths : IPlatformApplicationPaths
         var dataRoot = ResolveXdgRoot(xdgDataHome, Path.Combine(home, ".local", "share"), "XDG_DATA_HOME");
         var stateRoot = ResolveXdgRoot(xdgStateHome, Path.Combine(home, ".local", "state"), "XDG_STATE_HOME");
 
-        var configurationDirectory = Path.Combine(configurationRoot, ApplicationDirectoryName);
-        ApplicationDataDirectory = Path.Combine(dataRoot, ApplicationDirectoryName);
-        var stateDirectory = Path.Combine(stateRoot, ApplicationDirectoryName);
+        _storageRoots = [dataRoot, configurationRoot, stateRoot];
+        var configurationDirectory = Path.Combine(configurationRoot, StringsConstants.AppDataDirectoryName);
+        ApplicationDataDirectory = Path.Combine(dataRoot, StringsConstants.AppDataDirectoryName);
+        var stateDirectory = Path.Combine(stateRoot, StringsConstants.AppDataDirectoryName);
 
         ConfigurationFilePath = Path.Combine(ExecutableDirectory, StringsConstants.AppSettingsFileName);
         VaultFilePath = Path.Combine(ApplicationDataDirectory, StringsConstants.TokensStorageFileName);
@@ -54,6 +56,9 @@ public sealed class LinuxApplicationPaths : IPlatformApplicationPaths
     public string LogDirectory { get; }
     public string LogFilePath { get; }
     public string UpdateStateFilePath { get; }
+
+    public void MigrateLegacyDirectories() =>
+        UnixApplicationDataMigration.Migrate("totp-manager", _storageRoots);
 
     private static string ResolveXdgRoot(string? configuredPath, string fallback, string variableName)
     {

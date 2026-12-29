@@ -518,4 +518,7 @@
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>Continuer</value></data>
   <data name="DesktopOnboardingFinish" xml:space="preserve"><value>Continuer vers la configuration du coffre</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>Le nouveau coffre a été créé, mais la restauration n’a pas abouti. Réessayez dans Données et sauvegarde, dans les paramètres.</value></data>
+  <data name="FlatpakPolicyKitPermissionMissing" xml:space="preserve"><value>Cette application Flatpak a besoin d’accéder à PolicyKit. Suivez les instructions pour autoriser l’accès, puis redémarrez OTP Harbor.</value></data>
+  <data name="FlatpakPolicyKitActionMissing" xml:space="preserve"><value>L’action PolicyKit d’OTP Harbor est absente de ce système Linux. Suivez les instructions pour installer la politique sur le système, puis rouvrez les paramètres.</value></data>
+  <data name="FlatpakAuthenticationSetup" xml:space="preserve"><value>Configurer l’authentification système Linux</value></data>
 </root>

@@ -91,7 +91,7 @@ def package_documents(path):
         with subprocess.Popen(["dpkg-deb", "--fsys-tarfile", str(path.resolve())], stdout=subprocess.PIPE) as process:
             try:
                 with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
-                    documents = read_tar_documents(archive, "opt/totp-manager/")
+                    documents = read_tar_documents(archive, "opt/otp-harbor/")
                 while process.stdout.read(1024 * 1024):
                     pass
             finally:

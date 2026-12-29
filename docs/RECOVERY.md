@@ -37,10 +37,12 @@ Use this only when the current `master.vault` is unreadable and no newer tested 
 2. Locate the vault directory for the platform:
 
    - Windows: `%APPDATA%\OTP-Harbor`
-   - macOS: `~/Library/Application Support/TOTP-Manager`
-   - Linux: `$XDG_DATA_HOME/totp-manager`, or `~/.local/share/totp-manager` when `XDG_DATA_HOME` is unset
+   - macOS: `~/Library/Application Support/otp-harbor`
+   - Linux: `$XDG_DATA_HOME/otp-harbor`, or `~/.local/share/otp-harbor` when `XDG_DATA_HOME` is unset. Flatpak uses `~/.var/app/io.github.legends.otp-harbor/data/otp-harbor`.
 
-   The macOS and Linux directory names are compatibility identifiers retained after the OTP Harbor rebrand.
+   Older Linux installations use `totp-manager` and older macOS and Android installations use `TOTP-Manager`. The first startup after upgrading moves the directories to `otp-harbor`. If both names contain files in one root, preserve both directories separately and verify which profile contains the expected vault and matching authorization envelope before resolving the conflict.
+
+   For a downgrade, back up the complete profile and use the recovery instructions for the target release. Older binaries look in the old directories. On macOS, the changed bundle identifier can also prompt for Keychain access. Use the master password if the installed keychain entry is unavailable.
 
 3. Preserve `master.vault`, `authorization-envelope.bin`, and every `master.vault.bak*` file. If a pre-migration `master.totp` or `master.totp.bak*` remains, preserve that too. Do not edit the authorization envelope.
 4. Starting with `master.vault.bak1`, copy one candidate to a temporary file named `master.vault`, preserving the original files outside the directory. On Unix, keep the file readable/writable only by the current user.

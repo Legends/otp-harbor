@@ -17,6 +17,9 @@ The builder hashes a working-tree snapshot, installs upstream AppStream
 metadata directly, and restores NuGet packages from checksum-pinned sources.
 Add `--offline` once the sources are cached.
 
+For the Windows-to-Ubuntu VM workflow, follow the
+[source build and authentication checks](../../../../docs/testing/TEST_AND_RELEASE_RUNBOOK.md#build-and-test-the-flatpak-on-ubuntu).
+
 The local builder uses the .NET extension when it supplies the exact SDK in
 `global.json`. Its fallback verifies the Microsoft SDK archive for the
 requested architecture against `build/scripts/common/linux-*-sdk.sha512`.
@@ -57,17 +60,44 @@ The master-password and session-only App PIN paths work independently of the
 desktop keyring. Earlier enrollments keep their existing references and key
 encoding across the upgrade from `secret-tool` to direct `libsecret` calls.
 
-### Optional PolicyKit unlock
+### Flatpak system authentication setup
 
-For local testing, build an opt-in bundle and the separate Debian host policy
-from Linux or WSL. The bundle adds system-bus access to PolicyKit alone. The
-policy package registers a separate action so it can coexist with the native
-OTP Harbor installer.
+The Flatpak has access to the PolicyKit system-bus service. To use
+**Linux secure authentication**, install the bundled PolicyKit action on the
+host once as an administrator. The graphical session needs a PolicyKit
+authentication agent and a working Secret portal backend. Master-password
+unlock is available before setup.
+
+Use the [short setup guide](SYSTEM_AUTHENTICATION.md#install-the-policykit-action)
+for the command shown to users. The bundle check verifies that the guide
+matches the packaged policy path and action ID.
+
+If Settings reports a missing sandbox permission, check the bundle's permissions
+and your per-user overrides. On older builds that omit PolicyKit access, try one
+launch with `flatpak run --system-talk-name=org.freedesktop.PolicyKit1 io.github.legends.otp-harbor`.
+Add `--user --branch=test` for a Flathub test build installed for your user.
+Older bundles without the policy file can use the
+[standalone host policy](../auth/io.github.legends.otp-harbor.flatpak.policy).
+
+### Optional PolicyKit unlock validation
+
+On clean Ubuntu and antiX graphical test installations, start with a synthetic
+vault and no registered Flatpak PolicyKit action. Close OTP Harbor between checks.
+
+| Sandbox permission | Host action | Expected Security settings behavior |
+| --- | --- | --- |
+| Standard bundle | Absent | Settings identifies the missing host action and links to setup. |
+| Denied for one launch with `--system-no-talk-name=org.freedesktop.PolicyKit1` | Absent | Settings identifies the missing sandbox permission and links to setup. |
+| Standard bundle | Installed | With a working agent and Secret portal, the authentication method is selectable. Enrollment and unlock prompt through the host agent. |
+
+For local testing, build the bundle and optionally package the bundled policy
+as a Debian host package. Its action can coexist with the native OTP Harbor
+installer's action.
 
 ```bash
-metadata=$(bash platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh --system-authentication)
+metadata=$(bash platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.sh)
 bundle="artifacts/flatpak/$(python3 -c 'import json, sys; print(json.load(sys.stdin)["file"])' <<< "$metadata")"
-bash platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakBundle.sh "$bundle" --system-authentication
+bash platforms/linux/distribution/flathub/scripts/Test-OtpHarborFlatpakBundle.sh "$bundle"
 policy=$(bash platforms/linux/scripts/packaging/New-OtpHarborPolkitPackage.sh)
 printf 'Flatpak %s\nHost policy %s\n' "$bundle" "$policy"
 ```
@@ -96,10 +126,9 @@ gdbus call --session --dest org.freedesktop.portal.Desktop \
   --method org.freedesktop.DBus.Properties.Get org.freedesktop.portal.Secret version
 ```
 
-- The Flatpak should show `org.freedesktop.PolicyKit1=talk` under
-  `[System Bus Policy]`. To replace a regular local bundle in the same user
-  installation, close OTP Harbor and run
-  `flatpak install --user --reinstall --bundle "$bundle"` with the opt-in file.
+- The bundle should show `org.freedesktop.PolicyKit1=talk` under
+  `[System Bus Policy]`. One-launch overrides appear in `/.flatpak-info` inside
+  that launch. `flatpak info` shows the installed bundle's permissions.
 - `pkaction` should print `io.github.legends.otp-harbor.flatpak.unlock`. If the
   action is missing, verify that `sudo apt install "$policy"` completed on the
   host and rerun `pkaction`.
@@ -160,8 +189,11 @@ bash "$builder" --tag "$release_tag" &&
 source cache intact. An unchanged verified bundle is otherwise reused.
 The bundle check imports the artifact and checks its SHA-256 and OSTree commit
 against the receipt. It verifies the desktop entry, 256×256 icon, AppStream,
-launcher, installed helpers, update mode, and sandbox permissions. `--lint`
-also runs the Flathub AppStream linter and may require network access.
+launcher, installed helpers, update mode, sandbox permissions and bundled
+host PolicyKit action. Use `--without-system-authentication` for archived
+bundles that omit the permission, or `--system-authentication` for older opt-in
+bundles that predate the bundled policy. `--lint` also runs the Flathub
+AppStream linter and may require network access.
 
 ### Run the installed bundle on a test desktop
 
@@ -197,11 +229,10 @@ flatpak run io.github.legends.otp-harbor//local-validation
 3. Export and restore a synthetic encrypted `.otphbp` backup using the native
    file chooser. Check the [migration steps](../../../../docs/RECOVERY.md#migrate-between-native-linux-and-flatpak)
    and confirm the destination vault is independent. The sandbox stores the vault
-   and its backups in `~/.var/app/io.github.legends.otp-harbor/data/totp-manager/`,
-   preferences in `config/totp-manager/`, and logs in `.local/state/totp-manager/logs/`
+   and its backups in `~/.var/app/io.github.legends.otp-harbor/data/otp-harbor/`,
+   preferences in `config/otp-harbor/`, and logs in `.local/state/otp-harbor/logs/`
    under the same app directory.
-4. Open **Settings → About → Check for updates** and confirm the app reports
-   that automatic updates are disabled or unconfigured for the package.
+4. Open **Settings → About** and confirm the software updates card is hidden.
    Flatpak enforces its update policy after loading configuration and environment
    overrides. The app's direct update service exits before fetching an update
    feed or downloading a package in this mode.

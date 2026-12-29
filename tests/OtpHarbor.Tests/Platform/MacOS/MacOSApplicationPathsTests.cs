@@ -12,14 +12,14 @@ public sealed class MacOSApplicationPathsTests
 
         var sut = new MacOSApplicationPaths(executableDirectory, homeDirectory);
 
-        var dataDirectory = Path.Combine(homeDirectory, "Library", "Application Support", "TOTP-Manager");
+        var dataDirectory = Path.Combine(homeDirectory, "Library", "Application Support", "otp-harbor");
         Assert.Equal(Path.Combine(executableDirectory, "appsettings.json"), sut.ConfigurationFilePath);
         Assert.Equal(dataDirectory, sut.ApplicationDataDirectory);
         Assert.Equal(Path.Combine(dataDirectory, "master.vault"), sut.VaultFilePath);
         Assert.Equal(Path.Combine(dataDirectory, "authorization-envelope.bin"), sut.AuthorizationEnvelopeFilePath);
         Assert.Equal(Path.Combine(dataDirectory, "preferences.json"), sut.PreferencesFilePath);
         Assert.Equal(Path.Combine(dataDirectory, "Backups"), sut.BackupDirectory);
-        Assert.Equal(Path.Combine(homeDirectory, "Library", "Logs", "TOTP-Manager"), sut.LogDirectory);
+        Assert.Equal(Path.Combine(homeDirectory, "Library", "Logs", "otp-harbor"), sut.LogDirectory);
         Assert.Equal(Path.Combine(sut.LogDirectory, "app.log"), sut.LogFilePath);
         Assert.Equal(Path.Combine(dataDirectory, "autoupdate-state.json"), sut.UpdateStateFilePath);
     }

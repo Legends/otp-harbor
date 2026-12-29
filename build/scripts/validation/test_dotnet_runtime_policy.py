@@ -51,17 +51,25 @@ class RuntimePolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary)
             path_bin = home / "bin"
-            cached = home / ".local/share/otp-harbor/dotnet" / version
-            for directory, output in ((path_bin, "0.0.1"), (cached, version)):
+            legacy = home / ".local/share/otp-harbor/dotnet" / version
+            cached = home / ".cache/otp-harbor/dotnet" / version
+            for directory, output in ((path_bin, "0.0.1"), (legacy, version)):
                 directory.mkdir(parents=True)
                 executable = directory / "dotnet"
                 executable.write_text(f"#!/bin/sh\necho {output}\n")
                 executable.chmod(0o755)
             env = dict(os.environ, HOME=temporary, DOTNET_ROOT=str(path_bin),
-                       XDG_DATA_HOME=str(home / ".local/share"), PATH=f"{path_bin}:/usr/bin:/bin")
+                       XDG_CACHE_HOME=str(home / ".cache"), PATH=f"{path_bin}:/usr/bin:/bin")
             command = ["bash", root / "build/scripts/common/resolve-linux-sdk.sh", "--offline"]
             result = subprocess.run(command, env=env, capture_output=True, text=True, check=True)
             self.assertEqual(str(cached), result.stdout.strip())
+            self.assertFalse(legacy.exists())
+            legacy.mkdir(parents=True)
+            (legacy / "old-sdk-marker").touch()
+            result = subprocess.run(command, env=env, capture_output=True, text=True, check=True)
+            self.assertEqual(str(cached), result.stdout.strip())
+            self.assertFalse(legacy.exists())
+            self.assertEqual(1, len(list(cached.parents[1].glob(f"legacy-sdk-cache.*/dotnet/{version}/old-sdk-marker"))))
             (cached / "dotnet").unlink()
             result = subprocess.run(command, env=env, capture_output=True, text=True)
             self.assertNotEqual(0, result.returncode)

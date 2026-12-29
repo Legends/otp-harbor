@@ -20,9 +20,9 @@ Packages tracked and unignored working-tree files without build outputs or Git m
 #>
 [CmdletBinding()]
 param(
-    [string]$VmHost,
+    [string]$VmHost = 'otp-harbor-vm',
     [string]$VmName = "Ubuntu 26.04",
-    [string]$VmUser = "bushido",
+    [string]$VmUser,
     [string]$PreferredNetworkAdapter = "Stable RDP",
     [string]$SshIdentityFile,
     [string]$GitExecutable,
@@ -37,10 +37,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
-
-$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
-if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
-if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
 function Resolve-GitExecutable {
     param([string]$RequestedExecutable)
@@ -94,18 +90,8 @@ if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) {
 }
 $GitExecutable = Resolve-GitExecutable $GitExecutable
 
-if ([string]::IsNullOrWhiteSpace($SshIdentityFile)) {
-    $defaultIdentityFile = Join-Path (
-        [Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)) ".ssh\legends"
-    if (Test-Path -LiteralPath $defaultIdentityFile -PathType Leaf) {
-        $SshIdentityFile = $defaultIdentityFile
-    }
-}
-elseif (-not (Test-Path -LiteralPath $SshIdentityFile -PathType Leaf)) {
-    throw "The SSH identity file '$SshIdentityFile' was not found."
-}
-
-$sshConnectionOptions = @("-o", "ConnectTimeout=10", "-o", "Port=$SshPort")
+$sshConnectionOptions = @("-o", "ConnectTimeout=10")
+if ($PSBoundParameters.ContainsKey('SshPort')) { $sshConnectionOptions += @('-o', "Port=$SshPort") }
 if (-not [string]::IsNullOrWhiteSpace($SshIdentityFile)) {
     $SshIdentityFile = (Resolve-Path -LiteralPath $SshIdentityFile).Path
     $sshConnectionOptions += @(
@@ -280,15 +266,15 @@ esac
 printf 'Synchronizing %s to %s...\n' "$source_root" "$target_root"
 mkdir -p -- "$target_root"
 
-# Excluded bin/obj directories can otherwise keep pre-rename project folders
-# alive after rsync --delete. Remove only the known legacy project roots from
-# the already-guarded VM mirror before synchronization.
+# Excluded build outputs can keep old root-level projects alive after rsync.
+# Remove only generated leftovers from known project directories.
 legacy_project_directories=(
     TOTP.Camera.OpenCv
     TOTP.Core
     TOTP.DAL
     TOTP.Infrastructure
     TOTP.Installer
+    TOTP.Localization
     TOTP.Platform.Android
     TOTP.Platform.Linux
     TOTP.Platform.MacOS
@@ -303,11 +289,13 @@ legacy_project_directories=(
     TOTP.UI.Avalonia.Shared
     TOTP.Updater
 )
-for legacy_project_directory in "${legacy_project_directories[@]}"; do
+for legacy_project_directory in "${legacy_project_directories[@]}" "${legacy_project_directories[@]/TOTP./OtpHarbor.}"; do
     legacy_project_path="$target_root/$legacy_project_directory"
-    if [[ -d "$legacy_project_path" && ! -e "$source_root/$legacy_project_directory" ]]; then
-        printf 'Removing obsolete pre-rename project directory %s...\n' "$legacy_project_path"
-        rm -rf -- "$legacy_project_path"
+    if [[ -d "$legacy_project_path" && ! -L "$legacy_project_path" && ! -e "$source_root/$legacy_project_directory" ]] \
+        && [[ -z "$(find "$legacy_project_path" -mindepth 1 -maxdepth 1 ! \( -type d \( -name bin -o -name obj \) \) -print -quit)" ]]; then
+        printf 'Removing obsolete build output from %s...\n' "$legacy_project_path"
+        rm -rf -- "$legacy_project_path/bin" "$legacy_project_path/obj"
+        rmdir -- "$legacy_project_path"
     fi
 done
 
@@ -391,7 +379,7 @@ app_exit_code=$?
 set -e
 
 if (( app_exit_code != 0 )); then
-    log_file="${XDG_STATE_HOME:-$HOME/.local/state}/totp-manager/logs/app.log"
+    log_file="${XDG_STATE_HOME:-$HOME/.local/state}/otp-harbor/logs/app$(date +%Y%m%d).log"
     printf 'OTP Harbor exited with code %s.\n' "$app_exit_code" >&2
     if [[ -f "$log_file" ]]; then
         printf 'Recent redacted application log entries from %s:\n' "$log_file" >&2
@@ -415,7 +403,7 @@ $encodedProductVersion = [Convert]::ToBase64String(
 $encodedInformationalVersion = [Convert]::ToBase64String(
     [Text.Encoding]::UTF8.GetBytes($informationalVersion))
 $remoteCommand = "printf '%s' '$encodedScript' | base64 --decode | bash -s --"
-$destination = "${VmUser}@${VmHost}"
+$destination = if ($VmUser) { "${VmUser}@${VmHost}" } else { $VmHost }
 
 try {
     if ($usesMountedRepository) {
@@ -451,7 +439,7 @@ try {
         $encodedProductVersion $encodedInformationalVersion
     if ($LASTEXITCODE -ne 0) {
         if ($LASTEXITCODE -eq 255) {
-            throw "SSH could not connect to $destination. In the VM, install and start OpenSSH with: sudo apt install openssh-server rsync && sudo systemctl enable --now ssh"
+            throw "SSH could not connect to $destination. Verify the host alias and credentials in your local SSH configuration."
         }
         throw "The VM test command failed with exit code $LASTEXITCODE."
     }

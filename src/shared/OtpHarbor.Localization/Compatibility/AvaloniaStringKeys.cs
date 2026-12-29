@@ -480,6 +480,9 @@ public static class AvaloniaStringKeys
     public const string QuickUnlockAvailable = nameof(QuickUnlockAvailable);
     public const string QuickUnlockUnavailable = nameof(QuickUnlockUnavailable);
     public const string LinuxQuickUnlockUnavailable = nameof(LinuxQuickUnlockUnavailable);
+    public const string FlatpakPolicyKitPermissionMissing = nameof(FlatpakPolicyKitPermissionMissing);
+    public const string FlatpakPolicyKitActionMissing = nameof(FlatpakPolicyKitActionMissing);
+    public const string FlatpakAuthenticationSetup = nameof(FlatpakAuthenticationSetup);
     public const string EnableQuickUnlock = nameof(EnableQuickUnlock);
     public const string QuickUnlockAtStartup = nameof(QuickUnlockAtStartup);
     public const string QuickUnlockRecoveryPrompt = nameof(QuickUnlockRecoveryPrompt);
@@ -1540,6 +1543,9 @@ public static class AvaloniaStringKeys
         "QuickUnlockRecoveryPrompt",
         "QuickUnlockUnavailable",
         "LinuxQuickUnlockUnavailable",
+        "FlatpakPolicyKitPermissionMissing",
+        "FlatpakPolicyKitActionMissing",
+        "FlatpakAuthenticationSetup",
         "Refresh",
         "RefreshSupportInformation",
         "ReleaseNotes",

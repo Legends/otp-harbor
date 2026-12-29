@@ -33,6 +33,7 @@ otp_harbor_flatpak_source_archive() (
             ':(glob)src/*/OtpHarbor.*/**/*.'{cs,csproj,props,targets,axaml,resx} \
             ':(glob)src/*/OtpHarbor.*/Assets/**/*.'{png,jpg,jpeg,webp,svg,ico,ttf,otf} \
             ':(glob)platforms/linux/packaging/flatpak/**/*.'{c,h,desktop,xml,yml,yaml,json,sh} \
+            ':(glob)platforms/linux/packaging/auth/*.flatpak.policy' \
             ':(glob)Directory.*.props' ':(glob)Directory.*.targets'
     } | LC_ALL=C sort -zu | while IFS= read -r -d '' path; do
         if [[ -L "$path" || -d "$path" ]]; then
