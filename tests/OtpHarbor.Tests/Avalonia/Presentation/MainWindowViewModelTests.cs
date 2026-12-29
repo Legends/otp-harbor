@@ -441,15 +441,16 @@ public sealed partial class MainWindowViewModelTests
     }
 
     [Fact]
-    public async Task InitializeAsync_StoreDistributionDoesNotRunHiddenUpdateChecks()
+    public async Task InitializeAsync_PackageManagedDistributionDoesNotRunHiddenUpdateChecks()
     {
         var coordinator = new Mock<IAvaloniaStartupCoordinator>();
         coordinator.Setup(value => value.InitializeAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(AvaloniaStartupOutcome.ReadyUnlocked);
         var updates = new Mock<IPortableUpdateService>(MockBehavior.Strict);
+        updates.SetupGet(value => value.IsPackageManaged).Returns(true);
         var localization = new AvaloniaLocalizationService(new ResourceDictionary(), new AvaloniaStringCatalog());
         using var updateCheck = new UpdateCheckViewModel(updates.Object,
-            Mock.Of<IUpdateInstallerLauncher>(), localization, isStoreDistribution: true);
+            Mock.Of<IUpdateInstallerLauncher>(), localization);
         using var sut = CreateSut(coordinator.Object, Mock.Of<IAuthorizationService>(),
             localization: localization, updateCheck: updateCheck);
 
@@ -458,6 +459,7 @@ public sealed partial class MainWindowViewModelTests
 
         Assert.False(sut.UpdateCheck.IsSoftwareUpdatesVisible);
         Assert.Empty(sut.UpdateCheck.Message);
+        updates.VerifyGet(value => value.IsPackageManaged, Times.Once());
         updates.VerifyNoOtherCalls();
     }
 

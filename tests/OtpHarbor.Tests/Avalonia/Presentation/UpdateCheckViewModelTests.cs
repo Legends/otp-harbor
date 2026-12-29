@@ -67,22 +67,23 @@ public sealed class UpdateCheckViewModelTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task DistributionPolicy_OnlyStoreHidesUpdatesAndSuppressesChecking(bool store)
+    public async Task DistributionPolicy_PackageManagedInstallHidesUpdatesAndSuppressesChecking(bool managed)
     {
         var updates = new Mock<IPortableUpdateService>();
+        updates.SetupGet(value => value.IsPackageManaged).Returns(managed);
         updates.Setup(value => value.CheckAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok(new PortableUpdateCheckResult(PortableUpdateCheckStatus.NoUpdate)));
         using var sut = new UpdateCheckViewModel(updates.Object,
-            Mock.Of<IUpdateInstallerLauncher>(), Localization(), isStoreDistribution: store);
+            Mock.Of<IUpdateInstallerLauncher>(), Localization());
 
-        Assert.Equal(!store, sut.IsSoftwareUpdatesVisible);
-        Assert.Equal(!store, sut.ShowCheckAction);
-        Assert.Equal(!store, sut.CheckCommand.CanExecute(null));
-        Assert.Equal(!store, sut.Notification.HasMessage);
+        Assert.Equal(!managed, sut.IsSoftwareUpdatesVisible);
+        Assert.Equal(!managed, sut.ShowCheckAction);
+        Assert.Equal(!managed, sut.CheckCommand.CanExecute(null));
+        Assert.Equal(!managed, sut.Notification.HasMessage);
         await sut.CheckAsync();
 
-        updates.Verify(value => value.CheckAsync(It.IsAny<CancellationToken>()), store ? Times.Never() : Times.Once());
-        if (store)
+        updates.Verify(value => value.CheckAsync(It.IsAny<CancellationToken>()), managed ? Times.Never() : Times.Once());
+        if (managed)
         {
             Assert.Empty(sut.Message);
             Assert.False(sut.ShowDownloadAction);

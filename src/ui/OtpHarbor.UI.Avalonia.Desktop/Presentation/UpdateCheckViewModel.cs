@@ -35,13 +35,12 @@ public sealed class UpdateCheckViewModel : INotifyPropertyChanged, IDisposable
         IUpdateInstallerLauncher installer,
         IAvaloniaLocalizationService localization,
         TimeSpan? transientMessageDuration = null,
-        bool isStoreDistribution = false,
         Func<string>? installedVersionProvider = null)
     {
         _updates = updates ?? throw new ArgumentNullException(nameof(updates));
         _installer = installer ?? throw new ArgumentNullException(nameof(installer));
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-        IsSoftwareUpdatesVisible = !isStoreDistribution;
+        IsSoftwareUpdatesVisible = !_updates.IsPackageManaged;
         try { _installedVersion = installedVersionProvider?.Invoke(); }
         catch (Exception) { _installedVersion = null; }
         Notification = new NotificationState(transientMessageDuration);

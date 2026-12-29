@@ -23,15 +23,15 @@ public sealed class PortableUpdateService(
     private const int MaximumSignatureBytes = 1024;
     private const long MaximumPackageBytes = 128L * 1024 * 1024;
 
+    public bool IsPackageManaged => configuration["AutoUpdate:DistributionMode"] is "package-manager" or "store";
+
     public async Task<Result<PortableUpdateCheckResult>> CheckAsync(
         CancellationToken cancellationToken = default)
     {
-        if (!configuration.GetValue("AutoUpdate:Enabled", false))
+        if (IsPackageManaged || !configuration.GetValue("AutoUpdate:Enabled", false))
             return Result.Ok(new PortableUpdateCheckResult(PortableUpdateCheckStatus.Disabled));
 
         var distributionMode = configuration["AutoUpdate:DistributionMode"] ?? "direct";
-        if (IsPackageManaged(distributionMode))
-            return Result.Ok(new PortableUpdateCheckResult(PortableUpdateCheckStatus.Disabled));
         if (!string.Equals(distributionMode, "direct", StringComparison.Ordinal))
             return FailCheck(
                 PortableUpdateErrorCode.ConfigurationInvalid,
@@ -129,7 +129,7 @@ public sealed class PortableUpdateService(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(offer);
-        if (IsPackageManaged(configuration["AutoUpdate:DistributionMode"]))
+        if (IsPackageManaged)
             return Result.Fail("The package manager handles updates for this installation.");
 
         var publicKey = configuration["AutoUpdate:PublicKey"];
@@ -260,8 +260,6 @@ public sealed class PortableUpdateService(
             CryptographicOperations.ZeroMemory(buffer);
         }
     }
-
-    private static bool IsPackageManaged(string? mode) => mode is "package-manager" or "store";
 
     private static bool TryHttpsUri(string? value, out Uri uri)
     {

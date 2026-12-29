@@ -1097,7 +1097,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     private void StartAutomaticUpdateCheck()
     {
-        if (_disposed) return;
+        if (_disposed || !UpdateCheck.IsSoftwareUpdatesVisible) return;
         if (_automaticUpdateCheckStarted)
         {
             ShowAvailableUpdateNotification();

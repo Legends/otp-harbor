@@ -371,10 +371,16 @@
         <Style Selector="StackPanel#AutomaticBackupLocationSection:disabled"><Setter Property="Opacity" Value="0.6" /></Style>
         <Style Selector="Button#AboutViewCreditsButton"><Setter Property="Grid.Column" Value="2" /><Setter Property="HorizontalAlignment" Value="Right" /></Style>
         <Style Selector="Grid#AboutUpdateStatus"><Setter Property="Grid.Column" Value="2" /></Style>
+        <Style Selector="Border#AboutUpdateDivider"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="Border#AboutUpdateDivider.has-message, Border#AboutUpdateDivider.up-to-date">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
         <ContainerQuery Name="about-content" Query="max-width:600">
             <Style Selector="Grid#AboutUpdateContent"><Setter Property="RowSpacing" Value="12" /></Style>
             <Style Selector="Grid#AboutCreditsContent"><Setter Property="RowSpacing" Value="10" /></Style>
-            <Style Selector="Border#AboutUpdateDivider"><Setter Property="IsVisible" Value="False" /></Style>
+            <Style Selector="Border#AboutUpdateDivider.has-message, Border#AboutUpdateDivider.up-to-date">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
             <Style Selector="Grid#AboutUpdateStatus"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
             <Style Selector="Button#AboutViewCreditsButton"><Setter Property="Grid.Column" Value="1" /><Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
         </ContainerQuery>
@@ -1980,7 +1986,8 @@
                                                             <shared:SymbolIconLabel Kind="Close" Text="{DynamicResource Cancel}" />
                                                         </Button>
                                                     </WrapPanel>
-                                                    <Border x:Name="AboutUpdateDivider" Grid.Column="1" Width="1" Background="{DynamicResource BrushControlBorder}" />
+                                                    <Border x:Name="AboutUpdateDivider" Grid.Column="1" Width="1" Background="{DynamicResource BrushControlBorder}"
+                                                            Classes.has-message="{Binding Notification.HasMessage}" Classes.up-to-date="{Binding IsUpToDate}" />
                                                     <Grid x:Name="AboutUpdateStatus" VerticalAlignment="Center">
                                                         <Grid x:Name="AboutUpToDateStatus" IsVisible="{Binding IsUpToDate}" ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                             <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource BrushSuccess}" VerticalAlignment="Center">
@@ -1991,7 +1998,7 @@
                                                                 <TextBlock x:Name="AboutCurrentVersionStatus" Classes="settings-help" Text="{Binding CurrentVersionStatus}" />
                                                             </StackPanel>
                                                         </Grid>
-                                                        <Border IsVisible="{Binding !IsUpToDate}"><shared:NotificationBanner Text="{Binding Message}" Severity="{Binding MessageSeverity}" /></Border>
+                                                        <Border IsVisible="{Binding !IsUpToDate}"><shared:NotificationBanner Text="{Binding Notification.Text}" Severity="{Binding Notification.Severity}" /></Border>
                                                     </Grid>
                                                 </Grid>
                                                 <TextBlock IsVisible="{Binding HasReleaseNotes}" Text="{Binding ReleaseNotes}" TextWrapping="Wrap" />
