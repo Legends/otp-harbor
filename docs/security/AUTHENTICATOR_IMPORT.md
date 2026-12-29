@@ -87,7 +87,7 @@ Other display metadata remains ignored. An all-deleted export shows an
 informational acknowledgement without reading or writing the current accounts.
 Bitwarden CSV accepts login type `login` or numeric `1`. Android Authenticator's
 six-column `folder,favorite,type,name,login_uri,login_totp` header can accompany
-nine-column rows, as emitted by the [upstream exporter](https://github.com/bitwarden/android/blob/6569c91e6d1a3e6ea4bd16e3070683466ea12d1c/authenticator/src/main/kotlin/com/bitwarden/authenticator/data/authenticator/repository/AuthenticatorRepositoryImpl.kt).
+nine-column rows in the supported export variant.
 Only that exact header layout with numeric type `1` permits the three unlabelled
 issuer/period/digits fields. They must match the declared name and validated
 TOTP URI interpretation; contradictory values, wrong row widths or raw seeds in
@@ -235,9 +235,7 @@ light/dark themes and compact viewports.
 - [Aegis vault format](https://github.com/beemdevelopment/Aegis/blob/master/docs/vault.md)
 - [Google Authenticator transfers](https://support.google.com/accounts/answer/1066447)
 - [Bitwarden import/export documentation](https://bitwarden.com/help/authenticator-import-export/)
-- [Bitwarden Authenticator exporter](https://github.com/bitwarden/android/blob/main/authenticator/src/main/kotlin/com/bitwarden/authenticator/data/authenticator/repository/AuthenticatorRepositoryImpl.kt)
-- [Ente export format and encrypted-export guidance](https://ente.com/help/auth/migration/export)
-- [Proton Authenticator versioned export model](https://github.com/protonpass/proton-pass-common/blob/main/proton-authenticator/src/entry/exporter.rs)
+- [Ente Auth export instructions](https://ente.com/help/auth/migration/export)
 
 These are format references, not claims of affiliation. Test exports are synthetic;
 no real user export or upstream account seed is included in the repository.
@@ -282,8 +280,7 @@ error. Tests exercise renamed extensions, non-seekable streams, each recognized
 family, candidate choices/cancellation, unchanged backup behavior, file-summary
 staging and the existing conflict/commit pipeline.
 
-## Upstream evidence
+## Format verification
 
-See [the upstream format audit](AUTHENTICATOR_EXPORT_FORMAT_AUDIT.md) for verified repository documentation, serialization models and migration limitations. Format compatibility does not imply affiliation.
-The [Ente/2FAS source comparison](AUTHENTICATOR_IMPORT_PARITY.md) records the
-additional plaintext fixes, encrypted-format audit and regression provenance.
+See the [format audit](AUTHENTICATOR_EXPORT_FORMAT_AUDIT.md) and
+[parser regression coverage](AUTHENTICATOR_IMPORT_PARITY.md).

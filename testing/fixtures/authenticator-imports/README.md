@@ -32,5 +32,5 @@ directory selection are separate workflows.
 
 Fixtures are synthetic and based on the schemas referenced in
 [the format audit](../../../docs/security/AUTHENTICATOR_EXPORT_FORMAT_AUDIT.md) and
-[the Ente/2FAS comparison](../../../docs/security/AUTHENTICATOR_IMPORT_PARITY.md).
+[parser regression coverage](../../../docs/security/AUTHENTICATOR_IMPORT_PARITY.md).
 They are not a collection of app-generated exports from every vendor/version.

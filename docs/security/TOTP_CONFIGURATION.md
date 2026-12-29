@@ -49,12 +49,6 @@ existing decoded key bytes instead of becoming unrestorable. Empty decoded keys 
 invalid alphabet characters still fail. Existing file, archive and migration-payload
 size bounds are unchanged.
 
-This interoperability behavior follows the lenient decoding used by
-[2FAS Android 6.0.3](https://github.com/twofas/2fas-android/blob/6.0.3/core/otp/src/main/java/com/twofasapp/otp/OtpAuthenticator.kt)
-and [Google's published Android decoder](https://github.com/google/google-authenticator-android/blob/master/java/com/google/android/apps/authenticator/util/Base32String.java).
-Google's public implementation is archived; this is not a claim about every current
-store version or every input quirk of those applications.
-
 This is an interoperability policy, not a statement that every accepted secret has
 adequate entropy or meets RFC 4226's minimum key-strength requirement. OTP Harbor
 does not issue these seeds and cannot strengthen one without breaking its match to
