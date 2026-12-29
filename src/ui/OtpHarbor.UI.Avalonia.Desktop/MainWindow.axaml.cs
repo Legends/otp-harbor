@@ -16,9 +16,6 @@ namespace TOTP.Avalonia.Desktop;
 
 public partial class MainWindow : Window
 {
-    private const double MaximumScreenWidthRatio = 0.92;
-    private const double MaximumScreenHeightRatio = 0.60;
-    private const double MaximumEditorScreenHeightRatio = 0.80;
     private const double DefaultPageHeight = 540;
     private const double DefaultMinimumWidth = 360;
     private const double StandardMinimumHeight = 200;
@@ -30,6 +27,8 @@ public partial class MainWindow : Window
     private bool _groupEditorOpenScheduled;
     private bool _realizedAccountReportPending;
     private bool _shellPresentationPending;
+    private bool _hasPresentedAccountPage;
+    private bool _hasUserSelectedHeight;
     private int _startupTransitionRevision;
     private MainWindowViewModel? _observedViewModel;
     private AccountListViewModel? _observedAccountList;
@@ -46,8 +45,6 @@ public partial class MainWindow : Window
     private bool _allowOnboardingWindowClose;
     private Screen? _sizeLimitScreen;
     private PixelRect _sizeLimitWorkingArea;
-    private PixelRect _sizeLimitBounds;
-    private bool _sizeLimitEditorVisible;
     private bool _sizeLimitAuthorizing;
     private bool _startupPositionApplied;
     private double _sizeLimitScaling;
@@ -64,6 +61,7 @@ public partial class MainWindow : Window
         Deactivated += MainWindowDeactivated;
         PositionChanged += MainWindowPositionChanged;
         ScalingChanged += MainWindowScalingChanged;
+        Resized += MainWindowResized;
     }
 
     private void SelectIssuerSort(object? sender, RoutedEventArgs e) =>
@@ -682,7 +680,7 @@ public partial class MainWindow : Window
         else
         {
             _observedAccountList?.SetRealizedAccounts([]);
-            MinHeight = Math.Min(StandardMinimumHeight, MaxHeight);
+            MinHeight = Math.Min(StandardMinimumHeight, AutomaticHeightLimit);
             StartHeightAnimation(Math.Min(MaxHeight, DefaultPageHeight));
         }
     }
@@ -860,7 +858,7 @@ public partial class MainWindow : Window
             if (_observedAccountList?.IsGroupEditorVisible == true)
             {
                 ApplyScreenSizeLimits();
-                MinHeight = Math.Min(StandardMinimumHeight, MaxHeight);
+                MinHeight = Math.Min(StandardMinimumHeight, AutomaticHeightLimit);
                 StartHeightAnimation(Math.Clamp(DefaultPageHeight, MinHeight, MaxHeight));
                 ScheduleGroupEditorOpen();
             }
@@ -984,7 +982,7 @@ public partial class MainWindow : Window
         if (flyout is null || editorContent is null) return;
 
         ApplyScreenSizeLimits();
-        MinHeight = Math.Min(StandardMinimumHeight, MaxHeight);
+        MinHeight = Math.Min(StandardMinimumHeight, AutomaticHeightLimit);
         var availableWidth = Math.Max(
             0,
             flyout.Bounds.Width - flyout.Padding.Left - flyout.Padding.Right);
@@ -997,7 +995,6 @@ public partial class MainWindow : Window
             flyout.Padding.Top + flyout.Padding.Bottom,
             MinHeight,
             MaxHeight);
-        KeepWindowOnScreen(targetHeight);
         StartHeightAnimation(targetHeight);
     }
 
@@ -1109,7 +1106,7 @@ public partial class MainWindow : Window
         }
 
         ApplyScreenSizeLimits();
-        MinHeight = Math.Min(StandardMinimumHeight, MaxHeight);
+        MinHeight = Math.Min(StandardMinimumHeight, AutomaticHeightLimit);
         UpdateLayout();
 
         var descendants = this.GetVisualDescendants().ToArray();
@@ -1159,9 +1156,10 @@ public partial class MainWindow : Window
         var fixedPageHeight = CalculateFixedAccountPageHeight(
             accountContent.DesiredSize.Height,
             accountListRegion.DesiredSize.Height);
+        var heightLimit = CanFitContentHeight ? AutomaticHeightLimit : ClientSize.Height;
         var availableListHeight = Math.Max(
             0,
-            MaxHeight - windowChromeHeight - fixedPageHeight - 2);
+            heightLimit - windowChromeHeight - fixedPageHeight - 2);
         accountList.MaxHeight = CalculateAccountListHeight(
             accountCount,
             rowHeight,
@@ -1171,8 +1169,18 @@ public partial class MainWindow : Window
         var targetHeight = Math.Clamp(
             windowChromeHeight + accountContent.DesiredSize.Height + 2,
             MinHeight,
-            MaxHeight);
-        if (_shellPresentationPending)
+            AutomaticHeightLimit);
+        if (!_hasPresentedAccountPage)
+        {
+            _hasPresentedAccountPage = true;
+            _shellPresentationPending = false;
+            if (CanFitContentHeight)
+            {
+                CenterInWorkingArea(targetHeight);
+                SetHeightImmediately(targetHeight);
+            }
+        }
+        else if (_shellPresentationPending)
         {
             _shellPresentationPending = false;
             StartHeightAnimation(targetHeight);
@@ -1238,6 +1246,20 @@ public partial class MainWindow : Window
         double listRegionHeight) =>
         Math.Max(0, contentHeight - listRegionHeight);
 
+    private bool CanFitContentHeight => !_hasUserSelectedHeight && WindowState == WindowState.Normal;
+    private double AutomaticHeightLimit => DesktopWindowSizing.AutomaticHeightLimit(MaxHeight);
+
+    private void MainWindowResized(object? sender, WindowResizedEventArgs e)
+    {
+        if (e.Reason != WindowResizeReason.User) return;
+        if (WindowState == WindowState.Normal)
+        {
+            _hasUserSelectedHeight = true;
+            _heightAnimationLifetime?.Cancel();
+        }
+        ScheduleAccountPageFit();
+    }
+
     private void MainWindowPositionChanged(object? sender, PixelPointEventArgs e) =>
         ApplyScreenSizeLimits();
 
@@ -1252,13 +1274,10 @@ public partial class MainWindow : Window
         var screen = Screens.ScreenFromWindow(this);
         if (screen is null) return;
         var scale = screen.Scaling > 0 ? screen.Scaling : 1;
-        var editorVisible = _observedAccountList?.IsEditorVisible == true;
         var authorizing = (_observedViewModel ?? DataContext as MainWindowViewModel)?.IsShellVisible == false;
         if (!force
             && ReferenceEquals(screen, _sizeLimitScreen)
             && screen.WorkingArea == _sizeLimitWorkingArea
-            && screen.Bounds == _sizeLimitBounds
-            && editorVisible == _sizeLimitEditorVisible
             && authorizing == _sizeLimitAuthorizing
             && Math.Abs(scale - _sizeLimitScaling) < 0.0001)
         {
@@ -1267,47 +1286,38 @@ public partial class MainWindow : Window
 
         _sizeLimitScreen = screen;
         _sizeLimitWorkingArea = screen.WorkingArea;
-        _sizeLimitBounds = screen.Bounds;
-        _sizeLimitEditorVisible = editorVisible;
         _sizeLimitAuthorizing = authorizing;
         _sizeLimitScaling = scale;
-        var screenWidthLimit = Math.Max(
-            1,
-            (screen.WorkingArea.Width / scale) * MaximumScreenWidthRatio);
-        var screenHeightLimit = CalculateScreenHeightLimit(screen.Bounds.Height, screen.WorkingArea.Height, scale, editorVisible, authorizing);
-        MaxWidth = screenWidthLimit;
-        MaxHeight = screenHeightLimit;
+        var available = DesktopWindowSizing.AvailableSize(screen.WorkingArea, scale);
+        var limitsChanged = MaxHeight != available.Height || MaxWidth != available.Width;
+        MaxWidth = available.Width;
+        MaxHeight = available.Height;
         MinWidth = Math.Min(DefaultMinimumWidth, MaxWidth);
-        MinHeight = Math.Min(GetDesiredMinimumHeight(
-            (_observedViewModel ?? DataContext as MainWindowViewModel)?.IsShellVisible), MaxHeight);
+        MinHeight = Math.Min(GetDesiredMinimumHeight(!authorizing), AutomaticHeightLimit);
         Width = Math.Clamp(Width, MinWidth, MaxWidth);
-        Height = Math.Clamp(Height, MinHeight, MaxHeight);
-    }
-
-    private static double CalculateScreenHeightLimit(double screenHeight, double workingHeight, double scale, bool editorVisible, bool authorizing)
-    {
-        if (editorVisible) return Math.Min(screenHeight * MaximumEditorScreenHeightRatio, workingHeight) / scale;
-        var listLimit = workingHeight * MaximumScreenHeightRatio / scale;
-        // Give the fixed setup and unlock forms room before relying on scrolling.
-        return authorizing ? Math.Max(listLimit, Math.Min(DefaultPageHeight, workingHeight / scale)) : listLimit;
+        Height = Math.Clamp(Height, MinHeight, CanFitContentHeight ? AutomaticHeightLimit : MaxHeight);
+        if (limitsChanged) ScheduleAccountPageFit();
     }
 
     private void ApplyStartupPosition()
     {
         if (_startupPositionApplied) return;
-        var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
-        if (screen is null) return;
-        _startupPositionApplied = true;
-        var scale = screen.Scaling > 0 ? screen.Scaling : 1;
-        Position = CalculateStartupPosition(screen.Bounds, screen.WorkingArea,
-            new PixelSize((int)Math.Ceiling(Width * scale), (int)Math.Ceiling(Height * scale)));
+        _startupPositionApplied = CenterInWorkingArea(Height);
     }
 
-    private static PixelPoint CalculateStartupPosition(PixelRect bounds, PixelRect workingArea, PixelSize windowSize) =>
-        new(Math.Clamp(bounds.X + (bounds.Width - windowSize.Width) / 2,
-                workingArea.X, Math.Max(workingArea.X, workingArea.Right - windowSize.Width)),
-            Math.Clamp(bounds.Y + (int)Math.Round(bounds.Height * 0.20),
-                workingArea.Y, Math.Max(workingArea.Y, workingArea.Bottom - windowSize.Height)));
+    private bool CenterInWorkingArea(double targetHeight)
+    {
+        var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+        if (screen is null) return false;
+        var scale = screen.Scaling > 0 ? screen.Scaling : 1;
+        Position = CalculateStartupPosition(screen.WorkingArea,
+            new PixelSize((int)Math.Ceiling(Width * scale), (int)Math.Ceiling(targetHeight * scale)));
+        return true;
+    }
+
+    private static PixelPoint CalculateStartupPosition(PixelRect workingArea, PixelSize windowSize) =>
+        new(workingArea.X + Math.Max(0, workingArea.Width - windowSize.Width) / 2,
+            workingArea.Y + Math.Max(0, workingArea.Height - windowSize.Height) / 2);
 
     private void KeepWindowOnScreen(double targetHeight)
     {
@@ -1315,8 +1325,9 @@ public partial class MainWindow : Window
         if (screen is null) return;
         var scale = screen.Scaling > 0 ? screen.Scaling : 1;
         var area = screen.WorkingArea;
-        Position = new PixelPoint(Math.Clamp(Position.X, area.X, Math.Max(area.X, area.Right - (int)Math.Ceiling(Width * scale))),
+        var position = new PixelPoint(Math.Clamp(Position.X, area.X, Math.Max(area.X, area.Right - (int)Math.Ceiling(Width * scale))),
             Math.Clamp(Position.Y, area.Y, Math.Max(area.Y, area.Bottom - (int)Math.Ceiling(targetHeight * scale))));
+        if (Position != position) Position = position;
     }
 
     private static double GetDesiredMinimumHeight(bool? isShellVisible) =>
@@ -1324,7 +1335,9 @@ public partial class MainWindow : Window
 
     private void StartHeightAnimation(double targetHeight)
     {
-        targetHeight = Math.Clamp(targetHeight, MinHeight, MaxHeight);
+        if (!CanFitContentHeight) return;
+        targetHeight = Math.Clamp(targetHeight, MinHeight, AutomaticHeightLimit);
+        if (targetHeight > Height) KeepWindowOnScreen(targetHeight);
         _heightAnimationLifetime?.Cancel();
         var lifetime = new CancellationTokenSource();
         _heightAnimationLifetime = lifetime;
@@ -1333,7 +1346,9 @@ public partial class MainWindow : Window
 
     private void SetHeightImmediately(double targetHeight)
     {
-        targetHeight = Math.Clamp(targetHeight, MinHeight, MaxHeight);
+        if (!CanFitContentHeight) return;
+        targetHeight = Math.Clamp(targetHeight, MinHeight, AutomaticHeightLimit);
+        if (targetHeight > Height) KeepWindowOnScreen(targetHeight);
         _heightAnimationLifetime?.Cancel();
         Height = targetHeight;
     }

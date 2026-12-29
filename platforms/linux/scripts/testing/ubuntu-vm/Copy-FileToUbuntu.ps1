@@ -24,8 +24,8 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$SourceFile,
 
-    [string]$VmHost,
-    [string]$VmUser = "bushido",
+    [string]$VmHost = 'otp-harbor-vm',
+    [string]$VmUser,
     [string]$SshIdentityFile,
     [ValidateRange(1, 65535)]
     [int]$SshPort
@@ -33,10 +33,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
-
-$vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
-if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
-if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 
 foreach ($commandName in @("ssh", "scp")) {
     if ($null -eq (Get-Command $commandName -CommandType Application `
@@ -55,8 +51,10 @@ $fileName = [System.IO.Path]::GetFileName($resolvedSourceFile)
 $sshOptions = [Collections.Generic.List[string]]::new()
 $sshOptions.Add("-o")
 $sshOptions.Add("ConnectTimeout=15")
-$sshOptions.Add("-o")
-$sshOptions.Add("Port=$SshPort")
+if ($PSBoundParameters.ContainsKey('SshPort')) {
+    $sshOptions.Add('-o')
+    $sshOptions.Add("Port=$SshPort")
+}
 
 if (-not [string]::IsNullOrWhiteSpace($SshIdentityFile)) {
     if (-not (Test-Path -LiteralPath $SshIdentityFile -PathType Leaf)) {
@@ -67,8 +65,8 @@ if (-not [string]::IsNullOrWhiteSpace($SshIdentityFile)) {
     $sshOptions.Add((Resolve-Path -LiteralPath $SshIdentityFile).Path)
 }
 
-$destination = "${VmUser}@${VmHost}"
-$remoteDirectory = "/home/$VmUser/Downloads"
+$destination = if ($VmUser) { "${VmUser}@${VmHost}" } else { $VmHost }
+$remoteDirectory = 'Downloads'
 $remoteFile = "$remoteDirectory/$fileName"
 
 Write-Host "Ensuring $remoteDirectory exists on $destination..."

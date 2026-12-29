@@ -7,9 +7,7 @@
   - [Native Linux desktop](#native-linux-desktop)
   - [WSL2 and WSLg](#wsl2-and-wslg)
   - [Ubuntu Hyper-V VM](#ubuntu-hyper-v-vm)
-- [Sync the current working tree, build, and launch the native Release app.](#sync-the-current-working-tree-build-and-launch-the-native-release-app)
-- [Launch the already deployed build without syncing or building.](#launch-the-already-deployed-build-without-syncing-or-building)
-- [Build or reuse the local Flatpak and install it on the Ubuntu VM.](#build-or-reuse-the-local-flatpak-and-install-it-on-the-ubuntu-vm)
+    - [Build and test the Flatpak on Ubuntu](#build-and-test-the-flatpak-on-ubuntu)
   - [antiX or Debian](#antix-or-debian)
   - [Flathub PR 11504](#flathub-pr-11504)
   - [Trigger a release validation run](#trigger-a-release-validation-run)
@@ -102,12 +100,91 @@ Run from the Windows host while the Ubuntu VM is running and the desktop user is
 
 # Launch the already deployed build without syncing or building.
 ./platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1 -Configuration Release
-
-# Build or reuse the local Flatpak and install it on the Ubuntu VM.
-./platforms/linux/scripts/testing/ubuntu-vm/Install-OtpHarborFlatpakOnUbuntuVm.ps1
 ```
 
 The native launchers use the signed-in desktop user's systemd service manager. For a single-instance regression check, leave the first native launch running and invoke the sync-and-run script from a second PowerShell terminal. The running app should receive activation and remain the only instance. [VM setup, SSH options, and webcam bridge](DESKTOP_APP_TEST_COMMANDS.md#ubuntu-hyper-v-vm--full-linux-desktop-test)
+
+### Build and test the Flatpak on Ubuntu
+
+Use the [Flatpak build prerequisites](../../platforms/linux/packaging/flatpak/README.md#local-validation)
+in WSL and configure the [Ubuntu VM SSH alias](DESKTOP_APP_TEST_COMMANDS.md#ubuntu-hyper-v-vm--full-linux-desktop-test).
+Use a signed-in graphical Ubuntu test account with Flatpak, the matching runtime
+and a synthetic vault. Flatpak branches with the same app ID share application data.
+
+1. In Windows PowerShell at the repository root, build the standard Flatpak from
+   the working tree and install that exact bundle on the Ubuntu VM. The builder
+   can reuse an identical verified bundle. It returns the file path, SHA-256 and
+   OSTree commit. The installer verifies the transfer and installed commit.
+
+   ```powershell
+   $bundle = ./platforms/linux/distribution/flathub/scripts/New-OtpHarborLocalFlatpak.ps1 -PassThru
+   ./platforms/linux/scripts/testing/ubuntu-vm/Install-OtpHarborFlatpakOnUbuntuVm.ps1 `
+       -BundlePath $bundle.Path -ExpectedSha256 $bundle.Sha256 -ExpectedCommit $bundle.Commit
+   ```
+
+   Add `-Offline` when the required sources are cached, or `-Rebuild` to rerun
+   Flatpak Builder for identical inputs. The installed bundle uses the
+   `local-validation` branch.
+
+2. In Ubuntu's graphical terminal, check the installed permissions and the host
+   action. Start with the Flatpak-specific action absent. The bundle should show
+   `org.freedesktop.PolicyKit1=talk` under `[System Bus Policy]`.
+
+   ```bash
+   flatpak info --user --show-permissions io.github.legends.otp-harbor//local-validation
+   pkaction --action-id io.github.legends.otp-harbor.flatpak.unlock
+   flatpak run --user --branch=local-validation io.github.legends.otp-harbor
+   ```
+
+   Open **Settings → Security**. The Linux secure authentication setting should
+   identify the missing host PolicyKit action and link to setup.
+
+3. Close OTP Harbor completely. Deny PolicyKit access for a single launch.
+   **Settings → Security** should now identify the missing sandbox permission
+   and link to setup.
+
+   ```bash
+   flatpak run --user --branch=local-validation \
+     --system-no-talk-name=org.freedesktop.PolicyKit1 io.github.legends.otp-harbor
+   ```
+
+4. To test successful authentication, install the host policy from the
+   bundle you just installed. This step requires administrator access on the
+   Ubuntu test VM.
+
+   ```bash
+   app=io.github.legends.otp-harbor
+   policy="$app.flatpak.policy"
+   deployment=$(flatpak info --user --show-location "$app//local-validation") &&
+     sudo install -o root -g root -m 0644 \
+       "$deployment/files/share/otp-harbor/polkit/$policy" \
+       "/usr/share/polkit-1/actions/$policy" &&
+     pkaction --action-id "$app.flatpak.unlock"
+   ```
+
+   After `pkaction` lists the action, close OTP Harbor and repeat the standard
+   launch command from step 2. With a working desktop PolicyKit
+   agent and Secret portal, enroll **Linux secure authentication** with App Lock
+   enabled. Restart and confirm that completing the fresh host prompt opens
+   the vault. On another restart, cancel the prompt and check that the vault
+   stays locked and master-password unlock is available. Record the bundle
+   commit and the outcome of each check.
+
+5. To test removal of the manually installed action from step 4, close
+   OTP Harbor and run these commands on the Ubuntu test host.
+
+   ```bash
+   sudo rm -- /usr/share/polkit-1/actions/io.github.legends.otp-harbor.flatpak.policy
+   pkaction --action-id io.github.legends.otp-harbor.flatpak.unlock
+   ```
+
+   Once `pkaction` reports **No action with action id**, reopen OTP Harbor
+   with the standard launch command from step 2. **Settings → Security**
+   should report that the host PolicyKit action is missing. Repeat step 4
+   to restore the action.
+
+If PolicyKit or the keyring is unavailable after setup, use the
+[session diagnostics](../../platforms/linux/packaging/flatpak/README.md#optional-policykit-unlock-validation).
 
 ## antiX or Debian
 

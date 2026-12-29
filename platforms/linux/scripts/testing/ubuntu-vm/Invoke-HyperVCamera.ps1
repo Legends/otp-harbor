@@ -19,9 +19,9 @@ param(
     [ValidateSet('Start', 'Stop')]
     [string]$Action = 'Start',
     [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9.-]*$')]
-    [string]$VmHost,
+    [string]$VmHost = 'otp-harbor-vm',
     [ValidatePattern('^[A-Za-z0-9_][A-Za-z0-9_.-]*$')]
-    [string]$VmUser = 'bushido',
+    [string]$VmUser,
     [string]$SshIdentityFile,
     [string]$CameraName = 'BisonCam,NB Pro',
     [string]$FfmpegExecutable,
@@ -36,18 +36,13 @@ Set-StrictMode -Version Latest
 
 if (-not $IsWindows) { throw 'Run this script on the Windows Hyper-V host.' }
 $vmDefaults = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../../../build/scripts/common/toolchain.json') -Raw | ConvertFrom-Json).ubuntuHyperV
-if (-not $PSBoundParameters.ContainsKey('VmHost')) { $VmHost = $vmDefaults.host }
-if (-not $PSBoundParameters.ContainsKey('SshPort')) { $SshPort = $vmDefaults.sshPort }
 if (-not $PSBoundParameters.ContainsKey('Port')) { $Port = $vmDefaults.cameraForwardPort }
 $ssh = (Get-Command ssh.exe -CommandType Application).Source
-$destination = "$VmUser@$VmHost"
+$destination = if ($VmUser) { "${VmUser}@${VmHost}" } else { $VmHost }
 $unit = 'otp-harbor-hyperv-camera.service'
-$sshOptions = @('-o', "Port=$SshPort", '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=8',
+$sshOptions = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=8',
     '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2')
-if (-not $SshIdentityFile) {
-    $preferredIdentity = Join-Path $env:USERPROFILE '.ssh/legends'
-    if (Test-Path -LiteralPath $preferredIdentity -PathType Leaf) { $SshIdentityFile = $preferredIdentity }
-}
+if ($PSBoundParameters.ContainsKey('SshPort')) { $sshOptions += @('-o', "Port=$SshPort") }
 if ($SshIdentityFile) {
     $sshOptions += @('-o', 'IdentitiesOnly=yes', '-i', (Resolve-Path -LiteralPath $SshIdentityFile).Path)
 }

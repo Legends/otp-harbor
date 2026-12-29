@@ -32,19 +32,101 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(-1920, 40, 1920, 1040, 1.5)]
     [InlineData(0, -1080, 1920, 1040, 2)]
     [InlineData(0, 0, 1366, 728, 1.25)]
+    [InlineData(0, 0, 1366, 728, 1.5)]
+    [InlineData(0, 0, 1366, 728, 2)]
     public void SettingsPlacement_RespectsWorkingAreaHeightAndCenterAtCommonScales(int x, int y, int width, int height, double scale)
     {
         var method = typeof(SettingsWindow).GetMethod("CalculatePlacement", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         var placement = ((Size Preferred, Size Minimum, Size Maximum, PixelPoint Position))method.Invoke(null, [new PixelRect(x, y, width, height), scale])!;
-        Assert.InRange(placement.Preferred.Height, 1, height / scale * .8);
-        Assert.InRange(placement.Maximum.Height, placement.Preferred.Height, height / scale * .8);
-        Assert.True(placement.Minimum.Height <= placement.Maximum.Height);
+        Assert.Equal(Math.Floor(height / scale), placement.Maximum.Height);
+        Assert.Equal(Math.Min(720, Math.Floor(placement.Maximum.Height * 0.9)), placement.Preferred.Height);
+        Assert.True(placement.Minimum.Height <= placement.Preferred.Height);
         Assert.True(placement.Minimum.Width <= placement.Maximum.Width);
         Assert.InRange(placement.Position.X, x, x + width);
         Assert.InRange(placement.Position.Y, y, y + height);
         Assert.True(placement.Position.X + placement.Preferred.Width * scale <= x + width);
         Assert.True(placement.Position.Y + placement.Preferred.Height * scale <= y + height);
         Assert.InRange(Math.Abs(placement.Position.Y + placement.Preferred.Height * scale / 2 - (y + height / 2.0)), 0, 1);
+    }
+
+    [AvaloniaFact]
+    public void SettingsWindow_RevealsAfterLayoutAtTheOwnerScale()
+    {
+        var owner = new Window { Width = 380, Height = 540 };
+        var window = new SettingsWindow();
+        try
+        {
+            owner.Show();
+            owner.SetRenderScaling(2.5);
+            window.FitToOwnerScreen(owner);
+            _ = window.ShowDialog(owner);
+            window.UpdateLayout();
+            Assert.Equal(0, window.Opacity);
+
+            window.SetRenderScaling(owner.RenderScaling);
+            window.UpdateLayout();
+            Assert.Equal(1, window.Opacity);
+            Assert.Equal(owner.RenderScaling, window.RenderScaling);
+
+            window.SetRenderScaling(1.5);
+            window.UpdateLayout();
+            Assert.Equal(1, window.Opacity);
+        }
+        finally
+        {
+            window.Close();
+            owner.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task SettingsWindow_RevealsIfTheWindowManagerUsesADifferentScale()
+    {
+        var owner = new Window { Width = 380, Height = 540 };
+        var window = new SettingsWindow();
+        try
+        {
+            owner.Show();
+            owner.SetRenderScaling(2.5);
+            window.FitToOwnerScreen(owner);
+            _ = window.ShowDialog(owner);
+            window.UpdateLayout();
+            Assert.Equal(0, window.Opacity);
+
+            await WaitUntilAsync(() => window.Opacity == 1);
+            Assert.NotEqual(owner.RenderScaling, window.RenderScaling);
+        }
+        finally
+        {
+            window.Close();
+            owner.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void SettingsNavigation_AdaptsToHeightWithoutChangingTextSize()
+    {
+        var window = new SettingsWindow { Width = 820, Height = 720 };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var tabs = window.FindControl<TabControl>("SettingsCategories")!;
+            var first = (TabItem)tabs.Items[0]!;
+            var standardHeight = first.Bounds.Height;
+            var fontSize = first.FontSize;
+            window.Height = 485;
+            window.UpdateLayout();
+            Assert.True(first.Bounds.Height < standardHeight);
+            Assert.Equal(fontSize, first.FontSize);
+            var rail = tabs.GetVisualDescendants().OfType<Border>().Single(x => x.Name == "SettingsNavigationRail");
+            var scroll = rail.GetVisualDescendants().OfType<ScrollViewer>().First();
+            Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 1);
+            window.Height = 720;
+            window.UpdateLayout();
+            Assert.Equal(standardHeight, first.Bounds.Height);
+        }
+        finally { window.Close(); }
     }
 
     [AvaloniaFact]

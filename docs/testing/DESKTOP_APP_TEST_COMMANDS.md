@@ -21,6 +21,22 @@ Run in **Windows PowerShell** from the repository root while the Ubuntu VM is ru
 .\platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1
 ```
 
+Set up the `otp-harbor-vm` alias in your Windows OpenSSH user configuration
+at `$env:USERPROFILE\.ssh\config`. Substitute your own connection details.
+
+```sshconfig
+Host otp-harbor-vm
+    HostName <vm-address>
+    User <vm-username>
+    IdentityFile ~/.ssh/<local-key-file>
+    IdentitiesOnly yes
+    BatchMode yes
+```
+
+OpenSSH keeps the connection configuration and key in your user profile.
+Both launchers accept `-VmHost` for another host or alias, plus explicit
+`-VmUser`, `-SshPort` and `-SshIdentityFile` overrides.
+
 This packages tracked and unignored files from the current Windows working
 tree, transfers them over SSH to the VM-local repository, restores the Avalonia
 project, and starts it in the Ubuntu desktop session. Build outputs, IDE and
@@ -48,8 +64,9 @@ The VM requires `openssh-server`, `rsync`, `tar`, and Python 3. The launcher
 reads the SDK version from the synced checkout's `global.json`. On x86-64 Ubuntu,
 if the active SDK differs, it reuses a matching user-local SDK or downloads the
 Microsoft archive and verifies its pinned SHA-512 before installation.
-Provisioning uses `curl`, `flock`, and `sha512sum`. The system SDK can stay installed.
-The runner automatically uses `%USERPROFILE%\.ssh\legends` when that key exists.
+Provisioning uses `curl`, `flock`, and `sha512sum`. Development SDKs live under
+`${XDG_CACHE_HOME:-$HOME/.cache}/otp-harbor`. The resolver moves older SDK caches
+out of the application data directory before launching the desktop.
 Use another identity explicitly when needed:
 
 ```powershell
@@ -74,9 +91,9 @@ the signed-in desktop session. Pass `-Configuration Debug` if you deployed Debug
 ./platforms/linux/scripts/testing/ubuntu-vm/Start-DeployedAvaloniaLinuxVm.ps1
 ```
 
-The launch, synchronization and transfer scripts read the Ubuntu address and SSH port from
-[`build/scripts/common/toolchain.json`](../../build/scripts/common/toolchain.json). The camera bridge uses the
-same SSH endpoint and its own loopback forwarding port from that file.
+The desktop launchers, transfer tools, Flatpak installer and camera bridge use
+the same local SSH alias. The camera bridge's loopback forwarding port is defined
+in [`build/scripts/common/toolchain.json`](../../build/scripts/common/toolchain.json).
 
 ### Windows webcam in Ubuntu Camera
 

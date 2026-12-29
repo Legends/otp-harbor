@@ -54,8 +54,10 @@ public sealed class AvaloniaPlatformCapabilityReport(
             {
                 PlatformQuickUnlockAvailability.Available => PlatformCapabilityStatus.Supported,
                 PlatformQuickUnlockAvailability.NotSupported => PlatformCapabilityStatus.PermanentlyUnavailable,
-                PlatformQuickUnlockAvailability.NotConfigured => PlatformCapabilityStatus.Misconfigured,
-                PlatformQuickUnlockAvailability.DisabledByPolicy => PlatformCapabilityStatus.PermissionDenied,
+                PlatformQuickUnlockAvailability.NotConfigured or
+                    PlatformQuickUnlockAvailability.HostAuthenticationPolicyMissing => PlatformCapabilityStatus.Misconfigured,
+                PlatformQuickUnlockAvailability.DisabledByPolicy or
+                    PlatformQuickUnlockAvailability.SandboxPermissionMissing => PlatformCapabilityStatus.PermissionDenied,
                 PlatformQuickUnlockAvailability.TemporarilyUnavailable => PlatformCapabilityStatus.TemporarilyUnavailable,
                 _ => PlatformCapabilityStatus.Failed
             });

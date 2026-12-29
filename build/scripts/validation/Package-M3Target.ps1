@@ -47,7 +47,7 @@ if ($RuntimeIdentifier -eq "osx-arm64") {
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleDisplayName</key><string>OTP Harbor</string>
   <key>CFBundleExecutable</key><string>TOTP.UI.Avalonia.Desktop</string>
-  <key>CFBundleIdentifier</key><string>io.github.legends.totpmanager</string>
+  <key>CFBundleIdentifier</key><string>io.github.legends.otp-harbor</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleName</key><string>OTP Harbor</string>
   <key>CFBundlePackageType</key><string>APPL</string>

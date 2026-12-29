@@ -24,7 +24,7 @@ Publish the ARM64 host self-contained on macOS, then run:
   -OutputDirectory ./distribution-osx-arm64 `
   -ReleaseVersion 2.0.0 `
   -SigningIdentity "Developer ID Application: Example (TEAMID)" `
-  -NotaryKeychainProfile "totp-manager-notary"
+  -NotaryKeychainProfile "otp-harbor-notary"
 ```
 
 The notary profile must be created outside the repository with `xcrun notarytool store-credentials`. Never pass Apple credentials directly in repository scripts or command-line arguments. The script requires Developer ID signing, hardened runtime, secure timestamps, `notarytool`, stapling, and Gatekeeper assessment before a credentialed package is accepted.

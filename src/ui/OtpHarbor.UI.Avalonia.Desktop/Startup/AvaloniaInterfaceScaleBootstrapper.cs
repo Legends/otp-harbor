@@ -7,13 +7,18 @@ namespace TOTP.Avalonia.Desktop.Startup;
 public static class AvaloniaInterfaceScaleBootstrapper
 {
     public const string EnvironmentVariableName = "AVALONIA_GLOBAL_SCALE_FACTOR";
+    private static readonly bool HasExternalOverride =
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(EnvironmentVariableName));
+
+    // Avalonia 12.2.1 reads the global factor on X11. Wayland takes its scale from the compositor.
+    public static bool IsAvailable(string? handleDescriptor) =>
+        handleDescriptor == "XID" && !HasExternalOverride;
 
     public static bool ApplyFromPreferences(IAppPreferencesStore preferencesStore)
     {
         ArgumentNullException.ThrowIfNull(preferencesStore);
 
-        if (!OperatingSystem.IsLinux()
-            || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(EnvironmentVariableName)))
+        if (!OperatingSystem.IsLinux() || HasExternalOverride)
         {
             return false;
         }

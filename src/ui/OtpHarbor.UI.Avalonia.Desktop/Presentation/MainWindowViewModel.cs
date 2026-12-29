@@ -974,8 +974,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     {
         if (!IsShellVisible || IsSettingsVisible) return;
         SettingsNotification.Clear();
-        IsSettingsVisible = true;
         SettingsPage.Reload();
+        IsSettingsVisible = true;
         await AuthorizationSettings.RefreshAsync();
         if (SelectedSettingsTabIndex is 4 or 6) await Diagnostics.RefreshAsync();
     }

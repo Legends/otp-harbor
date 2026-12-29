@@ -22,6 +22,9 @@ if ($Platform -eq 'Android') {
     $project = 'src/ui/OtpHarbor.UI.Avalonia.Android/OtpHarbor.UI.Avalonia.Android.csproj'
 }
 elseif ($Platform -ne (Get-OtpHarborDesktopPlatform)) {
+    if ($IsWindows -and $Platform -eq 'Linux') {
+        throw 'Use PowerShell on a Linux host to build the Linux desktop app. From this Windows checkout, the Ubuntu VM launcher builds and starts it: ./platforms/linux/scripts/testing/ubuntu-vm/Start-LinuxVmDevelopmentBuild.ps1'
+    }
     throw "Run the $Platform desktop build on a $Platform host."
 }
 

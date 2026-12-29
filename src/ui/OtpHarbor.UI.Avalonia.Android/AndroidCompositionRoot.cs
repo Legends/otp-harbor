@@ -29,6 +29,7 @@ internal static class AndroidCompositionRoot
 
         var services = new ServiceCollection();
         var paths = new AndroidApplicationPaths(context);
+        paths.MigrateLegacyDirectory();
         var fileSecurity = new AndroidFileSecurity(context);
         var configuration = new ConfigurationBuilder().Build();
         LoggingConfigurator.SetupEarlyLogger([], paths);

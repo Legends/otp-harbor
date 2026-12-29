@@ -2,7 +2,8 @@
 set -euo pipefail
 
 if [[ ${1:-} == --help ]]; then
-    printf 'Usage: bash %s BUNDLE [--lint] [--system-authentication]\n' "${BASH_SOURCE[0]}"
+    printf 'Usage: bash %s BUNDLE [--lint] [--system-authentication | --without-system-authentication]\n' "${BASH_SOURCE[0]}"
+    printf 'Use either authentication flag to validate an older bundle without a packaged host action.\n'
     exit 0
 fi
 if (( $# < 1 )) || [[ ! -f "$1" ]]; then
@@ -13,15 +14,17 @@ fi
 bundle=$(realpath -- "$1")
 shift
 lint=false
-system_authentication=false
+policy_mode=current
 for option in "$@"; do
     case "$option" in
         --lint) lint=true ;;
-        --system-authentication) system_authentication=true ;;
+        --system-authentication) policy_mode=legacy-with-permission ;;
+        --without-system-authentication) policy_mode=legacy-without-permission ;;
         *) printf 'Unknown option %s. See --help.\n' "$option" >&2; exit 2 ;;
     esac
 done
 app=io.github.legends.otp-harbor
+guide="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../packaging/flatpak" && pwd)/SYSTEM_AUTHENTICATION.md"
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 repo="$scratch/repo"
@@ -58,15 +61,17 @@ if [[ -e "$files/bin/secret-tool" || -L "$files/bin/secret-tool" ]]; then
     exit 1
 fi
 
-python3 - "$app" "$checkout" "$desktop" "$metainfo" "$icon" "$system_authentication" <<'PY'
+python3 - "$app" "$checkout" "$desktop" "$metainfo" "$icon" "$policy_mode" "$guide" <<'PY'
 import configparser
 import json
+import re
 import struct
+import subprocess
 import sys
 from pathlib import Path
 from xml.etree import ElementTree
 
-app, checkout, desktop, metainfo, icon, system_authentication = sys.argv[1:]
+app, checkout, desktop, metainfo, icon, policy_mode, guide = sys.argv[1:]
 root = Path(checkout)
 metadata = configparser.ConfigParser(interpolation=None)
 metadata.optionxform = str
@@ -79,10 +84,42 @@ if sockets - {"x11"} != {"wayland", "fallback-x11"} or context != {"shared": "ip
 for section in ("Session Bus Policy", "Environment"):
     if section in metadata and metadata[section]:
         raise SystemExit(f"Unexpected Flatpak overrides in [{section}].")
-expected_system_bus = {"org.freedesktop.PolicyKit1": "talk"} if system_authentication == "true" else {}
+expected_system_bus = {} if policy_mode == "legacy-without-permission" else {"org.freedesktop.PolicyKit1": "talk"}
 system_bus = dict(metadata["System Bus Policy"]) if "System Bus Policy" in metadata else {}
 if system_bus != expected_system_bus:
     raise SystemExit("Bundle system bus access differs from the requested PolicyKit mode.")
+if policy_mode == "current":
+    policy_path = root / "files/share/otp-harbor/polkit" / f"{app}.flatpak.policy"
+    actions = ElementTree.parse(policy_path).getroot().findall("action")
+    if len(actions) != 1 or actions[0].attrib != {"id": f"{app}.flatpak.unlock"}:
+        raise SystemExit("Expected only the OTP Harbor Flatpak unlock action.")
+    if actions[0].find("annotate") is not None:
+        raise SystemExit("Unexpected annotation on the bundled PolicyKit action.")
+    defaults = actions[0].find("defaults")
+    expected_defaults = {"allow_any": "no", "allow_inactive": "no", "allow_active": "auth_self"}
+    if defaults is None or len(defaults) != len(expected_defaults) or {
+        node.tag: node.text for node in defaults
+    } != expected_defaults:
+        raise SystemExit("The host policy must require active local user authentication.")
+
+    guide_text = Path(guide).read_text(encoding="utf-8")
+    setup = re.search(r"^## Install the PolicyKit action\n[^#]*?```bash\n(.*?)\n```", guide_text, re.M | re.S)
+    if setup is None:
+        raise SystemExit("The short setup guide is missing its policy installation command.")
+    command = setup.group(1)
+    subprocess.run(["bash", "-n"], input=command, text=True, check=True)
+    deploy_dir = policy_path.parent.relative_to(root).as_posix()
+    required = (
+        f'app={app}',
+        'policy="$app.flatpak.policy"',
+        'flatpak info --show-location "$app//stable"',
+        "sudo install -o root -g root -m 0644",
+        f'"$deployment/{deploy_dir}/$policy"',
+        '"/usr/share/polkit-1/actions/$policy"',
+        'pkaction --action-id "$app.flatpak.unlock"',
+    )
+    if any(fragment not in command for fragment in required):
+        raise SystemExit("The short setup guide does not match the packaged PolicyKit action.")
 if metadata["Application"]["name"] != app or metadata["Application"]["command"] != "otp-harbor":
     raise SystemExit("Incorrect Flatpak app ID or launcher.")
 

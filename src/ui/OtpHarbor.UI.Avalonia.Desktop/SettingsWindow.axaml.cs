@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TOTP.Avalonia.Desktop.Controls;
+using TOTP.Avalonia.Desktop.Platform;
 
 namespace TOTP.Avalonia.Desktop;
 
@@ -10,6 +12,10 @@ public partial class SettingsWindow : global::Avalonia.Controls.Window
     private const double PreferredWidth = 900;
     private const double PreferredHeight = 720;
     private const double WorkingAreaMargin = 24;
+    private const double ScaleTolerance = 0.0001;
+    private static readonly TimeSpan OpeningScaleTimeout = TimeSpan.FromMilliseconds(150);
+    private double? _openingScale;
+    private IDisposable? _openingLayoutFallback;
 
     public SettingsWindow()
     {
@@ -22,6 +28,65 @@ public partial class SettingsWindow : global::Avalonia.Controls.Window
     {
         ArgumentNullException.ThrowIfNull(owner);
         FitToScreen(owner.Screens.ScreenFromWindow(owner) ?? owner.Screens.Primary);
+        if (IsVisible) return;
+        CompleteOpeningLayout();
+        if (Math.Abs(owner.RenderScaling - RenderScaling) < ScaleTolerance) return;
+
+        // An owned window may receive its monitor scale after its first layout.
+        _openingScale = owner.RenderScaling;
+        Opacity = 0;
+        LayoutUpdated += OpeningLayoutUpdated;
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        Screens.Changed += ScreenChanged;
+        ScalingChanged += ScreenChanged;
+        PositionChanged += ScreenChanged;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        CompleteOpeningLayout();
+        Screens.Changed -= ScreenChanged;
+        ScalingChanged -= ScreenChanged;
+        PositionChanged -= ScreenChanged;
+        base.OnClosed(e);
+    }
+
+    private void OpeningLayoutUpdated(object? sender, EventArgs e)
+    {
+        if (!IsVisible || _openingScale is not { } expectedScale) return;
+        if (Math.Abs(RenderScaling - expectedScale) < ScaleTolerance)
+        {
+            CompleteOpeningLayout();
+            return;
+        }
+
+        // The window manager may put the dialog on a different monitor.
+        _openingLayoutFallback ??= DispatcherTimer.RunOnce(CompleteOpeningLayout, OpeningScaleTimeout);
+    }
+
+    private void CompleteOpeningLayout()
+    {
+        if (_openingScale is null) return;
+        _openingScale = null;
+        LayoutUpdated -= OpeningLayoutUpdated;
+        _openingLayoutFallback?.Dispose();
+        _openingLayoutFallback = null;
+        Opacity = 1;
+    }
+
+    private void ScreenChanged(object? sender, EventArgs e)
+    {
+        var screen = Screens.ScreenFromWindow(this);
+        if (screen is null) return;
+        var placement = CalculatePlacement(screen.WorkingArea, screen.Scaling);
+        if (MaxWidth == placement.Maximum.Width && MaxHeight == placement.Maximum.Height) return;
+        ApplyLimits(placement.Minimum, placement.Maximum);
+        Width = Math.Clamp(Width, MinWidth, MaxWidth);
+        Height = Math.Clamp(Height, MinHeight, MaxHeight);
     }
 
     private void FitToScreen(global::Avalonia.Platform.Screen? screen)
@@ -29,13 +94,18 @@ public partial class SettingsWindow : global::Avalonia.Controls.Window
         if (screen is null) return;
 
         var placement = CalculatePlacement(screen.WorkingArea, screen.Scaling);
-        MaxWidth = placement.Maximum.Width;
-        MaxHeight = placement.Maximum.Height;
-        MinWidth = placement.Minimum.Width;
-        MinHeight = placement.Minimum.Height;
+        ApplyLimits(placement.Minimum, placement.Maximum);
         Width = placement.Preferred.Width;
         Height = placement.Preferred.Height;
         Position = placement.Position;
+    }
+
+    private void ApplyLimits(Size minimum, Size maximum)
+    {
+        MaxWidth = maximum.Width;
+        MaxHeight = maximum.Height;
+        MinWidth = minimum.Width;
+        MinHeight = minimum.Height;
     }
 
     private static (global::Avalonia.Size Preferred, global::Avalonia.Size Minimum,
@@ -43,11 +113,12 @@ public partial class SettingsWindow : global::Avalonia.Controls.Window
         global::Avalonia.PixelRect workArea, double scaling)
     {
         scaling = scaling > 0 ? scaling : 1;
+        var available = DesktopWindowSizing.AvailableSize(workArea, scaling);
         var maximum = new global::Avalonia.Size(
-            Math.Max(1, Math.Floor(workArea.Width / scaling - WorkingAreaMargin)),
-            Math.Max(1, Math.Floor(workArea.Height / scaling * 0.8)));
-        var minimum = new global::Avalonia.Size(Math.Min(520, maximum.Width), Math.Min(480, maximum.Height));
-        var preferred = new global::Avalonia.Size(Math.Min(PreferredWidth, maximum.Width), Math.Min(PreferredHeight, maximum.Height));
+            Math.Max(1, available.Width - WorkingAreaMargin), available.Height);
+        var automaticHeight = DesktopWindowSizing.AutomaticHeightLimit(available.Height);
+        var minimum = new global::Avalonia.Size(Math.Min(520, maximum.Width), Math.Min(480, automaticHeight));
+        var preferred = new global::Avalonia.Size(Math.Min(PreferredWidth, maximum.Width), Math.Min(PreferredHeight, automaticHeight));
         var position = new global::Avalonia.PixelPoint(
             workArea.X + (int)Math.Floor((workArea.Width - preferred.Width * scaling) / 2),
             workArea.Y + (int)Math.Floor((workArea.Height - preferred.Height * scaling) / 2));

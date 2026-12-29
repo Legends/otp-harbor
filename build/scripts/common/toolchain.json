@@ -6,8 +6,6 @@
     "dotnetPack": "36.1.118"
   },
   "ubuntuHyperV": {
-    "host": "192.168.250.10",
-    "sshPort": 22,
     "cameraForwardPort": 25421
   }
 }

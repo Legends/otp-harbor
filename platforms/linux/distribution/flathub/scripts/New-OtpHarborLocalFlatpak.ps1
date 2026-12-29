@@ -16,7 +16,7 @@ Runs Flatpak Builder even when a verified bundle exists.
 Builds an existing stable desktop tag. The default is the current working tree.
 
 .PARAMETER SystemAuthentication
-Enables host PolicyKit access in the local test bundle. The host policy is installed separately.
+Grants PolicyKit access when testing an older manifest that omits the permission.
 
 .PARAMETER PassThru
 Returns the verified path, SHA-256, and OSTree commit for use by other scripts.

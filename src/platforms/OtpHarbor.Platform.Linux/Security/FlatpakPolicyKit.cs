@@ -1,4 +1,5 @@
 using Tmds.DBus.Protocol;
+using TOTP.Core.Security.Models;
 
 namespace TOTP.Platform.Linux.Security;
 
@@ -17,8 +18,78 @@ internal static class FlatpakPolicyKit
         WithAuthorityAsync(connection => LinuxSystemAuthentication.RequireChallengeAsync(
             interactive => CheckAsync(connection, interactive, token)), token);
 
-    internal static Task<bool> IsChallengeAvailableAsync(CancellationToken token) =>
-        WithAuthorityAsync(async connection => await CheckAsync(connection, false, token) == 2, token);
+    internal static async Task<PlatformQuickUnlockAvailability> GetAvailabilityAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var permissionDeclared = HasAuthorityPermission(File.ReadLines("/.flatpak-info"));
+        if (!IsConfigured)
+            return permissionDeclared
+                ? PlatformQuickUnlockAvailability.TemporarilyUnavailable
+                : PlatformQuickUnlockAvailability.SandboxPermissionMissing;
+
+        try
+        {
+            return await WithAuthorityAsync(async connection =>
+            {
+                if (!await HasHostActionAsync(connection).WaitAsync(TimeSpan.FromSeconds(3), token))
+                    return PlatformQuickUnlockAvailability.HostAuthenticationPolicyMissing;
+
+                return await CheckAsync(connection, false, token) == 2
+                    ? PlatformQuickUnlockAvailability.Available
+                    : PlatformQuickUnlockAvailability.TemporarilyUnavailable;
+            }, token);
+        }
+        catch (DBusErrorReplyException error) when (!permissionDeclared && error.ErrorName is
+            "org.freedesktop.DBus.Error.AccessDenied" or "org.freedesktop.DBus.Error.ServiceUnknown" or
+            "org.freedesktop.DBus.Error.NameHasNoOwner")
+        {
+            // A filtered system bus can exist for another service while hiding PolicyKit.
+            return PlatformQuickUnlockAvailability.SandboxPermissionMissing;
+        }
+    }
+
+    internal static bool HasAuthorityPermission(IEnumerable<string> metadata)
+    {
+        var inSystemBusPolicy = false;
+        foreach (var rawLine in metadata)
+        {
+            var line = rawLine.Trim();
+            if (line.StartsWith('['))
+                inSystemBusPolicy = line == "[System Bus Policy]";
+            else if (inSystemBusPolicy && line is Authority + "=talk" or Authority + "=own")
+                return true;
+        }
+
+        return false;
+    }
+
+    private static Task<bool> HasHostActionAsync(DBusConnection connection)
+    {
+        using var writer = connection.GetMessageWriter();
+        writer.WriteMethodCallHeader(destination: Authority, path: AuthorityPath, @interface: AuthorityInterface,
+            member: "EnumerateActions", signature: "s");
+        writer.WriteString("C");
+        return connection.CallMethodAsync(writer.CreateMessage(), static (message, _) =>
+        {
+            var reader = message.GetBodyReader();
+            var actions = reader.ReadArrayStart(DBusType.Struct);
+            while (reader.HasNext(actions))
+            {
+                if (reader.ReadString() == Action)
+                    return true;
+
+                // Skip the other ActionDescription fields to reach the next action ID.
+                for (var field = 0; field < 5; field++)
+                    reader.ReadString();
+                reader.ReadUInt32();
+                reader.ReadUInt32();
+                reader.ReadUInt32();
+                reader.SkipTo(reader.ReadDictionaryStart());
+            }
+
+            return false;
+        });
+    }
 
     private static async Task<T> WithAuthorityAsync<T>(Func<DBusConnection, Task<T>> check, CancellationToken token)
     {

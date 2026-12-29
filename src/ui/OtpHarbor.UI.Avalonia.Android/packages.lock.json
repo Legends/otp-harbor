@@ -1281,6 +1281,13 @@
         "type": "Project",
         "dependencies": {
           "FluentResults": "[4.0.0, )",
+          "TOTP.Core": "[1.0.0, )",
+          "TOTP.Platform.Unix": "[1.0.0, )"
+        }
+      },
+      "TOTP.Platform.Unix": {
+        "type": "Project",
+        "dependencies": {
           "TOTP.Core": "[1.0.0, )"
         }
       },

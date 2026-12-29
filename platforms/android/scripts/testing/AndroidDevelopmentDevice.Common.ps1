@@ -5,7 +5,7 @@ Resolves authorized ADB targets and moves encrypted OTP Harbor Debug test snapsh
 . (Join-Path $PSScriptRoot '../../../../testing/scripts/common/DevelopmentAccountSnapshot.Common.ps1')
 
 $script:AndroidPackageName = 'io.github.legends.otpharbor.debug'
-$script:AndroidVaultRoot = 'files/TOTP-Manager'
+$script:AndroidVaultRoot = 'files/otp-harbor'
 
 function Get-AdbPath {
     $command = Get-Command adb -ErrorAction SilentlyContinue

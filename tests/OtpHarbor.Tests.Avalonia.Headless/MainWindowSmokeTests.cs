@@ -22,6 +22,7 @@ using AvaloniaPath = Avalonia.Controls.Shapes.Path;
 using System.Globalization;
 using System.Windows.Input;
 using FluentResults;
+using Moq;
 using TOTP.Avalonia.Desktop;
 using TOTP.Avalonia.Shared.Controls;
 using TOTP.Avalonia.Shared.Branding;
@@ -1140,6 +1141,33 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaFact]
+    public void ContentHeightFit_RespectsManualResizeAndKeepsGrowthOnScreen()
+    {
+        var window = new MainWindow();
+        try
+        {
+            window.Show();
+            var screen = window.Screens.ScreenFromWindow(window)!;
+            var resize = typeof(MainWindow).GetMethod("SetHeightImmediately",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            window.Position = new PixelPoint(screen.WorkingArea.X, screen.WorkingArea.Bottom - 300);
+            resize.Invoke(window, [250d]);
+            resize.Invoke(window, [window.MaxHeight]);
+            Assert.Equal(Math.Floor(window.MaxHeight * 0.9), window.Height);
+            Assert.True(window.Position.Y + window.Height * screen.Scaling <= screen.WorkingArea.Bottom);
+
+            var handleResize = typeof(Window).GetMethod("HandleResized",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var userHeight = window.MaxHeight;
+            handleResize.Invoke(window, [new Size(window.Width, userHeight), WindowResizeReason.User]);
+            Assert.Equal(userHeight, window.Height);
+            resize.Invoke(window, [250d]);
+            Assert.Equal(userHeight, window.Height);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void ContentHeightFit_PreservesWindowTopEdge()
     {
         var window = new MainWindow();
@@ -1189,34 +1217,39 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [Theory]
-    [InlineData(1080, 1040, 1, true, false, 864)]
-    [InlineData(1080, 1040, 1.5, true, false, 576)]
-    [InlineData(2160, 2080, 2, true, false, 864)]
-    [InlineData(1080, 800, 1, true, false, 800)]
-    [InlineData(1080, 1040, 1, false, false, 624)]
-    [InlineData(1080, 1040, 1.5, false, false, 416)]
-    [InlineData(900, 867, 1.5, false, true, 540)]
-    [InlineData(900, 867, 1, false, true, 540)]
-    [InlineData(720, 680, 1.5, false, true, 453.33)]
-    public void ScreenHeightCap_ReservesRoomForAuthorizationWithinWorkingArea(double screen, double working, double scale, bool editor, bool authorizing, double expected)
+    [InlineData(1024, 768, 1, 1024, 768)]
+    [InlineData(1366, 768, 1, 1366, 768)]
+    [InlineData(1366, 768, 1.25, 1092, 614)]
+    [InlineData(1366, 768, 1.5, 910, 512)]
+    [InlineData(1366, 728, 1.5, 910, 485)]
+    [InlineData(1920, 1080, 1, 1920, 1080)]
+    [InlineData(1920, 1080, 1.5, 1280, 720)]
+    [InlineData(1920, 1080, 2, 960, 540)]
+    [InlineData(3840, 2160, 2, 1920, 1080)]
+    [InlineData(3840, 2160, 2.5, 1536, 864)]
+    public void DesktopSizing_UsesTheEntireLogicalWorkingArea(
+        int width, int height, double scale, int expectedWidth, int expectedHeight)
     {
-        var policy = typeof(MainWindow).GetMethod("CalculateScreenHeightLimit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        Assert.NotNull(policy);
-        Assert.Equal(expected, Assert.IsType<double>(policy.Invoke(null, [screen, working, scale, editor, authorizing])), precision: 2);
+        var sizing = typeof(MainWindow).Assembly.GetType("TOTP.Avalonia.Desktop.Platform.DesktopWindowSizing")!;
+        var policy = sizing.GetMethod("AvailableSize")!;
+        var available = Assert.IsType<Size>(policy.Invoke(null, [new PixelRect(-width, 40, width, height), scale]));
+        Assert.Equal(new Size(expectedWidth, expectedHeight), available);
+        Assert.True(available.Width * scale <= width && available.Height * scale <= height);
     }
 
     [Theory]
-    [InlineData(0, 0, 1920, 1080, 0, 1040, 380, 540, 770, 216)]
-    [InlineData(-1920, 200, 1920, 1080, 240, 1040, 380, 540, -1150, 416)]
-    [InlineData(0, 0, 1920, 1080, 0, 1040, 570, 810, 675, 216)]
-    [InlineData(0, 0, 1280, 720, 0, 680, 380, 540, 450, 140)]
-    public void StartupPosition_CentersHorizontallyAndStartsTwentyPercentDownWithinWorkingArea(
-        int x, int y, int width, int height, int workingY, int workingHeight, int windowWidth, int windowHeight, int expectedX, int expectedY)
+    [InlineData(0, 0, 1920, 1040, 380, 540, 770, 250)]
+    [InlineData(-1880, 240, 1880, 1040, 380, 540, -1130, 490)]
+    [InlineData(0, 0, 1920, 1040, 570, 810, 675, 115)]
+    [InlineData(0, 0, 1280, 680, 380, 540, 450, 70)]
+    [InlineData(24, 40, 350, 480, 380, 540, 24, 40)]
+    public void StartupPosition_CentersWithinWorkingArea(
+        int x, int y, int width, int height, int windowWidth, int windowHeight, int expectedX, int expectedY)
     {
         var policy = typeof(MainWindow).GetMethod("CalculateStartupPosition", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
         Assert.NotNull(policy);
         Assert.Equal(new PixelPoint(expectedX, expectedY), Assert.IsType<PixelPoint>(policy.Invoke(null,
-            [new PixelRect(x, y, width, height), new PixelRect(x, workingY, width, workingHeight), new PixelSize(windowWidth, windowHeight)])));
+            [new PixelRect(x, y, width, height), new PixelSize(windowWidth, windowHeight)])));
     }
 
     [AvaloniaFact]
@@ -1231,7 +1264,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.NotNull(screen);
             var policy = typeof(MainWindow).GetMethod("CalculateStartupPosition", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             Assert.NotNull(policy);
-            var expected = Assert.IsType<PixelPoint>(policy.Invoke(null, [screen.Bounds, screen.WorkingArea,
+            var expected = Assert.IsType<PixelPoint>(policy.Invoke(null, [screen.WorkingArea,
                 new PixelSize((int)Math.Ceiling(window.Width * screen.Scaling), (int)Math.Ceiling(window.Height * screen.Scaling))]));
             Assert.Equal(expected, window.Position);
             window.Position = new PixelPoint(screen.WorkingArea.X + 20, screen.WorkingArea.Y + 30);
@@ -1239,6 +1272,50 @@ public sealed partial class MainWindowSmokeTests
             var apply = typeof(MainWindow).GetMethod("ApplyStartupPosition", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             Assert.NotNull(apply);
             apply.Invoke(window, null);
+            Assert.Equal(moved, window.Position);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(2, false)]
+    [InlineData(40, true)]
+    public async Task StartupPosition_CentersFirstAccountLayoutAndPreservesLaterPlacement(int count, bool grows)
+    {
+        var window = new MainWindow();
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        var dialogs = new LayoutDialogs();
+        var preferences = new TestSettingsService();
+        IReadOnlyList<Account> demo = Enumerable.Range(1, count)
+            .Select(index => new Account(Guid.NewGuid(), "Demo", "JBSWY3DPEHPK3PXP", $"Account {index}"))
+            .ToArray();
+        var loaded = new TaskCompletionSource<Result<IReadOnlyList<Account>>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var manager = new Mock<IAccountManager>();
+        manager.Setup(service => service.GetAllOtpEntriesSortedAsync()).Returns(loaded.Task);
+        using var accounts = new AccountListViewModel(manager.Object, Mock.Of<IAccountTotpService>(),
+            Mock.Of<IAsyncClipboardService>(), Mock.Of<IAccountQrCodeService>(),
+            Mock.Of<IAvaloniaQrImageFactory>(), dialogs, localization, settingsService: preferences);
+        using var shell = CreateStoreShell(accounts, localization, dialogs, preferences);
+        window.DataContext = shell;
+
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(shell.IsShellVisible);
+            var loadingHeight = window.Height;
+            var screen = window.Screens.ScreenFromWindow(window)!;
+
+            loaded.SetResult(Result.Ok(demo));
+            await WaitForStoreShellAsync(window, shell, () => grows ? window.Height > loadingHeight : window.Height < loadingHeight);
+            var center = window.Position.Y + window.Height * screen.Scaling / 2;
+            Assert.InRange(center - (screen.WorkingArea.Y + screen.WorkingArea.Height / 2.0), -1, 1);
+
+            window.Position = new PixelPoint(screen.WorkingArea.X + 20, screen.WorkingArea.Y + 20);
+            var moved = window.Position;
+            var fit = typeof(MainWindow).GetMethod("FitAccountPageHeight",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            fit.Invoke(window, null);
             Assert.Equal(moved, window.Position);
         }
         finally { window.Close(); }
@@ -2907,14 +2984,8 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(200, window.MinHeight);
             var screen = window.Screens.ScreenFromWindow(window);
             Assert.NotNull(screen);
-            Assert.InRange(
-                window.MaxWidth,
-                0,
-                (screen.WorkingArea.Width / screen.Scaling) * 0.92);
-            Assert.InRange(
-                window.MaxHeight,
-                0,
-                (screen.WorkingArea.Height / screen.Scaling) * 0.60);
+            Assert.Equal(Math.Floor(screen.WorkingArea.Width / screen.Scaling), window.MaxWidth);
+            Assert.Equal(Math.Floor(screen.WorkingArea.Height / screen.Scaling), window.MaxHeight);
             Assert.Equal(WindowStartupLocation.CenterScreen, window.WindowStartupLocation);
         }
         finally
@@ -3113,20 +3184,20 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaTheory]
-    [InlineData(900, 867, 1.5, 420)]
-    [InlineData(900, 867, 1, 630)]
-    [InlineData(1080, 1040, 1, 680)]
-    [InlineData(1080, 800, 2, 376)]
-    public void DesktopOnboardingWindow_FitsInitialHeightBeforeShowing(int screenHeight, int workHeight, double scale, int expected)
+    [InlineData(867, 1.5, 520)]
+    [InlineData(867, 1, 680)]
+    [InlineData(1040, 1, 680)]
+    [InlineData(800, 2, 360)]
+    public void DesktopOnboardingWindow_FitsInitialHeightBeforeShowing(int workHeight, double scale, int expected)
     {
         var window = new OnboardingWindow();
         try
         {
             var fit = typeof(OnboardingWindow).GetMethod("FitToWorkingArea", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-            fit.Invoke(window, [screenHeight, new PixelRect(0, 0, 1440, workHeight), scale]);
+            fit.Invoke(window, [new PixelRect(0, 0, 1440, workHeight), scale]);
             Assert.Equal(expected, window.Height);
             Assert.True(window.MinHeight <= window.Height && window.Height <= window.MaxHeight);
-            Assert.True(window.Height * scale <= screenHeight * 0.7);
+            Assert.True(window.Height * scale <= workHeight * 0.9);
             Assert.True(window.CanResize);
         }
         finally { window.Close(); }
@@ -4124,7 +4195,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(520, window.MinWidth);
             var screen = window.Screens.Primary!;
             var scale = screen.Scaling > 0 ? screen.Scaling : 1;
-            Assert.True(window.Height <= screen.WorkingArea.Height / scale * .8);
+            Assert.True(window.Height <= screen.WorkingArea.Height / scale);
             Assert.Equal(WindowStartupLocation.Manual, window.WindowStartupLocation);
             Assert.InRange(Math.Abs(window.Position.Y + window.Height * scale / 2 - (screen.WorkingArea.Y + screen.WorkingArea.Height / 2.0)), 0, 1);
             Assert.Equal(!OperatingSystem.IsLinux(), window.Topmost);
@@ -4210,11 +4281,12 @@ public sealed partial class MainWindowSmokeTests
                     Assert.NotNull(screen);
                     var scaling = screen.Scaling > 0 ? screen.Scaling : 1;
                     Assert.Equal(Math.Floor(Math.Max(1, screen.WorkingArea.Width / scaling - 24)), window.MaxWidth);
-                    Assert.Equal(Math.Floor(Math.Max(1, screen.WorkingArea.Height / scaling * .8)), window.MaxHeight);
+                    Assert.Equal(Math.Floor(Math.Max(1, screen.WorkingArea.Height / scaling)), window.MaxHeight);
                     Assert.Equal(Math.Min(900, window.MaxWidth), window.Width);
-                    Assert.Equal(Math.Min(720, window.MaxHeight), window.Height);
+                    var automaticHeight = Math.Floor(window.MaxHeight * 0.9);
+                    Assert.Equal(Math.Min(720, automaticHeight), window.Height);
                     Assert.Equal(Math.Min(520, window.MaxWidth), window.MinWidth);
-                    Assert.Equal(Math.Min(480, window.MaxHeight), window.MinHeight);
+                    Assert.Equal(Math.Min(480, automaticHeight), window.MinHeight);
 
                     var closed = window.ShowDialog(owner);
                     window.UpdateLayout();
@@ -4259,7 +4331,8 @@ public sealed partial class MainWindowSmokeTests
         };
         var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
         localization.ApplyCulture(culture);
-        using var settingsPage = new SettingsPageViewModel(new TestSettingsService(), localization);
+        using var settingsPage = new SettingsPageViewModel(new TestSettingsService(), localization,
+            supportsInterfaceScale: () => true);
 
         try
         {
@@ -4280,9 +4353,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.True(qrBottom <= scroller.Viewport.Height + .5,
                 $"QR preview ends at {qrBottom:F1} in a {scroller.Viewport.Height:F1}-high Appearance viewport.");
             var interfaceCard = panel.GetVisualDescendants().OfType<Border>().Single(control => control.Name == "AppearanceInterfaceScaleCard");
-            Assert.Equal(OperatingSystem.IsLinux(), interfaceCard.IsVisible);
-            // Exercise the additional platform row on every test host.
-            interfaceCard.IsVisible = true;
+            Assert.True(interfaceCard.IsVisible);
             window.UpdateLayout();
             interfaceCard.BringIntoView();
             window.UpdateLayout();

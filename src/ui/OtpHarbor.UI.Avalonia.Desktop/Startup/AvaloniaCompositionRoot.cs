@@ -273,7 +273,10 @@ public static class AvaloniaCompositionRoot
             provider.GetRequiredService<IAsyncClipboardService>(),
             provider.GetRequiredService<IAvaloniaLocalizationService>().GetString,
             provider.GetRequiredService<IPlatformFolderLauncher>()));
-        services.AddSingleton<SettingsPageViewModel>();
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<SettingsPageViewModel>(
+            provider,
+            (Func<bool>)(() => AvaloniaInterfaceScaleBootstrapper.IsAvailable(
+                desktopLifetime.MainWindow?.TryGetPlatformHandle()?.HandleDescriptor))));
         services.AddSingleton<TOTP.Avalonia.Shared.About.AboutViewModel>(provider => new(
             provider.GetRequiredService<IAvaloniaLocalizationService>().GetString,
             () => AboutApplicationVersion.Read(provider.GetRequiredService<IApplicationVersionProvider>()),

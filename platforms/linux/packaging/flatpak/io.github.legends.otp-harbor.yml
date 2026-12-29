@@ -11,6 +11,7 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
+  - --system-talk-name=org.freedesktop.PolicyKit1
 
 cleanup:
   - /lib/opencv-build
@@ -106,6 +107,9 @@ modules:
       - install -Dm755 platforms/linux/packaging/flatpak/otp-harbor.sh /app/bin/otp-harbor
       - install -Dm644 platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.desktop /app/share/applications/io.github.legends.otp-harbor.desktop
       - install -Dm644 platforms/linux/packaging/flatpak/io.github.legends.otp-harbor.metainfo.xml /app/share/metainfo/io.github.legends.otp-harbor.metainfo.xml
+      - >-
+        install -Dm644 platforms/linux/packaging/auth/io.github.legends.otp-harbor.flatpak.policy
+        /app/share/otp-harbor/polkit/io.github.legends.otp-harbor.flatpak.policy
       - >-
         gdk-pixbuf-thumbnailer -s 256
         src/ui/OtpHarbor.UI.Avalonia.Desktop/Assets/Icons/app-1024.png otp-harbor-icon-256.png

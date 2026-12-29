@@ -552,6 +552,22 @@
             <Setter Property="OnContent" Value="{x:Null}" />
             <Setter Property="OffContent" Value="{x:Null}" />
         </Style>
+        <Style Selector="Grid.settings-page">
+            <Setter Property="Margin" Value="18" />
+        </Style>
+        <ContainerQuery Name="settings-shell" Query="max-height:540">
+            <Style Selector="Grid.settings-page">
+                <Setter Property="Margin" Value="12,8" />
+            </Style>
+            <Style Selector="TabControl#SettingsCategories TabItem">
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="Margin" Value="0,0,0,3" />
+            </Style>
+            <Style Selector="Grid.settings-page Border.settings-card-header">
+                <Setter Property="Padding" Value="14,8" />
+            </Style>
+        </ContainerQuery>
         <ContainerQuery Name="settings-shell" Query="max-width:720">
             <Style Selector="TabControl#SettingsCategories /template/ Border#SettingsNavigationRail">
                 <Setter Property="MinWidth" Value="144" />
@@ -857,10 +873,9 @@
     <Grid
         x:Name="SettingsWindowSurface"
         Background="{DynamicResource BrushWindowBackground}"
-        Container.Name="settings-shell" Container.Sizing="Width"
+        Container.Name="settings-shell" Container.Sizing="WidthAndHeight"
         PointerPressed="MoveWindow">
         <Grid
-            Margin="18"
             Classes="settings-page"
             RowDefinitions="Auto,*">
             <Grid MinHeight="40" ColumnDefinitions="*,Auto">
@@ -1269,6 +1284,10 @@
                                                                 </StackPanel>
                                                             </controls:CommandRadioButton>
                                                             <TextBlock Classes="settings-help" Text="{Binding QuickUnlockUnavailableText}" IsVisible="{Binding !IsQuickUnlockAvailable}" />
+                                                            <HyperlinkButton HorizontalAlignment="Left" IsVisible="{Binding ShowFlatpakAuthenticationSetup}"
+                                                                NavigateUri="{Binding FlatpakAuthenticationSetupUri}">
+                                                                <TextBlock Text="{DynamicResource FlatpakAuthenticationSetup}" TextWrapping="Wrap" />
+                                                            </HyperlinkButton>
                                                             <Button Classes="primary settings-action" Command="{Binding RefreshCommand}" IsVisible="{Binding ShowQuickUnlockRetry}">
                                                                 <shared:SymbolIconLabel Kind="Refresh" Text="{DynamicResource Retry}" />
                                                             </Button>

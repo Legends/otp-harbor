@@ -13,10 +13,16 @@ namespace TOTP.Avalonia.Desktop.Presentation;
 
 public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChanged, IDisposable
 {
+    private const string FlatpakAuthenticationHelpPage =
+        "https://github.com/Legends/otp-harbor/blob/master/platforms/linux/packaging/flatpak/SYSTEM_AUTHENTICATION.md";
+    private static readonly Uri FlatpakPolicyInstallationHelp = new(FlatpakAuthenticationHelpPage + "#install-the-policykit-action");
+    private static readonly Uri FlatpakPolicyPermissionHelp = new(FlatpakAuthenticationHelpPage + "#allow-policykit-access");
+
     private readonly IAuthorizationService _authorization;
     private readonly IAvaloniaDialogService _dialogs;
     private readonly IAvaloniaLocalizationService _localization;
     private readonly IPasswordValidationService _passwordValidation;
+    private readonly IPlatformQuickUnlock? _quickUnlock;
     private readonly AsyncCommand _refreshCommand;
     private readonly AsyncCommand _enableQuickUnlockCommand;
     private readonly AsyncCommand _usePasswordCommand;
@@ -30,6 +36,7 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
     private bool _isQuickUnlockAvailable;
     private bool _isQuickUnlockEnabled;
     private bool _showQuickUnlockRetry;
+    private PlatformQuickUnlockAvailability _quickUnlockAvailability;
     private string? _messageKey;
     private string _newPassword = string.Empty;
     private string _confirmPassword = string.Empty;
@@ -43,7 +50,8 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
         IPasswordValidationService passwordValidation,
         TimeSpan? transientMessageDuration = null,
         ISettingsService? settingsService = null,
-        IPlatformUnattendedUnlock? unattendedUnlock = null)
+        IPlatformUnattendedUnlock? unattendedUnlock = null,
+        IPlatformQuickUnlock? quickUnlock = null)
     {
         _authorization = authorization ?? throw new ArgumentNullException(nameof(authorization));
         _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
@@ -51,6 +59,7 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
         Notification = new NotificationState(transientMessageDuration);
         _localization.CultureChanged += LocalizationCultureChanged;
         _passwordValidation = passwordValidation ?? throw new ArgumentNullException(nameof(passwordValidation));
+        _quickUnlock = quickUnlock;
         _refreshCommand = new AsyncCommand(RefreshAsync, () => !_disposed && !IsBusy);
         _enableQuickUnlockCommand = new AsyncCommand(
             EnableQuickUnlockAsync,
@@ -140,9 +149,23 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
     public NotificationSeverity MessageSeverity => Notification.Severity;
     public string QuickUnlockUnavailableText => _localization.GetString(QuickUnlockUnavailableKey);
 
-    private static string QuickUnlockUnavailableKey => OperatingSystem.IsLinux()
-        ? AvaloniaStringKeys.LinuxQuickUnlockUnavailable
-        : AvaloniaStringKeys.QuickUnlockUnavailable;
+    public bool ShowFlatpakAuthenticationSetup => FlatpakAuthenticationSetupUri is not null;
+
+    public Uri? FlatpakAuthenticationSetupUri => _quickUnlockAvailability switch
+    {
+        PlatformQuickUnlockAvailability.SandboxPermissionMissing => FlatpakPolicyPermissionHelp,
+        PlatformQuickUnlockAvailability.HostAuthenticationPolicyMissing => FlatpakPolicyInstallationHelp,
+        _ => null
+    };
+
+    private string QuickUnlockUnavailableKey => _quickUnlockAvailability switch
+    {
+        PlatformQuickUnlockAvailability.SandboxPermissionMissing => AvaloniaStringKeys.FlatpakPolicyKitPermissionMissing,
+        PlatformQuickUnlockAvailability.HostAuthenticationPolicyMissing => AvaloniaStringKeys.FlatpakPolicyKitActionMissing,
+        _ => OperatingSystem.IsLinux()
+            ? AvaloniaStringKeys.LinuxQuickUnlockUnavailable
+            : AvaloniaStringKeys.QuickUnlockUnavailable
+    };
 
     public async Task RefreshAsync()
     {
@@ -155,15 +178,19 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
             IsPinAvailable = await _authorization.IsUnlockMethodAvailableAsync(PreferredUnlockMethod.AppPin);
             PropertyChanged?.Invoke(this, new(nameof(IsPinAvailable)));
             IsQuickUnlockEnabled = IsQuickUnlockPreferred();
-            var available = await _authorization.IsHelloAvailableAsync();
+            var availability = _quickUnlock is not null
+                ? await _quickUnlock.GetAvailabilityAsync()
+                : await _authorization.IsHelloAvailableAsync()
+                    ? PlatformQuickUnlockAvailability.Available
+                    : PlatformQuickUnlockAvailability.Unknown;
             if (_disposed) return;
-            IsQuickUnlockAvailable = available;
+            SetQuickUnlockAvailability(availability);
             _messageKey = null;
             Notification.Clear();
         }
         catch (Exception)
         {
-            IsQuickUnlockAvailable = false;
+            SetQuickUnlockAvailability(PlatformQuickUnlockAvailability.Unknown);
             ShowQuickUnlockRetry = true;
             SetMessage(QuickUnlockUnavailableKey, NotificationSeverity.Warning);
         }
@@ -172,6 +199,15 @@ public sealed partial class AuthorizationSettingsViewModel : INotifyPropertyChan
             IsBusy = false;
             NotifyAppLockState();
         }
+    }
+
+    private void SetQuickUnlockAvailability(PlatformQuickUnlockAvailability availability)
+    {
+        _quickUnlockAvailability = availability;
+        IsQuickUnlockAvailable = availability == PlatformQuickUnlockAvailability.Available;
+        PropertyChanged?.Invoke(this, new(nameof(QuickUnlockUnavailableText)));
+        PropertyChanged?.Invoke(this, new(nameof(FlatpakAuthenticationSetupUri)));
+        PropertyChanged?.Invoke(this, new(nameof(ShowFlatpakAuthenticationSetup)));
     }
 
     public Task EnableQuickUnlockAsync() => EnableMethodAsync(PreferredUnlockMethod.PlatformQuickUnlock);

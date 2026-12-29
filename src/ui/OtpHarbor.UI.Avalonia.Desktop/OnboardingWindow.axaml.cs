@@ -6,6 +6,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using System.ComponentModel;
 using TOTP.Avalonia.Desktop.Localization;
+using TOTP.Avalonia.Desktop.Platform;
 using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Shared.Styles;
 using TOTP.Core.Enums;
@@ -15,7 +16,6 @@ namespace TOTP.Avalonia.Desktop;
 
 public partial class OnboardingWindow : Window
 {
-    private const double InitialScreenHeightRatio = 0.7;
     private const double WorkingAreaMargin = 24;
     private MainWindowViewModel? _viewModel;
 
@@ -84,17 +84,16 @@ public partial class OnboardingWindow : Window
         var screen = owner.Screens.ScreenFromWindow(owner) ?? owner.Screens.Primary;
         if (screen is null) return;
 
-        FitToWorkingArea(screen.Bounds.Height, screen.WorkingArea, screen.Scaling);
+        FitToWorkingArea(screen.WorkingArea, screen.Scaling);
     }
 
-    private void FitToWorkingArea(int screenHeight, PixelRect workingArea, double scaling)
+    private void FitToWorkingArea(PixelRect workingArea, double scaling)
     {
-        scaling = scaling > 0 ? scaling : 1;
-        MaxWidth = Math.Max(1, Math.Floor(workingArea.Width / scaling - WorkingAreaMargin));
-        MaxHeight = Math.Max(1, Math.Floor(workingArea.Height / scaling - WorkingAreaMargin));
-        var initialHeight = Math.Max(1, Math.Floor(screenHeight * InitialScreenHeightRatio / scaling));
+        var available = DesktopWindowSizing.AvailableSize(workingArea, scaling);
+        MaxWidth = Math.Max(1, available.Width - WorkingAreaMargin);
+        MaxHeight = Math.Max(1, available.Height - WorkingAreaMargin);
         Width = Math.Min(Width, MaxWidth);
-        Height = Math.Min(Height, Math.Min(initialHeight, MaxHeight));
+        Height = Math.Min(Height, Math.Min(MaxHeight, DesktopWindowSizing.AutomaticHeightLimit(available.Height)));
         MinWidth = Math.Min(MinWidth, Width);
         MinHeight = Math.Min(MinHeight, Height);
     }

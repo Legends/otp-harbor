@@ -7,5 +7,7 @@ public enum PlatformQuickUnlockAvailability
     NotSupported,
     NotConfigured,
     DisabledByPolicy,
-    TemporarilyUnavailable
+    TemporarilyUnavailable,
+    SandboxPermissionMissing,
+    HostAuthenticationPolicyMissing
 }

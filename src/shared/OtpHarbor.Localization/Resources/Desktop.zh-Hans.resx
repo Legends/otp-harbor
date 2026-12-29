@@ -540,4 +540,7 @@
   <data name="DesktopOnboardingContinue" xml:space="preserve"><value>继续</value></data>
   <data name="DesktopOnboardingFinish" xml:space="preserve"><value>继续设置保险库</value></data>
   <data name="InitialRestoreIncomplete" xml:space="preserve"><value>已创建新保险库，但恢复未完成。请在设置的“数据与备份”中重试恢复。</value></data>
+  <data name="FlatpakPolicyKitPermissionMissing" xml:space="preserve"><value>此 Flatpak 应用需要访问 PolicyKit 的权限。请按照设置说明授予权限，然后重启 OTP Harbor。</value></data>
+  <data name="FlatpakPolicyKitActionMissing" xml:space="preserve"><value>此 Linux 系统缺少 OTP Harbor 的 PolicyKit 操作。请按照设置说明在主机上安装策略，然后重新打开设置。</value></data>
+  <data name="FlatpakAuthenticationSetup" xml:space="preserve"><value>设置 Linux 系统身份验证</value></data>
 </root>

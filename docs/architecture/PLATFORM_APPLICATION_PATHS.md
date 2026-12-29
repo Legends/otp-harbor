@@ -9,12 +9,12 @@
 | Asset | Windows | macOS | Linux | Android |
 |---|---|---|---|---|
 | Packaged configuration | Executable directory, `appsettings.json` | Application bundle/resource directory | Executable/resource directory | Packaged application configuration |
-| Vault | `%AppData%\OTP-Harbor\master.vault` | `~/Library/Application Support/TOTP-Manager/master.vault` | `$XDG_DATA_HOME/totp-manager/master.vault` | Private app files, `TOTP-Manager/master.vault` |
-| Authorization envelope | `%AppData%\OTP-Harbor\authorization-envelope.bin` | `~/Library/Application Support/TOTP-Manager/authorization-envelope.bin` | `$XDG_DATA_HOME/totp-manager/authorization-envelope.bin` | Private app files, `TOTP-Manager/authorization-envelope.bin` |
-| Preferences | `%AppData%\OTP-Harbor\preferences.json` | `~/Library/Application Support/TOTP-Manager/preferences.json` | `$XDG_CONFIG_HOME/totp-manager/preferences.json` | Private app files, `TOTP-Manager/preferences.json` |
+| Vault | `%AppData%\OTP-Harbor\master.vault` | `~/Library/Application Support/otp-harbor/master.vault` | `$XDG_DATA_HOME/otp-harbor/master.vault` | Private app files, `otp-harbor/master.vault` |
+| Authorization envelope | `%AppData%\OTP-Harbor\authorization-envelope.bin` | `~/Library/Application Support/otp-harbor/authorization-envelope.bin` | `$XDG_DATA_HOME/otp-harbor/authorization-envelope.bin` | Private app files, `otp-harbor/authorization-envelope.bin` |
+| Preferences | `%AppData%\OTP-Harbor\preferences.json` | `~/Library/Application Support/otp-harbor/preferences.json` | `$XDG_CONFIG_HOME/otp-harbor/preferences.json` | Private app files, `otp-harbor/preferences.json` |
 | Rotating vault backups | Beside the vault (`master.vault.bak1`…`.bak5`) | Beside the vault (`master.vault.bak1`…`.bak5`) | Beside the vault (`master.vault.bak1`…`.bak5`) | Beside the vault (`master.vault.bak1`…`.bak5`) |
-| Logs | `%AppData%\OTP-Harbor\Logs` | `~/Library/Logs/TOTP-Manager` | `$XDG_STATE_HOME/totp-manager/logs` | Private app cache, `Logs` |
-| Update state | `%AppData%\OTP-Harbor\autoupdate-state.json` | `~/Library/Application Support/TOTP-Manager/autoupdate-state.json` | `$XDG_STATE_HOME/totp-manager/autoupdate-state.json` | Private app files, `TOTP-Manager/autoupdate-state.json` |
+| Logs | `%AppData%\OTP-Harbor\Logs` | `~/Library/Logs/otp-harbor` | `$XDG_STATE_HOME/otp-harbor/logs` | Private app cache, `Logs` |
+| Update state | `%AppData%\OTP-Harbor\autoupdate-state.json` | `~/Library/Application Support/otp-harbor/autoupdate-state.json` | `$XDG_STATE_HOME/otp-harbor/autoupdate-state.json` | Private app files, `otp-harbor/autoupdate-state.json` |
 
 ### Windows Store: logical versus physical paths
 
@@ -43,7 +43,9 @@ Relative XDG locations are invalid and must not be accepted as application stora
 
 ## Compatibility and migration
 
-- macOS, Linux, and Android retain established `TOTP-Manager` or `totp-manager` directory components as compatibility identifiers, not current display branding.
+- Android startup migrates the private `files/TOTP-Manager` directory to `files/otp-harbor`. macOS migrates the data and log directories under `~/Library/Application Support` and `~/Library/Logs` to `otp-harbor`.
+- Linux startup checks all distinct XDG roots after acquiring the instance lock and before opening logs or preferences. It renames each `totp-manager` directory to its sibling `otp-harbor` when the destination is absent or empty. Each rename preserves the entire directory, including hidden files and backups. If a move fails, the next startup resumes with the remaining roots.
+- Linux, macOS and Android reject symbolic links at either application directory and stop before moving anything if both directories in a root contain data. This prevents a second vault or a different lock preference from silently taking precedence. A directory rename preserves file permissions and encrypted contents.
 - Windows startup moves the legacy `%AppData%\TOTP-Manager` directory to `%AppData%\OTP-Harbor` only when the current directory is absent or empty; it never merges or overwrites two populated directories.
 - Existing configuration overrides for the vault path remain supported and take precedence over adapter defaults.
 - Default-path installations migrate `master.totp` and its `.bak1`…`.bak5` generations to `master.vault` on first startup. The encrypted file format is unchanged. Migration hardens each source file before a same-directory atomic rename, never overwrites an existing destination, and leaves a legacy file in place when its corresponding destination already exists.

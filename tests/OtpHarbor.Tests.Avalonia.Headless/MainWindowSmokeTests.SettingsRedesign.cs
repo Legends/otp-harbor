@@ -260,7 +260,7 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(2.5m, settings.QrPreviewScaleFactor);
                 ClickControl(window, decrease);
                 Assert.Equal(2, settings.QrPreviewScaleFactor);
-                Assert.Equal(OperatingSystem.IsLinux(), Named<Border>(panel, "AppearanceInterfaceScaleCard").IsVisible);
+                Assert.False(Named<Border>(panel, "AppearanceInterfaceScaleCard").IsVisible);
                 Assert.Equal(panel.Bounds.Width <= 520 ? 1 : 0, Grid.GetRow(languagePicker));
                 foreach (var control in new Control[] { languagePicker, themePicker, scale, Named<ToggleSwitch>(panel, "AppearanceNextTokenSwitch"), Named<ToggleSwitch>(panel, "AppearanceIssuerLogoSwitch") })
                 {

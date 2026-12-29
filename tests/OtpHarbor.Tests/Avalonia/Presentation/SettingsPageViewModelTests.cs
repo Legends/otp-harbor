@@ -380,7 +380,7 @@ public sealed class SettingsPageViewModelTests
         var current = new AppSettings();
         var settings = CreateSettings(current);
         settings.Setup(value => value.SaveAsync()).ReturnsAsync(Result.Ok());
-        using var sut = new SettingsPageViewModel(settings.Object)
+        using var sut = new SettingsPageViewModel(settings.Object, supportsInterfaceScale: () => true)
         {
             LockOnMinimize = false,
             LockOnSessionLock = false,
@@ -445,7 +445,8 @@ public sealed class SettingsPageViewModelTests
         using var sut = new SettingsPageViewModel(
             settings.Object,
             localization,
-            transientMessageDuration: TimeSpan.FromMilliseconds(20));
+            transientMessageDuration: TimeSpan.FromMilliseconds(20),
+            supportsInterfaceScale: () => true);
         var shown = new List<NotificationShownEventArgs>();
         sut.SettingsNotification.Shown += (_, args) => shown.Add(args);
         var cleared = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -466,6 +467,39 @@ public sealed class SettingsPageViewModelTests
         Assert.Equal(NotificationSeverity.Information, notification.Severity);
         await cleared.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         Assert.Empty(sut.Message);
+    }
+
+    [Fact]
+    public async Task SaveAsync_WithoutInterfaceScaling_PreservesTheSavedX11Preference()
+    {
+        var current = new AppSettings { InterfaceScalePercent = 175 };
+        var settings = CreateSettings(current);
+        settings.Setup(value => value.SaveAsync()).ReturnsAsync(Result.Ok());
+        using var sut = new SettingsPageViewModel(settings.Object, supportsInterfaceScale: () => false);
+        Assert.False(sut.IsInterfaceScaleAvailable);
+        sut.SelectedInterfaceScale = null;
+        sut.QrPreviewScaleFactor = 2m;
+
+        await sut.SaveAsync();
+
+        Assert.Equal(175, current.InterfaceScalePercent);
+        Assert.Equal(2, current.QrPreviewScaleFactor);
+        settings.Verify(value => value.SaveAsync(), Times.Once);
+    }
+
+    [Fact]
+    public void InterfaceScale_RefreshesSystemDefaultLabelWhenLanguageChanges()
+    {
+        var localization = new AvaloniaLocalizationService(
+            new global::Avalonia.Controls.ResourceDictionary(), new AvaloniaStringCatalog());
+        localization.ApplyCulture("en");
+        using var sut = new SettingsPageViewModel(CreateSettings(new AppSettings()).Object,
+            localization, supportsInterfaceScale: () => true);
+
+        localization.ApplyCulture("de");
+
+        Assert.Equal("Systemstandard (empfohlen)", sut.SelectedInterfaceScale?.Label);
+        Assert.Contains(sut.SelectedInterfaceScale!, sut.InterfaceScales);
     }
 
     [Fact]

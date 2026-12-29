@@ -16,6 +16,13 @@ scaling. Reflow before reducing tap targets or changing readable text sizes. Kee
 scrolling intentional and keep essential actions reachable. Responsive layout is
 a presentation concern.
 
+Desktop windows fit the logical working area of the current display. Automatic
+opening and content fitting use up to 90% of the available height. Users can
+resize or maximize up to the platform limit. After a manual resize the account
+list scrolls within the chosen height. On short
+settings windows, reduce margins and padding while keeping navigation rows at
+least 44 logical pixels and retaining the standard text size.
+
 Center button contents vertically and inspect text and icon alignment in normal,
 hover, pressed, focused, and disabled states. Desktop import result cards keep the
 icon and label on the left and the count on the right, with padding around the

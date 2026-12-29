@@ -13,7 +13,7 @@ desktop-file-validate, and Python 3. Outputs bundle metadata as JSON.
 Use --offline to require previously downloaded sources and --rebuild to rerun
 Flatpak Builder even when a verified bundle already exists. Set
 OTP_HARBOR_FLATPAK_STATE_DIR to reuse an existing Flatpak Builder cache.
-Use --system-authentication to include host PolicyKit access in a local test bundle.
+Use --system-authentication to grant host PolicyKit access when testing an older manifest that omits it.
 HELP
     exit 0
 fi
@@ -158,8 +158,9 @@ if not use_extension:
     })
 
 manifest["appstream-compose"] = False
-if system_authentication == "true":
-    manifest["finish-args"].append("--system-talk-name=org.freedesktop.PolicyKit1")
+policykit_permission = "--system-talk-name=org.freedesktop.PolicyKit1"
+if system_authentication == "true" and policykit_permission not in manifest["finish-args"]:
+    manifest["finish-args"].append(policykit_permission)
 Path(destination).write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")
 print("yes" if use_extension else "no")
 PY

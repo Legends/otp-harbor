@@ -30,6 +30,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
     private readonly AsyncCommand _openLogFolderCommand;
     private readonly AsyncCommand _emailDiagnosticLogCommand;
     private readonly TimeSpan _autoSaveDelay;
+    private readonly Func<bool>? _supportsInterfaceScale;
     private CancellationTokenSource? _autoSaveCts;
     private AutoLockOption? _selectedAutoLock;
     private bool _lockOnMinimize;
@@ -37,6 +38,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
     private ClipboardLifetimeOption? _selectedClipboardLifetime;
     private decimal _qrPreviewScaleFactor;
     private InterfaceScaleOption? _selectedInterfaceScale;
+    private IReadOnlyList<InterfaceScaleOption> _interfaceScales;
     private bool _openExportFileAfterExport;
     private bool _showIssuerLogo;
     private bool _showNextToken;
@@ -69,9 +71,11 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
         IGitHubIssueReporter? gitHubIssueReporter = null,
         StorageLocationsViewModel? storageLocations = null,
         TOTP.Avalonia.Shared.About.AboutViewModel? about = null,
-        ISessionLogReader? sessionLogReader = null)
+        ISessionLogReader? sessionLogReader = null,
+        Func<bool>? supportsInterfaceScale = null)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+        _supportsInterfaceScale = supportsInterfaceScale;
         StorageLocations = storageLocations;
         About = about;
         if (sessionLogReader is not null)
@@ -91,7 +95,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
         Languages = localization?.SupportedLanguages ?? [];
         LogLevels = Enum.GetValues<AppLogLevel>();
         _logLevelOptions = CreateLogLevelOptions();
-        InterfaceScales = CreateInterfaceScaleOptions();
+        _interfaceScales = CreateInterfaceScaleOptions();
         _autoLockOptions = CreateAutoLockOptions(_settingsService.Current.IdleTimeout);
         _clipboardLifetimeOptions = CreateClipboardLifetimeOptions();
         _themes = CreateThemeOptions();
@@ -124,12 +128,12 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
         get => _selectedLogLevel;
         set { if (value is not null) MinimumLogLevel = value.Level; }
     }
-    public IReadOnlyList<InterfaceScaleOption> InterfaceScales { get; }
+    public IReadOnlyList<InterfaceScaleOption> InterfaceScales => _interfaceScales;
     public IReadOnlyList<AutoLockOption> AutoLockOptions => _autoLockOptions;
     public IReadOnlyList<ClipboardLifetimeOption> ClipboardLifetimeOptions =>
         _clipboardLifetimeOptions;
     public IReadOnlyList<ThemeOption> Themes => _themes;
-    public bool IsInterfaceScaleAvailable => OperatingSystem.IsLinux();
+    public bool IsInterfaceScaleAvailable => _supportsInterfaceScale?.Invoke() == true;
     public ICommand OpenLogFolderCommand => _openLogFolderCommand;
     public ICommand EmailDiagnosticLogCommand => _emailDiagnosticLogCommand;
     public ICommand ReportOnGitHubCommand => _reportOnGitHubCommand;
@@ -319,7 +323,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
             || !ClipboardLifetimeOptions.Contains(SelectedClipboardLifetime)
             || QrPreviewScaleFactor is < 1.0m or > 6.0m
             || QrPreviewScaleFactor * 2 != decimal.Truncate(QrPreviewScaleFactor * 2)
-            || SelectedInterfaceScale is null
+            || (IsInterfaceScaleAvailable && SelectedInterfaceScale is null)
             || SelectedTheme is null) return;
 
         CancelAutoSaveDelay();
@@ -341,7 +345,8 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
             _settingsService.Current.ClearClipboardEnabled = true;
             _settingsService.Current.ClearClipboardSeconds = SelectedClipboardLifetime.Seconds;
             _settingsService.Current.QrPreviewScaleFactor = (double)QrPreviewScaleFactor;
-            _settingsService.Current.InterfaceScalePercent = SelectedInterfaceScale.Percent;
+            if (IsInterfaceScaleAvailable && SelectedInterfaceScale is { } scale)
+                _settingsService.Current.InterfaceScalePercent = scale.Percent;
             _settingsService.Current.OpenExportFileAfterExport = OpenExportFileAfterExport;
             _settingsService.Current.ShowNextToken = ShowNextToken;
             var savedLogLevel = MinimumLogLevel;
@@ -365,7 +370,7 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
                 : FluentResults.Result.Ok();
             if (result.IsSuccess && brandResult.IsSuccess && appearanceResult.IsSuccess)
             {
-                if (previous.InterfaceScalePercent != SelectedInterfaceScale.Percent)
+                if (previous.InterfaceScalePercent != _settingsService.Current.InterfaceScalePercent)
                 {
                     ShowTransientMessage(
                         Localize(AvaloniaStringKeys.InterfaceScaleRestartRequired),
@@ -432,6 +437,12 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
         StorageLocations?.RefreshLanguage();
         About?.RefreshLanguage();
         SessionLog?.RefreshLanguage();
+        var scalePercent = _selectedInterfaceScale?.Percent ?? _settingsService.Current.InterfaceScalePercent;
+        _interfaceScales = CreateInterfaceScaleOptions();
+        OnPropertyChanged(nameof(InterfaceScales));
+        SetField(ref _selectedInterfaceScale,
+            InterfaceScales.FirstOrDefault(option => option.Percent == scalePercent) ?? InterfaceScales[0],
+            nameof(SelectedInterfaceScale));
         _logLevelOptions = CreateLogLevelOptions();
         OnPropertyChanged(nameof(LogLevelOptions));
         SetField(ref _selectedLogLevel, LogLevelOptions.FirstOrDefault(option => option.Level == MinimumLogLevel), nameof(SelectedLogLevel));

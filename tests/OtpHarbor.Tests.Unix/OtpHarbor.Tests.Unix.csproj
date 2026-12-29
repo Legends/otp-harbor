@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="..\OtpHarbor.Tests\Platform\Linux\LinuxApplicationPathsTests.cs" Link="LinuxApplicationPathsTests.cs" />
     <Compile Include="..\OtpHarbor.Tests\Platform\Linux\Security\LinuxPamQuickUnlockTests.cs" Link="Security\LinuxPamQuickUnlockTests.cs" />
     <Compile Include="..\OtpHarbor.Tests\Platform\Linux\Security\LinuxSessionPinUnlockTests.cs" Link="Security\LinuxSessionPinUnlockTests.cs" />
   </ItemGroup>

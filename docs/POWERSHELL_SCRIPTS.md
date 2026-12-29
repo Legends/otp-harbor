@@ -1218,8 +1218,8 @@ Copies any file from Windows to the Ubuntu VM Downloads folder.
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
 | `-SourceFile` | `string` | Yes | None declared |  |
-| `-VmHost` | `string` | No | None declared |  |
-| `-VmUser` | `string` | No | `"bushido"` |  |
+| `-VmHost` | `string` | No | `'otp-harbor-vm'` |  |
+| `-VmUser` | `string` | No | None declared |  |
 | `-SshIdentityFile` | `string` | No | None declared | When omitted, uses normal OpenSSH identity selection. |
 | `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
 
@@ -1246,8 +1246,8 @@ Copies the OTP Harbor icon pack from Windows to the Ubuntu test VM Downloads fol
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
 | `-SourceFile` | `string` | No | `( Join-Path $env:USERPROFILE "Downloads\otp-harbor-icons.otphicons")` |  |
-| `-VmHost` | `string` | No | None declared |  |
-| `-VmUser` | `string` | No | `"bushido"` |  |
+| `-VmHost` | `string` | No | `'otp-harbor-vm'` |  |
+| `-VmUser` | `string` | No | None declared |  |
 | `-SshIdentityFile` | `string` | No | None declared |  |
 | `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
 
@@ -1310,8 +1310,8 @@ Targets an Ubuntu VM over SSH. The host can also run PowerShell on Linux. On Win
 | `-BundlePath` | `string` | No | None declared | When omitted, builds or reuses the tracked working tree bundle under artifacts/flatpak. |
 | `-ExpectedSha256` | `string` | No | None declared | Pattern `'^[0-9a-fA-F]{64}$'` · Uses the checksum reported by the local builder when building automatically. |
 | `-ExpectedCommit` | `string` | No | None declared | Pattern `'^[0-9a-fA-F]{64}$'` · Uses the commit reported by the local builder when building automatically. |
-| `-VmHost` | `string` | No | None declared |  |
-| `-VmUser` | `string` | No | `'bushido'` |  |
+| `-VmHost` | `string` | No | `'otp-harbor-vm'` |  |
+| `-VmUser` | `string` | No | None declared |  |
 | `-SshIdentityFile` | `string` | No | None declared | Uses the existing profile SSH identity when present, otherwise falls back to normal OpenSSH identity selection. |
 | `-SshPort` | `int` | No | None declared | Range `1`, `65535` |
 
@@ -1342,8 +1342,8 @@ Start the bridge in Windows PowerShell 7. The Ubuntu loopback setup is documente
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
 | `-Action` | `string` | No | `'Start'` | Allowed values `'Start'`, `'Stop'` |
-| `-VmHost` | `string` | No | None declared | Pattern `'^[A-Za-z0-9][A-Za-z0-9.-]*$'` |
-| `-VmUser` | `string` | No | `'bushido'` | Pattern `'^[A-Za-z0-9_][A-Za-z0-9_.-]*$'` |
+| `-VmHost` | `string` | No | `'otp-harbor-vm'` | Pattern `'^[A-Za-z0-9][A-Za-z0-9.-]*$'` |
+| `-VmUser` | `string` | No | None declared | Pattern `'^[A-Za-z0-9_][A-Za-z0-9_.-]*$'` |
 | `-SshIdentityFile` | `string` | No | None declared |  |
 | `-CameraName` | `string` | No | `'BisonCam,NB Pro'` |  |
 | `-FfmpegExecutable` | `string` | No | None declared | When omitted, uses FFmpeg from PATH or the user's OTP Harbor tools directory. |
@@ -1374,8 +1374,8 @@ Opens the deployed build in the signed-in desktop session. To deploy a fresh bui
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-VmHost` | `string` | No | None declared |  |
-| `-VmUser` | `string` | No | `'bushido'` |  |
+| `-VmHost` | `string` | No | `'otp-harbor-vm'` |  |
+| `-VmUser` | `string` | No | None declared |  |
 | `-SshIdentityFile` | `string` | No | None declared |  |
 | `-VmRepository` | `string` | No | `'~/source/OTP-Harbor'` |  |
 | `-Configuration` | `string` | No | `'Release'` | Allowed values `'Debug'`, `'Release'` |
@@ -1437,9 +1437,9 @@ The PowerShell sync script's `-MountedRepository` option copies the mounted chec
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-VmHost` | `string` | No | None declared |  |
+| `-VmHost` | `string` | No | `'otp-harbor-vm'` |  |
 | `-VmName` | `string` | No | `"Ubuntu 26.04"` |  |
-| `-VmUser` | `string` | No | `"bushido"` |  |
+| `-VmUser` | `string` | No | None declared |  |
 | `-PreferredNetworkAdapter` | `string` | No | `"Stable RDP"` |  |
 | `-SshIdentityFile` | `string` | No | None declared |  |
 | `-GitExecutable` | `string` | No | None declared |  |

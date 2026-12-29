@@ -9,9 +9,9 @@ internal static partial class LinuxLibSecret
     private const string GLib = "libglib-2.0.so.0";
     private const string GObject = "libgobject-2.0.so.0";
     private const string Gio = "libgio-2.0.so.0";
-    // Keep writing the original attribute so older installed versions can read new entries.
-    private const string ApplicationId = "io.github.legends.totpmanager";
-    private const string DesktopApplicationId = "io.github.legends.otp-harbor";
+    // New entries use the desktop ID. Existing entries can still be read and revoked.
+    private const string ApplicationId = "io.github.legends.otp-harbor";
+    private const string LegacyApplicationId = "io.github.legends.totpmanager";
     private const string Label = "OTP Harbor device secret";
 
     private static readonly Lazy<bool> LibraryAvailable = new(CheckLibrary);
@@ -30,7 +30,7 @@ internal static partial class LinuxLibSecret
 
     internal static async Task<byte[]?> RetrieveAsync(string reference, int maximumLength, CancellationToken token) =>
         await LookupAsync(ApplicationId, reference, maximumLength, token) ??
-        await LookupAsync(DesktopApplicationId, reference, maximumLength, token);
+        await LookupAsync(LegacyApplicationId, reference, maximumLength, token);
 
     private static Task<byte[]?> LookupAsync(string applicationId, string reference, int maximumLength,
         CancellationToken token) =>
@@ -53,7 +53,7 @@ internal static partial class LinuxLibSecret
     internal static async Task DeleteAsync(string reference, CancellationToken token)
     {
         await ClearAsync(ApplicationId, reference, token);
-        await ClearAsync(DesktopApplicationId, reference, token);
+        await ClearAsync(LegacyApplicationId, reference, token);
     }
 
     private static Task<bool> ClearAsync(string applicationId, string reference, CancellationToken token) =>

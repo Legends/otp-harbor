@@ -37,6 +37,18 @@ public sealed class LinuxAuthenticationRuntimeTests
     }
 
     [Theory]
+    [InlineData("[Context]\nsockets=wayland;fallback-x11;", false)]
+    [InlineData("[Session Bus Policy]\norg.freedesktop.PolicyKit1=talk", false)]
+    [InlineData("[System Bus Policy]\norg.freedesktop.PolicyKit1=none", false)]
+    [InlineData("[System Bus Policy]\norg.freedesktop.PolicyKit1Aux=talk", false)]
+    [InlineData("[System Bus Policy]\nother.name=talk\n[Instance]\norg.freedesktop.PolicyKit1=talk", false)]
+    [InlineData("[System Bus Policy]\norg.freedesktop.PolicyKit1=talk", true)]
+    public void FlatpakPolkit_UsesEffectiveSystemBusPolicy(string metadata, bool expected)
+    {
+        Assert.Equal(expected, FlatpakPolicyKit.HasAuthorityPermission(metadata.Split('\n')));
+    }
+
+    [Theory]
     [InlineData(3, 0)]
     [InlineData(1, 19)]
     [InlineData(2, 19)]

@@ -82,7 +82,7 @@ if ($LASTEXITCODE -ne 0) { throw "Could not create the portable tarball." }
 
 $debRoot = Join-Path $resolvedOutput "deb-root"
 $debControl = Join-Path $debRoot "DEBIAN"
-$debApp = Join-Path $debRoot "opt/totp-manager"
+$debApp = Join-Path $debRoot "opt/otp-harbor"
 $debBin = Join-Path $debRoot "usr/bin"
 $debDesktop = Join-Path $debRoot "usr/share/applications"
 $debIcon = Join-Path $debRoot "usr/share/icons/hicolor/128x128/apps"
@@ -122,7 +122,7 @@ Write-Utf8FileWithFinalNewline -Path (Join-Path $debControl "control") -Content 
 
 $launcher = @'
 #!/bin/sh
-exec /opt/totp-manager/TOTP.UI.Avalonia.Desktop "$@"
+exec /opt/otp-harbor/TOTP.UI.Avalonia.Desktop "$@"
 '@
 $launcherPath = Join-Path $debBin "otp-harbor"
 Write-Utf8FileWithFinalNewline -Path $launcherPath -Content $launcher
@@ -133,7 +133,7 @@ $iconSource = Join-Path $resolvedPublish "Assets/Icons/app-128.png"
 if (-not (Test-Path -LiteralPath $iconSource -PathType Leaf)) {
     throw "The published Linux application icon is missing."
 }
-Copy-Item -LiteralPath $iconSource -Destination (Join-Path $debIcon "io.github.legends.totpmanager.png")
+Copy-Item -LiteralPath $iconSource -Destination (Join-Path $debIcon "io.github.legends.otp-harbor.png")
 
 $desktopEntry = @"
 [Desktop Entry]
@@ -141,13 +141,13 @@ Type=Application
 Name=OTP Harbor
 Comment=Local-first desktop TOTP authenticator
 Exec=otp-harbor
-Icon=io.github.legends.totpmanager
+Icon=io.github.legends.otp-harbor
 Terminal=false
 Categories=Utility;Security;
 StartupWMClass=OTP Harbor
 "@
 Write-Utf8FileWithFinalNewline `
-    -Path (Join-Path $debDesktop "io.github.legends.totpmanager.desktop") `
+    -Path (Join-Path $debDesktop "io.github.legends.otp-harbor.desktop") `
     -Content $desktopEntry
 & chmod -R 'a+rX,go-w' $debRoot
 if ($LASTEXITCODE -ne 0) { throw "Could not normalize DEB package permissions." }

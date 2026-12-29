@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ ${1:-} == --help ]]; then
-    printf 'Usage: bash %s\nBuilds an optional host PolicyKit .deb for the local Flatpak.\n' "${BASH_SOURCE[0]}"
+    printf 'Usage: bash %s\nBuilds the optional host PolicyKit .deb for the OTP Harbor Flatpak.\n' "${BASH_SOURCE[0]}"
     exit 0
 fi
 if (( $# )); then
@@ -32,13 +32,7 @@ trap 'rm -rf -- "$workspace"; if [[ -n "$pending" ]]; then rm -f -- "$pending"; 
 root="$workspace/root"
 actions="$root/usr/share/polkit-1/actions"
 mkdir -p -- "$root/DEBIAN" "$actions"
-policy="$actions/$app.flatpak.policy"
-
-# Use the existing reviewed defaults and translations with a separate action so both packages can coexist.
-sed "s/id=\"$app\.unlock\"/id=\"$app.flatpak.unlock\"/" \
-    "$repo/platforms/linux/packaging/auth/$app.policy" > "$policy"
-grep -Fq "<action id=\"$app.flatpak.unlock\">" "$policy"
-chmod 0644 "$policy"
+install -m 0644 "$repo/platforms/linux/packaging/auth/$app.flatpak.policy" "$actions/$app.flatpak.policy"
 
 cat > "$root/DEBIAN/control" <<EOF
 Package: otp-harbor-flatpak-polkit

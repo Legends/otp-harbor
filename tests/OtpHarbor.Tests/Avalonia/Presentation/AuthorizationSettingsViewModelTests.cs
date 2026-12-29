@@ -17,6 +17,38 @@ public sealed partial class AuthorizationSettingsViewModelTests
         ? AvaloniaStringKeys.LinuxQuickUnlockUnavailable
         : AvaloniaStringKeys.QuickUnlockUnavailable;
 
+    [Theory]
+    [InlineData(PlatformQuickUnlockAvailability.SandboxPermissionMissing,
+        AvaloniaStringKeys.FlatpakPolicyKitPermissionMissing, "#allow-policykit-access")]
+    [InlineData(PlatformQuickUnlockAvailability.HostAuthenticationPolicyMissing,
+        AvaloniaStringKeys.FlatpakPolicyKitActionMissing, "#install-the-policykit-action")]
+    public async Task SettingsExplainsFlatpakSetupAndClearsTheHintAfterRecovery(
+        PlatformQuickUnlockAvailability unavailable, string key, string helpSection)
+    {
+        var authorization = Authorization(ConfiguredState(PreferredUnlockMethod.Password));
+        var quickUnlock = new Mock<IPlatformQuickUnlock>();
+        quickUnlock.SetupSequence(value => value.GetAvailabilityAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(unavailable)
+            .ReturnsAsync(PlatformQuickUnlockAvailability.Available);
+        using var sut = new AuthorizationSettingsViewModel(authorization.Object, Mock.Of<IAvaloniaDialogService>(),
+            Localization(), Mock.Of<IPasswordValidationService>(), quickUnlock: quickUnlock.Object);
+
+        await sut.RefreshAsync();
+
+        Assert.False(sut.EnableQuickUnlockCommand.CanExecute(null));
+        Assert.True(sut.ShowFlatpakAuthenticationSetup);
+        Assert.Equal(key, sut.QuickUnlockUnavailableText);
+        var help = Assert.IsType<Uri>(sut.FlatpakAuthenticationSetupUri);
+        Assert.EndsWith("/SYSTEM_AUTHENTICATION.md", help.AbsolutePath);
+        Assert.Equal(helpSection, help.Fragment);
+
+        await sut.RefreshAsync();
+
+        Assert.True(sut.EnableQuickUnlockCommand.CanExecute(null));
+        Assert.False(sut.ShowFlatpakAuthenticationSetup);
+        Assert.Null(sut.FlatpakAuthenticationSetupUri);
+    }
+
     [Fact]
     public async Task SettingsShowsSelectedPinEvenWithoutSystemAuthentication()
     {
