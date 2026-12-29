@@ -1131,7 +1131,7 @@ Runs the [local Flatpak builder](../platforms/linux/packaging/flatpak/README.md#
 | `-Offline` | `switch` | No | `$false` | Requires all inputs to be available in the builder cache. |
 | `-Rebuild` | `switch` | No | `$false` | Runs Flatpak Builder even when a verified bundle exists. |
 | `-Tag` | `string` | No | None declared | Pattern `'^v(0\|[1-9][0-9]*)\.(0\|[1-9][0-9]*)\.(0\|[1-9][0-9]*)$'` · Uses the current working tree when omitted. |
-| `-SystemAuthentication` | `switch` | No | `$false` | Adds optional host PolicyKit access to a local test bundle. Install the host policy separately. |
+| `-SystemAuthentication` | `switch` | No | `$false` | Grants PolicyKit access when testing an older manifest that omits the permission. |
 | `-PassThru` | `switch` | No | `$false` | Returns the verified path, SHA-256, and OSTree commit. |
 
 **Example**
