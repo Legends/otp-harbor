@@ -115,8 +115,8 @@ public sealed partial class MainWindowSmokeTests
             new CameraScannerViewModel(Mock.Of<IQrScannerRunner>(), Mock.Of<IQrImageDecoder>(), picker,
                 Mock.Of<IQrPayloadValidator>(), Mock.Of<IAvaloniaQrImageFactory>(), Mock.Of<IUiScheduler>(),
                 NullLogger<CameraScannerViewModel>.Instance, Mock.Of<IQrAccountImportService>(), dialogs, localization),
-            new UpdateCheckViewModel(Mock.Of<IPortableUpdateService>(), Mock.Of<IUpdateInstallerLauncher>(),
-                localization, isStoreDistribution: true),
+            new UpdateCheckViewModel(Mock.Of<IPortableUpdateService>(service => service.IsPackageManaged),
+                Mock.Of<IUpdateInstallerLauncher>(), localization),
             new DiagnosticsViewModel(Mock.Of<ISupportDiagnosticsService>(), localization),
             localization, Mock.Of<IAvaloniaCameraScannerDialogService>(), preferences);
     }

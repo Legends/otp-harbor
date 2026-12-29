@@ -157,6 +157,7 @@ public sealed class PortableUpdateServiceTests
             NoOpPlatformFileSecurity.Instance,
             NullLogger<PortableUpdateService>.Instance);
 
+        Assert.True(sut.IsPackageManaged);
         var result = await sut.CheckAsync(TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);

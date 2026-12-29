@@ -285,7 +285,6 @@ public static class AvaloniaCompositionRoot
             provider.GetRequiredService<IPortableUpdateService>(),
             provider.GetRequiredService<IUpdateInstallerLauncher>(),
             provider.GetRequiredService<IAvaloniaLocalizationService>(),
-            isStoreDistribution: string.Equals(configuration["AutoUpdate:DistributionMode"], "store", StringComparison.Ordinal),
             installedVersionProvider: () => AboutApplicationVersion.Read(provider.GetRequiredService<IApplicationVersionProvider>())));
         services.AddSingleton<DiagnosticsViewModel>();
         services.AddSingleton<MainWindowViewModel>();

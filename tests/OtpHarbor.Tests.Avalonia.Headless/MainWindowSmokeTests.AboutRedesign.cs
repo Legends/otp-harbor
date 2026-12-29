@@ -44,7 +44,7 @@ public sealed partial class MainWindowSmokeTests
             var identity = window.FindControl<SettingsAboutIdentityPanel>("AboutIdentityPanel")!;
             identity.DataContext = about;
             window.FindControl<ContentControl>("AboutCreditsHost")!.Content = about;
-            foreach (var store in new[] { false, true })
+            foreach (var managed in new[] { false, true })
             foreach (var locale in new[] { "en", "de", "fr", "es" })
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             {
@@ -52,8 +52,9 @@ public sealed partial class MainWindowSmokeTests
                 window.RequestedThemeVariant = theme;
                 var service = DispatchProxy.Create<IPortableUpdateService, AboutUpdateBoundary>();
                 var boundary = (AboutUpdateBoundary)(object)service;
+                boundary.IsPackageManaged = managed;
                 using var updates = new UpdateCheckViewModel(service, DispatchProxy.Create<IUpdateInstallerLauncher, AboutUpdateBoundary>(),
-                    localization, isStoreDistribution: store, installedVersionProvider: () => installedVersion);
+                    localization, installedVersionProvider: () => installedVersion);
                 var updateHost = window.FindControl<ContentControl>("SoftwareUpdatesHost")!;
                 updateHost.Content = updates;
                 updateHost.IsVisible = updates.IsSoftwareUpdatesVisible;
@@ -96,9 +97,16 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(AboutViewModel.CreditsUri, Assert.Single(opened));
                 opened.Clear();
                 Assert.False(updates.IsUpToDate);
+                updates.Notification.Clear();
+                window.UpdateLayout();
+                if (!managed)
+                {
+                    Assert.True(Named<Button>(window, "AboutCheckUpdatesButton").IsVisible);
+                    Assert.False(Named<Border>(window, "AboutUpdateDivider").IsVisible);
+                }
                 await updates.CheckAsync();
                 window.UpdateLayout();
-                if (store)
+                if (managed)
                 {
                     Assert.Equal(0, boundary.CheckCalls);
                     Assert.False(updateHost.IsVisible);
@@ -112,6 +120,7 @@ public sealed partial class MainWindowSmokeTests
                     Assert.Equal(1, boundary.CheckCalls);
                     Assert.True(updates.IsUpToDate);
                     Assert.True(Named<Grid>(window, "AboutUpToDateStatus").IsVisible);
+                    Assert.Equal(page.Bounds.Width > 600, Named<Border>(window, "AboutUpdateDivider").IsVisible);
                     Assert.Equal(string.Format(localization.GetString(AvaloniaStringKeys.AboutUpdatesCurrentVersion), installedVersion), Named<TextBlock>(window, "AboutCurrentVersionStatus").Text);
                     Assert.Same(updates.CheckCommand, Named<Button>(window, "AboutCheckUpdatesButton").Command);
                     Assert.Same(updates.DownloadCommand, Named<Button>(window, "AboutDownloadUpdateButton").Command);
@@ -165,6 +174,7 @@ public sealed partial class MainWindowSmokeTests
 
     public class AboutUpdateBoundary : DispatchProxy
     {
+        public bool IsPackageManaged { get; set; }
         public int CheckCalls { get; private set; }
         public TaskCompletionSource<Result<PortableUpdateCheckResult>>? Pending { get; set; }
         protected override object? Invoke(MethodInfo? method, object?[]? args)
@@ -174,6 +184,7 @@ public sealed partial class MainWindowSmokeTests
                 CheckCalls++;
                 return Pending?.Task ?? Task.FromResult(Result.Ok(new PortableUpdateCheckResult(PortableUpdateCheckStatus.NoUpdate)));
             }
+            if (method?.Name == "get_IsPackageManaged") return IsPackageManaged;
             if (method?.Name == "get_IsSupported") return true;
             throw new InvalidOperationException($"Unexpected About test boundary call: {method?.Name}");
         }
