@@ -5,7 +5,9 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -26,7 +28,7 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(360, "es")]
     [InlineData(360, "zh-Hans")]
     [InlineData(430, "de")]
-    public async Task MobileSettings_KeepLocalizedButtonWordsIntact(int width, string culture)
+    public async Task MobileSettings_KeepLocalizedHeadingsAndButtonWordsIntact(int width, string culture)
     {
         var context = CreateContext(culture: culture);
         var model = context.Model;
@@ -63,6 +65,14 @@ public sealed partial class NativeStartupSplashTests
             {
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
+                var heading = view.FindControl<TextBlock>("SettingsCategoryHeading")!;
+                Assert.Equal(model.SettingsCategoryTitle, heading.Text);
+                var typeface = new Typeface(heading.FontFamily, heading.FontStyle, heading.FontWeight, heading.FontStretch);
+                using var singleLine = new TextLayout(heading.Text, typeface, heading.FontSize, heading.Foreground);
+                if (singleLine.Width > heading.Bounds.Width + 1)
+                    Assert.True(heading.TextLayout.TextLines.Count > 1, $"{culture}: '{heading.Text}' must wrap at {width} DIP.");
+                Assert.True(heading.TextLayout.Height <= heading.Bounds.Height + 1);
+                Assert.True(heading.TextLayout.Width <= heading.Bounds.Width + 1);
                 LocalizedButtonAssertions.Check(view, culture);
             }
         }

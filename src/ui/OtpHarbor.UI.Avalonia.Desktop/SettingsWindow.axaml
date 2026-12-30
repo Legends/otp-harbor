@@ -1343,7 +1343,7 @@
                                                                                 <Grid Classes="security-password-field" ColumnDefinitions="3*,5*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
                                                                                     <TextBlock Classes="settings-row-label security-password-label" VerticalAlignment="Center" Text="{DynamicResource SecurityNewMasterPassword}" />
                                                                                     <StackPanel Classes="security-password-input" Spacing="6">
-                                                                                        <shared:RevealableSecretInput x:Name="NewMasterPasswordInput" AccessibleName="{DynamicResource SecurityNewMasterPassword}" PlaceholderText="{DynamicResource SecurityNewMasterPassword}" Text="{Binding NewPassword, Mode=TwoWay}" />
+                                                                                        <shared:RevealableSecretInput x:Name="NewMasterPasswordInput" AccessibleName="{DynamicResource SecurityNewMasterPassword}" PlaceholderText="{DynamicResource NewPasswordPlaceholder}" Text="{Binding NewPassword, Mode=TwoWay}" />
                                                                                         <ProgressBar x:Name="PasswordLengthIndicator" Minimum="0" Maximum="{Binding PasswordMinimumLength}" Value="{Binding PasswordLengthProgress}" Height="5" Foreground="{DynamicResource BrushAccent}" automation:AutomationProperties.Name="{DynamicResource SecurityPasswordLengthRequirement}" />
                                                                                         <TextBlock x:Name="PasswordMinimumLengthHelp" Classes="settings-help" Text="{Binding PasswordMinimumLengthHelp}" />
                                                                                     </StackPanel>
@@ -1351,7 +1351,7 @@
                                                                                 <Grid Classes="security-password-field" ColumnDefinitions="3*,5*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
                                                                                     <TextBlock Classes="settings-row-label security-password-label" VerticalAlignment="Center" Text="{DynamicResource SecurityConfirmMasterPassword}" />
                                                                                     <StackPanel Classes="security-password-input" Spacing="6">
-                                                                                        <shared:RevealableSecretInput x:Name="ConfirmMasterPasswordInput" AccessibleName="{DynamicResource SecurityConfirmMasterPassword}" PlaceholderText="{DynamicResource SecurityConfirmMasterPassword}" Text="{Binding ConfirmPassword, Mode=TwoWay}" />
+                                                                                        <shared:RevealableSecretInput x:Name="ConfirmMasterPasswordInput" AccessibleName="{DynamicResource SecurityConfirmMasterPassword}" PlaceholderText="{DynamicResource RepeatPasswordPlaceholder}" Text="{Binding ConfirmPassword, Mode=TwoWay}" />
                                                                                     </StackPanel>
                                                                                 </Grid>
                                                                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">

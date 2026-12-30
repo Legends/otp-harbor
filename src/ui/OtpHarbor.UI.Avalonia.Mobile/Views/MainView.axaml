@@ -1164,12 +1164,13 @@
                                 <controls:SymbolIcon IconSize="22" Kind="ArrowLeft" />
                             </Button>
                             <TextBlock
+                                x:Name="SettingsCategoryHeading"
                                 Grid.Column="1"
                                 VerticalAlignment="Center"
                                 FontSize="26"
                                 FontWeight="SemiBold"
                                 Text="{Binding SettingsCategoryTitle}"
-                                TextTrimming="CharacterEllipsis" />
+                                TextWrapping="Wrap" />
                             <Button
                                 Grid.Column="2"
                                 automation:AutomationProperties.Name="{Binding CloseSettingsText}"
@@ -1516,13 +1517,13 @@
                                                                 Text="{Binding CurrentMasterPassword, Mode=TwoWay}" />
                                                             <controls:RevealableSecretInput
                                                                 AccessibleName="{Binding NewPasswordText}"
-                                                                PlaceholderText="{Binding NewPasswordText}"
+                                                                PlaceholderText="{Binding NewPasswordPlaceholderText}"
                                                                 RevealButtonAccessibleName="{Binding RevealPasswordText}"
                                                                 RevealButtonHelpText="{Binding RevealPasswordHelpText}"
                                                                 Text="{Binding NewMasterPassword, Mode=TwoWay}" />
                                                             <controls:RevealableSecretInput
                                                                 AccessibleName="{Binding ConfirmPasswordText}"
-                                                                PlaceholderText="{Binding ConfirmPasswordText}"
+                                                                PlaceholderText="{Binding RepeatPasswordPlaceholderText}"
                                                                 RevealButtonAccessibleName="{Binding RevealPasswordText}"
                                                                 RevealButtonHelpText="{Binding RevealPasswordHelpText}"
                                                                 Text="{Binding NewMasterPasswordConfirmation, Mode=TwoWay}" />
@@ -1915,7 +1916,7 @@
                                                     Text="{Binding BackupPassword, Mode=TwoWay}" />
                                                 <controls:RevealableSecretInput
                                                     AccessibleName="{Binding ConfirmBackupPasswordText}"
-                                                    PlaceholderText="{Binding ConfirmBackupPasswordText}"
+                                                    PlaceholderText="{Binding RepeatPasswordPlaceholderText}"
                                                     RevealButtonAccessibleName="{Binding RevealPasswordText}"
                                                     RevealButtonHelpText="{Binding RevealPasswordHelpText}"
                                                     Text="{Binding BackupPasswordConfirmation, Mode=TwoWay}" />

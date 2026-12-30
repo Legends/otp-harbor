@@ -3,8 +3,10 @@
     xmlns:automation="using:Avalonia.Automation" xmlns:import="using:TOTP.Avalonia.Shared.Import"
     xmlns:controls="using:TOTP.Avalonia.Shared.Controls" x:DataType="import:AuthenticatorImportViewModel">
     <StackPanel Spacing="16">
-        <TextBlock Classes="section-title" Text="{Binding Title}" TextWrapping="Wrap" />
-        <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding Description}" TextWrapping="Wrap" />
+        <StackPanel Spacing="6">
+            <TextBlock Classes="section-title" Text="{Binding Title}" TextWrapping="Wrap" />
+            <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding Description}" TextWrapping="Wrap" />
+        </StackPanel>
         <Border Padding="16" CornerRadius="5" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" Background="{DynamicResource BrushSurfaceAlternate}">
             <StackPanel Spacing="12">
                 <controls:SymbolIcon Kind="Import" IconSize="28" HorizontalAlignment="Center" />

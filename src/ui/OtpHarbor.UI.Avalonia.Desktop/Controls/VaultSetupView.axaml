@@ -157,13 +157,13 @@
                                     <Grid Classes="vault-password-field">
                                         <shared:RevealableSecretInput x:Name="PasswordSetupInput"
                                             AccessibleName="{DynamicResource NewPassword}" HelpText="{DynamicResource PasswordSetupHelp}"
-                                            IsRequired="True" PlaceholderText="{DynamicResource NewPassword}" Text="{Binding Password, Mode=TwoWay}" />
+                                            IsRequired="True" PlaceholderText="{DynamicResource NewPasswordPlaceholder}" Text="{Binding Password, Mode=TwoWay}" />
                                         <shared:SymbolIcon Kind="Lock" Classes="vault-password-lock" />
                                     </Grid>
                                     <Grid Classes="vault-password-field">
                                         <shared:RevealableSecretInput AccessibleName="{DynamicResource ConfirmPassword}"
                                             HelpText="{DynamicResource PasswordSetupHelp}" IsRequired="True"
-                                            PlaceholderText="{DynamicResource ConfirmPassword}" Text="{Binding ConfirmPassword, Mode=TwoWay}" />
+                                            PlaceholderText="{DynamicResource RepeatPasswordPlaceholder}" Text="{Binding ConfirmPassword, Mode=TwoWay}" />
                                         <shared:SymbolIcon Kind="Lock" Classes="vault-password-lock" />
                                     </Grid>
                                     <shared:ValidationMessage Severity="Error" Text="{Binding Message}" />

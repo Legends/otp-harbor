@@ -152,7 +152,7 @@
                     <TextBlock Classes="vault-detail" Text="{Binding InitialRestoreNewPasswordHelpText}" IsVisible="{Binding IsInitialRestorePasswordSetupVisible}" />
                     <Grid>
                         <controls:RevealableSecretInput Classes="vault-setup-input" AccessibleName="{Binding NewPasswordText}"
-                            PlaceholderText="{Binding NewPasswordText}" HelpText="{Binding SetupPasswordWarningText}" IsRequired="True"
+                            PlaceholderText="{Binding NewPasswordPlaceholderText}" HelpText="{Binding SetupPasswordWarningText}" IsRequired="True"
                             RevealButtonAccessibleName="{Binding RevealPasswordText}" RevealButtonHelpText="{Binding RevealPasswordHelpText}"
                             Text="{Binding SetupPassword, Mode=TwoWay}" />
                         <controls:SymbolIcon Kind="Lock" IconSize="15" HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -160,7 +160,7 @@
                     </Grid>
                     <Grid>
                         <controls:RevealableSecretInput Classes="vault-setup-input" AccessibleName="{Binding ConfirmPasswordText}"
-                            PlaceholderText="{Binding ConfirmPasswordText}" HelpText="{Binding SetupPasswordWarningText}" IsRequired="True"
+                            PlaceholderText="{Binding RepeatPasswordPlaceholderText}" HelpText="{Binding SetupPasswordWarningText}" IsRequired="True"
                             RevealButtonAccessibleName="{Binding RevealPasswordText}" RevealButtonHelpText="{Binding RevealPasswordHelpText}"
                             Text="{Binding SetupConfirmation, Mode=TwoWay}" />
                         <controls:SymbolIcon Kind="Lock" IconSize="15" HorizontalAlignment="Left" VerticalAlignment="Center"

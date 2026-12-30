@@ -2071,6 +2071,8 @@ public sealed partial class MobileShellViewModel :
         Get(MobileStringKeys.ChangeMasterPasswordDescription);
     public string CurrentPasswordText => Get(MobileStringKeys.CurrentPassword);
     public string NewPasswordText => Get(MobileStringKeys.NewPassword);
+    public string NewPasswordPlaceholderText => Get(CommonStringKeys.NewPasswordPlaceholder);
+    public string RepeatPasswordPlaceholderText => Get(CommonStringKeys.RepeatPasswordPlaceholder);
     public string RevealPasswordText => Get(MobileStringKeys.RevealPassword);
     public string RevealPasswordHelpText => Get(MobileStringKeys.RevealPasswordHelp);
     public string CreateVaultText => Get(MobileStringKeys.CreateVault);
@@ -7407,6 +7409,8 @@ public sealed partial class MobileShellViewModel :
         nameof(ChangeMasterPasswordDescriptionText),
         nameof(CurrentPasswordText),
         nameof(NewPasswordText),
+        nameof(NewPasswordPlaceholderText),
+        nameof(RepeatPasswordPlaceholderText),
         nameof(RevealPasswordText),
         nameof(RevealPasswordHelpText),
         nameof(CreateVaultText),

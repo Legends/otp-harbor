@@ -444,7 +444,7 @@ public sealed partial class NativeStartupSplashTests
             Assert.All(fields, field =>
             {
                 AssertFits(field);
-                Assert.Equal(field.AccessibleName, field.PlaceholderText);
+                SecretInputLayoutAssertions.PlaceholderFits(field);
                 var input = Assert.Single(field.GetVisualDescendants().OfType<TextBox>());
                 Assert.NotEqual(default, input.PasswordChar);
                 Assert.True(input.Bounds.Height >= 44);

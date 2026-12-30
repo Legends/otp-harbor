@@ -505,7 +505,7 @@
   <data name="DesktopOnboardingOrganizeTitle" xml:space="preserve"><value>Organizar cuentas</value></data>
   <data name="DesktopOnboardingWork" xml:space="preserve"><value>Trabajo</value></data>
   <data name="DesktopOnboardingPersonal" xml:space="preserve"><value>Personal</value></data>
-  <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>Seguridad y copias de seguridad</value></data>
+  <data name="DesktopOnboardingSecurityTitle" xml:space="preserve"><value>Seguridad y copias</value></data>
   <data name="DesktopOnboardingSecurityIntro" xml:space="preserve"><value>Protege tus cuentas con cifrado local y copias de seguridad recuperables.</value></data>
   <data name="DesktopOnboardingPassword" xml:space="preserve"><value>Protección con contraseña maestra</value></data>
   <data name="DesktopOnboardingVault" xml:space="preserve"><value>Bóveda local cifrada</value></data>

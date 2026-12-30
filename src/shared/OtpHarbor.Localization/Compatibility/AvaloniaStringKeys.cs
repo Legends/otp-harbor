@@ -452,6 +452,8 @@ public static class AvaloniaStringKeys
     public const string CreatePasswordHeading = global::TOTP.Localization.CommonStringKeys.CreatePasswordHeading;
     public const string PasswordSetupHelp = nameof(PasswordSetupHelp);
     public const string NewPassword = global::TOTP.Localization.CommonStringKeys.NewPassword;
+    public const string NewPasswordPlaceholder = global::TOTP.Localization.CommonStringKeys.NewPasswordPlaceholder;
+    public const string RepeatPasswordPlaceholder = global::TOTP.Localization.CommonStringKeys.RepeatPasswordPlaceholder;
     public const string ConfirmPassword = nameof(ConfirmPassword);
     public const string CreateVault = global::TOTP.Localization.CommonStringKeys.CreateVault;
     public const string PasswordRequired = nameof(PasswordRequired);
@@ -1403,6 +1405,8 @@ public static class AvaloniaStringKeys
         "NavSettings",
         "NavTools",
         "NewPassword",
+        NewPasswordPlaceholder,
+        RepeatPasswordPlaceholder,
         "No",
         "NoBackupFileSelected",
         "NoBrandIconPackInstalled",
