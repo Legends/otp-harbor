@@ -170,6 +170,25 @@ public sealed class PortableSettingsServiceTests
     }
 
     [Fact]
+    public async Task SaveAsync_DoesNotInvokeStoreInline()
+    {
+        var callerThread = Environment.CurrentManagedThreadId;
+        var callReturned = false;
+        var storeRanInline = false;
+        var store = new Mock<IAppPreferencesStore>();
+        store.Setup(value => value.SaveAsync(It.IsAny<AppPreferencesV1>(), CancellationToken.None))
+            .Callback(() => storeRanInline = Environment.CurrentManagedThreadId == callerThread && !callReturned)
+            .ReturnsAsync(Result.Ok());
+        using var sut = CreateSut(store);
+
+        var save = sut.SaveAsync();
+        callReturned = true;
+
+        Assert.True((await save).IsSuccess);
+        Assert.False(storeRanInline);
+    }
+
+    [Fact]
     public async Task SaveAsync_WhenStoreFails_PreservesTypedStoreFailure()
     {
         var store = new Mock<IAppPreferencesStore>();
