@@ -94,7 +94,7 @@ public sealed partial class MainWindowSmokeTests
                 if (step < 3)
                 {
                     var next = Named<Button>(window, "NextOnboardingButton");
-                    var caption = Assert.Single(next.GetVisualDescendants().OfType<OnboardingTextBlock>());
+                    var caption = Assert.Single(next.GetVisualDescendants().OfType<StableLocalizedTextBlock>());
                     var arrow = Assert.Single(next.GetVisualDescendants().OfType<SymbolIcon>());
                     var captionOrigin = caption.TranslatePoint(default, next)!.Value.X;
                     var captionRight = captionOrigin + (caption.Bounds.Width + caption.TextLayout.Width) / 2;

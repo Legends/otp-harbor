@@ -21,8 +21,8 @@ public sealed class OnboardingIntro : StackPanel
         // Measure each real pair. Wrapping must never insert the unused space between the two lines of copy.
         foreach (var copy in FeatureCopy)
         {
-            var headingHeight = OnboardingTextBlock.MeasureTextHeight(heading, copy.Heading, availableSize.Width);
-            var descriptionHeight = OnboardingTextBlock.MeasureTextHeight(description, copy.Description, availableSize.Width);
+            var headingHeight = StableLocalizedTextBlock.MeasureTextHeight(heading, copy.Heading, availableSize.Width);
+            var descriptionHeight = StableLocalizedTextBlock.MeasureTextHeight(description, copy.Description, availableSize.Width);
             height = Math.Max(height, headingHeight + Spacing + descriptionHeight);
         }
 

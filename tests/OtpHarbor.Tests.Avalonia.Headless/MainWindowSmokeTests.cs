@@ -147,8 +147,24 @@ public sealed partial class MainWindowSmokeTests
             restore.Command = new TestCommand(static () => { });
             AssertFits(restore);
             Assert.DoesNotContain(restore, form.GetVisualDescendants());
-            Assert.True(restore.TranslatePoint(default, setup)!.Value.Y >=
+            var divider = Named<Grid>(setup, "VaultSetupBackupDivider");
+            AssertFits(divider);
+            var dividerLabel = Assert.Single(divider.Children.OfType<TextBlock>());
+            Assert.Equal(localization.GetString(AvaloniaStringKeys.SetupExistingBackup), dividerLabel.Text);
+            Assert.All(dividerLabel.TextLayout.TextLines, line => Assert.False(line.HasCollapsed));
+            Assert.InRange(dividerLabel.Bounds.Center.X - divider.Bounds.Width / 2, -1, 1);
+            var rules = divider.Children.OfType<Border>().ToArray();
+            Assert.Equal(2, rules.Length);
+            Assert.All(rules, rule =>
+            {
+                Assert.True(rule.Bounds.Width > 0);
+                Assert.Equal(card.BorderBrush, rule.Background);
+                Assert.InRange(rule.Bounds.Center.Y - dividerLabel.Bounds.Center.Y, -1, 1);
+            });
+            Assert.True(divider.TranslatePoint(default, setup)!.Value.Y >=
                         card.TranslatePoint(new Point(0, card.Bounds.Height), setup)!.Value.Y);
+            Assert.True(restore.TranslatePoint(default, setup)!.Value.Y >=
+                        divider.TranslatePoint(new Point(0, divider.Bounds.Height), setup)!.Value.Y);
             Assert.Equal(localization.GetString(AvaloniaStringKeys.InitialRestoreTitle),
                 AutomationProperties.GetName(restore));
             Assert.Equal(card.Bounds.Width, restore.Bounds.Width, 1);

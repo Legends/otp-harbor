@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:TOTP.Avalonia.Desktop.Controls"
+    xmlns:desktop="using:TOTP.Avalonia.Desktop"
     xmlns:automation="using:Avalonia.Automation"
     xmlns:localization="using:TOTP.Avalonia.Desktop.Localization"
     xmlns:presentation="using:TOTP.Avalonia.Desktop.Presentation"
@@ -458,8 +459,7 @@
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
         <Style Selector="TabControl#SettingsCategories /template/ Border#SettingsNavigationRail">
-            <Setter Property="MinWidth" Value="172" />
-            <Setter Property="MaxWidth" Value="204" />
+            <Setter Property="Width" Value="192" />
             <Setter Property="Padding" Value="0,8,12,0" />
         </Style>
         <Style Selector="Button#BrandIconsResetButton"><Setter Property="Grid.Column" Value="1" /></Style>
@@ -570,8 +570,7 @@
         </ContainerQuery>
         <ContainerQuery Name="settings-shell" Query="max-width:720">
             <Style Selector="TabControl#SettingsCategories /template/ Border#SettingsNavigationRail">
-                <Setter Property="MinWidth" Value="144" />
-                <Setter Property="MaxWidth" Value="184" />
+                <Setter Property="Width" Value="172" />
                 <Setter Property="Padding" Value="0,8,8,0" />
             </Style>
             <Style Selector="TabControl#SettingsCategories TabItem">
@@ -911,7 +910,7 @@
                     <TabItem.Header>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                             <shared:SymbolIcon IconSize="20" Kind="Palette" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Appearance}" TextWrapping="Wrap" TextAlignment="Left" />
+                            <desktop:StableLocalizedTextBlock Grid.Column="1" VerticalAlignment="Center" ResourceKey="Appearance" TextWrapping="Wrap" TextAlignment="Left" />
                         </Grid>
                     </TabItem.Header>
                     <ContentControl x:Name="AppearanceSettingsHost" Content="{Binding SettingsPage}">
@@ -922,8 +921,8 @@
                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Margin="4,0,4,8">
                                             <shared:SymbolIcon Kind="Palette" IconSize="32" Foreground="{DynamicResource BrushAccent}" VerticalAlignment="Top" Margin="0,4,0,0" />
                                             <StackPanel Grid.Column="1" Spacing="6">
-                                                <TextBlock Classes="settings-page-title" FontWeight="Bold" Text="{DynamicResource Appearance}" TextWrapping="Wrap" />
-                                                <TextBlock Classes="settings-help" Text="{DynamicResource AppearanceDescription}" />
+                                                <desktop:StableLocalizedTextBlock Classes="settings-page-title" FontWeight="Bold" ResourceKey="Appearance" TextWrapping="Wrap" />
+                                                <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="AppearanceDescription" />
                                             </StackPanel>
                                         </Grid>
                                         <Border x:Name="AppearancePersonalizationCard" Classes="settings-card">
@@ -931,14 +930,14 @@
                                                 <Border Classes="settings-card-header">
                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                         <shared:SymbolIcon Kind="Sliders" IconSize="22" />
-                                                        <TextBlock Grid.Column="1" Classes="settings-card-title" Text="{DynamicResource AppearancePersonalization}" />
+                                                        <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="settings-card-title" ResourceKey="AppearancePersonalization" />
                                                     </Grid>
                                                 </Border>
                                                 <Grid x:Name="AppearanceLanguagePanel" Classes="settings-row settings-choice-row" ColumnDefinitions="Auto,3*,2*" RowDefinitions="Auto,Auto">
                                                     <shared:SymbolIcon Kind="Globe" IconSize="23" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1" Classes="settings-row-text" VerticalAlignment="Center" Spacing="4">
-                                                        <TextBlock Classes="settings-row-label" Text="{DynamicResource Language}" />
-                                                        <TextBlock Classes="settings-help" Text="{DynamicResource AppearanceLanguageHelp}" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-row-label" ResourceKey="Language" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="AppearanceLanguageHelp" />
                                                     </StackPanel>
                                                     <ComboBox x:Name="AppearanceLanguagePicker" Classes="settings-choice settings-row-input" VerticalAlignment="Center" automation:AutomationProperties.Name="{DynamicResource Language}" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}">
                                                         <ComboBox.ItemTemplate>
@@ -955,15 +954,16 @@
                                                 <Grid x:Name="AppearanceThemePanel" Classes="settings-row settings-choice-row" ColumnDefinitions="Auto,3*,2*" RowDefinitions="Auto,Auto">
                                                     <shared:SymbolIcon Kind="Monitor" IconSize="23" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1" Classes="settings-row-text" VerticalAlignment="Center" Spacing="4">
-                                                        <TextBlock Classes="settings-row-label" Text="{DynamicResource Theme}" />
-                                                        <TextBlock Classes="settings-help" Text="{DynamicResource AppearanceThemeHelp}" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-row-label" ResourceKey="Theme" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="AppearanceThemeHelp" />
                                                     </StackPanel>
                                                     <ComboBox x:Name="AppearanceThemePicker" Classes="settings-choice settings-row-input" VerticalAlignment="Center" automation:AutomationProperties.Name="{DynamicResource Theme}" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}">
                                                         <ComboBox.ItemTemplate>
                                                             <DataTemplate x:DataType="presentation:SettingsPageViewModel+ThemeOption">
                                                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                                                     <shared:SymbolIcon Kind="{Binding Icon}" IconSize="20" />
-                                                                    <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap" />
+                                                                    <desktop:StableLocalizedTextBlock Grid.Column="1" ResourceKey="{Binding ResourceKey}"
+                                                                                                      TextWrapping="Wrap" VerticalAlignment="Center" />
                                                                 </Grid>
                                                             </DataTemplate>
                                                         </ComboBox.ItemTemplate>
@@ -976,14 +976,14 @@
                                                 <Border Classes="settings-card-header">
                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                         <shared:SymbolIcon Kind="Codes" IconSize="22" />
-                                                        <TextBlock Grid.Column="1" Classes="settings-card-title" Text="{DynamicResource AppearanceAccountDisplay}" />
+                                                        <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="settings-card-title" ResourceKey="AppearanceAccountDisplay" />
                                                     </Grid>
                                                 </Border>
                                                 <Grid x:Name="AppearanceNextTokenPanel" Classes="settings-row" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
                                                     <shared:SymbolIcon Kind="Timer" IconSize="23" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1" Classes="settings-row-text" VerticalAlignment="Center" Spacing="4">
-                                                        <TextBlock Classes="settings-row-label" Text="{DynamicResource ShowNextToken}" />
-                                                        <TextBlock Classes="settings-help" Text="{DynamicResource ShowNextTokenHelp}" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-row-label" ResourceKey="ShowNextToken" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="ShowNextTokenHelp" />
                                                     </StackPanel>
                                                     <ToggleSwitch x:Name="AppearanceNextTokenSwitch" Grid.Column="2" Classes="settings-switch" VerticalAlignment="Center" automation:AutomationProperties.Name="{DynamicResource ShowNextToken}" IsChecked="{Binding ShowNextToken, Mode=TwoWay}" />
                                                 </Grid>
@@ -992,7 +992,7 @@
                                                     <StackPanel x:Name="AppearanceLayoutChoices" Spacing="6">
                                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                             <shared:SymbolIcon Kind="Layers" IconSize="23" VerticalAlignment="Center" />
-                                                            <TextBlock Grid.Column="1" Classes="settings-row-label" VerticalAlignment="Center" Text="{DynamicResource AccountLayout}" />
+                                                            <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="settings-row-label" VerticalAlignment="Center" ResourceKey="AccountLayout" />
                                                         </Grid>
                                                         <RadioButton x:Name="AppearanceCompactLayoutChoice" Classes="layout-choice"
                                                             Theme="{StaticResource SettingsRadioChoiceTheme}" GroupName="DesktopAccountLayout"
@@ -1000,8 +1000,8 @@
                                                             IsChecked="{Binding UseCompactAccountLayout, Mode=TwoWay}"
                                                             automation:AutomationProperties.Name="{DynamicResource CompactAccountLayout}">
                                                             <StackPanel Spacing="2">
-                                                                <TextBlock Classes="settings-row-label" Text="{DynamicResource CompactAccountLayout}" />
-                                                                <TextBlock Classes="settings-help" Text="{DynamicResource CompactAccountLayoutHelp}" />
+                                                                <desktop:StableLocalizedTextBlock Classes="settings-row-label" ResourceKey="CompactAccountLayout" />
+                                                                <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="CompactAccountLayoutHelp" />
                                                             </StackPanel>
                                                         </RadioButton>
                                                         <RadioButton x:Name="AppearanceExpandedLayoutChoice" Classes="layout-choice"
@@ -1010,8 +1010,8 @@
                                                             IsChecked="{Binding !UseCompactAccountLayout, Mode=TwoWay}"
                                                             automation:AutomationProperties.Name="{DynamicResource ExpandedAccountLayout}">
                                                             <StackPanel Spacing="2">
-                                                                <TextBlock Classes="settings-row-label" Text="{DynamicResource ExpandedAccountLayout}" />
-                                                                <TextBlock Classes="settings-help" Text="{DynamicResource ExpandedAccountLayoutHelp}" />
+                                                                <desktop:StableLocalizedTextBlock Classes="settings-row-label" ResourceKey="ExpandedAccountLayout" />
+                                                                <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="ExpandedAccountLayoutHelp" />
                                                             </StackPanel>
                                                         </RadioButton>
                                                     </StackPanel>
@@ -1046,7 +1046,7 @@
                                                                                FontFamily="Consolas" FontWeight="Bold" Foreground="{DynamicResource BrushTextSelection}" />
                                                                     <Grid Classes="account-next-code" IsVisible="{Binding ShowNextToken}" VerticalAlignment="Center">
                                                                         <StackPanel>
-                                                                            <TextBlock Classes="account-next-label" Text="{DynamicResource NextAccountToken}"
+                                                                            <desktop:StableLocalizedTextBlock Classes="account-next-label" ResourceKey="NextAccountToken"
                                                                                        FontSize="10" HorizontalAlignment="Right" Foreground="{DynamicResource BrushTextSecondary}" />
                                                                             <TextBlock Classes="account-next-value" Text="••• •••" FontFamily="Consolas" FontSize="15"
                                                                                        HorizontalAlignment="Right" Foreground="{DynamicResource BrushTextSecondary}" />
@@ -1061,8 +1061,8 @@
                                                 <Grid x:Name="AppearanceIssuerLogoPanel" Classes="settings-row" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
                                                     <shared:SymbolIcon Kind="ImageStack" IconSize="23" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1" Classes="settings-row-text" VerticalAlignment="Center" Spacing="4">
-                                                        <TextBlock Classes="settings-row-label" Text="{DynamicResource ShowIssuerLogo}" />
-                                                        <TextBlock Classes="settings-help" Text="{DynamicResource ShowIssuerLogoHelp}" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-row-label" ResourceKey="ShowIssuerLogo" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="ShowIssuerLogoHelp" />
                                                     </StackPanel>
                                                     <ToggleSwitch x:Name="AppearanceIssuerLogoSwitch" Grid.Column="2" Classes="settings-switch" VerticalAlignment="Center" automation:AutomationProperties.Name="{DynamicResource ShowIssuerLogo}" IsChecked="{Binding ShowIssuerLogo, Mode=TwoWay}" />
                                                 </Grid>
@@ -1073,18 +1073,18 @@
                                                 <Border Classes="settings-card-header">
                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                         <shared:SymbolIcon Kind="QrCode" IconSize="22" />
-                                                        <TextBlock Grid.Column="1" Classes="settings-card-title" Text="{DynamicResource AppearanceQrDisplay}" />
+                                                        <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="settings-card-title" ResourceKey="AppearanceQrDisplay" />
                                                     </Grid>
                                                 </Border>
                                                 <Grid x:Name="AppearanceQrPreviewPanel" Classes="settings-row settings-choice-row" ColumnDefinitions="Auto,3*,2*" RowDefinitions="Auto,Auto">
                                                     <shared:SymbolIcon Kind="ZoomIn" IconSize="23" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1" Classes="settings-row-text" VerticalAlignment="Center" Spacing="4">
-                                                        <TextBlock Classes="settings-row-label" Text="{DynamicResource QrPreviewScale}" />
-                                                        <TextBlock Classes="settings-help" Text="{DynamicResource QrPreviewScaleHelp}" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-row-label" ResourceKey="QrPreviewScale" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="QrPreviewScaleHelp" />
                                                     </StackPanel>
                                                     <StackPanel Classes="settings-row-input" VerticalAlignment="Center" Spacing="5">
                                                         <NumericUpDown x:Name="AppearanceQrScalePicker" Increment="0.5" Maximum="6" Minimum="1" FormatString="0.0×" FontSize="{DynamicResource FontSizeTitle}" Padding="8,4" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TextAlignment="Center" automation:AutomationProperties.Name="{DynamicResource QrPreviewScale}" Value="{Binding QrPreviewScaleFactor, Mode=TwoWay}" />
-                                                        <TextBlock Classes="settings-help" Text="{DynamicResource QrPreviewScaleRange}" HorizontalAlignment="Right" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="QrPreviewScaleRange" HorizontalAlignment="Right" />
                                                     </StackPanel>
                                                 </Grid>
                                             </StackPanel>
@@ -1094,19 +1094,20 @@
                                                 <Border Classes="settings-card-header">
                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                                         <shared:SymbolIcon Kind="Monitor" IconSize="22" />
-                                                        <TextBlock Grid.Column="1" Classes="settings-card-title" Text="{DynamicResource InterfaceScale}" />
+                                                        <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="settings-card-title" ResourceKey="InterfaceScale" />
                                                     </Grid>
                                                 </Border>
                                                 <Grid x:Name="AppearanceInterfaceScalePanel" Classes="settings-row settings-choice-row" ColumnDefinitions="Auto,3*,2*" RowDefinitions="Auto,Auto">
                                                     <shared:SymbolIcon Kind="Monitor" IconSize="23" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1" Classes="settings-row-text" VerticalAlignment="Center" Spacing="4">
-                                                        <TextBlock Classes="settings-row-label" Text="{DynamicResource InterfaceScale}" />
-                                                        <TextBlock Classes="settings-help" Text="{DynamicResource InterfaceScaleHelp}" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-row-label" ResourceKey="InterfaceScale" />
+                                                        <desktop:StableLocalizedTextBlock Classes="settings-help" ResourceKey="InterfaceScaleHelp" />
                                                     </StackPanel>
                                                     <ComboBox x:Name="AppearanceInterfaceScalePicker" Classes="settings-choice settings-row-input" VerticalAlignment="Center" automation:AutomationProperties.Name="{DynamicResource InterfaceScale}" ItemsSource="{Binding InterfaceScales}" SelectedItem="{Binding SelectedInterfaceScale, Mode=TwoWay}">
                                                         <ComboBox.ItemTemplate>
                                                             <DataTemplate x:DataType="presentation:SettingsPageViewModel+InterfaceScaleOption">
-                                                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                                                                <desktop:StableLocalizedTextBlock Text="{Binding Label}" ResourceKey="{Binding ResourceKey}"
+                                                                                                  TextWrapping="Wrap" VerticalAlignment="Center" />
                                                             </DataTemplate>
                                                         </ComboBox.ItemTemplate>
                                                     </ComboBox>
@@ -1123,7 +1124,7 @@
                     <TabItem.Header>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                             <shared:SymbolIcon IconSize="20" Kind="ImageStack" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource IconPacks}" TextWrapping="Wrap" TextAlignment="Left" />
+                            <desktop:StableLocalizedTextBlock Grid.Column="1" VerticalAlignment="Center" ResourceKey="IconPacks" TextWrapping="Wrap" TextAlignment="Left" />
                         </Grid>
                     </TabItem.Header>
                     <ContentControl x:Name="BrandIconSettingsHost" Content="{Binding SettingsPage}">
@@ -1226,7 +1227,7 @@
                     <TabItem.Header>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                             <shared:SymbolIcon IconSize="20" Kind="ShieldCheck" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Security}" TextWrapping="Wrap" TextAlignment="Left" />
+                            <desktop:StableLocalizedTextBlock Grid.Column="1" VerticalAlignment="Center" ResourceKey="Security" TextWrapping="Wrap" TextAlignment="Left" />
                         </Grid>
                     </TabItem.Header>
                     <ScrollViewer x:Name="SecuritySettingsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
@@ -1432,7 +1433,7 @@
                     <TabItem.Header>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                             <shared:SymbolIcon IconSize="20" Kind="BackupRestore" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource MigrationDataAndBackup}" TextWrapping="Wrap" TextAlignment="Left" />
+                            <desktop:StableLocalizedTextBlock Grid.Column="1" VerticalAlignment="Center" ResourceKey="MigrationDataAndBackup" TextWrapping="Wrap" TextAlignment="Left" />
                         </Grid>
                     </TabItem.Header>
                     <ContentControl
@@ -1566,7 +1567,7 @@
                     <TabItem.Header>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                             <shared:SymbolIcon IconSize="20" Kind="Diagnostics" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Miscellaneous}" TextWrapping="Wrap" TextAlignment="Left" />
+                            <desktop:StableLocalizedTextBlock Grid.Column="1" VerticalAlignment="Center" ResourceKey="Miscellaneous" TextWrapping="Wrap" TextAlignment="Left" />
                         </Grid>
                     </TabItem.Header>
                     <ScrollViewer x:Name="SupportSettingsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
@@ -1715,7 +1716,7 @@
                     <TabItem.Header>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                             <shared:SymbolIcon IconSize="20" Kind="Help" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Faq}" TextWrapping="Wrap" TextAlignment="Left" />
+                            <desktop:StableLocalizedTextBlock Grid.Column="1" VerticalAlignment="Center" ResourceKey="Faq" TextWrapping="Wrap" TextAlignment="Left" />
                         </Grid>
                     </TabItem.Header>
                     <ScrollViewer x:Name="FaqSettingsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
@@ -1969,7 +1970,7 @@
                     <TabItem.Header>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                             <shared:SymbolIcon IconSize="20" Kind="Information" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource About}" TextWrapping="Wrap" TextAlignment="Left" />
+                            <desktop:StableLocalizedTextBlock Grid.Column="1" VerticalAlignment="Center" ResourceKey="About" TextWrapping="Wrap" TextAlignment="Left" />
                         </Grid>
                     </TabItem.Header>
                     <ScrollViewer x:Name="AboutSettingsScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">

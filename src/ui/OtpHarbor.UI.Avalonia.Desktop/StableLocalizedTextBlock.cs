@@ -9,20 +9,42 @@ using TOTP.Localization;
 namespace TOTP.Avalonia.Desktop;
 
 /// <summary>Reserves enough height for the translations at the current width and font.</summary>
-public sealed class OnboardingTextBlock : TextBlock
+public sealed class StableLocalizedTextBlock : TextBlock
 {
+    public static readonly StyledProperty<string?> ResourceKeyProperty =
+        AvaloniaProperty.Register<StableLocalizedTextBlock, string?>(nameof(ResourceKey));
+
+    private IDisposable? _resourceBinding;
     private string[] _translations = [];
 
-    public string ResourceKey { get; set; } = string.Empty;
+    public string? ResourceKey
+    {
+        get => GetValue(ResourceKeyProperty);
+        set => SetValue(ResourceKeyProperty, value);
+    }
+
     protected override Type StyleKeyOverride => typeof(TextBlock);
 
-    protected override void OnInitialized()
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        base.OnInitialized();
-        this.Bind(TextProperty, this.GetResourceObservable(ResourceKey));
-        var catalog = new AvaloniaStringCatalog();
-        _translations = LocalizationCulture.Supported.Select(culture => catalog.Get(ResourceKey, culture))
-            .Distinct().ToArray();
+        base.OnPropertyChanged(change);
+        if (change.Property != ResourceKeyProperty) return;
+
+        _resourceBinding?.Dispose();
+        _resourceBinding = null;
+        if (ResourceKey is { Length: > 0 } key)
+        {
+            var catalog = new AvaloniaStringCatalog();
+            _translations = LocalizationCulture.Supported.Select(culture => catalog.Get(key, culture))
+                .Distinct().ToArray();
+            _resourceBinding = this.Bind(TextProperty, this.GetResourceObservable(key));
+        }
+        else
+        {
+            _translations = [];
+        }
+
+        InvalidateMeasure();
     }
 
     protected override Size MeasureOverride(Size availableSize)
