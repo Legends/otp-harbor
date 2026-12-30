@@ -68,7 +68,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
 
     private void ApplyScreenCapturePolicy()
     {
-        var protectionRequired = Application is not OtpHarborApplication host
+        var protectionRequired = Application is not IQrScannerCapturePolicy host
             || host.IsScreenCaptureProtectionRequired;
         var flags = protectionRequired
             ? WindowManagerFlags.Secure

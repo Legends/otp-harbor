@@ -17,7 +17,7 @@ using TOTP.Infrastructure.Logging;
 namespace TOTP.Avalonia.Android;
 
 [Application(AllowBackup = false, UsesCleartextTraffic = false)]
-public class OtpHarborApplication : AvaloniaAndroidApplication<MobileApp>
+public class OtpHarborApplication : AvaloniaAndroidApplication<MobileApp>, IQrScannerCapturePolicy
 {
     private ServiceProvider? _services;
     private NativeBrandIconCache? _brandIconCache;
@@ -151,6 +151,8 @@ public class OtpHarborApplication : AvaloniaAndroidApplication<MobileApp>
 
     internal bool IsScreenCaptureProtectionRequired =>
         _services?.GetService<MobileShellViewModel>()?.IsScreenCaptureProtectionRequired != false;
+
+    bool IQrScannerCapturePolicy.IsScreenCaptureProtectionRequired => IsScreenCaptureProtectionRequired;
 
 #if DEBUG
     internal Task<bool> ShowOnboardingPreviewAsync() => Task.FromResult(
