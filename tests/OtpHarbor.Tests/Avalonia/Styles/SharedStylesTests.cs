@@ -557,12 +557,7 @@ public sealed class SharedStylesTests
             searchIcon.Attribute("Foreground")?.Value);
 
         var settings = XDocument.Load(Path.Combine(fixtureDirectory, "DesktopSettingsWindow.axaml"));
-        var faqTab = settings
-            .Descendants(avalonia + "TabItem")
-            .Single(element => element
-                .Element(avalonia + "TabItem.Header")?
-                .Descendants(avalonia + "TextBlock")
-                .Any(text => text.Attribute("Text")?.Value == "{DynamicResource Faq}") == true);
+        var faqTab = SettingsTab(settings, "Faq");
         var faqSections = faqTab
             .Descendants(avalonia + "Expander")
             .Where(section => section.Attribute("Classes")?.Value == "faq-section")
@@ -703,31 +698,16 @@ public sealed class SharedStylesTests
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-        var appearanceTab = document
-            .Descendants(avalonia + "TabItem")
-            .Single(element => element
-                .Element(avalonia + "TabItem.Header")?
-                .Descendants(avalonia + "TextBlock")
-                .Any(text => text.Attribute("Text")?.Value == "{DynamicResource Appearance}") == true);
-        var miscTab = document
-            .Descendants(avalonia + "TabItem")
-            .Single(element => element
-                .Element(avalonia + "TabItem.Header")?
-                .Descendants(avalonia + "TextBlock")
-                .Any(text => text.Attribute("Text")?.Value == "{DynamicResource Miscellaneous}") == true);
-        var aboutTab = document
-            .Descendants(avalonia + "TabItem")
-            .Single(element => element
-                .Element(avalonia + "TabItem.Header")?
-                .Descendants(avalonia + "TextBlock")
-                .Any(text => text.Attribute("Text")?.Value == "{DynamicResource About}") == true);
+        var appearanceTab = SettingsTab(document, "Appearance");
+        var miscTab = SettingsTab(document, "Miscellaneous");
+        var aboutTab = SettingsTab(document, "About");
 
         Assert.DoesNotContain(
             appearanceTab.Descendants(avalonia + "ComboBox"),
             element => element.Attribute(xaml + "Name")?.Value == "MinimumLoggingLevelPicker");
         Assert.Contains(
-            appearanceTab.Descendants(avalonia + "TextBlock"),
-            element => element.Attribute("Text")?.Value == "{DynamicResource Theme}");
+            appearanceTab.Descendants(StableLocalizedTextBlock),
+            element => element.Attribute("ResourceKey")?.Value == "Theme");
         Assert.Single(
             miscTab.Descendants(avalonia + "ComboBox"),
             element => element.Attribute(xaml + "Name")?.Value == "MinimumLoggingLevelPicker");
@@ -1253,6 +1233,18 @@ public sealed class SharedStylesTests
             checkBox => Assert.Equal(
                 "{Binding ShowIssuerLogo, Mode=TwoWay}",
                 checkBox.Attribute("IsChecked")?.Value));
+    }
+
+    private static readonly XName StableLocalizedTextBlock =
+        XName.Get("StableLocalizedTextBlock", "using:TOTP.Avalonia.Desktop");
+
+    private static XElement SettingsTab(XDocument settings, string resourceKey)
+    {
+        XNamespace avalonia = "https://github.com/avaloniaui";
+        return settings.Descendants(avalonia + "TabItem")
+            .Single(tab => tab.Element(avalonia + "TabItem.Header")?
+                .Descendants(StableLocalizedTextBlock)
+                .Any(label => label.Attribute("ResourceKey")?.Value == resourceKey) == true);
     }
 
     private static string BrushColor(XElement dictionary, XNamespace avalonia, string key) =>
