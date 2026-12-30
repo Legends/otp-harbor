@@ -57,7 +57,8 @@ for comparable states using the current width, typography, and supported
 translations. Place any remaining space beneath the description so the first
 control starts on a common line. A wrapped heading can move its own description
 to the next line while the control anchor stays fixed. Recompute the layout
-when the width or typography changes.
+when the width or typography changes. Reserve enough footer height for the
+longest primary-action caption so the body viewport stays steady between steps.
 
 For regular onboarding layouts, start with 16–24 DIP between heading and
 description, 24–28 DIP description line height, and 20–24 DIP between the copy
@@ -72,8 +73,9 @@ container queries, reflow, automatic sizing, and bounded widths. Reserve fixed
 dimensions for elements such as icons or QR images. Keep primary workflows usable
 at constrained heights and logical widths, respecting system insets and desktop
 scaling. Reflow before reducing tap targets or changing readable text sizes. Keep
-scrolling intentional and keep essential actions reachable. Responsive layout is
-a presentation concern.
+translated words intact by moving tiles into a single column when the text and
+icons need more room. Keep scrolling intentional and essential actions
+reachable. Responsive layout is a presentation concern.
 
 Desktop windows fit the logical working area of the current display. Automatic
 opening and content fitting use up to 90% of the available height. Users can

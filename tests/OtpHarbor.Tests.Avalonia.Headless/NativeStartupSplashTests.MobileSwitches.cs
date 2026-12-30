@@ -28,14 +28,21 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(360, "es")]
     [InlineData(360, "zh-Hans")]
     [InlineData(430, "de")]
-    public async Task MobileSettings_KeepLocalizedHeadingsAndButtonWordsIntact(int width, string culture)
+    [InlineData(360, "fr", true)]
+    public async Task MobileSettings_KeepLocalizedHeadingsAndButtonWordsIntact(int width, string culture, bool dark = false)
     {
         var context = CreateContext(culture: culture);
         var model = context.Model;
         await model.InitializeAsync();
         await model.ShowSettingsAsync();
         var view = CreateView(model);
-        var window = new Window { Width = width, Height = 640, Content = view };
+        var window = new Window
+        {
+            Width = width,
+            Height = 640,
+            Content = view,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
         window.Styles.Add(new StyleInclude(new Uri("avares://TOTP.Tests.Avalonia.Headless/"))
         {
             Source = new Uri("avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml")
@@ -51,14 +58,31 @@ public sealed partial class NativeStartupSplashTests
                 model.ShowMiscSettingsCommand, model.ShowFaqSettingsCommand, model.ShowInfoSettingsCommand
             })
             {
+                Assert.True(command.CanExecute(null));
                 command.Execute(null);
+                Assert.True(model.IsSettingsCategoryDetailVisible);
                 Check();
+                if (model.IsBackupSettingsVisible) Capture("backup");
                 if (model.IsSecuritySettingsVisible)
                 {
+                    var fields = Assert.Single(view.GetVisualDescendants().OfType<VerticalReveal>(),
+                        reveal => reveal.Name == "MasterPasswordFieldsReveal");
+                    fields.Transitions = null;
                     model.BeginMasterPasswordChangeCommand.Execute(null);
                     Check();
+                    Assert.Equal(1, fields.RevealProgress);
+                    var inputs = fields.GetVisualDescendants().OfType<RevealableSecretInput>().ToArray();
+                    Assert.Equal(new[] { model.CurrentPasswordText, model.NewPasswordText, model.ConfirmPasswordText },
+                        inputs.Select(input => input.AccessibleName));
+                    Assert.Equal(model.NewPasswordPlaceholderText, inputs[1].PlaceholderText);
+                    Assert.Equal(model.RepeatPasswordPlaceholderText, inputs[2].PlaceholderText);
+                    SecretInputLayoutAssertions.PlaceholderFits(inputs[1]);
+                    SecretInputLayoutAssertions.PlaceholderFits(inputs[2]);
+                    Capture("password-change");
                     model.CancelMasterPasswordChangeCommand.Execute(null);
                 }
+                model.ShowSettingsCategoriesCommand.Execute(null);
+                Assert.True(model.IsSettingsCategoryListVisible);
             }
 
             void Check()
@@ -74,6 +98,18 @@ public sealed partial class NativeStartupSplashTests
                 Assert.True(heading.TextLayout.Height <= heading.Bounds.Height + 1);
                 Assert.True(heading.TextLayout.Width <= heading.Bounds.Width + 1);
                 LocalizedButtonAssertions.Check(view, culture);
+            }
+
+            void Capture(string page)
+            {
+                if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is not { Length: > 0 } directory)
+                    return;
+                Directory.CreateDirectory(directory);
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                var theme = dark ? "dark" : "light";
+                frame.Save(Path.Combine(directory, $"mobile-settings-{page}-{width}-{culture}-{theme}.png"),
+                    new PngBitmapEncoderOptions());
             }
         }
         finally { window.Close(); }

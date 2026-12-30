@@ -3682,8 +3682,7 @@ public sealed partial class MainWindowSmokeTests
 
             foreach (var button in new[] { Named<Button>(window, "PreviousOnboardingButton"), Named<Button>(window, "NextOnboardingButton") })
             {
-                var content = Assert.IsType<Grid>(button.Content);
-                var arrow = Assert.Single(content.Children.OfType<SymbolIcon>());
+                var arrow = Assert.Single(button.GetVisualDescendants().OfType<SymbolIcon>());
                 Assert.True(button.Bounds.Height >= 42);
                 AssertCentered();
                 window.MouseMove(button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value);
@@ -3699,8 +3698,8 @@ public sealed partial class MainWindowSmokeTests
                     window.UpdateLayout();
                     Assert.Equal(VerticalAlignment.Center, button.VerticalContentAlignment);
                     Assert.Equal(button.Foreground, arrow.Foreground);
-                    var top = content.TranslatePoint(default, button)!.Value.Y;
-                    Assert.Equal((button.Bounds.Height - content.Bounds.Height) / 2, top, 1.0);
+                    var center = arrow.TranslatePoint(new Point(arrow.Bounds.Width / 2, arrow.Bounds.Height / 2), button)!.Value.Y;
+                    Assert.Equal(button.Bounds.Height / 2, center, 1.0);
                 }
             }
         }

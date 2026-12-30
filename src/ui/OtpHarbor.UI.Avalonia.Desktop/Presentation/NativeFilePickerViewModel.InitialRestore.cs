@@ -133,7 +133,8 @@ public sealed partial class NativeFilePickerViewModel
                 Localized(AvaloniaStringKeys.PasswordMinimumLength)).PasswordError),
             RequireConfirmation: true, ConfirmationRequiredMessage: required,
             MismatchMessage: Localized(AvaloniaStringKeys.PasswordMismatch),
-            InputLabel: Localized(AvaloniaStringKeys.NewPassword), ConfirmationLabel: Localized(AvaloniaStringKeys.ConfirmPassword)), token);
+            InputLabel: Localized(AvaloniaStringKeys.NewPassword), ConfirmationLabel: Localized(AvaloniaStringKeys.ConfirmPassword),
+            ConfirmationPlaceholder: Localized(AvaloniaStringKeys.RepeatPasswordPlaceholder)), token);
     }
 
     private Task<AccountImportResolution?> ReviewInitialRestoreAsync(

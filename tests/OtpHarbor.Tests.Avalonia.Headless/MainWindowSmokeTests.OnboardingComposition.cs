@@ -11,6 +11,7 @@ using TOTP.Avalonia.Desktop.Localization;
 using TOTP.Avalonia.Desktop.Platform;
 using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Desktop.Startup;
+using TOTP.Avalonia.Shared.Controls;
 using TOTP.Core.Services.Interfaces;
 
 namespace TOTP.Tests.Avalonia.Headless;
@@ -23,6 +24,9 @@ public sealed partial class MainWindowSmokeTests
     [InlineData(720, 500, "de", false, 1.25)]
     [InlineData(720, 500, "fr", true, 1.5)]
     [InlineData(936, 420, "es", true, 2)]
+    [InlineData(720, 420, "es", false)]
+    [InlineData(600, 420, "es", false)]
+    [InlineData(600, 680, "zh-Hans", true)]
     public async Task DesktopOnboardingComposition_GroupsVisibleCopyAndAnchorsFeatureControls(
         int width, int height, string culture, bool dark, double scale = 1)
     {
@@ -45,14 +49,18 @@ public sealed partial class MainWindowSmokeTests
         {
             window.Show();
             if (scale != 1) window.SetRenderScaling(scale);
+            window.MinWidth = Math.Min(window.MinWidth, width);
             window.MinHeight = Math.Min(window.MinHeight, height);
             window.Height = height;
             window.Width = width;
             var body = Named<ScrollViewer>(window, "OnboardingBodyScroll");
+            var navigation = Named<Grid>(window, "OnboardingNavigation");
             string[] pages = ["OnboardingAddPage", "OnboardingOrganizePage", "OnboardingSecurityPage", "OnboardingAppearancePage"];
             double? firstFeatureTop = null;
             double? headingTop = null;
             double? singleLineDescriptionTop = null;
+            double? navigationTop = null;
+            double? viewportHeight = null;
             for (var step = 0; step < pages.Length; step++)
             {
                 shell.SelectOnboardingStepCommand.Execute(step);
@@ -65,6 +73,10 @@ public sealed partial class MainWindowSmokeTests
                 var titleTop = TopOf(heading);
                 headingTop ??= titleTop;
                 Assert.Equal(headingTop.Value, titleTop, tolerance: 1);
+                navigationTop ??= TopOf(navigation);
+                viewportHeight ??= body.Viewport.Height;
+                Assert.Equal(navigationTop.Value, TopOf(navigation), tolerance: 1);
+                Assert.Equal(viewportHeight.Value, body.Viewport.Height, tolerance: 1);
                 Assert.True(heading.Bounds.Height >= heading.TextLayout.Height - 1);
                 if (description.IsEffectivelyVisible)
                 {
@@ -81,6 +93,17 @@ public sealed partial class MainWindowSmokeTests
 
                 if (step < 3)
                 {
+                    var next = Named<Button>(window, "NextOnboardingButton");
+                    var caption = Assert.Single(next.GetVisualDescendants().OfType<OnboardingTextBlock>());
+                    var arrow = Assert.Single(next.GetVisualDescendants().OfType<SymbolIcon>());
+                    var captionOrigin = caption.TranslatePoint(default, next)!.Value.X;
+                    var captionRight = captionOrigin + (caption.Bounds.Width + caption.TextLayout.Width) / 2;
+                    var halfArrowWidth = arrow.Bounds.Width / 2;
+                    var arrowCenter = arrow.TranslatePoint(new Point(halfArrowWidth, 0), next)!.Value.X;
+                    Assert.InRange(arrowCenter - halfArrowWidth - captionRight, 7, 11);
+                    foreach (var label in page.GetVisualDescendants().OfType<TextBlock>()
+                        .Where(text => text.Classes.Contains("onboarding-feature-title")))
+                        LocalizedButtonAssertions.FitsWithoutSplittingWords(label, $"{width} DIP {culture}");
                     var firstFeature = page.GetVisualDescendants().OfType<Border>()
                         .First(card => card.Classes.Contains("onboarding-feature"));
                     var featureTop = TopOf(firstFeature);
@@ -91,7 +114,7 @@ public sealed partial class MainWindowSmokeTests
                         Assert.InRange(spaceBelowCopy, 0, 52);
                     else
                         Assert.True(spaceBelowCopy >= 0);
-                    if (width == 720)
+                    if (width == 720 && height == 500)
                         Assert.True(featureTop + firstFeature.Bounds.Height <= TopOf(body) + body.Viewport.Height + 1,
                             $"Step {step + 1} first feature extends past the initial viewport.");
                 }

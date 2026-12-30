@@ -363,6 +363,22 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Foreground" Value="{DynamicResource IntroAccent}" />
         </Style>
+        <!-- Both primary actions reserve the height of the longest finish caption at their actual width. -->
+        <Style Selector="ItemsControl.onboarding-finish-measure">
+            <Setter Property="ItemsSource" Value="{x:Static desktop:OnboardingWindow.FinishLabelTranslations}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="automation:AutomationProperties.AccessibilityView" Value="Raw" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate><Grid /></ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="ItemTemplate">
+                <DataTemplate x:DataType="sys:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"
+                               automation:AutomationProperties.AccessibilityView="Raw" />
+                </DataTemplate>
+            </Setter>
+        </Style>
         <Style Selector="TextBlock#OnboardingFinishLabel">
             <Setter Property="Text" Value="{DynamicResource DesktopOnboardingFinish}" />
         </Style>
@@ -402,26 +418,6 @@
             </Style>
             <Style Selector="StackPanel#OnboardingAppearancePage"><Setter Property="MinHeight" Value="390" /></Style>
             <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="400" /></Style>
-        </ContainerQuery>
-        <ContainerQuery Name="DesktopOnboarding" Query="max-width:650">
-            <Style Selector="Grid.onboarding-body"><Setter Property="RowSpacing" Value="14" /></Style>
-            <Style Selector="Grid.onboarding-copy">
-                <Setter Property="Grid.ColumnSpan" Value="3" />
-                <Setter Property="Margin" Value="0" />
-            </Style>
-            <Style Selector="Grid.onboarding-art">
-                <Setter Property="Grid.Column" Value="0" />
-                <Setter Property="Grid.ColumnSpan" Value="3" />
-                <Setter Property="Grid.Row" Value="1" />
-                <Setter Property="Margin" Value="0" />
-                <Setter Property="MaxHeight" Value="238" />
-            </Style>
-            <Style Selector="StackPanel#OnboardingAddPage"><Setter Property="MinHeight" Value="290" /></Style>
-            <Style Selector="UniformGrid.onboarding-features"><Setter Property="Columns" Value="2" /></Style>
-            <Style Selector="StackPanel#OnboardingOrganizePage"><Setter Property="MinHeight" Value="380" /></Style>
-            <Style Selector="StackPanel#OnboardingSecurityPage"><Setter Property="MinHeight" Value="380" /></Style>
-            <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="332" /></Style>
-            <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="29" /></Style>
         </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="min-width:920">
             <Style Selector="UniformGrid.onboarding-features">
@@ -505,6 +501,30 @@
             <Style Selector="StackPanel#OnboardingAppearancePage TextBlock.onboarding-subtitle"><Setter Property="IsVisible" Value="False" /></Style>
             <Style Selector="Border.preview-choice-sample"><Setter Property="IsVisible" Value="False" /></Style>
             <Style Selector="RadioButton.layout-choice"><Setter Property="MinHeight" Value="44" /></Style>
+        </ContainerQuery>
+        <ContainerQuery Name="DesktopOnboarding" Query="max-width:650">
+            <Style Selector="Grid.onboarding-body"><Setter Property="RowSpacing" Value="14" /></Style>
+            <Style Selector="Grid.onboarding-body > Grid.onboarding-copy">
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
+            <Style Selector="Grid.onboarding-body > Grid.onboarding-art">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="MaxHeight" Value="238" />
+            </Style>
+            <Style Selector="StackPanel#OnboardingAddPage"><Setter Property="MinHeight" Value="290" /></Style>
+            <Style Selector="UniformGrid.onboarding-features"><Setter Property="Columns" Value="2" /></Style>
+            <Style Selector="StackPanel#OnboardingOrganizePage"><Setter Property="MinHeight" Value="380" /></Style>
+            <Style Selector="StackPanel#OnboardingSecurityPage"><Setter Property="MinHeight" Value="380" /></Style>
+            <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="332" /></Style>
+            <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="29" /></Style>
+        </ContainerQuery>
+        <!-- Reflow cards when their column cannot fit translated words alongside both icons. -->
+        <ContainerQuery Name="OnboardingCopy" Query="max-width:390">
+            <Style Selector="UniformGrid.onboarding-features"><Setter Property="Columns" Value="1" /></Style>
         </ContainerQuery>
         <Style Selector="Window.compact-onboarding-header Grid.onboarding-header">
             <Setter Property="Margin" Value="16,6,16,4" />
@@ -611,7 +631,7 @@
             <Grid Classes="onboarding-body" Classes.appearance="{Binding IsOnboardingAppearanceVisible}"
                   MaxWidth="1250" ColumnDefinitions="47*,5*,48*" RowDefinitions="Auto,Auto"
                   IsEnabled="{Binding !IsSavingOnboarding}">
-                <Grid Classes="onboarding-copy" VerticalAlignment="Top">
+                <Grid Classes="onboarding-copy" Container.Name="OnboardingCopy" Container.Sizing="Width" VerticalAlignment="Top">
                     <StackPanel x:Name="OnboardingAddPage" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAddAccountsVisible}">
                         <desktop:OnboardingIntro Classes="onboarding-intro">
                             <TextBlock Classes="onboarding-heading" Text="{DynamicResource DesktopOnboardingAddTitle}" />
@@ -927,30 +947,20 @@
                 <Button x:Name="NextOnboardingButton" Grid.Column="1" Classes="primary onboarding-nav main" HorizontalAlignment="Stretch"
                         Command="{Binding NextOnboardingCommand}" IsVisible="{Binding !IsLastOnboardingSlide}"
                         automation:AutomationProperties.Name="{DynamicResource DesktopOnboardingContinue}">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9">
-                        <desktop:OnboardingTextBlock ResourceKey="DesktopOnboardingContinue" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" />
-                        <shared:SymbolIcon Grid.Column="1" Kind="ArrowLeft" IconSize="18" VerticalAlignment="Center"
-                                           Foreground="{Binding #NextOnboardingButton.Foreground}" RenderTransform="scale(-1,1)" />
+                    <Grid>
+                        <ItemsControl Classes="onboarding-finish-measure" IsVisible="{Binding !IsOnboardingPreview}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9" HorizontalAlignment="Center">
+                            <desktop:OnboardingTextBlock ResourceKey="DesktopOnboardingContinue" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" />
+                            <shared:SymbolIcon Grid.Column="1" Kind="ArrowLeft" IconSize="18" VerticalAlignment="Center"
+                                               Foreground="{Binding #NextOnboardingButton.Foreground}" RenderTransform="scale(-1,1)" />
+                        </Grid>
                     </Grid>
                 </Button>
                 <Button x:Name="FinishOnboardingButton" Grid.Column="1" Classes="primary onboarding-nav main" HorizontalAlignment="Stretch"
                         automation:AutomationProperties.Name="{Binding #OnboardingFinishLabel.Text}"
                         Command="{Binding CompleteOnboardingCommand}" IsVisible="{Binding IsLastOnboardingSlide}">
                     <Grid>
-                        <!-- Measure all translations at the button's actual width, using the same font as the visible label. -->
-                        <ItemsControl ItemsSource="{x:Static desktop:OnboardingWindow.FinishLabelTranslations}" Opacity="0"
-                                      IsVisible="{Binding !IsOnboardingPreview}" IsHitTestVisible="False"
-                                      automation:AutomationProperties.AccessibilityView="Raw">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><Grid /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="sys:String">
-                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"
-                                               automation:AutomationProperties.AccessibilityView="Raw" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <ItemsControl Classes="onboarding-finish-measure" IsVisible="{Binding !IsOnboardingPreview}" />
                         <TextBlock x:Name="OnboardingFinishLabel" Classes.preview="{Binding IsOnboardingPreview}"
                                    VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                     </Grid>

@@ -33,13 +33,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Camera.OpenCv", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Tests.Avalonia.Headless", "tests\OtpHarbor.Tests.Avalonia.Headless\OtpHarbor.Tests.Avalonia.Headless.csproj", "{E6CC46EE-7FD2-4D73-9FEE-6AF71962811E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Localization", "src\shared\OtpHarbor.Localization\OtpHarbor.Localization.csproj", "{B0930E44-7C59-4B2A-8080-3B825D92FD43}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "root", "root", "{A2F8166D-DAB2-4DD6-A503-81DC1D6C47FC}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "root", "root", "{C344A2F9-12E4-457E-B500-F20D53441119}"
 	ProjectSection(SolutionItems) = preProject
+		.gitignore = .gitignore
+		AGENTS.md = AGENTS.md
+		.github\workflows\ci.yml = .github\workflows\ci.yml
+		global.json = global.json
 		platforms\linux\packaging\flatpak\io.github.legends.otp-harbor.metainfo.xml = platforms\linux\packaging\flatpak\io.github.legends.otp-harbor.metainfo.xml
 		platforms\linux\packaging\flatpak\io.github.legends.otp-harbor.yml = platforms\linux\packaging\flatpak\io.github.legends.otp-harbor.yml
+		readme.md = readme.md
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OtpHarbor.Localization", "src\shared\OtpHarbor.Localization\OtpHarbor.Localization.csproj", "{B0930E44-7C59-4B2A-8080-3B825D92FD43}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
