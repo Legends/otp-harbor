@@ -15,16 +15,20 @@ public sealed class DesktopSyncHost : IAsyncDisposable
     private readonly WebApplication _app;
     private readonly X509Certificate2 _certificate;
     private readonly PairingSession _session;
+    private CancellationTokenSource? _stop = new();
 
-    private DesktopSyncHost(WebApplication app, X509Certificate2 certificate, PairingSession session, PairingOffer offer)
+    private DesktopSyncHost(WebApplication app, X509Certificate2 certificate, PairingSession session, PairingOffer offer,
+        TimeProvider clock)
     {
         _app = app;
         _certificate = certificate;
         _session = session;
         Offer = offer;
+        Completion = RunUntilStoppedAsync(clock, _stop.Token);
     }
 
     public PairingOffer Offer { get; }
+    public Task Completion { get; }
     public PairingStatus Status => _session.GetStatus();
     public bool Approve() => _session.Approve();
 
@@ -95,7 +99,7 @@ public sealed class DesktopSyncHost : IAsyncDisposable
                 CertificatePin = PairingOffer.PinCertificate(certificate),
                 PairingToken = session.PairingToken
             };
-            return new DesktopSyncHost(app, certificate, session, offer);
+            return new DesktopSyncHost(app, certificate, session, offer, timeProvider);
         }
         catch
         {
@@ -143,16 +147,36 @@ public sealed class DesktopSyncHost : IAsyncDisposable
         }
     }
 
-    public async ValueTask DisposeAsync()
+    private async Task RunUntilStoppedAsync(TimeProvider clock, CancellationToken stop)
     {
         try
         {
-            await _app.StopAsync();
+            // Pairing can extend the deadline while the original offer timer is pending.
+            while (_session.GetRemainingLifetime() is { } remaining && remaining > TimeSpan.Zero)
+                await Task.Delay(remaining, clock, stop).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            // The user stopped the listener or closed the window.
         }
         finally
         {
-            await _app.DisposeAsync();
-            _certificate.Dispose();
+            try
+            {
+                await _app.StopAsync().ConfigureAwait(false);
+            }
+            finally
+            {
+                using (_certificate)
+                    await _app.DisposeAsync().ConfigureAwait(false);
+            }
         }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        using var stop = Interlocked.Exchange(ref _stop, null);
+        stop?.Cancel();
+        await Completion.ConfigureAwait(false);
     }
 }

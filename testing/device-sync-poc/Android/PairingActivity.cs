@@ -89,7 +89,7 @@ public sealed class PairingActivity : Activity
         }
 
         _offer = offer!;
-        _status.Text = $"Request pairing with {_offer.Endpoint}";
+        _status.Text = $"QR code scanned. Tap Request pairing to continue.\n{_offer.Endpoint}";
         UpdateActions();
     }
 

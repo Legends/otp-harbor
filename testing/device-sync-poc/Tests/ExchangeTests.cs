@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using Xunit;
 
 namespace OtpHarbor.SyncPoc;
@@ -61,22 +62,57 @@ public sealed class ExchangeTests
     [Fact]
     public async Task PairingOfferAndApprovedSessionBothExpire()
     {
-        var clock = new TestClock();
-        await using var expired = await DesktopSyncHost.StartAsync(IPAddress.Loopback, IPAddress.Loopback, clock,
+        var offerClock = new TestClock();
+        await using var expired = await DesktopSyncHost.StartAsync(IPAddress.Loopback, IPAddress.Loopback, offerClock,
             TestContext.Current.CancellationToken);
         using var expiredClient = new PinnedSyncClient(expired.Offer);
-        clock.Advance(TimeSpan.FromMinutes(2));
+        offerClock.Advance(TimeSpan.FromMinutes(2), fireTimer: false);
         Assert.Null(await expiredClient.PairAsync(TestContext.Current.CancellationToken));
+        offerClock.FireTimer();
+        await AssertListenerStoppedAsync(expired);
+        await Assert.ThrowsAsync<HttpRequestException>(() => expiredClient.PairAsync(TestContext.Current.CancellationToken));
 
+        var clock = new TestClock();
         await using var host = await DesktopSyncHost.StartAsync(IPAddress.Loopback, IPAddress.Loopback, clock,
             TestContext.Current.CancellationToken);
         using var android = new PinnedSyncClient(host.Offer);
+        clock.Advance(TimeSpan.FromMinutes(1));
         var receipt = await android.PairAsync(TestContext.Current.CancellationToken);
         Assert.NotNull(receipt);
         Assert.True(host.Approve());
-        clock.Advance(TimeSpan.FromMinutes(5));
+        clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.True(await android.ExchangeAsync(receipt, TestContext.Current.CancellationToken));
+        clock.Advance(TimeSpan.FromMinutes(4), fireTimer: false);
         Assert.False(await android.ExchangeAsync(receipt, TestContext.Current.CancellationToken));
-        Assert.False(host.Status.ReceivedAndroidRecord);
+        clock.FireTimer();
+        await AssertListenerStoppedAsync(host);
+        Assert.True(host.Status.ReceivedAndroidRecord);
+        Assert.False(host.Status.IsApproved);
+        Assert.Null(host.Status.ConfirmationCode);
+        await Assert.ThrowsAsync<HttpRequestException>(() => android.ExchangeAsync(receipt, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task StopAndExpiryShareOneShutdown()
+    {
+        var clock = new TestClock();
+        var host = await DesktopSyncHost.StartAsync(IPAddress.Loopback, IPAddress.Loopback, clock,
+            TestContext.Current.CancellationToken);
+        clock.Advance(TimeSpan.FromMinutes(2));
+        await Task.WhenAll(host.DisposeAsync().AsTask(), host.DisposeAsync().AsTask());
+        await AssertListenerStoppedAsync(host);
+    }
+
+    private static async Task AssertListenerStoppedAsync(DesktopSyncHost host)
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        await host.Completion.WaitAsync(TimeSpan.FromSeconds(10), cancellation);
+        Assert.True(host.Status.IsExpired);
+        using var probe = new TcpClient();
+        var endpoint = new Uri(host.Offer.Endpoint);
+        var error = await Assert.ThrowsAsync<SocketException>(
+            () => probe.ConnectAsync(IPAddress.Loopback, endpoint.Port, cancellation).AsTask());
+        Assert.Equal(SocketError.ConnectionRefused, error.SocketErrorCode);
     }
 
     [Theory]
@@ -120,11 +156,46 @@ public sealed class ExchangeTests
             PairingToken = pairingToken ?? offer.PairingToken
         };
 
+    // Each host has one outstanding, one-shot Task.Delay. Advancing time fires its callback synchronously.
     private sealed class TestClock : TimeProvider
     {
         private long _timestamp;
+        private TestTimer? _timer;
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
         public override long GetTimestamp() => _timestamp;
-        public void Advance(TimeSpan elapsed) => _timestamp += elapsed.Ticks;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            Assert.Equal(Timeout.InfiniteTimeSpan, period);
+            _timer = new TestTimer(_timestamp + dueTime.Ticks, () => callback(state));
+            return _timer;
+        }
+
+        public void Advance(TimeSpan elapsed, bool fireTimer = true)
+        {
+            _timestamp += elapsed.Ticks;
+            if (fireTimer) FireTimer();
+        }
+
+        public void FireTimer() => _timer?.FireIfDue(_timestamp);
+
+        private sealed class TestTimer(long deadline, Action callback) : ITimer
+        {
+            private Action? _callback = callback;
+
+            public void FireIfDue(long timestamp)
+            {
+                if (timestamp >= deadline)
+                    Interlocked.Exchange(ref _callback, null)?.Invoke();
+            }
+
+            public bool Change(TimeSpan dueTime, TimeSpan period) => throw new NotSupportedException();
+            public void Dispose() => _callback = null;
+            public ValueTask DisposeAsync()
+            {
+                Dispose();
+                return ValueTask.CompletedTask;
+            }
+        }
     }
 }

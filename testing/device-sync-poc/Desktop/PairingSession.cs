@@ -4,7 +4,7 @@ namespace OtpHarbor.SyncPoc;
 
 internal sealed class PairingSession(TimeProvider clock)
 {
-    internal static readonly TimeSpan OfferLifetime = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan OfferLifetime = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan SessionLifetime = TimeSpan.FromMinutes(5);
 
     private readonly object _gate = new();
@@ -39,9 +39,15 @@ internal sealed class PairingSession(TimeProvider clock)
     {
         lock (_gate)
         {
-            return new PairingStatus(HasActiveSession ? _receipt?.ConfirmationCode : null, HasActiveSession && _approved, _received,
-                clock.GetElapsedTime(_offeredAt) >= OfferLifetime);
+            var expired = RemainingLifetime <= TimeSpan.Zero;
+            return new PairingStatus(expired ? null : _receipt?.ConfirmationCode, !expired && _approved, _received, expired);
         }
+    }
+
+    public TimeSpan GetRemainingLifetime()
+    {
+        lock (_gate)
+            return RemainingLifetime;
     }
 
     public bool Approve()
@@ -72,8 +78,11 @@ internal sealed class PairingSession(TimeProvider clock)
         }
     }
 
-    private bool HasActiveSession =>
-        _receipt is not null && clock.GetElapsedTime(_pairedAt) < SessionLifetime;
+    private TimeSpan RemainingLifetime => _receipt is null
+        ? OfferLifetime - clock.GetElapsedTime(_offeredAt)
+        : SessionLifetime - clock.GetElapsedTime(_pairedAt);
+
+    private bool HasActiveSession => _receipt is not null && RemainingLifetime > TimeSpan.Zero;
 
     private bool IsAuthorized(string? token) =>
         HasActiveSession && _approved && Matches(_receipt?.SessionToken, token);
@@ -83,4 +92,4 @@ internal sealed class PairingSession(TimeProvider clock)
         CryptographicOperations.FixedTimeEquals(Convert.FromHexString(expected), Convert.FromHexString(provided!));
 }
 
-public sealed record PairingStatus(string? ConfirmationCode, bool IsApproved, bool ReceivedAndroidRecord, bool IsOfferExpired);
+public sealed record PairingStatus(string? ConfirmationCode, bool IsApproved, bool ReceivedAndroidRecord, bool IsExpired);

@@ -38,8 +38,9 @@ internal sealed class PairingWindow : Window
     private readonly Button _start = new() { Content = "Start pairing" };
     private readonly Button _approve = new() { Content = "Approve matching code", IsEnabled = false };
     private readonly Button _stop = new() { Content = "Stop", IsEnabled = false };
-    private readonly Image _qr = new() { Width = 260, Height = 260, Stretch = Avalonia.Media.Stretch.Uniform };
+    private readonly Image _qr = new() { Width = 260, Height = 260, Stretch = Avalonia.Media.Stretch.Uniform, IsVisible = false };
     private readonly TextBlock _status = new() { Text = "Pair a test device to exchange synthetic records.", TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+    private readonly TextBlock _transfer = new() { TextWrapping = Avalonia.Media.TextWrapping.Wrap, IsVisible = false };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private DesktopSyncHost? _host;
     private Bitmap? _bitmap;
@@ -69,14 +70,20 @@ internal sealed class PairingWindow : Window
                         Orientation = Orientation.Horizontal, Spacing = 8,
                         Children = { _start, _stop }
                     },
-                    _qr, _status, _approve
+                    _qr, _status, _transfer, _approve
                 }
             }
         };
         _start.Click += async (_, _) => await StartAsync();
         _stop.Click += async (_, _) => await StopAsync();
         _approve.Click += (_, _) => { _host?.Approve(); RefreshStatus(); };
-        _timer.Tick += (_, _) => RefreshStatus();
+        _timer.Tick += async (_, _) =>
+        {
+            if (_host?.Completion.IsCompleted == true)
+                await StopAsync();
+            else
+                RefreshStatus();
+        };
         Closing += ClosePairingWindow;
     }
 
@@ -89,6 +96,7 @@ internal sealed class PairingWindow : Window
         }
 
         _start.IsEnabled = false;
+        _transfer.IsVisible = false;
         _address.IsEnabled = _emulator.IsEnabled = false;
         try
         {
@@ -115,21 +123,30 @@ internal sealed class PairingWindow : Window
         if (_host is not { } host) return;
         var state = host.Status;
         _approve.IsEnabled = state.ConfirmationCode is not null && !state.IsApproved;
-        _qr.IsVisible = state.ConfirmationCode is null && !state.IsOfferExpired;
+        _qr.IsVisible = state.ConfirmationCode is null && !state.IsExpired;
+        ShowTransfer(state);
         _status.Text = state switch
         {
-            { ReceivedAndroidRecord: true } => $"Received {SyntheticAccounts.Android}. Sent {SyntheticAccounts.Desktop}.",
+            { IsExpired: true } => "Pairing expired. Closing the listener…",
+            { ReceivedAndroidRecord: true } => "Device approved. Listener active.",
             { IsApproved: true } => "Device approved. Select Exchange on Android.",
             { ConfirmationCode: { } code } => $"Compare this code on both devices: {code}",
-            { IsOfferExpired: true } => "Pairing expired. Stop and start a new session.",
             _ => $"Scan the QR code with the Android test app. Expires in two minutes.\n{host.Offer.Endpoint}"
         };
+    }
+
+    private void ShowTransfer(PairingStatus state)
+    {
+        if (!state.ReceivedAndroidRecord || _transfer.IsVisible) return;
+        _transfer.Text = $"Received {SyntheticAccounts.Android}. Sent {SyntheticAccounts.Desktop}.";
+        _transfer.IsVisible = true;
     }
 
     private async Task StopAsync()
     {
         _timer.Stop();
         _stop.IsEnabled = _approve.IsEnabled = false;
+        _qr.IsVisible = false;
         _qr.Source = null;
         _bitmap?.Dispose();
         _bitmap = null;
@@ -137,8 +154,16 @@ internal sealed class PairingWindow : Window
         _host = null;
         try
         {
-            if (host is not null) await host.DisposeAsync();
-            _status.Text = "Test listener stopped.";
+            if (host is null)
+            {
+                _status.Text = "Test listener stopped.";
+                return;
+            }
+
+            await host.DisposeAsync();
+            var state = host.Status;
+            ShowTransfer(state);
+            _status.Text = state.IsExpired ? "Pairing expired. Listener stopped." : "Test listener stopped.";
         }
         catch (Exception)
         {

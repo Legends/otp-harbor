@@ -29,8 +29,8 @@ runtimes.
 2. Select **Start pairing** on desktop. In the Android test app, scan the QR code
    with the camera or open a temporary QR image with the device's file picker.
    The QR expires after two minutes.
-3. Select **Request pairing** on Android. Compare the code shown on both
-   devices and approve the matching request on desktop.
+3. When Android confirms the scan, select **Request pairing**. Compare the
+   code shown on both devices and approve the matching request on desktop.
 4. Select **Exchange synthetic records** on Android. Both surfaces display
    the exchanged test identifiers. Select **Stop** on desktop to close the
    listener.
@@ -48,9 +48,11 @@ runtimes.
   package.
 - The server consumes each offer at most once and waits for a successful
   code comparison and explicit desktop approval before allowing exchange. Each
-  approval is limited to the session credential and a five-minute lifetime.
-  Stopping the listener invalidates the session. Repeating an authorized
-  exchange yields the same records.
+  approval is limited to the session credential. The listener stops automatically
+  after two minutes without pairing or five minutes after the pairing request.
+  The desktop keeps the last transfer result visible until a new session starts.
+  Stopping the listener invalidates the session. Repeating an authorized exchange
+  yields the same records.
 - Windows imports the listener key into a temporary user key container for
   Schannel. The app disposes it on shutdown. This is diagnostic identity
   handling for the sample. Production needs a protected device identity and
@@ -64,7 +66,8 @@ when extending the platform support.
 
 ## Verification
 
-- The 11 protocol and transport cases passed on Windows and Ubuntu 24.04.
+- The 12 protocol and transport cases passed on Windows and Ubuntu 24.04.
+  The expiry tests check that the listener closes even without a desktop window.
 - The published Windows sample and signed Android Debug sample completed the
   exchange on an API 35 emulator. The Android file picker decoded a temporary
   image of the desktop's rendered QR. The code matched on both surfaces, an
@@ -72,7 +75,8 @@ when extending the platform support.
 - The regular Android app built with locked dependencies after the shared
   scanner was adapted. The sample uses the scanner's default screen capture
   protection. The regular app continues to supply its existing capture policy.
-- Physical Wi-Fi, live camera framing and the production distribution packages
+- The maintainer reported a successful physical Android transfer over Wi-Fi
+  with the camera on the original prototype. Production distribution packages
   remain native acceptance cases.
 
 ## Gate before real vault data
