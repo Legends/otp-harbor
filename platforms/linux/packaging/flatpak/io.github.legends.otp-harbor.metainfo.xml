@@ -29,6 +29,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.0.20" date="2026-12-31">
+      <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.20</url>
+    </release>
     <release version="3.0.19" date="2026-12-29">
       <url type="details">https://github.com/Legends/otp-harbor/releases/tag/v3.0.19</url>
     </release>
