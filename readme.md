@@ -95,13 +95,16 @@ Accounts use the common TOTP profile by default: SHA-1, six digits, and a 30-sec
 
 On desktop, right-click any existing account to open its contextual actions: **Edit account**, **Show QR code**, or **Delete account**. Deletion still requires confirmation.
 
-### Import from Google Authenticator
+<a name="import-from-google-authenticator"></a>
 
-OTP Harbor recognizes both normal `otpauth://` account QR codes and Google Authenticator transfer QR codes. For a desktop migration, start **Transfer accounts** / **Export accounts** in Google Authenticator, capture each generated QR code as a crisp screenshot, and choose each saved image in **Settings > Data & backup > Import accounts > Import QR code**. OTP Harbor shows the number of detected accounts and asks for confirmation before changing the vault; multi-part exports prompt you to choose the next QR image. Android can scan the transfer QR codes directly with its camera workflow.
+## Import accounts
 
-Treat migration QR codes as secrets: anyone who captures one can recreate the exported accounts. After importing, verify several generated codes and create a fresh encrypted OTP Harbor backup.
+Open **Settings → Data & backup → Import accounts**.
 
-Desktop and Android offer the same file-first flow in **Settings > Data & backup > Import accounts**: choose an export file, check its detected format and validation counts, select **Review entries**, then resolve conflicts and confirm the import. Choosing an authenticator is optional and only shows export instructions. Shared schemas are labelled by format family; genuinely ambiguous supported schemas require an explicit format choice. QR import remains available as a separate action. Supported files include unencrypted 2FAS and Aegis backups, Bitwarden Authenticator/Password Manager JSON or CSV (TOTP fields only), Proton Authenticator version-1 JSON, LastPass-compatible version-1 JSON, Ente Auth plaintext URI lists, and existing OTP Harbor account export formats. File content determines the parser. Passwords, notes and passkeys from a password-manager vault are not imported; non-TOTP entries are counted in the review. Encrypted foreign exports are not supported. Encrypted OTP Harbor `.otphbp` / legacy `.totp` backups and automatic `.otphbackup` snapshots use the same **Import accounts** action: enter the backup password (or the master password active when the snapshot was created), then confirm new accounts or review conflicts. Existing unrelated accounts and the current vault password are retained; OTP Harbor backups retain ID-aware matching. See [supported formats, fields and security behavior](docs/security/AUTHENTICATOR_IMPORT.md). Treat every unencrypted export as secret material and remove it from shared storage after verifying the migration.
+- **Google Authenticator** — Select **Transfer accounts → Export accounts**. Scan each QR code in order on Android, or use **Import QR code** on desktop to open the saved images.
+- **Export files and backups** — Select **Choose export file** and enter the backup password if prompted. See [supported formats](docs/security/AUTHENTICATOR_IMPORT.md).
+
+Review and confirm the import. Keep QR codes and exports private, and verify your codes before deleting the originals.
 
 ## Upgrading from v2 to v3
 
