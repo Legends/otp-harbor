@@ -1,17 +1,21 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FluentResults;
 using Moq;
 using TOTP.Avalonia.Mobile.Platform;
+using TOTP.Avalonia.Mobile.Presentation;
 using TOTP.Avalonia.Shared.Controls;
 
 namespace TOTP.Tests.Avalonia.Headless;
@@ -26,14 +30,21 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(360, "es")]
     [InlineData(360, "zh-Hans")]
     [InlineData(430, "de")]
-    public async Task MobileSettings_KeepLocalizedButtonWordsIntact(int width, string culture)
+    [InlineData(360, "fr", true)]
+    public async Task MobileSettings_KeepLocalizedHeadingsAndButtonWordsIntact(int width, string culture, bool dark = false)
     {
         var context = CreateContext(culture: culture);
         var model = context.Model;
         await model.InitializeAsync();
         await model.ShowSettingsAsync();
         var view = CreateView(model);
-        var window = new Window { Width = width, Height = 640, Content = view };
+        var window = new Window
+        {
+            Width = width,
+            Height = 640,
+            Content = view,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
         window.Styles.Add(new StyleInclude(new Uri("avares://TOTP.Tests.Avalonia.Headless/"))
         {
             Source = new Uri("avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml")
@@ -49,21 +60,58 @@ public sealed partial class NativeStartupSplashTests
                 model.ShowMiscSettingsCommand, model.ShowFaqSettingsCommand, model.ShowInfoSettingsCommand
             })
             {
+                Assert.True(command.CanExecute(null));
                 command.Execute(null);
+                Assert.True(model.IsSettingsCategoryDetailVisible);
                 Check();
+                if (model.IsBackupSettingsVisible) Capture("backup");
                 if (model.IsSecuritySettingsVisible)
                 {
+                    var fields = Assert.Single(view.GetVisualDescendants().OfType<VerticalReveal>(),
+                        reveal => reveal.Name == "MasterPasswordFieldsReveal");
+                    fields.Transitions = null;
                     model.BeginMasterPasswordChangeCommand.Execute(null);
                     Check();
+                    Assert.Equal(1, fields.RevealProgress);
+                    var inputs = fields.GetVisualDescendants().OfType<RevealableSecretInput>().ToArray();
+                    Assert.Equal(new[] { model.CurrentPasswordText, model.NewPasswordText, model.ConfirmPasswordText },
+                        inputs.Select(input => input.AccessibleName));
+                    Assert.Equal(model.NewPasswordPlaceholderText, inputs[1].PlaceholderText);
+                    Assert.Equal(model.RepeatPasswordPlaceholderText, inputs[2].PlaceholderText);
+                    SecretInputLayoutAssertions.PlaceholderFits(inputs[1]);
+                    SecretInputLayoutAssertions.PlaceholderFits(inputs[2]);
+                    Capture("password-change");
                     model.CancelMasterPasswordChangeCommand.Execute(null);
                 }
+                model.ShowSettingsCategoriesCommand.Execute(null);
+                Assert.True(model.IsSettingsCategoryListVisible);
             }
 
             void Check()
             {
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
+                var heading = view.FindControl<TextBlock>("SettingsCategoryHeading")!;
+                Assert.Equal(model.SettingsCategoryTitle, heading.Text);
+                var typeface = new Typeface(heading.FontFamily, heading.FontStyle, heading.FontWeight, heading.FontStretch);
+                using var singleLine = new TextLayout(heading.Text, typeface, heading.FontSize, heading.Foreground);
+                if (singleLine.Width > heading.Bounds.Width + 1)
+                    Assert.True(heading.TextLayout.TextLines.Count > 1, $"{culture}: '{heading.Text}' must wrap at {width} DIP.");
+                Assert.True(heading.TextLayout.Height <= heading.Bounds.Height + 1);
+                Assert.True(heading.TextLayout.Width <= heading.Bounds.Width + 1);
                 LocalizedButtonAssertions.Check(view, culture);
+            }
+
+            void Capture(string page)
+            {
+                if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is not { Length: > 0 } directory)
+                    return;
+                Directory.CreateDirectory(directory);
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                var theme = dark ? "dark" : "light";
+                frame.Save(Path.Combine(directory, $"mobile-settings-{page}-{width}-{culture}-{theme}.png"),
+                    new PngBitmapEncoderOptions());
             }
         }
         finally { window.Close(); }
@@ -185,6 +233,72 @@ public sealed partial class NativeStartupSplashTests
             }
         }
         finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(360, false, true)]
+    [InlineData(430, true, false)]
+    public async Task MobileLanguagePicker_ClosesBeforeSavingFromSettings(int width, bool dark, bool saveSucceeds)
+    {
+        var context = CreateContext(culture: "en");
+        var saved = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        context.Settings.Setup(settings => settings.SaveAsync()).Returns(saved.Task);
+        await context.Model.InitializeAsync();
+        await context.Model.ShowSettingsAsync();
+        context.Model.ShowAppearanceSettingsCommand.Execute(null);
+        context.Model.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MobileShellViewModel.SelectedLanguage) && saved.Task.IsCompleted)
+                finished.TrySetResult();
+        };
+        var view = CreateView(context.Model);
+        var window = new Window
+        {
+            Width = width, Height = 640, Content = view,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
+        window.Styles.Add(new StyleInclude(new Uri("avares://TOTP.Tests.Avalonia.Headless/"))
+        {
+            Source = new Uri("avares://TOTP.UI.Avalonia.Mobile/Styles/MobileStyles.axaml")
+        });
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var picker = Assert.Single(view.GetVisualDescendants().OfType<ComboBox>(),
+                control => ReferenceEquals(control.ItemsSource, context.Model.Languages));
+            TapLanguageControl(picker);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Assert.True(picker.IsDropDownOpen);
+            var popup = Assert.Single(picker.GetVisualDescendants().OfType<Popup>());
+            var option = Assert.Single(popup.Child!.GetVisualDescendants().OfType<ComboBoxItem>(),
+                item => item.Content is MobileLanguageOption { CultureName: "fr" });
+            TapLanguageControl(Assert.Single(option.GetVisualDescendants().OfType<LanguageFlagImage>()));
+
+            Assert.False(picker.IsDropDownOpen);
+            context.Settings.Verify(settings => settings.SaveAsync(), Times.Never);
+            Dispatcher.UIThread.RunJobs();
+            context.Settings.Verify(settings => settings.SaveAsync(), Times.Once);
+            Assert.Equal("Appearance", context.Model.SettingsCategoryTitle);
+            Assert.False(context.Model.IsBusy);
+            Assert.True(context.Model.ShowSettingsCategoriesCommand.CanExecute(null));
+
+            saved.SetResult(saveSucceeds ? Result.Ok() : Result.Fail("Synthetic preference write failure"));
+            await finished.Task.WaitAsync(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken);
+
+            Assert.Equal(saveSucceeds ? "fr" : "en", context.Preferences.CultureName);
+            Assert.Equal(saveSucceeds ? "Apparence" : "Appearance", context.Model.SettingsCategoryTitle);
+            Assert.Equal(context.Model.SelectedLanguage, picker.SelectedItem);
+            Assert.False(picker.IsDropDownOpen);
+        }
+        finally
+        {
+            saved.TrySetResult(Result.Ok());
+            window.Close();
+        }
     }
 
     [AvaloniaTheory]

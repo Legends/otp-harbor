@@ -26,7 +26,8 @@ public partial class ImportResultWindow : Window
         var screen = owner.Screens.ScreenFromWindow(owner) ?? owner.Screens.Primary;
         if (screen is null) return;
 
-        LimitWidth(Math.Floor(screen.WorkingArea.Width / owner.RenderScaling - ScreenHorizontalMargin));
+        // Wayland reports the working area in logical coordinates, even when the surface renders at a higher scale.
+        LimitWidth(Math.Floor(screen.WorkingArea.Width / owner.DesktopScaling - ScreenHorizontalMargin));
     }
 
     internal void FitToOwner(Window owner)

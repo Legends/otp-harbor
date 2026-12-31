@@ -294,6 +294,64 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaTheory]
+    [InlineData(520, 480, false)]
+    [InlineData(720, 600, true)]
+    [InlineData(800, 640, true)]
+    [InlineData(960, 820, false)]
+    public void SettingsAppearance_LanguagePickerKeepsControlPositions(int width, int height, bool dark)
+    {
+        var window = new SettingsWindow
+        {
+            Width = width, Height = height,
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
+        var localization = new AvaloniaLocalizationService(window.Resources, new AvaloniaStringCatalog());
+        localization.ApplyCulture("en");
+        using var settings = new SettingsPageViewModel(new TestSettingsService(), localization,
+            supportsInterfaceScale: static () => true);
+        window.FindControl<ContentControl>("AppearanceSettingsHost")!.Content = settings;
+        try
+        {
+            window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
+            window.Show();
+            window.UpdateLayout();
+            var picker = Named<ComboBox>(window, "AppearanceLanguagePicker");
+            string[] anchors =
+            [
+                "AppearanceSettingsPanel", "AppearancePersonalizationCard", "AppearanceLanguagePicker",
+                "AppearanceThemePicker", "AppearanceNextTokenSwitch", "AppearanceLayoutPreview",
+                "AppearanceIssuerLogoSwitch", "AppearanceQrScalePicker", "AppearanceInterfaceScalePicker"
+            ];
+            var controls = anchors.Select(name => Named<Control>(window, name)).ToArray();
+            var baseline = controls.Select(control => control.TranslatePoint(default, window)!.Value).ToArray();
+            var shifted = new List<string>();
+            foreach (var language in settings.Languages.Skip(1).Append(settings.Languages[0]))
+            {
+                picker.SelectedItem = language;
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                Assert.Equal(language, localization.CurrentLanguage);
+                for (var index = 0; index < controls.Length; index++)
+                {
+                    var actual = controls[index].TranslatePoint(default, window)!.Value;
+                    if (Math.Abs(baseline[index].X - actual.X) > 1 || Math.Abs(baseline[index].Y - actual.Y) > 1)
+                        shifted.Add($"{language.CultureName} {anchors[index]}: {baseline[index]} to {actual}");
+                }
+                if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
+                {
+                    Directory.CreateDirectory(directory);
+                    using var frame = window.CaptureRenderedFrame();
+                    Assert.NotNull(frame);
+                    frame.Save(System.IO.Path.Combine(directory, $"settings-appearance-{width}-{height}-{language.CultureName}.png"),
+                        new PngBitmapEncoderOptions());
+                }
+            }
+            Assert.True(shifted.Count == 0, string.Join(Environment.NewLine, shifted));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
     [InlineData(520, 480)]
     [InlineData(960, 820)]
     public async Task DiagnosticDisclosure_UsesFullWidthAndSemanticSurfaces(int width, int height)

@@ -20,6 +20,7 @@ The owner authorizes AI assistance for local development, testing, and packaging
 - Keep shared policies outside host views and reuse them across desktop and Android. Document genuine platform constraints and cover the resulting differences.
 - Localize every user-visible string via `OtpHarbor.Localization`, including accessibility names, descriptions, transient feedback, tooltips, and errors. Add each key to all supported languages. Use Common resources unless wording intentionally differs by host. Use complete messages and stable keys. Test dynamic message selection and resource completeness. Keep developer diagnostics structured, non-secret-bearing, and in stable English unless a subsystem requires otherwise.
 - Apply the [UI design and verification guide](docs/engineering/UI-DESIGN-SYSTEM.md). Keep primary workflows accessible across logical window sizes, common DPI settings, both themes, and supported locales. Preserve system insets, touch targets, readable text, and native interaction.
+- Use the [UI/UX design skill](.agents/skills/ui-ux-design/SKILL.md) when designing, reviewing, or modifying any user-facing workflow or visual interaction state across desktop and Android. Apply it to existing surfaces, shared controls, and native UI as well as new screens. Review rendered output against the visual acceptance criteria before completion.
 
 ## Security and external assets
 

@@ -61,11 +61,11 @@ public sealed partial class NativeStartupSplashTests
             Assert.Equal("Adding accounts", heading.Text);
             context.Model.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName == nameof(MobileShellViewModel.IsBusy) && !context.Model.IsBusy)
+                if (args.PropertyName == nameof(MobileShellViewModel.SelectedLanguage) && saved.Task.IsCompleted)
                     finished.TrySetResult();
             };
 
-            Tap(picker);
+            TapLanguageControl(picker);
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
             Assert.True(picker.IsDropDownOpen);
@@ -74,10 +74,16 @@ public sealed partial class NativeStartupSplashTests
             var option = Assert.Single(menu.GetVisualDescendants().OfType<ComboBoxItem>(),
                 item => item.Content is MobileLanguageOption choice && choice.CultureName == culture);
             var flag = Assert.Single(option.GetVisualDescendants().OfType<LanguageFlagImage>());
-            Tap(flag);
+            TapLanguageControl(flag);
+
+            Assert.False(picker.IsDropDownOpen);
+            Assert.Equal("Adding accounts", heading.Text);
+            context.Settings.Verify(settings => settings.SaveAsync(), Times.Never);
+            Dispatcher.UIThread.RunJobs();
 
             context.Settings.Verify(settings => settings.SaveAsync(), Times.Once);
-            Assert.True(context.Model.IsBusy);
+            Assert.False(context.Model.IsBusy);
+            Assert.True(context.Model.NextOnboardingCommand.CanExecute(null));
             Assert.Equal(catalog.Get(MobileStringKeys.OnboardingAddTitle), heading.Text);
             Assert.False(picker.IsDropDownOpen);
             saved.SetResult(saveSucceeds ? Result.Ok() : Result.Fail("Synthetic preference write failure"));
@@ -97,17 +103,17 @@ public sealed partial class NativeStartupSplashTests
             saved.TrySetResult(Result.Ok());
             window.Close();
         }
+    }
 
-        static void Tap(Control target)
-        {
-            var root = TopLevel.GetTopLevel(target)!;
-            var point = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), root)!.Value;
-            using var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
-            target.RaiseEvent(new PointerPressedEventArgs(target, finger, root, point, 1,
-                new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
-            target.RaiseEvent(new PointerReleasedEventArgs(target, finger, root, point, 2,
-                new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
-        }
+    private static void TapLanguageControl(Control target)
+    {
+        var root = TopLevel.GetTopLevel(target)!;
+        var point = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), root)!.Value;
+        using var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
+        target.RaiseEvent(new PointerPressedEventArgs(target, finger, root, point, 1,
+            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
+        target.RaiseEvent(new PointerReleasedEventArgs(target, finger, root, point, 2,
+            new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
     }
 
     [AvaloniaTheory]
@@ -444,7 +450,7 @@ public sealed partial class NativeStartupSplashTests
             Assert.All(fields, field =>
             {
                 AssertFits(field);
-                Assert.Equal(field.AccessibleName, field.PlaceholderText);
+                SecretInputLayoutAssertions.PlaceholderFits(field);
                 var input = Assert.Single(field.GetVisualDescendants().OfType<TextBox>());
                 Assert.NotEqual(default, input.PasswordChar);
                 Assert.True(input.Bounds.Height >= 44);
