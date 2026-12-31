@@ -17,6 +17,8 @@ namespace TOTP.Avalonia.Desktop;
 public partial class OnboardingWindow : Window
 {
     private const double WorkingAreaMargin = 24;
+    private const double MinimumSingleRowHeaderWidth = 700;
+    private const double MaximumSingleRowHeaderHeight = 520;
     private MainWindowViewModel? _viewModel;
 
     public static IReadOnlyList<string> FinishLabelTranslations { get; } = LoadFinishLabelTranslations();
@@ -27,6 +29,14 @@ public partial class OnboardingWindow : Window
     }
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        // Avalonia 12.2.2's container query parser treats "and" as a disjunction.
+        Classes.Set("compact-onboarding-header",
+            e.NewSize.Width >= MinimumSingleRowHeaderWidth && e.NewSize.Height <= MaximumSingleRowHeaderHeight);
+    }
 
     private static IReadOnlyList<string> LoadFinishLabelTranslations()
     {

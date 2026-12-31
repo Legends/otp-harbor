@@ -3,7 +3,9 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Avalonia.LogicalTree;
@@ -64,6 +66,25 @@ public sealed class AuthenticatorImportPanelTests
         try
         {
             window.Show();
+            window.UpdateLayout();
+            var title = Assert.Single(panel.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == model.Title);
+            var description = Assert.Single(panel.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == model.Description);
+            var fileCard = Assert.IsType<StackPanel>(panel.Content).Children.OfType<Border>().First();
+            var titleBottom = title.TranslatePoint(new Point(0, title.Bounds.Height), panel)!.Value.Y;
+            var descriptionTop = description.TranslatePoint(default, panel)!.Value.Y;
+            var descriptionBottom = descriptionTop + description.Bounds.Height;
+            var fileCardTop = fileCard.TranslatePoint(default, panel)!.Value.Y;
+            Assert.InRange(descriptionTop - titleBottom, 4, 8);
+            Assert.True(fileCardTop - descriptionBottom > descriptionTop - titleBottom);
+            if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
+            {
+                Directory.CreateDirectory(directory);
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                frame.Save(Path.Combine(directory, $"import-entry-{width}-{language}-{(dark ? "dark" : "light")}.png"),
+                    new PngBitmapEncoderOptions());
+            }
+
             foreach (var source in model.Sources)
             {
                 model.SelectedSource = source;

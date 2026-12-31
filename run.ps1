@@ -2,10 +2,16 @@
 <#
 .SYNOPSIS
 Runs the native desktop application or installs and launches Android Debug on a selected test device.
+.DESCRIPTION
+Prompts for the platform when omitted, then prompts for Emulator or Phone when running Android without an environment.
+.EXAMPLE
+./run.ps1
+.EXAMPLE
+./run.ps1 -Platform Android -Environment Emulator -Device emulator-5554
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Windows', 'Linux', 'macOS', 'Android')][string]$Platform,
+    [ValidateSet('Windows', 'Linux', 'macOS', 'Android')][string]$Platform,
     [ValidateSet('Native', 'Emulator', 'Phone')][string]$Environment = 'Native',
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
     [string]$Device,
@@ -19,11 +25,32 @@ $global:LASTEXITCODE = 0
 . (Join-Path $PSScriptRoot 'build/scripts/common/LocalBuild.Common.ps1')
 trap { exit (Write-OtpHarborLocalCommandFailure $_ $LASTEXITCODE) }
 
+function Read-RunChoice([string]$Name, [string[]]$Choices) {
+    $prompt = "$Name ($($Choices -join ', '))"
+    do {
+        $answer = Read-Host -Prompt $prompt
+        if ($null -eq $answer) { throw "No $Name was selected. Pass -$Name explicitly." }
+        $answer = $answer.Trim()
+        if ($answer -in $Choices) { return $answer }
+        Write-Warning 'Enter one of the displayed choices.'
+    } while ($true)
+}
+
+if (-not $PSBoundParameters.ContainsKey('Platform')) {
+    $Platform = Read-RunChoice 'Platform' @('Windows', 'Linux', 'macOS', 'Android')
+}
+
 Push-Location -LiteralPath $PSScriptRoot
 try {
     if ($Platform -eq 'Android') {
-        if (-not $IsWindows -or $Environment -eq 'Native' -or $Configuration -ne 'Debug') {
-            throw 'Run Android Debug on Windows and choose -Environment Emulator or Phone.'
+        if (-not $IsWindows -or $Configuration -ne 'Debug') {
+            throw 'Android launch requires Windows and the Debug configuration.'
+        }
+        if (-not $PSBoundParameters.ContainsKey('Environment')) {
+            $Environment = Read-RunChoice 'Environment' @('Emulator', 'Phone')
+        }
+        if ($Environment -eq 'Native') {
+            throw 'Choose -Environment Emulator or Phone for Android.'
         }
         $options = @{ ForceBuild = $Force; CleanBuild = $Clean }
         if ($Environment -eq 'Emulator') {

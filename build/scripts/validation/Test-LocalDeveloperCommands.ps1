@@ -11,6 +11,14 @@ $hostPlatform = if ($IsWindows) { 'Windows' } elseif ($IsLinux) { 'Linux' } else
 $desktopProject = 'src/ui/OtpHarbor.UI.Avalonia.Desktop/OtpHarbor.UI.Avalonia.Desktop.csproj'
 $output = Join-Path $fixture 'artifacts/fake/App.dll'
 $commandFixture = @{ Compiles = 0; RunnerCalls = 0; CompileExit = 0; RunnerExit = 0 }
+$promptAnswers = [Collections.Generic.Queue[string]]::new()
+$displayedPrompts = [Collections.Generic.List[string]]::new()
+
+function Read-Host([string]$Prompt) {
+    $displayedPrompts.Add($Prompt)
+    if ($promptAnswers.Count -eq 0) { throw "Unexpected prompt: $Prompt" }
+    return $promptAnswers.Dequeue()
+}
 
 function dotnet {
     $global:LASTEXITCODE = 0
@@ -92,6 +100,17 @@ try {
     Assert-Exit 1
     & $release -Platform Android -Channel GitHub 2>$null
     Assert-Exit 1
+
+    $platformPrompt = 'Platform (Windows, Linux, macOS, Android)'
+    $environmentPrompt = 'Environment (Emulator, Phone)'
+    $promptAnswers.Enqueue('unsupported')
+    $promptAnswers.Enqueue($hostPlatform.ToLowerInvariant())
+    & $run 3>$null
+    Assert-Exit 0
+    if (($displayedPrompts -join '|') -ne "$platformPrompt|$platformPrompt" -or $commandFixture.RunnerCalls -ne 5) {
+        throw 'Interactive desktop run did not list choices, retry invalid input and launch.'
+    }
+
     if ($IsWindows) {
         $fakeAdb = Join-Path $fixture 'artifacts/fake/adb.cmd'
         $selectedTarget = Join-Path $fixture 'artifacts/fake/selected.txt'
@@ -124,10 +143,30 @@ exit /b 37
                     throw 'The Android device probe used the wrong ADB transport.'
                 }
             }
+
+            $displayedPrompts.Clear()
+            $promptAnswers.Enqueue('android')
+            $promptAnswers.Enqueue('Native')
+            $promptAnswers.Enqueue('emulator')
+            & $run -Device emulator-5556 2>$null 3>$null
+            Assert-Exit 37
+            if (($displayedPrompts -join '|') -ne "$platformPrompt|$environmentPrompt|$environmentPrompt" -or
+                (Get-Content -LiteralPath $selectedTarget -Raw).Trim() -cne 'emulator-5556') {
+                throw 'Interactive Android run did not list both choices and select the requested emulator.'
+            }
+
+            $displayedPrompts.Clear()
+            $promptAnswers.Enqueue('phone')
+            & $run -Platform Android -Device TEST_PHONE 2>$null
+            Assert-Exit 37
+            if (($displayedPrompts -join '|') -ne $environmentPrompt -or
+                (Get-Content -LiteralPath $selectedTarget -Raw).Trim() -cne 'TEST_PHONE') {
+                throw 'Android run did not prompt only for the missing environment and select the requested phone.'
+            }
         }
         finally { $env:PATH = $savedPath }
     }
-    Write-Output 'PASS: root command paths, cached execution, invalidation, native exit codes and unsafe arguments.'
+    Write-Output 'PASS: root command paths, interactive run choices, cached execution, invalidation, native exit codes and unsafe arguments.'
 }
 finally {
     if ((Split-Path -Parent $fixture) -ne $temporaryDirectory.TrimEnd([IO.Path]::DirectorySeparatorChar) -or

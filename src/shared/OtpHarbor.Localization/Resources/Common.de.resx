@@ -323,6 +323,8 @@
   <data name="MigrationSourceTwoFas" xml:space="preserve"><value>2FAS Authenticator</value></data>
   <data name="Miscellaneous" xml:space="preserve"><value>Support &amp; Diagnose</value></data>
   <data name="NewPassword" xml:space="preserve"><value>Neues Master-Passwort</value></data>
+  <data name="NewPasswordPlaceholder" xml:space="preserve"><value>Neues Passwort</value></data>
+  <data name="RepeatPasswordPlaceholder" xml:space="preserve"><value>Passwort wiederholen</value></data>
   <data name="NoBrandIconPackInstalled" xml:space="preserve"><value>Kein Symbolpaket installiert</value></data>
   <data name="NoBrandIconPackSelected" xml:space="preserve"><value>Es wurde kein Symbolpaket ausgewählt.</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>

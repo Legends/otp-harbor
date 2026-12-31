@@ -78,7 +78,8 @@ public sealed class PortableSettingsService : ISettingsService, IDisposable
         try
         {
             var preferences = AppPreferencesMapper.FromSettings(_current);
-            var saved = await _store.SaveAsync(preferences);
+            // The store flushes preferences to disk synchronously as part of the commit.
+            var saved = await Task.Run(() => _store.SaveAsync(preferences));
             if (saved.IsFailed)
             {
                 _logger.LogError("Persisting portable application preferences failed.");

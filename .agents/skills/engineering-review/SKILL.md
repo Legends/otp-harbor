@@ -11,5 +11,8 @@ description: Review OTP Harbor changes or an implementation for material defects
 4. Check that regression assertions exercise observable behavior, including the failure path. Compare required jobs and test discovery before and after the change. Use the [quality gate](../../../docs/engineering/QUALITY_GATE.md) and report the checks actually executed on the revision under review.
 5. Report concrete findings ordered Critical, High, Medium, and Low. Include a file and line, condition, impact, and smallest corrective action. State remaining verification gaps. Keep review edits separate when the task requests findings only.
 
-Use the Avalonia UI or security review skill for those surfaces. A fresh review
-context should receive the requirements and diff without the author's conclusions.
+Use the [Avalonia UI skill](../avalonia-ui/SKILL.md) for implementation checks and
+the [UI/UX design skill](../ui-ux-design/SKILL.md) for rendered design review.
+Use the [security review skill](../security-review/SKILL.md) for security changes.
+A fresh review context should receive the requirements and evidence without the
+author's conclusions.

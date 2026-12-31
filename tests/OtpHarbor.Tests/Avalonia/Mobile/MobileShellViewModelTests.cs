@@ -2477,6 +2477,42 @@ public sealed partial class MobileShellViewModelTests
     }
 
     [Fact]
+    public async Task SelectLanguageAsync_WhileSaving_KeepsTheLatestSelection()
+    {
+        var context = CreateContext(isConfigured: true);
+        context.Authorization
+            .Setup(value => value.TryUnlockWithPasswordAsync("synthetic password"))
+            .Callback(context.State.Unlock)
+            .ReturnsAsync(AuthorizationResult.Success);
+        await context.Sut.InitializeAsync();
+        context.Sut.UnlockPassword = "synthetic password";
+        await context.Sut.UnlockAsync();
+        await context.Sut.ShowSettingsAsync();
+
+        var firstSave = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var writes = new List<string>();
+        context.Settings.Setup(settings => settings.SaveAsync()).Returns(() =>
+        {
+            writes.Add(context.SettingsValue.CultureName);
+            return writes.Count == 1 ? firstSave.Task : Task.FromResult(Result.Ok());
+        });
+
+        var firstSelection = context.Sut.SelectLanguageAsync("de");
+        await context.Sut.SelectLanguageAsync("es");
+        await context.Sut.SelectLanguageAsync("fr");
+        Assert.Equal("de", Assert.Single(writes));
+        Assert.Equal("fr", context.Sut.SelectedLanguage.CultureName);
+        Assert.False(context.Sut.IsBusy);
+
+        firstSave.SetResult(Result.Ok());
+        await firstSelection;
+
+        Assert.Equal(new[] { "de", "fr" }, writes);
+        Assert.Equal("fr", context.SettingsValue.CultureName);
+        Assert.Equal("Paramètres", context.Sut.SettingsText);
+    }
+
+    [Fact]
     public async Task ShowAccountsAsync_ClearsUnsubmittedSettingsPasswords()
     {
         var context = CreateContext(isConfigured: true, biometricAvailable: true);

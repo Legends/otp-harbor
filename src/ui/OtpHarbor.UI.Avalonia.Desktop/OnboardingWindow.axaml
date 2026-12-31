@@ -45,7 +45,8 @@
                     <SolidColorBrush x:Key="IntroAccountCardBorder" Color="#8BABD0" />
                     <Bitmap x:Key="IntroAppearanceArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/appearance-light.png</Bitmap>
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-light.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.png</Bitmap>
+                    <!-- Exclude transparent export margins so the laptop fills the same frame as the security artwork. -->
+                    <CroppedBitmap x:Key="IntroOrganizingArt" Source="avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-light.png" SourceRect="69,16,940,706" />
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-light.jpg</Bitmap>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
@@ -69,7 +70,8 @@
                     <SolidColorBrush x:Key="IntroAccountCardBorder" Color="#6B93C1" />
                     <Bitmap x:Key="IntroAppearanceArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/appearance-dark.png</Bitmap>
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png</Bitmap>
+                    <!-- Exclude transparent export margins so the laptop fills the same frame as the security artwork. -->
+                    <CroppedBitmap x:Key="IntroOrganizingArt" Source="avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png" SourceRect="80,12,920,694" />
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg</Bitmap>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="{x:Static sharedStyles:AvaloniaThemeVariants.HighContrast}">
@@ -90,7 +92,8 @@
                     <SolidColorBrush x:Key="IntroAccountCardBorder" Color="#FFFFFF" />
                     <Bitmap x:Key="IntroAppearanceArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/appearance-dark.png</Bitmap>
                     <Bitmap x:Key="IntroAddingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/adding-dark.jpg</Bitmap>
-                    <Bitmap x:Key="IntroOrganizingArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png</Bitmap>
+                    <!-- Exclude transparent export margins so the laptop fills the same frame as the security artwork. -->
+                    <CroppedBitmap x:Key="IntroOrganizingArt" Source="avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/organizing-dark.png" SourceRect="80,12,920,694" />
                     <Bitmap x:Key="IntroSecurityArt">avares://TOTP.UI.Avalonia.Desktop/Assets/Onboarding/security-dark.jpg</Bitmap>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
@@ -104,8 +107,9 @@
 
     <Window.Styles>
         <Style Selector="Grid.onboarding-body">
-            <Setter Property="Margin" Value="26,12,26,14" />
+            <Setter Property="Margin" Value="26,0" />
         </Style>
+        <Style Selector="ScrollViewer#OnboardingBodyScroll"><Setter Property="Margin" Value="0,12,0,14" /></Style>
         <Style Selector="Grid.onboarding-header">
             <Setter Property="Margin" Value="26,16,26,10" />
             <Setter Property="ColumnSpacing" Value="16" />
@@ -116,6 +120,10 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
         <Style Selector="StackPanel.onboarding-slide"><Setter Property="Spacing" Value="8" /></Style>
+        <Style Selector="StackPanel.onboarding-intro">
+            <Setter Property="Spacing" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
         <Style Selector="Grid.onboarding-steps"><Setter Property="Grid.Column" Value="1" /></Style>
         <Style Selector="Grid.onboarding-copy">
             <Setter Property="Grid.ColumnSpan" Value="2" />
@@ -130,7 +138,7 @@
         <Style Selector="Path.onboarding-wave"><Setter Property="Height" Value="150" /></Style>
         <Style Selector="Path.onboarding-wave.accent-wave"><Setter Property="Height" Value="122" /></Style>
         <Style Selector="TextBlock.onboarding-heading">
-            <Setter Property="FontSize" Value="42" />
+            <Setter Property="FontSize" Value="34" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Foreground" Value="{DynamicResource IntroForeground}" />
             <Setter Property="TextWrapping" Value="Wrap" />
@@ -141,6 +149,7 @@
         </Style>
         <Style Selector="TextBlock.onboarding-subtitle">
             <Setter Property="FontSize" Value="18" />
+            <Setter Property="LineHeight" Value="25" />
         </Style>
         <Style Selector="Border.onboarding-feature">
             <Setter Property="CornerRadius" Value="12" />
@@ -156,7 +165,7 @@
         </Style>
         <Style Selector="UniformGrid.onboarding-features">
             <Setter Property="Columns" Value="1" />
-            <Setter Property="Margin" Value="-4,0" />
+            <Setter Property="Margin" Value="-4" />
         </Style>
         <Style Selector="UniformGrid.onboarding-features > Border.onboarding-feature">
             <Setter Property="Background" Value="{DynamicResource IntroFeatureSurface}" />
@@ -354,6 +363,22 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Foreground" Value="{DynamicResource IntroAccent}" />
         </Style>
+        <!-- Both primary actions reserve the height of the longest finish caption at their actual width. -->
+        <Style Selector="ItemsControl.onboarding-finish-measure">
+            <Setter Property="ItemsSource" Value="{x:Static desktop:OnboardingWindow.FinishLabelTranslations}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="automation:AutomationProperties.AccessibilityView" Value="Raw" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate><Grid /></ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="ItemTemplate">
+                <DataTemplate x:DataType="sys:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"
+                               automation:AutomationProperties.AccessibilityView="Raw" />
+                </DataTemplate>
+            </Setter>
+        </Style>
         <Style Selector="TextBlock#OnboardingFinishLabel">
             <Setter Property="Text" Value="{DynamicResource DesktopOnboardingFinish}" />
         </Style>
@@ -363,6 +388,7 @@
         <Style Selector="TextBlock.onboarding-step-label"><Setter Property="Grid.Column" Value="1" /></Style>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:1050">
             <Style Selector="RadioButton.desktop-step"><Setter Property="MinHeight" Value="80" /></Style>
+            <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="32" /></Style>
             <Style Selector="Border.onboarding-step-pill"><Setter Property="Padding" Value="3,2" /></Style>
             <Style Selector="Grid.onboarding-step-content"><Setter Property="RowSpacing" Value="3" /></Style>
             <Style Selector="TextBlock.onboarding-step-label">
@@ -379,7 +405,7 @@
         </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="max-width:880">
             <Style Selector="Grid.onboarding-steps"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="3" /><Setter Property="Grid.Row" Value="1" /></Style>
-            <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="34" /></Style>
+            <Style Selector="Grid.onboarding-body.appearance"><Setter Property="RowSpacing" Value="14" /></Style>
             <Style Selector="Grid.onboarding-body.appearance > Grid.onboarding-copy">
                 <Setter Property="Grid.ColumnSpan" Value="3" />
                 <Setter Property="Margin" Value="0" />
@@ -393,31 +419,17 @@
             <Style Selector="StackPanel#OnboardingAppearancePage"><Setter Property="MinHeight" Value="390" /></Style>
             <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="400" /></Style>
         </ContainerQuery>
-        <ContainerQuery Name="DesktopOnboarding" Query="max-width:650">
-            <Style Selector="Grid.onboarding-copy">
-                <Setter Property="Grid.ColumnSpan" Value="3" />
-                <Setter Property="Margin" Value="0" />
-            </Style>
-            <Style Selector="Grid.onboarding-art">
-                <Setter Property="Grid.Column" Value="0" />
-                <Setter Property="Grid.ColumnSpan" Value="3" />
-                <Setter Property="Grid.Row" Value="1" />
-                <Setter Property="Margin" Value="0" />
-                <Setter Property="MaxHeight" Value="238" />
-            </Style>
-            <Style Selector="StackPanel#OnboardingAddPage"><Setter Property="MinHeight" Value="290" /></Style>
-            <Style Selector="StackPanel#OnboardingOrganizePage"><Setter Property="MinHeight" Value="380" /></Style>
-            <Style Selector="StackPanel#OnboardingSecurityPage"><Setter Property="MinHeight" Value="340" /></Style>
-            <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="332" /></Style>
-            <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="29" /></Style>
-        </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="min-width:920">
-            <Style Selector="UniformGrid.onboarding-features"><Setter Property="Columns" Value="2" /></Style>
+            <Style Selector="UniformGrid.onboarding-features">
+                <Setter Property="Columns" Value="2" />
+                <Setter Property="Margin" Value="-6" />
+            </Style>
             <Style Selector="UniformGrid.onboarding-features > Border.onboarding-feature">
                 <Setter Property="MinHeight" Value="62" />
-                <Setter Property="Padding" Value="8" />
+                <Setter Property="Padding" Value="8,10" />
+                <Setter Property="Margin" Value="6" />
             </Style>
-            <Style Selector="Image#OnboardingOrganizeAccountsSlide"><Setter Property="RenderTransform" Value="scale(1.08)" /></Style>
+
             <Style Selector="Grid.onboarding-body:not(.appearance) > Grid.onboarding-copy">
                 <Setter Property="Grid.ColumnSpan" Value="1" />
             </Style>
@@ -438,40 +450,44 @@
             </Style>
         </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="max-height:650">
+            <Style Selector="ScrollViewer#OnboardingBodyScroll"><Setter Property="Margin" Value="0,4" /></Style>
             <Style Selector="Grid.onboarding-art > Image"><Setter Property="MaxHeight" Value="390" /></Style>
         </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="max-height:560">
             <Style Selector="Grid.onboarding-art > Image"><Setter Property="MaxHeight" Value="280" /></Style>
-            <Style Selector="Image#OnboardingOrganizeAccountsSlide"><Setter Property="RenderTransform" Value="scale(1)" /></Style>
+            <Style Selector="StackPanel.onboarding-intro">
+                <Setter Property="Spacing" Value="12" />
+                <Setter Property="Margin" Value="0,0,0,8" />
+            </Style>
+            <Style Selector="TextBlock.onboarding-subtitle"><Setter Property="LineHeight" Value="22" /></Style>
             <Style Selector="Path.onboarding-wave"><Setter Property="Height" Value="104" /></Style>
             <Style Selector="Path.onboarding-wave.accent-wave"><Setter Property="Height" Value="82" /></Style>
         </ContainerQuery>
         <ContainerQuery Name="DesktopOnboarding" Query="max-height:490">
-            <Style Selector="Grid.onboarding-header">
-                <Setter Property="Margin" Value="16,6,16,4" />
-                <Setter Property="ColumnSpacing" Value="8" />
-            </Style>
-            <Style Selector="TextBlock.onboarding-brand"><Setter Property="IsVisible" Value="False" /></Style>
-            <Style Selector="Grid.onboarding-steps">
-                <Setter Property="Grid.Column" Value="1" />
-                <Setter Property="Grid.ColumnSpan" Value="1" />
-                <Setter Property="Grid.Row" Value="0" />
-                <Setter Property="ColumnSpacing" Value="4" />
-            </Style>
-            <Style Selector="RadioButton.desktop-step"><Setter Property="MinHeight" Value="72" /></Style>
+            <Style Selector="ScrollViewer#OnboardingBodyScroll"><Setter Property="Margin" Value="0" /></Style>
             <Style Selector="Grid.onboarding-body"><Setter Property="Margin" Value="16,0" /></Style>
             <Style Selector="Grid.onboarding-art > Image"><Setter Property="MaxHeight" Value="240" /></Style>
             <Style Selector="Grid.onboarding-art"><Setter Property="MaxHeight" Value="240" /></Style>
             <Style Selector="StackPanel.onboarding-slide"><Setter Property="Spacing" Value="3" /></Style>
+            <Style Selector="StackPanel.onboarding-intro">
+                <Setter Property="Spacing" Value="8" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
             <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="28" /></Style>
-            <Style Selector="TextBlock.onboarding-subtitle"><Setter Property="FontSize" Value="14" /></Style>
+            <Style Selector="TextBlock.onboarding-subtitle">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="LineHeight" Value="19" />
+            </Style>
             <Style Selector="UniformGrid.onboarding-features TextBlock.onboarding-feature-title"><Setter Property="FontSize" Value="14" /></Style>
             <Style Selector="Grid.onboarding-body:not(.appearance) > Grid.onboarding-copy"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
             <Style Selector="Grid.onboarding-body:not(.appearance) > Grid.onboarding-art">
                 <Setter Property="Grid.Column" Value="2" />
                 <Setter Property="Grid.ColumnSpan" Value="1" />
             </Style>
-            <Style Selector="UniformGrid.onboarding-features"><Setter Property="Columns" Value="2" /></Style>
+            <Style Selector="UniformGrid.onboarding-features">
+                <Setter Property="Columns" Value="2" />
+                <Setter Property="Margin" Value="-3" />
+            </Style>
             <Style Selector="UniformGrid.onboarding-features > Border.onboarding-feature">
                 <Setter Property="MinHeight" Value="44" />
                 <Setter Property="Padding" Value="6,3" />
@@ -482,10 +498,50 @@
                 <Setter Property="Grid.Row" Value="1" />
                 <Setter Property="HorizontalAlignment" Value="Right" />
             </Style>
-            <Style Selector="StackPanel#OnboardingAppearancePage > TextBlock.onboarding-subtitle"><Setter Property="IsVisible" Value="False" /></Style>
+            <Style Selector="StackPanel#OnboardingAppearancePage TextBlock.onboarding-subtitle"><Setter Property="IsVisible" Value="False" /></Style>
             <Style Selector="Border.preview-choice-sample"><Setter Property="IsVisible" Value="False" /></Style>
             <Style Selector="RadioButton.layout-choice"><Setter Property="MinHeight" Value="44" /></Style>
         </ContainerQuery>
+        <ContainerQuery Name="DesktopOnboarding" Query="max-width:650">
+            <Style Selector="Grid.onboarding-body"><Setter Property="RowSpacing" Value="14" /></Style>
+            <Style Selector="Grid.onboarding-body > Grid.onboarding-copy">
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
+            <Style Selector="Grid.onboarding-body > Grid.onboarding-art">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="MaxHeight" Value="238" />
+            </Style>
+            <Style Selector="StackPanel#OnboardingAddPage"><Setter Property="MinHeight" Value="290" /></Style>
+            <Style Selector="UniformGrid.onboarding-features"><Setter Property="Columns" Value="2" /></Style>
+            <Style Selector="StackPanel#OnboardingOrganizePage"><Setter Property="MinHeight" Value="380" /></Style>
+            <Style Selector="StackPanel#OnboardingSecurityPage"><Setter Property="MinHeight" Value="380" /></Style>
+            <Style Selector="Grid#OnboardingAppearancePreview"><Setter Property="MaxWidth" Value="332" /></Style>
+            <Style Selector="TextBlock.onboarding-heading"><Setter Property="FontSize" Value="29" /></Style>
+        </ContainerQuery>
+        <!-- Reflow cards when their column cannot fit translated words alongside both icons. -->
+        <ContainerQuery Name="OnboardingCopy" Query="max-width:390">
+            <Style Selector="UniformGrid.onboarding-features"><Setter Property="Columns" Value="1" /></Style>
+        </ContainerQuery>
+        <Style Selector="Window.compact-onboarding-header Grid.onboarding-header">
+            <Setter Property="Margin" Value="16,6,16,4" />
+            <Setter Property="ColumnSpacing" Value="8" />
+        </Style>
+        <Style Selector="Window.compact-onboarding-header TextBlock.onboarding-brand">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Window.compact-onboarding-header Grid.onboarding-steps">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="ColumnSpacing" Value="4" />
+        </Style>
+        <Style Selector="Window.compact-onboarding-header RadioButton.desktop-step">
+            <Setter Property="MinHeight" Value="72" />
+        </Style>
     </Window.Styles>
 
     <Grid x:Name="OnboardingSurface" Background="{DynamicResource IntroBackground}" Container.Name="DesktopOnboarding" Container.Sizing="WidthAndHeight"
@@ -530,7 +586,7 @@
                     <Border Classes="onboarding-step-pill" VerticalAlignment="Center">
                         <Grid Classes="onboarding-step-content" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="7">
                             <Border Classes="onboarding-step-dot"><TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                            <TextBlock Classes="onboarding-step-label" Text="{DynamicResource DesktopOnboardingAddTitle}" VerticalAlignment="Center" />
+                            <desktop:StableLocalizedTextBlock Classes="onboarding-step-label" ResourceKey="DesktopOnboardingAddTitle" VerticalAlignment="Center" />
                         </Grid>
                     </Border>
                 </RadioButton>
@@ -541,7 +597,7 @@
                     <Border Classes="onboarding-step-pill" VerticalAlignment="Center">
                         <Grid Classes="onboarding-step-content" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="7">
                             <Border Classes="onboarding-step-dot"><TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                            <TextBlock Classes="onboarding-step-label" Text="{DynamicResource DesktopOnboardingOrganizeTitle}" VerticalAlignment="Center" />
+                            <desktop:StableLocalizedTextBlock Classes="onboarding-step-label" ResourceKey="DesktopOnboardingOrganizeTitle" VerticalAlignment="Center" />
                         </Grid>
                     </Border>
                 </RadioButton>
@@ -552,7 +608,7 @@
                     <Border Classes="onboarding-step-pill" VerticalAlignment="Center">
                         <Grid Classes="onboarding-step-content" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="7">
                             <Border Classes="onboarding-step-dot"><TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                            <TextBlock Classes="onboarding-step-label" Text="{DynamicResource DesktopOnboardingSecurityTitle}" VerticalAlignment="Center" />
+                            <desktop:StableLocalizedTextBlock Classes="onboarding-step-label" ResourceKey="DesktopOnboardingSecurityTitle" VerticalAlignment="Center" />
                         </Grid>
                     </Border>
                 </RadioButton>
@@ -563,7 +619,7 @@
                     <Border Classes="onboarding-step-pill" VerticalAlignment="Center">
                         <Grid Classes="onboarding-step-content" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="7">
                             <Border Classes="onboarding-step-dot"><TextBlock Text="4" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                            <TextBlock Classes="onboarding-step-label" Text="{DynamicResource Appearance}" VerticalAlignment="Center" />
+                            <desktop:StableLocalizedTextBlock Classes="onboarding-step-label" ResourceKey="Appearance" VerticalAlignment="Center" />
                         </Grid>
                     </Border>
                 </RadioButton>
@@ -573,37 +629,41 @@
         <ScrollViewer x:Name="OnboardingBodyScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <!-- The copy spans the middle column until there is room to give it to the illustration. -->
             <Grid Classes="onboarding-body" Classes.appearance="{Binding IsOnboardingAppearanceVisible}"
-                  MaxWidth="1250" ColumnDefinitions="46*,6*,48*" RowDefinitions="Auto,Auto" RowSpacing="14"
+                  MaxWidth="1250" ColumnDefinitions="47*,5*,48*" RowDefinitions="Auto,Auto"
                   IsEnabled="{Binding !IsSavingOnboarding}">
-                <Grid Classes="onboarding-copy" VerticalAlignment="Top">
+                <Grid Classes="onboarding-copy" Container.Name="OnboardingCopy" Container.Sizing="Width" VerticalAlignment="Top">
                     <StackPanel x:Name="OnboardingAddPage" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAddAccountsVisible}">
-                        <TextBlock Classes="onboarding-heading" Text="{DynamicResource DesktopOnboardingAddTitle}" />
-                        <TextBlock Classes="onboarding-muted onboarding-subtitle" Margin="0,0,0,10" Text="{DynamicResource DesktopOnboardingAddIntro}" />
+                        <desktop:OnboardingIntro Classes="onboarding-intro">
+                            <TextBlock Classes="onboarding-heading" Text="{DynamicResource DesktopOnboardingAddTitle}" />
+                            <TextBlock Classes="onboarding-muted onboarding-subtitle" Text="{DynamicResource DesktopOnboardingAddIntro}" />
+                        </desktop:OnboardingIntro>
                         <Border Classes="onboarding-feature featured">
                             <Grid ColumnDefinitions="26,*,Auto" ColumnSpacing="12">
                                 <shared:SymbolIcon Kind="Download" Classes="onboarding-feature-icon" IconSize="23" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Classes="onboarding-feature-title" Text="{DynamicResource DesktopOnboardingImportFromApp}" TextWrapping="Wrap" />
-                                    <TextBlock Classes="onboarding-muted" Text="{DynamicResource DesktopOnboardingImportSources}" TextWrapping="Wrap" />
+                                    <desktop:StableLocalizedTextBlock Classes="onboarding-feature-title" ResourceKey="DesktopOnboardingImportFromApp" TextWrapping="Wrap" />
+                                    <desktop:StableLocalizedTextBlock Classes="onboarding-muted" ResourceKey="DesktopOnboardingImportSources" />
                                 </StackPanel>
                             </Grid>
                         </Border>
                         <Border Classes="onboarding-feature">
                             <Grid ColumnDefinitions="26,*,Auto" ColumnSpacing="12">
                                 <shared:SymbolIcon Kind="ImageStack" Classes="onboarding-feature-icon" IconSize="23" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource OpenQrImage}" />
+                                <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center" TextWrapping="Wrap" ResourceKey="OpenQrImage" />
                             </Grid>
                         </Border>
                         <Border Classes="onboarding-feature">
                             <Grid ColumnDefinitions="26,*,Auto" ColumnSpacing="12">
                                 <shared:SymbolIcon Kind="Camera" Classes="onboarding-feature-icon" IconSize="23" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource ScanQr}" />
+                                <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center" TextWrapping="Wrap" ResourceKey="ScanQr" />
                             </Grid>
                         </Border>
                     </StackPanel>
                     <StackPanel x:Name="OnboardingOrganizePage" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingOrganizeAccountsVisible}">
-                        <TextBlock Classes="onboarding-heading" Text="{DynamicResource DesktopOnboardingOrganizeTitle}" />
-                        <TextBlock Classes="onboarding-muted onboarding-subtitle" Margin="0,0,0,8" Text="{DynamicResource OnboardingOrganizeAccountsDescription}" />
+                        <desktop:OnboardingIntro Classes="onboarding-intro">
+                            <TextBlock Classes="onboarding-heading" Text="{DynamicResource DesktopOnboardingOrganizeTitle}" />
+                            <TextBlock Classes="onboarding-muted onboarding-subtitle" Text="{DynamicResource OnboardingOrganizeAccountsDescription}" />
+                        </desktop:OnboardingIntro>
                         <UniformGrid x:Name="OnboardingOrganizeCards" Classes="onboarding-features">
                             <Border Classes="onboarding-feature">
                                 <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="7">
@@ -611,8 +671,8 @@
                                         <shared:SymbolIcon Kind="Favorite" Classes="onboarding-feature-icon favorite" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource FavoriteAccounts}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="FavoriteAccounts" />
                                     <Border Grid.Column="2" Classes="onboarding-badge" VerticalAlignment="Center">
                                         <TextBlock Text="8" HorizontalAlignment="Center" FontWeight="SemiBold" />
                                     </Border>
@@ -625,8 +685,8 @@
                                         <shared:SymbolIcon Kind="Folder" Classes="onboarding-feature-icon" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource DesktopOnboardingWork}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="DesktopOnboardingWork" />
                                     <Border Grid.Column="2" Classes="onboarding-badge" VerticalAlignment="Center">
                                         <TextBlock Text="12" HorizontalAlignment="Center" FontWeight="SemiBold" />
                                     </Border>
@@ -639,8 +699,8 @@
                                         <shared:SymbolIcon Kind="People" Classes="onboarding-feature-icon" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource DesktopOnboardingPersonal}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="DesktopOnboardingPersonal" />
                                     <Border Grid.Column="2" Classes="onboarding-badge" VerticalAlignment="Center">
                                         <TextBlock Text="16" HorizontalAlignment="Center" FontWeight="SemiBold" />
                                     </Border>
@@ -653,8 +713,8 @@
                                         <shared:SymbolIcon Kind="ImageStack" Classes="onboarding-feature-icon" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource OnboardingSampleProjects}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="OnboardingSampleProjects" />
                                     <Border Grid.Column="2" Classes="onboarding-badge" VerticalAlignment="Center">
                                         <TextBlock Text="4" HorizontalAlignment="Center" FontWeight="SemiBold" />
                                     </Border>
@@ -667,8 +727,8 @@
                                         <shared:SymbolIcon Kind="Layers" Classes="onboarding-feature-icon" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource OnboardingSampleShared}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="OnboardingSampleShared" />
                                     <Border Grid.Column="2" Classes="onboarding-badge" VerticalAlignment="Center">
                                         <TextBlock Text="2" HorizontalAlignment="Center" FontWeight="SemiBold" />
                                     </Border>
@@ -678,8 +738,10 @@
                         </UniformGrid>
                     </StackPanel>
                     <StackPanel x:Name="OnboardingSecurityPage" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingSecurityVisible}">
-                        <TextBlock Classes="onboarding-heading" Text="{DynamicResource DesktopOnboardingSecurityTitle}" />
-                        <TextBlock Classes="onboarding-muted onboarding-subtitle" Margin="0,0,0,8" Text="{DynamicResource DesktopOnboardingSecurityIntro}" />
+                        <desktop:OnboardingIntro Classes="onboarding-intro">
+                            <TextBlock Classes="onboarding-heading" Text="{DynamicResource DesktopOnboardingSecurityTitle}" />
+                            <TextBlock Classes="onboarding-muted onboarding-subtitle" Text="{DynamicResource DesktopOnboardingSecurityIntro}" />
+                        </desktop:OnboardingIntro>
                         <UniformGrid x:Name="OnboardingSecurityCards" Classes="onboarding-features">
                             <Border Classes="onboarding-feature">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
@@ -687,8 +749,8 @@
                                         <shared:SymbolIcon Kind="ShieldCheck" Classes="onboarding-feature-icon" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource QuickUnlock}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="QuickUnlock" />
                                     <Border Grid.Column="2" Classes="onboarding-confirmation-tile">
                                         <shared:SymbolIcon Kind="Check" IconSize="14" Foreground="{DynamicResource BrushSuccess}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -701,8 +763,8 @@
                                         <shared:SymbolIcon Kind="Key" Classes="onboarding-feature-icon" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource DesktopOnboardingPassword}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="DesktopOnboardingPassword" />
                                     <Border Grid.Column="2" Classes="onboarding-confirmation-tile">
                                         <shared:SymbolIcon Kind="Check" IconSize="14" Foreground="{DynamicResource BrushSuccess}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -715,8 +777,8 @@
                                         <shared:SymbolIcon Kind="Vault" Classes="onboarding-feature-icon" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource DesktopOnboardingVault}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="DesktopOnboardingVault" />
                                     <Border Grid.Column="2" Classes="onboarding-confirmation-tile">
                                         <shared:SymbolIcon Kind="Check" IconSize="14" Foreground="{DynamicResource BrushSuccess}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -729,8 +791,8 @@
                                         <shared:SymbolIcon Kind="BackupRestore" Classes="onboarding-feature-icon" IconSize="23"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Text="{DynamicResource AutomaticBackups}" />
+                                    <desktop:StableLocalizedTextBlock Grid.Column="1" Classes="onboarding-feature-title" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" ResourceKey="AutomaticBackups" />
                                     <Border Grid.Column="2" Classes="onboarding-confirmation-tile">
                                         <shared:SymbolIcon Kind="Check" IconSize="14" Foreground="{DynamicResource BrushSuccess}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -740,9 +802,11 @@
                         </UniformGrid>
                     </StackPanel>
                     <StackPanel x:Name="OnboardingAppearancePage" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAppearanceVisible}">
-                        <TextBlock Classes="onboarding-heading" Text="{DynamicResource Appearance}" />
-                        <TextBlock Classes="onboarding-muted onboarding-subtitle" Margin="0,0,0,4" Text="{DynamicResource DesktopOnboardingAppearanceIntro}" />
-                        <TextBlock Classes="onboarding-feature-title" Text="{DynamicResource Theme}" />
+                        <StackPanel Classes="onboarding-intro">
+                            <TextBlock Classes="onboarding-heading" Text="{DynamicResource Appearance}" />
+                            <desktop:StableLocalizedTextBlock Classes="onboarding-muted onboarding-subtitle" ResourceKey="DesktopOnboardingAppearanceIntro" />
+                        </StackPanel>
+                        <desktop:StableLocalizedTextBlock Classes="onboarding-feature-title" ResourceKey="Theme" />
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="5">
                             <RadioButton x:Name="OnboardingLightOption" Grid.Column="0" Classes="onboarding-choice theme-choice" GroupName="OnboardingTheme" IsChecked="{Binding OnboardingLightTheme, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource ThemeLight}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -763,7 +827,7 @@
                                 </StackPanel>
                             </RadioButton>
                         </Grid>
-                        <TextBlock Classes="onboarding-feature-title" Text="{DynamicResource AccountLayout}" />
+                        <desktop:StableLocalizedTextBlock Classes="onboarding-feature-title" ResourceKey="AccountLayout" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="7">
                             <RadioButton x:Name="OnboardingCompactOption" Grid.Column="0" Classes="onboarding-choice layout-choice" GroupName="OnboardingLayout" IsChecked="{Binding OnboardingCompact, Mode=TwoWay}" automation:AutomationProperties.Name="{DynamicResource CompactAccountLayout}">
                                 <StackPanel Spacing="4" VerticalAlignment="Center">
@@ -805,7 +869,7 @@
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,3,0,0">
                             <StackPanel Spacing="3">
-                                <TextBlock Classes="onboarding-feature-title" Text="{DynamicResource ShowNextToken}" TextWrapping="Wrap" />
+                                <desktop:StableLocalizedTextBlock Classes="onboarding-feature-title" ResourceKey="ShowNextToken" TextWrapping="Wrap" />
                                 <TextBlock Classes="onboarding-muted" Text="{DynamicResource ShowNextTokenHelp}" />
                             </StackPanel>
                             <ToggleSwitch x:Name="OnboardingNextTokenSwitch" Grid.Column="1" VerticalAlignment="Center"
@@ -817,8 +881,8 @@
 
                 <Grid x:Name="OnboardingArtworkLayer" Classes="onboarding-art" MinWidth="0" ClipToBounds="True">
                     <Image x:Name="OnboardingAddAccountsSlide" Stretch="Uniform" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAddAccountsVisible}" Source="{DynamicResource IntroAddingArt}" />
-                    <Image x:Name="OnboardingOrganizeAccountsSlide" Stretch="Uniform" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingOrganizeAccountsVisible}" Source="{DynamicResource IntroOrganizingArt}" />
-                    <Image x:Name="OnboardingSecuritySlide" Stretch="Uniform" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingSecurityVisible}"
+                    <desktop:OnboardingIllustration Height="{Binding #OnboardingBodyScroll.Viewport.Height}" x:Name="OnboardingOrganizeAccountsSlide" Stretch="Uniform" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingOrganizeAccountsVisible}" Source="{DynamicResource IntroOrganizingArt}" />
+                    <desktop:OnboardingIllustration Height="{Binding #OnboardingBodyScroll.Viewport.Height}" x:Name="OnboardingSecuritySlide" Stretch="Uniform" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingSecurityVisible}"
                            Source="{DynamicResource IntroSecurityArt}" OpacityMask="{StaticResource IntroSecurityArtMask}" />
                     <Grid x:Name="OnboardingAppearancePreview" Classes="onboarding-slide" Classes.current="{Binding IsOnboardingAppearanceVisible}"
                           ColumnDefinitions="6*,88*,6*" MinHeight="216" MaxWidth="548" ClipToBounds="True">
@@ -868,7 +932,7 @@
         </ScrollViewer>
 
         <Grid Grid.Row="2" Classes="onboarding-footer" RowDefinitions="Auto,Auto,Auto">
-            <TextBlock x:Name="OnboardingSaveError" IsVisible="{Binding ShowOnboardingSaveError}" Text="{DynamicResource SettingsSaveFailed}"
+            <desktop:StableLocalizedTextBlock x:Name="OnboardingSaveError" IsVisible="{Binding ShowOnboardingSaveError}" ResourceKey="SettingsSaveFailed"
                        Foreground="{DynamicResource BrushDanger}" TextWrapping="Wrap" TextAlignment="Center" />
             <Grid x:Name="OnboardingNavigation" Grid.Row="1" ColumnDefinitions="*,3*,*" ColumnSpacing="8">
                 <Button x:Name="PreviousOnboardingButton" Classes="onboarding-nav link" HorizontalAlignment="Left"
@@ -877,43 +941,36 @@
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
                         <shared:SymbolIcon Kind="ArrowLeft" IconSize="17" VerticalAlignment="Center"
                                            Foreground="{Binding #PreviousOnboardingButton.Foreground}" />
-                        <TextBlock Grid.Column="1" Text="{DynamicResource OnboardingBack}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <desktop:StableLocalizedTextBlock Grid.Column="1" ResourceKey="OnboardingBack" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
                 <Button x:Name="NextOnboardingButton" Grid.Column="1" Classes="primary onboarding-nav main" HorizontalAlignment="Stretch"
                         Command="{Binding NextOnboardingCommand}" IsVisible="{Binding !IsLastOnboardingSlide}"
                         automation:AutomationProperties.Name="{DynamicResource DesktopOnboardingContinue}">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9">
-                        <TextBlock Text="{DynamicResource DesktopOnboardingContinue}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" />
-                        <shared:SymbolIcon Grid.Column="1" Kind="ArrowLeft" IconSize="18" VerticalAlignment="Center"
-                                           Foreground="{Binding #NextOnboardingButton.Foreground}" RenderTransform="scale(-1,1)" />
+                    <Grid>
+                        <ItemsControl Classes="onboarding-finish-measure" IsVisible="{Binding !IsOnboardingPreview}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9" HorizontalAlignment="Center">
+                            <desktop:StableLocalizedTextBlock ResourceKey="DesktopOnboardingContinue" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" />
+                            <shared:SymbolIcon Grid.Column="1" Kind="ArrowLeft" IconSize="18" VerticalAlignment="Center"
+                                               Foreground="{Binding #NextOnboardingButton.Foreground}" RenderTransform="scale(-1,1)" />
+                        </Grid>
                     </Grid>
                 </Button>
                 <Button x:Name="FinishOnboardingButton" Grid.Column="1" Classes="primary onboarding-nav main" HorizontalAlignment="Stretch"
                         automation:AutomationProperties.Name="{Binding #OnboardingFinishLabel.Text}"
                         Command="{Binding CompleteOnboardingCommand}" IsVisible="{Binding IsLastOnboardingSlide}">
                     <Grid>
-                        <!-- Measure all translations at the button's actual width, using the same font as the visible label. -->
-                        <ItemsControl ItemsSource="{x:Static desktop:OnboardingWindow.FinishLabelTranslations}" Opacity="0"
-                                      IsVisible="{Binding !IsOnboardingPreview}" IsHitTestVisible="False"
-                                      automation:AutomationProperties.AccessibilityView="Raw">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><Grid /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="sys:String">
-                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"
-                                               automation:AutomationProperties.AccessibilityView="Raw" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <ItemsControl Classes="onboarding-finish-measure" IsVisible="{Binding !IsOnboardingPreview}" />
                         <TextBlock x:Name="OnboardingFinishLabel" Classes.preview="{Binding IsOnboardingPreview}"
                                    VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                     </Grid>
                 </Button>
             </Grid>
             <Button x:Name="SkipOnboardingButton" Classes="onboarding-nav link"
-                    Command="{Binding FinishOnboardingCommand}" Content="{DynamicResource OnboardingSkip}" />
+                    automation:AutomationProperties.Name="{DynamicResource OnboardingSkip}"
+                    Command="{Binding FinishOnboardingCommand}">
+                <desktop:StableLocalizedTextBlock ResourceKey="OnboardingSkip" TextWrapping="Wrap" TextAlignment="Center" />
+            </Button>
         </Grid>
     </Grid>
 </Window>

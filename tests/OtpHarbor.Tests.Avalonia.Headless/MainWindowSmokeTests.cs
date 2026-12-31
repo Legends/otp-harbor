@@ -126,11 +126,17 @@ public sealed partial class MainWindowSmokeTests
             AssertFits(create);
             var inputs = form.GetVisualDescendants().OfType<RevealableSecretInput>().ToArray();
             Assert.Equal(2, inputs.Length);
+            Assert.Equal(new[]
+            {
+                localization.GetString(AvaloniaStringKeys.NewPassword),
+                localization.GetString(AvaloniaStringKeys.ConfirmPassword)
+            }, inputs.Select(input => input.AccessibleName));
             Assert.All(inputs, input =>
             {
                 AssertFits(input);
                 Assert.InRange(input.Bounds.Height, 40, 45);
                 Assert.Equal(help, input.HelpText);
+                SecretInputLayoutAssertions.PlaceholderFits(input);
             });
             inputs[0].FocusInput();
             window.UpdateLayout();
@@ -141,8 +147,24 @@ public sealed partial class MainWindowSmokeTests
             restore.Command = new TestCommand(static () => { });
             AssertFits(restore);
             Assert.DoesNotContain(restore, form.GetVisualDescendants());
-            Assert.True(restore.TranslatePoint(default, setup)!.Value.Y >=
+            var divider = Named<Grid>(setup, "VaultSetupBackupDivider");
+            AssertFits(divider);
+            var dividerLabel = Assert.Single(divider.Children.OfType<TextBlock>());
+            Assert.Equal(localization.GetString(AvaloniaStringKeys.SetupExistingBackup), dividerLabel.Text);
+            Assert.All(dividerLabel.TextLayout.TextLines, line => Assert.False(line.HasCollapsed));
+            Assert.InRange(dividerLabel.Bounds.Center.X - divider.Bounds.Width / 2, -1, 1);
+            var rules = divider.Children.OfType<Border>().ToArray();
+            Assert.Equal(2, rules.Length);
+            Assert.All(rules, rule =>
+            {
+                Assert.True(rule.Bounds.Width > 0);
+                Assert.Equal(card.BorderBrush, rule.Background);
+                Assert.InRange(rule.Bounds.Center.Y - dividerLabel.Bounds.Center.Y, -1, 1);
+            });
+            Assert.True(divider.TranslatePoint(default, setup)!.Value.Y >=
                         card.TranslatePoint(new Point(0, card.Bounds.Height), setup)!.Value.Y);
+            Assert.True(restore.TranslatePoint(default, setup)!.Value.Y >=
+                        divider.TranslatePoint(new Point(0, divider.Bounds.Height), setup)!.Value.Y);
             Assert.Equal(localization.GetString(AvaloniaStringKeys.InitialRestoreTitle),
                 AutomationProperties.GetName(restore));
             Assert.Equal(card.Bounds.Width, restore.Bounds.Width, 1);
@@ -3233,7 +3255,7 @@ public sealed partial class MainWindowSmokeTests
                         navigation.TranslatePoint(default, window)!.Value.Y);
             var fields = window.FindControl<StackPanel>("OnboardingAppearancePage")!;
             var organizePage = Named<StackPanel>(window, "OnboardingOrganizePage");
-            var description = Assert.Single(organizePage.Children.OfType<TextBlock>(),
+            var description = Assert.Single(organizePage.GetVisualDescendants().OfType<TextBlock>(),
                 text => text.Classes.Contains("onboarding-subtitle"));
             Assert.Equal(localization.GetString(AvaloniaStringKeys.OnboardingOrganizeAccountsDescription), description.Text);
             Assert.Equal(5, fields.GetVisualDescendants().OfType<RadioButton>().Count());
@@ -3345,11 +3367,25 @@ public sealed partial class MainWindowSmokeTests
                 _ => throw new ArgumentOutOfRangeException(nameof(step))
             };
             var page = Named<StackPanel>(window, pageName);
-            var heading = Assert.Single(page.Children.OfType<TextBlock>(),
+            var heading = Assert.Single(page.GetVisualDescendants().OfType<TextBlock>(),
                 text => text.Classes.Contains("onboarding-heading"));
             var fixedControls = new Control[] { picker, steps, body, navigation, artwork };
             Rect BoundsInWindow(Control control) => new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
 
+            // Compare the actual card and image positions across both navigation and language changes.
+            if (step is 1 or 2)
+            {
+                shell.SelectOnboardingStepCommand.Execute(1);
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+            var organizeCards = Named<UniformGrid>(window, "OnboardingOrganizeCards");
+            var organizeArt = Named<Image>(window, "OnboardingOrganizeAccountsSlide");
+            var cardOrigin = step is 1 or 2 ? organizeCards.TranslatePoint(default, window) : null;
+            var artFrame = step is 1 or 2 ? BoundsInWindow(organizeArt) : default;
+            shell.SelectOnboardingStepCommand.Execute(step);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
             var initialBounds = fixedControls.Select(BoundsInWindow).ToArray();
             var initialViewport = body.Viewport;
             var initialHeading = heading.TranslatePoint(default, window);
@@ -3397,6 +3433,13 @@ public sealed partial class MainWindowSmokeTests
                 Assert.Equal(initialBounds, fixedControls.Select(BoundsInWindow));
                 Assert.Equal(initialViewport, body.Viewport);
                 Assert.Equal(initialHeading, heading.TranslatePoint(default, window));
+                if (step is 1 or 2)
+                {
+                    var cards = step == 1 ? organizeCards : Named<UniformGrid>(window, "OnboardingSecurityCards");
+                    var image = step == 1 ? organizeArt : Named<Image>(window, "OnboardingSecuritySlide");
+                    Assert.Equal(cardOrigin, cards.TranslatePoint(default, window));
+                    Assert.Equal(artFrame, BoundsInWindow(image));
+                }
                 Assert.All(steps.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Classes.Contains("onboarding-step-label")),
                     text => Assert.True(text.Bounds.Height >= text.TextLayout.Height - 1));
                 if (finishButton is not null)
@@ -3561,7 +3604,8 @@ public sealed partial class MainWindowSmokeTests
                 Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1);
             });
             Assert.True(art.IsEffectivelyVisible);
-            Assert.Equal(new PixelSize(1080, dark ? 720 : 741), Assert.IsType<Bitmap>(art.Source).PixelSize);
+            var cropped = Assert.IsType<CroppedBitmap>(art.Source);
+            Assert.Equal(new PixelSize(1080, dark ? 720 : 741), Assert.IsType<Bitmap>(cropped.Source).PixelSize);
             var body = Named<ScrollViewer>(window, "OnboardingBodyScroll");
             Assert.True(body.Extent.Width <= body.Viewport.Width + 1);
         }
@@ -3654,8 +3698,7 @@ public sealed partial class MainWindowSmokeTests
 
             foreach (var button in new[] { Named<Button>(window, "PreviousOnboardingButton"), Named<Button>(window, "NextOnboardingButton") })
             {
-                var content = Assert.IsType<Grid>(button.Content);
-                var arrow = Assert.Single(content.Children.OfType<SymbolIcon>());
+                var arrow = Assert.Single(button.GetVisualDescendants().OfType<SymbolIcon>());
                 Assert.True(button.Bounds.Height >= 42);
                 AssertCentered();
                 window.MouseMove(button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value);
@@ -3671,8 +3714,8 @@ public sealed partial class MainWindowSmokeTests
                     window.UpdateLayout();
                     Assert.Equal(VerticalAlignment.Center, button.VerticalContentAlignment);
                     Assert.Equal(button.Foreground, arrow.Foreground);
-                    var top = content.TranslatePoint(default, button)!.Value.Y;
-                    Assert.Equal((button.Bounds.Height - content.Bounds.Height) / 2, top, 1.0);
+                    var center = arrow.TranslatePoint(new Point(arrow.Bounds.Width / 2, arrow.Bounds.Height / 2), button)!.Value.Y;
+                    Assert.Equal(button.Bounds.Height / 2, center, 1.0);
                 }
             }
         }
@@ -3688,7 +3731,7 @@ public sealed partial class MainWindowSmokeTests
             window.Show();
             window.UpdateLayout();
             var artwork = new[] { "OnboardingAddAccountsSlide", "OnboardingOrganizeAccountsSlide", "OnboardingSecuritySlide", "OnboardingAppearanceBackdrop" }
-                .Select(name => Assert.IsType<Image>(window.FindControl<Image>(name))).ToArray();
+                .Select(name => Assert.IsAssignableFrom<Image>(window.FindControl<Image>(name))).ToArray();
             var light = artwork.Select(image => Assert.IsAssignableFrom<IImage>(image.Source)).ToArray();
             window.RequestedThemeVariant = ThemeVariant.Dark;
             window.UpdateLayout();

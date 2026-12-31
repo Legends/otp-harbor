@@ -192,8 +192,10 @@ public sealed partial class MainWindowSmokeTests
             window.FindControl<ContentControl>("AuthorizationSettingsHost")!.Content = authorization;
             window.FindControl<ContentControl>("SecurityBehaviorSettingsHost")!.Content = settings;
             await authorization.RefreshAsync();
-            foreach (var language in new[] { "en", "de", "fr", "es", "zh-Hans" })
-            foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+            var displayCases = from language in new[] { "en", "de", "fr", "es", "zh-Hans" }
+                               from theme in new[] { ThemeVariant.Light, ThemeVariant.Dark }
+                               select (language, theme);
+            foreach (var (language, theme) in displayCases)
             {
                 localization.ApplyCulture(language);
                 window.RequestedThemeVariant = theme;
@@ -230,6 +232,12 @@ public sealed partial class MainWindowSmokeTests
                 var inputs = editor.GetVisualDescendants().OfType<RevealableSecretInput>().ToArray();
                 Assert.Equal(3, inputs.Length);
                 Assert.True(inputs[0].GetVisualDescendants().OfType<TextBox>().Single().IsFocused);
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.SecurityNewMasterPassword), inputs[1].AccessibleName);
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.SecurityConfirmMasterPassword), inputs[2].AccessibleName);
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.NewPasswordPlaceholder), inputs[1].PlaceholderText);
+                Assert.Equal(localization.GetString(AvaloniaStringKeys.RepeatPasswordPlaceholder), inputs[2].PlaceholderText);
+                SecretInputLayoutAssertions.PlaceholderFits(inputs[1]);
+                SecretInputLayoutAssertions.PlaceholderFits(inputs[2]);
                 foreach (var input in inputs)
                 {
                     Assert.False(input.IsRevealed);
