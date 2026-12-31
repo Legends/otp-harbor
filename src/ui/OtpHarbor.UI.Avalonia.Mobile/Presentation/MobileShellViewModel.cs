@@ -174,6 +174,8 @@ public sealed partial class MobileShellViewModel :
     private bool _onboardingPreviewRequested;
     private int _onboardingSlideIndex;
     private bool _isBusy;
+    private MobileLanguageOption? _pendingLanguageSelection;
+    private MobileLanguageOption? _queuedLanguageSelection;
     private bool _hasLoadedAccounts;
     private bool _startupFailed;
     private string _notificationText = string.Empty;
@@ -1116,14 +1118,26 @@ public sealed partial class MobileShellViewModel :
     }
     public MobileLanguageOption SelectedLanguage
     {
-        get => Languages.First(option => string.Equals(
+        get => _queuedLanguageSelection ?? _pendingLanguageSelection ?? Languages.First(option => string.Equals(
             option.CultureName,
             _strings.Culture.Name,
             StringComparison.OrdinalIgnoreCase));
         set
         {
-            if (value is null) return;
-            _ = SelectLanguageAsync(value.CultureName);
+            if (value is null || value == SelectedLanguage) return;
+
+            // Let the picker close and render before refreshing the localized surface.
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_disposed) return;
+                if (IsBusy)
+                {
+                    OnPropertyChanged(nameof(SelectedLanguage));
+                    return;
+                }
+
+                _ = SelectLanguageAsync(value.CultureName);
+            }, DispatcherPriority.Background);
         }
     }
 
@@ -2071,6 +2085,8 @@ public sealed partial class MobileShellViewModel :
         Get(MobileStringKeys.ChangeMasterPasswordDescription);
     public string CurrentPasswordText => Get(MobileStringKeys.CurrentPassword);
     public string NewPasswordText => Get(MobileStringKeys.NewPassword);
+    public string NewPasswordPlaceholderText => Get(CommonStringKeys.NewPasswordPlaceholder);
+    public string RepeatPasswordPlaceholderText => Get(CommonStringKeys.RepeatPasswordPlaceholder);
     public string RevealPasswordText => Get(MobileStringKeys.RevealPassword);
     public string RevealPasswordHelpText => Get(MobileStringKeys.RevealPasswordHelp);
     public string CreateVaultText => Get(MobileStringKeys.CreateVault);
@@ -3375,23 +3391,47 @@ public sealed partial class MobileShellViewModel :
 
     public async Task SelectLanguageAsync(string cultureName)
     {
-        if ((!IsSettingsVisible && !IsOnboardingVisible) || IsBusy) return;
+        if (_disposed || (!IsSettingsVisible && !IsOnboardingVisible) || IsBusy) return;
 
         var selectedCulture = LocalizationCulture.Resolve(cultureName).Name;
-        if (_strings.Culture.Name == selectedCulture)
+        var selection = Languages.First(option => option.CultureName == selectedCulture);
+        if (_pendingLanguageSelection is not null)
         {
+            _queuedLanguageSelection = selection;
+            OnPropertyChanged(nameof(SelectedLanguage));
             return;
         }
 
+        for (MobileLanguageOption? next = selection; next is not null; next = _queuedLanguageSelection)
+        {
+            _queuedLanguageSelection = null;
+            if (next.CultureName == _strings.Culture.Name) continue;
+
+            _pendingLanguageSelection = next;
+            await SaveLanguageAsync(next.CultureName);
+            if (_disposed || IsBusy) break;
+        }
+
+        _queuedLanguageSelection = null;
+        _pendingLanguageSelection = null;
+        if (!_disposed) OnPropertyChanged(nameof(SelectedLanguage));
+    }
+
+    private async Task SaveLanguageAsync(string selectedCulture)
+    {
         var previousCulture = _settings.Current.CultureName;
         var applyImmediately = IsOnboardingVisible;
-        IsBusy = true;
+        var previousNotification = NotificationText;
         try
         {
             _settings.Current.CultureName = selectedCulture;
-            if (applyImmediately) ApplySelectedLanguage(selectedCulture);
+            if (applyImmediately)
+                ApplySelectedLanguage(selectedCulture);
+            else
+                OnPropertyChanged(nameof(SelectedLanguage));
 
             var saved = await _settings.SaveAsync();
+            if (_disposed) return;
             if (saved.IsFailed)
             {
                 ReportLanguageSaveFailure(previousCulture, applyImmediately);
@@ -3399,15 +3439,11 @@ public sealed partial class MobileShellViewModel :
             }
 
             if (!applyImmediately) ApplySelectedLanguage(selectedCulture);
-            ClearNotification();
+            if (NotificationText == previousNotification) ClearNotification();
         }
         catch (Exception)
         {
-            ReportLanguageSaveFailure(previousCulture, applyImmediately);
-        }
-        finally
-        {
-            IsBusy = false;
+            if (!_disposed) ReportLanguageSaveFailure(previousCulture, applyImmediately);
         }
     }
 
@@ -3423,7 +3459,6 @@ public sealed partial class MobileShellViewModel :
         if (keepSelection) return;
 
         _settings.Current.CultureName = previousCulture;
-        OnPropertyChanged(nameof(SelectedLanguage));
     }
 
     public async Task SelectMinimumLogLevelAsync(AppLogLevel level)
@@ -7407,6 +7442,8 @@ public sealed partial class MobileShellViewModel :
         nameof(ChangeMasterPasswordDescriptionText),
         nameof(CurrentPasswordText),
         nameof(NewPasswordText),
+        nameof(NewPasswordPlaceholderText),
+        nameof(RepeatPasswordPlaceholderText),
         nameof(RevealPasswordText),
         nameof(RevealPasswordHelpText),
         nameof(CreateVaultText),

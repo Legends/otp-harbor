@@ -3345,12 +3345,12 @@ Runs the native desktop application or installs and launches Android Debug on a 
 Requires PowerShell 7.0 or later.
 
 ```powershell
-./run.ps1 -Platform <string> [-Environment <string>] [-Configuration <string>] [-Device <string>] [-Force] [-Clean]
+./run.ps1 [-Platform <string>] [-Environment <string>] [-Configuration <string>] [-Device <string>] [-Force] [-Clean]
 ```
 
 | Parameter | Type | Required | Default | Values or notes |
 | --- | --- | --- | --- | --- |
-| `-Platform` | `string` | Yes | None declared | Allowed values `'Windows'`, `'Linux'`, `'macOS'`, `'Android'` |
+| `-Platform` | `string` | No | None declared | Allowed values `'Windows'`, `'Linux'`, `'macOS'`, `'Android'` |
 | `-Environment` | `string` | No | `'Native'` | Allowed values `'Native'`, `'Emulator'`, `'Phone'` |
 | `-Configuration` | `string` | No | `'Debug'` | Allowed values `'Debug'`, `'Release'` |
 | `-Device` | `string` | No | None declared | An exact authorized ADB transport for the requested target type. Required when multiple matching transports exist. |

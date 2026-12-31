@@ -27,6 +27,50 @@ namespace TOTP.Tests.Avalonia.Headless;
 public sealed class PasswordDialogWindowTests
 {
     [AvaloniaTheory]
+    [InlineData("en", true)]
+    [InlineData("fr", false)]
+    public async Task PasswordPrompt_KeepsCallerProvidedFieldLabels(string culture, bool pin)
+    {
+        var catalog = new AvaloniaStringCatalog();
+        var locale = CultureInfo.GetCultureInfo(culture);
+        string Text(string key) => catalog.Get(key, locale);
+        var title = Text(pin ? AvaloniaStringKeys.AppPinTitle : AvaloniaStringKeys.CreatePasswordHeading);
+        var label = Text(pin ? AvaloniaStringKeys.AppPinTitle : AvaloniaStringKeys.NewPassword);
+        var confirmation = Text(pin ? AvaloniaStringKeys.ConfirmAppPin : AvaloniaStringKeys.ConfirmPassword);
+        var placeholder = pin ? null : Text(AvaloniaStringKeys.RepeatPasswordPlaceholder);
+        var help = Text(pin ? AvaloniaStringKeys.AppPinHelp : AvaloniaStringKeys.InitialRestoreNewPasswordHelp);
+        var owner = new Window { Width = 360, Height = 400 };
+        var windows = new AvaloniaWindowCoordinator();
+        windows.RegisterMainWindow(owner);
+        var dialogs = new AvaloniaDialogService(windows, new AvaloniaActivityMonitor(Mock.Of<IActivityHeartbeat>()));
+        var request = new PasswordDialogRequest(title, help, Text(AvaloniaStringKeys.Enable), Text(AvaloniaStringKeys.Cancel),
+            help, help, RequireConfirmation: true, ConfirmationRequiredMessage: help,
+            MismatchMessage: Text(pin ? AvaloniaStringKeys.AppPinMismatch : AvaloniaStringKeys.PasswordMismatch),
+            InputLabel: label, ConfirmationLabel: confirmation, ConfirmationPlaceholder: placeholder);
+        PasswordDialogWindow? dialog = null;
+        try
+        {
+            owner.Show();
+            var showing = dialogs.PromptForPasswordAsync(request, TestContext.Current.CancellationToken);
+            dialog = Assert.IsType<PasswordDialogWindow>(windows.CurrentActivationTarget);
+            Dispatcher.UIThread.RunJobs();
+            dialog.UpdateLayout();
+            var fields = dialog.GetVisualDescendants().OfType<RevealableSecretInput>().ToArray();
+            Assert.Equal(new[] { label, confirmation }, fields.Select(input => input.AccessibleName));
+            Assert.Equal(new[] { label, placeholder ?? confirmation }, fields.Select(input => input.PlaceholderText));
+            Assert.All(fields, input => Assert.Equal(help, input.HelpText));
+            SecretInputLayoutAssertions.PlaceholderFits(fields[1]);
+            Assert.IsType<PasswordDialogViewModel>(dialog.DataContext).Cancel();
+            Assert.Null(await showing);
+        }
+        finally
+        {
+            if (dialog?.IsVisible == true) dialog.Close();
+            owner.Close();
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData(360, 400, false, true)]
     [InlineData(360, 400, true, true)]
     [InlineData(520, 540, false, true)]

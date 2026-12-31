@@ -690,7 +690,8 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
     [
         new(
             TOTP.Core.Models.AppSettings.DefaultInterfaceScalePercent,
-            Localize(AvaloniaStringKeys.SystemInterfaceScale)),
+            Localize(AvaloniaStringKeys.SystemInterfaceScale),
+            AvaloniaStringKeys.SystemInterfaceScale),
         .. Enumerable.Range(4, 9).Select(index =>
         {
             var percent = index * 25;
@@ -766,12 +767,18 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
             _ => AvaloniaStringKeys.DiagnosticValueUnavailable
         }))).ToArray();
 
-    private IReadOnlyList<ThemeOption> CreateThemeOptions() =>
-    [
-        new(AppThemePreference.System, Localize(AvaloniaStringKeys.ThemeFollowSystem)),
-        new(AppThemePreference.Dark, Localize(AvaloniaStringKeys.ThemeDark)),
-        new(AppThemePreference.Light, Localize(AvaloniaStringKeys.ThemeLight))
-    ];
+    private IReadOnlyList<ThemeOption> CreateThemeOptions()
+    {
+        ThemeOption Create(AppThemePreference preference, string resourceKey) =>
+            new(preference, Localize(resourceKey), resourceKey);
+
+        return
+        [
+            Create(AppThemePreference.System, AvaloniaStringKeys.ThemeFollowSystem),
+            Create(AppThemePreference.Dark, AvaloniaStringKeys.ThemeDark),
+            Create(AppThemePreference.Light, AvaloniaStringKeys.ThemeLight)
+        ];
+    }
 
     private void RestoreSelectedTheme()
     {
@@ -786,11 +793,11 @@ public sealed class SettingsPageViewModel : INotifyPropertyChanged, IDisposable
     private void OnPropertyChanged(string propertyName) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
-    public sealed record InterfaceScaleOption(int Percent, string Label);
+    public sealed record InterfaceScaleOption(int Percent, string Label, string? ResourceKey = null);
     public sealed record AutoLockOption(TimeSpan Timeout, string Label);
     public sealed record ClipboardLifetimeOption(int Seconds, string Label);
     public sealed record LogLevelOption(AppLogLevel Level, string Label);
-    public sealed record ThemeOption(AppThemePreference Preference, string Label)
+    public sealed record ThemeOption(AppThemePreference Preference, string Label, string ResourceKey)
     {
         public TOTP.Avalonia.Shared.Controls.SymbolIconKind Icon => Preference switch
         {

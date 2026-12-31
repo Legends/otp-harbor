@@ -59,6 +59,7 @@
         </Style>
         <Style Selector="TextBlock.import-result-metric-count">
             <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Grid.ColumnSpan" Value="3" />
             <Setter Property="FontSize" Value="19" />
             <Setter Property="TextAlignment" Value="Center" />
@@ -178,7 +179,7 @@
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="TextAlignment" Value="Right" />
-            <Setter Property="MaxWidth" Value="72" />
+            <Setter Property="TextWrapping" Value="NoWrap" />
         </Style>
         <Style Selector="icons|ImportResultPanel.desktop Border.import-result-metric icons|SymbolIcon.import-result-icon">
             <Setter Property="Foreground" Value="{DynamicResource ImportResultBlue}" />
@@ -238,7 +239,6 @@
             </Style>
             <Style Selector="icons|ImportResultPanel.desktop TextBlock.import-result-metric-count">
                 <Setter Property="Grid.RowSpan" Value="2" />
-                <Setter Property="MaxWidth" Value="48" />
             </Style>
             <Style Selector="icons|ImportResultPanel.desktop icons|SymbolIcon#ImportResultStatusIcon">
                 <Setter Property="IconSize" Value="18" />
@@ -307,8 +307,7 @@
                                             <TextBlock Text="{Binding Label}" Classes="import-result-metric-label" FontSize="12"
                                                        Foreground="{DynamicResource BrushTextSecondary}"
                                                        TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding Count}" Classes="import-result-metric-count" FontWeight="SemiBold"
-                                                       TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Count}" Classes="import-result-metric-count" FontWeight="SemiBold" />
                                         </Grid>
                                     </Grid>
                                 </Border>

@@ -386,6 +386,8 @@ public static class CommonStringKeys
     public const string MigrationSourceTwoFas = nameof(MigrationSourceTwoFas);
     public const string Miscellaneous = nameof(Miscellaneous);
     public const string NewPassword = nameof(NewPassword);
+    public const string NewPasswordPlaceholder = nameof(NewPasswordPlaceholder);
+    public const string RepeatPasswordPlaceholder = nameof(RepeatPasswordPlaceholder);
     public const string NoBrandIconPackInstalled = nameof(NoBrandIconPackInstalled);
     public const string NoBrandIconPackSelected = nameof(NoBrandIconPackSelected);
     public const string Ok = nameof(Ok);
@@ -852,6 +854,8 @@ public static class CommonStringKeys
         MigrationSourceTwoFas,
         Miscellaneous,
         NewPassword,
+        NewPasswordPlaceholder,
+        RepeatPasswordPlaceholder,
         NoBrandIconPackInstalled,
         NoBrandIconPackSelected,
         Ok,

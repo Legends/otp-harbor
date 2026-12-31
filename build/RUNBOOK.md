@@ -20,6 +20,8 @@ On a development host with the SDK pinned by [global.json](../global.json), run 
 | `package.ps1` | [Windows MSIX](../platforms/windows/RUNBOOK.md#packaging), [Linux DEB, tar.gz and Flatpak](../platforms/linux/RUNBOOK.md#packaging), and [Android APK](../platforms/android/RUNBOOK.md#packaging). |
 | `release.ps1` | [Local version preview](../RUNBOOK.md#release-preview) for the supported production channels. |
 
+Run `./run` in an interactive terminal to choose Windows, Linux, macOS or Android. For Android, choose `Emulator` or `Phone` when `-Environment` is omitted. Desktop launch uses the native session.
+
 Run the entry points from another directory using their absolute paths. For unattended execution, pass all required arguments to `pwsh -NoProfile -NonInteractive -File`. The commands fail with a nonzero exit status on errors. `build`, `run` and `test` default to Debug. `-Force` and `-Clean` bypass verified build reuse. Native compilation on a cache miss is non-incremental to repair missing or changed output. Android `run -Clean` builds a universal Debug APK. Requested tests and launches run on every invocation.
 
 For Android, use the [platform runbook](../platforms/android/RUNBOOK.md). Use the [build tooling guide](README.md#common-commands) for specialized workflows such as WSL and remote targets. Package and release procedures begin in the [operations index](../RUNBOOK.md).

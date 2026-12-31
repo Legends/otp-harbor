@@ -28,15 +28,17 @@ public sealed class ImportResultWindowTests
     [InlineData(380, 540, "fr", 342, 2)]
     [InlineData(380, 540, "fr", 341.6, 2, 1.25)]
     [InlineData(380, 490, "en", 342, 2, 2.5)]
+    [InlineData(360, 540, "en", 324, 2, 1, 10000)]
     [InlineData(480, 540, "es", 432, 3)]
     [InlineData(600, 540, "de", 540, 3)]
     [InlineData(900, 760, "en", 568, 3)]
     public async Task InitialRestoreResult_FitsInsideMainWindow(
-        int width, int height, string locale, double expectedWidth, int expectedColumns, double scale = 1)
+        int width, int height, string locale, double expectedWidth, int expectedColumns, double scale = 1,
+        int addedCount = 1200)
     {
         var culture = CultureInfo.GetCultureInfo(locale);
         var catalog = new LocalizationCatalog();
-        var result = new ImportResultPresentation(new ImportResultSummary(42, 0, 0, 0, 1, 0),
+        var result = new ImportResultPresentation(new ImportResultSummary(addedCount, 0, 0, 0, 1, 0),
             key => catalog.Get(key, culture), culture);
         var owner = new Window { Width = width, Height = height, Position = new PixelPoint(40, 60) };
         var windows = new AvaloniaWindowCoordinator();
@@ -62,6 +64,10 @@ public sealed class ImportResultWindowTests
             var summary = Assert.Single(dialog.GetVisualDescendants().OfType<UniformGrid>());
             Assert.Equal(expectedColumns, summary.Columns);
             Assert.Equal(6, summary.Children.Count);
+            var added = Assert.Single(summary.Children[0].GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Classes.Contains("import-result-metric-count"));
+            Assert.Equal(addedCount.ToString("N0", culture), added.Text);
+            Assert.Single(added.TextLayout.TextLines);
             var close = dialog.FindControl<ImportResultPanel>("ResultPanel")!.FindControl<Button>("ImportResultCloseButton")!;
             AssertContentFits(dialog, summary, close);
             Assert.True(close.Bounds.Height >= 48);
@@ -92,9 +98,10 @@ public sealed class ImportResultWindowTests
     [InlineData(900, 760, "de", false, false, true)]
     [InlineData(360, 190, "de", true)]
     [InlineData(900, 190, "de", true)]
+    [InlineData(360, 320, "en", false, false, false, 4, null, true)]
     public async Task DesktopImportResult_ShowsFullSummaryAndCloseWithoutScrolling(
         int width, int height, string locale, bool dark, bool qrBatch = false, bool success = false,
-        double scale = 1, int? availableWidth = null)
+        double scale = 1, int? availableWidth = null, bool logicalDesktopCoordinates = false)
     {
         var culture = CultureInfo.GetCultureInfo(locale);
         var catalog = new LocalizationCatalog();
@@ -114,6 +121,9 @@ public sealed class ImportResultWindowTests
         var windows = new AvaloniaWindowCoordinator();
         windows.RegisterMainWindow(owner);
         var dialogs = new AvaloniaDialogService(windows, new AvaloniaActivityMonitor(Mock.Of<IActivityHeartbeat>()));
+        var options = HeadlessTestApplication.PlatformOptions;
+        var previousDesktopCoordinates = options.UseLogicalDesktopCoordinates;
+        options.UseLogicalDesktopCoordinates = logicalDesktopCoordinates;
         ImportResultWindow? dialog = null;
         try
         {
@@ -203,6 +213,7 @@ public sealed class ImportResultWindowTests
         {
             if (dialog?.IsVisible == true) dialog.Close();
             owner.Close();
+            options.UseLogicalDesktopCoordinates = previousDesktopCoordinates;
         }
     }
 
