@@ -4,7 +4,6 @@ using System.Net.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
-using System.Text.Json;
 
 namespace OtpHarbor.SyncPoc;
 
@@ -53,10 +52,7 @@ public sealed class PinnedSyncClient : IDisposable
         if (response.StatusCode != HttpStatusCode.OK) return null;
 
         var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-        var receipt = JsonSerializer.Deserialize(bytes, SyncJson.Default.PairingReceipt);
-        return receipt is not null && PairingOffer.IsCredential(receipt.SessionToken)
-            && receipt.ConfirmationCode is { Length: 6 } && receipt.ConfirmationCode.All(Uri.IsHexDigit)
-            ? receipt : null;
+        return PairingReceipt.Parse(bytes);
     }
 
     public async Task<bool> ExchangeAsync(PairingReceipt receipt, CancellationToken cancellationToken = default)

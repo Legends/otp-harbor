@@ -81,6 +81,21 @@ public sealed class PairingReceipt
 {
     public required string SessionToken { get; init; }
     public required string ConfirmationCode { get; init; }
+
+    public static PairingReceipt? Parse(ReadOnlySpan<byte> response)
+    {
+        try
+        {
+            var receipt = JsonSerializer.Deserialize(response, SyncJson.Default.PairingReceipt);
+            return receipt is not null && PairingOffer.IsCredential(receipt.SessionToken)
+                && receipt.ConfirmationCode is { Length: 6 } && receipt.ConfirmationCode.All(Uri.IsHexDigit)
+                ? receipt : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, AllowDuplicateProperties = false,

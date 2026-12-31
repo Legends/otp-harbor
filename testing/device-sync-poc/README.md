@@ -64,10 +64,38 @@ Use [Kestrel's HTTPS endpoint configuration](https://learn.microsoft.com/en-us/a
 and [Android's local network permission rules](https://developer.android.com/about/versions/17/behavior-changes-17)
 when extending the platform support.
 
+## Synthetic merge regression tests
+
+The test suite compares two in-memory snapshots by record ID. Each record
+has a desktop and an Android revision counter. A missing record contributes
+no history. A deletion keeps its ID and both counters so a stale copy cannot
+restore the old value. The HTTPS sample still exchanges only two fixed strings.
+
+| Desktop change | Android unchanged | Android edit | Android delete |
+| --- | --- | --- | --- |
+| Unchanged | Keep the record | Apply Android edit | Keep Android deletion |
+| Edit | Apply desktop edit | Join matching edits or request review | Request review |
+| Delete | Keep desktop deletion | Request review | Join deletion revisions |
+
+For new IDs, independent additions coexist. The same ID with different
+content requires review. When one version includes all changes in the other,
+the newer version wins. Concurrent conflicting versions stay intact until
+the user chooses one. A resolution advances the chosen device's counter
+after joining the two histories. Replaying either original then preserves
+that choice. Duplicate IDs and different values at the same revision fail
+the comparison.
+
+The tests cover all nine existing-record combinations, independent additions,
+deletion before first sync, stale snapshots, conflicting resolutions, retries,
+and 225 ordered pairs of small revision vectors. Group membership and favorites
+are account fields in the synthetic model. Group lifecycle, durable deletion
+acknowledgements, and restoration of a whole vault require a persistence design.
+
 ## Verification
 
-- The 12 protocol and transport cases passed on Windows and Ubuntu 24.04.
-  The expiry tests check that the listener closes even without a desktop window.
+- The 110 cases passed on Windows and Ubuntu 24.04. The network tests include
+  invalid offers and receipts, failed certificate checks, cancellation, retries,
+  malformed requests, and listener shutdown without a desktop window.
 - The published Windows sample and signed Android Debug sample completed the
   exchange on an API 35 emulator. The Android file picker decoded a temporary
   image of the desktop's rendered QR. The code matched on both surfaces, an
@@ -75,9 +103,9 @@ when extending the platform support.
 - The regular Android app built with locked dependencies after the shared
   scanner was adapted. The sample uses the scanner's default screen capture
   protection. The regular app continues to supply its existing capture policy.
-- The maintainer reported a successful physical Android transfer over Wi-Fi
-  with the camera on the original prototype. Production distribution packages
-  remain native acceptance cases.
+- The maintainer confirmed the physical Android transfer over Wi-Fi on
+  `655cc7bd`. The desktop closed the listener at session expiry and retained
+  the transfer result. Production distribution packages remain native acceptance cases.
 
 ## Gate before real vault data
 
