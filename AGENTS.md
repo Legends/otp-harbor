@@ -13,6 +13,14 @@ The owner authorizes AI assistance for local development, testing, and packaging
 - Add deterministic tests for changed behavior, security fixes, failure paths, and relevant boundaries. Regression tests should fail for the defect they guard. Preserve meaningful assertions, required tests, and validation gates. Test shared rules consistently across desktop and Android.
 - Exercise independent engineering judgment. Explain material security, architecture, performance, or platform trade-offs before choosing a different approach. Use established tools and keep the user informed of consequential assumptions.
 
+## Dependency-first engineering
+
+Before designing or implementing substantial functionality anywhere in the repository, follow the [dependency-first-engineering skill](.agents/skills/dependency-first-engineering/SKILL.md). This applies even when the request proposes a custom solution.
+
+Compare existing repository code, framework capabilities, native APIs, established protocols, and mature libraries. Present an evidence-based build-versus-adopt recommendation before implementation. Document the specific gap that justifies custom work. Weigh integration, security, licensing, platform support, and long-term maintenance against the cost of adding a dependency.
+
+Disclose missing research or platform evidence. Obtain approval before introducing a high-impact dependency or a material architectural change. Routine fixes, minor UI changes, and straightforward business logic need no formal assessment. Existing security, dependency review, and validation requirements still apply.
+
 ## Architecture, localization, and UI
 
 - Follow the [repository layout](docs/architecture/REPOSITORY_LAYOUT.md) and [project boundaries](docs/DEVELOPMENT.md#solutions-and-project-boundaries). Core owns domain contracts and rules, DAL owns persistence, and Infrastructure orchestrates concrete services. Keep business logic and authorization policy out of code-behind, platform adapters, and persistence mapping.
