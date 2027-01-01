@@ -633,6 +633,15 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
   <data name="SyncConnecting" xml:space="preserve">
     <value>Verificando el otro dispositivo…</value>
   </data>
+  <data name="SyncProgressName" xml:space="preserve">
+    <value>Progreso de sincronización</value>
+  </data>
+  <data name="SyncExchanging" xml:space="preserve">
+    <value>Intercambiando cuentas…</value>
+  </data>
+  <data name="SyncFinishing" xml:space="preserve">
+    <value>Finalizando la sincronización…</value>
+  </data>
   <data name="SyncReview" xml:space="preserve">
     <value>Elige una versión para cada conflicto. Elige las mismas opciones en ambos dispositivos.</value>
   </data>

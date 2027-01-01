@@ -55,7 +55,7 @@ public sealed class DeviceSyncService(
         return snapshot.Value.History is { Revoked: false } ? SyncStatus.Paired : SyncStatus.Unpaired;
     }
 
-    public async Task<IReadOnlyList<string>> GetDesktopAddressesAsync()
+    private async Task<IReadOnlyList<string>> GetDesktopAddressesAsync()
     {
         if (!IsDesktop) return [];
         try
@@ -204,10 +204,7 @@ public sealed class DeviceSyncService(
         if (!IsDesktop && enrolling && scanned is null) return SyncStatus.InvalidData;
         var pairId = history?.PairId ?? scanned?.PairId ?? Guid.NewGuid();
         if (enrolling && snapshot.History?.PairId == pairId) return SyncStatus.Unauthorized;
-        if (passive && IsDesktop) address = (await GetDesktopAddressesAsync()).FirstOrDefault();
-        if (IsDesktop && (!IPAddress.TryParse(address, out var selected) || !SyncDiscovery.IsLocalAddress(selected)))
-            return SyncStatus.InvalidAddress;
-
+        if (!enrolling && !passive) interaction.ReportProgress(SyncProgress.WaitingForPeer);
         var created = false;
         try
         {
@@ -215,44 +212,61 @@ public sealed class DeviceSyncService(
             SyncOffer? invitation = scanned;
             if (IsDesktop)
             {
+                if (address is not null && (!IPAddress.TryParse(address, out var selected) || !SyncDiscovery.IsLocalAddress(selected)))
+                    return SyncStatus.InvalidAddress;
+                var candidates = address is null
+                    ? (await GetDesktopAddressesAsync()).Take(SyncDiscovery.MaximumEndpoints).Select(IPAddress.Parse)
+                    : [IPAddress.Parse(address)];
                 trace.MoveTo(DeviceSyncStage.DesktopListener);
                 using var key = await ((IDesktopSyncIdentity)identity).OpenAsync(pairId, enrolling, ct);
                 created = enrolling;
                 ct.ThrowIfCancellationRequested();
+                using var listeners = new SyncListeners();
+                listeners.Start(candidates, logger, ct);
+                var addresses = listeners.Addresses;
+                if (addresses.Count == 0) return SyncStatus.InvalidAddress;
+
                 using var certificate = SyncCertificate.Create(key);
-                using var listener = new TcpListener(IPAddress.Parse(address!), 0);
-                listener.Start(1);
-                var endpoint = (IPEndPoint)listener.LocalEndpoint;
+                var endpoints = addresses.Select(value => new IPEndPoint(value, listeners.Port).ToString()).ToArray();
                 var localPin = SyncCertificate.Pin(certificate);
                 if (enrolling)
-                    invitation = new SyncOffer(SyncOffer.CurrentVersion, pairId, endpoint.ToString(), localPin,
-                        RandomNumberGenerator.GetHexString(64));
+                    invitation = new SyncOffer(endpoints.Length == 1 ? SyncOffer.CurrentVersion : SyncOffer.MultipleEndpointsVersion,
+                        pairId, endpoints[0], localPin, RandomNumberGenerator.GetHexString(64),
+                        endpoints.Length == 1 ? null : endpoints[1..]);
 
                 if (!passive)
-                    interaction.ShowStatus(SyncStatus.Waiting, invitation is null ? endpoint.ToString() :
+                    interaction.ShowStatus(SyncStatus.Waiting, invitation is null ? string.Join(Environment.NewLine, endpoints) :
                         JsonSerializer.Serialize(invitation, SyncJson.Default.SyncOffer));
                 trace.MoveTo(DeviceSyncStage.WaitingForPeer);
-                await using var advertisement = enrolling ? null : await AdvertiseAsync(endpoint, localPin, !passive, ct);
-                using var accepted = await listener.AcceptTcpClientAsync(ct);
-                listener.Stop();
+                await using var advertisement = enrolling ? null : await AdvertiseAsync(addresses, listeners.Port, localPin, !passive, ct);
+                using var accepted = await listeners.AcceptAsync(ct);
+                listeners.Dispose();
                 if (passive) lifetime.CancelAfter(TimeSpan.FromMinutes(5));
                 return await ExchangeAsync(accepted, certificate, pin, invitation, snapshot, interaction, ct, trace, passive);
             }
 
-            if (scanned is null && string.IsNullOrWhiteSpace(address))
+            IEnumerable<string> targets;
+            if (scanned is not null)
+                targets = scanned.Endpoints();
+            else if (!string.IsNullOrWhiteSpace(address))
+                targets = [address];
+            else
             {
                 trace.MoveTo(DeviceSyncStage.Discovery);
                 if (!passive) interaction.ShowStatus(SyncStatus.Searching);
-                address = await discovery.FindAsync(pin!, passive, ct);
-                if (address is null) return SyncStatus.DiscoveryFailed;
+                var discovered = await discovery.FindAsync(pin!, passive, ct);
+                if (discovered.Count == 0) return SyncStatus.DiscoveryFailed;
+                targets = discovered;
                 if (passive) lifetime.CancelAfter(TimeSpan.FromMinutes(5));
             }
 
             trace.MoveTo(DeviceSyncStage.Connecting);
-            if (!SyncDiscovery.TryEndpoint(scanned?.Endpoint ?? address, out var target))
-                return SyncStatus.InvalidAddress;
+            var endpointsToTry = targets.Take(SyncDiscovery.MaximumEndpoints)
+                .Select(value => SyncDiscovery.TryEndpoint(value, out var endpoint) ? endpoint : null)
+                .OfType<IPEndPoint>().Distinct().ToArray();
+            if (endpointsToTry.Length == 0) return SyncStatus.InvalidAddress;
             if (!passive) interaction.ShowStatus(SyncStatus.Connecting);
-            await using var stream = await ((IAndroidSyncIdentity)identity).ConnectAsync(pairId, enrolling, target!, pin!, ct);
+            await using var stream = await ConnectToPeerAsync(pairId, enrolling, endpointsToTry, pin!, ct);
             created = enrolling;
             return await ExchangeAuthenticatedAsync(stream, pin!, invitation, snapshot, interaction, ct, trace, passive);
         }
@@ -269,11 +283,36 @@ public sealed class DeviceSyncService(
         }
     }
 
-    private async Task<IAsyncDisposable?> AdvertiseAsync(IPEndPoint endpoint, string pin, bool requested, CancellationToken token)
+    private async Task<Stream> ConnectToPeerAsync(Guid pairId, bool enrolling, IReadOnlyList<IPEndPoint> endpoints,
+        string pin, CancellationToken token)
+    {
+        var connector = (IAndroidSyncIdentity)identity;
+        // Keep Keystore enrollment and cleanup serial. Each later address uses the same identity check.
+        foreach (var endpoint in endpoints.Take(endpoints.Count - 1))
+        {
+            token.ThrowIfCancellationRequested();
+            using var attempt = CancellationTokenSource.CreateLinkedTokenSource(token);
+            attempt.CancelAfter(TimeSpan.FromSeconds(3));
+            try
+            {
+                return await connector.ConnectAsync(pairId, enrolling, endpoint, pin, attempt.Token);
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested &&
+                (ex is IOException or SocketException or AuthenticationException ||
+                 ex is OperationCanceledException && attempt.IsCancellationRequested))
+            {
+                logger.LogInformation("Trying the next local sync address. failure_type={FailureType}", ex.GetType().Name);
+            }
+        }
+        return await connector.ConnectAsync(pairId, enrolling, endpoints[^1], pin, token);
+    }
+
+    private async Task<IAsyncDisposable?> AdvertiseAsync(IReadOnlyList<IPAddress> addresses, int port, string pin,
+        bool requested, CancellationToken token)
     {
         try
         {
-            return await discovery.AdvertiseAsync(endpoint.Address, endpoint.Port, pin, requested, token);
+            return await discovery.AdvertiseAsync(addresses, port, pin, requested, token);
         }
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
@@ -368,6 +407,7 @@ public sealed class DeviceSyncService(
 
         trace.MoveTo(DeviceSyncStage.AccountExchange);
         token.ThrowIfCancellationRequested();
+        interaction.ReportProgress(SyncProgress.ExchangingAccounts);
         var local = SyncBatch.From(snapshot);
         if (IsDesktop) await wire.SendAsync(local, SyncJson.Default.SyncBatch);
         var remoteBatch = await wire.ReadAsync(SyncJson.Default.SyncBatch);
@@ -385,6 +425,7 @@ public sealed class DeviceSyncService(
         {
             trace.MoveTo(DeviceSyncStage.ReviewApproval);
             interaction.ShowStatus(SyncStatus.Reviewing);
+            interaction.ReportProgress(SyncProgress.ReviewingChanges);
             var reviewed = await interaction.ReviewAsync(plan.Review, token);
             if (!await ConfirmBothAsync(wire, reviewed is not null, interaction)) return SyncStatus.Cancelled;
             choices = new Dictionary<SyncKey, SyncSide>(reviewed!);
@@ -429,13 +470,19 @@ public sealed class DeviceSyncService(
 
         try
         {
+            var paired = expected.History is { Revoked: false };
+            if (paired) interaction.ReportProgress(SyncProgress.Finishing);
             if (write) trace.MoveTo(DeviceSyncStage.VaultCommit);
             var result = write ? await CommitAsync(expected, accounts, history, token) : SyncStatus.Complete;
-            if (result == SyncStatus.Complete) trace.MoveTo(DeviceSyncStage.Acknowledgement);
+            if (result == SyncStatus.Complete)
+            {
+                trace.MoveTo(DeviceSyncStage.Acknowledgement);
+                if (paired) interaction.ReportProgress(SyncProgress.AwaitingConfirmation);
+            }
             await wire.SendAsync(new SyncApproval(result == SyncStatus.Complete), SyncJson.Default.SyncApproval);
             if (result != SyncStatus.Complete) return result;
             if (!(await wire.ReadAsync(SyncJson.Default.SyncApproval)).Accepted) return SyncStatus.Interrupted;
-            if (expected.History is null or { Revoked: true }) return SyncStatus.Paired;
+            if (!paired) return SyncStatus.Paired;
             return write ? SyncStatus.Complete : SyncStatus.NoChanges;
         }
         catch (Exception ex) when (ex is IOException or OperationCanceledException or JsonException or InvalidDataException)

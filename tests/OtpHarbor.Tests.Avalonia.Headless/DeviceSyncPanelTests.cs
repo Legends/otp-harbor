@@ -140,20 +140,20 @@ public sealed class DeviceSyncPanelTests
         var service = new Mock<IDeviceSync>();
         service.SetupGet(value => value.IsDesktop).Returns(true);
         service.Setup(value => value.GetStatusAsync()).ReturnsAsync(SyncStatus.Paired);
-        const string preferredAddress = "192.168.1.1";
-        const string alternateAddress = "172.20.0.1";
-        service.Setup(value => value.GetDesktopAddressesAsync()).ReturnsAsync([preferredAddress, alternateAddress]);
         var sync = new SyncPanelViewModel(service.Object, localization.GetString, new QrCodeService());
         var token = TestContext.Current.CancellationToken;
         var account = new Account(Guid.NewGuid(), "Example", "AAAA", "test@example.invalid");
         var second = new Account(Guid.NewGuid(), "Test", "BBBB", "mobile@example.invalid");
         var reviewed = new TaskCompletionSource<IReadOnlyDictionary<SyncKey, SyncSide>?>();
-        service.Setup(value => value.RunAsync(preferredAddress, null, sync, It.IsAny<CancellationToken>()))
+        service.Setup(value => value.RunAsync(null, null, sync, It.IsAny<CancellationToken>()))
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken ct) =>
             {
+                interaction.ReportProgress(SyncProgress.WaitingForPeer);
                 interaction.ShowStatus(SyncStatus.Waiting, "192.168.1.1:1234");
                 Capture("waiting");
+                interaction.ReportProgress(SyncProgress.ExchangingAccounts);
                 interaction.ShowStatus(SyncStatus.Reviewing);
+                interaction.ReportProgress(SyncProgress.ReviewingChanges);
                 var choices = await interaction.ReviewAsync(
                     new([new(SyncSide.Desktop, SyncChangeKind.Added, "Example", false)],
                         [new(new(account.ID), account, null), new(new(second.ID), second, second.WithFavorite(true))]), ct);
@@ -170,24 +170,20 @@ public sealed class DeviceSyncPanelTests
             panel.DataContext = sync;
             await sync.ActivateAsync();
             Capture("idle");
-            Assert.Equal(preferredAddress, sync.Address);
-            var addressOptions = panel.FindControl<Expander>("SyncAddressOptions")!;
-            Assert.True(addressOptions.IsVisible);
-            Assert.False(addressOptions.IsExpanded);
-            addressOptions.IsExpanded = true;
-            Capture("address-options");
-            var picker = Assert.Single(addressOptions.GetVisualDescendants().OfType<ComboBox>());
-            Assert.Equal(preferredAddress, picker.SelectedItem);
-            picker.SelectedItem = alternateAddress;
-            Assert.Equal(alternateAddress, sync.Address);
-            picker.SelectedItem = preferredAddress;
-            addressOptions.IsExpanded = false;
+            Assert.Empty(panel.GetVisualDescendants().OfType<ComboBox>());
+            Assert.Null(sync.Address);
             var start = panel.GetVisualDescendants().OfType<Button>().Single(button =>
                 button.IsVisible && button.Content is TextBlock text && text.Text == sync.StartText);
             Assert.NotNull(start.Command);
             start.Command.Execute(null);
             Assert.True(sync.HasReview);
             Capture("review");
+            var progress = panel.FindControl<ProgressBar>("SyncProgressBar")!;
+            var percentage = panel.FindControl<TextBlock>("SyncProgressPercentage")!;
+            Assert.True(progress.IsEffectivelyVisible);
+            Assert.False(progress.IsIndeterminate);
+            Assert.Equal(50d, progress.Value);
+            Assert.Equal(sync.ProgressText, percentage.Text);
             Assert.False(sync.CanApply);
             Assert.Equal(4, panel.GetVisualDescendants().OfType<RadioButton>().Count());
             Assert.DoesNotContain(panel.GetVisualDescendants().OfType<TextBlock>(), block => block.Text == account.Secret);
@@ -200,7 +196,11 @@ public sealed class DeviceSyncPanelTests
             Assert.Equal(SyncSide.Desktop, choices![new(account.ID)]);
             Assert.Equal(SyncSide.Android, choices[new(second.ID)]);
             Assert.Empty(sync.Conflicts);
+            Assert.Equal(100, sync.ProgressPercentage);
+            Assert.True(sync.HasProgress);
+            Capture("completed");
             sync.Stop();
+            Assert.False(sync.HasProgress);
             Assert.Null(sync.Endpoint);
             Assert.Null(sync.Code);
             Assert.Null(sync.QrImage);

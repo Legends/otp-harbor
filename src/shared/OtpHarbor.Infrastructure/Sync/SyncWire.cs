@@ -8,9 +8,13 @@ using TOTP.Core.Models;
 
 namespace TOTP.Infrastructure.Sync;
 
-internal sealed record SyncOffer(int Version, Guid PairId, string Endpoint, string Pin, string Token)
+internal sealed record SyncOffer(int Version, Guid PairId, string Endpoint, string Pin, string Token,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string[]? AlternateEndpoints = null)
 {
     public const int CurrentVersion = 1;
+    public const int MultipleEndpointsVersion = 2;
+
+    public IEnumerable<string> Endpoints() => AlternateEndpoints is null ? [Endpoint] : [Endpoint, .. AlternateEndpoints];
 
     public static SyncOffer? Parse(string? payload)
     {
@@ -18,10 +22,14 @@ internal sealed record SyncOffer(int Version, Guid PairId, string Endpoint, stri
         try
         {
             var offer = JsonSerializer.Deserialize(payload, SyncJson.Default.SyncOffer);
-            return offer is { Version: CurrentVersion, Pin.Length: 64, Token.Length: 64 }
-                && offer.PairId != Guid.Empty && offer.Pin.All(char.IsAsciiHexDigit)
-                && offer.Token.All(char.IsAsciiHexDigit) && SyncDiscovery.TryEndpoint(offer.Endpoint, out _)
-                ? offer : null;
+            if (offer is not { Pin.Length: 64, Token.Length: 64 } || offer.PairId == Guid.Empty ||
+                !offer.Pin.All(char.IsAsciiHexDigit) || !offer.Token.All(char.IsAsciiHexDigit)) return null;
+            if (offer is not ({ Version: CurrentVersion, AlternateEndpoints: null } or
+                { Version: MultipleEndpointsVersion, AlternateEndpoints.Length: > 0 and < SyncDiscovery.MaximumEndpoints }))
+                return null;
+            var endpoints = offer.Endpoints().ToArray();
+            return endpoints.Distinct(StringComparer.Ordinal).Count() == endpoints.Length &&
+                endpoints.All(endpoint => SyncDiscovery.TryEndpoint(endpoint, out _)) ? offer : null;
         }
         catch (JsonException)
         {

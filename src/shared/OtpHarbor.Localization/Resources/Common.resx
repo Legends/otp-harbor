@@ -633,6 +633,15 @@ Keep an additional recovery copy in a separate safe location, and check that you
   <data name="SyncConnecting" xml:space="preserve">
     <value>Verifying the other device…</value>
   </data>
+  <data name="SyncProgressName" xml:space="preserve">
+    <value>Sync progress</value>
+  </data>
+  <data name="SyncExchanging" xml:space="preserve">
+    <value>Exchanging accounts…</value>
+  </data>
+  <data name="SyncFinishing" xml:space="preserve">
+    <value>Finishing sync…</value>
+  </data>
   <data name="SyncReview" xml:space="preserve">
     <value>Choose a version for each conflict. Make the same choices on both devices.</value>
   </data>

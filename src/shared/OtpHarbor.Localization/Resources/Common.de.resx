@@ -633,6 +633,15 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
   <data name="SyncConnecting" xml:space="preserve">
     <value>Gerät wird überprüft…</value>
   </data>
+  <data name="SyncProgressName" xml:space="preserve">
+    <value>Synchronisierungsfortschritt</value>
+  </data>
+  <data name="SyncExchanging" xml:space="preserve">
+    <value>Konten werden ausgetauscht…</value>
+  </data>
+  <data name="SyncFinishing" xml:space="preserve">
+    <value>Synchronisierung wird abgeschlossen…</value>
+  </data>
   <data name="SyncReview" xml:space="preserve">
     <value>Wählen Sie für jeden Konflikt eine Version. Treffen Sie auf beiden Geräten dieselbe Auswahl.</value>
   </data>

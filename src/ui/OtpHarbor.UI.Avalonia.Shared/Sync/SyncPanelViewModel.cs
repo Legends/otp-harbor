@@ -26,6 +26,7 @@ public sealed class SyncPanelViewModel(
     private bool _suspended;
     private bool _paired;
     private string? _feedback;
+    private SyncProgress? _progress;
     private bool _forgetting;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -47,8 +48,7 @@ public sealed class SyncPanelViewModel(
     public string StartText => localize(service.IsDesktop
         ? _paired ? K.SyncPocStartSync : K.SyncPocStartPairing
         : _paired ? K.SyncPocSyncNow : K.SyncPocScan);
-    public string AddressText => localize(service.IsDesktop ? K.SyncChooseAddress : K.SyncPocManualAddress);
-    public string AddressOptionsText => localize(K.AdvancedOptions);
+    public string AddressText => localize(K.SyncPocManualAddress);
     public string StopText => localize(K.SyncPocStop);
     public string ForgetText => localize(K.SyncPocForget);
     public string ForgetConfirmText => localize(K.SyncForgetConfirm);
@@ -70,13 +70,17 @@ public sealed class SyncPanelViewModel(
         }), (change.IsGroup ? localize(K.SyncGroup) + " · " : "") + ImportReviewViewModel.Safe(change.Label))).ToArray();
     public string Summary => string.Format(CultureInfo.CurrentCulture, localize(K.SyncChangeCount), Changes.Count, Conflicts.Count);
     public string? Feedback => _feedback is null ? null : localize(_feedback);
+    public bool HasProgress => _progress.HasValue;
+    private bool HasActiveProgress => _progress is not null and not SyncProgress.Complete;
+    public int ProgressPercentage => (int)(_progress ?? SyncProgress.WaitingForPeer);
+    public string ProgressText => (ProgressPercentage / 100d).ToString("P0", CultureInfo.CurrentCulture);
+    public string ProgressName => localize(K.SyncProgressName);
     public bool IsBusy => _operation is not null || _incomingReview;
-    public bool IsIdle => _ready && !IsBusy && !_forgetting;
-    public bool ShowAddressOptions => IsIdle && service.IsDesktop && Addresses.Count > 1;
+    public bool IsIdle => _ready && !IsBusy && !HasActiveProgress && !_forgetting;
     public bool ShowManual => IsIdle && !service.IsDesktop && _paired;
     public bool CanForget => !IsBusy && !_forgetting && (IsIdle && _paired || _suspended);
     public bool IsForgetting => _forgetting;
-    public bool CanStart => IsIdle && (!service.IsDesktop || !string.IsNullOrEmpty(Address));
+    public bool CanStart => IsIdle;
     public bool HasCode => _approval is not null;
     public bool NeedsPassword => _password is not null;
     public string PasswordText => localize(K.SyncPassword);
@@ -89,37 +93,24 @@ public sealed class SyncPanelViewModel(
     public Bitmap? QrImage { get; private set; }
     public string? Code { get; private set; }
     public string? Endpoint { get; private set; }
-    public IReadOnlyList<string> Addresses { get; private set; } = [];
-    private string? _address;
-    public string? Address
-    {
-        get => _address;
-        set
-        {
-            if (_address == value) return;
-            _address = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanStart)));
-        }
-    }
+    public string? Address { get; set; }
     public IReadOnlyList<SyncConflictRow> Conflicts { get; private set; } = [];
 
     public async Task ActivateAsync()
     {
         if (IsBusy) return;
         _ready = false;
-        _feedback = null;
+        if (!HasActiveProgress)
+        {
+            _feedback = null;
+            _progress = null;
+        }
         Refresh();
         var status = await service.GetStatusAsync();
         _ready = status is SyncStatus.Paired or SyncStatus.Unpaired;
         _suspended = status is SyncStatus.ReviewRequired or SyncStatus.HistoryFull or SyncStatus.CleanupPending;
         _paired = status == SyncStatus.Paired || _suspended;
         if (!_ready) _feedback = StatusKey(status);
-        if (service.IsDesktop && (_ready || _suspended))
-        {
-            Addresses = await service.GetDesktopAddressesAsync();
-            Address = Addresses.FirstOrDefault();
-            if (Address is null && _ready) _feedback = K.SyncNoNetwork;
-        }
         Refresh();
     }
 
@@ -129,6 +120,7 @@ public sealed class SyncPanelViewModel(
         using var operation = new CancellationTokenSource();
         _operation = operation;
         _feedback = null;
+        _progress = null;
         Refresh();
         try
         {
@@ -144,7 +136,7 @@ public sealed class SyncPanelViewModel(
                     return;
                 }
             }
-            var result = await service.RunAsync(Address?.Trim(), offer, this, operation.Token);
+            var result = await service.RunAsync(service.IsDesktop ? null : Address?.Trim(), offer, this, operation.Token);
             if (result == SyncStatus.Paired) _paired = true;
             if (!service.IsDesktop && result is SyncStatus.Complete or SyncStatus.NoChanges) Address = null;
             if (result is SyncStatus.ConnectionFailed or SyncStatus.StorageFailed or SyncStatus.Stale
@@ -156,6 +148,7 @@ public sealed class SyncPanelViewModel(
                 _paired = current == SyncStatus.Paired || _suspended;
             }
             _feedback = result == SyncStatus.Paired ? null : StatusKey(result);
+            _progress = result is SyncStatus.Complete or SyncStatus.NoChanges ? SyncProgress.Complete : null;
             if (_paired && result is SyncStatus.Complete or SyncStatus.ConnectionFailed or SyncStatus.Stale or SyncStatus.Interrupted)
                 AccountsChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -167,6 +160,7 @@ public sealed class SyncPanelViewModel(
         finally
         {
             _operation = null;
+            if (_progress != SyncProgress.Complete) _progress = null;
             ClearReview();
             Refresh();
             StartReceiving();
@@ -197,6 +191,21 @@ public sealed class SyncPanelViewModel(
                 }
             }
         }
+        Refresh();
+    }
+
+    public void ReportProgress(SyncProgress progress)
+    {
+        var operation = _operation ?? _receiving;
+        if (operation is null || operation.IsCancellationRequested) return;
+        _progress = progress;
+        if (progress == SyncProgress.ExchangingAccounts) Endpoint = null;
+        _feedback = progress switch
+        {
+            SyncProgress.ExchangingAccounts => K.SyncExchanging,
+            SyncProgress.Finishing or SyncProgress.AwaitingConfirmation => K.SyncFinishing,
+            _ => _feedback
+        };
         Refresh();
     }
 
@@ -273,6 +282,7 @@ public sealed class SyncPanelViewModel(
         _forgetting = false;
         using var operation = new CancellationTokenSource();
         _operation = operation;
+        _progress = null;
         Refresh();
         try
         {
@@ -284,7 +294,7 @@ public sealed class SyncPanelViewModel(
                 _paired = false;
                 _suspended = false;
                 _ready = true;
-                Address = service.IsDesktop ? Addresses.FirstOrDefault() : null;
+                Address = null;
                 _feedback = K.SyncPocForgotten;
             }
             else
@@ -310,10 +320,11 @@ public sealed class SyncPanelViewModel(
 
     public void Stop()
     {
-        if (!IsBusy && !_forgetting && !HasReview && !HasCode) return;
+        if (!IsBusy && !_forgetting && !HasReview && !HasCode && _progress != SyncProgress.Complete) return;
         _operation?.Cancel();
         if (_incomingReview) _receiving?.Cancel();
         _feedback = null;
+        _progress = null;
         _forgetting = false;
         ClearReview();
         Refresh();
@@ -323,7 +334,15 @@ public sealed class SyncPanelViewModel(
     {
         _canReceive = enabled;
         if (enabled) StartReceiving();
-        else _receiving?.Cancel();
+        else
+        {
+            _receiving?.Cancel();
+            if (_operation is null && HasProgress)
+            {
+                _progress = null;
+                Refresh();
+            }
+        }
     }
 
     private void StartReceiving()
@@ -349,11 +368,13 @@ public sealed class SyncPanelViewModel(
             while (!token.IsCancellationRequested)
             {
                 var result = await service.ReceiveAsync(this, token);
-                if (_incomingReview)
+                if (_incomingReview || HasActiveProgress)
                 {
                     _incomingReview = false;
                     ClearReview();
                     _feedback = token.IsCancellationRequested ? null : StatusKey(result);
+                    _progress = !token.IsCancellationRequested && (result is SyncStatus.Complete or SyncStatus.NoChanges) ?
+                        SyncProgress.Complete : null;
                     Refresh();
                 }
                 if (result is SyncStatus.Complete or SyncStatus.Stale or SyncStatus.Interrupted)
@@ -368,9 +389,10 @@ public sealed class SyncPanelViewModel(
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         finally
         {
-            if (_incomingReview)
+            if (_incomingReview || HasActiveProgress)
             {
                 _incomingReview = false;
+                _progress = null;
                 ClearReview();
                 Refresh();
             }
@@ -397,7 +419,7 @@ public sealed class SyncPanelViewModel(
 
     public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
 
-    private static string StatusKey(SyncStatus status) => status switch
+    private string StatusKey(SyncStatus status) => status switch
     {
         SyncStatus.Waiting => K.SyncWaiting,
         SyncStatus.Searching => K.SyncPocSearching,
@@ -406,7 +428,7 @@ public sealed class SyncPanelViewModel(
         SyncStatus.Complete => K.SyncComplete,
         SyncStatus.Cancelled => K.SyncCancelled,
         SyncStatus.Expired => K.SyncExpired,
-        SyncStatus.InvalidAddress => K.SyncPocInvalidManualAddress,
+        SyncStatus.InvalidAddress => service.IsDesktop ? K.SyncNoNetwork : K.SyncPocInvalidManualAddress,
         SyncStatus.DiscoveryFailed => K.SyncPocUseManual,
         SyncStatus.Unauthorized => K.SyncDenied,
         SyncStatus.Stale => K.SyncStale,

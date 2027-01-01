@@ -678,6 +678,15 @@
   <data name="SyncConnecting" xml:space="preserve">
     <value>正在验证另一台设备…</value>
   </data>
+  <data name="SyncProgressName" xml:space="preserve">
+    <value>同步进度</value>
+  </data>
+  <data name="SyncExchanging" xml:space="preserve">
+    <value>正在交换账户…</value>
+  </data>
+  <data name="SyncFinishing" xml:space="preserve">
+    <value>正在完成同步…</value>
+  </data>
   <data name="SyncReview" xml:space="preserve">
     <value>为每个冲突选择一个版本。请在两台设备上做出相同选择。</value>
   </data>

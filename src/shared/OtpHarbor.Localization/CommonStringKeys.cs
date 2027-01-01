@@ -518,6 +518,9 @@ public static class CommonStringKeys
     public const string SyncCode = nameof(SyncCode);
     public const string SyncWaiting = nameof(SyncWaiting);
     public const string SyncConnecting = nameof(SyncConnecting);
+    public const string SyncProgressName = nameof(SyncProgressName);
+    public const string SyncExchanging = nameof(SyncExchanging);
+    public const string SyncFinishing = nameof(SyncFinishing);
     public const string SyncReview = nameof(SyncReview);
     public const string SyncDesktop = nameof(SyncDesktop);
     public const string SyncAndroid = nameof(SyncAndroid);
@@ -615,6 +618,9 @@ public static class CommonStringKeys
         SyncCode,
         SyncWaiting,
         SyncConnecting,
+        SyncProgressName,
+        SyncExchanging,
+        SyncFinishing,
         SyncReview,
         SyncDesktop,
         SyncAndroid,

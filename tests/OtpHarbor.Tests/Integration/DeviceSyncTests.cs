@@ -118,11 +118,15 @@ public sealed class DeviceSyncTests
 
         phone.Approve = true;
         Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        Assert.Empty(desktop.Progress);
+        Assert.Empty(phone.Progress);
         Assert.Equal(desktop.Code, phone.Code);
         Assert.Equal(6, desktop.Code!.Length);
         Assert.Contains(desktop.Log.Entries, entry => entry.EventId == DeviceSyncLogEvents.Progress &&
             entry.Message.Contains("operation=Pairing stage=RecoveryCheckpoint", StringComparison.Ordinal));
         Assert.Equal((SyncStatus.Complete, SyncStatus.Complete), await ExchangeAsync(desktop, phone));
+        Assert.Equal([SyncProgress.ExchangingAccounts, SyncProgress.Finishing, SyncProgress.AwaitingConfirmation],
+            desktop.Progress);
         var baseline = (await desktop.Vault.ReadSnapshotAsync()).Value;
         Assert.Equal((SyncStatus.NoChanges, SyncStatus.NoChanges), await ExchangeAsync(desktop, phone));
         Assert.Equal(baseline.Revision, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
@@ -181,7 +185,7 @@ public sealed class DeviceSyncTests
         Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
         var token = TestContext.Current.CancellationToken;
         var endpoint = IPEndPoint.Parse(offer.Endpoint);
-        discovery.Setup(value => value.FindAsync(offer.Pin, true, It.IsAny<CancellationToken>())).ReturnsAsync(offer.Endpoint);
+        discovery.Setup(value => value.FindAsync(offer.Pin, true, It.IsAny<CancellationToken>())).ReturnsAsync([offer.Endpoint]);
         phoneIdentity.Setup(value => value.ConnectAsync(offer.PairId, false, endpoint, offer.Pin, It.IsAny<CancellationToken>()))
             .Returns((Guid _, bool _, IPEndPoint _, string _, CancellationToken sessionToken) =>
             {
@@ -424,6 +428,7 @@ public sealed class DeviceSyncTests
         public DeviceSyncService Service { get; }
         public bool Approve { get; set; } = true;
         public string Password { get; set; } = "synthetic password";
+        public List<SyncProgress> Progress { get; } = [];
         public List<bool> PasswordPrompts { get; } = [];
         public Mock<IAuthorizationService> Authentication { get; } = new();
         public bool RefuseReview { get; set; }
@@ -464,6 +469,7 @@ public sealed class DeviceSyncTests
         }
 
         public void ShowStatus(SyncStatus status, string? detail = null) { }
+        public void ReportProgress(SyncProgress progress) => Progress.Add(progress);
 
         public Task<string?> RequestPasswordAsync(bool enrollment, CancellationToken token)
         {

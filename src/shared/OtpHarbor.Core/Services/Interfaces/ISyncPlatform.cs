@@ -42,13 +42,15 @@ public interface IAndroidSyncIdentity : ISyncIdentity
 
 public interface ISyncDiscovery
 {
-    Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, bool requested, CancellationToken token);
-    Task<string?> FindAsync(string pin, bool requestsOnly, CancellationToken token);
+    Task<IAsyncDisposable?> AdvertiseAsync(IReadOnlyList<IPAddress> addresses, int port, string pin, bool requested,
+        CancellationToken token);
+    Task<IReadOnlyList<string>> FindAsync(string pin, bool requestsOnly, CancellationToken token);
 }
 
 public static class SyncDiscovery
 {
     public const string ServiceType = "_otpharbor-sync._tcp";
+    public const int MaximumEndpoints = 4;
     public static string InstanceName(string pin, bool requested) =>
         requested ? $"OTP Harbor {pin[..16]} Sync" : $"OTP Harbor {pin[..16]}";
 

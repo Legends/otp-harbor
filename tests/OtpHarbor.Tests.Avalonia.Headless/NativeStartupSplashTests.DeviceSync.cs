@@ -36,6 +36,8 @@ public sealed partial class NativeStartupSplashTests
                 try
                 {
                     await incoming.Task.WaitAsync(token);
+                    interaction.ReportProgress(SyncProgress.ExchangingAccounts);
+                    interaction.ReportProgress(SyncProgress.ReviewingChanges);
                     await interaction.ReviewAsync(new([new(SyncSide.Android, SyncChangeKind.Added, "Example", false)], []), token);
                     return SyncStatus.Complete;
                 }
@@ -67,6 +69,12 @@ public sealed partial class NativeStartupSplashTests
             window.UpdateLayout();
             Assert.True(context.Model.IsSyncSettingsVisible);
             var panel = Assert.Single(view.GetVisualDescendants().OfType<SyncPanel>());
+            var progress = panel.FindControl<ProgressBar>("SyncProgressBar")!;
+            var percentage = panel.FindControl<TextBlock>("SyncProgressPercentage")!;
+            Assert.True(progress.IsEffectivelyVisible);
+            Assert.False(progress.IsIndeterminate);
+            Assert.Equal(50d, progress.Value);
+            Assert.Equal(sync.ProgressText, percentage.Text);
             var apply = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
                 button.IsEffectivelyVisible && button.Content is TextBlock text && text.Text == sync.ApplyText);
             Assert.True(apply.IsEnabled);
@@ -84,6 +92,7 @@ public sealed partial class NativeStartupSplashTests
             await stopped.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
             Dispatcher.UIThread.RunJobs();
             Assert.False(sync.HasReview);
+            Assert.False(sync.HasProgress);
         }
         finally
         {

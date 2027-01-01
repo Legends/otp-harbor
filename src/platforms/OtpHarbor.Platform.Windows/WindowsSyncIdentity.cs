@@ -1,12 +1,14 @@
+using System.ComponentModel;
 using System.Net;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using TOTP.Core.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace TOTP.Platform.Windows;
 
 [SupportedOSPlatform("windows")]
-public sealed class WindowsSyncIdentity : IDesktopSyncIdentity, ISyncDiscovery
+public sealed class WindowsSyncIdentity(ILogger<WindowsSyncIdentity>? logger = null) : IDesktopSyncIdentity, ISyncDiscovery
 {
     private static string Name(Guid pairId) => $"OtpHarbor.Sync.{pairId:N}";
 
@@ -63,11 +65,37 @@ public sealed class WindowsSyncIdentity : IDesktopSyncIdentity, ISyncDiscovery
         return Task.CompletedTask;
     }
 
-    public async Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, bool requested, CancellationToken token)
+    public async Task<IAsyncDisposable?> AdvertiseAsync(IReadOnlyList<IPAddress> addresses, int port, string pin,
+        bool requested, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();
-        return await WindowsSyncAdvertisement.StartAsync(address, port, pin, requested);
+        var advertisements = new List<WindowsSyncAdvertisement>();
+        try
+        {
+            foreach (var address in addresses)
+            {
+                token.ThrowIfCancellationRequested();
+                try { advertisements.Add(await WindowsSyncAdvertisement.StartAsync(address, port, pin, requested)); }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+                {
+                    logger?.LogWarning("Device sync discovery could not advertise on one adapter. failure_type={FailureType}",
+                        ex.GetType().Name);
+                }
+            }
+            token.ThrowIfCancellationRequested();
+            return advertisements.Count == 0 ? null : new Advertisements(advertisements);
+        }
+        catch
+        {
+            await new Advertisements(advertisements).DisposeAsync();
+            throw;
+        }
     }
 
-    public Task<string?> FindAsync(string pin, bool requestsOnly, CancellationToken token) => throw new NotSupportedException();
+    public Task<IReadOnlyList<string>> FindAsync(string pin, bool requestsOnly, CancellationToken token) =>
+        throw new NotSupportedException();
+
+    private sealed class Advertisements(IReadOnlyList<WindowsSyncAdvertisement> items) : IAsyncDisposable
+    {
+        public async ValueTask DisposeAsync() => await Task.WhenAll(items.Select(item => item.DisposeAsync().AsTask()));
+    }
 }

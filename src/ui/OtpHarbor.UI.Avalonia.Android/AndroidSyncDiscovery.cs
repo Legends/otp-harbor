@@ -11,12 +11,13 @@ namespace TOTP.Avalonia.Android;
 
 internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
 {
-    public Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, bool requested, CancellationToken token) =>
+    public Task<IAsyncDisposable?> AdvertiseAsync(IReadOnlyList<IPAddress> addresses, int port, string pin,
+        bool requested, CancellationToken token) =>
         throw new NotSupportedException();
 
-    public async Task<string?> FindAsync(string pin, bool requestsOnly, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> FindAsync(string pin, bool requestsOnly, CancellationToken cancellationToken)
     {
-        if (context.GetSystemService(Context.NsdService) is not NsdManager manager) return null;
+        if (context.GetSystemService(Context.NsdService) is not NsdManager manager) return [];
 
         // Android versions before T extension 7 need a multicast lock for Wi-Fi discovery.
         using var multicast = !OperatingSystem.IsAndroidVersionAtLeast(34)
@@ -33,7 +34,7 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
         }
     }
 
-    private static async Task<string?> FindOnNetworkAsync(NsdManager manager, string pin, bool requestsOnly,
+    private static async Task<IReadOnlyList<string>> FindOnNetworkAsync(NsdManager manager, string pin, bool requestsOnly,
         CancellationToken cancellationToken)
     {
         var listener = new DiscoveryListener(SyncDiscovery.InstanceName(pin, requested: true),
@@ -47,7 +48,7 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
         }
         catch (TimeoutException)
         {
-            return null;
+            return [];
         }
         finally
         {
@@ -58,7 +59,7 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
             }
         }
 
-        if (service is null) return null;
+        if (service is null) return [];
         var resolver = new ResolutionListener();
         // ResolveService supports the Android 9 baseline. The single lookup is bounded below.
 #pragma warning disable CS0618, CA1422
@@ -70,7 +71,7 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
         }
         catch (TimeoutException)
         {
-            return null;
+            return [];
         }
     }
 
@@ -101,29 +102,29 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
 
     private sealed class ResolutionListener : Java.Lang.Object, NsdManager.IResolveListener
     {
-        public TaskCompletionSource<string?> Resolved { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<IReadOnlyList<string>> Resolved { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public void OnResolveFailed(NsdServiceInfo? serviceInfo, NsdFailure errorCode) => Resolved.TrySetResult(null);
+        public void OnResolveFailed(NsdServiceInfo? serviceInfo, NsdFailure errorCode) => Resolved.TrySetResult([]);
 
         public void OnServiceResolved(NsdServiceInfo? serviceInfo)
         {
             if (serviceInfo is null || serviceInfo.Port is < 1 or > 65535)
             {
-                Resolved.TrySetResult(null);
+                Resolved.TrySetResult([]);
                 return;
             }
 
             if (OperatingSystem.IsAndroidVersionAtLeast(34))
             {
-                var endpoint = serviceInfo.HostAddresses.Select(host => ToEndpoint(host.HostAddress, serviceInfo.Port))
-                    .FirstOrDefault(candidate => candidate is not null);
-                Resolved.TrySetResult(endpoint);
+                var endpoints = serviceInfo.HostAddresses.Select(host => ToEndpoint(host.HostAddress, serviceInfo.Port))
+                    .OfType<string>().Distinct().Take(SyncDiscovery.MaximumEndpoints).ToArray();
+                Resolved.TrySetResult(endpoints);
                 return;
             }
 
             // HostAddresses was added in API 34. The legacy binding carries the resolved address on older devices.
 #pragma warning disable CS0618, CA1422
-            Resolved.TrySetResult(ToEndpoint(serviceInfo.Host?.HostAddress, serviceInfo.Port));
+            Resolved.TrySetResult(ToEndpoint(serviceInfo.Host?.HostAddress, serviceInfo.Port) is { } endpoint ? [endpoint] : []);
 #pragma warning restore CS0618, CA1422
         }
 

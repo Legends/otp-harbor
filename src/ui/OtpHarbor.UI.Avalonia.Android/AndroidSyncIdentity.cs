@@ -83,6 +83,7 @@ internal sealed class AndroidSyncIdentity(ILogger<AndroidSyncIdentity> logger) :
                 "Device sync Android transport failed. stage={Stage} failure_type={FailureType}",
                 stage, ex.GetType().Name);
             if (trust.Rejected) throw new AuthenticationException("The saved device identity does not match.", ex);
+            if (ex is Java.IO.IOException) throw new IOException("Unable to connect to the sync peer.", ex);
             throw;
         }
     }
