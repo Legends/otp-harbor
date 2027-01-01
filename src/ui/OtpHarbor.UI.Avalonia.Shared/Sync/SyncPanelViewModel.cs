@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Security.Cryptography;
 using Avalonia.Media.Imaging;
+using TOTP.Avalonia.Shared.Controls;
 using TOTP.Avalonia.Shared.Import;
 using TOTP.Core.Models;
 using TOTP.Core.Services.Interfaces;
@@ -28,6 +29,9 @@ public sealed class SyncPanelViewModel(
     private string? _feedback;
     private SyncProgress? _progress;
     private bool _forgetting;
+    private DateTimeOffset? _lastSuccessfulSync;
+    private string[] _changeLabels = [];
+    private string _changeQuery = string.Empty;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? AccountsChanged;
@@ -43,12 +47,24 @@ public sealed class SyncPanelViewModel(
             RecoveryRequested?.Invoke(this, path);
     }
 
-    public string Description => localize(K.SyncDescription);
+    private bool IsDesktop => service.IsDesktop;
+    public bool IsPairingEntry => IsIdle && !_paired;
+    public bool IsPairedDashboard => !_forgetting && !IsBusy && _paired;
+    public SymbolIconKind PeerIcon => IsDesktop ? SymbolIconKind.Phone : SymbolIconKind.Monitor;
+    public string PairingTitle => localize(IsDesktop ? K.SyncConnectAndroid : K.SyncConnectDesktop);
+    public string PairedDeviceTitle => localize(IsDesktop ? K.SyncPairedAndroid : K.SyncPairedDesktop);
+    public string PairingNetwork => localize(K.SyncPairingNetwork);
+    public string PairingUnlock => localize(K.SyncPairingUnlock);
+    public string LocalOnly => localize(K.SyncLocalOnly);
+    public string LastSyncText => _lastSuccessfulSync is { } time
+        ? string.Format(CultureInfo.CurrentCulture, localize(K.SyncLastSession), time.ToLocalTime())
+        : localize(K.SyncNoSessionSync);
     public string Instructions => localize(_paired ? K.SyncReady : service.IsDesktop ? K.SyncPairDesktop : K.SyncPairAndroid);
     public string StartText => localize(service.IsDesktop
         ? _paired ? K.SyncPocStartSync : K.SyncPocStartPairing
         : _paired ? K.SyncPocSyncNow : K.SyncPocScan);
     public string AddressText => localize(K.SyncPocManualAddress);
+    public string AdvancedText => localize(K.AdvancedOptions);
     public string StopText => localize(K.SyncPocStop);
     public string ForgetText => localize(K.SyncPocForget);
     public string ForgetConfirmText => localize(K.SyncForgetConfirm);
@@ -58,36 +74,78 @@ public sealed class SyncPanelViewModel(
     public string ApplyText => localize(Conflicts.Count == 0 ? K.SyncConfirmChanges : K.SyncApply);
     public string LostDeviceText => localize(K.SyncLostDevice);
     public string GroupHelp => localize(K.SyncGroupHelp);
+    public string DeletionHelp => localize(K.SyncDeletionHelp);
+    public bool HasDeletion => Conflicts.Any(row => row.HasAccountDeletion)
+        || Changes.Any(change => !change.IsGroup && change.Kind == SyncChangeKind.Deleted);
     public bool HasGroups => Conflicts.Any(row => row.Key.IsGroup) || Changes.Any(change => change.IsGroup);
     public IReadOnlyList<SyncChange> Changes { get; private set; } = [];
-    public IReadOnlyList<string> ChangeLabels => Changes.Select(change => string.Format(CultureInfo.CurrentCulture,
+    private string FormatChange(SyncChange change) => string.Format(CultureInfo.CurrentCulture,
         localize(K.SyncChangeLabel), localize(change.Target == SyncSide.Desktop ? K.SyncDesktop : K.SyncAndroid),
         localize(change.Kind switch
         {
             SyncChangeKind.Added => K.SyncAdd,
             SyncChangeKind.Updated => K.SyncUpdate,
             _ => K.SyncDelete
-        }), (change.IsGroup ? localize(K.SyncGroup) + " · " : "") + ImportReviewViewModel.Safe(change.Label))).ToArray();
+        }), (change.IsGroup ? localize(K.SyncGroup) + " · " : "") + ImportReviewViewModel.Safe(change.Label));
+    public string SearchChangesText => localize(K.SyncSearchChanges);
+    public string NoMatchingChangesText => localize(K.SyncNoMatchingChanges);
+    public bool HasChanges => Changes.Count > 0;
+    public string ChangeQuery
+    {
+        get => _changeQuery;
+        set
+        {
+            if (_changeQuery == value) return;
+            _changeQuery = value ?? string.Empty;
+            PropertyChanged?.Invoke(this, new(nameof(ChangeLabels)));
+            PropertyChanged?.Invoke(this, new(nameof(HasNoMatchingChanges)));
+        }
+    }
+    public IReadOnlyList<string> ChangeLabels => string.IsNullOrWhiteSpace(_changeQuery) ? _changeLabels
+        : _changeLabels.Where(label => label.Contains(_changeQuery.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray();
+    public bool HasNoMatchingChanges => HasChanges && ChangeLabels.Count == 0;
     public string Summary => string.Format(CultureInfo.CurrentCulture, localize(K.SyncChangeCount), Changes.Count, Conflicts.Count);
-    public string? Feedback => _feedback is null ? null : localize(_feedback);
+    public string? Feedback => _feedback switch
+    {
+        K.SyncExchanging when _progress == SyncProgress.ExchangingAccounts => null,
+        K.SyncFinishing when _progress is SyncProgress.Finishing or SyncProgress.AwaitingConfirmation => null,
+        null => null,
+        _ => localize(_feedback)
+    };
     public bool HasProgress => _progress.HasValue;
     private bool HasActiveProgress => _progress is not null and not SyncProgress.Complete;
-    public int ProgressPercentage => (int)(_progress ?? SyncProgress.WaitingForPeer);
-    public string ProgressText => (ProgressPercentage / 100d).ToString("P0", CultureInfo.CurrentCulture);
-    public string ProgressName => localize(K.SyncProgressName);
+    public string? StageTitle => _progress switch
+    {
+        SyncProgress.WaitingForPeer => localize(K.SyncStageConnect),
+        SyncProgress.ExchangingAccounts => localize(K.SyncStageExchange),
+        SyncProgress.ReviewingChanges => localize(_feedback == K.SyncWaitingForInitiator
+            ? K.SyncStageAwaitReview : K.SyncStageReview),
+        SyncProgress.Finishing => localize(K.SyncStageSave),
+        SyncProgress.AwaitingConfirmation => localize(K.SyncStageVerify),
+        SyncProgress.Complete => localize(K.SyncStageComplete),
+        _ => null
+    };
     public bool IsBusy => _operation is not null || _incoming;
     public bool IsIdle => _ready && !IsBusy && !HasActiveProgress && !_forgetting;
     public bool ShowManual => IsIdle && !service.IsDesktop && _paired;
+    public bool IsManualExpanded { get; set; }
     public bool CanForget => !IsBusy && !_forgetting && (IsIdle && _paired || _suspended);
     public bool IsForgetting => _forgetting;
     public bool CanStart => IsIdle;
     public bool HasCode => _approval is not null;
     public bool NeedsPassword => _password is not null;
     public string PasswordText => localize(K.SyncPassword);
+    public string VerifyCodeTitle => localize(K.SyncVerifyCodeTitle);
+    public string PasswordTitle => localize(_enrolling ? K.SyncVerifyRecoveryTitle : K.SyncPocForget);
     public string PasswordHelp => localize(_enrolling ? K.SyncRecoveryHelp : K.SyncAuthorize);
     public string ContinueText => localize(K.SyncContinue);
+    public string RevealPasswordText => localize(K.SyncShowPassword);
+    public string RevealPasswordHelp => localize(K.SyncShowPasswordHelp);
     public string Password { get; set; } = string.Empty;
     public bool HasReview => _review is not null;
+    public string ReviewTitle => localize(K.SyncStageReview);
+    public bool ShowStatusCard => !HasReview && !HasCode && (HasProgress || Feedback is not null);
+    public bool ShowStandaloneStop => IsBusy && !HasReview;
     public bool CanApply => HasReview && Conflicts.All(row => row.Choice is not null);
     public bool HasQr => QrImage is not null;
     public Bitmap? QrImage { get; private set; }
@@ -110,6 +168,7 @@ public sealed class SyncPanelViewModel(
         _ready = status is SyncStatus.Paired or SyncStatus.Unpaired;
         _suspended = status is SyncStatus.ReviewRequired or SyncStatus.HistoryFull or SyncStatus.CleanupPending;
         _paired = status == SyncStatus.Paired || _suspended;
+        if (!_paired) _lastSuccessfulSync = null;
         if (!_ready) _feedback = StatusKey(status);
         Refresh();
     }
@@ -138,7 +197,12 @@ public sealed class SyncPanelViewModel(
             }
             var result = await service.RunAsync(service.IsDesktop ? null : Address?.Trim(), offer, this, operation.Token);
             if (result == SyncStatus.Paired) _paired = true;
-            if (!service.IsDesktop && result is SyncStatus.Complete or SyncStatus.NoChanges) Address = null;
+            if (!service.IsDesktop && result is SyncStatus.Complete or SyncStatus.NoChanges)
+            {
+                Address = null;
+                IsManualExpanded = false;
+            }
+            if (result == SyncStatus.DiscoveryFailed) IsManualExpanded = true;
             if (result is SyncStatus.ConnectionFailed or SyncStatus.StorageFailed or SyncStatus.Stale
                 or SyncStatus.Interrupted or SyncStatus.ReviewRequired or SyncStatus.HistoryFull)
             {
@@ -147,8 +211,7 @@ public sealed class SyncPanelViewModel(
                 _ready = current is SyncStatus.Unpaired or SyncStatus.Paired;
                 _paired = current == SyncStatus.Paired || _suspended;
             }
-            _feedback = result == SyncStatus.Paired ? null : StatusKey(result);
-            _progress = result is SyncStatus.Complete or SyncStatus.NoChanges ? SyncProgress.Complete : null;
+            ShowResult(result);
             if (_paired && result is SyncStatus.Complete or SyncStatus.ConnectionFailed or SyncStatus.Stale or SyncStatus.Interrupted)
                 AccountsChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -261,6 +324,7 @@ public sealed class SyncPanelViewModel(
         if (_operation is null) return null;
         _review = new(TaskCreationOptions.RunContinuationsAsynchronously);
         Changes = preview.Changes;
+        _changeLabels = Changes.Select(FormatChange).ToArray();
         _feedback = preview.Conflicts.Count == 0 ? K.SyncReviewChanges : K.SyncReview;
         Conflicts = preview.Conflicts.Select(conflict => new SyncConflictRow(conflict, localize, Refresh)).ToArray();
         Refresh();
@@ -299,9 +363,11 @@ public sealed class SyncPanelViewModel(
             if (result == SyncStatus.Unpaired)
             {
                 _paired = false;
+                _lastSuccessfulSync = null;
                 _suspended = false;
                 _ready = true;
                 Address = null;
+                IsManualExpanded = false;
                 _feedback = K.SyncPocForgotten;
             }
             else
@@ -328,12 +394,15 @@ public sealed class SyncPanelViewModel(
     public void Stop()
     {
         if (!IsBusy && !_forgetting && !HasReview && !HasCode && _progress != SyncProgress.Complete) return;
-        _operation?.Cancel();
-        if (_incoming) _receiving?.Cancel();
+        var operation = _operation;
+        var receiver = _incoming ? _receiving : null;
         _feedback = null;
         _progress = null;
         _forgetting = false;
         ClearReview();
+        // Cancellation can complete the session immediately. Its final status must win.
+        operation?.Cancel();
+        receiver?.Cancel();
         Refresh();
     }
 
@@ -379,9 +448,7 @@ public sealed class SyncPanelViewModel(
                 {
                     _incoming = false;
                     ClearReview();
-                    _feedback = token.IsCancellationRequested ? null : StatusKey(result);
-                    _progress = !token.IsCancellationRequested && (result is SyncStatus.Complete or SyncStatus.NoChanges) ?
-                        SyncProgress.Complete : null;
+                    ShowResult(result);
                     Refresh();
                 }
                 if (result is SyncStatus.Complete or SyncStatus.Stale or SyncStatus.Interrupted)
@@ -422,6 +489,15 @@ public sealed class SyncPanelViewModel(
         QrImage = null;
         Conflicts = [];
         Changes = [];
+        _changeLabels = [];
+        _changeQuery = string.Empty;
+    }
+
+    private void ShowResult(SyncStatus result)
+    {
+        _feedback = result == SyncStatus.Paired ? null : StatusKey(result);
+        _progress = result is SyncStatus.Complete or SyncStatus.NoChanges ? SyncProgress.Complete : null;
+        if (_progress == SyncProgress.Complete) _lastSuccessfulSync = DateTimeOffset.UtcNow;
     }
 
     public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
@@ -470,6 +546,7 @@ public sealed class SyncConflictRow : INotifyPropertyChanged
     public string DesktopChoice { get; }
     public string AndroidChoice { get; }
     public string? SecretWarning { get; }
+    public bool HasAccountDeletion { get; }
     public SyncSide? Choice { get; private set; }
     public bool UseDesktop { get => Choice == SyncSide.Desktop; set { if (value) Select(SyncSide.Desktop); } }
     public bool UseAndroid { get => Choice == SyncSide.Android; set { if (value) Select(SyncSide.Android); } }
@@ -488,6 +565,7 @@ public sealed class SyncConflictRow : INotifyPropertyChanged
         }
         Desktop = Compare(conflict.Desktop, conflict.Android, false, text);
         Android = Compare(conflict.Android, conflict.Desktop, true, text);
+        HasAccountDeletion = conflict.Desktop is null || conflict.Android is null;
         DesktopChoice = text(conflict.Desktop is null ? K.SyncDeleteDesktop : K.SyncUseDesktop);
         AndroidChoice = text(conflict.Android is null ? K.SyncDeleteAndroid : K.SyncUseAndroid);
         if (conflict.Desktop is not null && conflict.Android is not null && conflict.Desktop.Secret != conflict.Android.Secret)

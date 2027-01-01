@@ -616,7 +616,7 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Sincroniza las cuentas con un dispositivo de la red local.</value>
   </data>
   <data name="SyncPairDesktop" xml:space="preserve">
-    <value>Abre Sincronización en Android y escanea el código QR. Mantén ambos almacenes desbloqueados.</value>
+    <value>En Android, abre Ajustes → Sincronización y escanea el código QR de emparejamiento.</value>
   </data>
   <data name="SyncPairAndroid" xml:space="preserve">
     <value>Inicia el emparejamiento en el ordenador y escanea su código QR.</value>
@@ -664,7 +664,7 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Confirmar las opciones</value>
   </data>
   <data name="SyncComplete" xml:space="preserve">
-    <value>Ambos dispositivos están actualizados.</value>
+    <value>Ambos dispositivos confirmaron esta sincronización.</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
     <value>La sincronización se detuvo antes de guardar cambios. Vuelve a iniciarla cuando ambos dispositivos estén listos.</value>
@@ -812,6 +812,75 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
   </data>
   <data name="SyncReviewBackup" xml:space="preserve">
     <value>Revisar la copia previa a la vinculación</value>
+  </data>
+  <data name="SyncConnectAndroid" xml:space="preserve">
+    <value>Conecta tu dispositivo Android</value>
+  </data>
+  <data name="SyncConnectDesktop" xml:space="preserve">
+    <value>Conecta con tu ordenador</value>
+  </data>
+  <data name="SyncPairedAndroid" xml:space="preserve">
+    <value>Dispositivo Android emparejado</value>
+  </data>
+  <data name="SyncPairedDesktop" xml:space="preserve">
+    <value>Ordenador emparejado</value>
+  </data>
+  <data name="SyncPairingNetwork" xml:space="preserve">
+    <value>Conecta ambos dispositivos a la misma red local.</value>
+  </data>
+  <data name="SyncPairingUnlock" xml:space="preserve">
+    <value>Mantén ambos almacenes desbloqueados durante el emparejamiento.</value>
+  </data>
+  <data name="SyncLocalOnly" xml:space="preserve">
+    <value>Solo en la red local. No necesitas una cuenta en la nube.</value>
+  </data>
+  <data name="SyncLastSession" xml:space="preserve">
+    <value>Última sincronización correcta de esta sesión · {0:g}</value>
+  </data>
+  <data name="SyncNoSessionSync" xml:space="preserve">
+    <value>Aún no se ha completado una sincronización en esta sesión.</value>
+  </data>
+  <data name="SyncStageConnect" xml:space="preserve">
+    <value>Conectando con el dispositivo</value>
+  </data>
+  <data name="SyncStageExchange" xml:space="preserve">
+    <value>Intercambiando cuentas</value>
+  </data>
+  <data name="SyncStageAwaitReview" xml:space="preserve">
+    <value>Esperando la revisión</value>
+  </data>
+  <data name="SyncStageReview" xml:space="preserve">
+    <value>Revisar cambios</value>
+  </data>
+  <data name="SyncStageSave" xml:space="preserve">
+    <value>Guardando cambios</value>
+  </data>
+  <data name="SyncStageVerify" xml:space="preserve">
+    <value>Verificando que el otro dispositivo guardó los cambios</value>
+  </data>
+  <data name="SyncStageComplete" xml:space="preserve">
+    <value>Sincronización completada</value>
+  </data>
+  <data name="SyncVerifyCodeTitle" xml:space="preserve">
+    <value>Verifica la conexión</value>
+  </data>
+  <data name="SyncVerifyRecoveryTitle" xml:space="preserve">
+    <value>Verifica la copia de recuperación</value>
+  </data>
+  <data name="SyncDeletionHelp" xml:space="preserve">
+    <value>Confirmar la eliminación de una cuenta la quita de ambos almacenes.</value>
+  </data>
+  <data name="SyncSearchChanges" xml:space="preserve">
+    <value>Buscar cambios propuestos</value>
+  </data>
+  <data name="SyncNoMatchingChanges" xml:space="preserve">
+    <value>Ningún cambio propuesto coincide con tu búsqueda.</value>
+  </data>
+  <data name="SyncShowPassword" xml:space="preserve">
+    <value>Mostrar u ocultar contraseña</value>
+  </data>
+  <data name="SyncShowPasswordHelp" xml:space="preserve">
+    <value>Vuelve a seleccionar para ocultar la contraseña.</value>
   </data>
   <data name="SyncBackupHelp" xml:space="preserve">
     <value>Esta copia cifrada contiene las cuentas guardadas antes de la vinculación. Usa la contraseña maestra de entonces para revisarlas.</value>

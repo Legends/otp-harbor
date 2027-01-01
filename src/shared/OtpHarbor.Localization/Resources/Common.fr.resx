@@ -616,7 +616,7 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>Synchroniser les comptes avec un appareil du réseau local.</value>
   </data>
   <data name="SyncPairDesktop" xml:space="preserve">
-    <value>Ouvrez Synchronisation sur Android et scannez le code QR. Gardez les deux coffres déverrouillés.</value>
+    <value>Sur Android, ouvrez Paramètres → Synchronisation et scannez le code QR d’association.</value>
   </data>
   <data name="SyncPairAndroid" xml:space="preserve">
     <value>Lancez l’association sur l’ordinateur, puis scannez son code QR.</value>
@@ -664,7 +664,7 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>Confirmer les choix</value>
   </data>
   <data name="SyncComplete" xml:space="preserve">
-    <value>Les deux appareils sont à jour.</value>
+    <value>Les deux appareils ont confirmé cette synchronisation.</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
     <value>La synchronisation s’est arrêtée avant l’enregistrement. Relancez-la lorsque les deux appareils sont prêts.</value>
@@ -812,6 +812,75 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
   </data>
   <data name="SyncReviewBackup" xml:space="preserve">
     <value>Vérifier la sauvegarde avant association</value>
+  </data>
+  <data name="SyncConnectAndroid" xml:space="preserve">
+    <value>Associer votre appareil Android</value>
+  </data>
+  <data name="SyncConnectDesktop" xml:space="preserve">
+    <value>Associer votre ordinateur</value>
+  </data>
+  <data name="SyncPairedAndroid" xml:space="preserve">
+    <value>Appareil Android associé</value>
+  </data>
+  <data name="SyncPairedDesktop" xml:space="preserve">
+    <value>Ordinateur associé</value>
+  </data>
+  <data name="SyncPairingNetwork" xml:space="preserve">
+    <value>Connectez les deux appareils au même réseau local.</value>
+  </data>
+  <data name="SyncPairingUnlock" xml:space="preserve">
+    <value>Gardez les deux coffres déverrouillés pendant l’association.</value>
+  </data>
+  <data name="SyncLocalOnly" xml:space="preserve">
+    <value>Réseau local uniquement. Aucun compte cloud requis.</value>
+  </data>
+  <data name="SyncLastSession" xml:space="preserve">
+    <value>Dernière synchronisation réussie de cette session · {0:g}</value>
+  </data>
+  <data name="SyncNoSessionSync" xml:space="preserve">
+    <value>Aucune synchronisation réussie dans cette session.</value>
+  </data>
+  <data name="SyncStageConnect" xml:space="preserve">
+    <value>Connexion à l’appareil</value>
+  </data>
+  <data name="SyncStageExchange" xml:space="preserve">
+    <value>Échange des comptes</value>
+  </data>
+  <data name="SyncStageAwaitReview" xml:space="preserve">
+    <value>En attente de vérification</value>
+  </data>
+  <data name="SyncStageReview" xml:space="preserve">
+    <value>Vérifier les changements</value>
+  </data>
+  <data name="SyncStageSave" xml:space="preserve">
+    <value>Enregistrement des changements</value>
+  </data>
+  <data name="SyncStageVerify" xml:space="preserve">
+    <value>Vérification de l’enregistrement sur l’autre appareil</value>
+  </data>
+  <data name="SyncStageComplete" xml:space="preserve">
+    <value>Synchronisation terminée</value>
+  </data>
+  <data name="SyncVerifyCodeTitle" xml:space="preserve">
+    <value>Vérifier la connexion</value>
+  </data>
+  <data name="SyncVerifyRecoveryTitle" xml:space="preserve">
+    <value>Vérifier la copie de récupération</value>
+  </data>
+  <data name="SyncDeletionHelp" xml:space="preserve">
+    <value>Confirmer la suppression d’un compte le retire des deux coffres.</value>
+  </data>
+  <data name="SyncSearchChanges" xml:space="preserve">
+    <value>Rechercher les changements proposés</value>
+  </data>
+  <data name="SyncNoMatchingChanges" xml:space="preserve">
+    <value>Aucun changement proposé ne correspond à la recherche.</value>
+  </data>
+  <data name="SyncShowPassword" xml:space="preserve">
+    <value>Afficher ou masquer le mot de passe</value>
+  </data>
+  <data name="SyncShowPasswordHelp" xml:space="preserve">
+    <value>Sélectionnez à nouveau pour masquer le mot de passe.</value>
   </data>
   <data name="SyncBackupHelp" xml:space="preserve">
     <value>Cette copie chiffrée contient les comptes enregistrés avant l’association. Utilisez le mot de passe principal de l’époque pour les vérifier.</value>

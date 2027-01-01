@@ -68,12 +68,9 @@ public sealed partial class NativeStartupSplashTests
             window.UpdateLayout();
             Assert.True(context.Model.IsSyncSettingsVisible);
             var panel = Assert.Single(view.GetVisualDescendants().OfType<SyncPanel>());
-            var progress = panel.FindControl<ProgressBar>("SyncProgressBar")!;
-            var percentage = panel.FindControl<TextBlock>("SyncProgressPercentage")!;
-            Assert.True(progress.IsEffectivelyVisible);
-            Assert.False(progress.IsIndeterminate);
-            Assert.Equal(50d, progress.Value);
-            Assert.Equal(sync.ProgressText, percentage.Text);
+            var stage = panel.FindControl<TextBlock>("SyncStageTitle")!;
+            Assert.True(stage.IsEffectivelyVisible);
+            Assert.Equal(sync.StageTitle, stage.Text);
             Assert.False(sync.HasReview);
             Assert.False(sync.CanApply);
             Assert.DoesNotContain(panel.GetVisualDescendants().OfType<Button>(), button =>

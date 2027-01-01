@@ -3,7 +3,35 @@
     xmlns:sync="using:TOTP.Avalonia.Shared.Sync" xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
     xmlns:automation="using:Avalonia.Automation" x:DataType="sync:SyncPanelViewModel">
     <UserControl.Styles>
-        <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+        <Style Selector="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.sync-heading">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.sync-detail">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        </Style>
+        <Style Selector="Border.sync-card">
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style Selector="Border.sync-tint">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        </Style>
+        <Style Selector="Border.sync-icon">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="9" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Border.sync-icon controls|SymbolIcon">
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentForeground}" />
+        </Style>
         <Style Selector="RadioButton > TextBlock">
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
@@ -12,98 +40,243 @@
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
+        <Style Selector="Border.sync-pair-diagram">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="StackPanel.sync-pair-copy">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="controls|SymbolIconLabel.sync-label">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <controls:SymbolIcon IconSize="{TemplateBinding IconSize}" Kind="{TemplateBinding Kind}"
+                                             Foreground="{TemplateBinding Foreground}"
+                                             VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{TemplateBinding Text}" TextAlignment="Center"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <ContainerQuery Name="SyncLayout" Query="min-width:540">
+            <Style Selector="Grid.sync-pair-layout">
+                <Setter Property="ColumnSpacing" Value="24" />
+            </Style>
+            <Style Selector="Border.sync-pair-diagram">
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Grid.RowSpan" Value="2" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+            </Style>
+            <Style Selector="StackPanel.sync-pair-copy">
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+            </Style>
+        </ContainerQuery>
     </UserControl.Styles>
-    <StackPanel Spacing="16">
-        <StackPanel Spacing="8" IsVisible="{Binding IsIdle}">
-            <TextBlock Text="{Binding Description}" FontWeight="SemiBold" />
-            <TextBlock Text="{Binding Instructions}" Foreground="{DynamicResource BrushTextSecondary}" />
-        </StackPanel>
-        <StackPanel Spacing="8" IsVisible="{Binding ShowManual}">
-            <TextBlock Text="{Binding AddressText}" />
-            <TextBox Text="{Binding Address, Mode=TwoWay}" MaxLength="21"
-                     automation:AutomationProperties.Name="{Binding AddressText}" />
-        </StackPanel>
-        <TextBlock Text="{Binding Feedback}" IsVisible="{Binding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                   automation:AutomationProperties.LiveSetting="Polite" />
-        <Grid IsVisible="{Binding HasProgress}" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <ProgressBar x:Name="SyncProgressBar" Minimum="0" Maximum="100" Height="6"
-                         VerticalAlignment="Center" Value="{Binding ProgressPercentage}"
-                         automation:AutomationProperties.Name="{Binding ProgressName}" />
-            <TextBlock x:Name="SyncProgressPercentage" Grid.Column="1" VerticalAlignment="Center"
-                       Text="{Binding ProgressText}" />
-        </Grid>
-        <Button Classes="wide primary" IsVisible="{Binding IsIdle}" IsEnabled="{Binding CanStart}"
-                Command="{Binding Start}"><TextBlock Text="{Binding StartText}" /></Button>
-        <Button Classes="wide secondary" IsVisible="{Binding CanForget}" Command="{Binding AskForget}">
-            <TextBlock Text="{Binding ForgetText}" />
-        </Button>
-        <StackPanel Spacing="8" IsVisible="{Binding CanReviewBackup}">
-            <TextBlock Text="{Binding BackupHelp}" Foreground="{DynamicResource BrushTextSecondary}" />
-            <Button Classes="wide secondary" Command="{Binding ReviewBackup}">
-                <TextBlock Text="{Binding ReviewBackupText}" />
-            </Button>
-        </StackPanel>
-        <StackPanel Spacing="12" IsVisible="{Binding IsForgetting}">
-            <TextBlock Text="{Binding ForgetConfirmText}" />
-            <TextBlock Text="{Binding LostDeviceText}" />
-            <Button Classes="wide danger" Command="{Binding Forget}"><TextBlock Text="{Binding ForgetText}" /></Button>
-            <Button Classes="wide secondary" Command="{Binding Stop}"><TextBlock Text="{Binding CancelText}" /></Button>
-        </StackPanel>
-        <Image Source="{Binding QrImage}" IsVisible="{Binding HasQr}" MaxWidth="280" MaxHeight="280"
-               automation:AutomationProperties.Name="{Binding QrText}" />
-        <TextBlock Text="{Binding Endpoint}" FontWeight="SemiBold" FontSize="20"
-                   IsVisible="{Binding Endpoint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <StackPanel Spacing="12" IsVisible="{Binding NeedsPassword}">
-            <TextBlock Text="{Binding PasswordHelp}" />
-            <TextBlock Text="{Binding PasswordText}" />
-            <TextBox PasswordChar="●" Text="{Binding Password, Mode=TwoWay}"
-                     automation:AutomationProperties.Name="{Binding PasswordText}" />
-            <Button Classes="wide primary" Command="{Binding ConfirmPassword}">
-                <TextBlock Text="{Binding ContinueText}" />
-            </Button>
-        </StackPanel>
-        <StackPanel Spacing="12" IsVisible="{Binding HasCode}">
-            <TextBlock Text="{Binding Code}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" />
-            <Button Classes="wide primary" Command="{Binding Approve}"><TextBlock Text="{Binding ApproveText}" /></Button>
-        </StackPanel>
-        <StackPanel Spacing="12" IsVisible="{Binding HasReview}">
-            <TextBlock FontWeight="SemiBold" Text="{Binding Summary}" />
-            <Button Classes="wide primary" Command="{Binding Apply}" IsEnabled="{Binding CanApply}">
-                <TextBlock Text="{Binding ApplyText}" />
-            </Button>
-        </StackPanel>
-        <Button Classes="wide secondary" IsVisible="{Binding IsBusy}" Command="{Binding Stop}">
-            <TextBlock Text="{Binding StopText}" />
-        </Button>
-        <StackPanel Spacing="12" IsVisible="{Binding HasReview}">
-            <TextBlock IsVisible="{Binding HasGroups}" Text="{Binding GroupHelp}" />
-            <ItemsControl ItemsSource="{Binding Conflicts}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="sync:SyncConflictRow">
-                        <Border Padding="12" Margin="0,0,0,12" BorderBrush="{DynamicResource BrushBorder}"
-                                BorderThickness="1" CornerRadius="7">
-                            <StackPanel Spacing="8">
-                                <controls:ReviewComparison Left="{Binding Desktop}" Right="{Binding Android}" />
-                                <TextBlock Text="{Binding SecretWarning}" Foreground="{DynamicResource BrushWarning}"
-                                           IsVisible="{Binding SecretWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <RadioButton GroupName="{Binding GroupName}" IsChecked="{Binding UseDesktop, Mode=TwoWay}">
-                                    <TextBlock Text="{Binding DesktopChoice}" />
-                                </RadioButton>
-                                <RadioButton GroupName="{Binding GroupName}" IsChecked="{Binding UseAndroid, Mode=TwoWay}">
-                                    <TextBlock Text="{Binding AndroidChoice}" />
-                                </RadioButton>
+
+    <Grid RowDefinitions="Auto,*" Container.Name="SyncLayout" Container.Sizing="Width">
+        <Border x:Name="SyncReviewHeader" Classes="sync-card sync-tint" Padding="12" Margin="0,0,0,8"
+                IsVisible="{Binding HasReview}">
+            <StackPanel Spacing="6">
+                <TextBlock Classes="sync-heading" Text="{Binding ReviewTitle}" />
+                <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
+                <TextBlock Classes="sync-detail" Text="{Binding Feedback}"
+                           automation:AutomationProperties.LiveSetting="Polite" />
+                <Grid ColumnDefinitions="2*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                    <Button Classes="wide primary" Command="{Binding Apply}" IsEnabled="{Binding CanApply}">
+                        <TextBlock Text="{Binding ApplyText}" />
+                    </Button>
+                    <Button Grid.Column="1" Classes="wide secondary" Command="{Binding Stop}">
+                        <TextBlock Text="{Binding StopText}" />
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" x:Name="SyncBodyScroll" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12" Margin="0,0,6,12">
+                <Border Classes="sync-card" IsVisible="{Binding IsPairingEntry}">
+                    <StackPanel Spacing="14">
+                        <Grid Classes="sync-pair-layout" ColumnDefinitions="*,1.4*" RowDefinitions="Auto,Auto" RowSpacing="12">
+                            <Border x:Name="SyncPairDiagram" Classes="sync-pair-diagram sync-tint" CornerRadius="8"
+                                    Padding="12" MinHeight="90" IsHitTestVisible="False"
+                                    automation:AutomationProperties.AccessibilityView="Raw">
+                                <StackPanel Orientation="Horizontal" Spacing="18"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <controls:SymbolIcon Kind="Monitor" IconSize="54" VerticalAlignment="Center"
+                                                         Foreground="{DynamicResource BrushAccentForeground}" />
+                                    <controls:SymbolIcon Kind="Refresh" IconSize="23" VerticalAlignment="Center"
+                                                         Foreground="{DynamicResource BrushAccentForeground}" />
+                                    <controls:SymbolIcon Kind="Phone" IconSize="43" VerticalAlignment="Center"
+                                                         Foreground="{DynamicResource BrushAccentForeground}" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel x:Name="SyncPairCopy" Classes="sync-pair-copy" Spacing="8">
+                                <TextBlock Classes="sync-heading" Text="{Binding PairingTitle}" />
+                                <TextBlock Text="{Binding Instructions}" />
+                                <TextBlock Classes="sync-detail" Text="{Binding PairingNetwork}" />
+                                <TextBlock Classes="sync-detail" Text="{Binding PairingUnlock}" />
                             </StackPanel>
+                        </Grid>
+                        <Button x:Name="SyncPairStart" Classes="wide primary" Command="{Binding Start}" IsEnabled="{Binding CanStart}">
+                            <controls:SymbolIconLabel Classes="sync-label" Kind="QrCode" Text="{Binding StartText}" />
+                        </Button>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <controls:SymbolIcon Kind="ShieldCheck" IconSize="16" VerticalAlignment="Center"
+                                                 Foreground="{DynamicResource BrushAccentForeground}" />
+                            <TextBlock Grid.Column="1" Classes="sync-detail" Text="{Binding LocalOnly}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="sync-card" IsVisible="{Binding IsPairedDashboard}">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Border Classes="sync-icon">
+                                <controls:SymbolIcon Kind="{Binding PeerIcon}" IconSize="23" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Classes="sync-heading" Text="{Binding PairedDeviceTitle}" />
+                                <TextBlock Classes="sync-detail" Text="{Binding LastSyncText}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Classes="sync-detail" Text="{Binding Instructions}" IsVisible="{Binding CanStart}" />
+                        <Button Classes="wide primary" IsVisible="{Binding CanStart}" Command="{Binding Start}">
+                            <controls:SymbolIconLabel Classes="sync-label" Kind="Refresh" Text="{Binding StartText}" />
+                        </Button>
+                        <Expander IsVisible="{Binding ShowManual}" Header="{Binding AdvancedText}"
+                                  IsExpanded="{Binding IsManualExpanded, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <StackPanel Spacing="6" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding AddressText}" />
+                                <TextBox Text="{Binding Address, Mode=TwoWay}" MaxLength="21"
+                                         automation:AutomationProperties.Name="{Binding AddressText}" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="sync-card sync-tint" IsVisible="{Binding ShowStatusCard}">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="SyncStageTitle" Classes="sync-heading" Text="{Binding StageTitle}"
+                                   IsVisible="{Binding HasProgress}" automation:AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Text="{Binding Feedback}" IsVisible="{Binding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   automation:AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="sync-card" IsVisible="{Binding HasQr}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="sync-heading" Text="{Binding QrText}" />
+                        <Image Source="{Binding QrImage}" MaxWidth="244" MaxHeight="244"
+                               automation:AutomationProperties.Name="{Binding QrText}" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="sync-card sync-tint" IsVisible="{Binding Endpoint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <StackPanel Spacing="5">
+                        <TextBlock Classes="sync-detail" Text="{Binding AddressText}" />
+                        <SelectableTextBlock Text="{Binding Endpoint}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="sync-card" IsVisible="{Binding HasCode}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="sync-heading" Text="{Binding VerifyCodeTitle}" />
+                        <TextBlock Text="{Binding Feedback}" />
+                        <Border Classes="sync-tint" CornerRadius="8" Padding="12">
+                            <TextBlock Text="{Binding Code}" FontSize="32" FontWeight="Bold"
+                                       HorizontalAlignment="Center" />
                         </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <ItemsControl ItemsSource="{Binding ChangeLabels}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                        <TextBlock Margin="0,0,0,8" Text="{Binding}" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </StackPanel>
-    </StackPanel>
+                        <Button Classes="wide primary" Command="{Binding Approve}">
+                            <controls:SymbolIconLabel Classes="sync-label" Kind="ShieldCheck" Text="{Binding ApproveText}" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <Border Classes="sync-card" IsVisible="{Binding NeedsPassword}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="sync-heading" Text="{Binding PasswordTitle}" />
+                        <TextBlock Text="{Binding PasswordHelp}" />
+                        <TextBlock Text="{Binding PasswordText}" FontWeight="SemiBold" />
+                        <controls:RevealableSecretInput Text="{Binding Password, Mode=TwoWay}"
+                            AccessibleName="{Binding PasswordText}" PlaceholderText="{Binding PasswordText}"
+                            RevealButtonAccessibleName="{Binding RevealPasswordText}"
+                            RevealButtonHelpText="{Binding RevealPasswordHelp}" />
+                        <Button Classes="wide primary" Command="{Binding ConfirmPassword}">
+                            <TextBlock Text="{Binding ContinueText}" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Button Classes="wide secondary" IsVisible="{Binding ShowStandaloneStop}" Command="{Binding Stop}">
+                    <TextBlock Text="{Binding StopText}" />
+                </Button>
+
+                <StackPanel Spacing="8" IsVisible="{Binding HasReview}">
+                    <Border Classes="sync-card sync-tint" Padding="12" IsVisible="{Binding HasDeletion}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <controls:SymbolIcon Kind="Delete" IconSize="17" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding DeletionHelp}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Classes="sync-detail" IsVisible="{Binding HasGroups}" Text="{Binding GroupHelp}" />
+                    <ItemsControl ItemsSource="{Binding Conflicts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="sync:SyncConflictRow">
+                                <Border Classes="sync-card" Margin="0,0,0,8" Padding="10">
+                                    <StackPanel Spacing="6">
+                                        <controls:ReviewComparison Neutral="True" Left="{Binding Desktop}" Right="{Binding Android}" />
+                                        <TextBlock Text="{Binding SecretWarning}" Foreground="{DynamicResource BrushWarning}"
+                                                   IsVisible="{Binding SecretWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <RadioButton GroupName="{Binding GroupName}" IsChecked="{Binding UseDesktop, Mode=TwoWay}">
+                                            <TextBlock Text="{Binding DesktopChoice}" />
+                                        </RadioButton>
+                                        <RadioButton GroupName="{Binding GroupName}" IsChecked="{Binding UseAndroid, Mode=TwoWay}">
+                                            <TextBlock Text="{Binding AndroidChoice}" />
+                                        </RadioButton>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel IsVisible="{Binding HasChanges}" Spacing="6">
+                        <TextBox x:Name="SyncChangeSearch" Text="{Binding ChangeQuery, Mode=TwoWay}"
+                                 PlaceholderText="{Binding SearchChangesText}"
+                                 automation:AutomationProperties.Name="{Binding SearchChangesText}" />
+                        <TextBlock Classes="sync-detail" IsVisible="{Binding HasNoMatchingChanges}" Text="{Binding NoMatchingChangesText}" />
+                        <ItemsControl ItemsSource="{Binding ChangeLabels}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Classes="sync-card" Padding="10,8" Margin="0,0,0,4">
+                                        <TextBlock Text="{Binding}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="8" IsVisible="{Binding CanReviewBackup}">
+                    <TextBlock Classes="sync-detail" Text="{Binding BackupHelp}" />
+                    <Button Classes="wide secondary" Command="{Binding ReviewBackup}">
+                        <controls:SymbolIconLabel Classes="sync-label" Kind="BackupRestore" Text="{Binding ReviewBackupText}" />
+                    </Button>
+                </StackPanel>
+                <Button Classes="wide secondary" IsVisible="{Binding CanForget}" Command="{Binding AskForget}">
+                    <TextBlock Text="{Binding ForgetText}" />
+                </Button>
+                <Border Classes="sync-card" IsVisible="{Binding IsForgetting}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="sync-heading" Text="{Binding ForgetText}" />
+                        <TextBlock Text="{Binding ForgetConfirmText}" />
+                        <TextBlock Classes="sync-detail" Text="{Binding LostDeviceText}" />
+                        <Button Classes="wide danger" Command="{Binding Forget}"><TextBlock Text="{Binding ForgetText}" /></Button>
+                        <Button Classes="wide secondary" Command="{Binding Stop}"><TextBlock Text="{Binding CancelText}" /></Button>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

@@ -36,7 +36,8 @@ public sealed partial class NativeStartupSplashTests
     public async Task MobileSettings_KeepLocalizedHeadingsAndButtonWordsIntact(int width, string culture, bool dark = false)
     {
         var device = new Mock<TOTP.Core.Services.Interfaces.IDeviceSync>();
-        device.Setup(service => service.GetStatusAsync()).ReturnsAsync(TOTP.Core.Services.Interfaces.SyncStatus.Paired);
+        var syncStatus = SyncStatus.Unpaired;
+        device.Setup(service => service.GetStatusAsync()).ReturnsAsync(() => syncStatus);
         var sync = new TOTP.Avalonia.Shared.Sync.SyncPanelViewModel(device.Object,
             new TOTP.Avalonia.Mobile.Localization.MobileStringCatalog(System.Globalization.CultureInfo.GetCultureInfo(culture)).Get,
             Mock.Of<TOTP.Core.Services.Interfaces.IQrCodeService>());
@@ -45,7 +46,7 @@ public sealed partial class NativeStartupSplashTests
         device.Setup(service => service.RunAsync(null, null, sync, It.IsAny<CancellationToken>()))
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken token) =>
             {
-                await interaction.RequestPasswordAsync(false, token);
+                await interaction.RequestPasswordAsync(true, token);
                 var changes = Enumerable.Range(1, 44)
                     .Select(id => new SyncChange(SyncSide.Android, SyncChangeKind.Added, $"Example {id}", false))
                     .ToArray();
@@ -90,7 +91,18 @@ public sealed partial class NativeStartupSplashTests
                 if (model.IsSyncSettingsVisible)
                 {
                     Assert.True(sync.CanStart);
-                    Assert.Equal(model.SyncTitle, view.FindControl<TextBlock>("SettingsCategoryHeading")!.Text);
+                    Assert.Equal(model.SyncTitle, Assert.Single(view.GetVisualDescendants().OfType<TextBlock>(),
+                        text => text.Name == "SyncSettingsHeading").Text);
+                    Assert.True(sync.IsPairingEntry);
+                    Capture("sync-pairing");
+                    var syncPanel = Assert.Single(view.GetVisualDescendants().OfType<SyncPanel>());
+                    var pair = syncPanel.FindControl<Button>("SyncPairStart")!;
+                    var pairCaption = Assert.Single(pair.GetVisualDescendants().OfType<TextBlock>());
+                    var captionStart = pairCaption.TranslatePoint(default, pair)!.Value.X;
+                    Assert.InRange(captionStart + pairCaption.Bounds.Width, 1, pair.Bounds.Width);
+                    syncStatus = SyncStatus.Paired;
+                    await sync.ActivateAsync();
+                    Check();
                     Capture("sync");
                     sync.Start();
                     Check();
@@ -113,6 +125,14 @@ public sealed partial class NativeStartupSplashTests
                     Assert.True(applyBottom < firstChange.TranslatePoint(default, window)!.Value.Y);
                     Assert.False(apply.IsEnabled);
                     Capture("sync-review");
+                    var scroll = panel.FindControl<ScrollViewer>("SyncBodyScroll")!;
+                    var pinnedPosition = apply.TranslatePoint(default, window);
+                    scroll.ScrollToEnd();
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+                    Assert.True(scroll.Offset.Y > 0);
+                    Assert.Equal(pinnedPosition, apply.TranslatePoint(default, window));
+                    scroll.ScrollToHome();
                     sync.Conflicts[0].UseDesktop = true;
                     Assert.True(sync.CanApply);
                     Assert.True(apply.IsEnabled);
@@ -147,7 +167,9 @@ public sealed partial class NativeStartupSplashTests
             {
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                var heading = view.FindControl<TextBlock>("SettingsCategoryHeading")!;
+                var heading = model.IsSyncSettingsVisible
+                    ? Assert.Single(view.GetVisualDescendants().OfType<TextBlock>(), text => text.Name == "SyncSettingsHeading")
+                    : view.FindControl<TextBlock>("SettingsCategoryHeading")!;
                 Assert.Equal(model.SettingsCategoryTitle, heading.Text);
                 var typeface = new Typeface(heading.FontFamily, heading.FontStyle, heading.FontWeight, heading.FontStretch);
                 using var singleLine = new TextLayout(heading.Text, typeface, heading.FontSize, heading.Foreground);

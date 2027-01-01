@@ -59,5 +59,6 @@ public enum SymbolIconKind
     SkipForward,
     Document,
     Bookmark,
-    BranchArrows
+    BranchArrows,
+    Phone
 }

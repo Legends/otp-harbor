@@ -10,6 +10,8 @@ public partial class ReviewComparison : UserControl
         AvaloniaProperty.Register<ReviewComparison, ImportReviewViewModel.ComparisonSide?>(nameof(Left));
     public static readonly StyledProperty<ImportReviewViewModel.ComparisonSide?> RightProperty =
         AvaloniaProperty.Register<ReviewComparison, ImportReviewViewModel.ComparisonSide?>(nameof(Right));
+    public static readonly StyledProperty<bool> NeutralProperty =
+        AvaloniaProperty.Register<ReviewComparison, bool>(nameof(Neutral));
 
     public ImportReviewViewModel.ComparisonSide? Left
     {
@@ -21,6 +23,12 @@ public partial class ReviewComparison : UserControl
     {
         get => GetValue(RightProperty);
         set => SetValue(RightProperty, value);
+    }
+
+    public bool Neutral
+    {
+        get => GetValue(NeutralProperty);
+        set => SetValue(NeutralProperty, value);
     }
 
     public ReviewComparison() => InitializeComponent();

@@ -661,7 +661,7 @@
     <value>与本地网络中的一台设备同步账户。</value>
   </data>
   <data name="SyncPairDesktop" xml:space="preserve">
-    <value>在 Android 上打开同步并扫描配对二维码。保持两个保险库解锁。</value>
+    <value>在 Android 上打开设置 → 同步，然后扫描配对二维码。</value>
   </data>
   <data name="SyncPairAndroid" xml:space="preserve">
     <value>在电脑上开始配对，然后扫描二维码。</value>
@@ -709,7 +709,7 @@
     <value>确认选择</value>
   </data>
   <data name="SyncComplete" xml:space="preserve">
-    <value>两台设备均已更新。</value>
+    <value>两台设备均已确认本次同步。</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
     <value>同步已在保存更改前停止。两台设备都就绪后，请重新开始。</value>
@@ -857,6 +857,75 @@
   </data>
   <data name="SyncReviewBackup" xml:space="preserve">
     <value>检查配对前的备份</value>
+  </data>
+  <data name="SyncConnectAndroid" xml:space="preserve">
+    <value>连接 Android 设备</value>
+  </data>
+  <data name="SyncConnectDesktop" xml:space="preserve">
+    <value>连接电脑</value>
+  </data>
+  <data name="SyncPairedAndroid" xml:space="preserve">
+    <value>已配对的 Android 设备</value>
+  </data>
+  <data name="SyncPairedDesktop" xml:space="preserve">
+    <value>已配对的电脑</value>
+  </data>
+  <data name="SyncPairingNetwork" xml:space="preserve">
+    <value>将两台设备连接到同一局域网。</value>
+  </data>
+  <data name="SyncPairingUnlock" xml:space="preserve">
+    <value>配对时请保持两个保险库处于解锁状态。</value>
+  </data>
+  <data name="SyncLocalOnly" xml:space="preserve">
+    <value>仅使用局域网，无需云端账户。</value>
+  </data>
+  <data name="SyncLastSession" xml:space="preserve">
+    <value>本次会话中上次成功同步 · {0:g}</value>
+  </data>
+  <data name="SyncNoSessionSync" xml:space="preserve">
+    <value>本次会话中尚无成功的同步。</value>
+  </data>
+  <data name="SyncStageConnect" xml:space="preserve">
+    <value>正在连接设备</value>
+  </data>
+  <data name="SyncStageExchange" xml:space="preserve">
+    <value>正在交换账户</value>
+  </data>
+  <data name="SyncStageAwaitReview" xml:space="preserve">
+    <value>等待检查</value>
+  </data>
+  <data name="SyncStageReview" xml:space="preserve">
+    <value>检查更改</value>
+  </data>
+  <data name="SyncStageSave" xml:space="preserve">
+    <value>正在保存更改</value>
+  </data>
+  <data name="SyncStageVerify" xml:space="preserve">
+    <value>正在验证另一台设备是否已保存</value>
+  </data>
+  <data name="SyncStageComplete" xml:space="preserve">
+    <value>同步完成</value>
+  </data>
+  <data name="SyncVerifyCodeTitle" xml:space="preserve">
+    <value>验证连接</value>
+  </data>
+  <data name="SyncVerifyRecoveryTitle" xml:space="preserve">
+    <value>验证恢复副本</value>
+  </data>
+  <data name="SyncDeletionHelp" xml:space="preserve">
+    <value>确认删除账户后，该账户将从两个保险库中移除。</value>
+  </data>
+  <data name="SyncSearchChanges" xml:space="preserve">
+    <value>搜索建议的更改</value>
+  </data>
+  <data name="SyncNoMatchingChanges" xml:space="preserve">
+    <value>没有建议的更改符合搜索条件。</value>
+  </data>
+  <data name="SyncShowPassword" xml:space="preserve">
+    <value>显示或隐藏密码</value>
+  </data>
+  <data name="SyncShowPasswordHelp" xml:space="preserve">
+    <value>再次选择即可隐藏密码。</value>
   </data>
   <data name="SyncBackupHelp" xml:space="preserve">
     <value>此加密副本包含配对前保存的账户。请使用当时的主密码检查这些账户。</value>

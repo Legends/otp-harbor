@@ -77,9 +77,10 @@ public sealed partial class MainWindowSmokeTests
     }
 
     [AvaloniaTheory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Receiver_ShowsProgressWithoutReviewAndCanStop(bool complete)
+    [InlineData(SyncStatus.Complete, TOTP.Localization.CommonStringKeys.SyncComplete)]
+    [InlineData(SyncStatus.Cancelled, TOTP.Localization.CommonStringKeys.SyncCancelled)]
+    [InlineData(SyncStatus.Interrupted, TOTP.Localization.CommonStringKeys.SyncInterrupted)]
+    public async Task Receiver_ShowsProgressWithoutReviewAndCanStop(SyncStatus outcome, string outcomeKey)
     {
         var service = new Mock<IDeviceSync>();
         var receiverReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -93,13 +94,18 @@ public sealed partial class MainWindowSmokeTests
         service.Setup(value => value.ReceiveAsync(sync, It.IsAny<CancellationToken>()))
             .Returns(async (ISyncInteraction interaction, CancellationToken token) =>
             {
-                receiverReady.TrySetResult();
+                if (!receiverReady.TrySetResult())
+                {
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token);
+                    return SyncStatus.Cancelled;
+                }
                 await peerRequested.Task.WaitAsync(token);
                 Assert.True(await interaction.BeginIncomingAsync(token));
                 interaction.ReportProgress(SyncProgress.ReviewingChanges);
                 interaction.ShowStatus(SyncStatus.WaitingForInitiator);
                 progressShown.SetResult();
-                await peerApproved.Task.WaitAsync(token);
+                try { await peerApproved.Task.WaitAsync(token); }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { return outcome; }
                 return SyncStatus.Complete;
             });
         sync.PropertyChanged += (_, _) =>
@@ -121,11 +127,13 @@ public sealed partial class MainWindowSmokeTests
             Assert.False(sync.HasReview);
             Assert.Equal(TOTP.Localization.CommonStringKeys.SyncWaitingForInitiator, sync.Feedback);
             Assert.False(sync.NeedsPassword);
+            var complete = outcome == SyncStatus.Complete;
             if (complete) peerApproved.SetResult();
             else sync.Stop();
             await finished.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+            Assert.Equal(outcomeKey, sync.Feedback);
             Assert.Equal(complete, sync.HasProgress);
-            if (complete) Assert.Equal(100, sync.ProgressPercentage);
+            if (complete) Assert.Equal(TOTP.Localization.CommonStringKeys.SyncStageComplete, sync.StageTitle);
             Assert.Empty(sync.Changes);
             service.Verify(value => value.RunAsync(It.IsAny<string?>(), It.IsAny<string?>(), sync,
                 It.IsAny<CancellationToken>()), Times.Never);
@@ -149,7 +157,8 @@ public sealed partial class MainWindowSmokeTests
         localization.ApplyCulture(culture);
         var service = new Mock<IDeviceSync>();
         service.SetupGet(value => value.IsDesktop).Returns(true);
-        service.Setup(value => value.GetStatusAsync()).ReturnsAsync(SyncStatus.Paired);
+        var status = SyncStatus.Unpaired;
+        service.Setup(value => value.GetStatusAsync()).ReturnsAsync(() => status);
         var sync = new SyncPanelViewModel(service.Object, localization.GetString, new QrCodeService());
         var dialogs = new LayoutDialogs();
         var preferences = new TestSettingsService();
@@ -203,21 +212,23 @@ public sealed partial class MainWindowSmokeTests
             Assert.True(panel.IsEffectivelyVisible);
             Assert.False(warning.IsEffectivelyVisible);
             await sync.ActivateAsync();
+            Capture("pairing");
+            Assert.True(sync.IsPairingEntry);
+            var diagram = panel.FindControl<Border>("SyncPairDiagram")!;
+            var intro = panel.FindControl<StackPanel>("SyncPairCopy")!;
+            Assert.False(diagram.Bounds.Intersects(intro.Bounds));
+            status = SyncStatus.Paired;
+            await sync.ActivateAsync();
             Capture("idle");
             Assert.Empty(panel.GetVisualDescendants().OfType<ComboBox>());
             Assert.Null(sync.Address);
             var start = panel.GetVisualDescendants().OfType<Button>().Single(button =>
-                button.IsVisible && button.Content is TextBlock text && text.Text == sync.StartText);
+                button.IsEffectivelyVisible && button.Content is SymbolIconLabel label && label.Text == sync.StartText);
             Assert.NotNull(start.Command);
             start.Command.Execute(null);
             Assert.True(sync.HasReview);
             Capture("review");
-            var progress = panel.FindControl<ProgressBar>("SyncProgressBar")!;
-            var percentage = panel.FindControl<TextBlock>("SyncProgressPercentage")!;
-            Assert.True(progress.IsEffectivelyVisible);
-            Assert.False(progress.IsIndeterminate);
-            Assert.Equal(50d, progress.Value);
-            Assert.Equal(sync.ProgressText, percentage.Text);
+            Assert.Equal(localization.GetString(TOTP.Localization.CommonStringKeys.SyncStageReview), sync.StageTitle);
             Assert.False(sync.CanApply);
             var apply = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
                 button.IsEffectivelyVisible && button.Content is TextBlock text && text.Text == sync.ApplyText);
@@ -228,7 +239,32 @@ public sealed partial class MainWindowSmokeTests
             Assert.InRange(apply.TranslatePoint(default, window)!.Value.Y + apply.Bounds.Height, 1, window.ClientSize.Height);
             Assert.True(apply.TranslatePoint(default, window)!.Value.Y < firstChoice.TranslatePoint(default, window)!.Value.Y);
             Assert.True(firstChoice.TranslatePoint(default, window)!.Value.Y < firstChange.TranslatePoint(default, window)!.Value.Y);
+            var scroll = panel.FindControl<ScrollViewer>("SyncBodyScroll")!;
+            var pinnedPosition = apply.TranslatePoint(default, window);
+            scroll.ScrollToEnd();
+            Capture("review-scrolled");
+            Assert.True(scroll.Offset.Y > 0);
+            Assert.Equal(pinnedPosition, apply.TranslatePoint(default, window));
+            var search = panel.FindControl<TextBox>("SyncChangeSearch")!;
+            search.Text = "Example 44";
+            Dispatcher.UIThread.RunJobs();
+            Assert.Single(sync.ChangeLabels);
+            Assert.Contains("Example 44", sync.ChangeLabels[0], StringComparison.Ordinal);
+            search.Text = "no matching synthetic record";
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(sync.HasNoMatchingChanges);
+            search.Text = string.Empty;
+            scroll.ScrollToHome();
             Assert.Equal(4, panel.GetVisualDescendants().OfType<RadioButton>().Count());
+            var highlights = panel.GetVisualDescendants().OfType<Border>()
+                .Where(border => border.Classes.Contains("review-value") && border.Classes.Contains("changed")).ToArray();
+            Assert.NotEmpty(highlights);
+            Assert.All(highlights, border =>
+            {
+                Assert.Contains("neutral", border.Classes);
+                Assert.Equal(highlights[0].Background, border.Background);
+                Assert.Equal(((TextBlock)highlights[0].Child!).Foreground, ((TextBlock)border.Child!).Foreground);
+            });
             Assert.DoesNotContain(panel.GetVisualDescendants().OfType<TextBlock>(), block => block.Text == account.Secret);
             sync.Conflicts[0].UseDesktop = true;
             Assert.False(sync.CanApply);
@@ -241,11 +277,10 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(SyncSide.Desktop, choices![new(account.ID)]);
             Assert.Equal(SyncSide.Android, choices[new(second.ID)]);
             Assert.Empty(sync.Conflicts);
-            Assert.Equal(100, sync.ProgressPercentage);
+            Assert.Equal(localization.GetString(TOTP.Localization.CommonStringKeys.SyncStageComplete), sync.StageTitle);
             Assert.True(sync.HasProgress);
             Capture("completed");
-            Assert.Equal(100d, progress.Value);
-            Assert.Equal(sync.ProgressText, percentage.Text);
+            Assert.Equal(sync.StageTitle, panel.FindControl<TextBlock>("SyncStageTitle")!.Text);
             sync.Stop();
             Assert.False(sync.HasProgress);
             Assert.Null(sync.Endpoint);

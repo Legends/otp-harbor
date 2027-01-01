@@ -616,7 +616,7 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Sync accounts with one device on your local network.</value>
   </data>
   <data name="SyncPairDesktop" xml:space="preserve">
-    <value>Open Sync on Android and scan the pairing QR code. Keep both vaults unlocked.</value>
+    <value>On Android, open Settings → Sync and scan the pairing QR code.</value>
   </data>
   <data name="SyncPairAndroid" xml:space="preserve">
     <value>Start pairing on the desktop, then scan its QR code.</value>
@@ -664,7 +664,7 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Confirm choices</value>
   </data>
   <data name="SyncComplete" xml:space="preserve">
-    <value>Both devices are up to date.</value>
+    <value>Both devices confirmed this sync.</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
     <value>Sync stopped before either vault changed. Start again when both devices are ready.</value>
@@ -812,6 +812,75 @@ Keep an additional recovery copy in a separate safe location, and check that you
   </data>
   <data name="SyncReviewBackup" xml:space="preserve">
     <value>Review pre-pairing backup</value>
+  </data>
+  <data name="SyncConnectAndroid" xml:space="preserve">
+    <value>Connect your Android device</value>
+  </data>
+  <data name="SyncConnectDesktop" xml:space="preserve">
+    <value>Connect to your desktop</value>
+  </data>
+  <data name="SyncPairedAndroid" xml:space="preserve">
+    <value>Paired Android device</value>
+  </data>
+  <data name="SyncPairedDesktop" xml:space="preserve">
+    <value>Paired desktop</value>
+  </data>
+  <data name="SyncPairingNetwork" xml:space="preserve">
+    <value>Use the same local network on both devices.</value>
+  </data>
+  <data name="SyncPairingUnlock" xml:space="preserve">
+    <value>Keep both vaults unlocked during pairing.</value>
+  </data>
+  <data name="SyncLocalOnly" xml:space="preserve">
+    <value>Local network only. No cloud account needed.</value>
+  </data>
+  <data name="SyncLastSession" xml:space="preserve">
+    <value>Last successful sync this session · {0:g}</value>
+  </data>
+  <data name="SyncNoSessionSync" xml:space="preserve">
+    <value>No successful sync in this session yet.</value>
+  </data>
+  <data name="SyncStageConnect" xml:space="preserve">
+    <value>Connecting to device</value>
+  </data>
+  <data name="SyncStageExchange" xml:space="preserve">
+    <value>Exchanging accounts</value>
+  </data>
+  <data name="SyncStageAwaitReview" xml:space="preserve">
+    <value>Waiting for review</value>
+  </data>
+  <data name="SyncStageReview" xml:space="preserve">
+    <value>Review changes</value>
+  </data>
+  <data name="SyncStageSave" xml:space="preserve">
+    <value>Saving changes</value>
+  </data>
+  <data name="SyncStageVerify" xml:space="preserve">
+    <value>Verifying the other device saved</value>
+  </data>
+  <data name="SyncStageComplete" xml:space="preserve">
+    <value>Sync complete</value>
+  </data>
+  <data name="SyncVerifyCodeTitle" xml:space="preserve">
+    <value>Verify your connection</value>
+  </data>
+  <data name="SyncVerifyRecoveryTitle" xml:space="preserve">
+    <value>Verify the recovery copy</value>
+  </data>
+  <data name="SyncDeletionHelp" xml:space="preserve">
+    <value>Confirming an account deletion removes it from both vaults.</value>
+  </data>
+  <data name="SyncSearchChanges" xml:space="preserve">
+    <value>Search proposed changes</value>
+  </data>
+  <data name="SyncNoMatchingChanges" xml:space="preserve">
+    <value>No proposed changes match your search.</value>
+  </data>
+  <data name="SyncShowPassword" xml:space="preserve">
+    <value>Show or hide password</value>
+  </data>
+  <data name="SyncShowPasswordHelp" xml:space="preserve">
+    <value>Select again to hide the password.</value>
   </data>
   <data name="SyncBackupHelp" xml:space="preserve">
     <value>This encrypted copy contains the accounts saved before pairing. Use the master password from that time to review them.</value>

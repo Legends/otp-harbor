@@ -578,6 +578,29 @@ public static class CommonStringKeys
     public const string SyncScanFailed = nameof(SyncScanFailed);
     public const string SyncGroupColor = nameof(SyncGroupColor);
     public const string SyncReviewBackup = nameof(SyncReviewBackup);
+    public const string SyncConnectAndroid = nameof(SyncConnectAndroid);
+    public const string SyncConnectDesktop = nameof(SyncConnectDesktop);
+    public const string SyncPairedAndroid = nameof(SyncPairedAndroid);
+    public const string SyncPairedDesktop = nameof(SyncPairedDesktop);
+    public const string SyncPairingNetwork = nameof(SyncPairingNetwork);
+    public const string SyncPairingUnlock = nameof(SyncPairingUnlock);
+    public const string SyncLocalOnly = nameof(SyncLocalOnly);
+    public const string SyncLastSession = nameof(SyncLastSession);
+    public const string SyncNoSessionSync = nameof(SyncNoSessionSync);
+    public const string SyncStageConnect = nameof(SyncStageConnect);
+    public const string SyncStageExchange = nameof(SyncStageExchange);
+    public const string SyncStageReview = nameof(SyncStageReview);
+    public const string SyncStageAwaitReview = nameof(SyncStageAwaitReview);
+    public const string SyncStageSave = nameof(SyncStageSave);
+    public const string SyncStageVerify = nameof(SyncStageVerify);
+    public const string SyncStageComplete = nameof(SyncStageComplete);
+    public const string SyncVerifyCodeTitle = nameof(SyncVerifyCodeTitle);
+    public const string SyncVerifyRecoveryTitle = nameof(SyncVerifyRecoveryTitle);
+    public const string SyncDeletionHelp = nameof(SyncDeletionHelp);
+    public const string SyncSearchChanges = nameof(SyncSearchChanges);
+    public const string SyncNoMatchingChanges = nameof(SyncNoMatchingChanges);
+    public const string SyncShowPassword = nameof(SyncShowPassword);
+    public const string SyncShowPasswordHelp = nameof(SyncShowPasswordHelp);
     public const string SyncBackupHelp = nameof(SyncBackupHelp);
     public static IReadOnlyList<string> All { get; } =
     [
@@ -613,6 +636,29 @@ public static class CommonStringKeys
         SyncScanFailed,
         SyncGroupColor,
         SyncReviewBackup,
+        SyncConnectAndroid,
+        SyncConnectDesktop,
+        SyncPairedAndroid,
+        SyncPairedDesktop,
+        SyncPairingNetwork,
+        SyncPairingUnlock,
+        SyncLocalOnly,
+        SyncLastSession,
+        SyncNoSessionSync,
+        SyncStageConnect,
+        SyncStageExchange,
+        SyncStageReview,
+        SyncStageAwaitReview,
+        SyncStageSave,
+        SyncStageVerify,
+        SyncStageComplete,
+        SyncVerifyCodeTitle,
+        SyncVerifyRecoveryTitle,
+        SyncDeletionHelp,
+        SyncSearchChanges,
+        SyncNoMatchingChanges,
+        SyncShowPassword,
+        SyncShowPasswordHelp,
         SyncBackupHelp,
         SyncTitle,
         SyncDescription,

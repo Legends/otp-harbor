@@ -2059,16 +2059,19 @@
                                 ResourceKey="SyncTitle" TextWrapping="Wrap" TextAlignment="Left" />
                         </Grid>
                     </TabItem.Header>
-                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
-                        <StackPanel Spacing="16" Margin="0,0,12,16">
-                            <TextBlock Classes="settings-page-title" Text="{DynamicResource SyncTitle}" />
-                            <TextBlock x:Name="SyncAvailabilityMessage" IsVisible="{Binding !HasSync}"
-                                       Text="{DynamicResource SyncUnavailable}" TextWrapping="Wrap" />
-                            <Border IsVisible="{Binding HasSync}">
-                                <shared:SyncPanel DataContext="{Binding Sync}" />
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="0,0,12,0">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <shared:SymbolIcon Kind="Refresh" IconSize="22" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource BrushAccentForeground}" />
+                            <TextBlock Grid.Column="1" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Text="{DynamicResource SyncTitle}" TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Grid.Row="1" x:Name="SyncAvailabilityMessage" IsVisible="{Binding !HasSync}"
+                                   Text="{DynamicResource SyncUnavailable}" TextWrapping="Wrap" />
+                        <Border Grid.Row="1" IsVisible="{Binding HasSync}">
+                            <shared:SyncPanel DataContext="{Binding Sync}" />
+                        </Border>
+                    </Grid>
                 </TabItem>
             </TabControl>
         </Grid>
