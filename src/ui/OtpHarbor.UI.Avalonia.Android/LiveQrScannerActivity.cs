@@ -49,8 +49,6 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     private QrAnalyzer? _analyzer;
     private int _completed;
     private int _imageDecodeInProgress;
-    private bool _pairing;
-    private bool _pickingImage;
     private bool IsImageOnly => Intent?.GetBooleanExtra(ImageOnlyExtra, false) == true;
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -64,10 +62,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         }
         if (Intent?.GetStringArrayExtra(PairingCopyExtra) is
             [var appTitle, var syncTitle, var title, var instruction, var openSync, var sameNetwork, var keepUnlocked, var localOnly])
-        {
-            _pairing = true;
             BuildPairingContent(appTitle, syncTitle, title, instruction, [openSync, sameNetwork, keepUnlocked], localOnly);
-        }
         else
             BuildContent();
 
@@ -107,7 +102,6 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     {
         base.OnActivityResult(requestCode, resultCode, data);
         if (requestCode != ImagePickerRequestCode) return;
-        _pickingImage = false;
         if (resultCode != AndroidResult.Ok || data?.Data is not { } imageUri)
         {
             if (IsImageOnly) Complete(null, resultCode == AndroidResult.Ok ? FailedStatus : null);
@@ -116,16 +110,6 @@ public sealed class LiveQrScannerActivity : ComponentActivity
 
         if (Interlocked.CompareExchange(ref _imageDecodeInProgress, 1, 0) == 0)
             _ = DecodeSelectedImageAsync(imageUri);
-    }
-
-    protected override void OnStop()
-    {
-        if (_pairing && !_pickingImage && !IsChangingConfigurations && Volatile.Read(ref _completed) == 0)
-        {
-            if (Application is OtpHarborApplication host) host.NotifyEnteredBackground();
-            Complete(null, null);
-        }
-        base.OnStop();
     }
 
     protected override void OnDestroy()
@@ -282,11 +266,10 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         ViewCompat.SetOnApplyWindowInsetsListener(root, new PairingInsetsListener());
         SetContentView(root);
         ViewCompat.RequestApplyInsets(root);
-        if (Window is { } window)
+        if (Window is { } window && WindowCompat.GetInsetsController(window, root) is { } systemBars)
         {
             var darkSystemIcons = global::Avalonia.Application.Current?.ActualThemeVariant is not { } theme
                 || theme == global::Avalonia.Styling.ThemeVariant.Light;
-            var systemBars = WindowCompat.GetInsetsController(window, root);
             systemBars.AppearanceLightStatusBars = darkSystemIcons;
             systemBars.AppearanceLightNavigationBars = darkSystemIcons;
         }
@@ -390,12 +373,10 @@ public sealed class LiveQrScannerActivity : ComponentActivity
             using var intent = new Intent(Intent.ActionOpenDocument);
             intent.AddCategory(Intent.CategoryOpenable);
             intent.SetType("image/*");
-            _pickingImage = true;
             StartActivityForResult(intent, ImagePickerRequestCode);
         }
         catch
         {
-            _pickingImage = false;
             ShowImageScanFailure();
         }
     }
