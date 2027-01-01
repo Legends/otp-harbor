@@ -239,6 +239,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     private const int SyncTabIndex = 7;
     public SyncPanelViewModel? Sync { get; }
+    public bool HasSync => Sync is not null;
 
     public int SelectedSettingsTabIndex
     {

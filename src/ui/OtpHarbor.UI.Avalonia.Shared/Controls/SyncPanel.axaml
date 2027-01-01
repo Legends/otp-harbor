@@ -68,14 +68,15 @@
         </StackPanel>
         <StackPanel Spacing="12" IsVisible="{Binding HasReview}">
             <TextBlock FontWeight="SemiBold" Text="{Binding Summary}" />
+            <Button Classes="wide primary" Command="{Binding Apply}" IsEnabled="{Binding CanApply}">
+                <TextBlock Text="{Binding ApplyText}" />
+            </Button>
+        </StackPanel>
+        <Button Classes="wide secondary" IsVisible="{Binding IsBusy}" Command="{Binding Stop}">
+            <TextBlock Text="{Binding StopText}" />
+        </Button>
+        <StackPanel Spacing="12" IsVisible="{Binding HasReview}">
             <TextBlock IsVisible="{Binding HasGroups}" Text="{Binding GroupHelp}" />
-            <ItemsControl ItemsSource="{Binding ChangeLabels}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                        <TextBlock Margin="0,0,0,8" Text="{Binding}" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
             <ItemsControl ItemsSource="{Binding Conflicts}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="sync:SyncConflictRow">
@@ -96,12 +97,13 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Button Classes="wide primary" Command="{Binding Apply}" IsEnabled="{Binding CanApply}">
-                <TextBlock Text="{Binding ApplyText}" />
-            </Button>
+            <ItemsControl ItemsSource="{Binding ChangeLabels}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <TextBlock Margin="0,0,0,8" Text="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
-        <Button Classes="wide secondary" IsVisible="{Binding IsBusy}" Command="{Binding Stop}">
-            <TextBlock Text="{Binding StopText}" />
-        </Button>
     </StackPanel>
 </UserControl>

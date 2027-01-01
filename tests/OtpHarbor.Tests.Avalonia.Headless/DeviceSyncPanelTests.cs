@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -8,6 +9,8 @@ using Avalonia.VisualTree;
 using Moq;
 using TOTP.Avalonia.Desktop;
 using TOTP.Avalonia.Desktop.Localization;
+using TOTP.Avalonia.Desktop.Platform;
+using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Shared.Controls;
 using TOTP.Avalonia.Shared.Sync;
 using TOTP.Core.Models;
@@ -16,7 +19,7 @@ using TOTP.Infrastructure.Services;
 
 namespace TOTP.Tests.Avalonia.Headless;
 
-public sealed class DeviceSyncPanelTests
+public sealed partial class MainWindowSmokeTests
 {
     [AvaloniaTheory]
     [InlineData(SyncStatus.ReviewRequired)]
@@ -141,10 +144,21 @@ public sealed class DeviceSyncPanelTests
         service.SetupGet(value => value.IsDesktop).Returns(true);
         service.Setup(value => value.GetStatusAsync()).ReturnsAsync(SyncStatus.Paired);
         var sync = new SyncPanelViewModel(service.Object, localization.GetString, new QrCodeService());
+        var dialogs = new LayoutDialogs();
+        var preferences = new TestSettingsService();
+        using var accounts = new AccountListViewModel(Mock.Of<IAccountManager>(), Mock.Of<IAccountTotpService>(),
+            Mock.Of<IAsyncClipboardService>(), Mock.Of<IAccountQrCodeService>(),
+            Mock.Of<IAvaloniaQrImageFactory>(), dialogs, localization, settingsService: preferences);
+        using var shell = CreateStoreShell(accounts, localization, dialogs, preferences, sync: sync);
         var token = TestContext.Current.CancellationToken;
         var account = new Account(Guid.NewGuid(), "Example", "AAAA", "test@example.invalid");
         var second = new Account(Guid.NewGuid(), "Test", "BBBB", "mobile@example.invalid");
         var reviewed = new TaskCompletionSource<IReadOnlyDictionary<SyncKey, SyncSide>?>();
+        var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        sync.PropertyChanged += (_, _) =>
+        {
+            if (reviewed.Task.IsCompleted && !sync.IsBusy) completed.TrySetResult();
+        };
         service.Setup(value => value.RunAsync(null, null, sync, It.IsAny<CancellationToken>()))
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken ct) =>
             {
@@ -154,8 +168,11 @@ public sealed class DeviceSyncPanelTests
                 interaction.ReportProgress(SyncProgress.ExchangingAccounts);
                 interaction.ShowStatus(SyncStatus.Reviewing);
                 interaction.ReportProgress(SyncProgress.ReviewingChanges);
+                var changes = Enumerable.Range(1, 44)
+                    .Select(id => new SyncChange(SyncSide.Desktop, SyncChangeKind.Added, $"Example {id}", false))
+                    .ToArray();
                 var choices = await interaction.ReviewAsync(
-                    new([new(SyncSide.Desktop, SyncChangeKind.Added, "Example", false)],
+                    new(changes,
                         [new(new(account.ID), account, null), new(new(second.ID), second, second.WithFavorite(true))]), ct);
                 reviewed.SetResult(choices);
                 return SyncStatus.Complete;
@@ -163,11 +180,21 @@ public sealed class DeviceSyncPanelTests
         try
         {
             window.FindControl<Border>("SettingsImportProgressOverlay")!.IsVisible = false;
+            using var unsupported = CreateStoreShell(accounts, localization, dialogs, preferences);
+            window.DataContext = unsupported;
             window.Show();
             window.FindControl<TabControl>("SettingsCategories")!.SelectedIndex = 7;
             window.UpdateLayout();
             var panel = window.GetVisualDescendants().OfType<SyncPanel>().Single();
-            panel.DataContext = sync;
+            Assert.False(panel.IsEffectivelyVisible);
+            var warning = window.FindControl<TextBlock>("SyncAvailabilityMessage")!;
+            Assert.True(warning.IsEffectivelyVisible);
+            window.DataContext = shell;
+            window.FindControl<TabControl>("SettingsCategories")!.SelectedIndex = 7;
+            window.UpdateLayout();
+            Assert.Same(sync, panel.DataContext);
+            Assert.True(panel.IsEffectivelyVisible);
+            Assert.False(warning.IsEffectivelyVisible);
             await sync.ActivateAsync();
             Capture("idle");
             Assert.Empty(panel.GetVisualDescendants().OfType<ComboBox>());
@@ -185,20 +212,33 @@ public sealed class DeviceSyncPanelTests
             Assert.Equal(50d, progress.Value);
             Assert.Equal(sync.ProgressText, percentage.Text);
             Assert.False(sync.CanApply);
+            var apply = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
+                button.IsEffectivelyVisible && button.Content is TextBlock text && text.Text == sync.ApplyText);
+            Assert.False(apply.IsEnabled);
+            var firstChoice = panel.GetVisualDescendants().OfType<RadioButton>().First();
+            var firstChange = panel.GetVisualDescendants().OfType<TextBlock>()
+                .Single(text => text.Text == sync.ChangeLabels[0]);
+            Assert.InRange(apply.TranslatePoint(default, window)!.Value.Y + apply.Bounds.Height, 1, window.ClientSize.Height);
+            Assert.True(apply.TranslatePoint(default, window)!.Value.Y < firstChoice.TranslatePoint(default, window)!.Value.Y);
+            Assert.True(firstChoice.TranslatePoint(default, window)!.Value.Y < firstChange.TranslatePoint(default, window)!.Value.Y);
             Assert.Equal(4, panel.GetVisualDescendants().OfType<RadioButton>().Count());
             Assert.DoesNotContain(panel.GetVisualDescendants().OfType<TextBlock>(), block => block.Text == account.Secret);
             sync.Conflicts[0].UseDesktop = true;
             Assert.False(sync.CanApply);
             sync.Conflicts[1].UseAndroid = true;
             Assert.True(sync.CanApply);
+            Assert.True(apply.IsEnabled);
             sync.Apply();
             var choices = await reviewed.Task.WaitAsync(token);
+            await completed.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
             Assert.Equal(SyncSide.Desktop, choices![new(account.ID)]);
             Assert.Equal(SyncSide.Android, choices[new(second.ID)]);
             Assert.Empty(sync.Conflicts);
             Assert.Equal(100, sync.ProgressPercentage);
             Assert.True(sync.HasProgress);
             Capture("completed");
+            Assert.Equal(100d, progress.Value);
+            Assert.Equal(sync.ProgressText, percentage.Text);
             sync.Stop();
             Assert.False(sync.HasProgress);
             Assert.Null(sync.Endpoint);

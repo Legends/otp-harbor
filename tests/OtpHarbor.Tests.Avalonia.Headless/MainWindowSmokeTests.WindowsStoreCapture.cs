@@ -16,6 +16,7 @@ using TOTP.Avalonia.Desktop.Presentation;
 using TOTP.Avalonia.Desktop.Startup;
 using TOTP.Avalonia.Shared.Branding;
 using TOTP.Avalonia.Shared.Import;
+using TOTP.Avalonia.Shared.Sync;
 using TOTP.Core.Models;
 using TOTP.Core.Services.Interfaces;
 using TOTP.Infrastructure.Security;
@@ -96,7 +97,7 @@ public sealed partial class MainWindowSmokeTests
     private static MainWindowViewModel CreateStoreShell(AccountListViewModel accounts,
         IAvaloniaLocalizationService localization, LayoutDialogs dialogs, TestSettingsService preferences,
         AvaloniaStartupOutcome startupOutcome = AvaloniaStartupOutcome.ReadyUnlocked,
-        NativeFilePickerViewModel? fileImport = null)
+        NativeFilePickerViewModel? fileImport = null, SyncPanelViewModel? sync = null)
     {
         var authorization = new LayoutAuthorization();
         var validation = new PasswordValidationService();
@@ -118,7 +119,7 @@ public sealed partial class MainWindowSmokeTests
             new UpdateCheckViewModel(Mock.Of<IPortableUpdateService>(service => service.IsPackageManaged),
                 Mock.Of<IUpdateInstallerLauncher>(), localization),
             new DiagnosticsViewModel(Mock.Of<ISupportDiagnosticsService>(), localization),
-            localization, Mock.Of<IAvaloniaCameraScannerDialogService>(), preferences);
+            localization, Mock.Of<IAvaloniaCameraScannerDialogService>(), preferences, sync: sync);
     }
 
     private static async Task WaitForStoreShellAsync(MainWindow window, MainWindowViewModel shell, Func<bool>? condition = null)

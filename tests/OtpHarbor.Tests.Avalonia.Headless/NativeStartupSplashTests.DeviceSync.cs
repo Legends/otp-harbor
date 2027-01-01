@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -38,7 +39,10 @@ public sealed partial class NativeStartupSplashTests
                     await incoming.Task.WaitAsync(token);
                     interaction.ReportProgress(SyncProgress.ExchangingAccounts);
                     interaction.ReportProgress(SyncProgress.ReviewingChanges);
-                    await interaction.ReviewAsync(new([new(SyncSide.Android, SyncChangeKind.Added, "Example", false)], []), token);
+                    var changes = Enumerable.Range(1, 44)
+                        .Select(id => new SyncChange(SyncSide.Android, SyncChangeKind.Added, $"Example {id}", false))
+                        .ToArray();
+                    await interaction.ReviewAsync(new(changes, []), token);
                     return SyncStatus.Complete;
                 }
                 finally
@@ -80,6 +84,14 @@ public sealed partial class NativeStartupSplashTests
             Assert.True(apply.IsEnabled);
             Assert.True(apply.Bounds.Height >= 48);
             Assert.InRange(apply.Bounds.Width, 1, width);
+            var stop = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
+                button.IsEffectivelyVisible && button.Content is TextBlock text && text.Text == sync.StopText);
+            var firstChange = panel.GetVisualDescendants().OfType<TextBlock>()
+                .Single(text => text.Text == sync.ChangeLabels[0]);
+            var stopBottom = stop.TranslatePoint(default, window)!.Value.Y + stop.Bounds.Height;
+            Assert.InRange(stopBottom, 1, window.ClientSize.Height);
+            Assert.True(apply.TranslatePoint(default, window)!.Value.Y < stopBottom);
+            Assert.True(stopBottom <= firstChange.TranslatePoint(default, window)!.Value.Y);
             if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
             {
                 Directory.CreateDirectory(directory);
