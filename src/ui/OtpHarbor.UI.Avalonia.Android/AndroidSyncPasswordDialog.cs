@@ -3,6 +3,7 @@ using Android.Content;
 using Android.Text;
 using Android.Views;
 using Android.Widget;
+using Avalonia.Styling;
 using TOTP.Avalonia.Shared.Sync;
 
 namespace TOTP.Avalonia.Android;
@@ -14,7 +15,11 @@ internal static class AndroidSyncPasswordDialog
         token.ThrowIfCancellationRequested();
         if (owner is null) return null;
 
-        using var field = new EditText(owner)
+        var dark = global::Avalonia.Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+        using var builder = new AlertDialog.Builder(owner, dark
+            ? global::Android.Resource.Style.ThemeMaterialDialogAlert
+            : global::Android.Resource.Style.ThemeMaterialLightDialogAlert);
+        using var field = new EditText(builder.Context)
         {
             Hint = prompt.Label,
             SaveEnabled = false,
@@ -22,13 +27,12 @@ internal static class AndroidSyncPasswordDialog
         };
         field.SetSingleLine();
         field.InputType = InputTypes.ClassText | InputTypes.TextVariationPassword | InputTypes.TextFlagNoSuggestions;
-        using var content = new LinearLayout(owner) { Orientation = Orientation.Vertical };
+        using var content = new LinearLayout(builder.Context) { Orientation = Orientation.Vertical };
         var padding = (int)Math.Round(24 * owner.Resources!.DisplayMetrics!.Density);
         content.SetPadding(padding, 0, padding, 0);
         content.AddView(field);
 
         var response = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var builder = new AlertDialog.Builder(owner);
         builder.SetTitle(prompt.Title);
         builder.SetMessage(prompt.Message);
         builder.SetView(content);

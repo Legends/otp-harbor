@@ -23,6 +23,6 @@
     <PackageReference Include="ZXing.Net" />
     <ProjectReference Include="../Protocol/Protocol.csproj" />
     <Compile Include="../../../src/ui/OtpHarbor.UI.Avalonia.Android/LiveQrScannerActivity.cs" Link="LiveQrScannerActivity.cs" />
-    <Compile Include="../../../src/ui/OtpHarbor.UI.Avalonia.Android/IQrScannerCapturePolicy.cs" Link="IQrScannerCapturePolicy.cs" />
+    <Compile Include="../../../src/ui/OtpHarbor.UI.Avalonia.Android/IQrScannerHost.cs" Link="IQrScannerHost.cs" />
   </ItemGroup>
 </Project>

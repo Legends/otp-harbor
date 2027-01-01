@@ -43,6 +43,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
 
     private const int CameraPermissionRequestCode = 0x4351;
     private const int ImagePickerRequestCode = 0x4352;
+    private const string PickingImageState = "otp-harbor.qr.picking-image";
     private const int MaximumEncodedImageBytes = 16 * 1024 * 1024;
     private const int MaximumDecodedImageDimension = 2048;
     private PreviewView? _preview;
@@ -51,11 +52,14 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     private QrAnalyzer? _analyzer;
     private int _completed;
     private int _imageDecodeInProgress;
+    private bool _pairing;
+    private bool _pickingImage;
     private bool IsImageOnly => Intent?.GetBooleanExtra(ImageOnlyExtra, false) == true;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        _pickingImage = savedInstanceState?.GetBoolean(PickingImageState) == true;
         ApplyScreenCapturePolicy();
         if (IsImageOnly)
         {
@@ -65,8 +69,11 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         if (Intent?.GetStringArrayExtra(PairingCopyExtra) is
             [var appTitle, var syncTitle, var title, var instruction, var openSync, var sameNetwork, var keepUnlocked, var localOnly]
             && Intent?.GetIntArrayExtra(PairingPaletteExtra) is [var surface, var tint, var primary, var secondary, var accent])
+        {
+            _pairing = true;
             BuildPairingContent(appTitle, syncTitle, title, instruction, [openSync, sameNetwork, keepUnlocked], localOnly,
                 new(surface), new(tint), new(primary), new(secondary), new(accent));
+        }
         else
             BuildContent();
 
@@ -78,7 +85,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
 
     private void ApplyScreenCapturePolicy()
     {
-        var protectionRequired = Application is not IQrScannerCapturePolicy host
+        var protectionRequired = Application is not IQrScannerHost host
             || host.IsScreenCaptureProtectionRequired;
         var flags = protectionRequired
             ? WindowManagerFlags.Secure
@@ -102,10 +109,17 @@ public sealed class LiveQrScannerActivity : ComponentActivity
 
     public override void OnBackPressed() => Complete(null, null);
 
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        outState.PutBoolean(PickingImageState, _pickingImage);
+    }
+
     protected override void OnActivityResult(int requestCode, AndroidResult resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
         if (requestCode != ImagePickerRequestCode) return;
+        _pickingImage = false;
         if (resultCode != AndroidResult.Ok || data?.Data is not { } imageUri)
         {
             if (IsImageOnly) Complete(null, resultCode == AndroidResult.Ok ? FailedStatus : null);
@@ -114,6 +128,16 @@ public sealed class LiveQrScannerActivity : ComponentActivity
 
         if (Interlocked.CompareExchange(ref _imageDecodeInProgress, 1, 0) == 0)
             _ = DecodeSelectedImageAsync(imageUri);
+    }
+
+    protected override void OnStop()
+    {
+        if (_pairing && !_pickingImage && !IsChangingConfigurations && Volatile.Read(ref _completed) == 0)
+        {
+            if (Application is IQrScannerHost host) host.NotifyEnteredBackground();
+            Complete(null, null);
+        }
+        base.OnStop();
     }
 
     protected override void OnDestroy()
@@ -367,10 +391,12 @@ public sealed class LiveQrScannerActivity : ComponentActivity
             using var intent = new Intent(Intent.ActionOpenDocument);
             intent.AddCategory(Intent.CategoryOpenable);
             intent.SetType("image/*");
+            _pickingImage = true;
             StartActivityForResult(intent, ImagePickerRequestCode);
         }
         catch
         {
+            _pickingImage = false;
             ShowImageScanFailure();
         }
     }

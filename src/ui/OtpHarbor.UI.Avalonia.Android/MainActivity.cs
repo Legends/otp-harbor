@@ -67,7 +67,7 @@ public partial class MainActivity : AvaloniaMainActivity
         if (!IsChangingConfigurations &&
             !IsInternalQrScannerActive &&
             Application is OtpHarborApplication host)
-            host.NotifyEnteredBackground(IsDeviceUnavailable());
+            host.NotifyEnteredBackground();
         base.OnStop();
     }
 
@@ -133,13 +133,6 @@ public partial class MainActivity : AvaloniaMainActivity
     {
         base.OnWindowFocusChanged(hasFocus);
         if (hasFocus) WindowFocusGained?.Invoke();
-    }
-
-    private bool IsDeviceUnavailable()
-    {
-        var keyguard = GetSystemService(Context.KeyguardService) as KeyguardManager;
-        var power = GetSystemService(Context.PowerService) as PowerManager;
-        return keyguard?.IsDeviceLocked == true || power?.IsInteractive == false;
     }
 
     private void ScreenCapturePolicyChanged(object? sender, PropertyChangedEventArgs args)

@@ -1,5 +1,6 @@
 using Android.App;
 using Android.Content;
+using Android.OS;
 using Android.Runtime;
 using System.Diagnostics;
 using Avalonia;
@@ -17,7 +18,7 @@ using TOTP.Infrastructure.Logging;
 namespace TOTP.Avalonia.Android;
 
 [Application(AllowBackup = false, UsesCleartextTraffic = false)]
-public class OtpHarborApplication : AvaloniaAndroidApplication<MobileApp>, IQrScannerCapturePolicy
+public class OtpHarborApplication : AvaloniaAndroidApplication<MobileApp>, IQrScannerHost
 {
     private ServiceProvider? _services;
     private NativeBrandIconCache? _brandIconCache;
@@ -143,16 +144,19 @@ public class OtpHarborApplication : AvaloniaAndroidApplication<MobileApp>, IQrSc
         });
     }
 
-    public void NotifyEnteredBackground(bool lockImmediately)
+    public void NotifyEnteredBackground()
     {
         Log.Debug("Android application entered the background.");
+        var keyguard = GetSystemService(Context.KeyguardService) as KeyguardManager;
+        var power = GetSystemService(Context.PowerService) as PowerManager;
+        var lockImmediately = keyguard?.IsDeviceLocked == true || power?.IsInteractive == false;
         _services?.GetService<IMobileLifecycleSink>()?.OnEnteredBackground(lockImmediately);
     }
 
     internal bool IsScreenCaptureProtectionRequired =>
         _services?.GetService<MobileShellViewModel>()?.IsScreenCaptureProtectionRequired != false;
 
-    bool IQrScannerCapturePolicy.IsScreenCaptureProtectionRequired => IsScreenCaptureProtectionRequired;
+    bool IQrScannerHost.IsScreenCaptureProtectionRequired => IsScreenCaptureProtectionRequired;
 
 #if DEBUG
     internal Task<bool> ShowOnboardingPreviewAsync() => Task.FromResult(
