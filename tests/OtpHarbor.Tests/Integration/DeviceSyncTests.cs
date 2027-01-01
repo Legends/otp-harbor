@@ -4,6 +4,8 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using TOTP.Core.Backup;
@@ -41,6 +43,36 @@ public sealed class DeviceSyncTests
         ]);
 
         Assert.Equal(["192.168.1.5", "10.30.0.2", "172.20.0.1", "10.0.0.2"], addresses);
+    }
+
+    [Fact]
+    public async Task PairingDiagnostics_ReportTransportFailureWithoutInvitationOrExceptionDetails()
+    {
+        const string endpoint = "192.168.10.4:54321";
+        const string exceptionDetail = "synthetic socket exception detail";
+        var offer = new SyncOffer(SyncOffer.CurrentVersion, Guid.NewGuid(), endpoint, new string('A', 64), new string('B', 64));
+        var identity = new Mock<IAndroidSyncIdentity>();
+        identity.Setup(value => value.ConnectAsync(offer.PairId, true, It.IsAny<IPEndPoint>(), offer.Pin,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new IOException(exceptionDetail));
+        using var phone = new Device(false, identity.Object);
+
+        var status = await phone.Service.RunAsync(null, JsonSerializer.Serialize(offer, SyncJson.Default.SyncOffer),
+            phone, TestContext.Current.CancellationToken);
+
+        Assert.Equal(SyncStatus.ConnectionFailed, status);
+        var failure = Assert.Single(phone.Log.Entries, entry => entry.EventId == DeviceSyncLogEvents.Outcome);
+        Assert.Equal(LogLevel.Warning, failure.Level);
+        Assert.Contains("role=Android operation=Pairing stage=Connecting outcome=ConnectionFailed failure_type=IOException",
+            failure.Message, StringComparison.Ordinal);
+        Assert.All(phone.Log.Entries, entry =>
+        {
+            Assert.Null(entry.Exception);
+            Assert.DoesNotContain(endpoint, entry.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(offer.Pin, entry.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(offer.Token, entry.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(exceptionDetail, entry.Message, StringComparison.Ordinal);
+        });
     }
 
     [Fact]
@@ -88,7 +120,11 @@ public sealed class DeviceSyncTests
         Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
         Assert.Equal(desktop.Code, phone.Code);
         Assert.Equal(6, desktop.Code!.Length);
+        Assert.Contains(desktop.Log.Entries, entry => entry.EventId == DeviceSyncLogEvents.Progress &&
+            entry.Message.Contains("operation=Pairing stage=RecoveryCheckpoint", StringComparison.Ordinal));
         Assert.Equal((SyncStatus.Complete, SyncStatus.Complete), await ExchangeAsync(desktop, phone));
+        Assert.Contains(phone.Log.Entries, entry => entry.EventId == DeviceSyncLogEvents.Progress &&
+            entry.Message.Contains("operation=Sync stage=ReviewApproval", StringComparison.Ordinal));
         var baseline = (await desktop.Vault.ReadSnapshotAsync()).Value;
         Assert.Equal((SyncStatus.NoChanges, SyncStatus.NoChanges), await ExchangeAsync(desktop, phone));
         Assert.Equal(baseline.Revision, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
@@ -317,7 +353,9 @@ public sealed class DeviceSyncTests
         public string? Code { get; private set; }
         public SyncSide Choice { get; set; }
 
-        public Device(bool desktop)
+        public RecordingSyncLogger Log { get; } = new();
+
+        public Device(bool desktop, ISyncIdentity? syncIdentity = null)
         {
             _key = _identity.OpenAsync(_keyId, true, CancellationToken.None).GetAwaiter().GetResult();
             Certificate = SyncCertificate.Create(_key);
@@ -342,8 +380,8 @@ public sealed class DeviceSyncTests
             var snapshots = new AutomaticBackupSnapshotService(path, store.Object, passwords, vault, files,
                 TimeProvider.System, NullLogger<AutomaticBackupSnapshotService>.Instance);
             var recovery = new SyncRecovery(path, snapshots, vault, files, NullLogger<SyncRecovery>.Instance);
-            Service = new DeviceSyncService(desktop, Vault, auth.Object, Mock.Of<ISyncIdentity>(),
-                Mock.Of<ISyncDiscovery>(), Mock.Of<IAutomaticBackupCoordinator>(), recovery, NullLogger<DeviceSyncService>.Instance);
+            Service = new DeviceSyncService(desktop, Vault, auth.Object, syncIdentity ?? Mock.Of<ISyncIdentity>(),
+                Mock.Of<ISyncDiscovery>(), Mock.Of<IAutomaticBackupCoordinator>(), recovery, Log);
         }
 
         public void ShowStatus(SyncStatus status, string? detail = null) { }
@@ -373,5 +411,16 @@ public sealed class DeviceSyncTests
             _identity.DeleteAsync(_keyId, CancellationToken.None).GetAwaiter().GetResult();
             Directory.Delete(_directory, true);
         }
+    }
+
+    private sealed class RecordingSyncLogger : ILogger<DeviceSyncService>
+    {
+        public List<(LogLevel Level, EventId EventId, string Message, Exception? Exception)> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) =>
+            Entries.Add((logLevel, eventId, formatter(state, exception), exception));
     }
 }

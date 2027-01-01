@@ -95,6 +95,11 @@ for alternative libraries are available.
 | Local files and backup media | Authenticated encryption detects modifications and mixed sections. A valid older copy can still authenticate. Keep independent device-local evidence of the active pair and last accepted generation. Missing or divergent evidence blocks sync and requires review. It cannot provide universal rollback protection against a local attacker who can restore all state. |
 | Diagnostics and display | Only bounded status codes, operation names and exception types may enter logs. Avoid recording addresses, account identities, QR content, codes, credentials or plaintext payloads. Clear temporary buffers and remove the QR on approval, cancellation or expiry. Retain the existing screenshot and clipboard policies. |
 
+Pairing and sync diagnostics record the device role, operation stage, outcome,
+and optional exception type in the local app log. On Android, the same
+allowlisted events and the QR scan and TLS transport stages are available with
+`adb logcat -d -s OtpHarborSync` on an authorized test device.
+
 No password, key wrapper, vault key, private key or recovery file crosses the
 network. Exchange only the current account state, revisions and deletion
 markers inside authenticated TLS. A revoked device may retain previously

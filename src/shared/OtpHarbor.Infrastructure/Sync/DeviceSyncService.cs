@@ -134,7 +134,9 @@ public sealed class DeviceSyncService(
 
     public async Task<SyncStatus> RunAsync(string? address, string? offer, ISyncInteraction interaction, CancellationToken token)
     {
-        if (!await _session.WaitAsync(0, token)) return SyncStatus.ConnectionFailed;
+        var trace = new DeviceSyncTrace(logger, IsDesktop);
+        trace.MoveTo(DeviceSyncStage.Preflight);
+        if (!await _session.WaitAsync(0, token)) return trace.Finish(SyncStatus.ConnectionFailed);
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
         void OnAuthorizationChanged(object? sender, EventArgs args)
         {
@@ -144,101 +146,119 @@ public sealed class DeviceSyncService(
         authorization.State.Changed += OnAuthorizationChanged;
         try
         {
-            if (!Authorized) return SyncStatus.Unauthorized;
-            var read = await vault.ReadSnapshotAsync();
-            lifetime.Token.ThrowIfCancellationRequested();
-            if (read.IsFailed) return SyncStatus.StorageFailed;
-            var snapshot = read.Value;
-            if (snapshot.RequiresReview) return SyncStatus.ReviewRequired;
-            if (snapshot.History is { CleanupPending: true }) return SyncStatus.CleanupPending;
-            if (snapshot.History is { Revoked: false, ExceedsLimit: true } ||
-                snapshot.Accounts.Count > VaultSyncHistory.MaximumRecords) return SyncStatus.HistoryFull;
-            var history = snapshot.History is { Revoked: false } active ? active : null;
-            if (history is not null && history.IsDesktop != IsDesktop) return SyncStatus.Unauthorized;
-            lifetime.CancelAfter(history is null ? TimeSpan.FromMinutes(2) : TimeSpan.FromMinutes(5));
-            var ct = lifetime.Token;
-            var scanned = !IsDesktop && history is null ? SyncOffer.Parse(offer) : null;
-            if (!IsDesktop && history is null && scanned is null) return SyncStatus.InvalidData;
-            var pairId = history?.PairId ?? scanned?.PairId ?? Guid.NewGuid();
-            var enrolling = history is null;
-            if (enrolling && snapshot.History?.PairId == pairId) return SyncStatus.Unauthorized;
-            if (IsDesktop && (!IPAddress.TryParse(address, out var selected) || !SyncDiscovery.IsLocalAddress(selected)))
-                return SyncStatus.InvalidAddress;
-            if (!enrolling && await AuthorizeAsync(interaction, ct) is { } failure) return failure;
-            var created = false;
-            try
-            {
-                var pin = history?.PeerPin ?? scanned?.Pin;
-                SyncOffer? invitation = scanned;
-                if (IsDesktop)
-                {
-                    using var key = await ((IDesktopSyncIdentity)identity).OpenAsync(pairId, enrolling, ct);
-                    created = enrolling;
-                    ct.ThrowIfCancellationRequested();
-                    using var certificate = SyncCertificate.Create(key);
-                    using var listener = new TcpListener(IPAddress.Parse(address!), 0);
-                    listener.Start(1);
-                    var endpoint = (IPEndPoint)listener.LocalEndpoint;
-                    var localPin = SyncCertificate.Pin(certificate);
-                    if (enrolling)
-                        invitation = new SyncOffer(SyncOffer.CurrentVersion, pairId, endpoint.ToString(), localPin,
-                            RandomNumberGenerator.GetHexString(64));
-
-                    interaction.ShowStatus(SyncStatus.Waiting,
-                        invitation is null ? endpoint.ToString() : JsonSerializer.Serialize(invitation, SyncJson.Default.SyncOffer));
-                    await using var advertisement = enrolling ? null : await AdvertiseAsync(endpoint, localPin, ct);
-                    using var accepted = await listener.AcceptTcpClientAsync(ct);
-                    listener.Stop();
-                    return await ExchangeAsync(accepted, certificate, pin, invitation, snapshot, interaction, ct);
-                }
-
-                if (scanned is null && string.IsNullOrWhiteSpace(address))
-                {
-                    interaction.ShowStatus(SyncStatus.Searching);
-                    address = await discovery.FindAsync(pin!, ct);
-                    if (address is null) return SyncStatus.DiscoveryFailed;
-                }
-
-                if (!SyncDiscovery.TryEndpoint(scanned?.Endpoint ?? address, out var target))
-                    return SyncStatus.InvalidAddress;
-                interaction.ShowStatus(SyncStatus.Connecting);
-                await using var stream = await ((IAndroidSyncIdentity)identity).ConnectAsync(pairId, enrolling, target!, pin!, ct);
-                created = enrolling;
-                return await ExchangeAuthenticatedAsync(stream, pin!, invitation, snapshot, interaction, ct);
-            }
-            finally
-            {
-                if (created)
-                {
-                    // A lost acknowledgement can follow a successful local commit.
-                    // Keep the key whenever the vault still references it or cannot be read.
-                    var current = await vault.ReadSnapshotAsync();
-                    if (current.IsSuccess && current.Value.History?.PairId != pairId)
-                        await identity.DeleteAsync(pairId, CancellationToken.None);
-                }
-            }
+            return trace.Finish(await RunSessionAsync(address, offer, interaction, lifetime, trace));
         }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        catch (OperationCanceledException ex) when (lifetime.IsCancellationRequested)
         {
-            return !Authorized ? SyncStatus.Unauthorized : token.IsCancellationRequested ? SyncStatus.Cancelled : SyncStatus.Expired;
+            var status = !Authorized ? SyncStatus.Unauthorized
+                : token.IsCancellationRequested ? SyncStatus.Cancelled : SyncStatus.Expired;
+            return trace.Finish(status, ex);
         }
-        catch (AuthenticationException)
+        catch (AuthenticationException ex)
         {
-            return SyncStatus.PeerMismatch;
+            return trace.Finish(SyncStatus.PeerMismatch, ex);
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException)
         {
-            return SyncStatus.InvalidData;
+            return trace.Finish(SyncStatus.InvalidData, ex);
         }
         catch (Exception ex)
         {
-            logger.LogWarning("Device sync failed. failure_type={FailureType}", ex.GetType().Name);
-            return ex is CryptographicException ? SyncStatus.StorageFailed : SyncStatus.ConnectionFailed;
+            return trace.Finish(ex is CryptographicException ? SyncStatus.StorageFailed : SyncStatus.ConnectionFailed, ex);
         }
         finally
         {
             authorization.State.Changed -= OnAuthorizationChanged;
             _session.Release();
+        }
+    }
+
+    private async Task<SyncStatus> RunSessionAsync(string? address, string? offer, ISyncInteraction interaction,
+        CancellationTokenSource lifetime, DeviceSyncTrace trace)
+    {
+        if (!Authorized) return SyncStatus.Unauthorized;
+        var read = await vault.ReadSnapshotAsync();
+        lifetime.Token.ThrowIfCancellationRequested();
+        if (read.IsFailed) return SyncStatus.StorageFailed;
+        var snapshot = read.Value;
+        if (snapshot.RequiresReview) return SyncStatus.ReviewRequired;
+        if (snapshot.History is { CleanupPending: true }) return SyncStatus.CleanupPending;
+        if (snapshot.History is { Revoked: false, ExceedsLimit: true } ||
+            snapshot.Accounts.Count > VaultSyncHistory.MaximumRecords) return SyncStatus.HistoryFull;
+        var history = snapshot.History is { Revoked: false } active ? active : null;
+        if (history is not null && history.IsDesktop != IsDesktop) return SyncStatus.Unauthorized;
+        var enrolling = history is null;
+        lifetime.CancelAfter(enrolling ? TimeSpan.FromMinutes(2) : TimeSpan.FromMinutes(5));
+        var ct = lifetime.Token;
+        trace.SetOperation(enrolling);
+        trace.MoveTo(DeviceSyncStage.Invitation);
+        var scanned = !IsDesktop && enrolling ? SyncOffer.Parse(offer) : null;
+        if (!IsDesktop && enrolling && scanned is null) return SyncStatus.InvalidData;
+        var pairId = history?.PairId ?? scanned?.PairId ?? Guid.NewGuid();
+        if (enrolling && snapshot.History?.PairId == pairId) return SyncStatus.Unauthorized;
+        if (IsDesktop && (!IPAddress.TryParse(address, out var selected) || !SyncDiscovery.IsLocalAddress(selected)))
+            return SyncStatus.InvalidAddress;
+        if (!enrolling)
+        {
+            trace.MoveTo(DeviceSyncStage.Authorization);
+            if (await AuthorizeAsync(interaction, ct) is { } failure) return failure;
+        }
+
+        var created = false;
+        try
+        {
+            var pin = history?.PeerPin ?? scanned?.Pin;
+            SyncOffer? invitation = scanned;
+            if (IsDesktop)
+            {
+                trace.MoveTo(DeviceSyncStage.DesktopListener);
+                using var key = await ((IDesktopSyncIdentity)identity).OpenAsync(pairId, enrolling, ct);
+                created = enrolling;
+                ct.ThrowIfCancellationRequested();
+                using var certificate = SyncCertificate.Create(key);
+                using var listener = new TcpListener(IPAddress.Parse(address!), 0);
+                listener.Start(1);
+                var endpoint = (IPEndPoint)listener.LocalEndpoint;
+                var localPin = SyncCertificate.Pin(certificate);
+                if (enrolling)
+                    invitation = new SyncOffer(SyncOffer.CurrentVersion, pairId, endpoint.ToString(), localPin,
+                        RandomNumberGenerator.GetHexString(64));
+
+                interaction.ShowStatus(SyncStatus.Waiting,
+                    invitation is null ? endpoint.ToString() : JsonSerializer.Serialize(invitation, SyncJson.Default.SyncOffer));
+                trace.MoveTo(DeviceSyncStage.WaitingForPeer);
+                await using var advertisement = enrolling ? null : await AdvertiseAsync(endpoint, localPin, ct);
+                using var accepted = await listener.AcceptTcpClientAsync(ct);
+                listener.Stop();
+                return await ExchangeAsync(accepted, certificate, pin, invitation, snapshot, interaction, ct, trace);
+            }
+
+            if (scanned is null && string.IsNullOrWhiteSpace(address))
+            {
+                trace.MoveTo(DeviceSyncStage.Discovery);
+                interaction.ShowStatus(SyncStatus.Searching);
+                address = await discovery.FindAsync(pin!, ct);
+                if (address is null) return SyncStatus.DiscoveryFailed;
+            }
+
+            trace.MoveTo(DeviceSyncStage.Connecting);
+            if (!SyncDiscovery.TryEndpoint(scanned?.Endpoint ?? address, out var target))
+                return SyncStatus.InvalidAddress;
+            interaction.ShowStatus(SyncStatus.Connecting);
+            await using var stream = await ((IAndroidSyncIdentity)identity).ConnectAsync(pairId, enrolling, target!, pin!, ct);
+            created = enrolling;
+            return await ExchangeAuthenticatedAsync(stream, pin!, invitation, snapshot, interaction, ct, trace);
+        }
+        finally
+        {
+            if (created)
+            {
+                // A lost acknowledgement can follow a successful local commit.
+                // Keep the key whenever the vault still references it or cannot be read.
+                var current = await vault.ReadSnapshotAsync();
+                if (current.IsSuccess && current.Value.History?.PairId != pairId)
+                    await identity.DeleteAsync(pairId, CancellationToken.None);
+            }
         }
     }
 
@@ -257,8 +277,12 @@ public sealed class DeviceSyncService(
     }
 
     internal async Task<SyncStatus> ExchangeAsync(TcpClient socket, X509Certificate2 certificate,
-        string? pin, SyncOffer? offer, AccountVaultSnapshot snapshot, ISyncInteraction interaction, CancellationToken token)
+        string? pin, SyncOffer? offer, AccountVaultSnapshot snapshot, ISyncInteraction interaction, CancellationToken token,
+        DeviceSyncTrace? trace = null)
     {
+        trace ??= new DeviceSyncTrace(logger, IsDesktop);
+        trace.SetOperation(offer is not null);
+        trace.MoveTo(DeviceSyncStage.Handshake);
         using var stream = new SslStream(socket.GetStream(), false, (_, remote, _, _) =>
             remote is not null && (pin is null || SyncCertificate.Pin(remote) == pin));
         if (IsDesktop)
@@ -287,12 +311,13 @@ public sealed class DeviceSyncService(
             return SyncStatus.Unauthorized;
         var peerPin = SyncCertificate.Pin(stream.RemoteCertificate);
         if (pin is not null && peerPin != pin) return SyncStatus.Unauthorized;
-        return await ExchangeAuthenticatedAsync(stream, peerPin, offer, snapshot, interaction, token);
+        return await ExchangeAuthenticatedAsync(stream, peerPin, offer, snapshot, interaction, token, trace);
     }
 
     private async Task<SyncStatus> ExchangeAuthenticatedAsync(Stream stream, string peerPin, SyncOffer? offer,
-        AccountVaultSnapshot snapshot, ISyncInteraction interaction, CancellationToken token)
+        AccountVaultSnapshot snapshot, ISyncInteraction interaction, CancellationToken token, DeviceSyncTrace trace)
     {
+        trace.MoveTo(DeviceSyncStage.ProtocolHello);
         var wire = new SyncWire(stream, token);
         var pairId = offer?.PairId ?? snapshot.History!.PairId;
         await wire.SendAsync(new SyncHello(SyncOffer.CurrentVersion, pairId, IsDesktop ? null : offer?.Token),
@@ -304,19 +329,22 @@ public sealed class DeviceSyncService(
 
         if (offer is not null)
         {
+            trace.MoveTo(DeviceSyncStage.CodeApproval);
             var code = IsDesktop ? RandomNumberGenerator.GetHexString(6)
                 : (await wire.ReadAsync(SyncJson.Default.SyncCode)).Code;
             if (code is not { Length: 6 } || !code.All(char.IsAsciiHexDigit)) return SyncStatus.InvalidData;
             if (IsDesktop) await wire.SendAsync(new SyncCode(code), SyncJson.Default.SyncCode);
             var approved = await interaction.ConfirmCodeAsync(code, token);
             if (!await ConfirmBothAsync(wire, approved, interaction)) return SyncStatus.Cancelled;
+            trace.MoveTo(DeviceSyncStage.RecoveryCheckpoint);
             var password = await interaction.RequestPasswordAsync(true, token);
             var enrolled = VaultSyncHistory.Enroll(pairId, peerPin, IsDesktop, snapshot.Accounts, snapshot.History);
             var ready = enrolled.ExceedsLimit ? SyncStatus.HistoryFull : string.IsNullOrEmpty(password) ? SyncStatus.Cancelled
                 : await recovery.CreateVerifiedAsync(snapshot, password, token) ? SyncStatus.Complete : SyncStatus.RecoveryFailed;
-            return await FinishAsync(wire, snapshot, snapshot.Accounts, enrolled, ready, true, interaction, token);
+            return await FinishAsync(wire, snapshot, snapshot.Accounts, enrolled, ready, true, interaction, token, trace);
         }
 
+        trace.MoveTo(DeviceSyncStage.AccountExchange);
         var history = snapshot.History!;
         token.ThrowIfCancellationRequested();
         var local = SyncBatch.From(snapshot);
@@ -334,6 +362,7 @@ public sealed class DeviceSyncService(
         Dictionary<SyncKey, SyncSide> choices = [];
         if (plan.HasChanges)
         {
+            trace.MoveTo(DeviceSyncStage.ReviewApproval);
             interaction.ShowStatus(SyncStatus.Reviewing);
             var reviewed = await interaction.ReviewAsync(plan.Review, token);
             if (!await ConfirmBothAsync(wire, reviewed is not null, interaction)) return SyncStatus.Cancelled;
@@ -349,7 +378,7 @@ public sealed class DeviceSyncService(
 
         var next = history with { Records = merged.Value.Records, GroupRecords = merged.Value.GroupRecords };
         var write = !DeviceSyncMerge.IsCurrent(local, merged.Value);
-        return await FinishAsync(wire, snapshot, merged.Value.Accounts, next, SyncStatus.Complete, write, interaction, token);
+        return await FinishAsync(wire, snapshot, merged.Value.Accounts, next, SyncStatus.Complete, write, interaction, token, trace);
     }
 
     private static async Task<bool> ConfirmBothAsync(SyncWire wire, bool approved, ISyncInteraction interaction)
@@ -363,10 +392,11 @@ public sealed class DeviceSyncService(
 
     private async Task<SyncStatus> FinishAsync(SyncWire wire, AccountVaultSnapshot expected,
         IReadOnlyList<Account> accounts, VaultSyncHistory history, SyncStatus ready, bool write,
-        ISyncInteraction interaction, CancellationToken token)
+        ISyncInteraction interaction, CancellationToken token, DeviceSyncTrace trace)
     {
         if (ready == SyncStatus.Complete)
         {
+            trace.MoveTo(DeviceSyncStage.CommitReadiness);
             var current = await vault.ReadSnapshotAsync();
             if (current.IsFailed) ready = SyncStatus.StorageFailed;
             else if (!Authorized) ready = SyncStatus.Unauthorized;
@@ -378,7 +408,9 @@ public sealed class DeviceSyncService(
 
         try
         {
+            if (write) trace.MoveTo(DeviceSyncStage.VaultCommit);
             var result = write ? await CommitAsync(expected, accounts, history, token) : SyncStatus.Complete;
+            if (result == SyncStatus.Complete) trace.MoveTo(DeviceSyncStage.Acknowledgement);
             await wire.SendAsync(new SyncApproval(result == SyncStatus.Complete), SyncJson.Default.SyncApproval);
             if (result != SyncStatus.Complete) return result;
             if (!(await wire.ReadAsync(SyncJson.Default.SyncApproval)).Accepted) return SyncStatus.Interrupted;
@@ -388,7 +420,7 @@ public sealed class DeviceSyncService(
         catch (Exception ex) when (ex is IOException or OperationCanceledException or JsonException or InvalidDataException)
         {
             // Once both peers are ready, a disconnect can hide a successful replacement.
-            logger.LogWarning("Device sync acknowledgement unavailable. failure_type={FailureType}", ex.GetType().Name);
+            trace.RecordFailure(ex);
             return SyncStatus.Interrupted;
         }
     }

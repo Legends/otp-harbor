@@ -51,7 +51,8 @@ internal static class AndroidCompositionRoot
         services.AddLogging(builder => builder
             .SetMinimumLevel(LogLevel.Trace)
             .AddSerilog(Log.Logger, dispose: false)
-            .AddProvider(new AndroidQuickUnlockLogProvider()));
+            .AddProvider(new AndroidQuickUnlockLogProvider())
+            .AddProvider(new AndroidDeviceSyncLogProvider()));
         services.AddSingleton<AndroidActivityProvider>();
         services.AddSingleton<IAndroidBiometricPrompt, AndroidBiometricPrompt>();
         services.AddSingleton<IMobileQrScanner, AndroidQrScanner>();
@@ -147,7 +148,13 @@ internal static class AndroidCompositionRoot
             provider.GetRequiredService<IQrCodeService>(),
             async token =>
             {
+                var syncLogger = provider.GetRequiredService<ILogger<DeviceSyncService>>();
+                syncLogger.LogInformation(DeviceSyncLogEvents.AndroidQrScan, "Device sync QR scan started.");
                 var scan = await provider.GetRequiredService<IMobileQrScanner>().ScanAsync(token);
+                var level = scan.Status is MobileQrScanStatus.Success or MobileQrScanStatus.Cancelled
+                    ? LogLevel.Information
+                    : LogLevel.Warning;
+                syncLogger.Log(level, DeviceSyncLogEvents.AndroidQrScan, "Device sync QR scan ended. outcome={Outcome}", scan.Status);
                 return scan.Status == MobileQrScanStatus.Success ? scan.Payload : null;
             }));
         services.AddSingleton<MobileShellViewModel>();

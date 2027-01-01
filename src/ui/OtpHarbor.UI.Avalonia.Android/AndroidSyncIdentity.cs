@@ -8,6 +8,7 @@ using Java.Security.Cert;
 using Javax.Net.Ssl;
 using Microsoft.Extensions.Logging;
 using TOTP.Core.Services.Interfaces;
+using TOTP.Infrastructure.Sync;
 using Certificate = Java.Security.Cert.X509Certificate;
 
 namespace TOTP.Avalonia.Android;
@@ -23,12 +24,13 @@ internal sealed class AndroidSyncIdentity(ILogger<AndroidSyncIdentity> logger) :
 
     private Stream Connect(Guid id, bool create, IPEndPoint endpoint, string pin, CancellationToken token)
     {
+        var stage = AndroidTransportStage.KeySetup;
+        LogStage(stage);
         using var keys = OpenKeys();
         var alias = Alias(id);
         if (create && keys.ContainsAlias(alias)) throw new CryptographicException("Sync key already exists.");
         if (!create && !keys.ContainsAlias(alias)) throw new CryptographicException("Sync key unavailable.");
         SSLSocket? socket = null;
-        var stage = "key";
         using var trust = new PinnedServer(pin);
         try
         {
@@ -51,14 +53,18 @@ internal sealed class AndroidSyncIdentity(ILogger<AndroidSyncIdentity> logger) :
             socket = (SSLSocket)factory.CreateSocket()!;
             socket.SetEnabledProtocols(socket.GetSupportedProtocols()!.Where(p => p is "TLSv1.2" or "TLSv1.3").ToArray());
             using var cancellation = RegisterClose(socket, token);
-            stage = "connect";
+            stage = AndroidTransportStage.Connecting;
+            LogStage(stage);
             socket.Connect(new Java.Net.InetSocketAddress(endpoint.Address.ToString(), endpoint.Port), 10000);
-            stage = "handshake";
+            stage = AndroidTransportStage.Handshake;
+            LogStage(stage);
             socket.StartHandshake();
             token.ThrowIfCancellationRequested();
-            stage = "server-identity";
+            stage = AndroidTransportStage.ServerIdentity;
+            LogStage(stage);
             if (!trust.Verified) throw new AuthenticationException("The saved device identity does not match.");
-            stage = "client-identity";
+            stage = AndroidTransportStage.ClientIdentity;
+            LogStage(stage);
             using var session = socket.Session!;
             if (session.GetLocalCertificates() is not { Length: > 0 })
                 throw new IOException("TLS did not send the local certificate.");
@@ -73,12 +79,18 @@ internal sealed class AndroidSyncIdentity(ILogger<AndroidSyncIdentity> logger) :
             }
             if (create && keys.ContainsAlias(alias)) keys.DeleteEntry(alias);
             token.ThrowIfCancellationRequested();
-            logger.LogWarning("Android sync connection failed. stage={Stage} failure_type={FailureType}",
+            logger.LogWarning(DeviceSyncLogEvents.AndroidTransport,
+                "Device sync Android transport failed. stage={Stage} failure_type={FailureType}",
                 stage, ex.GetType().Name);
             if (trust.Rejected) throw new AuthenticationException("The saved device identity does not match.", ex);
             throw;
         }
     }
+
+    private void LogStage(AndroidTransportStage stage) =>
+        logger.LogInformation(DeviceSyncLogEvents.AndroidTransport, "Device sync Android transport. stage={Stage}", stage);
+
+    private enum AndroidTransportStage { KeySetup, Connecting, Handshake, ServerIdentity, ClientIdentity }
 
     // Only opaque generations are stored here. The private key remains in AndroidKeyStore.
     private static global::Android.Content.ISharedPreferences Preferences() =>
