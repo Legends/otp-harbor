@@ -163,6 +163,36 @@
         <Style Selector="Button.sync-device-forget">
             <Setter Property="Grid.Row" Value="1" />
         </Style>
+        <Style Selector="Image#SyncOfferQr">
+            <Setter Property="MaxWidth" Value="232" />
+            <Setter Property="MaxHeight" Value="232" />
+        </Style>
+        <Style Selector="TextBlock#SyncOfferInstructions">
+            <Setter Property="Grid.Row" Value="1" />
+        </Style>
+        <Style Selector="Border#SyncOfferQrSurface">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Padding" Value="8" />
+        </Style>
+        <ContainerQuery Name="SyncLayout" Query="max-height:380">
+            <Style Selector="Border#SyncOfferCard">
+                <Setter Property="Padding" Value="12,8" />
+            </Style>
+            <Style Selector="TextBlock#SyncOfferTitle">
+                <Setter Property="FontSize" Value="18" />
+            </Style>
+            <Style Selector="TextBlock#SyncOfferInstructions">
+                <Setter Property="Grid.Row" Value="2" />
+            </Style>
+            <Style Selector="Border#SyncOfferQrSurface">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Padding" Value="4" />
+            </Style>
+            <Style Selector="Image#SyncOfferQr">
+                <Setter Property="MaxWidth" Value="144" />
+                <Setter Property="MaxHeight" Value="144" />
+            </Style>
+        </ContainerQuery>
         <ContainerQuery Name="SyncLayout" Query="min-width:380">
             <Style Selector="UniformGrid.sync-metrics">
                 <Setter Property="Columns" Value="5" />
@@ -211,7 +241,7 @@
         </ContainerQuery>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="*,Auto" Container.Name="SyncLayout" Container.Sizing="Width">
+    <Grid RowDefinitions="*,Auto" Container.Name="SyncLayout" Container.Sizing="WidthAndHeight">
         <ScrollViewer x:Name="SyncBodyScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="10" Margin="0,0,6,6">
                 <ItemsControl x:Name="SyncTimeline" ItemsSource="{Binding Timeline}" IsVisible="{Binding ShowTimeline}">
@@ -351,18 +381,18 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-                <Border Classes="sync-card" IsVisible="{Binding HasQr}">
-                    <StackPanel Spacing="10">
-                        <TextBlock Classes="sync-heading" Text="{Binding QrText}" TextAlignment="Center" />
-                        <TextBlock Text="{Binding Feedback}" TextAlignment="Center" />
-                        <Border Background="White" HorizontalAlignment="Center" Padding="8" CornerRadius="8">
-                            <Image x:Name="SyncOfferQr" Source="{Binding QrImage}" MaxWidth="232" MaxHeight="232"
+                <Border x:Name="SyncOfferCard" Classes="sync-card" IsVisible="{Binding HasQr}">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock x:Name="SyncOfferTitle" Classes="sync-heading" Text="{Binding QrText}" TextAlignment="Center" />
+                        <TextBlock x:Name="SyncOfferInstructions" Text="{Binding Feedback}" TextAlignment="Center" />
+                        <Border x:Name="SyncOfferQrSurface" Background="White" HorizontalAlignment="Center" CornerRadius="8">
+                            <Image x:Name="SyncOfferQr" Source="{Binding QrImage}"
                                    automation:AutomationProperties.Name="{Binding QrText}" />
                         </Border>
-                        <Border Classes="sync-band">
+                        <Border Grid.Row="3" Classes="sync-band">
                             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LocalConnection}" />
                         </Border>
-                    </StackPanel>
+                    </Grid>
                 </Border>
                 <Border Classes="sync-band" IsVisible="{Binding Endpoint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                     <StackPanel Spacing="5">
@@ -370,7 +400,7 @@
                         <SelectableTextBlock Text="{Binding Endpoint}" FontWeight="SemiBold" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
-                <Border Classes="sync-card" Padding="12" IsVisible="{Binding HasCode}">
+                <Border x:Name="SyncVerifyCard" Classes="sync-card" Padding="12" IsVisible="{Binding HasCode}">
                     <StackPanel Spacing="8">
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DeviceDiagram}" />
                         <TextBlock Classes="sync-heading" Text="{Binding VerifyCodeTitle}" TextAlignment="Center" />
@@ -540,8 +570,12 @@
                     <controls:SymbolIconLabel Classes="sync-label" Kind="QrCode" Text="{Binding StartText}" />
                 </Button>
             </Border>
-            <Grid x:Name="SyncActions" ColumnDefinitions="*,1.25*" ColumnSpacing="8" Margin="0,4,0,0"
+            <Grid x:Name="SyncActions" ColumnSpacing="8" Margin="0,4,0,0"
                   IsVisible="{Binding HasPrimarySessionAction}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="124" />
+                    <ColumnDefinition Width="1.25*" />
+                </Grid.ColumnDefinitions>
                 <Button Classes="wide secondary outline" Command="{Binding Stop}">
                     <TextBlock Text="{Binding StopText}" />
                 </Button>

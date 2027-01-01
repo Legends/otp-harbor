@@ -197,6 +197,7 @@ public sealed partial class MainWindowSmokeTests
         var reviewed = new TaskCompletionSource<IReadOnlyDictionary<SyncKey, SyncSide>?>();
         var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var paired = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        (double Top, double Bottom, double ViewportHeight)? qrBounds = null;
         sync.PropertyChanged += (_, _) =>
         {
             if (reviewed.Task.IsCompleted && !sync.IsBusy) completed.TrySetResult();
@@ -209,7 +210,11 @@ public sealed partial class MainWindowSmokeTests
                 {
                     interaction.ShowStatus(SyncStatus.Waiting, "synthetic pairing offer");
                     Capture("pairing-qr");
-                    Assert.True(sync.HasQr);
+                    var syncPanel = window.GetVisualDescendants().OfType<SyncPanel>().Single();
+                    var qrSurface = syncPanel.FindControl<Border>("SyncOfferQrSurface")!;
+                    var body = syncPanel.FindControl<ScrollViewer>("SyncBodyScroll")!;
+                    var qrTop = qrSurface.TranslatePoint(default, body)!.Value.Y;
+                    qrBounds = (qrTop, qrTop + qrSurface.Bounds.Height, body.Viewport.Height);
                     await interaction.ConfirmCodeAsync("ABC123", ct);
                     await interaction.RequestPasswordAsync(true, ct);
                     status = SyncStatus.Paired;
@@ -256,7 +261,12 @@ public sealed partial class MainWindowSmokeTests
             Assert.False(diagram.Bounds.Intersects(intro.Bounds));
             var pair = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
                 button.IsEffectivelyVisible && (button.Classes.Contains("sync-pair-wide") || button.Classes.Contains("sync-pair-docked")));
+            panel.FindControl<ScrollViewer>("SyncBodyScroll")!.ScrollToEnd();
             pair.Command!.Execute(null);
+            Assert.NotNull(qrBounds);
+            var (qrTop, qrBottom, viewportHeight) = qrBounds.Value;
+            Assert.InRange(qrTop, 0, viewportHeight);
+            Assert.InRange(qrBottom, qrTop + 1, viewportHeight);
             Capture("pairing-verify");
             Assert.False(sync.HasQr);
             Assert.Equal(new[] { "A", "B", "C", "1", "2", "3" }, sync.CodeCharacters);

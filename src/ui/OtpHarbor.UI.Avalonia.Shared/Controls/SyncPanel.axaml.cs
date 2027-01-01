@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using TOTP.Avalonia.Shared.Sync;
@@ -9,11 +10,14 @@ public partial class SyncPanel : UserControl
     public SyncPanel()
     {
         InitializeComponent();
-        SyncReviewHeader.PropertyChanged += (_, args) =>
-        {
-            if (args.Property == IsVisibleProperty && !SyncReviewHeader.IsVisible)
-                SyncBodyScroll.ScrollToHome();
-        };
+        SyncOfferCard.PropertyChanged += ResetScrollOnVisibilityChange;
+        SyncVerifyCard.PropertyChanged += ResetScrollOnVisibilityChange;
+        SyncReviewHeader.PropertyChanged += ResetScrollOnVisibilityChange;
+    }
+
+    private void ResetScrollOnVisibilityChange(object? sender, AvaloniaPropertyChangedEventArgs args)
+    {
+        if (args.Property == IsVisibleProperty) SyncBodyScroll.ScrollToHome();
     }
 
     private void FilterReview(object? sender, RoutedEventArgs args)
