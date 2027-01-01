@@ -83,6 +83,10 @@ public sealed class DeviceSyncService(
             .Where(candidate => SyncDiscovery.IsLocalAddress(candidate.Address))
             .OrderBy(candidate => candidate.Type is NetworkInterfaceType.Tunnel or NetworkInterfaceType.Ppp)
             .ThenByDescending(candidate => candidate.HasGateway)
+            .ThenByDescending(candidate => candidate.Type is NetworkInterfaceType.Wireless80211
+                or NetworkInterfaceType.Ethernet or NetworkInterfaceType.Ethernet3Megabit
+                or NetworkInterfaceType.FastEthernetT or NetworkInterfaceType.FastEthernetFx
+                or NetworkInterfaceType.GigabitEthernet)
             .Select(candidate => candidate.Address.ToString())
             .Distinct()
             .ToArray();

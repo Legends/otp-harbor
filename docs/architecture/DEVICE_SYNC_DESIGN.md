@@ -13,12 +13,12 @@ Offer **Settings → Sync** on one desktop and one Android installation. Both
 users initiate each session with unlocked vaults on the same LAN. Enrollment
 uses a QR code and matching-code approval on both screens. Later sessions use
 the saved identity, automatic discovery and optional manual addressing. The
-desktop preselects a private LAN address, preferring an active interface with
-an IPv4 gateway over adapters without one and placing tunnels and PPP last.
-If multiple addresses are available, the desktop can override its selection
-under **Advanced options**. The desktop offers **Get ready to sync** and
-Android offers **Sync now**. Either
-user can stop or forget the pairing. No account, service, cloud storage,
+desktop preselects a private LAN address. It places tunnels and PPP last,
+prioritizes active interfaces with an IPv4 gateway, and prefers Ethernet
+and Wi-Fi when candidates otherwise rank equally. If multiple addresses are
+available, the desktop can override its selection under **Advanced options**.
+The desktop offers **Get ready to sync** and Android offers **Sync now**.
+Either user can stop or forget the pairing. No account, service, cloud storage,
 internet access, background listener or scheduled work is required.
 
 Keep standalone vaults on TVL2. Reading settings, upgrading the app or declining
