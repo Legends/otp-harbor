@@ -55,7 +55,8 @@ internal static class AndroidCompositionRoot
             .AddProvider(new AndroidDeviceSyncLogProvider()));
         services.AddSingleton<AndroidActivityProvider>();
         services.AddSingleton<IAndroidBiometricPrompt, AndroidBiometricPrompt>();
-        services.AddSingleton<IMobileQrScanner, AndroidQrScanner>();
+        services.AddSingleton<AndroidQrScanner>();
+        services.AddSingleton<IMobileQrScanner>(provider => provider.GetRequiredService<AndroidQrScanner>());
         services.AddSingleton<IMobileQrImageFactory, MobileQrImageFactory>();
         services.AddSingleton<IMobileDocumentService, AndroidDocumentService>();
         services.AddSingleton<IMobileAccountLayoutPreference, AndroidAccountLayoutPreference>();
@@ -150,13 +151,16 @@ internal static class AndroidCompositionRoot
             {
                 var syncLogger = provider.GetRequiredService<ILogger<DeviceSyncService>>();
                 syncLogger.LogInformation(DeviceSyncLogEvents.AndroidQrScan, "Device sync QR scan started.");
-                var scan = await provider.GetRequiredService<IMobileQrScanner>().ScanAsync(token);
+                var scan = await provider.GetRequiredService<AndroidQrScanner>().ScanPairingAsync(token);
                 var level = scan.Status is MobileQrScanStatus.Success or MobileQrScanStatus.Cancelled
                     ? LogLevel.Information
                     : LogLevel.Warning;
                 syncLogger.Log(level, DeviceSyncLogEvents.AndroidQrScan, "Device sync QR scan ended. outcome={Outcome}", scan.Status);
-                return scan.Status == MobileQrScanStatus.Success ? scan.Payload : null;
-            }));
+                return (scan.Status == MobileQrScanStatus.Success ? scan.Payload : null,
+                    scan.Status == MobileQrScanStatus.Cancelled);
+            },
+            (prompt, token) => AndroidSyncPasswordDialog.ShowAsync(
+                provider.GetRequiredService<AndroidActivityProvider>().GetCurrent(), prompt, token)));
         services.AddSingleton<MobileShellViewModel>();
         services.AddSingleton<IMobileLifecycleSink>(provider =>
             provider.GetRequiredService<MobileShellViewModel>());

@@ -885,4 +885,36 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
   <data name="SyncBackupHelp" xml:space="preserve">
     <value>Cette copie chiffrée contient les comptes enregistrés avant l’association. Utilisez le mot de passe principal de l’époque pour les vérifier.</value>
   </data>
+  <data name="SyncPairingSteps" xml:space="preserve"><value>Étapes d’association</value></data>
+  <data name="SyncPairingKind" xml:space="preserve"><value>Connexion à un appareil associé</value></data>
+  <data name="SyncPairingKindHelp" xml:space="preserve"><value>Ajoutez votre ordinateur comme appareil de confiance.</value></data>
+  <data name="SyncLocalTitle" xml:space="preserve"><value>Connexion locale</value></data>
+  <data name="SyncPairedHeading" xml:space="preserve"><value>Appareil associé</value></data>
+  <data name="SyncPairedVerified" xml:space="preserve"><value>Associé et vérifié</value></data>
+  <data name="SyncPairingFinished" xml:space="preserve"><value>Vos appareils sont associés.</value></data>
+  <data name="SyncUpToDate" xml:space="preserve"><value>Les deux appareils sont à jour.</value></data>
+  <data name="SyncOpenAndroid" xml:space="preserve"><value>Ouvrez OTP Harbor sur Android, puis accédez à Paramètres → Synchronisation.</value></data>
+  <data name="SyncOpenDesktop" xml:space="preserve"><value>Ouvrez OTP Harbor sur votre ordinateur, puis accédez à Paramètres → Synchronisation.</value></data>
+  <data name="SyncShowPairingQr" xml:space="preserve"><value>Lancez l’association, puis scannez le code QR sur l’écran suivant.</value></data>
+  <data name="SyncScanPairingQr" xml:space="preserve"><value>Scannez le code QR d’association affiché sur votre ordinateur.</value></data>
+  <data name="SyncScanPairingTitle" xml:space="preserve"><value>Scanner le code QR d’association</value></data>
+  <data name="SyncCodesMatch" xml:space="preserve"><value>Les codes correspondent</value></data>
+  <data name="SyncCompareCodes" xml:space="preserve"><value>Vérifiez que les deux appareils affichent le même code de sécurité.</value></data>
+  <data name="SyncCompareWarning" xml:space="preserve"><value>Continuez uniquement si les codes sont identiques. Vous vérifiez ainsi que vous associez le bon appareil.</value></data>
+  <data name="SyncThisDevice" xml:space="preserve"><value>Cet appareil</value></data>
+  <data name="SyncStepConnect" xml:space="preserve"><value>Connexion</value></data>
+  <data name="SyncStepVerify" xml:space="preserve"><value>Vérification</value></data>
+  <data name="SyncStepRecovery" xml:space="preserve"><value>Confirmer la récupération</value></data>
+  <data name="SyncStepExchange" xml:space="preserve"><value>Échange</value></data>
+  <data name="SyncStepReview" xml:space="preserve"><value>Vérifier</value></data>
+  <data name="SyncStepSave" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="SyncStepFinish" xml:space="preserve"><value>Terminer</value></data>
+  <data name="SyncAllChanges" xml:space="preserve"><value>Tout</value></data>
+  <data name="SyncAdded" xml:space="preserve"><value>Ajouts</value></data>
+  <data name="SyncUpdated" xml:space="preserve"><value>Modifiés</value></data>
+  <data name="SyncRemoved" xml:space="preserve"><value>Suppressions</value></data>
+  <data name="SyncConflicts" xml:space="preserve"><value>Conflits</value></data>
+  <data name="SyncConflictCount" xml:space="preserve"><value>Conflits ({0})</value></data>
+  <data name="SyncMetricName" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SyncPasswordRequired" xml:space="preserve"><value>Saisissez votre mot de passe principal.</value></data>
 </root>

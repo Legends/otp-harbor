@@ -930,4 +930,36 @@
   <data name="SyncBackupHelp" xml:space="preserve">
     <value>此加密副本包含配对前保存的账户。请使用当时的主密码检查这些账户。</value>
   </data>
+  <data name="SyncPairingSteps" xml:space="preserve"><value>配对步骤</value></data>
+  <data name="SyncPairingKind" xml:space="preserve"><value>配对设备连接</value></data>
+  <data name="SyncPairingKindHelp" xml:space="preserve"><value>将桌面电脑添加为受信任的设备。</value></data>
+  <data name="SyncLocalTitle" xml:space="preserve"><value>本地连接</value></data>
+  <data name="SyncPairedHeading" xml:space="preserve"><value>已配对设备</value></data>
+  <data name="SyncPairedVerified" xml:space="preserve"><value>已配对并验证</value></data>
+  <data name="SyncPairingFinished" xml:space="preserve"><value>设备已配对。</value></data>
+  <data name="SyncUpToDate" xml:space="preserve"><value>两台设备均已更新。</value></data>
+  <data name="SyncOpenAndroid" xml:space="preserve"><value>在 Android 上打开 OTP Harbor，然后前往“设置”→“同步”。</value></data>
+  <data name="SyncOpenDesktop" xml:space="preserve"><value>在桌面电脑上打开 OTP Harbor，然后前往“设置”→“同步”。</value></data>
+  <data name="SyncShowPairingQr" xml:space="preserve"><value>开始配对，然后扫描下一屏显示的二维码。</value></data>
+  <data name="SyncScanPairingQr" xml:space="preserve"><value>扫描桌面电脑上显示的配对二维码。</value></data>
+  <data name="SyncScanPairingTitle" xml:space="preserve"><value>扫描配对二维码</value></data>
+  <data name="SyncCodesMatch" xml:space="preserve"><value>代码一致</value></data>
+  <data name="SyncCompareCodes" xml:space="preserve"><value>请确认两台设备显示相同的安全代码。</value></data>
+  <data name="SyncCompareWarning" xml:space="preserve"><value>仅当代码完全相同时才继续。这可验证正在配对的是目标设备。</value></data>
+  <data name="SyncThisDevice" xml:space="preserve"><value>本机</value></data>
+  <data name="SyncStepConnect" xml:space="preserve"><value>连接</value></data>
+  <data name="SyncStepVerify" xml:space="preserve"><value>验证</value></data>
+  <data name="SyncStepRecovery" xml:space="preserve"><value>确认恢复</value></data>
+  <data name="SyncStepExchange" xml:space="preserve"><value>交换</value></data>
+  <data name="SyncStepReview" xml:space="preserve"><value>审查</value></data>
+  <data name="SyncStepSave" xml:space="preserve"><value>保存</value></data>
+  <data name="SyncStepFinish" xml:space="preserve"><value>完成</value></data>
+  <data name="SyncAllChanges" xml:space="preserve"><value>全部</value></data>
+  <data name="SyncAdded" xml:space="preserve"><value>新增</value></data>
+  <data name="SyncUpdated" xml:space="preserve"><value>更新</value></data>
+  <data name="SyncRemoved" xml:space="preserve"><value>删除</value></data>
+  <data name="SyncConflicts" xml:space="preserve"><value>冲突</value></data>
+  <data name="SyncConflictCount" xml:space="preserve"><value>冲突（{0}）</value></data>
+  <data name="SyncMetricName" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="SyncPasswordRequired" xml:space="preserve"><value>请输入主密码。</value></data>
 </root>

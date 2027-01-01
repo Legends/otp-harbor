@@ -885,4 +885,36 @@ Keep an additional recovery copy in a separate safe location, and check that you
   <data name="SyncBackupHelp" xml:space="preserve">
     <value>This encrypted copy contains the accounts saved before pairing. Use the master password from that time to review them.</value>
   </data>
+  <data name="SyncPairingSteps" xml:space="preserve"><value>Pairing steps</value></data>
+  <data name="SyncPairingKind" xml:space="preserve"><value>Paired-device connection</value></data>
+  <data name="SyncPairingKindHelp" xml:space="preserve"><value>Add your desktop as a trusted device.</value></data>
+  <data name="SyncLocalTitle" xml:space="preserve"><value>Local connection</value></data>
+  <data name="SyncPairedHeading" xml:space="preserve"><value>Paired device</value></data>
+  <data name="SyncPairedVerified" xml:space="preserve"><value>Paired and verified</value></data>
+  <data name="SyncPairingFinished" xml:space="preserve"><value>Your devices are paired.</value></data>
+  <data name="SyncUpToDate" xml:space="preserve"><value>Both devices are up to date.</value></data>
+  <data name="SyncOpenAndroid" xml:space="preserve"><value>Open OTP Harbor on Android, then go to Settings → Sync.</value></data>
+  <data name="SyncOpenDesktop" xml:space="preserve"><value>Open OTP Harbor on your desktop, then go to Settings → Sync.</value></data>
+  <data name="SyncShowPairingQr" xml:space="preserve"><value>Start pairing, then scan the QR code on the next screen.</value></data>
+  <data name="SyncScanPairingQr" xml:space="preserve"><value>Scan the pairing QR code displayed on your desktop.</value></data>
+  <data name="SyncScanPairingTitle" xml:space="preserve"><value>Scan the pairing QR code</value></data>
+  <data name="SyncCodesMatch" xml:space="preserve"><value>Codes match</value></data>
+  <data name="SyncCompareCodes" xml:space="preserve"><value>Check that both devices display the same security code.</value></data>
+  <data name="SyncCompareWarning" xml:space="preserve"><value>Continue only if the codes are identical. This verifies that you’re pairing with the intended device.</value></data>
+  <data name="SyncThisDevice" xml:space="preserve"><value>This device</value></data>
+  <data name="SyncStepConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="SyncStepVerify" xml:space="preserve"><value>Verify</value></data>
+  <data name="SyncStepRecovery" xml:space="preserve"><value>Confirm recovery</value></data>
+  <data name="SyncStepExchange" xml:space="preserve"><value>Exchange</value></data>
+  <data name="SyncStepReview" xml:space="preserve"><value>Review</value></data>
+  <data name="SyncStepSave" xml:space="preserve"><value>Save</value></data>
+  <data name="SyncStepFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="SyncAllChanges" xml:space="preserve"><value>All</value></data>
+  <data name="SyncAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="SyncUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="SyncRemoved" xml:space="preserve"><value>Deleted</value></data>
+  <data name="SyncConflicts" xml:space="preserve"><value>Conflicts</value></data>
+  <data name="SyncConflictCount" xml:space="preserve"><value>Conflicts ({0})</value></data>
+  <data name="SyncMetricName" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SyncPasswordRequired" xml:space="preserve"><value>Enter your master password.</value></data>
 </root>

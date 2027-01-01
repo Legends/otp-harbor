@@ -51,7 +51,7 @@ public sealed partial class MainWindowSmokeTests
         var device = new Mock<IDeviceSync>();
         device.Setup(value => value.GetStatusAsync()).ReturnsAsync(SyncStatus.Unpaired);
         var sync = new SyncPanelViewModel(device.Object, key => key, new QrCodeService(),
-            _ => Task.FromResult<string?>("synthetic-offer"));
+            _ => Task.FromResult<(string?, bool)>(("synthetic-offer", false)));
         var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         device.Setup(value => value.RunAsync(null, "synthetic-offer", sync, It.IsAny<CancellationToken>()))
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken token) =>
@@ -73,7 +73,25 @@ public sealed partial class MainWindowSmokeTests
         Assert.Null(sync.Code);
         Assert.True(sync.ShowManual);
         Assert.True(sync.CanForget);
+        Assert.True(sync.PairingCompleted);
         Assert.Equal(TOTP.Localization.CommonStringKeys.SyncPocSyncNow, sync.StartText);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Pairing_ScanCancellationReturnsToGuideWithoutAnError(bool cancelled)
+    {
+        var device = new Mock<IDeviceSync>();
+        device.Setup(value => value.GetStatusAsync()).ReturnsAsync(SyncStatus.Unpaired);
+        var sync = new SyncPanelViewModel(device.Object, key => key, new QrCodeService(),
+            _ => Task.FromResult<(string?, bool)>((null, cancelled)));
+        await sync.ActivateAsync();
+        sync.Start();
+        Assert.True(sync.IsPairingEntry);
+        Assert.Equal(cancelled ? null : TOTP.Localization.CommonStringKeys.SyncScanFailed, sync.Feedback);
+        device.Verify(value => value.RunAsync(It.IsAny<string?>(), It.IsAny<string?>(), sync,
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [AvaloniaTheory]
@@ -159,7 +177,14 @@ public sealed partial class MainWindowSmokeTests
         service.SetupGet(value => value.IsDesktop).Returns(true);
         var status = SyncStatus.Unpaired;
         service.Setup(value => value.GetStatusAsync()).ReturnsAsync(() => status);
-        var sync = new SyncPanelViewModel(service.Object, localization.GetString, new QrCodeService());
+        var passwordPrompt = new TaskCompletionSource<SyncPasswordPrompt>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var passwordAnswer = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sync = new SyncPanelViewModel(service.Object, localization.GetString, new QrCodeService(),
+            promptForPassword: (request, ct) =>
+            {
+                passwordPrompt.SetResult(request);
+                return passwordAnswer.Task.WaitAsync(ct);
+            });
         var dialogs = new LayoutDialogs();
         var preferences = new TestSettingsService();
         using var accounts = new AccountListViewModel(Mock.Of<IAccountManager>(), Mock.Of<IAccountTotpService>(),
@@ -171,13 +196,25 @@ public sealed partial class MainWindowSmokeTests
         var second = new Account(Guid.NewGuid(), "Test", "BBBB", "mobile@example.invalid");
         var reviewed = new TaskCompletionSource<IReadOnlyDictionary<SyncKey, SyncSide>?>();
         var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var paired = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         sync.PropertyChanged += (_, _) =>
         {
             if (reviewed.Task.IsCompleted && !sync.IsBusy) completed.TrySetResult();
+            if (sync.PairingCompleted) paired.TrySetResult();
         };
         service.Setup(value => value.RunAsync(null, null, sync, It.IsAny<CancellationToken>()))
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken ct) =>
             {
+                if (status == SyncStatus.Unpaired)
+                {
+                    interaction.ShowStatus(SyncStatus.Waiting, "synthetic pairing offer");
+                    Capture("pairing-qr");
+                    Assert.True(sync.HasQr);
+                    await interaction.ConfirmCodeAsync("ABC123", ct);
+                    await interaction.RequestPasswordAsync(true, ct);
+                    status = SyncStatus.Paired;
+                    return SyncStatus.Paired;
+                }
                 interaction.ReportProgress(SyncProgress.WaitingForPeer);
                 interaction.ShowStatus(SyncStatus.Waiting, "192.168.1.1:1234");
                 Capture("waiting");
@@ -217,8 +254,26 @@ public sealed partial class MainWindowSmokeTests
             var diagram = panel.FindControl<Border>("SyncPairDiagram")!;
             var intro = panel.FindControl<StackPanel>("SyncPairCopy")!;
             Assert.False(diagram.Bounds.Intersects(intro.Bounds));
-            status = SyncStatus.Paired;
-            await sync.ActivateAsync();
+            var pair = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
+                button.IsEffectivelyVisible && (button.Classes.Contains("sync-pair-wide") || button.Classes.Contains("sync-pair-docked")));
+            pair.Command!.Execute(null);
+            Capture("pairing-verify");
+            Assert.False(sync.HasQr);
+            Assert.Equal(new[] { "A", "B", "C", "1", "2", "3" }, sync.CodeCharacters);
+            Assert.Equal(localization.GetString(TOTP.Localization.CommonStringKeys.SyncStepVerify),
+                Assert.Single(sync.Timeline, step => step.Current).Label);
+            var code = panel.FindControl<ItemsControl>("SyncCodeCells")!;
+            Assert.True(code.IsEffectivelyVisible);
+            Assert.Equal(6, code.ItemCount);
+            sync.Approve();
+            var prompt = await passwordPrompt.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+            Capture("pairing-recovery");
+            Assert.Equal(sync.PasswordTitle, prompt.Title);
+            Assert.Equal(localization.GetString(TOTP.Localization.CommonStringKeys.SyncStepRecovery),
+                Assert.Single(sync.Timeline, step => step.Current).Label);
+            Assert.DoesNotContain(panel.GetVisualDescendants().OfType<RevealableSecretInput>(), field => field.IsEffectivelyVisible);
+            passwordAnswer.SetResult("synthetic recovery password");
+            await paired.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
             Capture("idle");
             Assert.Empty(panel.GetVisualDescendants().OfType<ComboBox>());
             Assert.Null(sync.Address);
@@ -237,8 +292,19 @@ public sealed partial class MainWindowSmokeTests
             var firstChange = panel.GetVisualDescendants().OfType<TextBlock>()
                 .Single(text => text.Text == sync.ChangeLabels[0]);
             Assert.InRange(apply.TranslatePoint(default, window)!.Value.Y + apply.Bounds.Height, 1, window.ClientSize.Height);
-            Assert.True(apply.TranslatePoint(default, window)!.Value.Y < firstChoice.TranslatePoint(default, window)!.Value.Y);
-            Assert.True(firstChoice.TranslatePoint(default, window)!.Value.Y < firstChange.TranslatePoint(default, window)!.Value.Y);
+            Assert.True(firstChoice.IsEffectivelyVisible);
+            Assert.True(firstChange.IsEffectivelyVisible);
+            Assert.Equal(new[] { 46, 44, 0, 0, 2 }, sync.ReviewMetrics.Select(metric => metric.Count));
+            sync.FilterChanges(SyncReviewFilter.Conflicts);
+            Assert.Empty(sync.ChangeLabels);
+            Assert.True(sync.ShowConflicts);
+            Assert.False(sync.ShowChanges);
+            Assert.False(apply.IsEnabled);
+            sync.FilterChanges(SyncReviewFilter.Added);
+            Assert.Equal(44, sync.ChangeLabels.Count);
+            Assert.False(sync.ShowConflicts);
+            Assert.False(apply.IsEnabled);
+            sync.FilterChanges(SyncReviewFilter.All);
             var scroll = panel.FindControl<ScrollViewer>("SyncBodyScroll")!;
             var pinnedPosition = apply.TranslatePoint(default, window);
             scroll.ScrollToEnd();
@@ -284,10 +350,10 @@ public sealed partial class MainWindowSmokeTests
             Assert.True(sync.HasProgress);
             Capture("completed");
             Assert.Equal(sync.StageTitle, panel.FindControl<TextBlock>("SyncStageTitle")!.Text);
-            var statusCard = panel.FindControl<Border>("SyncStatusCard")!;
+            var statusCard = panel.FindControl<Border>("SyncCompletionCard")!;
             Assert.True(statusCard.IsEffectivelyVisible);
             var statusBottom = statusCard.TranslatePoint(default, window)!.Value.Y + statusCard.Bounds.Height;
-            Assert.InRange(statusBottom, 1, scroll.TranslatePoint(default, window)!.Value.Y);
+            Assert.InRange(statusBottom, 1, window.ClientSize.Height);
             Assert.Equal(0, scroll.Offset.Y);
             sync.Stop();
             Assert.False(sync.HasProgress);

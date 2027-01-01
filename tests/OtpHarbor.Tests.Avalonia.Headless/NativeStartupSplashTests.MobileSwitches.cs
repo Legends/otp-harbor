@@ -17,6 +17,7 @@ using Moq;
 using TOTP.Avalonia.Mobile.Platform;
 using TOTP.Avalonia.Mobile.Presentation;
 using TOTP.Avalonia.Shared.Controls;
+using TOTP.Avalonia.Shared.Sync;
 using TOTP.Core.Models;
 using TOTP.Core.Services.Interfaces;
 
@@ -38,15 +39,36 @@ public sealed partial class NativeStartupSplashTests
         var device = new Mock<TOTP.Core.Services.Interfaces.IDeviceSync>();
         var syncStatus = SyncStatus.Unpaired;
         device.Setup(service => service.GetStatusAsync()).ReturnsAsync(() => syncStatus);
-        var sync = new TOTP.Avalonia.Shared.Sync.SyncPanelViewModel(device.Object,
+        var promptRequested = new TaskCompletionSource<SyncPasswordPrompt>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var promptAnswer = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pairingFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sync = new SyncPanelViewModel(device.Object,
             new TOTP.Avalonia.Mobile.Localization.MobileStringCatalog(System.Globalization.CultureInfo.GetCultureInfo(culture)).Get,
-            Mock.Of<TOTP.Core.Services.Interfaces.IQrCodeService>());
+            Mock.Of<IQrCodeService>(), _ => Task.FromResult<(string?, bool)>(("synthetic-offer", false)),
+            (request, token) =>
+            {
+                promptRequested.SetResult(request);
+                return promptAnswer.Task.WaitAsync(token);
+            });
+        sync.PropertyChanged += (_, _) =>
+        {
+            if (sync.PairingCompleted) pairingFinished.TrySetResult();
+        };
+        device.Setup(service => service.RunAsync(null, "synthetic-offer", sync, It.IsAny<CancellationToken>()))
+            .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken token) =>
+            {
+                if (!await interaction.ConfirmCodeAsync("ABC123", token)) return SyncStatus.Cancelled;
+                var answer = await interaction.RequestPasswordAsync(true, token);
+                if (answer is null) return SyncStatus.Cancelled;
+                syncStatus = SyncStatus.Paired;
+                return SyncStatus.Paired;
+            });
         var account = new Account(Guid.NewGuid(), "Example", "AAAA", "test@example.invalid");
         var reviewPresented = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         device.Setup(service => service.RunAsync(null, null, sync, It.IsAny<CancellationToken>()))
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken token) =>
             {
-                await interaction.RequestPasswordAsync(true, token);
+                interaction.ReportProgress(SyncProgress.ReviewingChanges);
                 var changes = Enumerable.Range(1, 44)
                     .Select(id => new SyncChange(SyncSide.Android, SyncChangeKind.Added, $"Example {id}", false))
                     .ToArray();
@@ -100,29 +122,33 @@ public sealed partial class NativeStartupSplashTests
                     var pairCaption = Assert.Single(pair.GetVisualDescendants().OfType<TextBlock>());
                     var captionStart = pairCaption.TranslatePoint(default, pair)!.Value.X;
                     Assert.InRange(captionStart + pairCaption.Bounds.Width, 1, pair.Bounds.Width);
-                    syncStatus = SyncStatus.Paired;
-                    await sync.ActivateAsync();
+                    var token = TestContext.Current.CancellationToken;
+                    pair.Command!.Execute(null);
+                    Check();
+                    Assert.True(sync.HasCode);
+                    Assert.True(syncPanel.FindControl<ItemsControl>("SyncCodeCells")!.IsEffectivelyVisible);
+                    Capture("sync-verify");
+                    sync.Approve();
+                    var prompt = await promptRequested.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+                    Assert.Equal(sync.PasswordTitle, prompt.Title);
+                    Assert.True(sync.NeedsPassword);
+                    Assert.DoesNotContain(syncPanel.GetVisualDescendants().OfType<RevealableSecretInput>(),
+                        field => field.IsEffectivelyVisible);
+                    promptAnswer.SetResult("synthetic recovery password");
+                    await pairingFinished.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
                     Check();
                     Capture("sync");
                     sync.Start();
-                    Check();
-                    Assert.True(sync.NeedsPassword);
-                    Capture("sync-password");
-                    sync.Password = "synthetic password";
-                    sync.ConfirmPassword();
-                    await reviewPresented.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-                    Assert.Empty(sync.Password);
+                    await reviewPresented.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+                    Assert.False(sync.NeedsPassword);
                     Assert.True(sync.HasReview);
                     Assert.False(sync.CanApply);
                     Check();
                     var panel = Assert.Single(view.GetVisualDescendants().OfType<SyncPanel>());
                     var apply = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
                         button.IsEffectivelyVisible && button.Content is TextBlock text && text.Text == sync.ApplyText);
-                    var firstChange = panel.GetVisualDescendants().OfType<TextBlock>()
-                        .Single(text => text.Text == sync.ChangeLabels[0]);
                     var applyBottom = apply.TranslatePoint(default, window)!.Value.Y + apply.Bounds.Height;
                     Assert.InRange(applyBottom, 1, window.ClientSize.Height);
-                    Assert.True(applyBottom < firstChange.TranslatePoint(default, window)!.Value.Y);
                     Assert.False(apply.IsEnabled);
                     Capture("sync-review");
                     var scroll = panel.FindControl<ScrollViewer>("SyncBodyScroll")!;

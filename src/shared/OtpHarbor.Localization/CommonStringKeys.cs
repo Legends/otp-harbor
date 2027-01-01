@@ -512,6 +512,38 @@ public static class CommonStringKeys
     public const string SyncPocPhoneSaved = nameof(SyncPocPhoneSaved);
     public const string SyncTitle = nameof(SyncTitle);
     public const string SyncDescription = nameof(SyncDescription);
+    public const string SyncPairingSteps = nameof(SyncPairingSteps);
+    public const string SyncPairingKind = nameof(SyncPairingKind);
+    public const string SyncPairingKindHelp = nameof(SyncPairingKindHelp);
+    public const string SyncLocalTitle = nameof(SyncLocalTitle);
+    public const string SyncPairedHeading = nameof(SyncPairedHeading);
+    public const string SyncPairedVerified = nameof(SyncPairedVerified);
+    public const string SyncPairingFinished = nameof(SyncPairingFinished);
+    public const string SyncUpToDate = nameof(SyncUpToDate);
+    public const string SyncOpenAndroid = nameof(SyncOpenAndroid);
+    public const string SyncOpenDesktop = nameof(SyncOpenDesktop);
+    public const string SyncShowPairingQr = nameof(SyncShowPairingQr);
+    public const string SyncScanPairingQr = nameof(SyncScanPairingQr);
+    public const string SyncScanPairingTitle = nameof(SyncScanPairingTitle);
+    public const string SyncCodesMatch = nameof(SyncCodesMatch);
+    public const string SyncCompareCodes = nameof(SyncCompareCodes);
+    public const string SyncCompareWarning = nameof(SyncCompareWarning);
+    public const string SyncThisDevice = nameof(SyncThisDevice);
+    public const string SyncStepConnect = nameof(SyncStepConnect);
+    public const string SyncStepVerify = nameof(SyncStepVerify);
+    public const string SyncStepRecovery = nameof(SyncStepRecovery);
+    public const string SyncStepExchange = nameof(SyncStepExchange);
+    public const string SyncStepReview = nameof(SyncStepReview);
+    public const string SyncStepSave = nameof(SyncStepSave);
+    public const string SyncStepFinish = nameof(SyncStepFinish);
+    public const string SyncAllChanges = nameof(SyncAllChanges);
+    public const string SyncAdded = nameof(SyncAdded);
+    public const string SyncUpdated = nameof(SyncUpdated);
+    public const string SyncRemoved = nameof(SyncRemoved);
+    public const string SyncConflicts = nameof(SyncConflicts);
+    public const string SyncConflictCount = nameof(SyncConflictCount);
+    public const string SyncMetricName = nameof(SyncMetricName);
+    public const string SyncPasswordRequired = nameof(SyncPasswordRequired);
     public const string SyncPairDesktop = nameof(SyncPairDesktop);
     public const string SyncPairAndroid = nameof(SyncPairAndroid);
     public const string SyncReady = nameof(SyncReady);
@@ -662,6 +694,38 @@ public static class CommonStringKeys
         SyncBackupHelp,
         SyncTitle,
         SyncDescription,
+        SyncPairingSteps,
+        SyncPairingKind,
+        SyncPairingKindHelp,
+        SyncLocalTitle,
+        SyncPairedHeading,
+        SyncPairedVerified,
+        SyncPairingFinished,
+        SyncUpToDate,
+        SyncOpenAndroid,
+        SyncOpenDesktop,
+        SyncShowPairingQr,
+        SyncScanPairingQr,
+        SyncScanPairingTitle,
+        SyncCodesMatch,
+        SyncCompareCodes,
+        SyncCompareWarning,
+        SyncThisDevice,
+        SyncStepConnect,
+        SyncStepVerify,
+        SyncStepRecovery,
+        SyncStepExchange,
+        SyncStepReview,
+        SyncStepSave,
+        SyncStepFinish,
+        SyncAllChanges,
+        SyncAdded,
+        SyncUpdated,
+        SyncRemoved,
+        SyncConflicts,
+        SyncConflictCount,
+        SyncMetricName,
+        SyncPasswordRequired,
         SyncPairDesktop,
         SyncPairAndroid,
         SyncReady,

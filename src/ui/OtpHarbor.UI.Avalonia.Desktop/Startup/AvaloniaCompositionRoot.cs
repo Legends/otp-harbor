@@ -315,7 +315,11 @@ public static class AvaloniaCompositionRoot
             services.AddSingleton(provider => new SyncPanelViewModel(
                 provider.GetRequiredService<IDeviceSync>(),
                 provider.GetRequiredService<IAvaloniaLocalizationService>().GetString,
-                provider.GetRequiredService<IQrCodeService>()));
+                provider.GetRequiredService<IQrCodeService>(),
+                promptForPassword: (prompt, token) => provider.GetRequiredService<IAvaloniaDialogService>()
+                    .PromptForPasswordAsync(new Presentation.Dialogs.PasswordDialogRequest(
+                        prompt.Title, prompt.Message, prompt.Confirm, prompt.Cancel, prompt.Required, prompt.Required,
+                        InputLabel: prompt.Label), token)));
         }
 #endif
         services.AddSingleton<MainWindowViewModel>();

@@ -34,6 +34,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     internal const string UploadImageExtra = "otp-harbor.qr.upload-image";
     internal const string ImageScanFailedExtra = "otp-harbor.qr.image-scan-failed";
     internal const string ImageOnlyExtra = "otp-harbor.qr.image-only";
+    internal const string PairingCopyExtra = "otp-harbor.qr.pairing-copy";
     internal const string UnavailableStatus = "unavailable";
     internal const string FailedStatus = "failed";
 
@@ -58,7 +59,11 @@ public sealed class LiveQrScannerActivity : ComponentActivity
             if (savedInstanceState is null) OpenImagePicker();
             return;
         }
-        BuildContent();
+        if (Intent?.GetStringArrayExtra(PairingCopyExtra) is
+            [var appTitle, var syncTitle, var title, var instruction, var openSync, var sameNetwork, var keepUnlocked, var localOnly])
+            BuildPairingContent(appTitle, syncTitle, title, instruction, [openSync, sameNetwork, keepUnlocked], localOnly);
+        else
+            BuildContent();
 
         if (ContextCompat.CheckSelfPermission(this, Manifest.Permission.Camera) == Permission.Granted)
             StartCamera();
@@ -121,16 +126,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
                 ViewGroup.LayoutParams.MatchParent)
         };
 
-        _preview = new PreviewView(this)
-        {
-            LayoutParameters = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MatchParent,
-                ViewGroup.LayoutParams.MatchParent)
-        };
-        _preview.SetImplementationMode(PreviewView.ImplementationMode.Performance);
-        _preview.SetScaleType(PreviewView.ScaleType.FillCenter);
-        root.AddView(_preview);
-        root.AddView(new ScannerOverlayView(this));
+        AddLivePreview(root, embedded: false);
 
         var instruction = new TextView(this)
         {
@@ -191,6 +187,154 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         root.AddView(close, closeLayout);
 
         SetContentView(root);
+    }
+
+    private void BuildPairingContent(string appTitle, string syncTitle, string title, string instruction, string[] steps, string localOnly)
+    {
+        var surface = ThemeColor("BrushSurface", Color.White);
+        var tint = ThemeColor("BrushSurfaceAlternate", Color.Rgb(234, 242, 249));
+        var foreground = ThemeColor("BrushTextPrimary", Color.Rgb(23, 32, 51));
+        var secondary = ThemeColor("BrushTextSecondary", foreground);
+        var accent = ThemeColor("BrushAccentForeground", Color.Rgb(24, 95, 153));
+        var root = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        root.SetBackgroundColor(surface);
+
+        var header = new LinearLayout(this) { Orientation = Orientation.Horizontal };
+        header.SetGravity(GravityFlags.CenterVertical);
+        header.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
+        header.SetBackgroundColor(tint);
+        var icon = new ImageView(this) { ImportantForAccessibility = ImportantForAccessibility.No };
+        icon.SetImageResource(Resource.Drawable.app_icon);
+        header.AddView(icon, new LinearLayout.LayoutParams(Dp(34), Dp(34)) { RightMargin = Dp(10) });
+        header.AddView(PairingText(appTitle, 20, foreground, bold: true));
+        root.AddView(header);
+
+        var scroll = new ScrollView(this) { FillViewport = true };
+        root.AddView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1));
+        var body = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        body.SetPadding(Dp(16), 0, Dp(16), Dp(12));
+        scroll.AddView(body);
+        AddRow(body, PairingText(syncTitle, 20, foreground, bold: true), 10);
+        var badge = new PairingDevicesView(this, accent)
+        {
+            ImportantForAccessibility = ImportantForAccessibility.No,
+            Background = CreateRoundedBackground(tint, 24)
+        };
+        body.AddView(badge, new LinearLayout.LayoutParams(Dp(132), Dp(51))
+        {
+            Gravity = GravityFlags.CenterHorizontal,
+            TopMargin = Dp(10)
+        });
+        AddRow(body, PairingText(title, 23, foreground, bold: true, center: true), 8);
+        AddRow(body, PairingText(instruction, 15, secondary, center: true), 4);
+
+        var frame = new FrameLayout(this)
+        {
+            Background = CreateRoundedBackground(Color.Black, 14),
+            ClipToOutline = true
+        };
+        AddLivePreview(frame, embedded: true);
+        var height = Resources?.Configuration?.ScreenHeightDp ?? 640;
+        AddRow(body, frame, 12, Dp(Math.Clamp(height / 3, 170, 300)));
+
+        var guide = new LinearLayout(this) { Orientation = Orientation.Vertical, Background = CreateRoundedBackground(tint, 12) };
+        guide.SetPadding(Dp(10), Dp(6), Dp(10), Dp(8));
+        for (var index = 0; index < steps.Length; index++)
+        {
+            var row = new LinearLayout(this) { Orientation = Orientation.Horizontal };
+            row.SetGravity(GravityFlags.CenterVertical);
+            var number = PairingText((index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture), 14, accent,
+                bold: true, center: true);
+            number.ImportantForAccessibility = ImportantForAccessibility.No;
+            number.Background = CreateRoundedBackground(surface, 12);
+            row.AddView(number, new LinearLayout.LayoutParams(Dp(24), Dp(24)) { RightMargin = Dp(8) });
+            row.AddView(PairingText(steps[index], 14, foreground), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1));
+            AddRow(guide, row, 5);
+        }
+        AddRow(body, guide, 10);
+        AddRow(body, PairingText(localOnly, 13, secondary, center: true), 10);
+
+        var cancel = new Button(this)
+        {
+            Text = Intent?.GetStringExtra(CancelExtra),
+            Gravity = GravityFlags.Center,
+            TextSize = 16
+        };
+        cancel.SetAllCaps(false);
+        cancel.SetMinHeight(Dp(48));
+        cancel.SetTextColor(accent);
+        var outline = CreateRoundedBackground(surface, 12);
+        outline.SetStroke(Dp(1), accent);
+        cancel.Background = new RippleDrawable(global::Android.Content.Res.ColorStateList.ValueOf(tint), outline, null);
+        cancel.Click += (_, _) => Complete(null, null);
+        root.AddView(cancel, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent)
+        {
+            LeftMargin = Dp(16), RightMargin = Dp(16), BottomMargin = Dp(12)
+        });
+        SetContentView(root);
+    }
+
+    private void AddLivePreview(FrameLayout frame, bool embedded)
+    {
+        _preview = new PreviewView(this);
+        _preview.SetImplementationMode(embedded ? PreviewView.ImplementationMode.Compatible : PreviewView.ImplementationMode.Performance);
+        _preview.SetScaleType(PreviewView.ScaleType.FillCenter);
+        frame.AddView(_preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
+        frame.AddView(new ScannerOverlayView(this, embedded ? Color.White : Color.Rgb(126, 117, 240)));
+    }
+
+    private void AddRow(LinearLayout layout, View view, int topMargin, int height = ViewGroup.LayoutParams.WrapContent) =>
+        layout.AddView(view, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, height) { TopMargin = Dp(topMargin) });
+
+    private TextView PairingText(string text, int size, Color color, bool bold = false, bool center = false)
+    {
+        var view = new TextView(this) { Text = text, TextSize = size };
+        view.SetTextColor(color);
+        if (bold) view.Typeface = Typeface.DefaultBold;
+        if (center) view.Gravity = GravityFlags.Center;
+        return view;
+    }
+
+    private static Color ThemeColor(string key, Color fallback)
+    {
+        var app = global::Avalonia.Application.Current;
+        return app is not null && app.TryGetResource(key, app.ActualThemeVariant, out var resource) &&
+            resource is global::Avalonia.Media.ISolidColorBrush brush
+            ? Color.Argb(brush.Color.A, brush.Color.R, brush.Color.G, brush.Color.B)
+            : fallback;
+    }
+
+    private sealed class PairingDevicesView(Context context, Color color) : View(context)
+    {
+        private readonly Paint _paint = new(PaintFlags.AntiAlias)
+        {
+            Color = color, StrokeWidth = 2.4f, StrokeCap = Paint.Cap.Round
+        };
+
+        protected override void OnDraw(Canvas canvas)
+        {
+            base.OnDraw(canvas);
+            canvas.Save();
+            canvas.Scale(Width / 132f, Height / 51f);
+            _paint.SetStyle(Paint.Style.Stroke);
+            canvas.DrawRoundRect(16, 13, 61, 38, 2, 2, _paint);
+            canvas.DrawLine(12, 39, 65, 39, _paint);
+            canvas.DrawRoundRect(95, 8, 118, 43, 4, 4, _paint);
+            canvas.DrawLine(103, 13, 110, 13, _paint);
+            canvas.DrawLine(69, 21, 86, 21, _paint);
+            canvas.DrawLine(82, 17, 86, 21, _paint);
+            canvas.DrawLine(86, 21, 82, 25, _paint);
+            canvas.DrawLine(86, 30, 69, 30, _paint);
+            canvas.DrawLine(73, 26, 69, 30, _paint);
+            canvas.DrawLine(69, 30, 73, 34, _paint);
+            canvas.Restore();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) _paint.Dispose();
+            base.Dispose(disposing);
+        }
     }
 
     private void OpenImagePicker()
@@ -588,14 +732,15 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         private readonly Paint _shade = new() { Color = Color.Argb(105, 0, 0, 0) };
         private readonly Paint _frame = new()
         {
-            Color = Color.Rgb(126, 117, 240),
             StrokeWidth = 7,
             StrokeCap = Paint.Cap.Round,
             AntiAlias = true
         };
 
-        public ScannerOverlayView(Context context) : base(context)
+        public ScannerOverlayView(Context context, Color color) : base(context)
         {
+            _frame.Color = color;
+            ImportantForAccessibility = ImportantForAccessibility.No;
             SetLayerType(LayerType.Software, null);
         }
 
