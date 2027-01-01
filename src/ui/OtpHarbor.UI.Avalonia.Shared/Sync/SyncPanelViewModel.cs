@@ -69,7 +69,7 @@ public sealed class SyncPanelViewModel(
     public string UpdatedTitle => localize(K.SyncUpToDate);
     public bool PairingCompleted => _pairingCompleted && IsPairedDashboard;
     public bool IsUpToDate => _progress == SyncProgress.Complete;
-    public bool IsPairingSession => IsBusy && !_paired;
+    public bool IsPairingSession => _operation is not null && !_paired;
     public bool ShowTimeline => IsPairingSession || HasProgress;
     public IReadOnlyList<SyncStep> PairingInstructions => Steps(
         [IsDesktop ? K.SyncOpenAndroid : K.SyncOpenDesktop, K.SyncPairingNetwork,
@@ -90,7 +90,6 @@ public sealed class SyncPanelViewModel(
     private SyncStep[] Steps(string[] keys, int active) => keys.Select((key, index) =>
         new SyncStep(localize(key), (index + 1).ToString(CultureInfo.CurrentCulture), index == active, active > index)).ToArray();
     public string PairedDeviceTitle => localize(IsDesktop ? K.SyncPairedAndroid : K.SyncPairedDesktop);
-    public string PairingNetwork => localize(K.SyncPairingNetwork);
     public string PairingUnlock => localize(K.SyncPairingUnlock);
     public string LocalOnly => localize(K.SyncLocalOnly);
     public string LastSyncText => _lastSuccessfulSync is { } time
@@ -147,7 +146,8 @@ public sealed class SyncPanelViewModel(
         && (string.IsNullOrWhiteSpace(_changeQuery) || label.Contains(_changeQuery.Trim(), StringComparison.CurrentCultureIgnoreCase))).ToArray();
     public bool ShowChanges => _reviewFilter != SyncReviewFilter.Conflicts && HasChanges;
     public bool ShowConflicts => Conflicts.Count > 0 && _reviewFilter is SyncReviewFilter.All or SyncReviewFilter.Conflicts;
-    public bool HasNoMatchingChanges => ShowChanges && ChangeLabels.Count == 0;
+    public bool HasNoMatchingChanges => ShowChanges && ChangeLabels.Count == 0
+        || _reviewFilter == SyncReviewFilter.Conflicts && !ShowConflicts;
     public string ChangesTitle => localize(K.SyncStepReview);
     public string ConflictsTitle => string.Format(CultureInfo.CurrentCulture, localize(K.SyncConflictCount), Conflicts.Count);
     public IReadOnlyList<SyncReviewMetric> ReviewMetrics { get; private set; } = [];
@@ -190,7 +190,6 @@ public sealed class SyncPanelViewModel(
         SyncChangeKind.Updated => SyncReviewFilter.Updated,
         _ => SyncReviewFilter.Deleted
     };
-    public string Summary => string.Format(CultureInfo.CurrentCulture, localize(K.SyncChangeCount), Changes.Count, Conflicts.Count);
     public string? Feedback => _feedback switch
     {
         K.SyncExchanging when _progress == SyncProgress.ExchangingAccounts => null,
@@ -232,7 +231,7 @@ public sealed class SyncPanelViewModel(
     public bool HasReview => _review is not null;
     public string ReviewTitle => localize(K.SyncStageReview);
     public bool ShowStatusCard => !HasReview && !HasCode && !HasQr && !_promptingForPassword
-        && !IsUpToDate && (HasProgress || Feedback is not null);
+        && (!IsUpToDate || !IsPairedDashboard) && (HasProgress || Feedback is not null);
     public bool HasPrimarySessionAction => HasReview || HasCode;
     public bool ShowStandaloneStop => IsBusy && !HasPrimarySessionAction && !_promptingForPassword;
     public bool CanApply => HasReview && Conflicts.All(row => row.Choice is not null);

@@ -460,6 +460,7 @@
                         </Grid>
                     </Border>
                     <TextBlock Classes="sync-detail" IsVisible="{Binding HasGroups}" Text="{Binding GroupHelp}" />
+                    <TextBlock Classes="sync-detail" IsVisible="{Binding HasNoMatchingChanges}" Text="{Binding NoMatchingChangesText}" />
                     <Grid Classes="sync-review-layout" Classes.with-changes="{Binding ShowChanges}"
                           Classes.with-conflicts="{Binding ShowConflicts}"
                           ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="8">
@@ -498,7 +499,6 @@
                                 <TextBox x:Name="SyncChangeSearch" Text="{Binding ChangeQuery, Mode=TwoWay}"
                                          PlaceholderText="{Binding SearchChangesText}"
                                          automation:AutomationProperties.Name="{Binding SearchChangesText}" />
-                                <TextBlock Classes="sync-detail" IsVisible="{Binding HasNoMatchingChanges}" Text="{Binding NoMatchingChangesText}" />
                                 <ItemsControl ItemsSource="{Binding ChangeLabels}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="x:String">
