@@ -318,10 +318,11 @@ public sealed class LiveQrScannerActivity : ComponentActivity
 
     private sealed class PairingInsetsListener : Java.Lang.Object, IOnApplyWindowInsetsListener
     {
-        public WindowInsetsCompat OnApplyWindowInsets(View view, WindowInsetsCompat insets)
+        public WindowInsetsCompat? OnApplyWindowInsets(View? view, WindowInsetsCompat? insets)
         {
-            var safeArea = insets.GetInsets(WindowInsetsCompat.Type.SystemBars() | WindowInsetsCompat.Type.DisplayCutout());
-            view.SetPadding(safeArea.Left, safeArea.Top, safeArea.Right, safeArea.Bottom);
+            if (view is not null &&
+                insets?.GetInsets(WindowInsetsCompat.Type.SystemBars() | WindowInsetsCompat.Type.DisplayCutout()) is { } safeArea)
+                view.SetPadding(safeArea.Left, safeArea.Top, safeArea.Right, safeArea.Bottom);
             return insets;
         }
     }
