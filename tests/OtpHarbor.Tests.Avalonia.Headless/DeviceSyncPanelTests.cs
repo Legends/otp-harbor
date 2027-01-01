@@ -74,6 +74,59 @@ public sealed class DeviceSyncPanelTests
     }
 
     [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Receiver_OpensReviewWithoutStartingSyncFromThePanel(bool apply)
+    {
+        var service = new Mock<IDeviceSync>();
+        var receiverReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var peerRequested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reviewShown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sync = new SyncPanelViewModel(service.Object, key => key, new QrCodeService());
+        var opened = false;
+        sync.OpenIncomingReviewAsync = () => Task.FromResult(opened = true);
+        service.Setup(value => value.ReceiveAsync(sync, It.IsAny<CancellationToken>()))
+            .Returns(async (ISyncInteraction interaction, CancellationToken token) =>
+            {
+                receiverReady.TrySetResult();
+                await peerRequested.Task.WaitAsync(token);
+                var result = await interaction.ReviewAsync(
+                    new([new(SyncSide.Desktop, SyncChangeKind.Added, "Example", false)], []), token);
+                Assert.NotNull(result);
+                return SyncStatus.Complete;
+            });
+        sync.PropertyChanged += (_, _) =>
+        {
+            if (sync.HasReview) reviewShown.TrySetResult();
+            else if (reviewShown.Task.IsCompleted && !sync.IsBusy) finished.TrySetResult();
+        };
+        var token = TestContext.Current.CancellationToken;
+        sync.SetReceptionEnabled(true);
+        try
+        {
+            await receiverReady.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+            Assert.False(sync.IsBusy);
+            Assert.False(opened);
+            peerRequested.SetResult();
+            await reviewShown.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+            Assert.True(opened);
+            Assert.True(sync.CanApply);
+            Assert.False(sync.NeedsPassword);
+            if (apply) sync.Apply();
+            else sync.SetReceptionEnabled(false);
+            await finished.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+            Assert.Empty(sync.Changes);
+            service.Verify(value => value.RunAsync(It.IsAny<string?>(), It.IsAny<string?>(), sync,
+                It.IsAny<CancellationToken>()), Times.Never);
+        }
+        finally
+        {
+            sync.SetReceptionEnabled(false);
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData(520, 480, "de", true)]
     [InlineData(900, 720, "en", false)]
     [InlineData(900, 720, "fr", true)]

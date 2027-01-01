@@ -494,7 +494,7 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Start pairing</value>
   </data>
   <data name="SyncPocStartSync" xml:space="preserve">
-    <value>Get ready to sync</value>
+    <value>Sync now</value>
   </data>
   <data name="SyncPocApprove" xml:space="preserve">
     <value>Approve matching code</value>
@@ -622,7 +622,7 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Start pairing on the desktop, then scan its QR code.</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>Keep both vaults unlocked. Get ready to sync on the desktop, then tap Sync now on Android.</value>
+    <value>Keep both apps open and unlocked on the same local network. Start sync on either device.</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
     <value>Approve only if both devices show the same code.</value>

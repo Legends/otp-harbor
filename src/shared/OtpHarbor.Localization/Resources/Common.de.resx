@@ -494,7 +494,7 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
     <value>Kopplung starten</value>
   </data>
   <data name="SyncPocStartSync" xml:space="preserve">
-    <value>Synchronisierung vorbereiten</value>
+    <value>Jetzt synchronisieren</value>
   </data>
   <data name="SyncPocApprove" xml:space="preserve">
     <value>Übereinstimmenden Code bestätigen</value>
@@ -622,7 +622,7 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
     <value>Starten Sie die Kopplung am Computer und scannen Sie den QR-Code.</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>Lassen Sie beide Tresore entsperrt. Bereiten Sie die Synchronisierung am Computer vor und tippen Sie auf Android auf Jetzt synchronisieren.</value>
+    <value>Lassen Sie beide Apps im selben lokalen Netzwerk geöffnet und entsperrt. Starten Sie die Synchronisierung auf einem der beiden Geräte.</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
     <value>Bestätigen Sie nur, wenn beide Geräte denselben Code zeigen.</value>

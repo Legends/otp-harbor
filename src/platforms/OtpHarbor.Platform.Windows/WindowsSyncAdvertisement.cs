@@ -15,7 +15,7 @@ internal sealed class WindowsSyncAdvertisement(IntPtr registeredInstance, uint i
     private static readonly DnsCompletion Complete = OnCompleted;
     private IntPtr _instance = registeredInstance;
 
-    public static async Task<WindowsSyncAdvertisement> StartAsync(IPAddress address, int port, string pin)
+    public static async Task<WindowsSyncAdvertisement> StartAsync(IPAddress address, int port, string pin, bool requested)
     {
         var index = NetworkInterface.GetAllNetworkInterfaces().Select(adapter => adapter.GetIPProperties())
             .FirstOrDefault(properties => properties.UnicastAddresses.Any(entry => entry.Address.Equals(address)))
@@ -23,7 +23,7 @@ internal sealed class WindowsSyncAdvertisement(IntPtr registeredInstance, uint i
         if (index <= 0) throw new InvalidOperationException("The selected network interface is unavailable.");
 
         var ipv4 = BitConverter.ToUInt32(address.GetAddressBytes());
-        var serviceName = $"{SyncDiscovery.InstanceName(pin)}.{SyncDiscovery.ServiceType}.local.";
+        var serviceName = $"{SyncDiscovery.InstanceName(pin, requested)}.{SyncDiscovery.ServiceType}.local.";
         var hostName = $"{Dns.GetHostName().Split('.')[0]}.local.";
         var instance = DnsServiceConstructInstance(serviceName, hostName, ref ipv4, IntPtr.Zero,
             checked((ushort)port), 0, 0, 0, IntPtr.Zero, IntPtr.Zero);

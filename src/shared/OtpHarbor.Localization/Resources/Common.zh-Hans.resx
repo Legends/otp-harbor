@@ -539,7 +539,7 @@
     <value>开始配对</value>
   </data>
   <data name="SyncPocStartSync" xml:space="preserve">
-    <value>准备同步</value>
+    <value>立即同步</value>
   </data>
   <data name="SyncPocApprove" xml:space="preserve">
     <value>确认匹配的验证码</value>
@@ -667,7 +667,7 @@
     <value>在电脑上开始配对，然后扫描二维码。</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>保持两个保险库解锁。在电脑上准备同步，然后在 Android 上点按立即同步。</value>
+    <value>在同一本地网络上保持两台设备上的应用开启且已解锁。可从任一设备开始同步。</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
     <value>仅当两台设备显示相同代码时才确认。</value>

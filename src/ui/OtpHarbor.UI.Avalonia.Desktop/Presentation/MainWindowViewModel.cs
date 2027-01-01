@@ -106,6 +106,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         {
             Sync.AccountsChanged += OnAccountsChanged;
             Sync.RecoveryRequested += OnSyncRecoveryRequested;
+            Sync.OpenIncomingReviewAsync = OpenIncomingSyncReviewAsync;
         }
         _startupCoordinator = startupCoordinator ?? throw new ArgumentNullException(nameof(startupCoordinator));
         _authorizationService = authorizationService ?? throw new ArgumentNullException(nameof(authorizationService));
@@ -626,6 +627,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
             Sync.Stop();
             Sync.AccountsChanged -= OnAccountsChanged;
             Sync.RecoveryRequested -= OnSyncRecoveryRequested;
+            Sync.OpenIncomingReviewAsync = null;
         }
         SettingsPage.SettingsSaved -= OnSettingsSaved;
         AuthorizationSettings.AppLockChanged -= OnAppLockChanged;
@@ -652,6 +654,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         if (_shutdownPrepared) return;
         _shutdownPrepared = true;
 
+        Sync?.SetReceptionEnabled(false);
         Sync?.Stop();
         NativeFilePicker.CancelPendingImports();
         _authorizationService.Lock();
@@ -749,6 +752,18 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     {
         if (IsSettingsVisible && SelectedSettingsTabIndex == SyncTabIndex && _authorizationService.State.IsUnlocked)
             await NativeFilePicker.ReviewSyncRecoveryAsync(path);
+    }
+
+    private async Task<bool> OpenIncomingSyncReviewAsync()
+    {
+        if (_disposed || _shutdownPrepared || !IsShellVisible || !_authorizationService.State.IsUnlocked)
+            return false;
+        if (IsSettingsVisible) return SelectedSettingsTabIndex == SyncTabIndex;
+        if (IsBusy || AccountList.IsBusy || AccountList.IsEditorVisible || AccountList.IsGroupEditorVisible)
+            return false;
+        SelectedSettingsTabIndex = SyncTabIndex;
+        await ShowSettingsAsync();
+        return IsSettingsVisible && SelectedSettingsTabIndex == SyncTabIndex && _authorizationService.State.IsUnlocked;
     }
 
     private async void OnAccountsChanged(object? sender, EventArgs e)
@@ -858,6 +873,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     private void ApplyLockedUiState()
     {
+        Sync?.SetReceptionEnabled(false);
         Sync?.Stop();
         NativeFilePicker.CancelPendingImports();
         var availabilityRevision = InvalidateQuickUnlockAvailability();
@@ -1102,6 +1118,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
                 IsSettingsVisible = false;
             }
         }
+        Sync?.SetReceptionEnabled(!_shutdownPrepared && _authorizationService.State.IsUnlocked);
     }
 
     private void CaptureResumeState()

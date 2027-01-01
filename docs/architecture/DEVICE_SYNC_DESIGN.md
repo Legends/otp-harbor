@@ -88,7 +88,7 @@ for alternative libraries are available.
 
 | Boundary | Required control and residual risk |
 | --- | --- |
-| Local user and vault | The user must authorize each operation. Recheck the unlocked session and its generation at snapshot, transfer, review and commit. Cancel pending work on lock, background, settings exit or timeout. Once replacement starts, complete verification or recovery before reporting the outcome. |
+| Local user and vault | Pairing requires both code approvals and successful password recovery verification on each device. Revocation requires fresh local authentication. During routine sync, either user may start the exchange while both apps are unlocked. Saved pairing authorizes the other app to receive that request. Each app must still approve proposed vault changes. Recheck the unlocked session at snapshot, transfer, review and commit. Cancel on lock, Android backgrounding, review exit or timeout. Once replacement starts, complete verification or recovery before reporting the outcome. |
 | QR and LAN | Treat addresses, discovery responses, QR payloads and every message as untrusted. Bind the invitation to a fresh pair and the full desktop public-key pin. Accept one connection, expire the offer after two minutes and consume it once. A stolen QR can race the intended phone. Both users must compare the displayed code and explicitly approve. |
 | Authenticated peer | A paired device can read synchronized seeds and propose changes. A compromised peer can misuse that authority. Show additions, removals and changed settings before applying, including destructive changes. Enforce size and schema limits, reject unknown identities and deny unsolicited traffic. |
 | Platform key storage | Generate a distinct signing identity per pair. Prefer non-exportable native keys. The Android experiment wrapped a software signing key with Keystore AES and exposed the decrypted key to process memory. Prefer native signing. A wrapped-key fallback requires explicit security review. Never copy device keys into vaults, backups or transfers. |
@@ -141,6 +141,19 @@ A rejected, expired or interrupted offer closes the connection and releases
 uncommitted key material. If enrollment completes on only one side, report the
 partial state and require explicit revocation and new pairing. No seed transfer
 takes place during enrollment. A later sync is a separate user action.
+
+While unlocked, the paired desktop listens on its LAN address and advertises
+availability. Android in the foreground watches for a desktop sync request.
+A manual desktop start advertises a request instead of availability. A manual
+Android start can connect to either advertisement. Discovery only finds a
+candidate endpoint. Each app verifies the saved peer over TLS before sending
+the session intent. If both peers are waiting, end the exchange before sending
+account records. The receiver re-reads its vault after authentication, and
+opens the existing Sync review if the exchange proposes changes. Busy editors
+and unrelated settings screens can decline the incoming review. Locking,
+exiting or backgrounding Android ends reception. These listeners live in the
+running app processes. The vault format and stored pairing identity are
+unchanged. Update both apps to use receipt from the account screen.
 
 ## Repository boundaries
 

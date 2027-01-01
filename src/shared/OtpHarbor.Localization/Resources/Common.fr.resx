@@ -494,7 +494,7 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>Démarrer l’association</value>
   </data>
   <data name="SyncPocStartSync" xml:space="preserve">
-    <value>Préparer la synchronisation</value>
+    <value>Synchroniser maintenant</value>
   </data>
   <data name="SyncPocApprove" xml:space="preserve">
     <value>Confirmer le code identique</value>
@@ -622,7 +622,7 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>Lancez l’association sur l’ordinateur, puis scannez son code QR.</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>Gardez les deux coffres déverrouillés. Préparez la synchronisation sur l’ordinateur, puis touchez Synchroniser sur Android.</value>
+    <value>Gardez les deux applications ouvertes et déverrouillées sur le même réseau local. Lancez la synchronisation depuis l’un des deux appareils.</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
     <value>Confirmez uniquement si les deux appareils affichent le même code.</value>

@@ -8,16 +8,16 @@ namespace TOTP.Avalonia.Desktop.Platform;
 /// <summary>Use the system publisher when available. The listener also supports manual addressing.</summary>
 internal sealed class DesktopSyncDiscovery : ISyncDiscovery
 {
-    public Task<string?> FindAsync(string pin, CancellationToken token) => throw new NotSupportedException();
+    public Task<string?> FindAsync(string pin, bool requestsOnly, CancellationToken token) => throw new NotSupportedException();
 
-    public Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, CancellationToken token)
+    public Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, bool requested, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var tool = OperatingSystem.IsMacOS() ? "/usr/bin/dns-sd" : "/usr/bin/avahi-publish-service";
         if (!File.Exists(tool)) return Task.FromResult<IAsyncDisposable?>(null);
         var start = new ProcessStartInfo(tool) { UseShellExecute = false, CreateNoWindow = true };
         if (OperatingSystem.IsMacOS()) start.ArgumentList.Add("-R");
-        start.ArgumentList.Add(SyncDiscovery.InstanceName(pin));
+        start.ArgumentList.Add(SyncDiscovery.InstanceName(pin, requested));
         start.ArgumentList.Add(SyncDiscovery.ServiceType);
         if (OperatingSystem.IsMacOS()) start.ArgumentList.Add("local.");
         start.ArgumentList.Add(port.ToString(CultureInfo.InvariantCulture));

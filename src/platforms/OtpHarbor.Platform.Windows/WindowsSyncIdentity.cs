@@ -63,11 +63,11 @@ public sealed class WindowsSyncIdentity : IDesktopSyncIdentity, ISyncDiscovery
         return Task.CompletedTask;
     }
 
-    public async Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, CancellationToken token)
+    public async Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, bool requested, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        return await WindowsSyncAdvertisement.StartAsync(address, port, pin);
+        return await WindowsSyncAdvertisement.StartAsync(address, port, pin, requested);
     }
 
-    public Task<string?> FindAsync(string pin, CancellationToken token) => throw new NotSupportedException();
+    public Task<string?> FindAsync(string pin, bool requestsOnly, CancellationToken token) => throw new NotSupportedException();
 }

@@ -11,10 +11,10 @@ namespace TOTP.Avalonia.Android;
 
 internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
 {
-    public Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, CancellationToken token) =>
+    public Task<IAsyncDisposable?> AdvertiseAsync(IPAddress address, int port, string pin, bool requested, CancellationToken token) =>
         throw new NotSupportedException();
 
-    public async Task<string?> FindAsync(string pin, CancellationToken cancellationToken)
+    public async Task<string?> FindAsync(string pin, bool requestsOnly, CancellationToken cancellationToken)
     {
         if (context.GetSystemService(Context.NsdService) is not NsdManager manager) return null;
 
@@ -25,7 +25,7 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
         multicast?.Acquire();
         try
         {
-            return await FindOnNetworkAsync(manager, pin, cancellationToken);
+            return await FindOnNetworkAsync(manager, pin, requestsOnly, cancellationToken);
         }
         finally
         {
@@ -33,14 +33,17 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
         }
     }
 
-    private static async Task<string?> FindOnNetworkAsync(NsdManager manager, string pin, CancellationToken cancellationToken)
+    private static async Task<string?> FindOnNetworkAsync(NsdManager manager, string pin, bool requestsOnly,
+        CancellationToken cancellationToken)
     {
-        var listener = new DiscoveryListener(SyncDiscovery.InstanceName(pin));
+        var listener = new DiscoveryListener(SyncDiscovery.InstanceName(pin, requested: true),
+            requestsOnly ? null : SyncDiscovery.InstanceName(pin, requested: false));
         manager.DiscoverServices(SyncDiscovery.ServiceType, NsdProtocol.DnsSd, listener);
         NsdServiceInfo? service;
         try
         {
-            service = await listener.Found.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+            service = requestsOnly ? await listener.Found.Task.WaitAsync(cancellationToken) :
+                await listener.Found.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
         }
         catch (TimeoutException)
         {
@@ -71,7 +74,7 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
         }
     }
 
-    private sealed class DiscoveryListener(string instance) : Java.Lang.Object, NsdManager.IDiscoveryListener
+    private sealed class DiscoveryListener(string requested, string? ready) : Java.Lang.Object, NsdManager.IDiscoveryListener
     {
         public TaskCompletionSource<NsdServiceInfo?> Found { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -81,7 +84,9 @@ internal sealed class AndroidSyncDiscovery(Context context) : ISyncDiscovery
 
         public void OnServiceFound(NsdServiceInfo? serviceInfo)
         {
-            if (serviceInfo?.ServiceName == instance) Found.TrySetResult(serviceInfo);
+            if (serviceInfo is not null && (serviceInfo.ServiceName == requested ||
+                ready is not null && serviceInfo.ServiceName == ready))
+                Found.TrySetResult(serviceInfo);
         }
 
         public void OnStartDiscoveryFailed(string? serviceType, NsdFailure errorCode)

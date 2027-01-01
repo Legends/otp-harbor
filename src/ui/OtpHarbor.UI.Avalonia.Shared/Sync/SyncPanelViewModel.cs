@@ -14,6 +14,10 @@ public sealed class SyncPanelViewModel(
     Func<CancellationToken, Task<string?>>? scan = null) : INotifyPropertyChanged, ISyncInteraction
 {
     private CancellationTokenSource? _operation;
+    private CancellationTokenSource? _receiving;
+    private Task? _receiveTask;
+    private bool _canReceive;
+    private bool _incomingReview;
     private TaskCompletionSource<bool>? _approval;
     private TaskCompletionSource<string?>? _password;
     private bool _enrolling;
@@ -27,6 +31,7 @@ public sealed class SyncPanelViewModel(
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? AccountsChanged;
     public event EventHandler<string>? RecoveryRequested;
+    public Func<Task<bool>>? OpenIncomingReviewAsync { get; set; }
     public bool CanReviewBackup => !IsBusy && !_forgetting && (_ready || _suspended) && service.RecoveryFile is not null;
     public string ReviewBackupText => localize(K.SyncReviewBackup);
     public string BackupHelp => localize(K.SyncBackupHelp);
@@ -65,7 +70,7 @@ public sealed class SyncPanelViewModel(
         }), (change.IsGroup ? localize(K.SyncGroup) + " · " : "") + ImportReviewViewModel.Safe(change.Label))).ToArray();
     public string Summary => string.Format(CultureInfo.CurrentCulture, localize(K.SyncChangeCount), Changes.Count, Conflicts.Count);
     public string? Feedback => _feedback is null ? null : localize(_feedback);
-    public bool IsBusy => _operation is not null;
+    public bool IsBusy => _operation is not null || _incomingReview;
     public bool IsIdle => _ready && !IsBusy && !_forgetting;
     public bool ShowAddressOptions => IsIdle && service.IsDesktop && Addresses.Count > 1;
     public bool ShowManual => IsIdle && !service.IsDesktop && _paired;
@@ -127,6 +132,8 @@ public sealed class SyncPanelViewModel(
         Refresh();
         try
         {
+            await PauseReceptionAsync();
+            operation.Token.ThrowIfCancellationRequested();
             string? offer = null;
             if (!service.IsDesktop && !_paired)
             {
@@ -162,11 +169,13 @@ public sealed class SyncPanelViewModel(
             _operation = null;
             ClearReview();
             Refresh();
+            StartReceiving();
         }
     }
 
     public void ShowStatus(SyncStatus status, string? detail = null)
     {
+        if (_operation is null && !_incomingReview) return;
         if (_operation?.IsCancellationRequested == true) return;
         ClearReview();
         _feedback = StatusKey(status);
@@ -230,6 +239,12 @@ public sealed class SyncPanelViewModel(
     public async Task<IReadOnlyDictionary<SyncKey, SyncSide>?> ReviewAsync(SyncPreview preview, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (_operation is null)
+        {
+            if (OpenIncomingReviewAsync is not { } open || !await open()) return null;
+            token.ThrowIfCancellationRequested();
+            _incomingReview = true;
+        }
         _review = new(TaskCreationOptions.RunContinuationsAsynchronously);
         Changes = preview.Changes;
         _feedback = preview.Conflicts.Count == 0 ? K.SyncReviewChanges : K.SyncReview;
@@ -261,6 +276,8 @@ public sealed class SyncPanelViewModel(
         Refresh();
         try
         {
+            await PauseReceptionAsync();
+            operation.Token.ThrowIfCancellationRequested();
             var result = await service.ForgetAsync(this, operation.Token);
             if (result == SyncStatus.Unpaired)
             {
@@ -287,6 +304,7 @@ public sealed class SyncPanelViewModel(
             _operation = null;
             ClearReview();
             Refresh();
+            StartReceiving();
         }
     }
 
@@ -294,10 +312,73 @@ public sealed class SyncPanelViewModel(
     {
         if (!IsBusy && !_forgetting && !HasReview && !HasCode) return;
         _operation?.Cancel();
+        if (_incomingReview) _receiving?.Cancel();
         _feedback = null;
         _forgetting = false;
         ClearReview();
         Refresh();
+    }
+
+    public void SetReceptionEnabled(bool enabled)
+    {
+        _canReceive = enabled;
+        if (enabled) StartReceiving();
+        else _receiving?.Cancel();
+    }
+
+    private void StartReceiving()
+    {
+        if (!_canReceive || _operation is not null || _receiving is not null) return;
+        _receiving = new CancellationTokenSource();
+        _receiveTask = ReceiveAsync(_receiving);
+    }
+
+    private async Task PauseReceptionAsync()
+    {
+        _receiving?.Cancel();
+        if (_receiveTask is { } pending) await pending;
+    }
+
+    private async Task ReceiveAsync(CancellationTokenSource reception)
+    {
+        // Publish the receive task before a receiver that has nothing to do can return.
+        await Task.Yield();
+        var token = reception.Token;
+        try
+        {
+            while (!token.IsCancellationRequested)
+            {
+                var result = await service.ReceiveAsync(this, token);
+                if (_incomingReview)
+                {
+                    _incomingReview = false;
+                    ClearReview();
+                    _feedback = token.IsCancellationRequested ? null : StatusKey(result);
+                    Refresh();
+                }
+                if (result is SyncStatus.Complete or SyncStatus.Stale or SyncStatus.Interrupted)
+                    AccountsChanged?.Invoke(this, EventArgs.Empty);
+                if (result is SyncStatus.Unpaired or SyncStatus.Unauthorized or SyncStatus.ReviewRequired
+                    or SyncStatus.HistoryFull or SyncStatus.CleanupPending or SyncStatus.Unsupported)
+                    return;
+                // Retry transient discovery and socket failures without keeping either host busy.
+                await Task.Delay(TimeSpan.FromSeconds(2), token);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        finally
+        {
+            if (_incomingReview)
+            {
+                _incomingReview = false;
+                ClearReview();
+                Refresh();
+            }
+            _receiving = null;
+            _receiveTask = null;
+            reception.Dispose();
+            if (token.IsCancellationRequested) StartReceiving();
+        }
     }
 
     private void ClearReview()

@@ -15,7 +15,6 @@ internal enum DeviceSyncStage
 {
     Preflight,
     Invitation,
-    Authorization,
     DesktopListener,
     WaitingForPeer,
     Discovery,
@@ -38,7 +37,8 @@ internal sealed class DeviceSyncTrace(ILogger logger, bool isDesktop)
     private DeviceSyncStage _stage = DeviceSyncStage.Preflight;
     private string? _failureType;
 
-    public void SetOperation(bool pairing) => _operation = pairing ? "Pairing" : "Sync";
+    public void SetOperation(bool pairing, bool passive) =>
+        _operation = pairing ? "Pairing" : passive ? "Receive" : "Sync";
 
     public void MoveTo(DeviceSyncStage stage)
     {

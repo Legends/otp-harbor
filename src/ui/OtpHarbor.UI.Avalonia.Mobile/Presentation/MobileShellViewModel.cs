@@ -291,6 +291,7 @@ public sealed partial class MobileShellViewModel :
     private CancellationTokenSource? _brandIconSearchLifetime;
     private MobileAccountItem? _copyConfirmationAccount;
     private long? _backgroundedAtTimestamp;
+    private bool _syncForeground = true;
     private ITimer? _backgroundLockTimer;
     private bool _automaticBiometricUnlockPending;
     private bool _showUnlockPasswordEntry;
@@ -339,6 +340,7 @@ public sealed partial class MobileShellViewModel :
         {
             Sync.AccountsChanged += OnSyncAccountsChanged;
             Sync.RecoveryRequested += OnSyncRecoveryRequested;
+            Sync.OpenIncomingReviewAsync = OpenIncomingSyncReviewAsync;
         }
         _authorization = authorization ?? throw new ArgumentNullException(nameof(authorization));
         StorageLocations = storageLocations;
@@ -5244,6 +5246,8 @@ public sealed partial class MobileShellViewModel :
 
     public void OnEnteredBackground(bool lockImmediately)
     {
+        _syncForeground = false;
+        Sync?.SetReceptionEnabled(false);
         Sync?.Stop();
         _automaticBiometricUnlockPending = false;
         CloseAccountBrandIconPicker();
@@ -5277,15 +5281,18 @@ public sealed partial class MobileShellViewModel :
     public void OnReturnedToForeground()
     {
         if (_disposed) return;
+        _syncForeground = true;
         if (!IsAppLockEnabled)
         {
             _backgroundedAtTimestamp = null;
             CancelBackgroundLockTimer();
             if (_authorization.State.IsUnlocked) StartCodeRefresh();
+            UpdateSyncReception();
             return;
         }
         if (!_backgroundedAtTimestamp.HasValue)
         {
+            UpdateSyncReception();
             RequestAutomaticBiometricUnlock();
             return;
         }
@@ -5302,6 +5309,7 @@ public sealed partial class MobileShellViewModel :
 
         if (_authorization.State.IsUnlocked)
             StartCodeRefresh();
+        UpdateSyncReception();
     }
 
     public void Dispose()
@@ -5310,9 +5318,11 @@ public sealed partial class MobileShellViewModel :
         _disposed = true;
         if (Sync is not null)
         {
+            Sync.SetReceptionEnabled(false);
             Sync.Stop();
             Sync.AccountsChanged -= OnSyncAccountsChanged;
             Sync.RecoveryRequested -= OnSyncRecoveryRequested;
+            Sync.OpenIncomingReviewAsync = null;
         }
         MigrationImport.PropertyChanged -= MigrationImportPropertyChanged;
         StorageLocations?.Dispose();
@@ -5345,6 +5355,21 @@ public sealed partial class MobileShellViewModel :
     {
         if (!_disposed && _authorization.State.IsUnlocked) await LoadAccountsAsync();
     }
+
+    private async Task<bool> OpenIncomingSyncReviewAsync()
+    {
+        if (_disposed || !_syncForeground || !_authorization.State.IsUnlocked || IsBusy)
+            return false;
+        if (IsSyncSettingsVisible) return true;
+        if (!IsAccountListVisible && !IsSettingsCategoryListVisible) return false;
+        if (!IsSettingsVisible) await ShowSettingsAsync();
+        if (!_syncForeground || !_authorization.State.IsUnlocked || !IsSettingsCategoryListVisible) return false;
+        await ShowSettingsCategoryAsync(MobileSettingsCategory.Sync);
+        return IsSyncSettingsVisible;
+    }
+
+    private void UpdateSyncReception() =>
+        Sync?.SetReceptionEnabled(!_disposed && _syncForeground && IsAccountsVisible && _authorization.State.IsUnlocked);
 
     private async Task LoadAccountsAsync(Guid? selectedId = null)
     {
@@ -7168,6 +7193,7 @@ public sealed partial class MobileShellViewModel :
         OnPropertyChanged(nameof(IsAccountsVisible));
         OnPropertyChanged(nameof(IsInitialQuickUnlockOfferVisible));
         OnPropertyChanged(nameof(IsManualLockVisible));
+        UpdateSyncReception();
         NotifyUnlockedSectionChanged();
         NotifyPlatformUnlockVisibilityChanged();
         OnPropertyChanged(nameof(IsSelectedPlatformUnlockAvailable));

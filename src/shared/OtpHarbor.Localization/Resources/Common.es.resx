@@ -494,7 +494,7 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Iniciar el emparejamiento</value>
   </data>
   <data name="SyncPocStartSync" xml:space="preserve">
-    <value>Preparar la sincronización</value>
+    <value>Sincronizar ahora</value>
   </data>
   <data name="SyncPocApprove" xml:space="preserve">
     <value>Confirmar el código coincidente</value>
@@ -622,7 +622,7 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Inicia el emparejamiento en el ordenador y escanea su código QR.</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>Mantén ambos almacenes desbloqueados. Prepara la sincronización en el ordenador y toca Sincronizar ahora en Android.</value>
+    <value>Mantén ambas aplicaciones abiertas y desbloqueadas en la misma red local. Inicia la sincronización en cualquiera de los dos dispositivos.</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
     <value>Confirma solo si ambos dispositivos muestran el mismo código.</value>

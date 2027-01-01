@@ -30,7 +30,8 @@ internal sealed record SyncOffer(int Version, Guid PairId, string Endpoint, stri
     }
 }
 
-internal sealed record SyncHello(int Version, Guid PairId, string? Token);
+internal sealed record SyncHello(int Version, Guid PairId, string? Token,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Passive = false);
 internal sealed record SyncApproval(bool Accepted);
 internal sealed record SyncCode(string Code);
 

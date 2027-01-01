@@ -42,7 +42,10 @@ production-signed Android packages. [Prototype](../../testing/device-sync-poc/RE
 - Pair once per device pair. Scan the QR and confirm the matching code during
   enrollment. Each device remembers the verified identity of its peer.
 - Sync on demand on the local network while both apps are open and unlocked.
-  Each request starts a fresh authenticated session with the saved peer. Pairing
+  Either device can start it from its Sync screen. The paired app can receive
+  the request from its account screen. Android must be in the foreground.
+  Each request starts a fresh authenticated session with the saved peer and
+  uses the already unlocked vault. Pairing
   stays valid across ordinary app restarts and session expiry. A user pairs
   again when replacing a device, after revocation, or when its identity must be
   reset.

@@ -123,8 +123,6 @@ public sealed class DeviceSyncTests
         Assert.Contains(desktop.Log.Entries, entry => entry.EventId == DeviceSyncLogEvents.Progress &&
             entry.Message.Contains("operation=Pairing stage=RecoveryCheckpoint", StringComparison.Ordinal));
         Assert.Equal((SyncStatus.Complete, SyncStatus.Complete), await ExchangeAsync(desktop, phone));
-        Assert.Contains(phone.Log.Entries, entry => entry.EventId == DeviceSyncLogEvents.Progress &&
-            entry.Message.Contains("operation=Sync stage=ReviewApproval", StringComparison.Ordinal));
         var baseline = (await desktop.Vault.ReadSnapshotAsync()).Value;
         Assert.Equal((SyncStatus.NoChanges, SyncStatus.NoChanges), await ExchangeAsync(desktop, phone));
         Assert.Equal(baseline.Revision, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
@@ -133,6 +131,8 @@ public sealed class DeviceSyncTests
         desktop.Choice = SyncSide.Desktop;
         phone.Choice = SyncSide.Android;
         Assert.Equal((SyncStatus.ChoicesDisagree, SyncStatus.ChoicesDisagree), await ExchangeAsync(desktop, phone));
+        Assert.Contains(phone.Log.Entries, entry => entry.EventId == DeviceSyncLogEvents.Progress &&
+            entry.Message.Contains("operation=Sync stage=ReviewApproval", StringComparison.Ordinal));
         Assert.Single((await desktop.Vault.GetAllAsync()).Value);
         Assert.Empty((await phone.Vault.GetAllAsync()).Value);
 
@@ -159,6 +159,80 @@ public sealed class DeviceSyncTests
         Assert.Equal((SyncStatus.Cancelled, SyncStatus.RecoveryFailed), await ExchangeAsync(desktop, phone, offer));
         Assert.Null((await desktop.Vault.ReadSnapshotAsync()).Value.History);
         Assert.Null((await phone.Vault.ReadSnapshotAsync()).Value.History);
+    }
+
+    [Theory]
+    [InlineData(PreferredUnlockMethod.Password)]
+    [InlineData(PreferredUnlockMethod.PlatformQuickUnlock)]
+    [InlineData(PreferredUnlockMethod.PlatformDeviceCredential)]
+    public async Task PairedSync_UsesUnlockedVaultWithoutCredentialPrompt(PreferredUnlockMethod method)
+    {
+        var desktopIdentity = new Mock<IDesktopSyncIdentity>();
+        desktopIdentity.Setup(value => value.OpenAsync(It.IsAny<Guid>(), false, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new IOException("Stop before binding a real LAN socket"));
+        var phoneIdentity = new Mock<IAndroidSyncIdentity>();
+        var discovery = new Mock<ISyncDiscovery>();
+        using var desktop = new Device(true, desktopIdentity.Object);
+        using var phone = new Device(false, phoneIdentity.Object, discovery.Object);
+        desktop.Authorization.SetConfiguration(true, method);
+        phone.Authorization.SetConfiguration(true, method);
+        var offer = new SyncOffer(SyncOffer.CurrentVersion, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        var token = TestContext.Current.CancellationToken;
+        var endpoint = IPEndPoint.Parse(offer.Endpoint);
+        discovery.Setup(value => value.FindAsync(offer.Pin, true, It.IsAny<CancellationToken>())).ReturnsAsync(offer.Endpoint);
+        phoneIdentity.Setup(value => value.ConnectAsync(offer.PairId, false, endpoint, offer.Pin, It.IsAny<CancellationToken>()))
+            .Returns((Guid _, bool _, IPEndPoint _, string _, CancellationToken sessionToken) =>
+            {
+                phone.Authorization.Lock();
+                return Task.FromCanceled<Stream>(sessionToken);
+            });
+
+        Assert.Equal(SyncStatus.ConnectionFailed, await desktop.Service.RunAsync(endpoint.Address.ToString(), null, desktop, token));
+        desktopIdentity.Verify(value => value.OpenAsync(offer.PairId, false, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(SyncStatus.Unauthorized, await phone.Service.ReceiveAsync(phone, token));
+        Assert.Equal(SyncStatus.Unauthorized, await phone.Service.RunAsync(offer.Endpoint, null, phone, token));
+        discovery.Verify(value => value.FindAsync(offer.Pin, true, It.IsAny<CancellationToken>()), Times.Once);
+        phoneIdentity.Verify(value => value.ConnectAsync(offer.PairId, false, endpoint, offer.Pin, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal([true], desktop.PasswordPrompts);
+        Assert.Equal([true], phone.PasswordPrompts);
+        desktop.Authentication.Verify(value => value.AuthorizeSensitiveOperationAsync(It.IsAny<PreferredUnlockMethod>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+        phone.Authentication.Verify(value => value.AuthorizeSensitiveOperationAsync(It.IsAny<PreferredUnlockMethod>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PairedSync_RequiresOneInitiatorAndUsesCurrentVault(bool desktopInitiates)
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        var offer = new SyncOffer(SyncOffer.CurrentVersion, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        var source = desktopInitiates ? desktop : phone;
+        var receiver = desktopInitiates ? phone : desktop;
+        var waitingSnapshot = (await receiver.Vault.ReadSnapshotAsync()).Value;
+        var account = new Account(Guid.NewGuid(), "Added while waiting", "AAAA");
+        Assert.True((await receiver.Vault.AddNewAsync(account)).IsSuccess);
+
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled),
+            await ExchangeAsync(desktop, phone, desktopPassive: true, phonePassive: true));
+        Assert.Empty((await source.Vault.GetAllAsync()).Value);
+        Assert.Null(source.LastPreview);
+        Assert.Null(receiver.LastPreview);
+
+        var expected = desktopInitiates ? (SyncStatus.Complete, SyncStatus.NoChanges) :
+            (SyncStatus.NoChanges, SyncStatus.Complete);
+        Assert.Equal(expected, await ExchangeAsync(desktop, phone,
+            desktopPassive: !desktopInitiates, phonePassive: desktopInitiates, waitingSnapshot: waitingSnapshot));
+        Assert.Equal(account.ID, Assert.Single((await source.Vault.GetAllAsync()).Value).ID);
+        Assert.Single(receiver.LastPreview!.Changes);
+        Assert.Equal([true], desktop.PasswordPrompts);
+        Assert.Equal([true], phone.PasswordPrompts);
     }
 
     [Fact]
@@ -316,7 +390,8 @@ public sealed class DeviceSyncTests
         await Assert.ThrowsAsync<InvalidDataException>(() => wire.ReadAsync(SyncJson.Default.SyncBatch));
     }
 
-    private static async Task<(SyncStatus, SyncStatus)> ExchangeAsync(Device desktop, Device phone, SyncOffer? offer = null)
+    private static async Task<(SyncStatus, SyncStatus)> ExchangeAsync(Device desktop, Device phone, SyncOffer? offer = null,
+        bool desktopPassive = false, bool phonePassive = false, AccountVaultSnapshot? waitingSnapshot = null)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
@@ -328,8 +403,10 @@ public sealed class DeviceSyncTests
         await connect;
         var a = (await desktop.Vault.ReadSnapshotAsync()).Value;
         var b = (await phone.Vault.ReadSnapshotAsync()).Value;
-        var left = desktop.Service.ExchangeAsync(server, desktop.Certificate, a.History?.PeerPin, offer, a, desktop, timeout.Token);
-        var right = phone.Service.ExchangeAsync(client, phone.Certificate, b.History?.PeerPin ?? offer!.Pin, offer, b, phone, timeout.Token);
+        var left = desktop.Service.ExchangeAsync(server, desktop.Certificate, a.History?.PeerPin, offer,
+            desktopPassive ? waitingSnapshot ?? a : a, desktop, timeout.Token, passive: desktopPassive);
+        var right = phone.Service.ExchangeAsync(client, phone.Certificate, b.History?.PeerPin ?? offer!.Pin, offer,
+            phonePassive ? waitingSnapshot ?? b : b, phone, timeout.Token, passive: phonePassive);
         var results = await Task.WhenAll(left, right);
         return (results[0], results[1]);
     }
@@ -347,6 +424,8 @@ public sealed class DeviceSyncTests
         public DeviceSyncService Service { get; }
         public bool Approve { get; set; } = true;
         public string Password { get; set; } = "synthetic password";
+        public List<bool> PasswordPrompts { get; } = [];
+        public Mock<IAuthorizationService> Authentication { get; } = new();
         public bool RefuseReview { get; set; }
         public SyncPreview? LastPreview { get; private set; }
         public Func<Task>? OnReview { get; set; }
@@ -355,7 +434,7 @@ public sealed class DeviceSyncTests
 
         public RecordingSyncLogger Log { get; } = new();
 
-        public Device(bool desktop, ISyncIdentity? syncIdentity = null)
+        public Device(bool desktop, ISyncIdentity? syncIdentity = null, ISyncDiscovery? discovery = null)
         {
             _key = _identity.OpenAsync(_keyId, true, CancellationToken.None).GetAwaiter().GetResult();
             Certificate = SyncCertificate.Create(_key);
@@ -367,7 +446,7 @@ public sealed class DeviceSyncTests
             var vault = new VaultService(_security);
             var files = NoOpPlatformFileSecurity.Instance;
             Vault = new AccountDAL(NullLogger<AccountDAL>.Instance, vault, path, files);
-            var auth = new Mock<IAuthorizationService>();
+            var auth = Authentication;
             auth.SetupGet(service => service.State).Returns(Authorization);
             auth.Setup(service => service.TryUnlockWithPasswordAsync("synthetic password", It.IsAny<CancellationToken>()))
                 .ReturnsAsync(AuthorizationResult.Success);
@@ -381,13 +460,16 @@ public sealed class DeviceSyncTests
                 TimeProvider.System, NullLogger<AutomaticBackupSnapshotService>.Instance);
             var recovery = new SyncRecovery(path, snapshots, vault, files, NullLogger<SyncRecovery>.Instance);
             Service = new DeviceSyncService(desktop, Vault, auth.Object, syncIdentity ?? Mock.Of<ISyncIdentity>(),
-                Mock.Of<ISyncDiscovery>(), Mock.Of<IAutomaticBackupCoordinator>(), recovery, Log);
+                discovery ?? Mock.Of<ISyncDiscovery>(), Mock.Of<IAutomaticBackupCoordinator>(), recovery, Log);
         }
 
         public void ShowStatus(SyncStatus status, string? detail = null) { }
 
-        public Task<string?> RequestPasswordAsync(bool enrollment, CancellationToken token) =>
-            Task.FromResult<string?>(Password);
+        public Task<string?> RequestPasswordAsync(bool enrollment, CancellationToken token)
+        {
+            PasswordPrompts.Add(enrollment);
+            return Task.FromResult<string?>(Password);
+        }
 
         public Task<bool> ConfirmCodeAsync(string code, CancellationToken token)
         {
