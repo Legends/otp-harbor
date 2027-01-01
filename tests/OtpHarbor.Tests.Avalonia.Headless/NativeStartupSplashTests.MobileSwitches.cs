@@ -162,10 +162,22 @@ public sealed partial class NativeStartupSplashTests
                     sync.Conflicts[0].UseDesktop = true;
                     Assert.True(sync.CanApply);
                     Assert.True(apply.IsEnabled);
+                    var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                    sync.PropertyChanged += (_, _) =>
+                    {
+                        if (!sync.IsBusy) cancelled.TrySetResult();
+                    };
                     sync.Stop();
-                    Dispatcher.UIThread.RunJobs();
+                    await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
                     Assert.Empty(sync.Conflicts);
                     Assert.Empty(sync.Changes);
+                    device.Setup(service => service.RunAsync(null, null, sync, It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(SyncStatus.NoChanges);
+                    sync.Start();
+                    Check();
+                    Assert.True(sync.IsUpToDate);
+                    Assert.True(panel.FindControl<Border>("SyncCompletionCard")!.IsEffectivelyVisible);
+                    Capture("sync-completed");
                 }
                 if (model.IsSecuritySettingsVisible)
                 {

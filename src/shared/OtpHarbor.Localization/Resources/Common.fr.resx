@@ -912,7 +912,7 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
   <data name="SyncAllChanges" xml:space="preserve"><value>Tout</value></data>
   <data name="SyncAdded" xml:space="preserve"><value>Ajouts</value></data>
   <data name="SyncUpdated" xml:space="preserve"><value>Modifiés</value></data>
-  <data name="SyncRemoved" xml:space="preserve"><value>Suppressions</value></data>
+  <data name="SyncRemoved" xml:space="preserve"><value>Supprimés</value></data>
   <data name="SyncConflicts" xml:space="preserve"><value>Conflits</value></data>
   <data name="SyncConflictCount" xml:space="preserve"><value>Conflits ({0})</value></data>
   <data name="SyncMetricName" xml:space="preserve"><value>{0} ({1})</value></data>

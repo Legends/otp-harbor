@@ -305,7 +305,7 @@
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="10">
                                         <controls:SymbolIcon Kind="Check" Classes="sync-success" IconSize="22" />
                                         <StackPanel Grid.Column="1" Spacing="3">
-                                            <TextBlock x:Name="SyncStageTitle" Classes="sync-success" Text="{Binding StageTitle}"
+                                            <TextBlock x:Name="SyncCompletionTitle" Classes="sync-success" Text="{Binding StageTitle}"
                                                        FontWeight="SemiBold" automation:AutomationProperties.LiveSetting="Polite" />
                                             <TextBlock Text="{Binding UpdatedTitle}" />
                                         </StackPanel>
@@ -339,7 +339,7 @@
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                         <controls:SymbolIcon Kind="Refresh" IconSize="25" Foreground="{DynamicResource BrushAccentForeground}" />
                         <StackPanel Grid.Column="1" Spacing="7">
-                            <TextBlock Classes="sync-heading" Text="{Binding StageTitle}" IsVisible="{Binding HasProgress}"
+                            <TextBlock x:Name="SyncStageTitle" Classes="sync-heading" Text="{Binding StageTitle}" IsVisible="{Binding HasProgress}"
                                        automation:AutomationProperties.LiveSetting="Polite" />
                             <TextBlock Text="{Binding Feedback}" IsVisible="{Binding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                        automation:AutomationProperties.LiveSetting="Polite" />

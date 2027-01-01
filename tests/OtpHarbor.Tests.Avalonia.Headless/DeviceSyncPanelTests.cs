@@ -349,7 +349,7 @@ public sealed partial class MainWindowSmokeTests
             Assert.Equal(localization.GetString(TOTP.Localization.CommonStringKeys.SyncStageComplete), sync.StageTitle);
             Assert.True(sync.HasProgress);
             Capture("completed");
-            Assert.Equal(sync.StageTitle, panel.FindControl<TextBlock>("SyncStageTitle")!.Text);
+            Assert.Equal(sync.StageTitle, panel.FindControl<TextBlock>("SyncCompletionTitle")!.Text);
             var statusCard = panel.FindControl<Border>("SyncCompletionCard")!;
             Assert.True(statusCard.IsEffectivelyVisible);
             var statusBottom = statusCard.TranslatePoint(default, window)!.Value.Y + statusCard.Bounds.Height;
