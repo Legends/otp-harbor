@@ -42,11 +42,17 @@ public sealed record MergeResult(SyntheticRecord Desktop, SyntheticRecord Androi
 
 public static class SyntheticMerge
 {
+    public static SyntheticMergePlan Plan(
+        IEnumerable<SyntheticRecord> desktop, IEnumerable<SyntheticRecord> android) =>
+        new(Index(desktop), Index(android));
+
     public static IReadOnlyList<MergeResult> Compare(
-        IEnumerable<SyntheticRecord> desktop, IEnumerable<SyntheticRecord> android)
+        IEnumerable<SyntheticRecord> desktop, IEnumerable<SyntheticRecord> android) =>
+        CompareIndexed(Index(desktop), Index(android));
+
+    internal static IReadOnlyList<MergeResult> CompareIndexed(
+        IReadOnlyDictionary<Guid, SyntheticRecord> left, IReadOnlyDictionary<Guid, SyntheticRecord> right)
     {
-        var left = Index(desktop);
-        var right = Index(android);
         var results = new List<MergeResult>();
         foreach (var id in left.Keys.Union(right.Keys).Order())
         {
@@ -71,7 +77,7 @@ public static class SyntheticMerge
         return results;
     }
 
-    private static Dictionary<Guid, SyntheticRecord> Index(IEnumerable<SyntheticRecord> snapshot)
+    internal static Dictionary<Guid, SyntheticRecord> Index(IEnumerable<SyntheticRecord> snapshot)
     {
         var records = new Dictionary<Guid, SyntheticRecord>();
         foreach (var record in snapshot)

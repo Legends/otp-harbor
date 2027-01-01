@@ -80,8 +80,9 @@ public sealed partial class MainWindowViewModelTests
         var accounts = new Mock<IAccountManager>();
         accounts.Setup(service => service.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
         accounts.Setup(service => service.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(service => service.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> restored) =>
+        accounts.Setup(service => service.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
+        accounts.Setup(service => service.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> restored) =>
             {
                 Assert.True(state.IsConfigured && state.IsUnlocked);
                 var account = Assert.Single(restored);
@@ -164,7 +165,7 @@ public sealed partial class MainWindowViewModelTests
         authorization.Verify(service => service.ConfigurePasswordAsync(It.IsAny<string>(), It.IsAny<string>()), shouldConfigure ? Times.Once() : Times.Never());
         authorization.Verify(service => service.CompleteInitialQuickUnlockSetupAsync(null, It.IsAny<CancellationToken>()),
             shouldCommit ? Times.Once() : Times.Never());
-        accounts.Verify(service => service.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), shouldCommit ? Times.Once() : Times.Never());
+        accounts.Verify(service => service.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), shouldCommit ? Times.Once() : Times.Never());
         Assert.Equal(shouldCommit, state.IsConfigured);
         Assert.Equal(!shouldCommit, model.IsPasswordSetupVisible);
         Assert.Equal(shouldCommit, model.IsShellVisible);

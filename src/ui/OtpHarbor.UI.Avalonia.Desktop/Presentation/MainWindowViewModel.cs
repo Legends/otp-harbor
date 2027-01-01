@@ -1,3 +1,4 @@
+using TOTP.Avalonia.Shared.Sync;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -97,8 +98,15 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         OnboardingPreviewOptions? onboardingPreviewOptions = null,
         IAvaloniaDialogService? dialogs = null,
         ILegacyVaultRecoveryService? legacyVaultRecovery = null,
-        IAppearanceSettingsService? appearanceSettings = null)
+        IAppearanceSettingsService? appearanceSettings = null,
+        SyncPanelViewModel? sync = null)
     {
+        Sync = sync;
+        if (Sync is not null)
+        {
+            Sync.AccountsChanged += OnAccountsChanged;
+            Sync.RecoveryRequested += OnSyncRecoveryRequested;
+        }
         _startupCoordinator = startupCoordinator ?? throw new ArgumentNullException(nameof(startupCoordinator));
         _authorizationService = authorizationService ?? throw new ArgumentNullException(nameof(authorizationService));
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
@@ -228,12 +236,17 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     public NotificationState SettingsNotification { get; }
 
+    private const int SyncTabIndex = 7;
+    public SyncPanelViewModel? Sync { get; }
+
     public int SelectedSettingsTabIndex
     {
         get => _selectedSettingsTabIndex;
         set
         {
             if (!SetField(ref _selectedSettingsTabIndex, value)) return;
+            if (value != SyncTabIndex) Sync?.Stop();
+            else if (IsSettingsVisible && Sync is not null) _ = Sync.ActivateAsync();
             if (value != 2) AuthorizationSettings.ClearSensitiveInputs();
             ClearSettingsNotifications();
             if (IsSettingsVisible && value is 4 or 6) _ = Diagnostics.RefreshAsync();
@@ -473,6 +486,8 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         private set
         {
             if (!SetField(ref _isSettingsVisible, value)) return;
+            if (!value) Sync?.Stop();
+            else if (SelectedSettingsTabIndex == SyncTabIndex && Sync is not null) _ = Sync.ActivateAsync();
             _showSettingsCommand.NotifyCanExecuteChanged();
             NotifyModalCommands();
         }
@@ -606,6 +621,12 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         PasswordSetup.PropertyChanged -= PasswordSetupPropertyChanged;
         CameraScanner.AccountImported -= OnAccountImported;
         NativeFilePicker.AccountsChanged -= OnAccountsChanged;
+        if (Sync is not null)
+        {
+            Sync.Stop();
+            Sync.AccountsChanged -= OnAccountsChanged;
+            Sync.RecoveryRequested -= OnSyncRecoveryRequested;
+        }
         SettingsPage.SettingsSaved -= OnSettingsSaved;
         AuthorizationSettings.AppLockChanged -= OnAppLockChanged;
         foreach (var source in _settingsNotificationSources.Distinct())
@@ -631,6 +652,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         if (_shutdownPrepared) return;
         _shutdownPrepared = true;
 
+        Sync?.Stop();
         NativeFilePicker.CancelPendingImports();
         _authorizationService.Lock();
         AccountList.Clear();
@@ -721,6 +743,12 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         {
             AccountList.LoadCommand.Execute(null);
         }
+    }
+
+    private async void OnSyncRecoveryRequested(object? sender, string path)
+    {
+        if (IsSettingsVisible && SelectedSettingsTabIndex == SyncTabIndex && _authorizationService.State.IsUnlocked)
+            await NativeFilePicker.ReviewSyncRecoveryAsync(path);
     }
 
     private async void OnAccountsChanged(object? sender, EventArgs e)
@@ -830,6 +858,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     private void ApplyLockedUiState()
     {
+        Sync?.Stop();
         NativeFilePicker.CancelPendingImports();
         var availabilityRevision = InvalidateQuickUnlockAvailability();
         CaptureResumeState();
@@ -983,6 +1012,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
     public async Task CloseSettingsAsync()
     {
         if (!IsShellVisible || !IsSettingsVisible) return;
+        Sync?.Stop();
         NativeFilePicker.CancelPendingImports();
         AuthorizationSettings.ClearSensitiveInputs();
         if (_accountsChangedWhileSettingsOpen)
@@ -1178,6 +1208,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
 
     private void LocalizationCultureChanged(object? sender, EventArgs e)
     {
+        Sync?.Refresh();
         OnPropertyChanged(nameof(QuickUnlockActionText));
         OnPropertyChanged(nameof(ReturnToQuickUnlockText));
         OnPropertyChanged(nameof(VaultLockedQuickUnlockText));

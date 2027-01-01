@@ -1,11 +1,15 @@
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Android.App;
 using Android.Content;
 using Android.OS;
+using Android.Util;
 using Android.Views;
 using Android.Widget;
 using TOTP.Avalonia.Android;
+using static OtpHarbor.SyncPoc.SyncText;
+using static TOTP.Localization.CommonStringKeys;
 
 namespace OtpHarbor.SyncPoc;
 
@@ -16,12 +20,17 @@ public sealed class PairingActivity : Activity
     private PairingOffer? _offer;
     private PinnedSyncClient? _client;
     private PairingReceipt? _receipt;
+    private RememberedDesktop? _saved;
     private CancellationTokenSource? _operation;
+    private EditText _manualAddress = null!;
     private TextView _status = null!;
     private Button _scan = null!;
     private Button _image = null!;
     private Button _pair = null!;
     private Button _exchange = null!;
+    private Button _forget = null!;
+    private AndroidRememberedDesktop _store = null!;
+    private bool _canForget;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -32,18 +41,28 @@ public sealed class PairingActivity : Activity
         var content = new LinearLayout(this) { Orientation = Orientation.Vertical };
         var padding = (int)(18 * dp);
         content.SetPadding(padding, padding, padding, padding);
-        content.AddView(new TextView(this) { Text = "OTP Harbor Sync POC", TextSize = 24 });
-        _status = new TextView(this) { Text = "Scan the desktop test pairing QR code.", TextSize = 16 };
+        content.AddView(new TextView(this) { Text = Text(SyncPocTitle), TextSize = 24 });
+        _status = new TextView(this) { Text = Text(SyncPocScanPrompt), TextSize = 16 };
         _status.SetPadding(0, padding, 0, padding);
         content.AddView(_status);
-        _scan = AddButton("Scan pairing QR code", () => OpenScanner(false));
-        _image = AddButton("Open pairing QR image", () => OpenScanner(true));
-        _pair = AddButton("Request pairing", async () => await PairAsync());
-        _exchange = AddButton("Exchange synthetic records", async () => await ExchangeAsync());
-        UpdateActions();
+        _scan = AddButton(Text(SyncPocScan), () => OpenScanner(false));
+        _image = AddButton(Text(SyncPocOpenImage), () => OpenScanner(true));
+        _pair = AddButton(Text(SyncPocRequestPairing), async () => await PairAsync());
+        _exchange = AddButton(Text(SyncPocExchange), async () => await ExchangeAsync());
+        _manualAddress = new EditText(this)
+        {
+            Hint = Text(SyncPocManualAddress),
+            InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextVariationUri,
+            ImeOptions = Android.Views.InputMethods.ImeAction.Done
+        };
+        _manualAddress.SetSingleLine(true);
+        content.AddView(_manualAddress);
+        _forget = AddButton(Text(SyncPocForget), async () => await ForgetAsync());
         var scroll = new ScrollView(this);
         scroll.AddView(content);
         SetContentView(scroll);
+        _store = new AndroidRememberedDesktop(ApplicationContext ?? this);
+        _ = RestoreAsync();
 
         Button AddButton(string label, Action click)
         {
@@ -65,15 +84,15 @@ public sealed class PairingActivity : Activity
             UpdateActions();
             using var intent = new Intent(this, typeof(LiveQrScannerActivity));
             intent.PutExtra(LiveQrScannerActivity.ImageOnlyExtra, imageOnly);
-            intent.PutExtra(LiveQrScannerActivity.InstructionExtra, "Scan the desktop test pairing QR code.");
-            intent.PutExtra(LiveQrScannerActivity.CancelExtra, "Cancel");
-            intent.PutExtra(LiveQrScannerActivity.UploadImageExtra, "Open QR image");
-            intent.PutExtra(LiveQrScannerActivity.ImageScanFailedExtra, "No QR code found in the selected image.");
+            intent.PutExtra(LiveQrScannerActivity.InstructionExtra, Text(SyncPocScanPrompt));
+            intent.PutExtra(LiveQrScannerActivity.CancelExtra, Text(Cancel));
+            intent.PutExtra(LiveQrScannerActivity.UploadImageExtra, Text(SyncPocOpenImage));
+            intent.PutExtra(LiveQrScannerActivity.ImageScanFailedExtra, Text(SyncPocScanFailed));
             StartActivityForResult(intent, ScanRequest);
         }
         catch (Exception)
         {
-            _status.Text = "Could not open the QR scanner.";
+            _status.Text = Text(SyncPocScannerFailed);
         }
     }
 
@@ -84,31 +103,116 @@ public sealed class PairingActivity : Activity
         if (resultCode != Result.Ok ||
             !PairingOffer.TryParse(data?.GetStringExtra(LiveQrScannerActivity.PayloadExtra), out var offer))
         {
-            _status.Text = "No valid test pairing QR code was received.";
+            _status.Text = Text(SyncPocScanFailed);
             return;
         }
 
         _offer = offer!;
-        _status.Text = $"QR code scanned. Tap Request pairing to continue.\n{_offer.Endpoint}";
+        _status.Text = Text(SyncPocOfferScanned);
         UpdateActions();
     }
 
     private Task PairAsync() => RunAsync(async cancellationToken =>
     {
         _client?.Dispose();
-        _client = new PinnedSyncClient(_offer!);
-        _receipt = await _client.PairAsync(cancellationToken);
-        _status.Text = _receipt is { } receipt
-            ? $"Compare the code on both devices: {receipt.ConfirmationCode}. Approve on desktop before exchanging records."
-            : "Pairing rejected. Start a fresh pairing on desktop.";
+        var offer = _offer!;
+        _client = new PinnedSyncClient(offer);
+        var reconnectCredential = offer.CanRemember ? RandomNumberGenerator.GetHexString(64) : null;
+        var receipt = await _client.PairAsync(cancellationToken, reconnectCredential);
+        if (receipt is null)
+        {
+            _status.Text = Text(SyncPocPairRejected);
+            return;
+        }
+
+        if (reconnectCredential is not null)
+        {
+            var peer = new RememberedDesktop
+            {
+                CertificatePin = offer.CertificatePin,
+                Credential = reconnectCredential
+            };
+            await Task.Run(() => _store.Save(peer), cancellationToken);
+            _saved = peer;
+            _canForget = true;
+        }
+        _receipt = receipt;
+        if (!IsDestroyed) _status.Text = Format(SyncPocComparePhone, receipt.ConfirmationCode);
     });
 
     private Task ExchangeAsync() => RunAsync(async cancellationToken =>
     {
-        _status.Text = await _client!.ExchangeAsync(_receipt!, cancellationToken)
-            ? $"Received {SyntheticAccounts.Desktop}. Sent {SyntheticAccounts.Android}."
-            : "Exchange denied. Check desktop approval or start a fresh pairing.";
+        if (_receipt is { } receipt)
+        {
+            var exchanged = await _client!.ExchangeAsync(receipt, cancellationToken);
+            ReportExchange(exchanged);
+            if (exchanged && _saved is not null) ResetOffer();
+            return;
+        }
+
+        var peer = _saved!;
+        var manual = _manualAddress.Text?.Trim();
+        string? endpoint;
+        if (string.IsNullOrEmpty(manual))
+        {
+            _status.Text = Text(SyncPocSearching);
+            endpoint = await AndroidSyncDiscovery.FindAsync(this, peer.CertificatePin, cancellationToken);
+            if (endpoint is null)
+            {
+                _status.Text = Text(SyncPocUseManual);
+                return;
+            }
+        }
+        else if (PairingOffer.TryGetEndpoint(manual.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? manual : $"https://{manual}",
+                     out var address) && address!.Port != 443)
+        {
+            endpoint = address.AbsoluteUri;
+        }
+        else
+        {
+            _status.Text = Text(SyncPocInvalidManualAddress);
+            return;
+        }
+
+        using var client = new PinnedSyncClient(endpoint, peer.CertificatePin);
+        ReportExchange(await client.ExchangeAsync(peer.Credential, cancellationToken));
     });
+
+    private Task RestoreAsync() => RunAsync(async cancellationToken =>
+    {
+        _canForget = true;
+        _saved = await Task.Run(_store.Read, cancellationToken);
+        _canForget = _saved is not null;
+        if (_saved is not null && !IsDestroyed) _status.Text = Text(SyncPocPhoneSaved);
+    });
+
+    private Task ForgetAsync() => RunAsync(async cancellationToken =>
+    {
+        await Task.Run(_store.Forget, cancellationToken);
+        _saved = null;
+        _canForget = false;
+        ResetOffer();
+        if (!IsDestroyed)
+        {
+            _manualAddress.Text = string.Empty;
+            _status.Text = Text(SyncPocForgotten);
+        }
+    });
+
+    private void ReportExchange(bool exchanged)
+    {
+        if (!IsDestroyed) _status.Text = exchanged
+            ? Format(SyncPocTransfer, SyntheticAccounts.Desktop, SyntheticAccounts.Android)
+            : Text(SyncPocExchangeDenied);
+    }
+
+    private void ResetOffer()
+    {
+        _offer = null;
+        _receipt = null;
+        _client?.Dispose();
+        _client = null;
+    }
 
     private async Task RunAsync(Func<CancellationToken, Task> action)
     {
@@ -122,11 +226,17 @@ public sealed class PairingActivity : Activity
         }
         catch (System.OperationCanceledException)
         {
-            if (!IsDestroyed) _status.Text = "The test exchange was interrupted.";
+            if (!IsDestroyed) _status.Text = Text(SyncPocInterrupted);
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or ArgumentException)
+        catch (Exception exception) when (exception is HttpRequestException or ArgumentException or Java.Lang.SecurityException)
         {
-            if (!IsDestroyed) _status.Text = "Could not verify or contact the desktop listener.";
+            Log.Warn("OtpHarborSync", $"Peer connection failed ({exception.GetType().Name}).");
+            if (!IsDestroyed) _status.Text = Text(SyncPocContactFailed);
+        }
+        catch (Exception exception) when (exception is IOException or CryptographicException or JsonException or FormatException or Java.Security.GeneralSecurityException)
+        {
+            Log.Warn("OtpHarborSync", $"Pairing state operation failed ({exception.GetType().Name}).");
+            if (!IsDestroyed) _status.Text = Text(SyncPocStorageFailed);
         }
         finally
         {
@@ -138,9 +248,17 @@ public sealed class PairingActivity : Activity
     private void UpdateActions()
     {
         var ready = _operation is null;
+        var saved = _saved is not null;
+        var reconnect = saved && _receipt is null;
+        _scan.Visibility = _image.Visibility = _pair.Visibility = saved ? ViewStates.Gone : ViewStates.Visible;
         _scan.Enabled = _image.Enabled = ready;
         _pair.Enabled = ready && _offer is not null && _receipt is null;
-        _exchange.Enabled = ready && _receipt is not null;
+        _exchange.Text = Text(reconnect ? SyncPocSyncNow : SyncPocExchange);
+        _exchange.Enabled = ready && (_receipt is not null || saved);
+        _manualAddress.Visibility = reconnect ? ViewStates.Visible : ViewStates.Gone;
+        _manualAddress.Enabled = ready;
+        _forget.Visibility = _canForget ? ViewStates.Visible : ViewStates.Gone;
+        _forget.Enabled = ready;
     }
 
     protected override void OnStop()

@@ -79,11 +79,13 @@ public sealed partial class MainWindowViewModelTests
         var committed = false;
         var accounts = new Mock<IAccountManager>();
         accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(() => Result.Ok<IReadOnlyList<Account>>(
-                committed ? [olderAccount] : []));
+            .ReturnsAsync(() => Result.Ok<IReadOnlyList<Account>>(committed ? [olderAccount] : []));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(() => Result.Ok(new AccountVaultSnapshot(
+                committed ? [olderAccount] : [], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .Callback(() => committed = true)
             .ReturnsAsync(Result.Ok());
         var recovery = new Mock<ILegacyVaultRecoveryService>();
@@ -141,10 +143,11 @@ public sealed partial class MainWindowViewModelTests
         var accountReads = 0;
         var accounts = new Mock<IAccountManager>();
         accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(() => Result.Ok<IReadOnlyList<Account>>(
-                ++accountReads < 3 ? [] : [imported]));
+            .ReturnsAsync(() => Result.Ok<IReadOnlyList<Account>>(++accountReads < 2 ? [] : [imported]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(() => Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
 
         var nativePicker = new Mock<IAvaloniaFilePicker>();

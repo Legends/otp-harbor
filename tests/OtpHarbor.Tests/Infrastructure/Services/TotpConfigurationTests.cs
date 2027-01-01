@@ -84,7 +84,7 @@ public sealed class TotpConfigurationTests
         Assert.Equal(algorithm, parsed.Algorithm);
         Assert.Equal(digits, parsed.Digits);
         var manager = new Mock<IAccountManager>();
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         Account? saved = null;
         manager.Setup(value => value.AddNewAsync(It.IsAny<Account>()))
             .Callback<Account>(account => saved = account).ReturnsAsync(Result.Ok());
@@ -211,11 +211,11 @@ public sealed class TotpConfigurationTests
         var existing = new Account(Guid.NewGuid(), "Example", Secret, "alice");
         var incoming = new Account(Guid.NewGuid(), "Example", Secret, "alice", algorithm: "SHA512", digits: 8);
         var manager = new Mock<IAccountManager>();
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(accounts => committed = accounts).ReturnsAsync(Result.Ok());
+        manager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, accounts) => committed = accounts).ReturnsAsync(Result.Ok());
         var result = await new AccountImportService(manager.Object).ImportAsync([incoming], strategy,
             (preview, _) =>
             {
@@ -235,11 +235,11 @@ public sealed class TotpConfigurationTests
     {
         var existing = new Account(Guid.NewGuid(), "Example", Secret, "alice");
         var manager = new Mock<IAccountManager>();
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(accounts => committed = accounts).ReturnsAsync(Result.Ok());
+        manager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, accounts) => committed = accounts).ReturnsAsync(Result.Ok());
         var uri = new QrCodeService().BuildOtpAuthUri("Example", Secret, "alice", algorithm: "SHA512", digits: 8);
         var result = await new QrAccountImportService(manager.Object).ImportAsync(uri,
             (conflict, _) =>

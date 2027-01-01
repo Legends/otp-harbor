@@ -481,4 +481,324 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
   <data name="SessionLogTitle" xml:space="preserve"><value>Journal de la session en cours</value></data>
   <data name="SessionLogDescription" xml:space="preserve"><value>Consultez les dernières entrées du journal de cette session de l’application.</value></data>
   <data name="SessionLogTruncated" xml:space="preserve"><value>Seule la partie la plus récente du fichier journal actuel est affichée.</value></data>
+  <data name="SyncPocTitle" xml:space="preserve">
+    <value>Prototype de synchronisation OTP Harbor</value>
+  </data>
+  <data name="SyncPocAddress" xml:space="preserve">
+    <value>Adresse IPv4 de l’ordinateur</value>
+  </data>
+  <data name="SyncPocEmulator" xml:space="preserve">
+    <value>Utiliser l’adresse hôte de l’émulateur Android</value>
+  </data>
+  <data name="SyncPocStartPairing" xml:space="preserve">
+    <value>Démarrer l’association</value>
+  </data>
+  <data name="SyncPocStartSync" xml:space="preserve">
+    <value>Préparer la synchronisation</value>
+  </data>
+  <data name="SyncPocApprove" xml:space="preserve">
+    <value>Confirmer le code identique</value>
+  </data>
+  <data name="SyncPocStop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="SyncPocPairingQr" xml:space="preserve">
+    <value>Code QR d’association</value>
+  </data>
+  <data name="SyncPocDesktopInitial" xml:space="preserve">
+    <value>Associez un appareil de test pour échanger des données fictives.</value>
+  </data>
+  <data name="SyncPocDesktopSaved" xml:space="preserve">
+    <value>Android est associé. Préparez la synchronisation, puis touchez « Synchroniser » sur Android.</value>
+  </data>
+  <data name="SyncPocListenerFailed" xml:space="preserve">
+    <value>Le service de test n’a pas démarré. Vérifiez l’adresse sélectionnée.</value>
+  </data>
+  <data name="SyncPocInvalidListenAddress" xml:space="preserve">
+    <value>Saisissez une adresse de bouclage ou une adresse IPv4 privée de cet ordinateur.</value>
+  </data>
+  <data name="SyncPocCompareDesktop" xml:space="preserve">
+    <value>Comparez ce code sur les deux appareils : {0}</value>
+  </data>
+  <data name="SyncPocShowOffer" xml:space="preserve">
+    <value>Scannez le code QR avec l’application de test Android. Il expire dans deux minutes.
+{0}</value>
+  </data>
+  <data name="SyncPocReconnectReady" xml:space="preserve">
+    <value>Prêt à synchroniser. Si la détection échoue, saisissez cette adresse sur Android :
+{0}</value>
+  </data>
+  <data name="SyncPocApprovalDone" xml:space="preserve">
+    <value>Appareil confirmé. Sélectionnez « Échanger » sur Android.</value>
+  </data>
+  <data name="SyncPocTransfer" xml:space="preserve">
+    <value>Reçu : {0}. Envoyé : {1}.</value>
+  </data>
+  <data name="SyncPocStopped" xml:space="preserve">
+    <value>Service de test arrêté.</value>
+  </data>
+  <data name="SyncPocExpired" xml:space="preserve">
+    <value>Session expirée. Service arrêté.</value>
+  </data>
+  <data name="SyncPocStopFailed" xml:space="preserve">
+    <value>Impossible de confirmer l’arrêt du service.</value>
+  </data>
+  <data name="SyncPocForget" xml:space="preserve">
+    <value>Oublier l’appareil</value>
+  </data>
+  <data name="SyncPocForgotten" xml:space="preserve">
+    <value>Association supprimée de cet appareil.</value>
+  </data>
+  <data name="SyncPocStorageFailed" xml:space="preserve">
+    <value>Impossible d’accéder à l’association enregistrée.</value>
+  </data>
+  <data name="SyncPocScan" xml:space="preserve">
+    <value>Scanner le code QR d’association</value>
+  </data>
+  <data name="SyncPocOpenImage" xml:space="preserve">
+    <value>Ouvrir l’image du code QR</value>
+  </data>
+  <data name="SyncPocRequestPairing" xml:space="preserve">
+    <value>Demander l’association</value>
+  </data>
+  <data name="SyncPocExchange" xml:space="preserve">
+    <value>Échanger les données fictives</value>
+  </data>
+  <data name="SyncPocSyncNow" xml:space="preserve">
+    <value>Synchroniser</value>
+  </data>
+  <data name="SyncPocManualAddress" xml:space="preserve">
+    <value>Adresse et port de l’ordinateur (facultatif)</value>
+  </data>
+  <data name="SyncPocScanPrompt" xml:space="preserve">
+    <value>Scannez le code QR de l’application de test sur l’ordinateur.</value>
+  </data>
+  <data name="SyncPocScanFailed" xml:space="preserve">
+    <value>Aucun code QR d’association valide trouvé.</value>
+  </data>
+  <data name="SyncPocScannerFailed" xml:space="preserve">
+    <value>Impossible d’ouvrir le lecteur de codes QR.</value>
+  </data>
+  <data name="SyncPocOfferScanned" xml:space="preserve">
+    <value>Code QR scanné. Touchez « Demander l’association ».</value>
+  </data>
+  <data name="SyncPocComparePhone" xml:space="preserve">
+    <value>Comparez le code sur les deux appareils : {0}. Confirmez sur l’ordinateur avant l’échange.</value>
+  </data>
+  <data name="SyncPocPairRejected" xml:space="preserve">
+    <value>Association refusée. Lancez une nouvelle association sur l’ordinateur.</value>
+  </data>
+  <data name="SyncPocExchangeDenied" xml:space="preserve">
+    <value>Échange refusé. Vérifiez la confirmation sur l’ordinateur ou l’association enregistrée.</value>
+  </data>
+  <data name="SyncPocInterrupted" xml:space="preserve">
+    <value>L’échange de test a été interrompu.</value>
+  </data>
+  <data name="SyncPocContactFailed" xml:space="preserve">
+    <value>Impossible de joindre ou de vérifier le service de l’ordinateur.</value>
+  </data>
+  <data name="SyncPocInvalidManualAddress" xml:space="preserve">
+    <value>Saisissez l’adresse IPv4 privée et le port de l’ordinateur.</value>
+  </data>
+  <data name="SyncPocSearching" xml:space="preserve">
+    <value>Recherche de l’ordinateur associé…</value>
+  </data>
+  <data name="SyncPocUseManual" xml:space="preserve">
+    <value>Impossible de trouver l’ordinateur associé. Saisissez l’adresse affichée sur l’ordinateur.</value>
+  </data>
+  <data name="SyncPocPhoneSaved" xml:space="preserve">
+    <value>Ordinateur associé. Préparez la synchronisation sur l’ordinateur, puis touchez « Synchroniser ».</value>
+  </data>
+  <data name="SyncTitle" xml:space="preserve">
+    <value>Synchronisation</value>
+  </data>
+  <data name="SyncDescription" xml:space="preserve">
+    <value>Synchroniser les comptes avec un appareil du réseau local.</value>
+  </data>
+  <data name="SyncPairDesktop" xml:space="preserve">
+    <value>Ouvrez Synchronisation sur Android et scannez le code QR. Gardez les deux coffres déverrouillés.</value>
+  </data>
+  <data name="SyncPairAndroid" xml:space="preserve">
+    <value>Lancez l’association sur l’ordinateur, puis scannez son code QR.</value>
+  </data>
+  <data name="SyncReady" xml:space="preserve">
+    <value>Gardez les deux coffres déverrouillés. Préparez la synchronisation sur l’ordinateur, puis touchez Synchroniser sur Android.</value>
+  </data>
+  <data name="SyncCode" xml:space="preserve">
+    <value>Confirmez uniquement si les deux appareils affichent le même code.</value>
+  </data>
+  <data name="SyncWaiting" xml:space="preserve">
+    <value>En attente d’Android. Si la recherche échoue, saisissez cette adresse sur Android.</value>
+  </data>
+  <data name="SyncConnecting" xml:space="preserve">
+    <value>Vérification de l’autre appareil…</value>
+  </data>
+  <data name="SyncReview" xml:space="preserve">
+    <value>Choisissez une version pour chaque conflit. Faites les mêmes choix sur les deux appareils.</value>
+  </data>
+  <data name="SyncDesktop" xml:space="preserve">
+    <value>Ordinateur</value>
+  </data>
+  <data name="SyncAndroid" xml:space="preserve">
+    <value>Android</value>
+  </data>
+  <data name="SyncDeleted" xml:space="preserve">
+    <value>Compte supprimé</value>
+  </data>
+  <data name="SyncUseDesktop" xml:space="preserve">
+    <value>Utiliser la version de l’ordinateur</value>
+  </data>
+  <data name="SyncUseAndroid" xml:space="preserve">
+    <value>Utiliser la version Android</value>
+  </data>
+  <data name="SyncApply" xml:space="preserve">
+    <value>Confirmer les choix</value>
+  </data>
+  <data name="SyncComplete" xml:space="preserve">
+    <value>Les deux appareils sont à jour.</value>
+  </data>
+  <data name="SyncCancelled" xml:space="preserve">
+    <value>Synchronisation arrêtée. Vérifiez les choix sur les deux appareils.</value>
+  </data>
+  <data name="SyncStale" xml:space="preserve">
+    <value>Le coffre a changé pendant la vérification. Relancez la synchronisation.</value>
+  </data>
+  <data name="SyncInvalidData" xml:space="preserve">
+    <value>Le code d’association ou les données du compte sont invalides.</value>
+  </data>
+  <data name="SyncDenied" xml:space="preserve">
+    <value>Déverrouillez les deux coffres et vérifiez l’association.</value>
+  </data>
+  <data name="SyncFailed" xml:space="preserve">
+    <value>La connexion a été interrompue. Relancez la synchronisation pour vérifier les deux appareils.</value>
+  </data>
+  <data name="SyncForgetConfirm" xml:space="preserve">
+    <value>Supprimer cette association ? Les deux appareils devront être associés à nouveau.</value>
+  </data>
+  <data name="SyncChooseAddress" xml:space="preserve">
+    <value>Choisissez l’adresse IPv4 locale de l’ordinateur.</value>
+  </data>
+  <data name="SyncNoNetwork" xml:space="preserve">
+    <value>Connectez-vous à un réseau local et rouvrez Synchronisation.</value>
+  </data>
+  <data name="SyncDeleteDesktop" xml:space="preserve">
+    <value>Conserver la suppression sur l’ordinateur</value>
+  </data>
+  <data name="SyncDeleteAndroid" xml:space="preserve">
+    <value>Conserver la suppression sur Android</value>
+  </data>
+  <data name="SyncSecretDiffers" xml:space="preserve">
+    <value>Les clés secrètes sont différentes.</value>
+  </data>
+  <data name="SyncFavorite" xml:space="preserve">
+    <value>Favori</value>
+  </data>
+  <data name="SyncGroup" xml:space="preserve">
+    <value>Groupes</value>
+  </data>
+  <data name="SyncYes" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="SyncNo" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="SyncNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="SyncExpired" xml:space="preserve">
+    <value>La session a expiré. Recommencez.</value>
+  </data>
+  <data name="SyncPassword" xml:space="preserve">
+    <value>Mot de passe principal</value>
+  </data>
+  <data name="SyncContinue" xml:space="preserve">
+    <value>Continuer</value>
+  </data>
+  <data name="SyncAuthorize" xml:space="preserve">
+    <value>Saisissez votre mot de passe principal pour autoriser cette action.</value>
+  </data>
+  <data name="SyncRecoveryHelp" xml:space="preserve">
+    <value>Saisissez votre mot de passe principal pour vérifier une copie de récupération avant l’association.</value>
+  </data>
+  <data name="SyncRecoveryFailed" xml:space="preserve">
+    <value>La copie de récupération n’a pas pu être vérifiée. Vérifiez le mot de passe et l’espace disponible, puis réessayez.</value>
+  </data>
+  <data name="SyncPeerMismatch" xml:space="preserve">
+    <value>L’identité de l’appareil ne correspond pas. Vérifiez l’association sur les deux appareils.</value>
+  </data>
+  <data name="SyncInterrupted" xml:space="preserve">
+    <value>Un appareil a peut-être enregistré des modifications. Relancez la synchronisation pour vérifier les deux coffres.</value>
+  </data>
+  <data name="SyncDisagree" xml:space="preserve">
+    <value>Les choix diffèrent. Aucun coffre n’a changé. Vérifiez à nouveau les conflits sur les deux appareils.</value>
+  </data>
+  <data name="SyncHistoryFull" xml:space="preserve">
+    <value>L’historique de synchronisation est plein. Vérifiez l’association avant de relancer la synchronisation.</value>
+  </data>
+  <data name="SyncReviewRequired" xml:space="preserve">
+    <value>Le coffre diffère du dernier état enregistré. Vérifiez l’association avant de synchroniser à nouveau.</value>
+  </data>
+  <data name="SyncUnavailable" xml:space="preserve">
+    <value>La synchronisation est indisponible sur cette installation. Vous pouvez utiliser vos comptes localement.</value>
+  </data>
+  <data name="SyncAwaitingApproval" xml:space="preserve">
+    <value>En attente de l’accord de l’autre appareil. Les deux coffres sont encore inchangés.</value>
+  </data>
+  <data name="SyncReviewChanges" xml:space="preserve">
+    <value>Vérifiez les changements sur les deux appareils. Confirmez sur chacun pour les appliquer.</value>
+  </data>
+  <data name="SyncConfirmChanges" xml:space="preserve">
+    <value>Confirmer les changements</value>
+  </data>
+  <data name="SyncAdd" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="SyncUpdate" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="SyncDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="SyncGroupDeleted" xml:space="preserve">
+    <value>Groupe supprimé</value>
+  </data>
+  <data name="SyncGroupHelp" xml:space="preserve">
+    <value>Le choix vaut pour tous les membres du groupe. Supprimer le groupe conserve les comptes.</value>
+  </data>
+  <data name="SyncCleanupPending" xml:space="preserve">
+    <value>L’association est révoquée. La suppression de la clé a échoué. Sélectionnez Oublier l’appareil pour réessayer.</value>
+  </data>
+  <data name="SyncIncompatible" xml:space="preserve">
+    <value>Les versions utilisent des protocoles différents. Mettez à jour les deux appareils et réessayez.</value>
+  </data>
+  <data name="SyncPasswordRejected" xml:space="preserve">
+    <value>Le mot de passe n’a pas pu être vérifié. Déverrouillez le coffre et réessayez.</value>
+  </data>
+  <data name="SyncChangeCount" xml:space="preserve">
+    <value>Changements à vérifier : {0} · Conflits : {1}</value>
+  </data>
+  <data name="SyncChangeLabel" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="SyncRecoveryNotice" xml:space="preserve">
+    <value>Ce coffre diffère du dernier état enregistré. Vos comptes restent accessibles ici. Oubliez l’association sur les deux appareils avant de les associer à nouveau.</value>
+  </data>
+  <data name="SyncRetire" xml:space="preserve">
+    <value>L’historique est plein. Vous pouvez toujours utiliser vos comptes localement. Oubliez cette association pour arrêter la synchronisation.</value>
+  </data>
+  <data name="SyncLostDevice" xml:space="preserve">
+    <value>Les comptes déjà partagés restent sur l’appareil oublié.</value>
+  </data>
+  <data name="SyncScanFailed" xml:space="preserve">
+    <value>Aucun code d’association lu. Scannez à nouveau le code QR de l’ordinateur.</value>
+  </data>
+  <data name="SyncGroupColor" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="SyncReviewBackup" xml:space="preserve">
+    <value>Vérifier la sauvegarde avant association</value>
+  </data>
+  <data name="SyncBackupHelp" xml:space="preserve">
+    <value>Cette copie chiffrée contient les comptes enregistrés avant l’association. Utilisez le mot de passe principal de l’époque pour les vérifier.</value>
+  </data>
 </root>

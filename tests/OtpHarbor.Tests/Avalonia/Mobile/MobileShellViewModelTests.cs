@@ -56,7 +56,7 @@ public sealed partial class MobileShellViewModelTests
         await sut.ResolveImportConfirmationAsync(true);
         await importing.WaitAsync(TimeSpan.FromSeconds(5), global::Xunit.TestContext.Current.CancellationToken);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        context.AccountManager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
         context.AccountImport.Verify(value => value.ImportWithConflictResolutionAsync(It.IsAny<IReadOnlyList<Account>>(),
             It.IsAny<Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -106,7 +106,7 @@ public sealed partial class MobileShellViewModelTests
         context.AccountImport.Verify(value => value.RestoreBackupWithConflictResolutionAsync(It.IsAny<IReadOnlyList<Account>>(),
             It.IsAny<Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>>>(), It.IsAny<CancellationToken>()), Times.Never);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        context.AccountManager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
     }
 
     [Theory]
@@ -141,8 +141,8 @@ public sealed partial class MobileShellViewModelTests
                 service.RestoreBackupWithConflictResolutionAsync(accounts, review, token));
         context.AccountManager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? written = null;
-        context.AccountManager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(batch => written = batch).ReturnsAsync(Result.Ok());
+        context.AccountManager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, batch) => written = batch).ReturnsAsync(Result.Ok());
         await sut.InitializeAsync();
         await sut.ShowSettingsAsync();
         var importing = sut.ImportAccountFileAsync();
@@ -177,7 +177,7 @@ public sealed partial class MobileShellViewModelTests
         Assert.False(sut.IsImportBackupPasswordVisible);
         Assert.Empty(sut.ImportPassword);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), accept ? Times.Once() : Times.Never());
-        context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
+        context.AccountManager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
         if (accept)
         {
             Assert.NotNull(written);
@@ -257,7 +257,7 @@ public sealed partial class MobileShellViewModelTests
         Assert.False(sut.IsImportConfirmationVisible);
         context.AccountManager.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        context.AccountManager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
     }
 
     [Theory]
@@ -315,7 +315,7 @@ public sealed partial class MobileShellViewModelTests
             .ReturnsAsync(Result.Ok(entries).WithSuccess(new AccountImportReadSummary(entries.Count)));
         TestUtilities.ImportReviewTestActions.BridgeDetectedRead(context.ExportService.Object);
         context.AccountManager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        context.AccountManager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
+        context.AccountManager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
         var shared = new AccountImportService(context.AccountManager.Object);
         context.AccountImport.Setup(value => value.ImportWithConflictResolutionAsync(It.IsAny<IReadOnlyList<Account>>(),
                 It.IsAny<Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>>>(), It.IsAny<CancellationToken>()))
@@ -333,15 +333,15 @@ public sealed partial class MobileShellViewModelTests
         Assert.False(context.Sut.MigrationImport.HasSelectedFile);
         Assert.False(context.Sut.IsExternalImportReviewVisible);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        context.AccountManager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
         Assert.True(context.Sut.CanHandleSystemBack);
         if (accept) await context.Sut.ResolveImportConfirmationAsync(true);
         else Assert.True(await context.Sut.TryHandleBackNavigationAsync());
         await importing.WaitAsync(TimeSpan.FromSeconds(3), global::Xunit.TestContext.Current.CancellationToken);
         context.AccountManager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), accept ? Times.Once() : Times.Never());
-        context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
+        context.AccountManager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
         if (accept)
-            context.AccountManager.Verify(value => value.CommitImportAsync(It.Is<IReadOnlyCollection<Account>>(batch =>
+            context.AccountManager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Count == 1 && batch.Single().ID == entries[0].ID)), Times.Once);
     }
 
@@ -3188,7 +3188,9 @@ public sealed partial class MobileShellViewModelTests
         Assert.True(context.Sut.HasFavoriteAccounts);
         Assert.DoesNotContain(nameof(context.Sut.IsBusy), changedProperties);
         Assert.False(context.Sut.IsBusy);
-        context.AccountManager.VerifyAll();
+        context.AccountManager.Verify(value => value.UpdateAsync(account, It.Is<Account>(updated => updated.IsFavorite)), Times.Once);
+        context.AccountManager.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.AtLeastOnce);
+        context.AccountManager.Verify(value => value.ReadImportSnapshotAsync(), Times.Never);
         await AssertDisplayedCodesKeepRefreshingAsync(sut);
     }
 
@@ -4591,9 +4593,9 @@ public sealed partial class MobileShellViewModelTests
                 parser.ImportFromStreamAsync(stream, name, password, token));
         context.AccountManager.Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Ok());
-        context.AccountManager.Setup(value => value.CommitImportAsync(
+        context.AccountManager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
                 It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(batch =>
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, batch) =>
             {
                 workingAccounts.Clear();
                 workingAccounts.AddRange(batch);
@@ -6703,6 +6705,9 @@ public sealed partial class MobileShellViewModelTests
         var accountManager = new Mock<IAccountManager>();
         accountManager.Setup(value => value.GetAllOtpEntriesSortedAsync())
             .ReturnsAsync(() => Result.Ok(accounts));
+
+        accountManager.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(() => Result.Ok(new AccountVaultSnapshot(accounts, "reviewed")));
 
         var accountTotp = new Mock<IAccountTotpService>();
         accountTotp

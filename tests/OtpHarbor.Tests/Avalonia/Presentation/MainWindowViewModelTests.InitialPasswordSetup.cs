@@ -117,9 +117,11 @@ public sealed partial class MainWindowViewModelTests
         var accounts = new Mock<IAccountManager>();
         accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
             .ReturnsAsync(() => Result.Ok(persisted));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(() => Result.Ok(new AccountVaultSnapshot(persisted, "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> batch) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> batch) =>
             {
                 if (!commitSucceeds) return Result.Fail("Synthetic write failure");
                 persisted = batch.ToArray();
@@ -131,7 +133,7 @@ public sealed partial class MainWindowViewModelTests
             .ReturnsAsync(() =>
             {
                 accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-                accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+                accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
                 return accept;
             });
         var settings = new Mock<ISettingsService>();
@@ -169,7 +171,7 @@ public sealed partial class MainWindowViewModelTests
             result.Success && result.Metrics[0].Count == "15" && result.Metrics[3].Count == "2"),
             It.IsAny<CancellationToken>()), commitSucceeds ? Times.Once() : Times.Never());
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), accept ? Times.Once() : Times.Never());
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
     }
 
     private static async Task CreateFirstPasswordAsync(MainWindowViewModel sut)

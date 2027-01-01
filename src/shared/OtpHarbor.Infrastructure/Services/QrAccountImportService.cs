@@ -120,11 +120,11 @@ public sealed class QrAccountImportService(IAccountManager accounts,
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        var loaded = await accounts.GetAllOtpEntriesSortedAsync();
+        var loaded = await accounts.ReadImportSnapshotAsync();
         if (loaded.IsFailed)
             return Result.Fail<QrAccountImportOutcome>(loaded.Errors);
 
-        var existing = loaded.Value.FirstOrDefault(account =>
+        var existing = loaded.Value.Accounts.FirstOrDefault(account =>
             string.Equals(account.Issuer.Trim(), issuer, StringComparison.OrdinalIgnoreCase)
             && string.Equals(
                 (account.AccountName ?? string.Empty).Trim(),
@@ -214,7 +214,7 @@ public sealed class QrAccountImportService(IAccountManager accounts,
 
         QrAccountImportStatus status;
         Guid affectedAccountId;
-        var snapshot = loaded.Value.ToList();
+        var snapshot = loaded.Value.Accounts.ToList();
         if (decision == QrAccountConflictDecision.UpdateExisting)
         {
             var updated = new Account(
@@ -243,7 +243,7 @@ public sealed class QrAccountImportService(IAccountManager accounts,
         var backup = await accounts.BackupOtpEntriesStorageFileAsync();
         if (backup.IsFailed) return Result.Fail<QrAccountImportOutcome>(backup.Errors);
         cancellationToken.ThrowIfCancellationRequested();
-        var committed = await accounts.CommitImportAsync(snapshot);
+        var committed = await accounts.CommitReviewedImportAsync(loaded.Value, snapshot);
         return committed.IsSuccess
             ? Result.Ok(new QrAccountImportOutcome(status, affectedAccountId, issuer, accountName))
             : Result.Fail<QrAccountImportOutcome>(committed.Errors);
@@ -269,15 +269,15 @@ public sealed class QrAccountImportService(IAccountManager accounts,
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        var loaded = await accounts.GetAllOtpEntriesSortedAsync();
+        var loaded = await accounts.ReadImportSnapshotAsync();
         if (loaded.IsFailed)
             return Result.Fail<QrAccountImportOutcome>(loaded.Errors);
 
-        var working = loaded.Value.ToList();
+        var working = loaded.Value.Accounts.ToList();
         var writes = new List<PlannedWrite>(migration.Accounts.Count);
         var conflicts = new List<QrAccountConflict>();
         var entries = new List<AccountImportEntryPreview>(migration.Accounts.Count);
-        var existingIds = loaded.Value.Select(account => account.ID).ToHashSet();
+        var existingIds = loaded.Value.Accounts.Select(account => account.ID).ToHashSet();
         var duplicateCount = 0;
         for (var importIndex = 0; importIndex < migration.Accounts.Count; importIndex++)
         {
@@ -397,7 +397,7 @@ public sealed class QrAccountImportService(IAccountManager accounts,
             if (backup.IsFailed)
                 return Result.Fail<QrAccountImportOutcome>(backup.Errors);
             cancellationToken.ThrowIfCancellationRequested();
-            var committed = await accounts.CommitImportAsync(working);
+            var committed = await accounts.CommitReviewedImportAsync(loaded.Value, working);
             if (committed.IsFailed)
                 return Result.Fail<QrAccountImportOutcome>(committed.Errors);
         }

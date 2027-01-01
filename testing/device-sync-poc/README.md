@@ -35,11 +35,26 @@ runtimes.
    the exchanged test identifiers. Select **Stop** on desktop to close the
    listener.
 
+### Reconnect on Windows and Android
+
+After the first approved exchange, stop the desktop listener or restart the
+apps. On Windows, select **Get ready to sync**. On Android, tap **Sync now**.
+The phone looks for the saved desktop on the local network and uses the saved
+identity to verify the connection. When local discovery is blocked, enter the
+address and port shown on desktop, then tap **Sync now**. For an emulator,
+enable the emulator-host option and use the displayed address as the manual
+endpoint.
+
+With the listener stopped, **Forget device** on Windows revokes the saved
+phone. **Forget device** on Android removes its local pairing. To pair the same
+phone again, clear the pairing on both devices and repeat the QR flow.
+
 ## Security boundaries
 
 - The QR carries the protocol version, HTTPS endpoint, SHA-256 public-key pin
   and single-use random token. Treat the displayed QR and any temporary images
-  as credentials. The process generates a fresh server identity per listener.
+  as credentials. Windows issues each listener's certificate with its saved CNG
+  key. Other desktop hosts use a temporary identity for the QR-only flow.
 - Kestrel binds one IPv4 interface. The client accepts private or loopback IP
   literals, verifies the server name and validity through TLS and certificate
   checks, and requires the scanned public-key pin. It follows no redirects and
@@ -47,16 +62,18 @@ runtimes.
   request or payload logging. Android adds network access only to the sample
   package.
 - The server consumes each offer at most once and waits for a successful
-  code comparison and explicit desktop approval before allowing exchange. Each
-  approval is limited to the session credential. The listener stops automatically
-  after two minutes without pairing or five minutes after the pairing request.
+  code comparison and explicit desktop approval before allowing exchange.
+  Windows saves a verifier for the phone's random reconnect credential after
+  approval. Android protects its credential with Keystore. The listener stops
+  after two minutes without pairing, five minutes after the pairing request,
+  or five minutes after the user starts a reconnect listener.
   The desktop keeps the last transfer result visible until a new session starts.
   Stopping the listener invalidates the session. Repeating an authorized exchange
   yields the same records.
-- Windows imports the listener key into a temporary user key container for
-  Schannel. The app disposes it on shutdown. This is diagnostic identity
-  handling for the sample. Production needs a protected device identity and
-  a credential revocation design.
+- DNS-SD supplies an address hint. The phone verifies the saved certificate pin
+  over TLS before sending the reconnect credential, including for manual address
+  entry. Discovery and bearer authentication are scoped to this synthetic
+  prototype. [Production design](../../docs/architecture/ADR-0002-local-device-sync.md)
 
 The tests cover real loopback TLS, pin mismatch, unpaired and unapproved
 requests, offer replay, concurrent pairing and expiry of the offer and session.
@@ -91,6 +108,16 @@ and 225 ordered pairs of small revision vectors. Group membership and favorites
 are account fields in the synthetic model. Group lifecycle, durable deletion
 acknowledgements, and restoration of a whole vault require a persistence design.
 
+The synthetic commit plan keeps the original snapshots beside the conflict
+preview. It prepares one batch of records and tombstones only when both
+snapshots still match and every conflict has one valid decision. If only one
+device applied a completed batch, a fresh preview converges using its committed
+revisions. The tests exercise this path entirely in memory.
+
+The [desktop and Android fixtures](../fixtures/device-sync/README.md) include
+importable accounts, 64 mixed-batch conflict and partial-commit combinations,
+and the acceptance checklist for the production workflow.
+
 ## Verification
 
 - The 110 cases passed on Windows and Ubuntu 24.04. The network tests include
@@ -109,8 +136,9 @@ acknowledgements, and restoration of a whole vault require a persistence design.
 
 ## Gate before real vault data
 
-The next milestone needs a recoverable transaction that commits records and
-sync metadata together, alongside explicit conflict resolution, deletion
+The [local sync decision](../../docs/architecture/ADR-0002-local-device-sync.md)
+describes the next milestone. It needs a recoverable transaction that commits
+records and sync metadata together, alongside explicit conflict resolution, deletion
 acknowledgements, revocation and an older-backup replay policy. Exercise that
 logic on synthetic data before connecting it to the existing vault. The
 production MSIX, signed Android release, Flatpak and macOS package permissions

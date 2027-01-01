@@ -38,6 +38,49 @@ public sealed class ExportServiceTests
     }
 
     [Fact]
+    public async Task DeviceSyncFixtures_PreserveDistinctIdsAndAccountSettingsThroughNativeImport()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "OtpHarbor.sln")))
+            directory = directory.Parent;
+        Assert.NotNull(directory);
+        var fixtureDirectory = Path.Combine(directory.FullName, "testing", "fixtures", "device-sync");
+
+        async Task<IReadOnlyList<Account>> Import(string fileName)
+        {
+            await using var stream = File.OpenRead(Path.Combine(fixtureDirectory, fileName));
+            var result = await _sut.ImportFromStreamAsync(stream, fileName,
+                cancellationToken: TestContext.Current.CancellationToken);
+            Assert.True(result.IsSuccess);
+            return result.Value;
+        }
+
+        var baseline = await Import("shared-baseline.json");
+        var desktop = await Import("desktop-additions.json");
+        var android = await Import("android-additions.json");
+        Assert.Equal(12, baseline.Count);
+        Assert.Equal(2, desktop.Count);
+        Assert.Equal(2, android.Count);
+        var all = baseline.Concat(desktop).Concat(android).ToArray();
+        Assert.Equal(16, all.Select(account => account.ID).Distinct().Count());
+        Assert.All(all, account => Assert.EndsWith("@example.invalid", account.AccountName));
+        Assert.Equal(new Guid("3e92a982-1476-4f20-8850-000000000001"), baseline[0].ID);
+
+        var parameters = baseline.Single(account => account.AccountName == "android-edit@example.invalid");
+        Assert.Equal(("SHA256", 8, 60), (parameters.Algorithm, parameters.Digits, parameters.PeriodSeconds));
+        var profile = baseline.Single(account => account.AccountName == "profile@example.invalid");
+        Assert.True(profile.IsFavorite);
+        Assert.Equal(["Sync Shared", "Sync Work"], profile.Groups.Select(group => group.Name).Order());
+        Assert.Contains(baseline, account => account.Issuer == "Sync 12 – Café 東京" && account.AccountName == "zoë, test@example.invalid");
+
+        var desktopCollision = desktop.Single(account => account.Issuer == "Sync Shared Label");
+        var androidCollision = android.Single(account => account.Issuer == "Sync Shared Label");
+        Assert.Equal(desktopCollision.AccountName, androidCollision.AccountName);
+        Assert.NotEqual(desktopCollision.ID, androidCollision.ID);
+        Assert.NotEqual(desktopCollision.Secret, androidCollision.Secret);
+    }
+
+    [Fact]
     public async Task FictionalMarketingAccounts_ImportThroughTheNormalAndroidJsonContract()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

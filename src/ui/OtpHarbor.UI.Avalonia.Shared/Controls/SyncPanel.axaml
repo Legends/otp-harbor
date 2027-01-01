@@ -1,0 +1,105 @@
+<UserControl x:Class="TOTP.Avalonia.Shared.Controls.SyncPanel"
+    xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sync="using:TOTP.Avalonia.Shared.Sync" xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
+    xmlns:automation="using:Avalonia.Automation" x:DataType="sync:SyncPanelViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+        <Style Selector="RadioButton > TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button, RadioButton">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="16">
+        <StackPanel Spacing="8" IsVisible="{Binding IsIdle}">
+            <TextBlock Text="{Binding Description}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Instructions}" Foreground="{DynamicResource BrushTextSecondary}" />
+        </StackPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding ShowAddress}">
+            <TextBlock Text="{Binding AddressText}" />
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Addresses}" SelectedItem="{Binding Address, Mode=TwoWay}"
+                      automation:AutomationProperties.Name="{Binding AddressText}" />
+        </StackPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding ShowManual}">
+            <TextBlock Text="{Binding AddressText}" />
+            <TextBox Text="{Binding Address, Mode=TwoWay}" MaxLength="21"
+                     automation:AutomationProperties.Name="{Binding AddressText}" />
+        </StackPanel>
+        <TextBlock Text="{Binding Feedback}" IsVisible="{Binding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   automation:AutomationProperties.LiveSetting="Polite" />
+        <Button Classes="wide primary" IsVisible="{Binding IsIdle}" IsEnabled="{Binding CanStart}"
+                Command="{Binding Start}"><TextBlock Text="{Binding StartText}" /></Button>
+        <Button Classes="wide secondary" IsVisible="{Binding CanForget}" Command="{Binding AskForget}">
+            <TextBlock Text="{Binding ForgetText}" />
+        </Button>
+        <StackPanel Spacing="8" IsVisible="{Binding CanReviewBackup}">
+            <TextBlock Text="{Binding BackupHelp}" Foreground="{DynamicResource BrushTextSecondary}" />
+            <Button Classes="wide secondary" Command="{Binding ReviewBackup}">
+                <TextBlock Text="{Binding ReviewBackupText}" />
+            </Button>
+        </StackPanel>
+        <StackPanel Spacing="12" IsVisible="{Binding IsForgetting}">
+            <TextBlock Text="{Binding ForgetConfirmText}" />
+            <TextBlock Text="{Binding LostDeviceText}" />
+            <Button Classes="wide danger" Command="{Binding Forget}"><TextBlock Text="{Binding ForgetText}" /></Button>
+            <Button Classes="wide secondary" Command="{Binding Stop}"><TextBlock Text="{Binding CancelText}" /></Button>
+        </StackPanel>
+        <Image Source="{Binding QrImage}" IsVisible="{Binding HasQr}" MaxWidth="280" MaxHeight="280"
+               automation:AutomationProperties.Name="{Binding QrText}" />
+        <TextBlock Text="{Binding Endpoint}" FontWeight="SemiBold" FontSize="20"
+                   IsVisible="{Binding Endpoint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <StackPanel Spacing="12" IsVisible="{Binding NeedsPassword}">
+            <TextBlock Text="{Binding PasswordHelp}" />
+            <TextBlock Text="{Binding PasswordText}" />
+            <TextBox PasswordChar="●" Text="{Binding Password, Mode=TwoWay}"
+                     automation:AutomationProperties.Name="{Binding PasswordText}" />
+            <Button Classes="wide primary" Command="{Binding ConfirmPassword}">
+                <TextBlock Text="{Binding ContinueText}" />
+            </Button>
+        </StackPanel>
+        <StackPanel Spacing="12" IsVisible="{Binding HasCode}">
+            <TextBlock Text="{Binding Code}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" />
+            <Button Classes="wide primary" Command="{Binding Approve}"><TextBlock Text="{Binding ApproveText}" /></Button>
+        </StackPanel>
+        <StackPanel Spacing="12" IsVisible="{Binding HasReview}">
+            <TextBlock FontWeight="SemiBold" Text="{Binding Summary}" />
+            <TextBlock IsVisible="{Binding HasGroups}" Text="{Binding GroupHelp}" />
+            <ItemsControl ItemsSource="{Binding ChangeLabels}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <TextBlock Margin="0,0,0,8" Text="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Conflicts}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="sync:SyncConflictRow">
+                        <Border Padding="12" Margin="0,0,0,12" BorderBrush="{DynamicResource BrushBorder}"
+                                BorderThickness="1" CornerRadius="7">
+                            <StackPanel Spacing="8">
+                                <controls:ReviewComparison Left="{Binding Desktop}" Right="{Binding Android}" />
+                                <TextBlock Text="{Binding SecretWarning}" Foreground="{DynamicResource BrushWarning}"
+                                           IsVisible="{Binding SecretWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <RadioButton GroupName="{Binding GroupName}" IsChecked="{Binding UseDesktop, Mode=TwoWay}">
+                                    <TextBlock Text="{Binding DesktopChoice}" />
+                                </RadioButton>
+                                <RadioButton GroupName="{Binding GroupName}" IsChecked="{Binding UseAndroid, Mode=TwoWay}">
+                                    <TextBlock Text="{Binding AndroidChoice}" />
+                                </RadioButton>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="wide primary" Command="{Binding Apply}" IsEnabled="{Binding CanApply}">
+                <TextBlock Text="{Binding ApplyText}" />
+            </Button>
+        </StackPanel>
+        <Button Classes="wide secondary" IsVisible="{Binding IsBusy}" Command="{Binding Stop}">
+            <TextBlock Text="{Binding StopText}" />
+        </Button>
+    </StackPanel>
+</UserControl>

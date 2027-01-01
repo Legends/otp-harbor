@@ -1,0 +1,358 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using TOTP.Core.Backup;
+using TOTP.Core.Enums;
+using TOTP.Core.Models;
+using TOTP.Core.Security;
+using TOTP.Core.Security.Interfaces;
+using TOTP.Core.Security.Models;
+using TOTP.Infrastructure.Services;
+using FluentResults;
+using TOTP.Core.Services.Interfaces;
+using TOTP.DAL.Services;
+using TOTP.Infrastructure.Security;
+using TOTP.Infrastructure.Sync;
+using TOTP.Tests.Common;
+using TOTP.Platform.Windows;
+
+namespace TOTP.Tests.Integration;
+
+public sealed class DeviceSyncTests
+{
+    [Fact]
+    public async Task WindowsWitness_PersistsAcrossKeyReopenAndIsRemovedWithIdentity()
+    {
+        var identity = new WindowsSyncIdentity();
+        var id = Guid.NewGuid();
+        var token = TestContext.Current.CancellationToken;
+        using var key = await identity.OpenAsync(id, true, token);
+        try
+        {
+            Assert.Null(await identity.ReadWitnessAsync(id));
+            var pending = new SyncWitness(Guid.NewGuid(), Guid.NewGuid());
+            await identity.WriteWitnessAsync(id, pending);
+            Assert.Equal(pending, await new WindowsSyncIdentity().ReadWitnessAsync(id));
+            var committed = new SyncWitness(pending.Pending!.Value, null);
+            await identity.WriteWitnessAsync(id, committed);
+            Assert.Equal(committed, await new WindowsSyncIdentity().ReadWitnessAsync(id));
+        }
+        finally
+        {
+            await identity.DeleteAsync(id, CancellationToken.None);
+        }
+        Assert.False(CngKey.Exists($"OtpHarbor.Sync.{id:N}"));
+    }
+
+    [Fact]
+    public async Task PairAndReconnect_RequiresBothApprovalsAndMatchingConflictChoices()
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        var id = Guid.NewGuid();
+        var account = new Account(id, "Baseline", "AAAA");
+        Assert.True((await desktop.Vault.AddNewAsync(account)).IsSuccess);
+        Assert.True((await phone.Vault.AddNewAsync(account)).IsSuccess);
+
+        var offer = new SyncOffer(1, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        phone.Approve = false;
+        await ExchangeAsync(desktop, phone, offer);
+        Assert.Null((await desktop.Vault.ReadSnapshotAsync()).Value.History);
+        Assert.Null((await phone.Vault.ReadSnapshotAsync()).Value.History);
+
+        phone.Approve = true;
+        Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        Assert.Equal(desktop.Code, phone.Code);
+        Assert.Equal(6, desktop.Code!.Length);
+        Assert.Equal((SyncStatus.Complete, SyncStatus.Complete), await ExchangeAsync(desktop, phone));
+        var baseline = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        Assert.Equal((SyncStatus.NoChanges, SyncStatus.NoChanges), await ExchangeAsync(desktop, phone));
+        Assert.Equal(baseline.Revision, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
+        Assert.True((await desktop.Vault.UpdateAsync(new Account(id, "Edited", "AAAA"))).IsSuccess);
+        Assert.True((await phone.Vault.DeleteAsync(account)).IsSuccess);
+        desktop.Choice = SyncSide.Desktop;
+        phone.Choice = SyncSide.Android;
+        Assert.Equal((SyncStatus.ChoicesDisagree, SyncStatus.ChoicesDisagree), await ExchangeAsync(desktop, phone));
+        Assert.Single((await desktop.Vault.GetAllAsync()).Value);
+        Assert.Empty((await phone.Vault.GetAllAsync()).Value);
+
+        desktop.Choice = SyncSide.Android;
+        Assert.Equal((SyncStatus.Complete, SyncStatus.Complete), await ExchangeAsync(desktop, phone));
+        Assert.Empty((await desktop.Vault.GetAllAsync()).Value);
+        var deletion = Assert.Single((await desktop.Vault.ReadSnapshotAsync()).Value.History!.Records);
+        Assert.True(deletion.Deleted);
+        Assert.Equal(deletion, Assert.Single((await phone.Vault.ReadSnapshotAsync()).Value.History!.Records));
+        Assert.Equal(SyncStatus.Unpaired, await desktop.Service.ForgetAsync(desktop, TestContext.Current.CancellationToken));
+        Assert.True((await desktop.Vault.ReadSnapshotAsync()).Value.History!.Revoked);
+        Assert.Equal(SyncStatus.Unpaired, await desktop.Service.GetStatusAsync());
+        desktop.Authorization.Lock();
+        Assert.Equal(SyncStatus.Unauthorized, await desktop.Service.GetStatusAsync());
+    }
+
+    [Fact]
+    public async Task Pairing_RequiresVerifiedRecoveryOnBothSides()
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false) { Password = "incorrect" };
+        var offer = new SyncOffer(1, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.RecoveryFailed), await ExchangeAsync(desktop, phone, offer));
+        Assert.Null((await desktop.Vault.ReadSnapshotAsync()).Value.History);
+        Assert.Null((await phone.Vault.ReadSnapshotAsync()).Value.History);
+    }
+
+    [Fact]
+    public async Task Preview_RefusalAndConcurrentEditsPreventWritesOnBothSides()
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        var account = new Account(Guid.NewGuid(), "Example", "AAAA");
+        Assert.True((await desktop.Vault.AddNewAsync(account)).IsSuccess);
+        var offer = new SyncOffer(1, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        phone.RefuseReview = true;
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled), await ExchangeAsync(desktop, phone));
+        var change = Assert.Single(phone.LastPreview!.Changes);
+        Assert.Equal(SyncSide.Android, change.Target);
+        Assert.Equal(SyncChangeKind.Added, change.Kind);
+        Assert.Empty((await phone.Vault.GetAllAsync()).Value);
+        phone.RefuseReview = false;
+        desktop.OnReview = async () => Assert.True((await desktop.Vault.UpdateAsync(account.WithFavorite(true))).IsSuccess);
+        Assert.Equal((SyncStatus.Stale, SyncStatus.Cancelled), await ExchangeAsync(desktop, phone));
+        Assert.Empty((await phone.Vault.GetAllAsync()).Value);
+        Assert.True(Assert.Single((await desktop.Vault.GetAllAsync()).Value).IsFavorite);
+    }
+
+    [Fact]
+    public void Merge_GroupAndAccountConflictsHaveIndependentChoicesAndConverge()
+    {
+        var id = Guid.NewGuid();
+        var group = new AccountGroup(id, "Baseline", "#4C956C");
+        var before = new Account(id, "Example", "AAAA", group: group);
+        var left = before.WithGroup(new AccountGroup(id, "New name", "#4C956C"));
+        var right = before.WithGroup(null).WithFavorite(true);
+        var pair = VaultSyncHistory.Enroll(Guid.NewGuid(), new string('A', 64), true, [before]);
+        var records = new[] { new SyncRecord(id, new(1, 1), false) };
+        pair = pair with { Records = records, GroupRecords = records };
+        var a = pair.ApplyLocalChanges([before], [left]);
+        var b = (pair with { IsDesktop = false }).ApplyLocalChanges([before], [right]);
+        var plan = DeviceSyncMerge.Preview(pair,
+            new([left], a.Records) { GroupRecords = a.GroupRecords },
+            new([right], b.Records) { GroupRecords = b.GroupRecords }).Value;
+        Assert.Equal(2, plan.Conflicts.Count);
+        var choices = new Dictionary<SyncKey, SyncSide> { [new(id)] = SyncSide.Desktop, [new(id, true)] = SyncSide.Android };
+        var merged = plan.Resolve(pair, choices).Value;
+        Assert.Empty(Assert.Single(merged.Accounts).Groups);
+        Assert.True(Assert.Single(merged.GroupRecords).Deleted);
+        Assert.False(Assert.Single(merged.Records).Deleted);
+        Assert.True((pair with { Records = merged.Records, GroupRecords = merged.GroupRecords })
+            .CanReplace(a, [left], merged.Accounts));
+        Assert.False(DeviceSyncMerge.Preview(pair, merged, merged).Value.HasChanges);
+    }
+
+    [Fact]
+    public void Merge_RejectsPeerCountersThatWouldExhaustLocalEdits()
+    {
+        var account = new Account(Guid.NewGuid(), "Example", "AAAA");
+        var pair = VaultSyncHistory.Enroll(Guid.NewGuid(), new string('A', 64), true, [account]);
+        var local = new SyncBatch([account], pair.Records);
+        var remote = new SyncBatch([account], [new(account.ID, new(1, ulong.MaxValue), false)]);
+        Assert.True(DeviceSyncMerge.Preview(pair, local, remote).IsFailed);
+        Assert.False((pair with { Records = remote.Records }).CanReplace(pair, [account], [account]));
+    }
+
+    [Fact]
+    public void RePair_PreservesTombstonesAndRequiresExplicitChoiceAgainstRecoveredAccount()
+    {
+        var account = new Account(Guid.NewGuid(), "Deleted", "AAAA");
+        var retired = VaultSyncHistory.Enroll(Guid.NewGuid(), new string('A', 64), true, [account])
+            .ApplyLocalChanges([account], []) with { Revoked = true };
+        var pair = VaultSyncHistory.Enroll(Guid.NewGuid(), new string('B', 64), true, [], retired);
+        var recovered = VaultSyncHistory.Enroll(pair.PairId, new string('C', 64), false, [account]);
+        var plan = DeviceSyncMerge.Preview(pair, new([], pair.Records), new([account], recovered.Records)).Value;
+        Assert.Single(plan.Conflicts);
+        Assert.True(plan.Resolve(pair, new Dictionary<SyncKey, SyncSide>()).IsFailed);
+        var merged = plan.Resolve(pair, new Dictionary<SyncKey, SyncSide> { [new(account.ID)] = SyncSide.Desktop }).Value;
+        Assert.Empty(merged.Accounts);
+        Assert.True(Assert.Single(merged.Records).Deleted);
+    }
+
+    [Fact]
+    public async Task WrongPeer_CannotReceiveAccounts()
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        var offer = new SyncOffer(1, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        await ExchangeAsync(desktop, phone, offer);
+        using var stranger = new Device(false);
+        var state = (await phone.Vault.ReadSnapshotAsync()).Value;
+        var empty = (await stranger.Vault.ReadSnapshotAsync()).Value;
+        Assert.True((await stranger.Vault.CommitSyncAsync(empty, [], state.History!, TestContext.Current.CancellationToken)).Value);
+        var failure = await Record.ExceptionAsync(() => ExchangeAsync(desktop, stranger));
+        Assert.True(failure is AuthenticationException or IOException);
+        Assert.Null(stranger.Code);
+        Assert.Empty((await stranger.Vault.GetAllAsync()).Value);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OneCommit_RetryPreservesReviewedChoiceAndNewerLocalEdit(bool desktopFirst)
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        var account = new Account(Guid.NewGuid(), "Baseline", "AAAA");
+        var pairId = Guid.NewGuid();
+        foreach (var device in new[] { desktop, phone })
+        {
+            Assert.True((await device.Vault.AddNewAsync(account)).IsSuccess);
+            var initial = (await device.Vault.ReadSnapshotAsync()).Value;
+            var history = VaultSyncHistory.Enroll(pairId, new string('A', 64), device == desktop, initial.Accounts);
+            Assert.True((await device.Vault.CommitSyncAsync(initial, initial.Accounts, history, TestContext.Current.CancellationToken)).Value);
+        }
+        var a = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        var b = (await phone.Vault.ReadSnapshotAsync()).Value;
+        var plan = DeviceSyncMerge.Preview(a.History!, new(a.Accounts, a.History!.Records), new(b.Accounts, b.History!.Records)).Value;
+        var baseline = plan.Resolve(a.History!, new Dictionary<SyncKey, SyncSide>()).Value;
+        foreach (var device in new[] { desktop, phone })
+        {
+            var current = (await device.Vault.ReadSnapshotAsync()).Value;
+            Assert.True((await device.Vault.CommitSyncAsync(current, baseline.Accounts,
+                current.History! with { Records = baseline.Records }, TestContext.Current.CancellationToken)).Value);
+        }
+        Assert.True((await desktop.Vault.UpdateAsync(new Account(account.ID, "Edited", "AAAA"))).IsSuccess);
+        Assert.True((await phone.Vault.DeleteAsync(account)).IsSuccess);
+        a = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        b = (await phone.Vault.ReadSnapshotAsync()).Value;
+        plan = DeviceSyncMerge.Preview(a.History!, new(a.Accounts, a.History!.Records), new(b.Accounts, b.History!.Records)).Value;
+        Assert.Single(plan.Conflicts);
+        Assert.True(plan.Resolve(a.History!, new Dictionary<SyncKey, SyncSide>()).IsFailed);
+        var merged = plan.Resolve(a.History!, new Dictionary<SyncKey, SyncSide> { [new(account.ID)] = SyncSide.Android }).Value;
+        var first = desktopFirst ? desktop : phone;
+        var snapshot = desktopFirst ? a : b;
+        Assert.True((await first.Vault.CommitSyncAsync(snapshot, merged.Accounts,
+            snapshot.History! with { Records = merged.Records }, TestContext.Current.CancellationToken)).Value);
+        var added = new Account(Guid.NewGuid(), "New", "BBBB");
+        Assert.True((await first.Vault.AddNewAsync(added)).IsSuccess);
+        a = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        b = (await phone.Vault.ReadSnapshotAsync()).Value;
+        plan = DeviceSyncMerge.Preview(a.History!, new(a.Accounts, a.History!.Records), new(b.Accounts, b.History!.Records)).Value;
+        Assert.Empty(plan.Conflicts);
+        var retry = plan.Resolve(a.History!, new Dictionary<SyncKey, SyncSide>()).Value;
+        Assert.Equal(added.ID, Assert.Single(retry.Accounts).ID);
+        Assert.True(retry.Records.Single(record => record.Id == account.ID).Deleted);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(int.MaxValue)]
+    public async Task Wire_RejectsInvalidLengthsBeforeReadingPayload(int length)
+    {
+        using var stream = new MemoryStream(BitConverter.GetBytes(IPAddress.HostToNetworkOrder(length)));
+        var wire = new SyncWire(stream, TestContext.Current.CancellationToken);
+        await Assert.ThrowsAsync<InvalidDataException>(() => wire.ReadAsync(SyncJson.Default.SyncBatch));
+    }
+
+    private static async Task<(SyncStatus, SyncStatus)> ExchangeAsync(Device desktop, Device phone, SyncOffer? offer = null)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        using var client = new TcpClient();
+        var connect = client.ConnectAsync((IPEndPoint)listener.LocalEndpoint, timeout.Token);
+        using var server = await listener.AcceptTcpClientAsync(timeout.Token);
+        await connect;
+        var a = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        var b = (await phone.Vault.ReadSnapshotAsync()).Value;
+        var left = desktop.Service.ExchangeAsync(server, desktop.Certificate, a.History?.PeerPin, offer, a, desktop, timeout.Token);
+        var right = phone.Service.ExchangeAsync(client, phone.Certificate, b.History?.PeerPin ?? offer!.Pin, offer, b, phone, timeout.Token);
+        var results = await Task.WhenAll(left, right);
+        return (results[0], results[1]);
+    }
+
+    private sealed class Device : IDisposable, ISyncInteraction
+    {
+        private readonly string _directory = Directory.CreateTempSubdirectory("otph-sync-").FullName;
+        private readonly SecurityContext _security = new();
+        private readonly Guid _keyId = Guid.NewGuid();
+        private readonly WindowsSyncIdentity _identity = new();
+        private readonly ECDsa _key;
+        public X509Certificate2 Certificate { get; }
+        public AuthorizationState Authorization { get; } = new();
+        public AccountDAL Vault { get; }
+        public DeviceSyncService Service { get; }
+        public bool Approve { get; set; } = true;
+        public string Password { get; set; } = "synthetic password";
+        public bool RefuseReview { get; set; }
+        public SyncPreview? LastPreview { get; private set; }
+        public Func<Task>? OnReview { get; set; }
+        public string? Code { get; private set; }
+        public SyncSide Choice { get; set; }
+
+        public Device(bool desktop)
+        {
+            _key = _identity.OpenAsync(_keyId, true, CancellationToken.None).GetAwaiter().GetResult();
+            Certificate = SyncCertificate.Create(_key);
+            var dek = RandomNumberGenerator.GetBytes(32);
+            _security.SetDek(dek);
+            Authorization.SetConfiguration(true, PreferredUnlockMethod.Password);
+            Authorization.Unlock();
+            var path = Path.Combine(_directory, "vault");
+            var vault = new VaultService(_security);
+            var files = NoOpPlatformFileSecurity.Instance;
+            Vault = new AccountDAL(NullLogger<AccountDAL>.Instance, vault, path, files);
+            var auth = new Mock<IAuthorizationService>();
+            auth.SetupGet(service => service.State).Returns(Authorization);
+            auth.Setup(service => service.TryUnlockWithPasswordAsync("synthetic password", It.IsAny<CancellationToken>()))
+                .ReturnsAsync(AuthorizationResult.Success);
+            var passwords = new MasterPasswordService(NullLogger<MasterPasswordService>.Instance);
+            var wrapper = passwords.WrapKeyV2Async(dek, "synthetic password").GetAwaiter().GetResult();
+            CryptographicOperations.ZeroMemory(dek);
+            var store = new Mock<IAuthorizationEnvelopeStore>();
+            store.Setup(value => value.LoadAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Result.Ok<AuthorizationEnvelopeV2?>(new AuthorizationEnvelopeV2 { PasswordWrapper = wrapper }));
+            var snapshots = new AutomaticBackupSnapshotService(path, store.Object, passwords, vault, files,
+                TimeProvider.System, NullLogger<AutomaticBackupSnapshotService>.Instance);
+            var recovery = new SyncRecovery(path, snapshots, vault, files, NullLogger<SyncRecovery>.Instance);
+            Service = new DeviceSyncService(desktop, Vault, auth.Object, Mock.Of<ISyncIdentity>(),
+                Mock.Of<ISyncDiscovery>(), Mock.Of<IAutomaticBackupCoordinator>(), recovery, NullLogger<DeviceSyncService>.Instance);
+        }
+
+        public void ShowStatus(SyncStatus status, string? detail = null) { }
+
+        public Task<string?> RequestPasswordAsync(bool enrollment, CancellationToken token) =>
+            Task.FromResult<string?>(Password);
+
+        public Task<bool> ConfirmCodeAsync(string code, CancellationToken token)
+        {
+            Code = code;
+            return Task.FromResult(Approve);
+        }
+
+        public async Task<IReadOnlyDictionary<SyncKey, SyncSide>?> ReviewAsync(SyncPreview preview, CancellationToken token)
+        {
+            LastPreview = preview;
+            if (OnReview is not null) await OnReview();
+            return RefuseReview ? null : preview.Conflicts.ToDictionary(conflict => conflict.Key, _ => Choice);
+        }
+
+        public void Dispose()
+        {
+            Vault.Dispose();
+            _security.Dispose();
+            Certificate.Dispose();
+            _key.Dispose();
+            _identity.DeleteAsync(_keyId, CancellationToken.None).GetAwaiter().GetResult();
+            Directory.Delete(_directory, true);
+        }
+    }
+}

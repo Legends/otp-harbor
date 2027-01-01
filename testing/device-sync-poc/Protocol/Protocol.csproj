@@ -4,4 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/shared/OtpHarbor.Localization/OtpHarbor.Localization.csproj" />
+  </ItemGroup>
 </Project>

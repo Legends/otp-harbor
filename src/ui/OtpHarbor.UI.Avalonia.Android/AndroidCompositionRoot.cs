@@ -1,3 +1,6 @@
+using TOTP.Infrastructure.Sync;
+using TOTP.Core.Security;
+using TOTP.Avalonia.Shared.Sync;
 using Android.Content;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -131,6 +134,22 @@ internal static class AndroidCompositionRoot
             provider.GetRequiredService<IAsyncClipboardService>(),
             provider.GetRequiredService<MobileStringCatalog>().Get));
         services.AddSingleton<IBrandIconResolver, BrandIconResolver>();
+        services.AddSingleton<ISyncIdentity, AndroidSyncIdentity>();
+        services.AddSingleton<ISyncDiscovery, AndroidSyncDiscovery>();
+        services.AddSingleton<IDeviceSync>(provider => new DeviceSyncService(
+            false, provider.GetRequiredService<IAccountDAL>(),
+            provider.GetRequiredService<IAuthorizationService>(), provider.GetRequiredService<ISyncIdentity>(),
+            provider.GetRequiredService<ISyncDiscovery>(), provider.GetRequiredService<IAutomaticBackupCoordinator>(),
+            provider.GetRequiredService<SyncRecovery>(), provider.GetRequiredService<ILogger<DeviceSyncService>>()));
+        services.AddSingleton(provider => new SyncPanelViewModel(
+            provider.GetRequiredService<IDeviceSync>(),
+            provider.GetRequiredService<MobileStringCatalog>().Get,
+            provider.GetRequiredService<IQrCodeService>(),
+            async token =>
+            {
+                var scan = await provider.GetRequiredService<IMobileQrScanner>().ScanAsync(token);
+                return scan.Status == MobileQrScanStatus.Success ? scan.Payload : null;
+            }));
         services.AddSingleton<MobileShellViewModel>();
         services.AddSingleton<IMobileLifecycleSink>(provider =>
             provider.GetRequiredService<MobileShellViewModel>());

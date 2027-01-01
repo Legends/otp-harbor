@@ -22,8 +22,8 @@ public sealed class ExternalImportIdentityTests
         var manager = Manager([]);
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? written = null;
-        manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(batch => written = batch).ReturnsAsync(Result.Ok());
+        manager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, batch) => written = batch).ReturnsAsync(Result.Ok());
         var result = await new AccountImportService(manager.Object).ImportWithConflictResolutionAsync([first, second], (preview, _) =>
         {
             Assert.Equal(2, preview.NewCount);
@@ -99,7 +99,7 @@ public sealed class ExternalImportIdentityTests
             Assert.Equal(AccountImportStatus.Cancelled, result.Value.Status);
         }
         Assert.Equal(1, reviews);
-        manager.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Once);
+        manager.Verify(value => value.ReadImportSnapshotAsync(), Times.Once);
         manager.VerifyNoOtherCalls();
     }
 
@@ -138,7 +138,7 @@ public sealed class ExternalImportIdentityTests
                 }, TestContext.Current.CancellationToken);
             Assert.True(result.IsSuccess);
         }
-        manager.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Once);
+        manager.Verify(value => value.ReadImportSnapshotAsync(), Times.Once);
         manager.VerifyNoOtherCalls();
     }
 
@@ -153,8 +153,8 @@ public sealed class ExternalImportIdentityTests
         var manager = Manager([]);
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? written = null;
-        manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(batch => written = batch).ReturnsAsync(Result.Ok());
+        manager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, batch) => written = batch).ReturnsAsync(Result.Ok());
         var result = await new AccountImportService(manager.Object).ImportWithConflictResolutionAsync([first, second], (preview, _) =>
         {
             Assert.Null(written);
@@ -175,13 +175,13 @@ public sealed class ExternalImportIdentityTests
         Assert.All(written, account => Assert.Null(account.AccountName));
         Assert.Contains(written, account => account.PeriodSeconds == (action == AccountImportConflictAction.Skip ? 30 : 60));
         manager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
-        manager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Once);
+        manager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Once);
     }
 
     private static Mock<IAccountManager> Manager(IReadOnlyList<Account> existing)
     {
         var manager = new Mock<IAccountManager>(MockBehavior.Strict);
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok(existing));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot(existing, "reviewed")));
         return manager;
     }
 }

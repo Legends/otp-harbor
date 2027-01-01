@@ -679,7 +679,7 @@ public sealed class SharedStylesTests
             .Select(tab => tab.Descendants(avalonia + "ScrollViewer").First(element => element.Attribute("VerticalScrollBarVisibility") is not null))
             .ToArray();
 
-        Assert.Equal(7, categoryScrollViewers.Length);
+        Assert.Equal(8, categoryScrollViewers.Length);
         Assert.All(
             categoryScrollViewers,
             scrollViewer => Assert.Equal(

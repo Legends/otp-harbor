@@ -10,17 +10,26 @@ namespace OtpHarbor.SyncPoc;
 public sealed class PinnedSyncClient : IDisposable
 {
     private readonly HttpClient _client;
-    private readonly PairingOffer _offer;
+    private readonly PairingOffer? _offer;
 
-    public PinnedSyncClient(PairingOffer offer)
+    public PinnedSyncClient(PairingOffer offer) : this(
+        (offer ?? throw new ArgumentNullException(nameof(offer))).Endpoint, offer.CertificatePin)
     {
-        ArgumentNullException.ThrowIfNull(offer);
-        if (!PairingOffer.TryParse(offer.Encode(), out _) ||
-            !PairingOffer.TryGetEndpoint(offer.Endpoint, out var endpoint))
+        if (offer.ProtocolVersion != PairingOffer.Version || !PairingOffer.IsCredential(offer.PairingToken))
+        {
+            _client.Dispose();
             throw new ArgumentException("The pairing offer is invalid.", nameof(offer));
+        }
 
         _offer = offer;
-        var pin = Convert.FromHexString(offer.CertificatePin);
+    }
+
+    public PinnedSyncClient(string endpoint, string certificatePin)
+    {
+        if (!PairingOffer.TryGetEndpoint(endpoint, out var address) || !PairingOffer.IsCredential(certificatePin))
+            throw new ArgumentException("The sync endpoint or certificate pin is invalid.");
+
+        var pin = Convert.FromHexString(certificatePin);
         var handler = new SocketsHttpHandler
         {
             AllowAutoRedirect = false,
@@ -41,13 +50,19 @@ public sealed class PinnedSyncClient : IDisposable
                 }
             }
         };
-        _client = new HttpClient(handler) { BaseAddress = endpoint, Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 1024 };
+        _client = new HttpClient(handler) { BaseAddress = address, Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 1024 };
     }
 
-    public async Task<PairingReceipt?> PairAsync(CancellationToken cancellationToken = default)
+    public async Task<PairingReceipt?> PairAsync(CancellationToken cancellationToken = default, string? reconnectCredential = null)
     {
+        if (_offer is null) throw new InvalidOperationException("Pairing requires a QR offer.");
+        if (reconnectCredential is not null && (!_offer.CanRemember || !PairingOffer.IsCredential(reconnectCredential)))
+            throw new ArgumentException("The reconnect credential is invalid for this offer.", nameof(reconnectCredential));
+
         using var request = new HttpRequestMessage(HttpMethod.Post, "pair");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _offer.PairingToken);
+        if (reconnectCredential is not null)
+            request.Content = new StringContent(reconnectCredential, Encoding.UTF8, "text/plain");
         using var response = await _client.SendAsync(request, cancellationToken);
         if (response.StatusCode != HttpStatusCode.OK) return null;
 
@@ -55,10 +70,14 @@ public sealed class PinnedSyncClient : IDisposable
         return PairingReceipt.Parse(bytes);
     }
 
-    public async Task<bool> ExchangeAsync(PairingReceipt receipt, CancellationToken cancellationToken = default)
+    public Task<bool> ExchangeAsync(PairingReceipt receipt, CancellationToken cancellationToken = default) =>
+        ExchangeAsync(receipt.SessionToken, cancellationToken);
+
+    public async Task<bool> ExchangeAsync(string credential, CancellationToken cancellationToken = default)
     {
+        if (!PairingOffer.IsCredential(credential)) throw new ArgumentException("Invalid exchange credential.", nameof(credential));
         using var request = new HttpRequestMessage(HttpMethod.Post, "exchange");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", receipt.SessionToken);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
         request.Content = new StringContent(SyntheticAccounts.Android, Encoding.UTF8, "text/plain");
         using var response = await _client.SendAsync(request, cancellationToken);
         return response.StatusCode == HttpStatusCode.OK &&

@@ -561,18 +561,21 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
         }
     }
 
+    internal Task ReviewSyncRecoveryAsync(string path) => ImportSelectedFileAsync(
+        null, AvaloniaStringKeys.NoBackupFileSelected, isBackupRestore: false, recoveryPath: path);
+
     private async Task ImportSelectedFileAsync(
-        Func<CancellationToken, Task<INativeStorageFile?>> pickFile,
+        Func<CancellationToken, Task<INativeStorageFile?>>? pickFile,
         string noSelectionMessageKey,
-        bool isBackupRestore)
+        bool isBackupRestore, string? recoveryPath = null)
     {
         if (!BeginOperation()) return;
         using var lifetime = new CancellationTokenSource();
         _fileImportLifetime = lifetime;
         try
         {
-            await using var file = await pickFile(lifetime.Token);
-            if (file is null)
+            await using var file = pickFile is null ? null : await pickFile(lifetime.Token);
+            if (file is null && recoveryPath is null)
             {
                 ShowTransientMessage(
                     Localized(noSelectionMessageKey),
@@ -580,7 +583,8 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
                 return;
             }
 
-            var selectedExtension = Path.GetExtension(file.Name);
+            var name = file?.Name ?? Path.GetFileName(recoveryPath!);
+            var selectedExtension = Path.GetExtension(name);
             if (isBackupRestore && !BackupFileExtensions.IsSupportedBackup(selectedExtension))
             {
                 SetMessage(
@@ -591,7 +595,9 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
 
             BeginImportProgress(AvaloniaStringKeys.ImportingAccounts);
             await Task.Yield();
-            var imported = await ReadImportAsync(file, isBackupRestore, lifetime.Token);
+            var imported = await ReadImportAsync(name, file is null
+                ? token => Task.FromResult<Stream>(File.OpenRead(recoveryPath!))
+                : file.OpenReadAsync, isBackupRestore, lifetime.Token, isRecovery: recoveryPath is not null);
             lifetime.Token.ThrowIfCancellationRequested();
             if (imported is null) return;
             var duplicatesOnly = false;
@@ -601,7 +607,7 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
                         Localized(AvaloniaStringKeys.RestoreBackup), ImportConfirmationMessage(preview, imported.Value.Summary),
                         NotificationSeverity.Warning, Localized(AvaloniaStringKeys.RestoreBackup), Localized(AvaloniaStringKeys.Cancel)), token), lifetime.Token)
                 : await ReviewExternalFileAsync(imported.Value.Accounts, imported.Value.Summary,
-                    file.Name, lifetime.Token, () => duplicatesOnly = true);
+                    name, lifetime.Token, () => duplicatesOnly = true);
             if (importResult.IsFailed)
             {
                 SetMessage(
@@ -932,16 +938,18 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
                 : Localized(AvaloniaStringKeys.BackupDestinationBeforeExport);
     }
 
-    private async Task<(List<Account> Accounts, AccountImportReadSummary? Summary)?> ReadImportAsync(INativeStorageFile file, bool isBackupRestore, CancellationToken cancellationToken)
+    private async Task<(List<Account> Accounts, AccountImportReadSummary? Summary)?> ReadImportAsync(string name,
+        Func<CancellationToken, Task<Stream>> openRead, bool isBackupRestore, CancellationToken cancellationToken,
+        bool isRecovery)
     {
         Result<List<Account>> result;
         if (isBackupRestore)
         {
-            var automatic = Path.GetExtension(file.Name).Equals(BackupFileExtensions.AutomaticBackup, StringComparison.OrdinalIgnoreCase);
+            var automatic = Path.GetExtension(name).Equals(BackupFileExtensions.AutomaticBackup, StringComparison.OrdinalIgnoreCase);
             result = await UnlockImportedBackupAsync(new AccountImportPasswordRequest(automatic, async (candidate, token) =>
             {
-                await using var input = await file.OpenReadAsync(token);
-                if (!automatic) return await _exportService.ImportFromStreamAsync(input, file.Name, candidate, token);
+                await using var input = await openRead(token);
+                if (!automatic) return await _exportService.ImportFromStreamAsync(input, name, candidate, token);
                 if (_automaticBackupSnapshots is null) return Result.Fail<List<Account>>("Automatic backup reader unavailable.");
                 var decoded = await _automaticBackupSnapshots.ReadAccountsAsync(input, candidate, token);
                 return decoded.IsSuccess ? Result.Ok(decoded.Value.ToList()) : Result.Fail<List<Account>>(decoded.Errors);
@@ -949,12 +957,12 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
         }
         else
         {
-            await using var stream = await file.OpenReadAsync(cancellationToken);
-            result = await _exportService.ImportFromStreamWithFormatSelectionAsync(stream, file.Name,
+            await using var stream = await openRead(cancellationToken);
+            result = await _exportService.ImportFromStreamWithFormatSelectionAsync(stream, name,
                 (formats, token) =>
                 {
                     EndImportProgress();
-                    return MigrationImport.ChooseDetectedFormatAsync(formats, file.Name, token);
+                    return MigrationImport.ChooseDetectedFormatAsync(formats, name, token);
                 }, UnlockImportedBackupAsync, cancellationToken);
         }
 
@@ -963,7 +971,7 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
             if (result.Errors.OfType<AccountImportReadCancelled>().Any()) return null;
             var report = result.Errors.OfType<AccountImportReadError>().FirstOrDefault();
             if (report is not null)
-                await ReviewBlockedFileAsync(report.Summary, file.Name, cancellationToken);
+                await ReviewBlockedFileAsync(report.Summary, name, cancellationToken);
             SetMessage(
                 report is null ? Localized(AvaloniaStringKeys.ImportFileInvalid)
                     : TOTP.Avalonia.Shared.Import.ImportReviewFormatter.Blocked(_localization.GetString, report.Summary),
@@ -982,8 +990,8 @@ public sealed partial class NativeFilePickerViewModel : INotifyPropertyChanged, 
                     NotificationSeverity.Information, Localized(AvaloniaStringKeys.Ok)), cancellationToken);
                 return null;
             }
-            if (report is not null)
-                await ReviewBlockedFileAsync(report, file.Name, cancellationToken);
+            if (report is not null && !isRecovery)
+                await ReviewBlockedFileAsync(report, name, cancellationToken);
             SetMessage(
                 report?.NonOtpCount > 0
                     ? TOTP.Avalonia.Shared.Import.ImportReviewFormatter.Blocked(_localization.GetString, report)

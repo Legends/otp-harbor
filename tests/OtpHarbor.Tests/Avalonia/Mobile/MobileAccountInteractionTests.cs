@@ -963,9 +963,9 @@ public sealed class MobileAccountInteractionTests
             .Single(element => element.Attribute("IsVisible")?.Value
                 == "{Binding IsSettingsCategoryListVisible}");
         var categoryButtons = categories.Elements(avalonia + "Button").ToArray();
-        Assert.Equal(7, categoryButtons.Length);
+        Assert.Equal(8, categoryButtons.Length);
         Assert.Equal(
-            ["Palette", "ImageStack", "Vault", "BackupRestore", "Diagnostics", "Help", "Information"],
+            ["Palette", "ImageStack", "Vault", "BackupRestore", "Network", "Diagnostics", "Help", "Information"],
             categoryButtons.Select(button => button
                 .Descendants()
                 .Single(element => element.Name.LocalName == "SymbolIcon")
@@ -980,8 +980,11 @@ public sealed class MobileAccountInteractionTests
             "{Binding ShowMiscSettingsCommand}",
             categoryButtons[^3].Attribute("Command")?.Value);
         Assert.Equal(
-            "{Binding ShowBackupSettingsCommand}",
+            "{Binding ShowSyncSettingsCommand}",
             categoryButtons[^4].Attribute("Command")?.Value);
+        Assert.Equal(
+            "{Binding ShowBackupSettingsCommand}",
+            categoryButtons[^5].Attribute("Command")?.Value);
 
         var info = document.Descendants(avalonia + "Border").Single(element =>
             element.Attribute("IsVisible")?.Value == "{Binding IsInfoSettingsVisible}");

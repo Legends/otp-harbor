@@ -949,6 +949,12 @@
         }
       },
       "protocol": {
+        "type": "Project",
+        "dependencies": {
+          "TOTP.Localization": "[1.0.0, )"
+        }
+      },
+      "TOTP.Localization": {
         "type": "Project"
       }
     },

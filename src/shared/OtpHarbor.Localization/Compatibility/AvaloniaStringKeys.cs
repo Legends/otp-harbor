@@ -751,8 +751,14 @@ public static class AvaloniaStringKeys
     public const string DiagnosticLogUnavailable = global::TOTP.Localization.CommonStringKeys.DiagnosticLogUnavailable;
     public const string DiagnosticLogEmailFailed = global::TOTP.Localization.CommonStringKeys.DiagnosticLogEmailFailed;
 
+    public const string SyncTitle = global::TOTP.Localization.CommonStringKeys.SyncTitle;
+    public const string SyncDescription = global::TOTP.Localization.CommonStringKeys.SyncDescription;
+    public const string SyncUnavailable = global::TOTP.Localization.CommonStringKeys.SyncUnavailable;
     public static IReadOnlyList<string> All { get; } =
     [
+        SyncTitle,
+        SyncDescription,
+        SyncUnavailable,
         AboutDescription,
         AboutVersionLabel,
         AboutRepositoryHelp,

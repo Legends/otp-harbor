@@ -526,4 +526,324 @@
   <data name="SessionLogTitle" xml:space="preserve"><value>当前会话日志</value></data>
   <data name="SessionLogDescription" xml:space="preserve"><value>查看此应用会话的最新日志条目。</value></data>
   <data name="SessionLogTruncated" xml:space="preserve"><value>仅显示当前日志文件的最近一部分。</value></data>
+  <data name="SyncPocTitle" xml:space="preserve">
+    <value>OTP Harbor 同步原型</value>
+  </data>
+  <data name="SyncPocAddress" xml:space="preserve">
+    <value>电脑的 IPv4 地址</value>
+  </data>
+  <data name="SyncPocEmulator" xml:space="preserve">
+    <value>使用 Android 模拟器的主机地址</value>
+  </data>
+  <data name="SyncPocStartPairing" xml:space="preserve">
+    <value>开始配对</value>
+  </data>
+  <data name="SyncPocStartSync" xml:space="preserve">
+    <value>准备同步</value>
+  </data>
+  <data name="SyncPocApprove" xml:space="preserve">
+    <value>确认匹配的验证码</value>
+  </data>
+  <data name="SyncPocStop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="SyncPocPairingQr" xml:space="preserve">
+    <value>配对二维码</value>
+  </data>
+  <data name="SyncPocDesktopInitial" xml:space="preserve">
+    <value>配对测试设备以交换模拟记录。</value>
+  </data>
+  <data name="SyncPocDesktopSaved" xml:space="preserve">
+    <value>Android 已配对。请先准备同步，再在 Android 上点按“立即同步”。</value>
+  </data>
+  <data name="SyncPocListenerFailed" xml:space="preserve">
+    <value>无法启动测试监听服务。请检查所选地址。</value>
+  </data>
+  <data name="SyncPocInvalidListenAddress" xml:space="preserve">
+    <value>请输入本机的回环地址或私有 IPv4 地址。</value>
+  </data>
+  <data name="SyncPocCompareDesktop" xml:space="preserve">
+    <value>请核对两台设备上的验证码：{0}</value>
+  </data>
+  <data name="SyncPocShowOffer" xml:space="preserve">
+    <value>使用 Android 测试应用扫描二维码。二维码将在两分钟后过期。
+{0}</value>
+  </data>
+  <data name="SyncPocReconnectReady" xml:space="preserve">
+    <value>已准备同步。如果无法发现电脑，请在 Android 上输入此地址：
+{0}</value>
+  </data>
+  <data name="SyncPocApprovalDone" xml:space="preserve">
+    <value>设备已获批准。请在 Android 上选择“交换”。</value>
+  </data>
+  <data name="SyncPocTransfer" xml:space="preserve">
+    <value>已接收 {0}。已发送 {1}。</value>
+  </data>
+  <data name="SyncPocStopped" xml:space="preserve">
+    <value>测试监听服务已停止。</value>
+  </data>
+  <data name="SyncPocExpired" xml:space="preserve">
+    <value>会话已过期。监听服务已停止。</value>
+  </data>
+  <data name="SyncPocStopFailed" xml:space="preserve">
+    <value>无法确认监听服务已停止。</value>
+  </data>
+  <data name="SyncPocForget" xml:space="preserve">
+    <value>忘记设备</value>
+  </data>
+  <data name="SyncPocForgotten" xml:space="preserve">
+    <value>已从本设备移除配对。</value>
+  </data>
+  <data name="SyncPocStorageFailed" xml:space="preserve">
+    <value>无法访问已保存的配对。</value>
+  </data>
+  <data name="SyncPocScan" xml:space="preserve">
+    <value>扫描配对二维码</value>
+  </data>
+  <data name="SyncPocOpenImage" xml:space="preserve">
+    <value>打开配对二维码图片</value>
+  </data>
+  <data name="SyncPocRequestPairing" xml:space="preserve">
+    <value>请求配对</value>
+  </data>
+  <data name="SyncPocExchange" xml:space="preserve">
+    <value>交换模拟记录</value>
+  </data>
+  <data name="SyncPocSyncNow" xml:space="preserve">
+    <value>立即同步</value>
+  </data>
+  <data name="SyncPocManualAddress" xml:space="preserve">
+    <value>电脑地址和端口（可选）</value>
+  </data>
+  <data name="SyncPocScanPrompt" xml:space="preserve">
+    <value>扫描电脑测试应用中的配对二维码。</value>
+  </data>
+  <data name="SyncPocScanFailed" xml:space="preserve">
+    <value>未找到有效的配对二维码。</value>
+  </data>
+  <data name="SyncPocScannerFailed" xml:space="preserve">
+    <value>无法打开二维码扫描器。</value>
+  </data>
+  <data name="SyncPocOfferScanned" xml:space="preserve">
+    <value>已扫描二维码。点按“请求配对”以继续。</value>
+  </data>
+  <data name="SyncPocComparePhone" xml:space="preserve">
+    <value>请核对两台设备上的验证码：{0}。请先在电脑上确认，再交换记录。</value>
+  </data>
+  <data name="SyncPocPairRejected" xml:space="preserve">
+    <value>配对请求被拒绝。请在电脑上重新开始配对。</value>
+  </data>
+  <data name="SyncPocExchangeDenied" xml:space="preserve">
+    <value>交换被拒绝。请检查电脑上的批准状态或已保存的配对。</value>
+  </data>
+  <data name="SyncPocInterrupted" xml:space="preserve">
+    <value>测试交换已中断。</value>
+  </data>
+  <data name="SyncPocContactFailed" xml:space="preserve">
+    <value>无法联系或验证电脑监听服务。</value>
+  </data>
+  <data name="SyncPocInvalidManualAddress" xml:space="preserve">
+    <value>请输入电脑的私有 IPv4 地址和端口。</value>
+  </data>
+  <data name="SyncPocSearching" xml:space="preserve">
+    <value>正在查找已配对的电脑…</value>
+  </data>
+  <data name="SyncPocUseManual" xml:space="preserve">
+    <value>未找到已配对的电脑。请输入电脑上显示的地址。</value>
+  </data>
+  <data name="SyncPocPhoneSaved" xml:space="preserve">
+    <value>电脑已配对。请在电脑上准备同步，然后点按“立即同步”。</value>
+  </data>
+  <data name="SyncTitle" xml:space="preserve">
+    <value>同步</value>
+  </data>
+  <data name="SyncDescription" xml:space="preserve">
+    <value>与本地网络中的一台设备同步账户。</value>
+  </data>
+  <data name="SyncPairDesktop" xml:space="preserve">
+    <value>在 Android 上打开同步并扫描配对二维码。保持两个保险库解锁。</value>
+  </data>
+  <data name="SyncPairAndroid" xml:space="preserve">
+    <value>在电脑上开始配对，然后扫描二维码。</value>
+  </data>
+  <data name="SyncReady" xml:space="preserve">
+    <value>保持两个保险库解锁。在电脑上准备同步，然后在 Android 上点按立即同步。</value>
+  </data>
+  <data name="SyncCode" xml:space="preserve">
+    <value>仅当两台设备显示相同代码时才确认。</value>
+  </data>
+  <data name="SyncWaiting" xml:space="preserve">
+    <value>等待 Android 连接。如果搜索失败，请在 Android 上输入此地址。</value>
+  </data>
+  <data name="SyncConnecting" xml:space="preserve">
+    <value>正在验证另一台设备…</value>
+  </data>
+  <data name="SyncReview" xml:space="preserve">
+    <value>为每个冲突选择一个版本。请在两台设备上做出相同选择。</value>
+  </data>
+  <data name="SyncDesktop" xml:space="preserve">
+    <value>电脑</value>
+  </data>
+  <data name="SyncAndroid" xml:space="preserve">
+    <value>Android</value>
+  </data>
+  <data name="SyncDeleted" xml:space="preserve">
+    <value>账户已删除</value>
+  </data>
+  <data name="SyncUseDesktop" xml:space="preserve">
+    <value>使用电脑版本</value>
+  </data>
+  <data name="SyncUseAndroid" xml:space="preserve">
+    <value>使用 Android 版本</value>
+  </data>
+  <data name="SyncApply" xml:space="preserve">
+    <value>确认选择</value>
+  </data>
+  <data name="SyncComplete" xml:space="preserve">
+    <value>两台设备均已更新。</value>
+  </data>
+  <data name="SyncCancelled" xml:space="preserve">
+    <value>同步已停止。请检查两台设备的选择是否一致。</value>
+  </data>
+  <data name="SyncStale" xml:space="preserve">
+    <value>审核期间保险库已更改。请重新同步。</value>
+  </data>
+  <data name="SyncInvalidData" xml:space="preserve">
+    <value>配对代码或账户数据无效。</value>
+  </data>
+  <data name="SyncDenied" xml:space="preserve">
+    <value>解锁两个保险库并检查配对。</value>
+  </data>
+  <data name="SyncFailed" xml:space="preserve">
+    <value>连接已中断。请重新同步以检查两台设备。</value>
+  </data>
+  <data name="SyncForgetConfirm" xml:space="preserve">
+    <value>移除此配对？两台设备需要重新配对。</value>
+  </data>
+  <data name="SyncChooseAddress" xml:space="preserve">
+    <value>选择电脑的本地 IPv4 地址。</value>
+  </data>
+  <data name="SyncNoNetwork" xml:space="preserve">
+    <value>连接到本地网络并重新打开同步。</value>
+  </data>
+  <data name="SyncDeleteDesktop" xml:space="preserve">
+    <value>保留电脑端的删除</value>
+  </data>
+  <data name="SyncDeleteAndroid" xml:space="preserve">
+    <value>保留 Android 端的删除</value>
+  </data>
+  <data name="SyncSecretDiffers" xml:space="preserve">
+    <value>密钥不同。</value>
+  </data>
+  <data name="SyncFavorite" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="SyncGroup" xml:space="preserve">
+    <value>分组</value>
+  </data>
+  <data name="SyncYes" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="SyncNo" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="SyncNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="SyncExpired" xml:space="preserve">
+    <value>会话已过期。请重新开始。</value>
+  </data>
+  <data name="SyncPassword" xml:space="preserve">
+    <value>主密码</value>
+  </data>
+  <data name="SyncContinue" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="SyncAuthorize" xml:space="preserve">
+    <value>输入主密码以授权此操作。</value>
+  </data>
+  <data name="SyncRecoveryHelp" xml:space="preserve">
+    <value>输入主密码，在配对前验证恢复副本。</value>
+  </data>
+  <data name="SyncRecoveryFailed" xml:space="preserve">
+    <value>无法验证恢复副本。请检查密码和可用存储空间后重试。</value>
+  </data>
+  <data name="SyncPeerMismatch" xml:space="preserve">
+    <value>设备身份不匹配。请检查两台设备的配对。</value>
+  </data>
+  <data name="SyncInterrupted" xml:space="preserve">
+    <value>一台设备可能已保存更改。请重新同步以检查两个保险库。</value>
+  </data>
+  <data name="SyncDisagree" xml:space="preserve">
+    <value>选择不一致。两个保险库均未更改。请在两台设备上重新检查冲突。</value>
+  </data>
+  <data name="SyncHistoryFull" xml:space="preserve">
+    <value>同步历史已满。请检查配对后再同步。</value>
+  </data>
+  <data name="SyncReviewRequired" xml:space="preserve">
+    <value>保险库与上次保存的同步状态不同。请检查配对后再同步。</value>
+  </data>
+  <data name="SyncUnavailable" xml:space="preserve">
+    <value>此安装不支持同步。仍可在本地使用账户。</value>
+  </data>
+  <data name="SyncAwaitingApproval" xml:space="preserve">
+    <value>正在等待另一台设备确认。两个保险库均尚未更改。</value>
+  </data>
+  <data name="SyncReviewChanges" xml:space="preserve">
+    <value>请在两台设备上检查更改，并分别确认以应用更改。</value>
+  </data>
+  <data name="SyncConfirmChanges" xml:space="preserve">
+    <value>确认更改</value>
+  </data>
+  <data name="SyncAdd" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="SyncUpdate" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="SyncDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="SyncGroupDeleted" xml:space="preserve">
+    <value>群组已删除</value>
+  </data>
+  <data name="SyncGroupHelp" xml:space="preserve">
+    <value>群组选择适用于所有成员。删除群组会保留其中的账户。</value>
+  </data>
+  <data name="SyncCleanupPending" xml:space="preserve">
+    <value>配对已撤销。密钥删除失败。请点按忘记设备以重试。</value>
+  </data>
+  <data name="SyncIncompatible" xml:space="preserve">
+    <value>两台设备的应用版本使用不同的同步协议。请更新两台设备上的应用后重试。</value>
+  </data>
+  <data name="SyncPasswordRejected" xml:space="preserve">
+    <value>无法验证密码。请解锁保险库后重试。</value>
+  </data>
+  <data name="SyncChangeCount" xml:space="preserve">
+    <value>待检查的更改：{0} · 冲突：{1}</value>
+  </data>
+  <data name="SyncChangeLabel" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="SyncRecoveryNotice" xml:space="preserve">
+    <value>此保险库与上次保存的同步状态不同。你仍可在本机使用账户。请先在两台设备上忘记配对，再重新配对。</value>
+  </data>
+  <data name="SyncRetire" xml:space="preserve">
+    <value>同步记录已满。你仍可在本机使用账户。请忘记此配对以停止同步。</value>
+  </data>
+  <data name="SyncLostDevice" xml:space="preserve">
+    <value>忘记设备后，该设备仍会保留已共享的账户。</value>
+  </data>
+  <data name="SyncScanFailed" xml:space="preserve">
+    <value>未读取到配对码。请重新扫描桌面端的二维码。</value>
+  </data>
+  <data name="SyncGroupColor" xml:space="preserve">
+    <value>颜色</value>
+  </data>
+  <data name="SyncReviewBackup" xml:space="preserve">
+    <value>检查配对前的备份</value>
+  </data>
+  <data name="SyncBackupHelp" xml:space="preserve">
+    <value>此加密副本包含配对前保存的账户。请使用当时的主密码检查这些账户。</value>
+  </data>
 </root>

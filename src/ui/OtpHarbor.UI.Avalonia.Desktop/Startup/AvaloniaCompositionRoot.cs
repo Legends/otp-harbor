@@ -1,3 +1,6 @@
+using TOTP.Infrastructure.Sync;
+using TOTP.Core.Security;
+using TOTP.Avalonia.Shared.Sync;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls;
@@ -290,6 +293,31 @@ public static class AvaloniaCompositionRoot
             provider.GetRequiredService<IAvaloniaLocalizationService>(),
             installedVersionProvider: () => AboutApplicationVersion.Read(provider.GetRequiredService<IApplicationVersionProvider>())));
         services.AddSingleton<DiagnosticsViewModel>();
+#if TOTP_PLATFORM_WINDOWS
+        services.AddSingleton<WindowsSyncIdentity>();
+        services.AddSingleton<ISyncIdentity>(provider => provider.GetRequiredService<WindowsSyncIdentity>());
+        services.AddSingleton<ISyncDiscovery>(provider => provider.GetRequiredService<WindowsSyncIdentity>());
+#elif TOTP_PLATFORM_LINUX
+        if (!File.Exists("/.flatpak-info"))
+        {
+            services.AddSingleton<ISyncIdentity, SecretStoreSyncIdentity>();
+            services.AddSingleton<ISyncDiscovery, DesktopSyncDiscovery>();
+        }
+#endif
+#if TOTP_PLATFORM_WINDOWS || TOTP_PLATFORM_LINUX
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(ISyncIdentity)))
+        {
+            services.AddSingleton<IDeviceSync>(provider => new DeviceSyncService(
+                true, provider.GetRequiredService<IAccountDAL>(),
+                provider.GetRequiredService<IAuthorizationService>(), provider.GetRequiredService<ISyncIdentity>(),
+                provider.GetRequiredService<ISyncDiscovery>(), provider.GetRequiredService<IAutomaticBackupCoordinator>(),
+                provider.GetRequiredService<SyncRecovery>(), provider.GetRequiredService<ILogger<DeviceSyncService>>()));
+            services.AddSingleton(provider => new SyncPanelViewModel(
+                provider.GetRequiredService<IDeviceSync>(),
+                provider.GetRequiredService<IAvaloniaLocalizationService>().GetString,
+                provider.GetRequiredService<IQrCodeService>()));
+        }
+#endif
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient(provider => new MainWindow
         {

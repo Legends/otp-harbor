@@ -1,3 +1,4 @@
+using TOTP.Avalonia.Shared.Sync;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -102,6 +103,7 @@ public sealed partial class MobileShellViewModel :
     private readonly MobileAsyncCommand _showBrandIconSettingsCommand;
     private readonly MobileAsyncCommand _showSecuritySettingsCommand;
     private readonly MobileAsyncCommand _showBackupSettingsCommand;
+    private readonly MobileAsyncCommand _showSyncSettingsCommand;
     private readonly MobileAsyncCommand _showImportExportSettingsCommand;
     private readonly MobileAsyncCommand _showMiscSettingsCommand;
     private readonly MobileAsyncCommand _showFaqSettingsCommand;
@@ -329,8 +331,15 @@ public sealed partial class MobileShellViewModel :
         StorageLocationsViewModel? storageLocations = null,
         TOTP.Avalonia.Shared.About.AboutViewModel? about = null,
         IMobileAccountLayoutPreference? accountLayoutPreference = null,
-        ISessionLogReader? sessionLogReader = null)
+        ISessionLogReader? sessionLogReader = null,
+        SyncPanelViewModel? sync = null)
     {
+        Sync = sync;
+        if (Sync is not null)
+        {
+            Sync.AccountsChanged += OnSyncAccountsChanged;
+            Sync.RecoveryRequested += OnSyncRecoveryRequested;
+        }
         _authorization = authorization ?? throw new ArgumentNullException(nameof(authorization));
         StorageLocations = storageLocations;
         About = about;
@@ -480,6 +489,7 @@ public sealed partial class MobileShellViewModel :
         _showBrandIconSettingsCommand = SettingsCategoryCommand(MobileSettingsCategory.BrandIcons);
         _showSecuritySettingsCommand = SettingsCategoryCommand(MobileSettingsCategory.Security);
         _showBackupSettingsCommand = SettingsCategoryCommand(MobileSettingsCategory.Backups);
+        _showSyncSettingsCommand = SettingsCategoryCommand(MobileSettingsCategory.Sync);
         _showImportExportSettingsCommand = SettingsCategoryCommand(MobileSettingsCategory.Backups);
         _showMiscSettingsCommand = SettingsCategoryCommand(MobileSettingsCategory.Miscellaneous);
         _showFaqSettingsCommand = SettingsCategoryCommand(MobileSettingsCategory.Faq);
@@ -748,6 +758,11 @@ public sealed partial class MobileShellViewModel :
     public ICommand ShowBrandIconSettingsCommand => _showBrandIconSettingsCommand;
     public ICommand ShowSecuritySettingsCommand => _showSecuritySettingsCommand;
     public ICommand ShowBackupSettingsCommand => _showBackupSettingsCommand;
+    public ICommand ShowSyncSettingsCommand => _showSyncSettingsCommand;
+    public SyncPanelViewModel? Sync { get; }
+    public bool IsSyncSettingsVisible => IsSettingsVisible && _settingsCategory == MobileSettingsCategory.Sync;
+    public string SyncTitle => Get(TOTP.Localization.CommonStringKeys.SyncTitle);
+    public string SyncDescription => Get(TOTP.Localization.CommonStringKeys.SyncDescription);
     public ICommand ShowImportExportSettingsCommand => _showImportExportSettingsCommand;
     public ICommand ShowMiscSettingsCommand => _showMiscSettingsCommand;
     public ICommand ShowFaqSettingsCommand => _showFaqSettingsCommand;
@@ -948,6 +963,7 @@ public sealed partial class MobileShellViewModel :
         MobileSettingsCategory.BrandIcons => BrandIconsText,
         MobileSettingsCategory.Security => SecurityText,
         MobileSettingsCategory.Backups => BackupTitle,
+        MobileSettingsCategory.Sync => SyncTitle,
         MobileSettingsCategory.ImportExport => ImportExportText,
         MobileSettingsCategory.Miscellaneous => MiscellaneousText,
         MobileSettingsCategory.Faq => FaqText,
@@ -3235,6 +3251,7 @@ public sealed partial class MobileShellViewModel :
     {
         if (!IsSettingsVisible || IsBusy) return Task.CompletedTask;
 
+        Sync?.Stop();
         _isSettingsVisible = false;
         _settingsCategory = MobileSettingsCategory.None;
         ResetPendingUnlockMethodChange();
@@ -3286,6 +3303,7 @@ public sealed partial class MobileShellViewModel :
             CloseMasterPasswordChangeEditor();
         }
         _settingsCategory = category;
+        if (category == MobileSettingsCategory.Sync && Sync is not null) _ = Sync.ActivateAsync();
         if (category == MobileSettingsCategory.Miscellaneous)
         {
             StorageLocations?.Refresh();
@@ -4121,7 +4139,15 @@ public sealed partial class MobileShellViewModel :
         }
     }
 
-    public async Task ImportAccountFileAsync()
+    private async void OnSyncRecoveryRequested(object? sender, string path)
+    {
+        if (IsSyncSettingsVisible && _authorization.State.IsUnlocked)
+            await ImportAccountFileAsync(path);
+    }
+
+    public Task ImportAccountFileAsync() => ImportAccountFileAsync(null);
+
+    private async Task ImportAccountFileAsync(string? recoveryPath)
     {
         if (!CanImportAccountFile()) return;
 
@@ -4129,7 +4155,9 @@ public sealed partial class MobileShellViewModel :
         using var operation = BeginSensitiveOperation();
         try
         {
-            using var document = await _documents.OpenAccountImportAsync(operation.Token);
+            using var document = recoveryPath is null
+                ? await _documents.OpenAccountImportAsync(operation.Token)
+                : new MobileReadableDocument(File.OpenRead(recoveryPath), Path.GetFileName(recoveryPath));
             if (document is null) return;
             BeginImportProgress(MobileStringKeys.ImportingAccounts);
             if (!_authorization.State.IsUnlocked || !(IsSettingsVisible || IsAccountListVisible))
@@ -4154,6 +4182,7 @@ public sealed partial class MobileShellViewModel :
                 }, (request, token) => ShowImportBackupPasswordAsync(request, token, isInitialRestore: false),
                 operation.Token);
             if (decoded.IsFailed && decoded.Errors.OfType<AccountImportReadCancelled>().Any()) return;
+            if (recoveryPath is not null && decoded.IsSuccess && !HasBackupAccounts(decoded.Value)) return;
             if (decoded.IsSuccess && decoded.Value.Count == 0
                 && decoded.Successes.OfType<AccountImportReadSummary>().FirstOrDefault() is { TrashedCount: > 0 })
             {
@@ -4277,6 +4306,8 @@ public sealed partial class MobileShellViewModel :
         OnPropertyChanged(nameof(IsBrandIconSettingsVisible));
         OnPropertyChanged(nameof(IsSecuritySettingsVisible));
         OnPropertyChanged(nameof(IsBackupSettingsVisible));
+        OnPropertyChanged(nameof(IsSyncSettingsVisible));
+        if (!IsSyncSettingsVisible) Sync?.Stop();
         OnPropertyChanged(nameof(IsImportExportSettingsVisible));
         OnPropertyChanged(nameof(IsMiscSettingsVisible));
         OnPropertyChanged(nameof(IsFaqSettingsVisible));
@@ -5213,6 +5244,7 @@ public sealed partial class MobileShellViewModel :
 
     public void OnEnteredBackground(bool lockImmediately)
     {
+        Sync?.Stop();
         _automaticBiometricUnlockPending = false;
         CloseAccountBrandIconPicker();
         if (_isInitialRestoreReadingBackup) _sensitiveOperationLifetime?.Cancel();
@@ -5276,6 +5308,12 @@ public sealed partial class MobileShellViewModel :
     {
         if (_disposed) return;
         _disposed = true;
+        if (Sync is not null)
+        {
+            Sync.Stop();
+            Sync.AccountsChanged -= OnSyncAccountsChanged;
+            Sync.RecoveryRequested -= OnSyncRecoveryRequested;
+        }
         MigrationImport.PropertyChanged -= MigrationImportPropertyChanged;
         StorageLocations?.Dispose();
         if (SessionLog is not null) SessionLog.IsExpanded = false;
@@ -5301,6 +5339,11 @@ public sealed partial class MobileShellViewModel :
         ShowImportResult(null);
         CompleteImportConfirmation(false);
         CompleteBackupConflictResolution(null);
+    }
+
+    private async void OnSyncAccountsChanged(object? sender, EventArgs args)
+    {
+        if (!_disposed && _authorization.State.IsUnlocked) await LoadAccountsAsync();
     }
 
     private async Task LoadAccountsAsync(Guid? selectedId = null)
@@ -5927,6 +5970,7 @@ public sealed partial class MobileShellViewModel :
         _selectedGroupId = null;
         SearchText = string.Empty;
         RefreshFavoriteState();
+        Sync?.Stop();
         _isSettingsVisible = false;
         OnPropertyChanged(nameof(HasAccounts));
         OnPropertyChanged(nameof(HasNoAccounts));
@@ -6941,6 +6985,8 @@ public sealed partial class MobileShellViewModel :
         OnPropertyChanged(nameof(IsBrandIconSettingsVisible));
         OnPropertyChanged(nameof(IsSecuritySettingsVisible));
         OnPropertyChanged(nameof(IsBackupSettingsVisible));
+        OnPropertyChanged(nameof(IsSyncSettingsVisible));
+        if (!IsSyncSettingsVisible) Sync?.Stop();
         OnPropertyChanged(nameof(IsImportExportSettingsVisible));
         OnPropertyChanged(nameof(IsMiscSettingsVisible));
         OnPropertyChanged(nameof(IsFaqSettingsVisible));
@@ -7063,6 +7109,9 @@ public sealed partial class MobileShellViewModel :
     private void NotifyLocalizedTextChanged()
     {
         RefreshSensitiveAuthenticationTexts();
+        Sync?.Refresh();
+        OnPropertyChanged(nameof(SyncTitle));
+        OnPropertyChanged(nameof(SyncDescription));
         MigrationImport?.RefreshLanguage();
         ExternalImportReview?.RefreshLanguage();
         StorageLocations?.RefreshLanguage();
@@ -7315,6 +7364,7 @@ public sealed partial class MobileShellViewModel :
         _showBrandIconSettingsCommand.NotifyCanExecuteChanged();
         _showSecuritySettingsCommand.NotifyCanExecuteChanged();
         _showBackupSettingsCommand.NotifyCanExecuteChanged();
+        _showSyncSettingsCommand.NotifyCanExecuteChanged();
         _showImportExportSettingsCommand.NotifyCanExecuteChanged();
         _showMiscSettingsCommand.NotifyCanExecuteChanged();
         _showFaqSettingsCommand.NotifyCanExecuteChanged();
@@ -7716,6 +7766,7 @@ public sealed partial class MobileShellViewModel :
         BrandIcons,
         Security,
         Backups,
+        Sync,
         ImportExport,
         Miscellaneous,
         Faq,

@@ -481,4 +481,324 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
   <data name="SessionLogTitle" xml:space="preserve"><value>Protokoll der aktuellen Sitzung</value></data>
   <data name="SessionLogDescription" xml:space="preserve"><value>Sieh dir die neuesten Protokolleinträge dieser App-Sitzung an.</value></data>
   <data name="SessionLogTruncated" xml:space="preserve"><value>Es wird nur der neueste Teil der aktuellen Protokolldatei angezeigt.</value></data>
+  <data name="SyncPocTitle" xml:space="preserve">
+    <value>OTP Harbor Sync POC</value>
+  </data>
+  <data name="SyncPocAddress" xml:space="preserve">
+    <value>IPv4-Adresse des Computers</value>
+  </data>
+  <data name="SyncPocEmulator" xml:space="preserve">
+    <value>Hostadresse des Android-Emulators verwenden</value>
+  </data>
+  <data name="SyncPocStartPairing" xml:space="preserve">
+    <value>Kopplung starten</value>
+  </data>
+  <data name="SyncPocStartSync" xml:space="preserve">
+    <value>Synchronisierung vorbereiten</value>
+  </data>
+  <data name="SyncPocApprove" xml:space="preserve">
+    <value>Übereinstimmenden Code bestätigen</value>
+  </data>
+  <data name="SyncPocStop" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="SyncPocPairingQr" xml:space="preserve">
+    <value>QR-Code zur Kopplung</value>
+  </data>
+  <data name="SyncPocDesktopInitial" xml:space="preserve">
+    <value>Koppeln Sie ein Testgerät, um Beispieldaten auszutauschen.</value>
+  </data>
+  <data name="SyncPocDesktopSaved" xml:space="preserve">
+    <value>Android ist gekoppelt. Bereiten Sie die Synchronisierung vor und tippen Sie auf Android auf « Jetzt synchronisieren ».</value>
+  </data>
+  <data name="SyncPocListenerFailed" xml:space="preserve">
+    <value>Der Testdienst konnte nicht gestartet werden. Prüfen Sie die gewählte Adresse.</value>
+  </data>
+  <data name="SyncPocInvalidListenAddress" xml:space="preserve">
+    <value>Geben Sie eine Loopback-Adresse oder eine private IPv4-Adresse dieses Computers ein.</value>
+  </data>
+  <data name="SyncPocCompareDesktop" xml:space="preserve">
+    <value>Vergleichen Sie diesen Code auf beiden Geräten: {0}</value>
+  </data>
+  <data name="SyncPocShowOffer" xml:space="preserve">
+    <value>Scannen Sie den QR-Code mit der Android-Test-App. Er läuft in zwei Minuten ab.
+{0}</value>
+  </data>
+  <data name="SyncPocReconnectReady" xml:space="preserve">
+    <value>Bereit zur Synchronisierung. Falls die Suche fehlschlägt, geben Sie diese Adresse auf Android ein:
+{0}</value>
+  </data>
+  <data name="SyncPocApprovalDone" xml:space="preserve">
+    <value>Gerät bestätigt. Wählen Sie auf Android « Austauschen ».</value>
+  </data>
+  <data name="SyncPocTransfer" xml:space="preserve">
+    <value>Empfangen: {0}. Gesendet: {1}.</value>
+  </data>
+  <data name="SyncPocStopped" xml:space="preserve">
+    <value>Testdienst beendet.</value>
+  </data>
+  <data name="SyncPocExpired" xml:space="preserve">
+    <value>Sitzung abgelaufen. Dienst beendet.</value>
+  </data>
+  <data name="SyncPocStopFailed" xml:space="preserve">
+    <value>Das Beenden des Dienstes konnte nicht bestätigt werden.</value>
+  </data>
+  <data name="SyncPocForget" xml:space="preserve">
+    <value>Gerät entfernen</value>
+  </data>
+  <data name="SyncPocForgotten" xml:space="preserve">
+    <value>Kopplung auf diesem Gerät entfernt.</value>
+  </data>
+  <data name="SyncPocStorageFailed" xml:space="preserve">
+    <value>Zugriff auf die gespeicherte Kopplung fehlgeschlagen.</value>
+  </data>
+  <data name="SyncPocScan" xml:space="preserve">
+    <value>QR-Code zur Kopplung scannen</value>
+  </data>
+  <data name="SyncPocOpenImage" xml:space="preserve">
+    <value>Bild mit QR-Code öffnen</value>
+  </data>
+  <data name="SyncPocRequestPairing" xml:space="preserve">
+    <value>Kopplung anfragen</value>
+  </data>
+  <data name="SyncPocExchange" xml:space="preserve">
+    <value>Beispieldaten austauschen</value>
+  </data>
+  <data name="SyncPocSyncNow" xml:space="preserve">
+    <value>Jetzt synchronisieren</value>
+  </data>
+  <data name="SyncPocManualAddress" xml:space="preserve">
+    <value>Computeradresse und Port (optional)</value>
+  </data>
+  <data name="SyncPocScanPrompt" xml:space="preserve">
+    <value>Scannen Sie den QR-Code der Test-App auf dem Computer.</value>
+  </data>
+  <data name="SyncPocScanFailed" xml:space="preserve">
+    <value>Kein gültiger QR-Code zur Kopplung gefunden.</value>
+  </data>
+  <data name="SyncPocScannerFailed" xml:space="preserve">
+    <value>Der QR-Scanner konnte nicht geöffnet werden.</value>
+  </data>
+  <data name="SyncPocOfferScanned" xml:space="preserve">
+    <value>QR-Code gescannt. Tippen Sie auf « Kopplung anfragen ».</value>
+  </data>
+  <data name="SyncPocComparePhone" xml:space="preserve">
+    <value>Vergleichen Sie den Code auf beiden Geräten: {0}. Bestätigen Sie am Computer, bevor Sie Daten austauschen.</value>
+  </data>
+  <data name="SyncPocPairRejected" xml:space="preserve">
+    <value>Kopplung abgelehnt. Starten Sie am Computer eine neue Kopplung.</value>
+  </data>
+  <data name="SyncPocExchangeDenied" xml:space="preserve">
+    <value>Austausch abgelehnt. Prüfen Sie die Bestätigung am Computer oder die gespeicherte Kopplung.</value>
+  </data>
+  <data name="SyncPocInterrupted" xml:space="preserve">
+    <value>Der Testaustausch wurde unterbrochen.</value>
+  </data>
+  <data name="SyncPocContactFailed" xml:space="preserve">
+    <value>Der Testdienst wurde nicht erreicht oder konnte nicht überprüft werden.</value>
+  </data>
+  <data name="SyncPocInvalidManualAddress" xml:space="preserve">
+    <value>Geben Sie die private IPv4-Adresse und den Port des Computers ein.</value>
+  </data>
+  <data name="SyncPocSearching" xml:space="preserve">
+    <value>Gekoppelter Computer wird gesucht …</value>
+  </data>
+  <data name="SyncPocUseManual" xml:space="preserve">
+    <value>Gekoppelter Computer nicht gefunden. Geben Sie die dort angezeigte Adresse ein.</value>
+  </data>
+  <data name="SyncPocPhoneSaved" xml:space="preserve">
+    <value>Computer gekoppelt. Bereiten Sie die Synchronisierung am Computer vor und tippen Sie dann auf « Jetzt synchronisieren ».</value>
+  </data>
+  <data name="SyncTitle" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="SyncDescription" xml:space="preserve">
+    <value>Konten mit einem Gerät im lokalen Netzwerk synchronisieren.</value>
+  </data>
+  <data name="SyncPairDesktop" xml:space="preserve">
+    <value>Öffnen Sie auf Android die Synchronisierung und scannen Sie den QR-Code. Lassen Sie beide Tresore entsperrt.</value>
+  </data>
+  <data name="SyncPairAndroid" xml:space="preserve">
+    <value>Starten Sie die Kopplung am Computer und scannen Sie den QR-Code.</value>
+  </data>
+  <data name="SyncReady" xml:space="preserve">
+    <value>Lassen Sie beide Tresore entsperrt. Bereiten Sie die Synchronisierung am Computer vor und tippen Sie auf Android auf Jetzt synchronisieren.</value>
+  </data>
+  <data name="SyncCode" xml:space="preserve">
+    <value>Bestätigen Sie nur, wenn beide Geräte denselben Code zeigen.</value>
+  </data>
+  <data name="SyncWaiting" xml:space="preserve">
+    <value>Warten auf Android. Falls die Suche fehlschlägt, geben Sie diese Adresse auf Android ein.</value>
+  </data>
+  <data name="SyncConnecting" xml:space="preserve">
+    <value>Gerät wird überprüft…</value>
+  </data>
+  <data name="SyncReview" xml:space="preserve">
+    <value>Wählen Sie für jeden Konflikt eine Version. Treffen Sie auf beiden Geräten dieselbe Auswahl.</value>
+  </data>
+  <data name="SyncDesktop" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="SyncAndroid" xml:space="preserve">
+    <value>Android</value>
+  </data>
+  <data name="SyncDeleted" xml:space="preserve">
+    <value>Konto gelöscht</value>
+  </data>
+  <data name="SyncUseDesktop" xml:space="preserve">
+    <value>Version vom Computer verwenden</value>
+  </data>
+  <data name="SyncUseAndroid" xml:space="preserve">
+    <value>Android-Version verwenden</value>
+  </data>
+  <data name="SyncApply" xml:space="preserve">
+    <value>Auswahl bestätigen</value>
+  </data>
+  <data name="SyncComplete" xml:space="preserve">
+    <value>Beide Geräte sind auf dem neuesten Stand.</value>
+  </data>
+  <data name="SyncCancelled" xml:space="preserve">
+    <value>Synchronisierung gestoppt. Prüfen Sie die Auswahl auf beiden Geräten.</value>
+  </data>
+  <data name="SyncStale" xml:space="preserve">
+    <value>Der Tresor wurde während der Prüfung geändert. Starten Sie die Synchronisierung erneut.</value>
+  </data>
+  <data name="SyncInvalidData" xml:space="preserve">
+    <value>Der Kopplungscode oder die Kontodaten sind ungültig.</value>
+  </data>
+  <data name="SyncDenied" xml:space="preserve">
+    <value>Entsperren Sie beide Tresore und prüfen Sie die Kopplung.</value>
+  </data>
+  <data name="SyncFailed" xml:space="preserve">
+    <value>Die Verbindung wurde beendet. Synchronisieren Sie erneut, um beide Geräte zu prüfen.</value>
+  </data>
+  <data name="SyncForgetConfirm" xml:space="preserve">
+    <value>Kopplung entfernen? Beide Geräte müssen erneut gekoppelt werden.</value>
+  </data>
+  <data name="SyncChooseAddress" xml:space="preserve">
+    <value>Wählen Sie die lokale IPv4-Adresse des Computers.</value>
+  </data>
+  <data name="SyncNoNetwork" xml:space="preserve">
+    <value>Verbinden Sie sich mit einem lokalen Netzwerk und öffnen Sie die Synchronisierung erneut.</value>
+  </data>
+  <data name="SyncDeleteDesktop" xml:space="preserve">
+    <value>Löschung am Computer übernehmen</value>
+  </data>
+  <data name="SyncDeleteAndroid" xml:space="preserve">
+    <value>Löschung auf Android übernehmen</value>
+  </data>
+  <data name="SyncSecretDiffers" xml:space="preserve">
+    <value>Die geheimen Schlüssel unterscheiden sich.</value>
+  </data>
+  <data name="SyncFavorite" xml:space="preserve">
+    <value>Favorit</value>
+  </data>
+  <data name="SyncGroup" xml:space="preserve">
+    <value>Gruppen</value>
+  </data>
+  <data name="SyncYes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="SyncNo" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="SyncNone" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="SyncExpired" xml:space="preserve">
+    <value>Die Sitzung ist abgelaufen. Starten Sie erneut.</value>
+  </data>
+  <data name="SyncPassword" xml:space="preserve">
+    <value>Masterpasswort</value>
+  </data>
+  <data name="SyncContinue" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="SyncAuthorize" xml:space="preserve">
+    <value>Geben Sie Ihr Masterpasswort ein, um diese Aktion zu bestätigen.</value>
+  </data>
+  <data name="SyncRecoveryHelp" xml:space="preserve">
+    <value>Geben Sie Ihr Masterpasswort ein, um vor der Kopplung eine Wiederherstellungskopie zu prüfen.</value>
+  </data>
+  <data name="SyncRecoveryFailed" xml:space="preserve">
+    <value>Die Wiederherstellungskopie konnte nicht geprüft werden. Prüfen Sie Passwort und Speicherplatz und versuchen Sie es erneut.</value>
+  </data>
+  <data name="SyncPeerMismatch" xml:space="preserve">
+    <value>Die Geräteidentität stimmt nicht überein. Prüfen Sie die Kopplung auf beiden Geräten.</value>
+  </data>
+  <data name="SyncInterrupted" xml:space="preserve">
+    <value>Ein Gerät hat möglicherweise Änderungen gespeichert. Synchronisieren Sie erneut, um beide Tresore zu prüfen.</value>
+  </data>
+  <data name="SyncDisagree" xml:space="preserve">
+    <value>Die Auswahl stimmt nicht überein. Beide Tresore sind unverändert. Prüfen Sie die Konflikte erneut auf beiden Geräten.</value>
+  </data>
+  <data name="SyncHistoryFull" xml:space="preserve">
+    <value>Der Synchronisierungsverlauf ist voll. Prüfen Sie die Kopplung vor der nächsten Synchronisierung.</value>
+  </data>
+  <data name="SyncReviewRequired" xml:space="preserve">
+    <value>Der Tresor weicht vom letzten Synchronisierungsstand ab. Prüfen Sie die Kopplung vor der nächsten Synchronisierung.</value>
+  </data>
+  <data name="SyncUnavailable" xml:space="preserve">
+    <value>Die Synchronisierung ist in dieser Installation nicht verfügbar. Sie können Ihre Konten lokal verwenden.</value>
+  </data>
+  <data name="SyncAwaitingApproval" xml:space="preserve">
+    <value>Warten auf die Bestätigung am anderen Gerät. Beide Tresore sind noch unverändert.</value>
+  </data>
+  <data name="SyncReviewChanges" xml:space="preserve">
+    <value>Prüfe die Änderungen auf beiden Geräten. Bestätige sie auf jedem Gerät, um sie anzuwenden.</value>
+  </data>
+  <data name="SyncConfirmChanges" xml:space="preserve">
+    <value>Änderungen bestätigen</value>
+  </data>
+  <data name="SyncAdd" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="SyncUpdate" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="SyncDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="SyncGroupDeleted" xml:space="preserve">
+    <value>Gruppe gelöscht</value>
+  </data>
+  <data name="SyncGroupHelp" xml:space="preserve">
+    <value>Die Auswahl gilt für alle Mitglieder der Gruppe. Beim Löschen der Gruppe bleiben die Konten erhalten.</value>
+  </data>
+  <data name="SyncCleanupPending" xml:space="preserve">
+    <value>Die Kopplung wurde aufgehoben. Der Schlüssel konnte nicht entfernt werden. Wähle Gerät vergessen, um es erneut zu versuchen.</value>
+  </data>
+  <data name="SyncIncompatible" xml:space="preserve">
+    <value>Die App-Versionen verwenden unterschiedliche Sync-Protokolle. Aktualisiere beide Geräte und versuche es erneut.</value>
+  </data>
+  <data name="SyncPasswordRejected" xml:space="preserve">
+    <value>Das Passwort konnte nicht bestätigt werden. Entsperre den Tresor und versuche es erneut.</value>
+  </data>
+  <data name="SyncChangeCount" xml:space="preserve">
+    <value>Änderungen zur Prüfung: {0} · Konflikte: {1}</value>
+  </data>
+  <data name="SyncChangeLabel" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="SyncRecoveryNotice" xml:space="preserve">
+    <value>Dieser Tresor weicht vom letzten gespeicherten Sync-Stand ab. Du kannst deine Konten hier nutzen. Entferne vor der erneuten Kopplung die Verbindung auf beiden Geräten.</value>
+  </data>
+  <data name="SyncRetire" xml:space="preserve">
+    <value>Der Sync-Verlauf ist voll. Du kannst deine Konten weiterhin lokal nutzen. Entferne die Kopplung, um die Synchronisierung zu beenden.</value>
+  </data>
+  <data name="SyncLostDevice" xml:space="preserve">
+    <value>Beim Entfernen eines Geräts bleiben bereits geteilte Konten auf diesem Gerät erhalten.</value>
+  </data>
+  <data name="SyncScanFailed" xml:space="preserve">
+    <value>Es wurde kein Kopplungscode gelesen. Scanne den QR-Code am Desktop erneut.</value>
+  </data>
+  <data name="SyncGroupColor" xml:space="preserve">
+    <value>Farbe</value>
+  </data>
+  <data name="SyncReviewBackup" xml:space="preserve">
+    <value>Sicherung vor der Kopplung prüfen</value>
+  </data>
+  <data name="SyncBackupHelp" xml:space="preserve">
+    <value>Diese verschlüsselte Kopie enthält die Konten vor der Kopplung. Prüfe sie mit dem damaligen Master-Passwort.</value>
+  </data>
 </root>

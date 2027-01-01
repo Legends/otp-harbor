@@ -16,6 +16,8 @@ public sealed class PairingOffer
     public required string Endpoint { get; init; }
     public required string CertificatePin { get; init; }
     public required string PairingToken { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CanRemember { get; init; }
 
     public string Encode() => JsonSerializer.Serialize(this, SyncJson.Default.PairingOffer);
 
@@ -71,6 +73,27 @@ public sealed class PairingOffer
         Convert.ToHexString(SHA256.HashData(certificate.PublicKey.ExportSubjectPublicKeyInfo()));
 }
 
+public static class SyncDiscovery
+{
+    public const string ServiceType = "_otpharbor-sync._tcp";
+
+    public static string InstanceName(string certificatePin)
+    {
+        if (!PairingOffer.IsCredential(certificatePin)) throw new ArgumentException("Invalid certificate pin.", nameof(certificatePin));
+        // This is a discovery hint. The connection must still verify the complete pin.
+        return $"OTP Harbor {certificatePin[..16].ToUpperInvariant()}";
+    }
+}
+
+public sealed class RememberedDesktop
+{
+    public required string CertificatePin { get; init; }
+    public required string Credential { get; init; }
+
+    [JsonIgnore]
+    public bool IsValid => PairingOffer.IsCredential(CertificatePin) && PairingOffer.IsCredential(Credential);
+}
+
 public static class SyntheticAccounts
 {
     public const string Desktop = "desktop-demo@example.test";
@@ -102,4 +125,5 @@ public sealed class PairingReceipt
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
 [JsonSerializable(typeof(PairingOffer))]
 [JsonSerializable(typeof(PairingReceipt))]
+[JsonSerializable(typeof(RememberedDesktop))]
 public sealed partial class SyncJson : JsonSerializerContext;

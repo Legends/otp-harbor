@@ -34,6 +34,25 @@ public class AccountManager(
         return TrackMutation(await otpDal.CommitImportAsync(accounts));
     }
 
+    public async Task<Result<AccountVaultSnapshot>> ReadImportSnapshotAsync()
+    {
+        var result = await otpDal.ReadSnapshotAsync().ConfigureAwait(false);
+        return result.Map(snapshot => snapshot with
+        {
+            Accounts = snapshot.Accounts.OrderBy(account => account.Issuer, StringComparer.OrdinalIgnoreCase).ToArray()
+        });
+    }
+
+    public async Task<Result> CommitReviewedImportAsync(AccountVaultSnapshot reviewed, IReadOnlyCollection<Account> accounts)
+    {
+        if (accounts.Any(account => !IsSupported(account)))
+            return Result.Fail("The TOTP configuration is unsupported.");
+
+        var saved = await otpDal.ReplaceIfUnchangedAsync(reviewed, accounts).ConfigureAwait(false);
+        if (saved.IsFailed) return saved.ToResult();
+        return saved.Value ? TrackMutation(Result.Ok()) : Result.Fail("The vault changed during review.");
+    }
+
     public async Task<Result> UpdateAsync(Account previous, Account updated)
     {
         ArgumentNullException.ThrowIfNull(previous);

@@ -1,0 +1,123 @@
+[
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000001",
+    "issuer": "Sync 01 Stable",
+    "account_name": "stable@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQGE",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000002",
+    "issuer": "Sync 02 Desktop edit",
+    "account_name": "desktop-edit@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQGI",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000003",
+    "issuer": "Sync 03 Android edit",
+    "account_name": "android-edit@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQGM",
+    "period": 60,
+    "algorithm": "SHA256",
+    "digits": 8
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000004",
+    "issuer": "Sync 04 Matching edit",
+    "account_name": "matching-edit@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQGQ",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000005",
+    "issuer": "Sync 05 Concurrent edit",
+    "account_name": "concurrent-edit@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQGU",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000006",
+    "issuer": "Sync 06 Desktop delete",
+    "account_name": "desktop-delete@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQGY",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000007",
+    "issuer": "Sync 07 Android delete",
+    "account_name": "android-delete@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQG4",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000008",
+    "issuer": "Sync 08 Both delete",
+    "account_name": "both-delete@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQHA",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000009",
+    "issuer": "Sync 09 Stale deletion",
+    "account_name": "stale-deletion@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBQHE",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000010",
+    "issuer": "Sync 10 Profile changes",
+    "account_name": "profile@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBRGA",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6,
+    "favorite": true,
+    "groups": [
+      {
+        "id": "690ce4d5-3078-4705-a002-000000000001",
+        "name": "Sync Work",
+        "color": "#4F6BED"
+      },
+      {
+        "id": "690ce4d5-3078-4705-a002-000000000002",
+        "name": "Sync Shared",
+        "color": "#4C956C"
+      }
+    ]
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000011",
+    "issuer": "Sync 11 Recreate",
+    "account_name": "recreate@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBRGE",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000012",
+    "issuer": "Sync 12 – Café 東京",
+    "account_name": "zoë, test@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBRGI",
+    "period": 30,
+    "algorithm": "SHA512",
+    "digits": 8
+  }
+]

@@ -31,8 +31,8 @@ public sealed class CameraScannerViewModelTests
         var validator = new Mock<IQrPayloadValidator>();
         validator.Setup(value => value.Validate(payload)).Returns(new QrPayloadValidationResult(true, "Demo", "alice", QrPayloadKind.StandardAccount, 1));
         var manager = new Mock<IAccountManager>(MockBehavior.Strict);
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(
-            [new Account(Guid.NewGuid(), "Demo", "JBSWY3DPEHPK3PXP", "alice")]));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot(
+            [new Account(Guid.NewGuid(), "Demo", "JBSWY3DPEHPK3PXP", "alice")], "reviewed")));
         var dialogs = new Mock<IAvaloniaDialogService>(MockBehavior.Strict);
         dialogs.Setup(value => value.ShowMessageAsync(It.Is<MessageDialogRequest>(request =>
                 request.Message == "Import contains only duplicates. Nothing to import!"), It.IsAny<CancellationToken>()))
@@ -52,7 +52,7 @@ public sealed class CameraScannerViewModelTests
         Assert.Empty(sut.Message);
         dialogs.Verify(value => value.ShowMessageAsync(It.IsAny<MessageDialogRequest>(), It.IsAny<CancellationToken>()), Times.Once);
         dialogs.VerifyNoOtherCalls();
-        manager.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Once);
+        manager.Verify(value => value.ReadImportSnapshotAsync(), Times.Once);
         manager.VerifyNoOtherCalls();
     }
 
@@ -75,10 +75,10 @@ public sealed class CameraScannerViewModelTests
         validator.Setup(value => value.Validate(payload)).Returns(new QrPayloadValidationResult(true, "Demo", "alice", QrPayloadKind.StandardAccount, 1));
         var existing = new Account(Guid.NewGuid(), "Demo", "KRSXG5DSNFXGOIDB", "alice", 60, algorithm: "SHA512", digits: 8);
         var manager = new Mock<IAccountManager>(MockBehavior.Strict);
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(conflict ? [existing] : []));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot(conflict ? [existing] : [], "reviewed")));
         manager.Setup(value => value.AddNewAsync(It.IsAny<Account>())).ReturnsAsync(Result.Ok());
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
+        manager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
         var dialogs = new Mock<IAvaloniaDialogService>(MockBehavior.Strict);
         dialogs.Setup(value => value.ShowImportResultAsync(It.IsAny<ImportResultPresentation>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -115,7 +115,7 @@ public sealed class CameraScannerViewModelTests
         dialogs.Verify(value => value.ReviewImportAsync(It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()), conflict ? Times.Once() : Times.Never());
         manager.Verify(value => value.AddNewAsync(It.IsAny<Account>()), accept && !conflict ? Times.Once() : Times.Never());
         manager.Verify(value => value.BackupOtpEntriesStorageFileAsync(), accept && conflict ? Times.Once() : Times.Never());
-        manager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), accept && conflict ? Times.Once() : Times.Never());
+        manager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), accept && conflict ? Times.Once() : Times.Never());
         dialogs.Verify(value => value.ShowImportResultAsync(
             It.Is<ImportResultPresentation>(result => result.Metrics[conflict ? 1 : 0].Count == "1"),
             It.IsAny<CancellationToken>()), accept ? Times.Once() : Times.Never());

@@ -19,6 +19,9 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
     private readonly ISecurityContext _securityContext;
     private static readonly byte[] LegacyFileHeader = "TVLT"u8.ToArray();
     private static readonly byte[] FileHeader = "TVL2"u8.ToArray();
+    private static readonly byte[] SyncFileHeader = "TVL3"u8.ToArray();
+    private static readonly byte[] SyncAccountsAssociatedData = "TVL3:accounts"u8.ToArray();
+    private static readonly byte[] SyncProfileAssociatedData = "TVL3:profile"u8.ToArray();
     private static readonly byte[] AccountsAssociatedData = "TVL2:accounts"u8.ToArray();
     private static readonly byte[] ProfileAssociatedData = "TVL2:profile"u8.ToArray();
     private const int VaultKeySize = VaultAesGcm.KeySize;
@@ -29,7 +32,7 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
         _securityContext = securityContext ?? throw new ArgumentNullException(nameof(securityContext));
     }
 
-    public byte[] EncryptVault(List<Account> entries)
+    public byte[] EncryptVault(List<Account> entries, VaultSyncHistory? history = null)
     {
         if (!_securityContext.IsUnlocked) throw new InvalidOperationException("Security context locked.");
 
@@ -43,28 +46,31 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
         var dek = _securityContext.GetDekCopy();
         try
         {
+            if (history is not null && !history.IsValidFor(entries))
+                throw new InvalidDataException("Invalid vault sync history.");
+
             var revisionId = Guid.NewGuid();
             accountsData = JsonSerializer.SerializeToUtf8Bytes(new VaultAccountsPayload(
                 revisionId,
                 entries.Select(VaultAccountPayload.FromAccount).ToArray()), VaultJsonContext.Default.VaultAccountsPayload);
             profileData = JsonSerializer.SerializeToUtf8Bytes(
-                VaultProfilePayload.FromAccounts(revisionId, entries), VaultJsonContext.Default.VaultProfilePayload);
+                VaultProfilePayload.FromAccounts(revisionId, entries, history), VaultJsonContext.Default.VaultProfilePayload);
             encryptedAccounts = VaultAesGcm.Encrypt(
                 dek,
                 accountsNonce,
-                AccountsAssociatedData,
+                history is null ? AccountsAssociatedData : SyncAccountsAssociatedData,
                 accountsData);
             encryptedProfile = VaultAesGcm.Encrypt(
                 dek,
                 profileNonce,
-                ProfileAssociatedData,
+                history is null ? ProfileAssociatedData : SyncProfileAssociatedData,
                 profileData);
 
             var prefixLength = FileHeader.Length + sizeof(int)
                 + accountsNonce.Length + profileNonce.Length;
             byte[] result = new byte[
                 prefixLength + encryptedAccounts.Length + encryptedProfile.Length];
-            Buffer.BlockCopy(FileHeader, 0, result, 0, FileHeader.Length);
+            (history is null ? FileHeader : SyncFileHeader).CopyTo(result, 0);
             BinaryPrimitives.WriteInt32LittleEndian(
                 result.AsSpan(FileHeader.Length, sizeof(int)),
                 encryptedAccounts.Length);
@@ -76,7 +82,6 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
             Buffer.BlockCopy(encryptedAccounts, 0, result, offset, encryptedAccounts.Length);
             offset += encryptedAccounts.Length;
             Buffer.BlockCopy(encryptedProfile, 0, result, offset, encryptedProfile.Length);
-
             return result;
         }
         finally
@@ -91,7 +96,9 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
         }
     }
 
-    public List<Account> DecryptVault(byte[] encryptedBlob)
+    public List<Account> DecryptVault(byte[] encryptedBlob) => ReadVault(encryptedBlob).Accounts;
+
+    public (List<Account> Accounts, VaultSyncHistory? History) ReadVault(byte[] encryptedBlob)
     {
         if (!_securityContext.IsUnlocked) throw new InvalidOperationException("Security context locked.");
         var dek = _securityContext.GetDekCopy();
@@ -112,7 +119,7 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
         try
         {
             return Result.Ok<IReadOnlyList<Account>>(
-                DecryptVaultWithKey(encryptedVault, vaultKey));
+                DecryptVaultWithKey(encryptedVault, vaultKey).Accounts);
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException)
         {
@@ -124,7 +131,7 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
         }
     }
 
-    private static List<Account> DecryptVaultWithKey(
+    private static (List<Account> Accounts, VaultSyncHistory? History) DecryptVaultWithKey(
         ReadOnlySpan<byte> encryptedBlob,
         ReadOnlySpan<byte> vaultKey)
     {
@@ -136,12 +143,13 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
             throw new CryptographicException("Invalid vault key.");
 
         if (encryptedBlob[..LegacyFileHeader.Length].SequenceEqual(LegacyFileHeader))
-            return DecryptLegacyVault(encryptedBlob, vaultKey);
+            return (DecryptLegacyVault(encryptedBlob, vaultKey), null);
 
-        if (!encryptedBlob[..FileHeader.Length].SequenceEqual(FileHeader))
+        var synchronized = encryptedBlob[..FileHeader.Length].SequenceEqual(SyncFileHeader);
+        if (!synchronized && !encryptedBlob[..FileHeader.Length].SequenceEqual(FileHeader))
             throw new CryptographicException("Invalid file header.");
 
-        return DecryptCurrentVault(encryptedBlob, vaultKey);
+        return DecryptCurrentVault(encryptedBlob, vaultKey, synchronized);
     }
 
     private static List<Account> DecryptLegacyVault(
@@ -168,9 +176,10 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
         }
     }
 
-    private static List<Account> DecryptCurrentVault(
+    private static (List<Account> Accounts, VaultSyncHistory? History) DecryptCurrentVault(
         ReadOnlySpan<byte> encryptedBlob,
-        ReadOnlySpan<byte> vaultKey)
+        ReadOnlySpan<byte> vaultKey,
+        bool synchronized)
     {
         var prefixLength = FileHeader.Length + sizeof(int) + (VaultAesGcm.NonceSize * 2);
         if (encryptedBlob.Length < prefixLength + (VaultAesGcm.TagSize * 2))
@@ -199,12 +208,12 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
             accountsData = VaultAesGcm.Decrypt(
                 vaultKey,
                 accountsNonce,
-                AccountsAssociatedData,
+                synchronized ? SyncAccountsAssociatedData : AccountsAssociatedData,
                 accountsCiphertext);
             profileData = VaultAesGcm.Decrypt(
                 vaultKey,
                 profileNonce,
-                ProfileAssociatedData,
+                synchronized ? SyncProfileAssociatedData : ProfileAssociatedData,
                 profileCiphertext);
 
             var accounts = JsonSerializer.Deserialize(accountsData, VaultJsonContext.Default.VaultAccountsPayload)
@@ -213,7 +222,14 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
                 ?? throw new JsonException("Vault profile payload is null.");
             if (accounts.RevisionId == Guid.Empty || accounts.RevisionId != profile.RevisionId)
                 throw new CryptographicException("Vault profile revision does not match accounts.");
-            return profile.Hydrate(accounts.Accounts);
+            if (accounts.Accounts is null || accounts.Accounts.Any(account => account is null)
+                || synchronized != (profile.History is not null))
+                throw new JsonException("Invalid vault payload.");
+
+            var entries = profile.Hydrate(accounts.Accounts);
+            if (profile.History is not null && !profile.History.IsValidFor(entries))
+                throw new JsonException("Invalid vault sync history.");
+            return (entries, profile.History);
         }
         finally
         {
@@ -232,6 +248,7 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
         var minimumSize = LegacyFileHeader.Length + VaultAesGcm.NonceSize + VaultAesGcm.TagSize;
         if (encryptedVault.Length < minimumSize
             || (!encryptedVault[..FileHeader.Length].SequenceEqual(FileHeader)
+                && !encryptedVault[..FileHeader.Length].SequenceEqual(SyncFileHeader)
                 && !encryptedVault[..LegacyFileHeader.Length].SequenceEqual(LegacyFileHeader)))
         {
             return VaultKeyVerificationStatus.InvalidVaultFormat;
@@ -367,11 +384,13 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
     private sealed record VaultProfilePayload(
         int Version,
         Guid RevisionId,
-        IReadOnlyList<VaultGroupMembership> Groups)
+        IReadOnlyList<VaultGroupMembership> Groups,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        VaultSyncHistory? History)
     {
         public static VaultProfilePayload FromAccounts(
             Guid revisionId,
-            IReadOnlyCollection<Account> accounts)
+            IReadOnlyCollection<Account> accounts, VaultSyncHistory? history)
         {
             var memberships = accounts
                 .SelectMany(account => account.Groups.Select(group => (account.ID, Group: group)))
@@ -386,7 +405,7 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
                         group.Select(value => value.ID).Distinct().ToArray());
                 })
                 .ToArray();
-            return new VaultProfilePayload(ProfileVersion, revisionId, memberships);
+            return new VaultProfilePayload(ProfileVersion, revisionId, memberships, history);
         }
 
         public List<Account> Hydrate(IReadOnlyCollection<VaultAccountPayload> accounts)
@@ -399,6 +418,8 @@ public sealed partial class VaultService : IVaultService, IVaultKeyVerifier, IVa
             var knownGroupIds = new HashSet<Guid>();
             foreach (var stored in Groups)
             {
+                if (stored is null || stored.AccountIds is null)
+                    throw new JsonException("Invalid vault group membership.");
                 var group = new AccountGroup(stored.Id, stored.Name, stored.Color);
                 if (!knownGroupIds.Add(group.Id)
                     || !TOTP.Core.Validation.AccountGroupPolicy.TryNormalizeStored(group, out var normalized)

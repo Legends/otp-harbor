@@ -208,7 +208,7 @@ public sealed partial class MainWindowSmokeTests
                 window.UpdateLayout();
                 var items = tabs.GetVisualDescendants().OfType<TabItem>().ToArray();
                 LocalizedButtonAssertions.Check(window, language);
-                Assert.Equal(7, items.Length);
+                Assert.Equal(8, items.Length);
                 Assert.All(items, item => Assert.True(item.Bounds.Height >= 44));
                 Assert.All(items.Zip(items.Skip(1)), pair => Assert.True(pair.First.Bounds.Bottom <= pair.Second.Bounds.Top));
                 var rail = Named<Border>(tabs, "SettingsNavigationRail");

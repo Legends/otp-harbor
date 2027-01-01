@@ -1,0 +1,20 @@
+[
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000022",
+    "issuer": "Sync 22 Android only",
+    "account_name": "android-only@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBSGI",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000024",
+    "issuer": "Sync Shared Label",
+    "account_name": "same-display@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBSGQ",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  }
+]

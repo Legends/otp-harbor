@@ -17,6 +17,8 @@ using Moq;
 using TOTP.Avalonia.Mobile.Platform;
 using TOTP.Avalonia.Mobile.Presentation;
 using TOTP.Avalonia.Shared.Controls;
+using TOTP.Core.Models;
+using TOTP.Core.Services.Interfaces;
 
 namespace TOTP.Tests.Avalonia.Headless;
 
@@ -33,7 +35,21 @@ public sealed partial class NativeStartupSplashTests
     [InlineData(360, "fr", true)]
     public async Task MobileSettings_KeepLocalizedHeadingsAndButtonWordsIntact(int width, string culture, bool dark = false)
     {
-        var context = CreateContext(culture: culture);
+        var device = new Mock<TOTP.Core.Services.Interfaces.IDeviceSync>();
+        device.Setup(service => service.GetStatusAsync()).ReturnsAsync(TOTP.Core.Services.Interfaces.SyncStatus.Paired);
+        var sync = new TOTP.Avalonia.Shared.Sync.SyncPanelViewModel(device.Object,
+            new TOTP.Avalonia.Mobile.Localization.MobileStringCatalog(System.Globalization.CultureInfo.GetCultureInfo(culture)).Get,
+            Mock.Of<TOTP.Core.Services.Interfaces.IQrCodeService>());
+        var account = new Account(Guid.NewGuid(), "Example", "AAAA", "test@example.invalid");
+        device.Setup(service => service.RunAsync(null, null, sync, It.IsAny<CancellationToken>()))
+            .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken token) =>
+            {
+                await interaction.RequestPasswordAsync(false, token);
+                await interaction.ReviewAsync(new([new(SyncSide.Android, SyncChangeKind.Added, "Example", false)],
+                    [new(new(account.ID), account, null)]), token);
+                return SyncStatus.Complete;
+            });
+        var context = CreateContext(culture: culture, sync: sync);
         var model = context.Model;
         await model.InitializeAsync();
         await model.ShowSettingsAsync();
@@ -56,7 +72,7 @@ public sealed partial class NativeStartupSplashTests
             foreach (var command in new[]
             {
                 model.ShowAppearanceSettingsCommand, model.ShowBrandIconSettingsCommand,
-                model.ShowSecuritySettingsCommand, model.ShowBackupSettingsCommand,
+                model.ShowSecuritySettingsCommand, model.ShowBackupSettingsCommand, model.ShowSyncSettingsCommand,
                 model.ShowMiscSettingsCommand, model.ShowFaqSettingsCommand, model.ShowInfoSettingsCommand
             })
             {
@@ -65,6 +81,30 @@ public sealed partial class NativeStartupSplashTests
                 Assert.True(model.IsSettingsCategoryDetailVisible);
                 Check();
                 if (model.IsBackupSettingsVisible) Capture("backup");
+                if (model.IsSyncSettingsVisible)
+                {
+                    Assert.True(sync.CanStart);
+                    Assert.Equal(model.SyncTitle, view.FindControl<TextBlock>("SettingsCategoryHeading")!.Text);
+                    Capture("sync");
+                    sync.Start();
+                    Check();
+                    Assert.True(sync.NeedsPassword);
+                    Capture("sync-password");
+                    sync.Password = "synthetic password";
+                    sync.ConfirmPassword();
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.Empty(sync.Password);
+                    Assert.True(sync.HasReview);
+                    Assert.False(sync.CanApply);
+                    Check();
+                    Capture("sync-review");
+                    sync.Conflicts[0].UseDesktop = true;
+                    Assert.True(sync.CanApply);
+                    sync.Stop();
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.Empty(sync.Conflicts);
+                    Assert.Empty(sync.Changes);
+                }
                 if (model.IsSecuritySettingsVisible)
                 {
                     var fields = Assert.Single(view.GetVisualDescendants().OfType<VerticalReveal>(),

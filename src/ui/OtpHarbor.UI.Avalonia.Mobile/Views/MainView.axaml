@@ -1247,6 +1247,18 @@
                             <Button
                                 Classes="wide secondary settings-category"
                                 Click="ScrollMainViewToTop"
+                                Command="{Binding ShowSyncSettingsCommand}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <controls:SymbolIcon VerticalAlignment="Center" IconSize="24" Kind="Network" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding SyncTitle}" TextWrapping="Wrap" />
+                                        <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding SyncDescription}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button
+                                Classes="wide secondary settings-category"
+                                Click="ScrollMainViewToTop"
                                 Command="{Binding ShowMiscSettingsCommand}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <controls:SymbolIcon Grid.Column="0" VerticalAlignment="Center" IconSize="24" Kind="Diagnostics" />
@@ -1281,6 +1293,13 @@
                                 </Grid>
                             </Button>
                         </StackPanel>
+                        <controls:DeferredContent x:Name="DeferredSyncSettings" IsRequested="{Binding IsSyncSettingsVisible}" IsVisible="{Binding IsSyncSettingsVisible}">
+                            <DataTemplate x:DataType="vm:MobileShellViewModel">
+                                <Border Classes="card" Padding="16">
+                                    <controls:SyncPanel DataContext="{Binding Sync}" />
+                                </Border>
+                            </DataTemplate>
+                        </controls:DeferredContent>
                         <controls:DeferredContent x:Name="DeferredInfoSettings" IsRequested="{Binding IsInfoSettingsVisible}" IsVisible="{Binding IsInfoSettingsVisible}">
                             <DataTemplate x:DataType="vm:MobileShellViewModel">
                                 <Border Classes="card"  Padding="16" IsVisible="{Binding IsInfoSettingsVisible}">

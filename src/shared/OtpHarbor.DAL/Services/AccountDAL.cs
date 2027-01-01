@@ -18,16 +18,18 @@ public sealed class AccountDAL : IAccountDAL
     private readonly ILogger<AccountDAL> _logger;
     private readonly IPlatformFileSecurity _fileSecurity;
     private readonly SemaphoreSlim _semaphore = new(1, 1);
+    private readonly ISyncIdentity? _identity;
 
     public AccountDAL(
         ILogger<AccountDAL> logger,
         IVaultService vaultService,
         string storageFilePath,
         IPlatformFileSecurity fileSecurity,
-        string? authorizationEnvelopePath = null)
+        string? authorizationEnvelopePath = null, ISyncIdentity? identity = null)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _vaultService = vaultService ?? throw new ArgumentNullException(nameof(vaultService));
+        _identity = identity;
         _fileSecurity = fileSecurity ?? throw new ArgumentNullException(nameof(fileSecurity));
 
         if (string.IsNullOrWhiteSpace(storageFilePath))
@@ -40,20 +42,23 @@ public sealed class AccountDAL : IAccountDAL
 
     public async Task<Result<List<Account>>> GetAllAsync()
     {
+        var result = await ReadAccountsWithLockAsync(includeRevision: false).ConfigureAwait(false);
+        return result.Map(snapshot => snapshot.Accounts);
+    }
+
+    public async Task<Result<AccountVaultSnapshot>> ReadSnapshotAsync()
+    {
+        var result = await ReadAccountsWithLockAsync(includeRevision: true).ConfigureAwait(false);
+        return result.Map(snapshot => new AccountVaultSnapshot(snapshot.Accounts.AsReadOnly(), snapshot.Revision, snapshot.History,
+            snapshot.RequiresReview));
+    }
+
+    private async Task<Result<(List<Account> Accounts, string? Revision, VaultSyncHistory? History, bool RequiresReview)>> ReadAccountsWithLockAsync(bool includeRevision)
+    {
         await _semaphore.WaitAsync().ConfigureAwait(false);
-        byte[]? blob = null;
         try
         {
-            if (!File.Exists(_secretsPath))
-            {
-                return Result.Ok<List<Account>>(new());
-            }
-
-            SecureStorageDirectory();
-            _fileSecurity.RestrictFileToCurrentUser(_secretsPath);
-            blob = await File.ReadAllBytesAsync(_secretsPath).ConfigureAwait(false);
-            var accounts = await DecryptAndMigrateLegacyVaultAsync(blob).ConfigureAwait(false);
-            return Result.Ok(accounts);
+            return Result.Ok(await ReadAccountsAsync(includeRevision).ConfigureAwait(false));
         }
         catch (Exception ex)
         {
@@ -62,7 +67,6 @@ public sealed class AccountDAL : IAccountDAL
         }
         finally
         {
-            if (blob is not null) CryptographicOperations.ZeroMemory(blob);
             _semaphore.Release();
         }
     }
@@ -74,15 +78,20 @@ public sealed class AccountDAL : IAccountDAL
         try
         {
             targetPath = Path.GetFullPath(targetPath);
-            var data = await GetAllInternalAsync();
-            blob = _vaultService.EncryptVault(data);
+            var (accounts, _, history, _) = await ReadAccountsAsync(includeRevision: false);
+            var activeVault = string.Equals(targetPath, _secretsPath, StringComparison.OrdinalIgnoreCase);
+            var updated = activeVault && history is not null ? history with { Generation = Guid.NewGuid() } : null;
+            blob = _vaultService.EncryptVault(accounts, updated);
             var targetDirectory = Path.GetDirectoryName(targetPath);
             if (string.IsNullOrWhiteSpace(targetDirectory) || !Directory.Exists(targetDirectory))
             {
                 throw new DirectoryNotFoundException("The export directory was not found.");
             }
 
-            await CommitEncryptedBlobAsync(targetPath, blob);
+            if (activeVault)
+                await CommitVaultAsync(blob, history, updated, false, CancellationToken.None);
+            else
+                await CommitEncryptedBlobAsync(targetPath, blob);
 
             return Result.Ok();
         }
@@ -98,19 +107,17 @@ public sealed class AccountDAL : IAccountDAL
         }
     }
 
-    private async Task<List<Account>> GetAllInternalAsync()
+    private async Task<(List<Account> Accounts, string? Revision, VaultSyncHistory? History, bool RequiresReview)> ReadAccountsAsync(bool includeRevision)
     {
         if (!File.Exists(_secretsPath))
-        {
-            return [];
-        }
+            return ([], null, null, false);
 
         SecureStorageDirectory();
         _fileSecurity.RestrictFileToCurrentUser(_secretsPath);
         byte[] blob = await File.ReadAllBytesAsync(_secretsPath).ConfigureAwait(false);
         try
         {
-            return await DecryptAndMigrateLegacyVaultAsync(blob).ConfigureAwait(false);
+            return await DecryptAndMigrateLegacyVaultAsync(blob, includeRevision).ConfigureAwait(false);
         }
         finally
         {
@@ -118,11 +125,13 @@ public sealed class AccountDAL : IAccountDAL
         }
     }
 
-    private async Task<List<Account>> DecryptAndMigrateLegacyVaultAsync(byte[] blob)
+    private async Task<(List<Account> Accounts, string? Revision, VaultSyncHistory? History, bool RequiresReview)> DecryptAndMigrateLegacyVaultAsync(
+        byte[] blob, bool includeRevision)
     {
-        var accounts = await Task.Run(() => _vaultService.DecryptVault(blob)).ConfigureAwait(false);
+        var (accounts, history) = await Task.Run(() => _vaultService.ReadVault(blob)).ConfigureAwait(false);
         if (!HasVaultHeader(blob, "TVLT"u8))
-            return accounts;
+            return (accounts, includeRevision ? ComputeRevision(blob) : null, history,
+                includeRevision && !await CheckWitnessAsync(history).ConfigureAwait(false));
 
         byte[]? migrated = null;
         try
@@ -132,7 +141,7 @@ public sealed class AccountDAL : IAccountDAL
             if (!HasVaultHeader(migrated, "TVL2"u8))
                 throw new InvalidDataException("The legacy vault migration did not produce a current-format vault.");
             await CommitEncryptedBlobAsync(_secretsPath, migrated).ConfigureAwait(false);
-            return accounts;
+            return (accounts, includeRevision ? ComputeRevision(migrated) : null, null, false);
         }
         finally
         {
@@ -140,33 +149,164 @@ public sealed class AccountDAL : IAccountDAL
         }
     }
 
+    private async Task<bool> CheckWitnessAsync(VaultSyncHistory? history)
+    {
+        if (history is null or { Revoked: true } || _identity is null) return true;
+        try
+        {
+            var witness = await _identity.ReadWitnessAsync(history.PairId).ConfigureAwait(false);
+            if (witness is null || (witness.Current != history.Generation && witness.Pending != history.Generation))
+                return false;
+            if (witness.Pending is not null)
+                await _identity.WriteWitnessAsync(history.PairId, new(history.Generation, null)).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning("Sync witness check failed. failure_type={FailureType}", ex.GetType().Name);
+            return false;
+        }
+    }
+
+    private async Task CommitVaultAsync(byte[] blob, VaultSyncHistory? before, VaultSyncHistory? after,
+        bool requireWitness, CancellationToken token)
+    {
+        var track = _identity is not null && after is { Revoked: false };
+        if (track && !await CheckWitnessAsync(before).ConfigureAwait(false))
+        {
+            if (requireWitness) throw new InvalidDataException("Review the sync generation before writing.");
+            track = false;
+        }
+
+        if (track)
+        {
+            try
+            {
+                await _identity!.WriteWitnessAsync(after!.PairId, new(before?.Generation ?? Guid.Empty, after.Generation))
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex) when (!requireWitness)
+            {
+                // Local edits remain available. A missing or divergent witness suspends sync.
+                _logger.LogWarning("Sync witness update failed. failure_type={FailureType}", ex.GetType().Name);
+                track = false;
+            }
+        }
+
+        await CommitEncryptedBlobAsync(_secretsPath, blob, token).ConfigureAwait(false);
+        if (!track) return;
+        try
+        {
+            await _identity!.WriteWitnessAsync(after!.PairId, new(after.Generation, null)).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            // The pending generation still identifies the committed file. Reconcile on the next read.
+            _logger.LogWarning("Sync witness finalization failed. failure_type={FailureType}", ex.GetType().Name);
+        }
+    }
+
     private static bool HasVaultHeader(ReadOnlySpan<byte> blob, ReadOnlySpan<byte> header) =>
         blob.Length >= header.Length && blob[..header.Length].SequenceEqual(header);
+
+    private static string ComputeRevision(ReadOnlySpan<byte> encryptedVault)
+    {
+        Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
+        SHA256.HashData(encryptedVault, digest);
+        return Convert.ToHexString(digest);
+    }
+
+    private async Task<bool> MatchesCurrentRevisionAsync(string? expected)
+    {
+        if (!File.Exists(_secretsPath)) return expected is null;
+        if (expected is null) return false;
+
+        var digest = await ComputeFileHashAsync(_secretsPath).ConfigureAwait(false);
+        try
+        {
+            return string.Equals(expected, Convert.ToHexString(digest), StringComparison.Ordinal);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(digest);
+        }
+    }
 
     public async Task<Result> AddNewAsync(Account newItem) =>
         await ExecuteWriteAsync(list => list.Add(newItem), AppErrorCode.OtpCreateFailed, "Failed to create OTP entry.");
 
     public async Task<Result> CommitImportAsync(IReadOnlyCollection<Account> accounts)
     {
+        var result = await ReplaceAccountsAsync(accounts, expected: null).ConfigureAwait(false);
+        return result.ToResult();
+    }
+
+    public Task<Result<bool>> ReplaceIfUnchangedAsync(AccountVaultSnapshot expected, IReadOnlyCollection<Account> accounts)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        return ReplaceAccountsAsync(accounts, expected);
+    }
+
+    public Task<Result<bool>> CommitSyncAsync(
+        AccountVaultSnapshot expected, IReadOnlyCollection<Account> accounts, VaultSyncHistory history,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        ArgumentNullException.ThrowIfNull(history);
+        return ReplaceAccountsAsync(accounts, expected, history, cancellationToken);
+    }
+
+    private async Task<Result<bool>> ReplaceAccountsAsync(
+        IReadOnlyCollection<Account> accounts, AccountVaultSnapshot? expected, VaultSyncHistory? sync = null,
+        CancellationToken cancellationToken = default)
+    {
         ArgumentNullException.ThrowIfNull(accounts);
         await _semaphore.WaitAsync().ConfigureAwait(false);
         byte[]? blob = null;
         try
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (expected is not null && !await MatchesCurrentRevisionAsync(expected.Revision).ConfigureAwait(false))
+                return Result.Ok(false);
+
             var snapshot = accounts.ToList();
-            blob = await Task.Run(() => _vaultService.EncryptVault(snapshot)).ConfigureAwait(false);
+            var (current, _, history, _) = await ReadAccountsAsync(includeRevision: false).ConfigureAwait(false);
+            var syncCommit = sync is not null;
+            if (sync is not null)
+            {
+                if (!sync.CanReplace(history, current, snapshot))
+                    return Result.Fail(new AppError(AppErrorCode.OtpUpdateFailed, "Invalid sync transaction."));
+                if (history is null && File.Exists(_secretsPath))
+                {
+                    await BackupCurrentVaultAsync().ConfigureAwait(false);
+                    if (!await MatchesCurrentRevisionAsync(expected!.Revision).ConfigureAwait(false))
+                        return Result.Ok(false);
+                }
+            }
+            else
+            {
+                sync = history?.ApplyLocalChanges(current, snapshot);
+            }
+
+            if (sync is not null) sync = sync with { Generation = Guid.NewGuid() };
+            blob = await Task.Run(() => _vaultService.EncryptVault(snapshot, sync)).ConfigureAwait(false);
 
             SecureStorageDirectory();
-            await CommitEncryptedBlobAsync(_secretsPath, blob).ConfigureAwait(false);
-            return Result.Ok();
+            await CommitVaultAsync(blob, history, sync, syncCommit && sync is { Revoked: false },
+                cancellationToken).ConfigureAwait(false);
+            return Result.Ok(true);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Atomic account import commit failed.");
+            _logger.LogError(ex, "Atomic account replacement failed.");
             return Result.Fail(AccountDalErrorMapper.MapWriteError(
                 ex,
-                AppErrorCode.OtpCreateFailed,
-                "Failed to commit imported OTP entries."));
+                expected is null ? AppErrorCode.OtpCreateFailed : AppErrorCode.OtpUpdateFailed,
+                expected is null ? "Failed to commit imported OTP entries." : "Failed to replace vault accounts."));
         }
         finally
         {
@@ -253,13 +393,15 @@ public sealed class AccountDAL : IAccountDAL
         byte[]? blob = null;
         try
         {
-            var list = await GetAllInternalAsync().ConfigureAwait(false);
+            var (list, _, history, _) = await ReadAccountsAsync(includeRevision: false).ConfigureAwait(false);
+            var before = history is null ? null : list.ToArray();
             action(list);
-            blob = await Task.Run(() => _vaultService.EncryptVault(list))
+            var updated = history is null ? null : history.ApplyLocalChanges(before!, list) with { Generation = Guid.NewGuid() };
+            blob = await Task.Run(() => _vaultService.EncryptVault(list, updated))
                 .ConfigureAwait(false);
 
             SecureStorageDirectory();
-            await CommitEncryptedBlobAsync(_secretsPath, blob).ConfigureAwait(false);
+            await CommitVaultAsync(blob, history, updated, false, CancellationToken.None).ConfigureAwait(false);
 
             return Result.Ok();
         }
@@ -282,39 +424,7 @@ public sealed class AccountDAL : IAccountDAL
         await _semaphore.WaitAsync();
         try
         {
-            if (!File.Exists(_secretsPath))
-            {
-                return Result.Ok();
-            }
-
-            var dir = Path.GetDirectoryName(_secretsPath)
-                ?? throw new DirectoryNotFoundException("The OTP backup directory is unavailable.");
-            var fileName = Path.GetFileName(_secretsPath);
-            var latestBackupPath = Path.Combine(dir, $"{fileName}.bak1");
-
-            SecureStorageDirectory();
-            _fileSecurity.RestrictFileToCurrentUser(_secretsPath);
-
-            if (File.Exists(latestBackupPath))
-            {
-                _fileSecurity.RestrictFileToCurrentUser(latestBackupPath);
-                if (await AreFilesIdenticalAsync(_secretsPath, latestBackupPath))
-                {
-                    _logger.LogInformation("Backup skipped: No changes detected in storage file.");
-                    return Result.Ok();
-                }
-            }
-
-            for (var generation = 5; generation >= 2; generation--)
-            {
-                var sourcePath = Path.Combine(dir, $"{fileName}.bak{generation - 1}");
-                if (!File.Exists(sourcePath)) continue;
-
-                var destinationPath = Path.Combine(dir, $"{fileName}.bak{generation}");
-                await CopyEncryptedFileAsync(sourcePath, destinationPath);
-            }
-
-            await CopyEncryptedFileAsync(_secretsPath, latestBackupPath);
+            await BackupCurrentVaultAsync().ConfigureAwait(false);
             return Result.Ok();
         }
         catch (Exception ex)
@@ -329,6 +439,45 @@ public sealed class AccountDAL : IAccountDAL
         {
             _semaphore.Release();
         }
+    }
+
+    private async Task BackupCurrentVaultAsync()
+    {
+        if (!File.Exists(_secretsPath))
+        {
+            return;
+        }
+
+        var dir = Path.GetDirectoryName(_secretsPath)
+            ?? throw new DirectoryNotFoundException("The OTP backup directory is unavailable.");
+        var fileName = Path.GetFileName(_secretsPath);
+        var latestBackupPath = Path.Combine(dir, $"{fileName}.bak1");
+
+        SecureStorageDirectory();
+        _fileSecurity.RestrictFileToCurrentUser(_secretsPath);
+
+        if (File.Exists(latestBackupPath))
+        {
+            _fileSecurity.RestrictFileToCurrentUser(latestBackupPath);
+            if (await AreFilesIdenticalAsync(_secretsPath, latestBackupPath))
+            {
+                _logger.LogInformation("Backup skipped: No changes detected in storage file.");
+                return;
+            }
+        }
+
+        for (var generation = 5; generation >= 2; generation--)
+        {
+            var sourcePath = Path.Combine(dir, $"{fileName}.bak{generation - 1}");
+            if (!File.Exists(sourcePath)) continue;
+
+            var destinationPath = Path.Combine(dir, $"{fileName}.bak{generation}");
+            await CopyEncryptedFileAsync(sourcePath, destinationPath);
+        }
+
+        await CopyEncryptedFileAsync(_secretsPath, latestBackupPath);
+        if (!await AreFilesIdenticalAsync(_secretsPath, latestBackupPath))
+            throw new InvalidDataException("Encrypted recovery copy verification failed.");
     }
 
     private static async Task<bool> AreFilesIdenticalAsync(string path1, string path2)
@@ -381,12 +530,14 @@ public sealed class AccountDAL : IAccountDAL
     private static string CreateStagingPath(string destinationPath) =>
         $"{destinationPath}.{Guid.NewGuid():N}.tmp";
 
-    private async Task CommitEncryptedBlobAsync(string destinationPath, byte[] encryptedBlob)
+    private async Task CommitEncryptedBlobAsync(
+        string destinationPath, byte[] encryptedBlob, CancellationToken cancellationToken = default)
     {
         var tempPath = CreateStagingPath(destinationPath);
         var rollbackPath = $"{destinationPath}.{Guid.NewGuid():N}.rollback";
         var hadExistingFile = false;
         var commitCompleted = false;
+        var retainRollback = false;
         byte[]? previousHash = null;
         try
         {
@@ -413,17 +564,18 @@ public sealed class AccountDAL : IAccountDAL
             if (hadExistingFile)
             {
                 previousHash = await ComputeFileHashAsync(destinationPath);
+                cancellationToken.ThrowIfCancellationRequested();
                 File.Replace(tempPath, destinationPath, rollbackPath, ignoreMetadataErrors: false);
             }
             else
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 File.Move(tempPath, destinationPath);
             }
 
             commitCompleted = true;
             _fileSecurity.RestrictFileToCurrentUser(destinationPath);
             await VerifyFileBytesAsync(destinationPath, encryptedBlob);
-            TryDeleteTemporaryFile(rollbackPath);
         }
         catch (Exception ex)
         {
@@ -435,6 +587,7 @@ public sealed class AccountDAL : IAccountDAL
                 }
                 catch (Exception rollbackException)
                 {
+                    retainRollback = true;
                     _logger.LogCritical(rollbackException, "Failed to roll back an encrypted-vault commit.");
                     throw new AggregateException(ex, rollbackException);
                 }
@@ -445,7 +598,7 @@ public sealed class AccountDAL : IAccountDAL
         finally
         {
             TryDeleteTemporaryFile(tempPath);
-            TryDeleteTemporaryFile(rollbackPath);
+            if (!retainRollback) TryDeleteTemporaryFile(rollbackPath);
             if (previousHash is not null) CryptographicOperations.ZeroMemory(previousHash);
         }
     }

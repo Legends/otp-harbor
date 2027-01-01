@@ -96,14 +96,14 @@ public sealed class IncomingSecretValidationTests
         Assert.True(result.IsSuccess);
 
         var manager = new Mock<IAccountManager>();
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         manager.Setup(value => value.AddNewAsync(It.IsAny<Account>())).ReturnsAsync(Result.Ok());
         var uri = "otpauth://totp/Example?secret=" + Uri.EscapeDataString(secret);
         Assert.True((await new QrAccountImportService(manager.Object).ImportAsync(uri,
             (_, _) => Task.FromResult(QrAccountConflictDecision.Cancel), TestContext.Current.CancellationToken)).IsSuccess);
 
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
+        manager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
         var restored = await new AccountImportService(manager.Object).RestoreBackupAsync(
             [new Account(Guid.NewGuid(), "Example", secret)], ImportConflictStrategy.ReplaceExisting,
             (_, _) => Task.FromResult(true), TestContext.Current.CancellationToken);
@@ -152,11 +152,11 @@ public sealed class IncomingSecretValidationTests
         Assert.True(decoded.IsSuccess);
 
         var manager = new Mock<IAccountManager>();
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         Account? committed = null;
-        manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(accounts => committed = Assert.Single(accounts)).ReturnsAsync(Result.Ok());
+        manager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, accounts) => committed = Assert.Single(accounts)).ReturnsAsync(Result.Ok());
         var result = await new AccountImportService(manager.Object).RestoreBackupAsync(decoded.Value,
             ImportConflictStrategy.ReplaceExisting, (_, _) => Task.FromResult(true), TestContext.Current.CancellationToken);
         Assert.Equal(AccountImportStatus.Completed, result.Value.Status);

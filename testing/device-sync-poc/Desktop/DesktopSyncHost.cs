@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Runtime.Versioning;
 using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -29,23 +30,37 @@ public sealed class DesktopSyncHost : IAsyncDisposable
 
     public PairingOffer Offer { get; }
     public Task Completion { get; }
+    public bool Reconnecting => _session.Reconnecting;
     public PairingStatus Status => _session.GetStatus();
     public bool Approve() => _session.Approve();
 
-    public static async Task<DesktopSyncHost> StartAsync(IPAddress listenAddress, IPAddress advertisedAddress,
-        TimeProvider? clock = null, CancellationToken cancellationToken = default)
+    public static Task<DesktopSyncHost> StartAsync(IPAddress listenAddress, IPAddress advertisedAddress,
+        TimeProvider? clock = null, CancellationToken cancellationToken = default) =>
+        StartCoreAsync(listenAddress, advertisedAddress, clock ?? TimeProvider.System, null, null, cancellationToken);
+
+    [SupportedOSPlatform("windows")]
+    internal static async Task<DesktopSyncHost> StartWindowsAsync(IPAddress listenAddress, IPAddress advertisedAddress,
+        WindowsPairingStore store, CancellationToken cancellationToken = default)
+    {
+        using var key = store.OpenIdentity();
+        return await StartCoreAsync(listenAddress, advertisedAddress, TimeProvider.System, store, key, cancellationToken);
+    }
+
+    private static async Task<DesktopSyncHost> StartCoreAsync(IPAddress listenAddress, IPAddress advertisedAddress,
+        TimeProvider timeProvider, WindowsPairingStore? store, ECDsa? identity, CancellationToken cancellationToken)
     {
         if (!PairingOffer.IsLocalAddress(listenAddress) ||
             (!listenAddress.Equals(advertisedAddress) &&
              !(listenAddress.Equals(IPAddress.Loopback) && advertisedAddress.Equals(IPAddress.Parse("10.0.2.2")))))
             throw new ArgumentException("Select a loopback or private IPv4 address on this machine.");
 
-        var timeProvider = clock ?? TimeProvider.System;
-        var certificate = CreateCertificate(advertisedAddress);
-        var session = new PairingSession(timeProvider);
+        var certificate = CreateCertificate(advertisedAddress, identity);
         WebApplication? app = null;
         try
         {
+            var pin = PairingOffer.PinCertificate(certificate);
+            var session = new PairingSession(timeProvider, store?.ReadVerifier(pin),
+                store is null ? null : verifier => store.SaveVerifier(pin, verifier));
             var builder = WebApplication.CreateSlimBuilder(Array.Empty<string>());
             builder.Configuration.Sources.Clear();
             builder.Logging.ClearProviders();
@@ -73,9 +88,20 @@ public sealed class DesktopSyncHost : IAsyncDisposable
 
                 await next(context);
             });
-            app.MapPost("/pair", (HttpContext context) => session.Pair(GetBearer(context)) is { } receipt
-                ? Results.Json(receipt, SyncJson.Default.PairingReceipt)
-                : Results.Unauthorized());
+            app.MapPost("/pair", async (HttpContext context) =>
+            {
+                string? credential = null;
+                if (session.CanRemember)
+                {
+                    if (context.Request.ContentLength != 64) return Results.BadRequest();
+                    using var reader = new StreamReader(context.Request.Body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+                    credential = await reader.ReadToEndAsync(context.RequestAborted);
+                }
+
+                return session.Pair(GetBearer(context), credential) is { } receipt
+                    ? Results.Json(receipt, SyncJson.Default.PairingReceipt)
+                    : Results.Unauthorized();
+            });
             app.MapPost("/exchange", async (HttpContext context) =>
             {
                 var token = GetBearer(context);
@@ -96,8 +122,9 @@ public sealed class DesktopSyncHost : IAsyncDisposable
             {
                 ProtocolVersion = PairingOffer.Version,
                 Endpoint = new UriBuilder(Uri.UriSchemeHttps, advertisedAddress.ToString(), boundAddress.Port).Uri.AbsoluteUri,
-                CertificatePin = PairingOffer.PinCertificate(certificate),
-                PairingToken = session.PairingToken
+                CertificatePin = pin,
+                PairingToken = session.PairingToken,
+                CanRemember = session.CanRemember
             };
             return new DesktopSyncHost(app, certificate, session, offer, timeProvider);
         }
@@ -117,10 +144,10 @@ public sealed class DesktopSyncHost : IAsyncDisposable
             ? value[prefix.Length..] : null;
     }
 
-    private static X509Certificate2 CreateCertificate(IPAddress advertisedAddress)
+    private static X509Certificate2 CreateCertificate(IPAddress advertisedAddress, ECDsa? identity)
     {
-        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var request = new CertificateRequest("CN=OTP Harbor Sync POC", key, HashAlgorithmName.SHA256);
+        using var temporaryKey = identity is null ? ECDsa.Create(ECCurve.NamedCurves.nistP256) : null;
+        var request = new CertificateRequest("CN=OTP Harbor Sync POC", identity ?? temporaryKey!, HashAlgorithmName.SHA256);
         var names = new SubjectAlternativeNameBuilder();
         names.AddIpAddress(advertisedAddress);
         request.CertificateExtensions.Add(names.Build());
@@ -129,7 +156,7 @@ public sealed class DesktopSyncHost : IAsyncDisposable
         request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new("1.3.6.1.5.5.7.3.1") }, false));
         var now = DateTimeOffset.UtcNow;
         var certificate = request.CreateSelfSigned(now.AddMinutes(-1), now.AddHours(1));
-        if (!OperatingSystem.IsWindows()) return certificate;
+        if (identity is not null || !OperatingSystem.IsWindows()) return certificate;
 
         // Schannel needs a user key container for an ad hoc TLS server certificate.
         // The imported certificate owns the temporary key and deletes it when disposed.

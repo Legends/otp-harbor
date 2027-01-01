@@ -212,14 +212,21 @@ public sealed class AccountImportService(IAccountManager accountManager,
                 return Result.Ok(new AccountImportOutcome(AccountImportStatus.InvalidTargets));
             _logger.LogTrace("Account import validation completed. Valid account count: {AccountCount}.", validated.Count);
 
-            var currentResult = await accountManager.GetAllOtpEntriesSortedAsync();
+            var currentResult = await accountManager.ReadImportSnapshotAsync();
             if (currentResult.IsFailed)
                 return Result.Ok(new AccountImportOutcome(AccountImportStatus.ExistingAccountsUnavailable));
+
+            if (currentResult.Value.History is { } history)
+            {
+                var deleted = history.Records.Where(record => record.Deleted).Select(record => record.Id).ToHashSet();
+                if (validated.Any(account => deleted.Contains(account.ID)))
+                    return Result.Ok(new AccountImportOutcome(AccountImportStatus.InvalidTargets));
+            }
 
             var externalReview = requestedStrategy is null && !profileAuthoritative;
             var matches = await Task.Run(() =>
             {
-                var candidates = currentResult.Value.ToList();
+                var candidates = currentResult.Value.Accounts.ToList();
                 var values = new List<(int ImportIndex, Account Incoming, Account? Existing)>();
                 for (var index = 0; index < validated.Count; index++)
                 {
@@ -255,7 +262,7 @@ public sealed class AccountImportService(IAccountManager accountManager,
                 }
             }
             if (inputDuplicateCount > 0 && !externalReview)
-                newCount = (await Task.Run(() => BuildImportPlan(validated, currentResult.Value,
+                newCount = (await Task.Run(() => BuildImportPlan(validated, currentResult.Value.Accounts,
                     requestedStrategy ?? ImportConflictStrategy.SkipExisting, null, profileAuthoritative, cancellationToken),
                     cancellationToken)).Added;
             var conflicts = unchanged + changedConflicts.Count;
@@ -357,7 +364,7 @@ public sealed class AccountImportService(IAccountManager accountManager,
 
     private async Task<Result<AccountImportOutcome>> ApplyAsync(
         IReadOnlyList<Account> imported,
-        IReadOnlyList<Account> existing,
+        AccountVaultSnapshot reviewed,
         ImportConflictStrategy strategy,
         IReadOnlyDictionary<int, AccountImportConflictAction>? perAccountResolution,
         bool profileAuthoritative,
@@ -367,7 +374,7 @@ public sealed class AccountImportService(IAccountManager accountManager,
         var plan = await Task.Run(
             () => BuildImportPlan(
                 imported,
-                existing,
+                reviewed.Accounts,
                 strategy,
                 perAccountResolution,
                 profileAuthoritative,
@@ -385,7 +392,7 @@ public sealed class AccountImportService(IAccountManager accountManager,
         };
         if (plan.Added == 0 && plan.Replaced == 0) return Result.Ok(outcome);
 
-        var committed = await accountManager.CommitImportAsync(plan.Accounts).ConfigureAwait(false);
+        var committed = await accountManager.CommitReviewedImportAsync(reviewed, plan.Accounts).ConfigureAwait(false);
         return committed.IsSuccess
             ? Result.Ok(outcome)
             : Result.Fail<AccountImportOutcome>(committed.Errors);

@@ -57,10 +57,10 @@ public sealed class OperationalLoggingTests
             {
                 using var factory = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Trace).AddSerilog(sink));
                 var accounts = new Mock<IAccountManager>();
-                accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-                    .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+                accounts.Setup(value => value.ReadImportSnapshotAsync())
+                    .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
                 accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-                accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
+                accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>())).ReturnsAsync(Result.Ok());
                 var service = new QrAccountImportService(accounts.Object, factory.CreateLogger<QrAccountImportService>());
                 var result = await service.ImportWithConflictResolutionAsync(
                     GoogleAuthenticatorMigrationTestData.TenAccountPayload,
@@ -92,8 +92,8 @@ public sealed class OperationalLoggingTests
         using var sink = new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(output).CreateLogger();
         using var factory = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Trace).AddSerilog(sink));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Fail<IReadOnlyList<Account>>("private@example.test JBSWY3DPEHPK3PXP"));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Fail<AccountVaultSnapshot>("private@example.test JBSWY3DPEHPK3PXP"));
         var service = new AccountImportService(accounts.Object, factory.CreateLogger<AccountImportService>());
         var result = await service.ImportAsync(
             [new Account(Guid.NewGuid(), "Sensitive issuer", "JBSWY3DPEHPK3PXP", "private@example.test")],
