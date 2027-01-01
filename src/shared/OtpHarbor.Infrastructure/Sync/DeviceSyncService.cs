@@ -20,6 +20,7 @@ public sealed class DeviceSyncService(
     bool isDesktop, IAccountDAL vault, IAuthorizationService authorization, ISyncIdentity identity,
     ISyncDiscovery discovery, IAutomaticBackupCoordinator backup, SyncRecovery recovery, ILogger<DeviceSyncService> logger) : IDeviceSync
 {
+    private static readonly TimeSpan DesktopHandshakeTimeout = TimeSpan.FromSeconds(5);
     private readonly SemaphoreSlim _session = new(1, 1);
     public bool IsDesktop => isDesktop;
     public string? RecoveryFile => recovery.RecoveryFile;
@@ -249,12 +250,8 @@ public sealed class DeviceSyncService(
                 if (!passive)
                     interaction.ShowStatus(SyncStatus.Waiting, invitation is null ? string.Join(Environment.NewLine, endpoints) :
                         JsonSerializer.Serialize(invitation, SyncJson.Default.SyncOffer));
-                trace.MoveTo(DeviceSyncStage.WaitingForPeer);
                 await using var advertisement = enrolling ? null : await AdvertiseAsync(addresses, listeners.Port, localPin, !passive, ct);
-                using var accepted = await listeners.AcceptAsync(ct);
-                listeners.Dispose();
-                if (passive) lifetime.CancelAfter(TimeSpan.FromMinutes(5));
-                return await ExchangeAsync(accepted, certificate, pin, invitation, snapshot, interaction, ct, trace, passive);
+                return await AcceptAndExchangeAsync(listeners, certificate, pin, invitation, snapshot, interaction, lifetime, trace, passive);
             }
 
             IEnumerable<string> targets;
@@ -334,6 +331,43 @@ public sealed class DeviceSyncService(
         }
     }
 
+    internal async Task<SyncStatus> AcceptAndExchangeAsync(SyncListeners listeners, X509Certificate2 certificate,
+        string? pin, SyncOffer? offer, AccountVaultSnapshot snapshot, ISyncInteraction interaction,
+        CancellationTokenSource lifetime, DeviceSyncTrace trace, bool passive)
+    {
+        var token = lifetime.Token;
+        while (true)
+        {
+            trace.MoveTo(DeviceSyncStage.WaitingForPeer);
+            using var socket = await listeners.AcceptAsync(token);
+            using var stream = CreateTlsStream(socket, pin);
+            string? peerPin;
+            using (var attempt = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                attempt.CancelAfter(DesktopHandshakeTimeout);
+                trace.MoveTo(DeviceSyncStage.Handshake);
+                try
+                {
+                    peerPin = await AuthenticatePeerAsync(stream, certificate, pin, attempt.Token);
+                }
+                catch (Exception ex) when (!token.IsCancellationRequested &&
+                    (ex is AuthenticationException or IOException or SocketException ||
+                     ex is OperationCanceledException && attempt.IsCancellationRequested))
+                {
+                    logger.LogInformation("Device sync is waiting again after a failed TLS handshake. failure_type={FailureType}",
+                        ex.GetType().Name);
+                    continue;
+                }
+            }
+            token.ThrowIfCancellationRequested();
+            if (peerPin is null) continue;
+
+            listeners.Dispose();
+            if (passive) lifetime.CancelAfter(TimeSpan.FromMinutes(5));
+            return await ExchangeAuthenticatedAsync(stream, peerPin, offer, snapshot, interaction, token, trace, passive);
+        }
+    }
+
     internal async Task<SyncStatus> ExchangeAsync(TcpClient socket, X509Certificate2 certificate,
         string? pin, SyncOffer? offer, AccountVaultSnapshot snapshot, ISyncInteraction interaction, CancellationToken token,
         DeviceSyncTrace? trace = null, bool passive = false)
@@ -341,8 +375,19 @@ public sealed class DeviceSyncService(
         trace ??= new DeviceSyncTrace(logger, IsDesktop);
         trace.SetOperation(offer is not null, passive);
         trace.MoveTo(DeviceSyncStage.Handshake);
-        using var stream = new SslStream(socket.GetStream(), false, (_, remote, _, _) =>
+        using var stream = CreateTlsStream(socket, pin);
+        var peerPin = await AuthenticatePeerAsync(stream, certificate, pin, token);
+        return peerPin is null ? SyncStatus.Unauthorized :
+            await ExchangeAuthenticatedAsync(stream, peerPin, offer, snapshot, interaction, token, trace, passive);
+    }
+
+    private static SslStream CreateTlsStream(TcpClient socket, string? pin) =>
+        new(socket.GetStream(), false, (_, remote, _, _) =>
             remote is not null && (pin is null || SyncCertificate.Pin(remote) == pin));
+
+    private async Task<string?> AuthenticatePeerAsync(SslStream stream, X509Certificate2 certificate,
+        string? pin, CancellationToken token)
+    {
         if (IsDesktop)
         {
             await stream.AuthenticateAsServerAsync(new SslServerAuthenticationOptions
@@ -365,11 +410,9 @@ public sealed class DeviceSyncService(
             }, token);
         }
 
-        if (!stream.IsMutuallyAuthenticated || stream.RemoteCertificate is null)
-            return SyncStatus.Unauthorized;
+        if (!stream.IsMutuallyAuthenticated || stream.RemoteCertificate is null) return null;
         var peerPin = SyncCertificate.Pin(stream.RemoteCertificate);
-        if (pin is not null && peerPin != pin) return SyncStatus.Unauthorized;
-        return await ExchangeAuthenticatedAsync(stream, peerPin, offer, snapshot, interaction, token, trace, passive);
+        return pin is null || peerPin == pin ? peerPin : null;
     }
 
     private async Task<SyncStatus> ExchangeAuthenticatedAsync(Stream stream, string peerPin, SyncOffer? offer,

@@ -133,6 +133,46 @@ public sealed class DeviceSyncTests
     }
 
     [Fact]
+    public async Task DesktopPairing_StillAcceptsPeerAfterAnInterruptedHandshake()
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        using var listeners = new SyncListeners();
+        listeners.Start([IPAddress.Loopback], desktop.Log, timeout.Token);
+        var endpoint = new IPEndPoint(IPAddress.Loopback, listeners.Port);
+        var offer = new SyncOffer(SyncOffer.CurrentVersion, Guid.NewGuid(), endpoint.ToString(),
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        var snapshot = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        var trace = new DeviceSyncTrace(desktop.Log, true);
+        trace.SetOperation(pairing: true, passive: false);
+        var receiving = desktop.Service.AcceptAndExchangeAsync(listeners, desktop.Certificate, null, offer,
+            snapshot, desktop, timeout, trace, passive: false);
+
+        using (var interrupted = new TcpClient())
+        {
+            await interrupted.ConnectAsync(endpoint, timeout.Token);
+            using var interruptedStream = interrupted.GetStream();
+            interrupted.Client.Shutdown(SocketShutdown.Send);
+            Assert.Equal(0, await interruptedStream.ReadAsync(new byte[1], timeout.Token));
+        }
+        Assert.False(receiving.IsCompleted);
+        Assert.Null(desktop.Code);
+
+        using var connected = new TcpClient();
+        await connected.ConnectAsync(endpoint, timeout.Token);
+        var phoneSnapshot = (await phone.Vault.ReadSnapshotAsync()).Value;
+        var connecting = phone.Service.ExchangeAsync(connected, phone.Certificate, offer.Pin, offer,
+            phoneSnapshot, phone, timeout.Token);
+
+        Assert.Equal([SyncStatus.Paired, SyncStatus.Paired], await Task.WhenAll(receiving, connecting));
+        Assert.NotNull(desktop.Code);
+        Assert.Equal(desktop.Code, phone.Code);
+        Assert.Equal(SyncCertificate.Pin(phone.Certificate), (await desktop.Vault.ReadSnapshotAsync()).Value.History!.PeerPin);
+    }
+
+    [Fact]
     public async Task PairingDiagnostics_ReportTransportFailureWithoutInvitationOrExceptionDetails()
     {
         const string endpoint = "192.168.10.4:54321";
