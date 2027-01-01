@@ -96,6 +96,16 @@
             </StackPanel>
         </Border>
 
+        <Border x:Name="SyncStatusCard" Classes="sync-card sync-tint" Margin="0,0,6,12"
+                IsVisible="{Binding ShowStatusCard}">
+            <StackPanel Spacing="6">
+                <TextBlock x:Name="SyncStageTitle" Classes="sync-heading" Text="{Binding StageTitle}"
+                           IsVisible="{Binding HasProgress}" automation:AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Text="{Binding Feedback}" IsVisible="{Binding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           automation:AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+        </Border>
+
         <ScrollViewer Grid.Row="1" x:Name="SyncBodyScroll" HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12" Margin="0,0,6,12">
@@ -157,15 +167,6 @@
                                          automation:AutomationProperties.Name="{Binding AddressText}" />
                             </StackPanel>
                         </Expander>
-                    </StackPanel>
-                </Border>
-
-                <Border Classes="sync-card sync-tint" IsVisible="{Binding ShowStatusCard}">
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Name="SyncStageTitle" Classes="sync-heading" Text="{Binding StageTitle}"
-                                   IsVisible="{Binding HasProgress}" automation:AutomationProperties.LiveSetting="Polite" />
-                        <TextBlock Text="{Binding Feedback}" IsVisible="{Binding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   automation:AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
                 </Border>
 

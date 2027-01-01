@@ -1599,9 +1599,11 @@ public sealed class MobileAccountInteractionTests
         var compactQuery = document
             .Descendants(avalonia + "ContainerQuery")
             .Single(element => element.Attribute("Query")?.Value == "max-width:380");
-        Assert.Contains(
-            compactQuery.Descendants(avalonia + "Style"),
-            style => style.Attribute("Selector")?.Value == "Grid#MobileMainContent");
+        var compactContentStyle = Assert.Single(compactQuery.Elements(avalonia + "Style"), style =>
+            style.Attribute("Selector")?.Value.Split(',', StringSplitOptions.TrimEntries)
+                .Contains("Grid#MobileMainContent", StringComparer.Ordinal) == true);
+        Assert.Contains(compactContentStyle.Elements(avalonia + "Setter"),
+            setter => setter.Attribute("Property")?.Value == "Margin" && setter.Attribute("Value")?.Value == "12");
         var compactActionStyle = compactQuery
             .Descendants(avalonia + "Style")
             .Single(style => style.Attribute("Selector")?.Value == "Button.account-toolbar-action");

@@ -271,6 +271,9 @@ public sealed partial class MainWindowSmokeTests
             sync.Conflicts[1].UseAndroid = true;
             Assert.True(sync.CanApply);
             Assert.True(apply.IsEnabled);
+            scroll.ScrollToEnd();
+            window.UpdateLayout();
+            Assert.True(scroll.Offset.Y > 0);
             sync.Apply();
             var choices = await reviewed.Task.WaitAsync(token);
             await completed.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
@@ -281,6 +284,11 @@ public sealed partial class MainWindowSmokeTests
             Assert.True(sync.HasProgress);
             Capture("completed");
             Assert.Equal(sync.StageTitle, panel.FindControl<TextBlock>("SyncStageTitle")!.Text);
+            var statusCard = panel.FindControl<Border>("SyncStatusCard")!;
+            Assert.True(statusCard.IsEffectivelyVisible);
+            var statusBottom = statusCard.TranslatePoint(default, window)!.Value.Y + statusCard.Bounds.Height;
+            Assert.InRange(statusBottom, 1, scroll.TranslatePoint(default, window)!.Value.Y);
+            Assert.Equal(0, scroll.Offset.Y);
             sync.Stop();
             Assert.False(sync.HasProgress);
             Assert.Null(sync.Endpoint);

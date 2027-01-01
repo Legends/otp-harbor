@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
@@ -43,6 +44,92 @@ public sealed class DeviceSyncTests
         ]);
 
         Assert.Equal(["192.168.1.5", "10.30.0.2", "172.20.0.1", "10.0.0.2"], addresses);
+    }
+
+    [Fact]
+    public void PairingOffer_AcceptsOneToFourDistinctPrivateEndpoints()
+    {
+        string[] endpoints = ["192.168.1.5:1234", "10.0.0.2:1234", "172.20.0.1:1234", "192.168.1.6:1234"];
+        var single = new SyncOffer(SyncOffer.CurrentVersion, Guid.NewGuid(), endpoints[0],
+            new string('A', 64), new string('B', 64));
+        var multiple = single with { Version = SyncOffer.MultipleEndpointsVersion, AlternateEndpoints = endpoints[1..] };
+
+        Assert.Equal(endpoints[..1], Parse(single)!.Endpoints());
+        Assert.Equal(endpoints, Parse(multiple)!.Endpoints());
+        Assert.Null(Parse(single with { AlternateEndpoints = endpoints[1..] }));
+        Assert.Null(Parse(multiple with { AlternateEndpoints = [] }));
+        Assert.Null(Parse(multiple with { AlternateEndpoints = [.. endpoints[1..], "10.0.0.3:1234"] }));
+        Assert.Null(Parse(multiple with { AlternateEndpoints = [endpoints[0]] }));
+        Assert.Null(Parse(multiple with { AlternateEndpoints = ["203.0.113.1:1234"] }));
+
+        static SyncOffer? Parse(SyncOffer offer) => SyncOffer.Parse(JsonSerializer.Serialize(offer, SyncJson.Default.SyncOffer));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AndroidConnect_FallsBackToSecondEndpointWithSamePeerIdentity(bool discover)
+    {
+        var identity = new Mock<IAndroidSyncIdentity>();
+        var discovery = new Mock<ISyncDiscovery>();
+        using var desktop = new Device(true);
+        using var phone = new Device(false, identity.Object, discovery.Object);
+        var first = IPEndPoint.Parse("192.168.1.5:1234");
+        var second = IPEndPoint.Parse("10.0.0.2:1234");
+        var offer = new SyncOffer(SyncOffer.MultipleEndpointsVersion, Guid.NewGuid(), first.ToString(),
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64), [second.ToString()]);
+        if (discover)
+            Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        discovery.Setup(value => value.FindAsync(offer.Pin, false, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([first.ToString(), second.ToString()]);
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        using var client = new TcpClient();
+        var attempts = new MockSequence();
+        identity.InSequence(attempts)
+            .Setup(value => value.ConnectAsync(offer.PairId, !discover, first, offer.Pin, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new IOException("Synthetic unavailable adapter"));
+        identity.InSequence(attempts)
+            .Setup(value => value.ConnectAsync(offer.PairId, !discover, second, offer.Pin, It.IsAny<CancellationToken>()))
+            .Returns(async (Guid _, bool _, IPEndPoint _, string pin, CancellationToken token) =>
+            {
+                await client.ConnectAsync((IPEndPoint)listener.LocalEndpoint, token);
+                var stream = new SslStream(client.GetStream(), false, (_, remote, _, _) =>
+                    remote is not null && SyncCertificate.Pin(remote) == pin);
+                try
+                {
+                    await stream.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
+                    {
+                        TargetHost = "OTP-Harbor",
+                        ClientCertificates = [phone.Certificate],
+                        LocalCertificateSelectionCallback = (_, _, _, _, _) => phone.Certificate
+                    }, token);
+                    return stream;
+                }
+                catch
+                {
+                    await stream.DisposeAsync();
+                    throw;
+                }
+            });
+
+        var payload = discover ? null : JsonSerializer.Serialize(offer, SyncJson.Default.SyncOffer);
+        var accept = listener.AcceptTcpClientAsync(timeout.Token).AsTask();
+        var android = phone.Service.RunAsync(null, payload, phone, timeout.Token);
+        Assert.Same(accept, await Task.WhenAny(accept, android));
+        using var server = await accept;
+        var snapshot = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        var windows = desktop.Service.ExchangeAsync(server, desktop.Certificate, snapshot.History?.PeerPin,
+            discover ? null : offer, snapshot, desktop, timeout.Token);
+        var expected = discover ? SyncStatus.NoChanges : SyncStatus.Paired;
+
+        Assert.Equal([expected, expected], await Task.WhenAll(android, windows));
+        identity.Verify(value => value.ConnectAsync(offer.PairId, !discover, first, offer.Pin, It.IsAny<CancellationToken>()), Times.Once);
+        identity.Verify(value => value.ConnectAsync(offer.PairId, !discover, second, offer.Pin, It.IsAny<CancellationToken>()), Times.Once);
+        discovery.Verify(value => value.FindAsync(offer.Pin, false, It.IsAny<CancellationToken>()), discover ? Times.Once() : Times.Never());
     }
 
     [Fact]
