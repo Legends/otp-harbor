@@ -240,6 +240,85 @@ public sealed class DeviceSyncTests
     }
 
     [Fact]
+    public async Task MixedOfflineChanges_RequireMatchingChoicesAndConvergeOnRetry()
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        var baseline = Enumerable.Range(1, 42)
+            .Select(index => new Account(Guid.NewGuid(), $"Example {index:D2}", "AAAA", $"demo{index:D2}@example.invalid"))
+            .ToArray();
+        baseline[2] = new Account(baseline[2].ID, "Mail", "AAAA", periodSeconds: 60, algorithm: "SHA256", digits: 8);
+        baseline[9] = baseline[9].WithFavorite(true);
+        baseline[11] = new Account(baseline[11].ID, "東京", "AAAA", "名@example.invalid");
+        Assert.True((await desktop.Vault.CommitImportAsync(baseline)).IsSuccess);
+        var offer = new SyncOffer(1, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        Assert.Equal((SyncStatus.NoChanges, SyncStatus.Complete), await ExchangeAsync(desktop, phone, desktopPassive: true));
+        Assert.Equal(42, phone.LastPreview!.Changes.Count);
+        Assert.Empty(phone.LastPreview.Conflicts);
+
+        var left = baseline.ToArray();
+        var right = baseline.ToArray();
+        left[1] = new Account(baseline[1].ID, "Desktop edit", "AAAA");
+        right[2] = new Account(baseline[2].ID, "Mail", "AAAA", periodSeconds: 30, algorithm: "SHA256", digits: 8);
+        left[3] = right[3] = new Account(baseline[3].ID, "Matching edit", "AAAA");
+        left[4] = new Account(baseline[4].ID, "Desktop title", "AAAA");
+        right[4] = new Account(baseline[4].ID, "Android title", "AAAA");
+        right[5] = new Account(baseline[5].ID, "Android edit", "AAAA");
+        left[6] = new Account(baseline[6].ID, "Desktop edit", "AAAA");
+        left[9] = baseline[9].WithFavorite(false);
+        right[9] = baseline[9].WithGroup(new AccountGroup(Guid.NewGuid(), "Work", "#4C956C"));
+        var recreated = new Account(Guid.NewGuid(), baseline[10].Issuer, "BBBB", baseline[10].AccountName);
+        var addedDesktop = new Account(Guid.NewGuid(), "Duplicate", "AAAA", "test@example.invalid");
+        var addedAndroid = new Account(Guid.NewGuid(), "Duplicate", "BBBB", "test@example.invalid");
+        Assert.True((await desktop.Vault.CommitImportAsync(
+            [.. left.Except([baseline[5], baseline[7], baseline[8], baseline[10]]), addedDesktop])).IsSuccess);
+        Assert.True((await phone.Vault.CommitImportAsync(
+            [.. right.Except([baseline[6], baseline[7]]), addedAndroid])).IsSuccess);
+        var beforeDesktop = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        var beforePhone = (await phone.Vault.ReadSnapshotAsync()).Value;
+        var choices = new Dictionary<SyncKey, SyncSide>
+        {
+            [new(baseline[4].ID)] = SyncSide.Android,
+            [new(baseline[5].ID)] = SyncSide.Desktop,
+            [new(baseline[6].ID)] = SyncSide.Android,
+            [new(baseline[9].ID)] = SyncSide.Android
+        };
+        desktop.Choices = choices;
+        phone.RefuseReview = true;
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled), await ExchangeAsync(desktop, phone));
+        Assert.Equal(choices.Keys.OrderBy(key => key.Id), phone.LastPreview!.Conflicts.Select(conflict => conflict.Key));
+        phone.RefuseReview = false;
+        Assert.Equal((SyncStatus.ChoicesDisagree, SyncStatus.ChoicesDisagree), await ExchangeAsync(desktop, phone));
+        Assert.Equal(beforeDesktop.Revision, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
+        Assert.Equal(beforePhone.Revision, (await phone.Vault.ReadSnapshotAsync()).Value.Revision);
+
+        phone.Choices = choices;
+        Assert.Equal((SyncStatus.Complete, SyncStatus.Complete), await ExchangeAsync(desktop, phone, phonePassive: true));
+        Assert.True((await phone.Vault.AddNewAsync(recreated)).IsSuccess);
+        Assert.Equal((SyncStatus.Complete, SyncStatus.NoChanges), await ExchangeAsync(desktop, phone, desktopPassive: true));
+        var expected = baseline.ToDictionary(account => account.ID);
+        foreach (var account in new[] { left[1], right[2], right[3], right[4], right[9], addedDesktop, addedAndroid, recreated })
+            expected[account.ID] = account;
+        var deleted = new[] { 5, 6, 7, 8, 10 }.Select(index => baseline[index].ID).ToHashSet();
+        foreach (var id in deleted) expected.Remove(id);
+        var a = (await desktop.Vault.ReadSnapshotAsync()).Value;
+        var b = (await phone.Vault.ReadSnapshotAsync()).Value;
+        foreach (var snapshot in new[] { a, b })
+        {
+            Assert.Equal(expected.Keys.Order(), snapshot.Accounts.Select(account => account.ID).Order());
+            Assert.All(snapshot.Accounts, account => Assert.True(VaultSyncHistory.SameContent(expected[account.ID], account)));
+            Assert.True(deleted.SetEquals(snapshot.History!.Records.Where(record => record.Deleted).Select(record => record.Id)));
+        }
+        Assert.Equal(a.History!.Records.OrderBy(record => record.Id), b.History!.Records.OrderBy(record => record.Id));
+        Assert.Equal(a.History.GroupRecords.OrderBy(record => record.Id), b.History.GroupRecords.OrderBy(record => record.Id));
+        Assert.Equal((SyncStatus.NoChanges, SyncStatus.NoChanges), await ExchangeAsync(desktop, phone, phonePassive: true));
+        Assert.Equal(a.Revision, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
+        Assert.Equal(b.Revision, (await phone.Vault.ReadSnapshotAsync()).Value.Revision);
+    }
+
+    [Fact]
     public async Task Preview_RefusalAndConcurrentEditsPreventWritesOnBothSides()
     {
         using var desktop = new Device(true);
@@ -436,6 +515,7 @@ public sealed class DeviceSyncTests
         public Func<Task>? OnReview { get; set; }
         public string? Code { get; private set; }
         public SyncSide Choice { get; set; }
+        public IReadOnlyDictionary<SyncKey, SyncSide>? Choices { get; set; }
 
         public RecordingSyncLogger Log { get; } = new();
 
@@ -487,7 +567,8 @@ public sealed class DeviceSyncTests
         {
             LastPreview = preview;
             if (OnReview is not null) await OnReview();
-            return RefuseReview ? null : preview.Conflicts.ToDictionary(conflict => conflict.Key, _ => Choice);
+            return RefuseReview ? null : preview.Conflicts.ToDictionary(conflict => conflict.Key,
+                conflict => Choices?[conflict.Key] ?? Choice);
         }
 
         public void Dispose()
