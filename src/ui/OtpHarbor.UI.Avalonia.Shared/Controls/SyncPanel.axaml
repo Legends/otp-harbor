@@ -18,11 +18,6 @@
             <TextBlock Text="{Binding Description}" FontWeight="SemiBold" />
             <TextBlock Text="{Binding Instructions}" Foreground="{DynamicResource BrushTextSecondary}" />
         </StackPanel>
-        <StackPanel Spacing="8" IsVisible="{Binding ShowAddress}">
-            <TextBlock Text="{Binding AddressText}" />
-            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Addresses}" SelectedItem="{Binding Address, Mode=TwoWay}"
-                      automation:AutomationProperties.Name="{Binding AddressText}" />
-        </StackPanel>
         <StackPanel Spacing="8" IsVisible="{Binding ShowManual}">
             <TextBlock Text="{Binding AddressText}" />
             <TextBox Text="{Binding Address, Mode=TwoWay}" MaxLength="21"
@@ -32,6 +27,14 @@
                    automation:AutomationProperties.LiveSetting="Polite" />
         <Button Classes="wide primary" IsVisible="{Binding IsIdle}" IsEnabled="{Binding CanStart}"
                 Command="{Binding Start}"><TextBlock Text="{Binding StartText}" /></Button>
+        <Expander x:Name="SyncAddressOptions" Classes="settings-disclosure" Header="{Binding AddressOptionsText}"
+                  IsVisible="{Binding ShowAddressOptions}">
+            <StackPanel Spacing="8">
+                <TextBlock Text="{Binding AddressText}" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Addresses}" SelectedItem="{Binding Address, Mode=TwoWay}"
+                          automation:AutomationProperties.Name="{Binding AddressText}" />
+            </StackPanel>
+        </Expander>
         <Button Classes="wide secondary" IsVisible="{Binding CanForget}" Command="{Binding AskForget}">
             <TextBlock Text="{Binding ForgetText}" />
         </Button>

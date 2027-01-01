@@ -41,12 +41,15 @@ public sealed partial class NativeStartupSplashTests
             new TOTP.Avalonia.Mobile.Localization.MobileStringCatalog(System.Globalization.CultureInfo.GetCultureInfo(culture)).Get,
             Mock.Of<TOTP.Core.Services.Interfaces.IQrCodeService>());
         var account = new Account(Guid.NewGuid(), "Example", "AAAA", "test@example.invalid");
+        var reviewPresented = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         device.Setup(service => service.RunAsync(null, null, sync, It.IsAny<CancellationToken>()))
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken token) =>
             {
                 await interaction.RequestPasswordAsync(false, token);
-                await interaction.ReviewAsync(new([new(SyncSide.Android, SyncChangeKind.Added, "Example", false)],
+                var review = interaction.ReviewAsync(new([new(SyncSide.Android, SyncChangeKind.Added, "Example", false)],
                     [new(new(account.ID), account, null)]), token);
+                reviewPresented.SetResult();
+                await review;
                 return SyncStatus.Complete;
             });
         var context = CreateContext(culture: culture, sync: sync);
@@ -92,7 +95,7 @@ public sealed partial class NativeStartupSplashTests
                     Capture("sync-password");
                     sync.Password = "synthetic password";
                     sync.ConfirmPassword();
-                    Dispatcher.UIThread.RunJobs();
+                    await reviewPresented.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
                     Assert.Empty(sync.Password);
                     Assert.True(sync.HasReview);
                     Assert.False(sync.CanApply);

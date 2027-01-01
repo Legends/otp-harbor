@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -53,6 +54,38 @@ public sealed class DeviceSyncService(
         if (snapshot.Value.History is { Revoked: false, ExceedsLimit: true }) return SyncStatus.HistoryFull;
         return snapshot.Value.History is { Revoked: false } ? SyncStatus.Paired : SyncStatus.Unpaired;
     }
+
+    public async Task<IReadOnlyList<string>> GetDesktopAddressesAsync()
+    {
+        if (!IsDesktop) return [];
+        try
+        {
+            return await Task.Run(() => PreferDesktopAddresses(NetworkInterface.GetAllNetworkInterfaces()
+                .Where(adapter => adapter.OperationalStatus == OperationalStatus.Up)
+                .SelectMany(adapter =>
+                {
+                    var properties = adapter.GetIPProperties();
+                    var hasGateway = !OperatingSystem.IsAndroid() && properties.GatewayAddresses.Any(gateway =>
+                        gateway.Address.AddressFamily == AddressFamily.InterNetwork && !gateway.Address.Equals(IPAddress.Any));
+                    return properties.UnicastAddresses.Select(entry => (entry.Address, adapter.NetworkInterfaceType, hasGateway));
+                })));
+        }
+        catch (NetworkInformationException ex)
+        {
+            logger.LogWarning("Device sync address enumeration failed. failure_type={FailureType}", ex.GetType().Name);
+            return [];
+        }
+    }
+
+    internal static IReadOnlyList<string> PreferDesktopAddresses(
+        IEnumerable<(IPAddress Address, NetworkInterfaceType Type, bool HasGateway)> addresses) =>
+        addresses
+            .Where(candidate => SyncDiscovery.IsLocalAddress(candidate.Address))
+            .OrderBy(candidate => candidate.Type is NetworkInterfaceType.Tunnel or NetworkInterfaceType.Ppp)
+            .ThenByDescending(candidate => candidate.HasGateway)
+            .Select(candidate => candidate.Address.ToString())
+            .Distinct()
+            .ToArray();
 
     public async Task<SyncStatus> ForgetAsync(ISyncInteraction interaction, CancellationToken token)
     {

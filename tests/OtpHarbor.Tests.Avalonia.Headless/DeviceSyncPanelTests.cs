@@ -87,12 +87,15 @@ public sealed class DeviceSyncPanelTests
         var service = new Mock<IDeviceSync>();
         service.SetupGet(value => value.IsDesktop).Returns(true);
         service.Setup(value => value.GetStatusAsync()).ReturnsAsync(SyncStatus.Paired);
+        const string preferredAddress = "192.168.1.1";
+        const string alternateAddress = "172.20.0.1";
+        service.Setup(value => value.GetDesktopAddressesAsync()).ReturnsAsync([preferredAddress, alternateAddress]);
         var sync = new SyncPanelViewModel(service.Object, localization.GetString, new QrCodeService());
         var token = TestContext.Current.CancellationToken;
         var account = new Account(Guid.NewGuid(), "Example", "AAAA", "test@example.invalid");
         var second = new Account(Guid.NewGuid(), "Test", "BBBB", "mobile@example.invalid");
         var reviewed = new TaskCompletionSource<IReadOnlyDictionary<SyncKey, SyncSide>?>();
-        service.Setup(value => value.RunAsync(It.IsAny<string>(), null, sync, It.IsAny<CancellationToken>()))
+        service.Setup(value => value.RunAsync(preferredAddress, null, sync, It.IsAny<CancellationToken>()))
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken ct) =>
             {
                 interaction.ShowStatus(SyncStatus.Waiting, "192.168.1.1:1234");
@@ -114,6 +117,18 @@ public sealed class DeviceSyncPanelTests
             panel.DataContext = sync;
             await sync.ActivateAsync();
             Capture("idle");
+            Assert.Equal(preferredAddress, sync.Address);
+            var addressOptions = panel.FindControl<Expander>("SyncAddressOptions")!;
+            Assert.True(addressOptions.IsVisible);
+            Assert.False(addressOptions.IsExpanded);
+            addressOptions.IsExpanded = true;
+            Capture("address-options");
+            var picker = Assert.Single(addressOptions.GetVisualDescendants().OfType<ComboBox>());
+            Assert.Equal(preferredAddress, picker.SelectedItem);
+            picker.SelectedItem = alternateAddress;
+            Assert.Equal(alternateAddress, sync.Address);
+            picker.SelectedItem = preferredAddress;
+            addressOptions.IsExpanded = false;
             var start = panel.GetVisualDescendants().OfType<Button>().Single(button =>
                 button.IsVisible && button.Content is TextBlock text && text.Text == sync.StartText);
             Assert.NotNull(start.Command);

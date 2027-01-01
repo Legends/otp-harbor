@@ -23,6 +23,7 @@ public interface IDeviceSync
     bool IsDesktop { get; }
     string? RecoveryFile { get; }
     Task<SyncStatus> GetStatusAsync();
+    Task<IReadOnlyList<string>> GetDesktopAddressesAsync();
     Task<SyncStatus> RunAsync(string? address, string? offer, ISyncInteraction interaction, CancellationToken token);
     Task<SyncStatus> ForgetAsync(ISyncInteraction interaction, CancellationToken token);
 }

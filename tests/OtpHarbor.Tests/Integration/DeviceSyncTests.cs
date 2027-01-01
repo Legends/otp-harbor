@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
@@ -24,6 +25,22 @@ namespace TOTP.Tests.Integration;
 
 public sealed class DeviceSyncTests
 {
+    [Fact]
+    public void DesktopAddresses_PreferLanGatewayAndKeepPrivateAlternatives()
+    {
+        var addresses = DeviceSyncService.PreferDesktopAddresses(
+        [
+            (IPAddress.Parse("172.20.0.1"), NetworkInterfaceType.Ethernet, false),
+            (IPAddress.Parse("10.0.0.2"), NetworkInterfaceType.Tunnel, true),
+            (IPAddress.Parse("192.168.1.5"), NetworkInterfaceType.Wireless80211, true),
+            (IPAddress.Parse("192.168.1.5"), NetworkInterfaceType.Ethernet, false),
+            (IPAddress.Loopback, NetworkInterfaceType.Loopback, false),
+            (IPAddress.Parse("203.0.113.1"), NetworkInterfaceType.Ethernet, true),
+        ]);
+
+        Assert.Equal(["192.168.1.5", "172.20.0.1", "10.0.0.2"], addresses);
+    }
+
     [Fact]
     public async Task WindowsWitness_PersistsAcrossKeyReopenAndIsRemovedWithIdentity()
     {

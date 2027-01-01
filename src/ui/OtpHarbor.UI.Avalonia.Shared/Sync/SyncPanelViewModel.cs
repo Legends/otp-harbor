@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.Net.NetworkInformation;
 using System.Security.Cryptography;
 using Avalonia.Media.Imaging;
 using TOTP.Avalonia.Shared.Import;
@@ -44,6 +43,7 @@ public sealed class SyncPanelViewModel(
         ? _paired ? K.SyncPocStartSync : K.SyncPocStartPairing
         : _paired ? K.SyncPocSyncNow : K.SyncPocScan);
     public string AddressText => localize(service.IsDesktop ? K.SyncChooseAddress : K.SyncPocManualAddress);
+    public string AddressOptionsText => localize(K.AdvancedOptions);
     public string StopText => localize(K.SyncPocStop);
     public string ForgetText => localize(K.SyncPocForget);
     public string ForgetConfirmText => localize(K.SyncForgetConfirm);
@@ -67,7 +67,7 @@ public sealed class SyncPanelViewModel(
     public string? Feedback => _feedback is null ? null : localize(_feedback);
     public bool IsBusy => _operation is not null;
     public bool IsIdle => _ready && !IsBusy && !_forgetting;
-    public bool ShowAddress => IsIdle && service.IsDesktop;
+    public bool ShowAddressOptions => IsIdle && service.IsDesktop && Addresses.Count > 1;
     public bool ShowManual => IsIdle && !service.IsDesktop && _paired;
     public bool CanForget => !IsBusy && !_forgetting && (IsIdle && _paired || _suspended);
     public bool IsForgetting => _forgetting;
@@ -111,18 +111,7 @@ public sealed class SyncPanelViewModel(
         if (!_ready) _feedback = StatusKey(status);
         if (service.IsDesktop && (_ready || _suspended))
         {
-            try
-            {
-                Addresses = await Task.Run(() => NetworkInterface.GetAllNetworkInterfaces()
-                    .Where(adapter => adapter.OperationalStatus == OperationalStatus.Up)
-                    .SelectMany(adapter => adapter.GetIPProperties().UnicastAddresses)
-                    .Select(entry => entry.Address).Where(SyncDiscovery.IsLocalAddress)
-                    .Select(ip => ip.ToString()).Distinct().ToArray());
-            }
-            catch (NetworkInformationException)
-            {
-                Addresses = [];
-            }
+            Addresses = await service.GetDesktopAddressesAsync();
             Address = Addresses.FirstOrDefault();
             if (Address is null && _ready) _feedback = K.SyncNoNetwork;
         }
