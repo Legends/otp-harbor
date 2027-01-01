@@ -622,10 +622,10 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Start pairing on the desktop, then scan its QR code.</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>Keep both apps open and unlocked on the same local network. Start sync on either device.</value>
+    <value>Keep both apps open and unlocked on the same local network. Start and confirm sync on either device.</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
-    <value>Approve only if both devices show the same code.</value>
+    <value>Approve only if both devices show the same code. Once paired, either device can apply changes while both vaults are unlocked.</value>
   </data>
   <data name="SyncWaiting" xml:space="preserve">
     <value>Waiting for Android. If discovery fails, enter this address on Android.</value>
@@ -643,7 +643,7 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Finishing sync…</value>
   </data>
   <data name="SyncReview" xml:space="preserve">
-    <value>Choose a version for each conflict. Make the same choices on both devices.</value>
+    <value>Choose one version for each conflict. Your choices apply to both vaults.</value>
   </data>
   <data name="SyncDesktop" xml:space="preserve">
     <value>Desktop</value>
@@ -667,7 +667,7 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Both devices are up to date.</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
-    <value>Sync stopped. Check that both devices made the same choices.</value>
+    <value>Sync stopped before either vault changed. Start again when both devices are ready.</value>
   </data>
   <data name="SyncStale" xml:space="preserve">
     <value>The vault changed during review. Start a new sync.</value>
@@ -724,10 +724,10 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Continue</value>
   </data>
   <data name="SyncAuthorize" xml:space="preserve">
-    <value>Enter your master password to authorize this action.</value>
+    <value>Enter your master password to forget this device.</value>
   </data>
   <data name="SyncRecoveryHelp" xml:space="preserve">
-    <value>Enter your master password to verify a recovery copy before pairing.</value>
+    <value>Enter your master password to verify that the recovery copy can be restored on another device.</value>
   </data>
   <data name="SyncRecoveryFailed" xml:space="preserve">
     <value>The recovery copy could not be verified. Check your password and available storage, then try again.</value>
@@ -738,8 +738,14 @@ Keep an additional recovery copy in a separate safe location, and check that you
   <data name="SyncInterrupted" xml:space="preserve">
     <value>One device may have saved changes. Sync again to check both vaults.</value>
   </data>
-  <data name="SyncDisagree" xml:space="preserve">
-    <value>The choices differ. Neither vault changed. Review the conflicts again on both devices.</value>
+  <data name="SyncWaitingForInitiator" xml:space="preserve">
+    <value>Waiting for approval on the device that started sync. You can stop here.</value>
+  </data>
+  <data name="SyncAuthorizationCancelled" xml:space="preserve">
+    <value>Authentication was cancelled. Try again when you’re ready.</value>
+  </data>
+  <data name="SyncAuthorizationFailed" xml:space="preserve">
+    <value>The selected authentication method could not verify you. Check Security settings and try again.</value>
   </data>
   <data name="SyncHistoryFull" xml:space="preserve">
     <value>Sync history is full. Review the pairing before syncing again.</value>
@@ -754,7 +760,7 @@ Keep an additional recovery copy in a separate safe location, and check that you
     <value>Waiting for the other device to approve. Neither vault has changed yet.</value>
   </data>
   <data name="SyncReviewChanges" xml:space="preserve">
-    <value>Review the changes on both devices. Confirm on each device to apply them.</value>
+    <value>Review the changes and confirm once to apply them on both devices.</value>
   </data>
   <data name="SyncConfirmChanges" xml:space="preserve">
     <value>Confirm changes</value>

@@ -622,10 +622,10 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Inicia el emparejamiento en el ordenador y escanea su código QR.</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>Mantén ambas aplicaciones abiertas y desbloqueadas en la misma red local. Inicia la sincronización en cualquiera de los dos dispositivos.</value>
+    <value>Mantén ambas apps abiertas y desbloqueadas en la misma red local. Inicia y confirma la sincronización en cualquiera de los dos dispositivos.</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
-    <value>Confirma solo si ambos dispositivos muestran el mismo código.</value>
+    <value>Confirma solo si ambos dispositivos muestran el mismo código. Una vez emparejados, cualquiera puede aplicar cambios mientras ambos almacenes estén desbloqueados.</value>
   </data>
   <data name="SyncWaiting" xml:space="preserve">
     <value>Esperando a Android. Si la búsqueda falla, introduce esta dirección en Android.</value>
@@ -643,7 +643,7 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Finalizando la sincronización…</value>
   </data>
   <data name="SyncReview" xml:space="preserve">
-    <value>Elige una versión para cada conflicto. Elige las mismas opciones en ambos dispositivos.</value>
+    <value>Elige una versión para cada conflicto. Tus decisiones se aplican a ambos almacenes.</value>
   </data>
   <data name="SyncDesktop" xml:space="preserve">
     <value>Ordenador</value>
@@ -667,7 +667,7 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Ambos dispositivos están actualizados.</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
-    <value>Sincronización detenida. Comprueba las opciones en ambos dispositivos.</value>
+    <value>La sincronización se detuvo antes de guardar cambios. Vuelve a iniciarla cuando ambos dispositivos estén listos.</value>
   </data>
   <data name="SyncStale" xml:space="preserve">
     <value>El almacén cambió durante la revisión. Vuelve a iniciar la sincronización.</value>
@@ -724,10 +724,10 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Continuar</value>
   </data>
   <data name="SyncAuthorize" xml:space="preserve">
-    <value>Introduce tu contraseña maestra para autorizar esta acción.</value>
+    <value>Introduce tu contraseña maestra para olvidar este dispositivo.</value>
   </data>
   <data name="SyncRecoveryHelp" xml:space="preserve">
-    <value>Introduce tu contraseña maestra para verificar una copia de recuperación antes de emparejar.</value>
+    <value>Introduce tu contraseña maestra para comprobar que la copia de recuperación se puede restaurar en otro dispositivo.</value>
   </data>
   <data name="SyncRecoveryFailed" xml:space="preserve">
     <value>No se pudo verificar la copia de recuperación. Comprueba la contraseña y el espacio disponible y vuelve a intentarlo.</value>
@@ -738,8 +738,14 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
   <data name="SyncInterrupted" xml:space="preserve">
     <value>Es posible que un dispositivo haya guardado cambios. Vuelve a sincronizar para comprobar ambos almacenes.</value>
   </data>
-  <data name="SyncDisagree" xml:space="preserve">
-    <value>Las opciones no coinciden. Ningún almacén ha cambiado. Revisa los conflictos en ambos dispositivos.</value>
+  <data name="SyncWaitingForInitiator" xml:space="preserve">
+    <value>Esperando la confirmación en el dispositivo que inició la sincronización. Puedes detenerla aquí.</value>
+  </data>
+  <data name="SyncAuthorizationCancelled" xml:space="preserve">
+    <value>Se canceló la autenticación. Vuelve a intentarlo cuando quieras.</value>
+  </data>
+  <data name="SyncAuthorizationFailed" xml:space="preserve">
+    <value>No se pudo verificar tu identidad con el método elegido. Revisa los ajustes de seguridad y vuelve a intentarlo.</value>
   </data>
   <data name="SyncHistoryFull" xml:space="preserve">
     <value>El historial de sincronización está lleno. Revisa el emparejamiento antes de volver a sincronizar.</value>
@@ -754,7 +760,7 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
     <value>Esperando la aprobación del otro dispositivo. Ambos almacenes siguen sin cambios.</value>
   </data>
   <data name="SyncReviewChanges" xml:space="preserve">
-    <value>Revisa los cambios en ambos dispositivos. Confirma en cada uno para aplicarlos.</value>
+    <value>Revisa los cambios y confirma una sola vez para aplicarlos en ambos dispositivos.</value>
   </data>
   <data name="SyncConfirmChanges" xml:space="preserve">
     <value>Confirmar cambios</value>

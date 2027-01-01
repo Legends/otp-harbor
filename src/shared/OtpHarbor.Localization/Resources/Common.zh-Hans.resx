@@ -667,10 +667,10 @@
     <value>在电脑上开始配对，然后扫描二维码。</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>在同一本地网络上保持两台设备上的应用开启且已解锁。可从任一设备开始同步。</value>
+    <value>让两台设备上的应用保持打开和解锁，并连接到同一局域网。在任一设备上启动并确认同步。</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
-    <value>仅当两台设备显示相同代码时才确认。</value>
+    <value>仅在两台设备显示相同代码时确认。配对后，只要两个保险库均已解锁，任一设备都能应用更改。</value>
   </data>
   <data name="SyncWaiting" xml:space="preserve">
     <value>等待 Android 连接。如果搜索失败，请在 Android 上输入此地址。</value>
@@ -688,7 +688,7 @@
     <value>正在完成同步…</value>
   </data>
   <data name="SyncReview" xml:space="preserve">
-    <value>为每个冲突选择一个版本。请在两台设备上做出相同选择。</value>
+    <value>为每个冲突选择一个版本。您的选择将应用于两个保险库。</value>
   </data>
   <data name="SyncDesktop" xml:space="preserve">
     <value>电脑</value>
@@ -712,7 +712,7 @@
     <value>两台设备均已更新。</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
-    <value>同步已停止。请检查两台设备的选择是否一致。</value>
+    <value>同步已在保存更改前停止。两台设备都就绪后，请重新开始。</value>
   </data>
   <data name="SyncStale" xml:space="preserve">
     <value>审核期间保险库已更改。请重新同步。</value>
@@ -769,10 +769,10 @@
     <value>继续</value>
   </data>
   <data name="SyncAuthorize" xml:space="preserve">
-    <value>输入主密码以授权此操作。</value>
+    <value>输入主密码以忘记此设备。</value>
   </data>
   <data name="SyncRecoveryHelp" xml:space="preserve">
-    <value>输入主密码，在配对前验证恢复副本。</value>
+    <value>输入主密码，验证恢复副本能否在另一台设备上还原。</value>
   </data>
   <data name="SyncRecoveryFailed" xml:space="preserve">
     <value>无法验证恢复副本。请检查密码和可用存储空间后重试。</value>
@@ -783,8 +783,14 @@
   <data name="SyncInterrupted" xml:space="preserve">
     <value>一台设备可能已保存更改。请重新同步以检查两个保险库。</value>
   </data>
-  <data name="SyncDisagree" xml:space="preserve">
-    <value>选择不一致。两个保险库均未更改。请在两台设备上重新检查冲突。</value>
+  <data name="SyncWaitingForInitiator" xml:space="preserve">
+    <value>正在等待发起同步的设备确认。您可以在此停止同步。</value>
+  </data>
+  <data name="SyncAuthorizationCancelled" xml:space="preserve">
+    <value>身份验证已取消。准备好后请重试。</value>
+  </data>
+  <data name="SyncAuthorizationFailed" xml:space="preserve">
+    <value>所选验证方式未能确认您的身份。请检查安全设置后重试。</value>
   </data>
   <data name="SyncHistoryFull" xml:space="preserve">
     <value>同步历史已满。请检查配对后再同步。</value>
@@ -799,7 +805,7 @@
     <value>正在等待另一台设备确认。两个保险库均尚未更改。</value>
   </data>
   <data name="SyncReviewChanges" xml:space="preserve">
-    <value>请在两台设备上检查更改，并分别确认以应用更改。</value>
+    <value>检查更改并确认一次，即可将更改应用到两台设备。</value>
   </data>
   <data name="SyncConfirmChanges" xml:space="preserve">
     <value>确认更改</value>

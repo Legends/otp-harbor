@@ -100,7 +100,7 @@ public sealed class DeviceSyncTests
     }
 
     [Fact]
-    public async Task PairAndReconnect_RequiresBothApprovalsAndMatchingConflictChoices()
+    public async Task PairAndReconnect_RequiresBothCodesAndOneReviewForSimultaneousStarts()
     {
         using var desktop = new Device(true);
         using var phone = new Device(false);
@@ -132,16 +132,19 @@ public sealed class DeviceSyncTests
         Assert.Equal(baseline.Revision, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
         Assert.True((await desktop.Vault.UpdateAsync(new Account(id, "Edited", "AAAA"))).IsSuccess);
         Assert.True((await phone.Vault.DeleteAsync(account)).IsSuccess);
-        desktop.Choice = SyncSide.Desktop;
-        phone.Choice = SyncSide.Android;
-        Assert.Equal((SyncStatus.ChoicesDisagree, SyncStatus.ChoicesDisagree), await ExchangeAsync(desktop, phone));
+        desktop.RefuseReview = true;
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled), await ExchangeAsync(desktop, phone));
         Assert.Contains(phone.Log.Entries, entry => entry.EventId == DeviceSyncLogEvents.Progress &&
             entry.Message.Contains("operation=Sync stage=ReviewApproval", StringComparison.Ordinal));
         Assert.Single((await desktop.Vault.GetAllAsync()).Value);
         Assert.Empty((await phone.Vault.GetAllAsync()).Value);
 
+        desktop.RefuseReview = false;
         desktop.Choice = SyncSide.Android;
+        phone.Choice = SyncSide.Desktop;
         Assert.Equal((SyncStatus.Complete, SyncStatus.Complete), await ExchangeAsync(desktop, phone));
+        Assert.NotNull(desktop.LastPreview);
+        Assert.Null(phone.LastPreview);
         Assert.Empty((await desktop.Vault.GetAllAsync()).Value);
         var deletion = Assert.Single((await desktop.Vault.ReadSnapshotAsync()).Value.History!.Records);
         Assert.True(deletion.Deleted);
@@ -166,6 +169,36 @@ public sealed class DeviceSyncTests
     }
 
     [Theory]
+    [InlineData(PreferredUnlockMethod.PlatformQuickUnlock)]
+    [InlineData(PreferredUnlockMethod.PlatformDeviceCredential)]
+    public async Task PairAndForget_UseSelectedPlatformMethodWithoutSilentFallback(PreferredUnlockMethod method)
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        phone.Authorization.SetConfiguration(true, method);
+        var token = TestContext.Current.CancellationToken;
+        var prompt = phone.Authentication.Setup(value =>
+            value.AuthorizeSensitiveOperationAsync(method, It.IsAny<CancellationToken>()));
+        var offer = new SyncOffer(1, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        prompt.ReturnsAsync(AuthorizationResult.Cancelled);
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.AuthorizationCancelled), await ExchangeAsync(desktop, phone, offer));
+        Assert.Empty(phone.PasswordPrompts);
+        Assert.Null((await phone.Vault.ReadSnapshotAsync()).Value.History);
+        prompt.ReturnsAsync(AuthorizationResult.Success);
+        Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        Assert.Equal([true], phone.PasswordPrompts);
+        prompt.ReturnsAsync(AuthorizationResult.PasswordRequired);
+        Assert.Equal(SyncStatus.AuthorizationFailed, await phone.Service.ForgetAsync(phone, token));
+        Assert.Equal(SyncStatus.Paired, await phone.Service.GetStatusAsync());
+        prompt.ReturnsAsync(AuthorizationResult.Success);
+        Assert.Equal(SyncStatus.Unpaired, await phone.Service.ForgetAsync(phone, token));
+        Assert.Equal([true], phone.PasswordPrompts);
+        phone.Authentication.Verify(value => value.TryUnlockWithPasswordAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Theory]
     [InlineData(PreferredUnlockMethod.Password)]
     [InlineData(PreferredUnlockMethod.PlatformQuickUnlock)]
     [InlineData(PreferredUnlockMethod.PlatformDeviceCredential)]
@@ -180,6 +213,9 @@ public sealed class DeviceSyncTests
         using var phone = new Device(false, phoneIdentity.Object, discovery.Object);
         desktop.Authorization.SetConfiguration(true, method);
         phone.Authorization.SetConfiguration(true, method);
+        foreach (var device in new[] { desktop, phone })
+            device.Authentication.Setup(value => value.AuthorizeSensitiveOperationAsync(method, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(AuthorizationResult.Success);
         var offer = new SyncOffer(SyncOffer.CurrentVersion, Guid.NewGuid(), "192.168.1.1:1234",
             SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
         Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
@@ -201,10 +237,9 @@ public sealed class DeviceSyncTests
         phoneIdentity.Verify(value => value.ConnectAsync(offer.PairId, false, endpoint, offer.Pin, It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal([true], desktop.PasswordPrompts);
         Assert.Equal([true], phone.PasswordPrompts);
-        desktop.Authentication.Verify(value => value.AuthorizeSensitiveOperationAsync(It.IsAny<PreferredUnlockMethod>(),
-            It.IsAny<CancellationToken>()), Times.Never);
-        phone.Authentication.Verify(value => value.AuthorizeSensitiveOperationAsync(It.IsAny<PreferredUnlockMethod>(),
-            It.IsAny<CancellationToken>()), Times.Never);
+        foreach (var device in new[] { desktop, phone })
+            device.Authentication.Verify(value => value.AuthorizeSensitiveOperationAsync(method, It.IsAny<CancellationToken>()),
+                method == PreferredUnlockMethod.Password ? Times.Never() : Times.Once());
     }
 
     [Theory]
@@ -228,19 +263,27 @@ public sealed class DeviceSyncTests
         Assert.Empty((await source.Vault.GetAllAsync()).Value);
         Assert.Null(source.LastPreview);
         Assert.Null(receiver.LastPreview);
+        receiver.AllowIncoming = false;
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled),
+            await ExchangeAsync(desktop, phone, desktopPassive: !desktopInitiates, phonePassive: desktopInitiates));
+        Assert.Empty((await source.Vault.GetAllAsync()).Value);
+        Assert.Null(source.LastPreview);
+        receiver.AllowIncoming = true;
 
         var expected = desktopInitiates ? (SyncStatus.Complete, SyncStatus.NoChanges) :
             (SyncStatus.NoChanges, SyncStatus.Complete);
         Assert.Equal(expected, await ExchangeAsync(desktop, phone,
             desktopPassive: !desktopInitiates, phonePassive: desktopInitiates, waitingSnapshot: waitingSnapshot));
         Assert.Equal(account.ID, Assert.Single((await source.Vault.GetAllAsync()).Value).ID);
-        Assert.Single(receiver.LastPreview!.Changes);
+        Assert.Single(source.LastPreview!.Changes);
+        Assert.Null(receiver.LastPreview);
+        Assert.True(receiver.Incoming);
         Assert.Equal([true], desktop.PasswordPrompts);
         Assert.Equal([true], phone.PasswordPrompts);
     }
 
     [Fact]
-    public async Task MixedOfflineChanges_RequireMatchingChoicesAndConvergeOnRetry()
+    public async Task MixedOfflineChanges_RequireCompleteChoicesAndConvergeOnRetry()
     {
         using var desktop = new Device(true);
         using var phone = new Device(false);
@@ -257,6 +300,7 @@ public sealed class DeviceSyncTests
         Assert.Equal((SyncStatus.NoChanges, SyncStatus.Complete), await ExchangeAsync(desktop, phone, desktopPassive: true));
         Assert.Equal(42, phone.LastPreview!.Changes.Count);
         Assert.Empty(phone.LastPreview.Conflicts);
+        Assert.Null(desktop.LastPreview);
 
         var left = baseline.ToArray();
         var right = baseline.ToArray();
@@ -285,16 +329,16 @@ public sealed class DeviceSyncTests
             [new(baseline[6].ID)] = SyncSide.Android,
             [new(baseline[9].ID)] = SyncSide.Android
         };
-        desktop.Choices = choices;
         phone.RefuseReview = true;
-        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled), await ExchangeAsync(desktop, phone));
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled), await ExchangeAsync(desktop, phone, desktopPassive: true));
         Assert.Equal(choices.Keys.OrderBy(key => key.Id), phone.LastPreview!.Conflicts.Select(conflict => conflict.Key));
         phone.RefuseReview = false;
-        Assert.Equal((SyncStatus.ChoicesDisagree, SyncStatus.ChoicesDisagree), await ExchangeAsync(desktop, phone));
+        desktop.Choices = new Dictionary<SyncKey, SyncSide>();
+        await Assert.ThrowsAsync<InvalidDataException>(() => ExchangeAsync(desktop, phone, phonePassive: true));
         Assert.Equal(beforeDesktop.Revision, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
         Assert.Equal(beforePhone.Revision, (await phone.Vault.ReadSnapshotAsync()).Value.Revision);
 
-        phone.Choices = choices;
+        desktop.Choices = choices;
         Assert.Equal((SyncStatus.Complete, SyncStatus.Complete), await ExchangeAsync(desktop, phone, phonePassive: true));
         Assert.True((await phone.Vault.AddNewAsync(recreated)).IsSuccess);
         Assert.Equal((SyncStatus.Complete, SyncStatus.NoChanges), await ExchangeAsync(desktop, phone, desktopPassive: true));
@@ -319,6 +363,38 @@ public sealed class DeviceSyncTests
     }
 
     [Fact]
+    public async Task ReceiverStop_CancelsInitiatorReviewBeforeWritingEitherVault()
+    {
+        using var desktop = new Device(true);
+        using var phone = new Device(false);
+        var account = new Account(Guid.NewGuid(), "Example", "AAAA");
+        Assert.True((await desktop.Vault.AddNewAsync(account)).IsSuccess);
+        var offer = new SyncOffer(SyncOffer.CurrentVersion, Guid.NewGuid(), "192.168.1.1:1234",
+            SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
+        Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
+        var desktopBefore = (await desktop.Vault.ReadSnapshotAsync()).Value.Revision;
+        var phoneBefore = (await phone.Vault.ReadSnapshotAsync()).Value.Revision;
+        using var stop = new CancellationTokenSource();
+        var reviewPresented = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reviewCancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        desktop.OnReviewWithCancellation = async token =>
+        {
+            reviewPresented.TrySetResult();
+            using var registration = token.Register(() => reviewCancelled.TrySetResult());
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+        };
+        var exchange = ExchangeAsync(desktop, phone, phonePassive: true, phoneStop: stop);
+        var testToken = TestContext.Current.CancellationToken;
+        await reviewPresented.Task.WaitAsync(TimeSpan.FromSeconds(5), testToken);
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => exchange);
+        await reviewCancelled.Task.WaitAsync(TimeSpan.FromSeconds(2), testToken);
+        Assert.Null(phone.LastPreview);
+        Assert.Equal(desktopBefore, (await desktop.Vault.ReadSnapshotAsync()).Value.Revision);
+        Assert.Equal(phoneBefore, (await phone.Vault.ReadSnapshotAsync()).Value.Revision);
+    }
+
+    [Fact]
     public async Task Preview_RefusalAndConcurrentEditsPreventWritesOnBothSides()
     {
         using var desktop = new Device(true);
@@ -329,7 +405,7 @@ public sealed class DeviceSyncTests
             SyncCertificate.Pin(desktop.Certificate), RandomNumberGenerator.GetHexString(64));
         Assert.Equal((SyncStatus.Paired, SyncStatus.Paired), await ExchangeAsync(desktop, phone, offer));
         phone.RefuseReview = true;
-        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled), await ExchangeAsync(desktop, phone));
+        Assert.Equal((SyncStatus.Cancelled, SyncStatus.Cancelled), await ExchangeAsync(desktop, phone, desktopPassive: true));
         var change = Assert.Single(phone.LastPreview!.Changes);
         Assert.Equal(SyncSide.Android, change.Target);
         Assert.Equal(SyncChangeKind.Added, change.Kind);
@@ -474,7 +550,8 @@ public sealed class DeviceSyncTests
     }
 
     private static async Task<(SyncStatus, SyncStatus)> ExchangeAsync(Device desktop, Device phone, SyncOffer? offer = null,
-        bool desktopPassive = false, bool phonePassive = false, AccountVaultSnapshot? waitingSnapshot = null)
+        bool desktopPassive = false, bool phonePassive = false, AccountVaultSnapshot? waitingSnapshot = null,
+        CancellationTokenSource? phoneStop = null)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
@@ -488,8 +565,9 @@ public sealed class DeviceSyncTests
         var b = (await phone.Vault.ReadSnapshotAsync()).Value;
         var left = desktop.Service.ExchangeAsync(server, desktop.Certificate, a.History?.PeerPin, offer,
             desktopPassive ? waitingSnapshot ?? a : a, desktop, timeout.Token, passive: desktopPassive);
+        using var phoneLifetime = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, phoneStop?.Token ?? default);
         var right = phone.Service.ExchangeAsync(client, phone.Certificate, b.History?.PeerPin ?? offer!.Pin, offer,
-            phonePassive ? waitingSnapshot ?? b : b, phone, timeout.Token, passive: phonePassive);
+            phonePassive ? waitingSnapshot ?? b : b, phone, phoneLifetime.Token, passive: phonePassive);
         var results = await Task.WhenAll(left, right);
         return (results[0], results[1]);
     }
@@ -511,8 +589,11 @@ public sealed class DeviceSyncTests
         public List<bool> PasswordPrompts { get; } = [];
         public Mock<IAuthorizationService> Authentication { get; } = new();
         public bool RefuseReview { get; set; }
+        public bool Incoming { get; private set; }
+        public bool AllowIncoming { get; set; } = true;
         public SyncPreview? LastPreview { get; private set; }
         public Func<Task>? OnReview { get; set; }
+        public Func<CancellationToken, Task>? OnReviewWithCancellation { get; set; }
         public string? Code { get; private set; }
         public SyncSide Choice { get; set; }
         public IReadOnlyDictionary<SyncKey, SyncSide>? Choices { get; set; }
@@ -551,6 +632,12 @@ public sealed class DeviceSyncTests
         public void ShowStatus(SyncStatus status, string? detail = null) { }
         public void ReportProgress(SyncProgress progress) => Progress.Add(progress);
 
+        public Task<bool> BeginIncomingAsync(CancellationToken token)
+        {
+            Incoming = true;
+            return Task.FromResult(AllowIncoming);
+        }
+
         public Task<string?> RequestPasswordAsync(bool enrollment, CancellationToken token)
         {
             PasswordPrompts.Add(enrollment);
@@ -567,8 +654,8 @@ public sealed class DeviceSyncTests
         {
             LastPreview = preview;
             if (OnReview is not null) await OnReview();
-            return RefuseReview ? null : preview.Conflicts.ToDictionary(conflict => conflict.Key,
-                conflict => Choices?[conflict.Key] ?? Choice);
+            if (OnReviewWithCancellation is not null) await OnReviewWithCancellation(token);
+            return RefuseReview ? null : Choices ?? preview.Conflicts.ToDictionary(conflict => conflict.Key, _ => Choice);
         }
 
         public void Dispose()

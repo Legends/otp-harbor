@@ -9,22 +9,21 @@ evidence below identify the checks completed and the platforms still pending.
 
 ## Decision and scope
 
-Offer **Settings → Sync** on one desktop and one Android installation. Both
-users initiate each session with unlocked vaults on the same LAN. Enrollment
+Offer **Settings → Sync** on one desktop and one Android installation. Either
+device can initiate a session with both vaults unlocked on the same LAN. Enrollment
 uses a QR code and matching-code approval on both screens. Later sessions use
 the saved identity, automatic discovery and optional manual addressing. The
 desktop preselects a private LAN address. It places tunnels and PPP last,
 prioritizes active interfaces with an IPv4 gateway, and prefers Ethernet
 and Wi-Fi when candidates otherwise rank equally. If multiple addresses are
-available, the desktop can override its selection under **Advanced options**.
-The desktop offers **Get ready to sync** and Android offers **Sync now**.
+available, the desktop advertises its best LAN paths. Both devices offer **Sync now**.
 Either user can stop or forget the pairing. No account, service, cloud storage,
 internet access, background listener or scheduled work is required.
 
 Keep standalone vaults on TVL2. Reading settings, upgrading the app or declining
-pairing leaves the vault unchanged. Check the app’s existing sensitive-operation
-authorization before enrollment, exchange and revocation, including when app lock
-is disabled. Keep automatic backups, imports, password changes and platform
+pairing leaves the vault unchanged. Reuse the app’s sensitive-operation
+authorization for enrollment and revocation. Routine sync uses the existing
+unlocked sessions. Keep automatic backups, imports, password changes and platform
 unlock available. After enrollment, local edits continue offline.
 
 Use opaque installation and pair identifiers, versioned messages, a role-neutral
@@ -88,7 +87,7 @@ for alternative libraries are available.
 
 | Boundary | Required control and residual risk |
 | --- | --- |
-| Local user and vault | Pairing requires both code approvals and successful password recovery verification on each device. Revocation requires fresh local authentication. During routine sync, either user may start the exchange while both apps are unlocked. Saved pairing authorizes the other app to receive that request. Each app must still approve proposed vault changes. Recheck the unlocked session at snapshot, transfer, review and commit. Cancel on lock, Android backgrounding, review exit or timeout. Once replacement starts, complete verification or recovery before reporting the outcome. |
+| Local user and vault | Pairing requires both code approvals and successful password recovery verification on each device. Enrollment and revocation use the selected platform method when supported for sensitive operations. The Linux app PIN retains its app-unlock scope. Routine sync requires both apps unlocked and a saved pairing. Only the initiator approves changes and resolves conflicts. The receiving device shows progress and can stop the session. Recheck both unlocked sessions and revisions before commit. Cancel on lock, Android backgrounding, screen exit or timeout. |
 | QR and LAN | Treat addresses, discovery responses, QR payloads and every message as untrusted. Bind the invitation to a fresh pair and the full desktop public-key pin. Accept one connection, expire the offer after two minutes and consume it once. A stolen QR can race the intended phone. Both users must compare the displayed code and explicitly approve. |
 | Authenticated peer | A paired device can read synchronized seeds and propose changes. A compromised peer can misuse that authority. Show additions, removals and changed settings before applying, including destructive changes. Enforce size and schema limits, reject unknown identities and deny unsolicited traffic. |
 | Platform key storage | Generate a distinct signing identity per pair. Prefer non-exportable native keys. The Android experiment wrapped a software signing key with Keystore AES and exposed the decrypted key to process memory. Prefer native signing. A wrapped-key fallback requires explicit security review. Never copy device keys into vaults, backups or transfers. |
@@ -148,12 +147,14 @@ A manual desktop start advertises a request instead of availability. A manual
 Android start can connect to either advertisement. Discovery only finds a
 candidate endpoint. Each app verifies the saved peer over TLS before sending
 the session intent. If both peers are waiting, end the exchange before sending
-account records. The receiver re-reads its vault after authentication, and
-opens the existing Sync review if the exchange proposes changes. Busy editors
-and unrelated settings screens can decline the incoming review. Locking,
+account records. The receiver opens a stoppable progress screen before sending
+account records. Busy editors and unrelated settings screens decline the
+incoming session. If both devices start together, desktop owns the review.
+Both peers re-read their vaults after authentication. Locking,
 exiting or backgrounding Android ends reception. These listeners live in the
 running app processes. The vault format and stored pairing identity are
-unchanged. Update both apps to use receipt from the account screen.
+unchanged. Both builds must support the same session protocol. Version 2
+rejects version 1 before account exchange because the consent flow changed.
 
 ## Repository boundaries
 
@@ -257,21 +258,20 @@ Always treat imported history as evidence for recovery, never as active trust.
 
 ```mermaid
 sequenceDiagram
-    actor D as Desktop user
     participant H as Desktop
     participant A as Android
     actor P as Android user
-    D->>H: Get ready to sync
-    H->>H: Authorize and advertise a bounded listener
+    H->>H: Advertise availability while unlocked
     P->>A: Sync now
     A->>H: Discover or use manual address
     H<<->>A: Fresh mutual TLS and pair verification
+    H->>H: Open stoppable progress screen
     H<<->>A: Exchange current records, revisions and tombstones
     H->>H: Validate and prepare preview
     A->>A: Validate and prepare preview
-    D->>H: Review changes and resolve each conflict
     P->>A: Review changes and resolve each conflict
-    H<<->>A: Confirm matching decisions and fresh revisions
+    A->>H: Send the reviewed decisions
+    H<<->>A: Validate decisions and confirm local write readiness
     alt Both previews still valid
         H->>H: Conditional local vault replacement
         A->>A: Conditional local vault replacement
@@ -294,7 +294,7 @@ A final acknowledgement may be lost after a successful local write.
 | Equal revisions | Require equal complete content. A difference indicates inconsistent history. Stop and offer recovery review. |
 | One vector dominates | Use the newer record, including deletion. A stale live record cannot replace a dominating tombstone. |
 | Concurrent identical content | Join the vectors component by component. Two deletions remain deleted. |
-| Concurrent differences | Require an explicit selection on both devices, including edit versus deletion. Compare issuer, name, seed change, OTP configuration, favorite and memberships. Show a seed-change indicator without revealing the seed. |
+| Concurrent differences | Require an explicit selection on the initiating device, including edit versus deletion. Compare issuer, name, seed change, OTP configuration, favorite and memberships. Show a seed-change indicator without revealing the seed. |
 | Resolution | Join both vectors, then increment the selected replica’s component once. Apply the same decision to both devices. A missing, conflicting or invalid choice cancels the entire batch. Reject overflow before writing. |
 | Groups | Treat group definitions and memberships as versioned data. Review conflicting rename, deletion and reassignment. Reject dangling references and divergent definitions. Deleting a group never deletes its accounts. |
 | Retry | Re-read both vaults. A committed choice dominates the discarded versions. Fresh concurrent edits require review. An already converged batch performs no write and creates no new backup generation. |
@@ -320,7 +320,7 @@ The following English copy is proposed for review.
 | Identity mismatch | “This device doesn’t match the saved pairing. No accounts were sent. Check the other device before pairing again.” |
 | Expired or mismatched code | “The pairing code expired or didn’t match. Start pairing again and compare both screens.” |
 | Approval missing | “Waiting for approval on the other device. Neither vault has been changed.” |
-| Choices disagree | “The devices chose different versions. Nothing was saved. Review the conflicts again and make the same choices on both devices.” |
+| Receiver stopped before commit | The initiator’s review closes. Both vaults keep their current state. |
 | Vault changed during review | “An account changed while you were reviewing. Your latest changes are still here. Start a new sync to see the updated choices.” |
 | Lock or cancellation before commit | “Sync stopped before saving changes. Unlock both vaults and start again.” |
 | Interrupted after commit started | “One device may already have saved changes. Start a new sync to check both vaults. You don’t need to restore a backup.” |

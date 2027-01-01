@@ -49,8 +49,10 @@ production-signed Android packages. [Prototype](../../testing/device-sync-poc/RE
   stays valid across ordinary app restarts and session expiry. A user pairs
   again when replacing a device, after revocation, or when its identity must be
   reset.
-- Apply the requested sync using both devices' record revisions. Carry over
-  unambiguous changes, show concurrent conflicts for review, and stop the session
+- Apply the requested sync using both devices' record revisions. The initiating
+  device reviews proposed changes and resolves every concurrent conflict. The
+  receiver shows progress and can stop the session. Both devices verify the
+  approved decisions and their local vault revision before saving. Stop the session
   on completion, cancellation, expiry, or lock. Background and scheduled sync
   are outside the first-release scope.
 - The QR supplies the initial network address. Resolve the saved peer's

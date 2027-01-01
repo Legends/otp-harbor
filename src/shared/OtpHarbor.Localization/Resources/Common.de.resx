@@ -622,10 +622,10 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
     <value>Starten Sie die Kopplung am Computer und scannen Sie den QR-Code.</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>Lassen Sie beide Apps im selben lokalen Netzwerk geöffnet und entsperrt. Starten Sie die Synchronisierung auf einem der beiden Geräte.</value>
+    <value>Lassen Sie beide Apps im selben lokalen Netzwerk geöffnet und entsperrt. Starten und bestätigen Sie die Synchronisierung auf einem der beiden Geräte.</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
-    <value>Bestätigen Sie nur, wenn beide Geräte denselben Code zeigen.</value>
+    <value>Bestätigen Sie den Code nur, wenn er auf beiden Geräten gleich ist. Nach der Kopplung kann jedes Gerät Änderungen anwenden, solange beide Tresore entsperrt sind.</value>
   </data>
   <data name="SyncWaiting" xml:space="preserve">
     <value>Warten auf Android. Falls die Suche fehlschlägt, geben Sie diese Adresse auf Android ein.</value>
@@ -643,7 +643,7 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
     <value>Synchronisierung wird abgeschlossen…</value>
   </data>
   <data name="SyncReview" xml:space="preserve">
-    <value>Wählen Sie für jeden Konflikt eine Version. Treffen Sie auf beiden Geräten dieselbe Auswahl.</value>
+    <value>Wählen Sie für jeden Konflikt eine Version. Ihre Auswahl gilt für beide Tresore.</value>
   </data>
   <data name="SyncDesktop" xml:space="preserve">
     <value>Computer</value>
@@ -667,7 +667,7 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
     <value>Beide Geräte sind auf dem neuesten Stand.</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
-    <value>Synchronisierung gestoppt. Prüfen Sie die Auswahl auf beiden Geräten.</value>
+    <value>Die Synchronisierung wurde vor dem Speichern gestoppt. Starten Sie erneut, wenn beide Geräte bereit sind.</value>
   </data>
   <data name="SyncStale" xml:space="preserve">
     <value>Der Tresor wurde während der Prüfung geändert. Starten Sie die Synchronisierung erneut.</value>
@@ -724,10 +724,10 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
     <value>Weiter</value>
   </data>
   <data name="SyncAuthorize" xml:space="preserve">
-    <value>Geben Sie Ihr Masterpasswort ein, um diese Aktion zu bestätigen.</value>
+    <value>Geben Sie Ihr Masterpasswort ein, um dieses Gerät zu entfernen.</value>
   </data>
   <data name="SyncRecoveryHelp" xml:space="preserve">
-    <value>Geben Sie Ihr Masterpasswort ein, um vor der Kopplung eine Wiederherstellungskopie zu prüfen.</value>
+    <value>Geben Sie Ihr Masterpasswort ein, um zu prüfen, ob sich die Sicherung auf einem anderen Gerät wiederherstellen lässt.</value>
   </data>
   <data name="SyncRecoveryFailed" xml:space="preserve">
     <value>Die Wiederherstellungskopie konnte nicht geprüft werden. Prüfen Sie Passwort und Speicherplatz und versuchen Sie es erneut.</value>
@@ -738,8 +738,14 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
   <data name="SyncInterrupted" xml:space="preserve">
     <value>Ein Gerät hat möglicherweise Änderungen gespeichert. Synchronisieren Sie erneut, um beide Tresore zu prüfen.</value>
   </data>
-  <data name="SyncDisagree" xml:space="preserve">
-    <value>Die Auswahl stimmt nicht überein. Beide Tresore sind unverändert. Prüfen Sie die Konflikte erneut auf beiden Geräten.</value>
+  <data name="SyncWaitingForInitiator" xml:space="preserve">
+    <value>Warten auf die Bestätigung am Gerät, das die Synchronisierung gestartet hat. Sie können hier abbrechen.</value>
+  </data>
+  <data name="SyncAuthorizationCancelled" xml:space="preserve">
+    <value>Die Authentifizierung wurde abgebrochen. Versuchen Sie es erneut, wenn Sie bereit sind.</value>
+  </data>
+  <data name="SyncAuthorizationFailed" xml:space="preserve">
+    <value>Die Anmeldung mit der gewählten Methode ist fehlgeschlagen. Prüfen Sie die Sicherheitseinstellungen und versuchen Sie es erneut.</value>
   </data>
   <data name="SyncHistoryFull" xml:space="preserve">
     <value>Der Synchronisierungsverlauf ist voll. Prüfen Sie die Kopplung vor der nächsten Synchronisierung.</value>
@@ -754,7 +760,7 @@ Bewahren Sie eine zusätzliche Wiederherstellungskopie an einem anderen sicheren
     <value>Warten auf die Bestätigung am anderen Gerät. Beide Tresore sind noch unverändert.</value>
   </data>
   <data name="SyncReviewChanges" xml:space="preserve">
-    <value>Prüfe die Änderungen auf beiden Geräten. Bestätige sie auf jedem Gerät, um sie anzuwenden.</value>
+    <value>Prüfen und bestätigen Sie die Änderungen einmal, um sie auf beiden Geräten anzuwenden.</value>
   </data>
   <data name="SyncConfirmChanges" xml:space="preserve">
     <value>Änderungen bestätigen</value>

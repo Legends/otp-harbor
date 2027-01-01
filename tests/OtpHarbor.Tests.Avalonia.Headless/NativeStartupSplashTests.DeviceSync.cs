@@ -22,7 +22,7 @@ public sealed partial class NativeStartupSplashTests
     [AvaloniaTheory]
     [InlineData(360, "de", true)]
     [InlineData(430, "es", false)]
-    public async Task MobileDeviceSync_OpensReviewFromAccountsAndStopsInBackground(int width, string culture, bool dark)
+    public async Task MobileDeviceSync_ShowsIncomingProgressAndStopsInBackground(int width, string culture, bool dark)
     {
         var catalog = new MobileStringCatalog(CultureInfo.GetCultureInfo(culture));
         var service = new Mock<IDeviceSync>();
@@ -37,12 +37,11 @@ public sealed partial class NativeStartupSplashTests
                 try
                 {
                     await incoming.Task.WaitAsync(token);
-                    interaction.ReportProgress(SyncProgress.ExchangingAccounts);
+                    Assert.True(await interaction.BeginIncomingAsync(token));
                     interaction.ReportProgress(SyncProgress.ReviewingChanges);
-                    var changes = Enumerable.Range(1, 44)
-                        .Select(id => new SyncChange(SyncSide.Android, SyncChangeKind.Added, $"Example {id}", false))
-                        .ToArray();
-                    await interaction.ReviewAsync(new(changes, []), token);
+                    interaction.ShowStatus(SyncStatus.WaitingForInitiator);
+                    shown.SetResult();
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token);
                     return SyncStatus.Complete;
                 }
                 finally
@@ -50,10 +49,6 @@ public sealed partial class NativeStartupSplashTests
                     stopped.TrySetResult();
                 }
             });
-        sync.PropertyChanged += (_, _) =>
-        {
-            if (sync.HasReview) shown.TrySetResult();
-        };
         var context = CreateContext(culture: culture, sync: sync);
         var view = CreateView(context.Model);
         var window = new Window
@@ -79,19 +74,16 @@ public sealed partial class NativeStartupSplashTests
             Assert.False(progress.IsIndeterminate);
             Assert.Equal(50d, progress.Value);
             Assert.Equal(sync.ProgressText, percentage.Text);
-            var apply = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
+            Assert.False(sync.HasReview);
+            Assert.False(sync.CanApply);
+            Assert.DoesNotContain(panel.GetVisualDescendants().OfType<Button>(), button =>
                 button.IsEffectivelyVisible && button.Content is TextBlock text && text.Text == sync.ApplyText);
-            Assert.True(apply.IsEnabled);
-            Assert.True(apply.Bounds.Height >= 48);
-            Assert.InRange(apply.Bounds.Width, 1, width);
             var stop = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
                 button.IsEffectivelyVisible && button.Content is TextBlock text && text.Text == sync.StopText);
-            var firstChange = panel.GetVisualDescendants().OfType<TextBlock>()
-                .Single(text => text.Text == sync.ChangeLabels[0]);
+            Assert.True(stop.Bounds.Height >= 48);
+            Assert.InRange(stop.Bounds.Width, 1, width);
             var stopBottom = stop.TranslatePoint(default, window)!.Value.Y + stop.Bounds.Height;
             Assert.InRange(stopBottom, 1, window.ClientSize.Height);
-            Assert.True(apply.TranslatePoint(default, window)!.Value.Y < stopBottom);
-            Assert.True(stopBottom <= firstChange.TranslatePoint(default, window)!.Value.Y);
             if (Environment.GetEnvironmentVariable("OTP_HARBOR_TEST_PREVIEW_DIR") is { Length: > 0 } directory)
             {
                 Directory.CreateDirectory(directory);

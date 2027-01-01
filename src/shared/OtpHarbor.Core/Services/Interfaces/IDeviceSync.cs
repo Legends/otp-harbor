@@ -6,8 +6,9 @@ public enum SyncStatus
 {
     Unpaired, Paired, Waiting, Searching, Connecting, Reviewing, Complete, Cancelled, Expired,
     InvalidAddress, DiscoveryFailed, Unauthorized, Stale, InvalidData, StorageFailed, ConnectionFailed,
-    RecoveryFailed, PeerMismatch, ChoicesDisagree, Interrupted, Unsupported, ReviewRequired, HistoryFull,
-    NoChanges, AwaitingApproval, CleanupPending, Incompatible, PasswordRejected
+    RecoveryFailed, PeerMismatch, Interrupted, Unsupported, ReviewRequired, HistoryFull,
+    NoChanges, AwaitingApproval, CleanupPending, Incompatible, PasswordRejected,
+    WaitingForInitiator, AuthorizationCancelled, AuthorizationFailed
 }
 
 // Values are completed milestones in a sync, independent of payload size and elapsed time.
@@ -23,6 +24,7 @@ public enum SyncProgress
 
 public interface ISyncInteraction
 {
+    Task<bool> BeginIncomingAsync(CancellationToken token);
     void ShowStatus(SyncStatus status, string? detail = null);
     void ReportProgress(SyncProgress progress);
     Task<string?> RequestPasswordAsync(bool enrollment, CancellationToken token);

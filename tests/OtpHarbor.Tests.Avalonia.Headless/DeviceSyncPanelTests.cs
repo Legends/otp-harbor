@@ -79,30 +79,32 @@ public sealed partial class MainWindowSmokeTests
     [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Receiver_OpensReviewWithoutStartingSyncFromThePanel(bool apply)
+    public async Task Receiver_ShowsProgressWithoutReviewAndCanStop(bool complete)
     {
         var service = new Mock<IDeviceSync>();
         var receiverReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var peerRequested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var reviewShown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var progressShown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var peerApproved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var sync = new SyncPanelViewModel(service.Object, key => key, new QrCodeService());
         var opened = false;
-        sync.OpenIncomingReviewAsync = () => Task.FromResult(opened = true);
+        sync.OpenIncomingSyncAsync = () => Task.FromResult(opened = true);
         service.Setup(value => value.ReceiveAsync(sync, It.IsAny<CancellationToken>()))
             .Returns(async (ISyncInteraction interaction, CancellationToken token) =>
             {
                 receiverReady.TrySetResult();
                 await peerRequested.Task.WaitAsync(token);
-                var result = await interaction.ReviewAsync(
-                    new([new(SyncSide.Desktop, SyncChangeKind.Added, "Example", false)], []), token);
-                Assert.NotNull(result);
+                Assert.True(await interaction.BeginIncomingAsync(token));
+                interaction.ReportProgress(SyncProgress.ReviewingChanges);
+                interaction.ShowStatus(SyncStatus.WaitingForInitiator);
+                progressShown.SetResult();
+                await peerApproved.Task.WaitAsync(token);
                 return SyncStatus.Complete;
             });
         sync.PropertyChanged += (_, _) =>
         {
-            if (sync.HasReview) reviewShown.TrySetResult();
-            else if (reviewShown.Task.IsCompleted && !sync.IsBusy) finished.TrySetResult();
+            if (progressShown.Task.IsCompleted && !sync.IsBusy) finished.TrySetResult();
         };
         var token = TestContext.Current.CancellationToken;
         sync.SetReceptionEnabled(true);
@@ -112,13 +114,18 @@ public sealed partial class MainWindowSmokeTests
             Assert.False(sync.IsBusy);
             Assert.False(opened);
             peerRequested.SetResult();
-            await reviewShown.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+            await progressShown.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
             Assert.True(opened);
-            Assert.True(sync.CanApply);
+            Assert.True(sync.IsBusy);
+            Assert.False(sync.CanApply);
+            Assert.False(sync.HasReview);
+            Assert.Equal(TOTP.Localization.CommonStringKeys.SyncWaitingForInitiator, sync.Feedback);
             Assert.False(sync.NeedsPassword);
-            if (apply) sync.Apply();
-            else sync.SetReceptionEnabled(false);
+            if (complete) peerApproved.SetResult();
+            else sync.Stop();
             await finished.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+            Assert.Equal(complete, sync.HasProgress);
+            if (complete) Assert.Equal(100, sync.ProgressPercentage);
             Assert.Empty(sync.Changes);
             service.Verify(value => value.RunAsync(It.IsAny<string?>(), It.IsAny<string?>(), sync,
                 It.IsAny<CancellationToken>()), Times.Never);

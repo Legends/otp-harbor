@@ -26,19 +26,31 @@ public sealed class DeviceSyncService(
 
     private bool Authorized => authorization.State.IsConfigured && authorization.State.IsUnlocked;
 
-    private async Task<SyncStatus?> AuthorizeRevocationAsync(ISyncInteraction interaction, CancellationToken token)
+    private async Task<SyncStatus?> AuthorizeSelectedMethodAsync(CancellationToken token)
     {
         if (!Authorized) return SyncStatus.Unauthorized;
         var method = authorization.State.PreferredUnlockMethod;
-        if (method is PreferredUnlockMethod.PlatformQuickUnlock or PreferredUnlockMethod.PlatformDeviceCredential)
+        // The Linux session PIN unlocks the app only. Security settings require the master password.
+        if (method is PreferredUnlockMethod.Password or PreferredUnlockMethod.AppPin) return null;
+        var result = await authorization.AuthorizeSensitiveOperationAsync(method, token);
+        token.ThrowIfCancellationRequested();
+        if (!Authorized || authorization.State.PreferredUnlockMethod != method) return SyncStatus.Unauthorized;
+        return result switch
         {
-            var result = await authorization.AuthorizeSensitiveOperationAsync(method, token);
-            if (result == AuthorizationResult.Success && Authorized) return null;
-            if (result != AuthorizationResult.PasswordRequired) return SyncStatus.Unauthorized;
-        }
+            AuthorizationResult.Success => null,
+            AuthorizationResult.Cancelled => SyncStatus.AuthorizationCancelled,
+            _ => SyncStatus.AuthorizationFailed
+        };
+    }
 
+    private async Task<SyncStatus?> AuthorizeRevocationAsync(ISyncInteraction interaction, CancellationToken token)
+    {
+        if (await AuthorizeSelectedMethodAsync(token) is { } failure) return failure;
+        if (authorization.State.PreferredUnlockMethod is PreferredUnlockMethod.PlatformQuickUnlock
+            or PreferredUnlockMethod.PlatformDeviceCredential) return null;
         var password = await interaction.RequestPasswordAsync(false, token);
         if (string.IsNullOrEmpty(password)) return SyncStatus.Cancelled;
+        if (!Authorized) return SyncStatus.Unauthorized;
         var verified = await authorization.TryUnlockWithPasswordAsync(password, token);
         return verified == AuthorizationResult.Success && Authorized ? null : SyncStatus.PasswordRejected;
     }
@@ -366,10 +378,10 @@ public sealed class DeviceSyncService(
         trace.MoveTo(DeviceSyncStage.ProtocolHello);
         var wire = new SyncWire(stream, token);
         var pairId = offer?.PairId ?? snapshot.History!.PairId;
-        await wire.SendAsync(new SyncHello(SyncOffer.CurrentVersion, pairId, IsDesktop ? null : offer?.Token, passive),
+        await wire.SendAsync(new SyncHello(SyncHello.CurrentVersion, pairId, IsDesktop ? null : offer?.Token, passive),
             SyncJson.Default.SyncHello);
         var hello = await wire.ReadAsync(SyncJson.Default.SyncHello);
-        if (hello.Version != SyncOffer.CurrentVersion) return SyncStatus.Incompatible;
+        if (hello.Version != SyncHello.CurrentVersion) return SyncStatus.Incompatible;
         if (hello.PairId != pairId || !ValidToken(IsDesktop ? offer?.Token : null, hello.Token))
             return SyncStatus.Unauthorized;
         if (passive && hello.Passive) return SyncStatus.Cancelled;
@@ -383,14 +395,23 @@ public sealed class DeviceSyncService(
             if (code is not { Length: 6 } || !code.All(char.IsAsciiHexDigit)) return SyncStatus.InvalidData;
             if (IsDesktop) await wire.SendAsync(new SyncCode(code), SyncJson.Default.SyncCode);
             var approved = await interaction.ConfirmCodeAsync(code, token);
-            if (!await ConfirmBothAsync(wire, approved, interaction)) return SyncStatus.Cancelled;
+            if (approved) interaction.ShowStatus(SyncStatus.AwaitingApproval);
+            if (!await ConfirmBothAsync(wire, approved)) return SyncStatus.Cancelled;
+            var failure = await AuthorizeSelectedMethodAsync(token);
+            if (!await ConfirmBothAsync(wire, failure is null)) return failure ?? SyncStatus.Cancelled;
             trace.MoveTo(DeviceSyncStage.RecoveryCheckpoint);
+            // Only the master password can prove the portable copy is independently recoverable.
             var password = await interaction.RequestPasswordAsync(true, token);
             var enrolled = VaultSyncHistory.Enroll(pairId, peerPin, IsDesktop, snapshot.Accounts, snapshot.History);
             var ready = enrolled.ExceedsLimit ? SyncStatus.HistoryFull : string.IsNullOrEmpty(password) ? SyncStatus.Cancelled
                 : await recovery.CreateVerifiedAsync(snapshot, password, token) ? SyncStatus.Complete : SyncStatus.RecoveryFailed;
             return await FinishAsync(wire, snapshot, snapshot.Accounts, enrolled, ready, true, interaction, token, trace);
         }
+
+        // Simultaneous starts choose the desktop as the sole reviewer.
+        var initiator = !passive && (hello.Passive || IsDesktop);
+        var available = !passive || await interaction.BeginIncomingAsync(token);
+        if (!await ConfirmBothAsync(wire, available)) return SyncStatus.Cancelled;
 
         // The user can edit the vault while discovery or the listener is waiting for its peer.
         var current = await vault.ReadSnapshotAsync();
@@ -424,30 +445,62 @@ public sealed class DeviceSyncService(
         if (plan.HasChanges)
         {
             trace.MoveTo(DeviceSyncStage.ReviewApproval);
-            interaction.ShowStatus(SyncStatus.Reviewing);
             interaction.ReportProgress(SyncProgress.ReviewingChanges);
-            var reviewed = await interaction.ReviewAsync(plan.Review, token);
-            if (!await ConfirmBothAsync(wire, reviewed is not null, interaction)) return SyncStatus.Cancelled;
-            choices = new Dictionary<SyncKey, SyncSide>(reviewed!);
+            var reviewed = await ReviewChangesAsync(wire, plan, interaction, initiator, token);
+            if (reviewed is null) return SyncStatus.Cancelled;
+            choices = reviewed;
         }
         var merged = plan.Resolve(history, choices);
         if (merged.IsFailed) return SyncStatus.InvalidData;
-        var decisions = choices.Select(choice => new SyncChoice(choice.Key, choice.Value))
-            .OrderBy(choice => choice.Key.IsGroup).ThenBy(choice => choice.Key.Id).ToArray();
-        await wire.SendAsync(decisions, SyncJson.Default.SyncChoiceArray);
-        var peerChoices = await wire.ReadAsync(SyncJson.Default.SyncChoiceArray);
-        if (!decisions.SequenceEqual(peerChoices)) return SyncStatus.ChoicesDisagree;
 
         var next = history with { Records = merged.Value.Records, GroupRecords = merged.Value.GroupRecords };
         var write = !DeviceSyncMerge.IsCurrent(local, merged.Value);
         return await FinishAsync(wire, snapshot, merged.Value.Accounts, next, SyncStatus.Complete, write, interaction, token, trace);
     }
 
-    private static async Task<bool> ConfirmBothAsync(SyncWire wire, bool approved, ISyncInteraction interaction)
+    private static async Task<Dictionary<SyncKey, SyncSide>?> ReviewChangesAsync(
+        SyncWire wire, DeviceSyncMerge plan, ISyncInteraction interaction, bool initiator, CancellationToken token)
+    {
+        if (!initiator)
+        {
+            interaction.ShowStatus(SyncStatus.WaitingForInitiator);
+            var decision = await wire.ReadAsync(SyncJson.Default.SyncApproval);
+            await wire.SendAsync(decision, SyncJson.Default.SyncApproval);
+            if (!decision.Accepted) return null;
+            var selected = await wire.ReadAsync(SyncJson.Default.SyncChoiceArray);
+            if (selected.Length != plan.Conflicts.Count)
+                throw new InvalidDataException("A sync choice is required for every conflict.");
+            var choices = new Dictionary<SyncKey, SyncSide>();
+            foreach (var choice in selected)
+                if (choice is null || !choices.TryAdd(choice.Key, choice.Side))
+                    throw new InvalidDataException("Invalid sync choices.");
+            return choices;
+        }
+
+        interaction.ShowStatus(SyncStatus.Reviewing);
+        using var reviewLifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var review = interaction.ReviewAsync(plan.Review, reviewLifetime.Token);
+        // A stopped receiver must dismiss the review even if the initiator has not made a choice.
+        var acknowledgement = wire.ReadAsync(SyncJson.Default.SyncApproval);
+        if (await Task.WhenAny(review, acknowledgement) == acknowledgement)
+        {
+            reviewLifetime.Cancel();
+            try { await acknowledgement; }
+            catch (EndOfStreamException) { return null; }
+            throw new InvalidDataException("Unexpected sync acknowledgement.");
+        }
+        var selectedChoices = await review;
+        await wire.SendAsync(new SyncApproval(selectedChoices is not null), SyncJson.Default.SyncApproval);
+        if (!(await acknowledgement).Accepted || selectedChoices is null) return null;
+        var decisions = selectedChoices.Select(choice => new SyncChoice(choice.Key, choice.Value)).ToArray();
+        await wire.SendAsync(decisions, SyncJson.Default.SyncChoiceArray);
+        return new Dictionary<SyncKey, SyncSide>(selectedChoices);
+    }
+
+    private static async Task<bool> ConfirmBothAsync(SyncWire wire, bool approved)
     {
         await wire.SendAsync(new SyncApproval(approved), SyncJson.Default.SyncApproval);
         // Drain the peer's reply even on refusal so closing TLS cannot reset their write.
-        if (approved) interaction.ShowStatus(SyncStatus.AwaitingApproval);
         var other = await wire.ReadAsync(SyncJson.Default.SyncApproval);
         return approved && other.Accepted;
     }
@@ -465,7 +518,7 @@ public sealed class DeviceSyncService(
             else if (current.Value.RequiresReview) ready = SyncStatus.ReviewRequired;
             else if (current.Value.Revision != expected.Revision) ready = SyncStatus.Stale;
         }
-        if (!await ConfirmBothAsync(wire, ready == SyncStatus.Complete, interaction))
+        if (!await ConfirmBothAsync(wire, ready == SyncStatus.Complete))
             return ready == SyncStatus.Complete ? SyncStatus.Cancelled : ready;
 
         try

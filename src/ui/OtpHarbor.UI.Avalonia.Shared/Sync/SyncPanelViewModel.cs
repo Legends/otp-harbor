@@ -17,7 +17,7 @@ public sealed class SyncPanelViewModel(
     private CancellationTokenSource? _receiving;
     private Task? _receiveTask;
     private bool _canReceive;
-    private bool _incomingReview;
+    private bool _incoming;
     private TaskCompletionSource<bool>? _approval;
     private TaskCompletionSource<string?>? _password;
     private bool _enrolling;
@@ -32,7 +32,7 @@ public sealed class SyncPanelViewModel(
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? AccountsChanged;
     public event EventHandler<string>? RecoveryRequested;
-    public Func<Task<bool>>? OpenIncomingReviewAsync { get; set; }
+    public Func<Task<bool>>? OpenIncomingSyncAsync { get; set; }
     public bool CanReviewBackup => !IsBusy && !_forgetting && (_ready || _suspended) && service.RecoveryFile is not null;
     public string ReviewBackupText => localize(K.SyncReviewBackup);
     public string BackupHelp => localize(K.SyncBackupHelp);
@@ -75,7 +75,7 @@ public sealed class SyncPanelViewModel(
     public int ProgressPercentage => (int)(_progress ?? SyncProgress.WaitingForPeer);
     public string ProgressText => (ProgressPercentage / 100d).ToString("P0", CultureInfo.CurrentCulture);
     public string ProgressName => localize(K.SyncProgressName);
-    public bool IsBusy => _operation is not null || _incomingReview;
+    public bool IsBusy => _operation is not null || _incoming;
     public bool IsIdle => _ready && !IsBusy && !HasActiveProgress && !_forgetting;
     public bool ShowManual => IsIdle && !service.IsDesktop && _paired;
     public bool CanForget => !IsBusy && !_forgetting && (IsIdle && _paired || _suspended);
@@ -169,7 +169,7 @@ public sealed class SyncPanelViewModel(
 
     public void ShowStatus(SyncStatus status, string? detail = null)
     {
-        if (_operation is null && !_incomingReview) return;
+        if (_operation is null && !_incoming) return;
         if (_operation?.IsCancellationRequested == true) return;
         ClearReview();
         _feedback = StatusKey(status);
@@ -245,15 +245,20 @@ public sealed class SyncPanelViewModel(
         ShowStatus(SyncStatus.AwaitingApproval);
     }
 
+    public async Task<bool> BeginIncomingAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_operation is not null || OpenIncomingSyncAsync is not { } open || !await open()) return false;
+        token.ThrowIfCancellationRequested();
+        _incoming = true;
+        Refresh();
+        return true;
+    }
+
     public async Task<IReadOnlyDictionary<SyncKey, SyncSide>?> ReviewAsync(SyncPreview preview, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (_operation is null)
-        {
-            if (OpenIncomingReviewAsync is not { } open || !await open()) return null;
-            token.ThrowIfCancellationRequested();
-            _incomingReview = true;
-        }
+        if (_operation is null) return null;
         _review = new(TaskCreationOptions.RunContinuationsAsynchronously);
         Changes = preview.Changes;
         _feedback = preview.Conflicts.Count == 0 ? K.SyncReviewChanges : K.SyncReview;
@@ -266,7 +271,9 @@ public sealed class SyncPanelViewModel(
     {
         if (!CanApply) return;
         _review!.TrySetResult(Conflicts.ToDictionary(row => row.Key, row => row.Choice!.Value));
-        ShowStatus(SyncStatus.AwaitingApproval);
+        ClearReview();
+        _feedback = K.SyncFinishing;
+        Refresh();
     }
 
     public void AskForget()
@@ -322,7 +329,7 @@ public sealed class SyncPanelViewModel(
     {
         if (!IsBusy && !_forgetting && !HasReview && !HasCode && _progress != SyncProgress.Complete) return;
         _operation?.Cancel();
-        if (_incomingReview) _receiving?.Cancel();
+        if (_incoming) _receiving?.Cancel();
         _feedback = null;
         _progress = null;
         _forgetting = false;
@@ -368,9 +375,9 @@ public sealed class SyncPanelViewModel(
             while (!token.IsCancellationRequested)
             {
                 var result = await service.ReceiveAsync(this, token);
-                if (_incomingReview || HasActiveProgress)
+                if (_incoming || HasActiveProgress)
                 {
-                    _incomingReview = false;
+                    _incoming = false;
                     ClearReview();
                     _feedback = token.IsCancellationRequested ? null : StatusKey(result);
                     _progress = !token.IsCancellationRequested && (result is SyncStatus.Complete or SyncStatus.NoChanges) ?
@@ -389,9 +396,9 @@ public sealed class SyncPanelViewModel(
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         finally
         {
-            if (_incomingReview || HasActiveProgress)
+            if (_incoming || HasActiveProgress)
             {
-                _incomingReview = false;
+                _incoming = false;
                 _progress = null;
                 ClearReview();
                 Refresh();
@@ -437,7 +444,9 @@ public sealed class SyncPanelViewModel(
         SyncStatus.RecoveryFailed => K.SyncRecoveryFailed,
         SyncStatus.PeerMismatch => K.SyncPeerMismatch,
         SyncStatus.Interrupted => K.SyncInterrupted,
-        SyncStatus.ChoicesDisagree => K.SyncDisagree,
+        SyncStatus.WaitingForInitiator => K.SyncWaitingForInitiator,
+        SyncStatus.AuthorizationCancelled => K.SyncAuthorizationCancelled,
+        SyncStatus.AuthorizationFailed => K.SyncAuthorizationFailed,
         SyncStatus.HistoryFull => K.SyncRetire,
         SyncStatus.ReviewRequired => K.SyncRecoveryNotice,
         SyncStatus.AwaitingApproval => K.SyncAwaitingApproval,

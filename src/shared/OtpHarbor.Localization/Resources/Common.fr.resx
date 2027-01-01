@@ -622,10 +622,10 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>Lancez l’association sur l’ordinateur, puis scannez son code QR.</value>
   </data>
   <data name="SyncReady" xml:space="preserve">
-    <value>Gardez les deux applications ouvertes et déverrouillées sur le même réseau local. Lancez la synchronisation depuis l’un des deux appareils.</value>
+    <value>Gardez les deux apps ouvertes et déverrouillées sur le même réseau local. Lancez et confirmez la synchronisation sur l’un des appareils.</value>
   </data>
   <data name="SyncCode" xml:space="preserve">
-    <value>Confirmez uniquement si les deux appareils affichent le même code.</value>
+    <value>Confirmez uniquement si les deux appareils affichent le même code. Une fois associés, chaque appareil peut appliquer des changements lorsque les deux coffres sont déverrouillés.</value>
   </data>
   <data name="SyncWaiting" xml:space="preserve">
     <value>En attente d’Android. Si la recherche échoue, saisissez cette adresse sur Android.</value>
@@ -643,7 +643,7 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>Finalisation de la synchronisation…</value>
   </data>
   <data name="SyncReview" xml:space="preserve">
-    <value>Choisissez une version pour chaque conflit. Faites les mêmes choix sur les deux appareils.</value>
+    <value>Choisissez une version pour chaque conflit. Vos choix s’appliquent aux deux coffres.</value>
   </data>
   <data name="SyncDesktop" xml:space="preserve">
     <value>Ordinateur</value>
@@ -667,7 +667,7 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>Les deux appareils sont à jour.</value>
   </data>
   <data name="SyncCancelled" xml:space="preserve">
-    <value>Synchronisation arrêtée. Vérifiez les choix sur les deux appareils.</value>
+    <value>La synchronisation s’est arrêtée avant l’enregistrement. Relancez-la lorsque les deux appareils sont prêts.</value>
   </data>
   <data name="SyncStale" xml:space="preserve">
     <value>Le coffre a changé pendant la vérification. Relancez la synchronisation.</value>
@@ -724,10 +724,10 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>Continuer</value>
   </data>
   <data name="SyncAuthorize" xml:space="preserve">
-    <value>Saisissez votre mot de passe principal pour autoriser cette action.</value>
+    <value>Saisissez votre mot de passe principal pour oublier cet appareil.</value>
   </data>
   <data name="SyncRecoveryHelp" xml:space="preserve">
-    <value>Saisissez votre mot de passe principal pour vérifier une copie de récupération avant l’association.</value>
+    <value>Saisissez votre mot de passe principal pour vérifier que la copie de récupération peut être restaurée sur un autre appareil.</value>
   </data>
   <data name="SyncRecoveryFailed" xml:space="preserve">
     <value>La copie de récupération n’a pas pu être vérifiée. Vérifiez le mot de passe et l’espace disponible, puis réessayez.</value>
@@ -738,8 +738,14 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
   <data name="SyncInterrupted" xml:space="preserve">
     <value>Un appareil a peut-être enregistré des modifications. Relancez la synchronisation pour vérifier les deux coffres.</value>
   </data>
-  <data name="SyncDisagree" xml:space="preserve">
-    <value>Les choix diffèrent. Aucun coffre n’a changé. Vérifiez à nouveau les conflits sur les deux appareils.</value>
+  <data name="SyncWaitingForInitiator" xml:space="preserve">
+    <value>En attente de confirmation sur l’appareil qui a lancé la synchronisation. Vous pouvez l’arrêter ici.</value>
+  </data>
+  <data name="SyncAuthorizationCancelled" xml:space="preserve">
+    <value>Authentification annulée. Réessayez lorsque vous êtes prêt.</value>
+  </data>
+  <data name="SyncAuthorizationFailed" xml:space="preserve">
+    <value>La méthode choisie n’a pas permis de vérifier votre identité. Vérifiez les paramètres de sécurité et réessayez.</value>
   </data>
   <data name="SyncHistoryFull" xml:space="preserve">
     <value>L’historique de synchronisation est plein. Vérifiez l’association avant de relancer la synchronisation.</value>
@@ -754,7 +760,7 @@ Conservez une copie de récupération supplémentaire dans un autre endroit sûr
     <value>En attente de l’accord de l’autre appareil. Les deux coffres sont encore inchangés.</value>
   </data>
   <data name="SyncReviewChanges" xml:space="preserve">
-    <value>Vérifiez les changements sur les deux appareils. Confirmez sur chacun pour les appliquer.</value>
+    <value>Vérifiez les changements et confirmez une seule fois pour les appliquer sur les deux appareils.</value>
   </data>
   <data name="SyncConfirmChanges" xml:space="preserve">
     <value>Confirmer les changements</value>

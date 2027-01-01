@@ -553,7 +553,9 @@ public static class CommonStringKeys
     public const string SyncRecoveryFailed = nameof(SyncRecoveryFailed);
     public const string SyncPeerMismatch = nameof(SyncPeerMismatch);
     public const string SyncInterrupted = nameof(SyncInterrupted);
-    public const string SyncDisagree = nameof(SyncDisagree);
+    public const string SyncWaitingForInitiator = nameof(SyncWaitingForInitiator);
+    public const string SyncAuthorizationCancelled = nameof(SyncAuthorizationCancelled);
+    public const string SyncAuthorizationFailed = nameof(SyncAuthorizationFailed);
     public const string SyncHistoryFull = nameof(SyncHistoryFull);
     public const string SyncReviewRequired = nameof(SyncReviewRequired);
     public const string SyncUnavailable = nameof(SyncUnavailable);
@@ -586,7 +588,9 @@ public static class CommonStringKeys
         SyncRecoveryFailed,
         SyncPeerMismatch,
         SyncInterrupted,
-        SyncDisagree,
+        SyncWaitingForInitiator,
+        SyncAuthorizationCancelled,
+        SyncAuthorizationFailed,
         SyncHistoryFull,
         SyncReviewRequired,
         SyncUnavailable,

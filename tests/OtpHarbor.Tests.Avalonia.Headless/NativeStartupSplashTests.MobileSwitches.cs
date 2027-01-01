@@ -46,7 +46,10 @@ public sealed partial class NativeStartupSplashTests
             .Returns(async (string? _, string? _, ISyncInteraction interaction, CancellationToken token) =>
             {
                 await interaction.RequestPasswordAsync(false, token);
-                var review = interaction.ReviewAsync(new([new(SyncSide.Android, SyncChangeKind.Added, "Example", false)],
+                var changes = Enumerable.Range(1, 44)
+                    .Select(id => new SyncChange(SyncSide.Android, SyncChangeKind.Added, $"Example {id}", false))
+                    .ToArray();
+                var review = interaction.ReviewAsync(new(changes,
                     [new(new(account.ID), account, null)]), token);
                 reviewPresented.SetResult();
                 await review;
@@ -100,9 +103,19 @@ public sealed partial class NativeStartupSplashTests
                     Assert.True(sync.HasReview);
                     Assert.False(sync.CanApply);
                     Check();
+                    var panel = Assert.Single(view.GetVisualDescendants().OfType<SyncPanel>());
+                    var apply = Assert.Single(panel.GetVisualDescendants().OfType<Button>(), button =>
+                        button.IsEffectivelyVisible && button.Content is TextBlock text && text.Text == sync.ApplyText);
+                    var firstChange = panel.GetVisualDescendants().OfType<TextBlock>()
+                        .Single(text => text.Text == sync.ChangeLabels[0]);
+                    var applyBottom = apply.TranslatePoint(default, window)!.Value.Y + apply.Bounds.Height;
+                    Assert.InRange(applyBottom, 1, window.ClientSize.Height);
+                    Assert.True(applyBottom < firstChange.TranslatePoint(default, window)!.Value.Y);
+                    Assert.False(apply.IsEnabled);
                     Capture("sync-review");
                     sync.Conflicts[0].UseDesktop = true;
                     Assert.True(sync.CanApply);
+                    Assert.True(apply.IsEnabled);
                     sync.Stop();
                     Dispatcher.UIThread.RunJobs();
                     Assert.Empty(sync.Conflicts);

@@ -340,7 +340,7 @@ public sealed partial class MobileShellViewModel :
         {
             Sync.AccountsChanged += OnSyncAccountsChanged;
             Sync.RecoveryRequested += OnSyncRecoveryRequested;
-            Sync.OpenIncomingReviewAsync = OpenIncomingSyncReviewAsync;
+            Sync.OpenIncomingSyncAsync = OpenIncomingSyncAsync;
         }
         _authorization = authorization ?? throw new ArgumentNullException(nameof(authorization));
         StorageLocations = storageLocations;
@@ -5322,7 +5322,7 @@ public sealed partial class MobileShellViewModel :
             Sync.Stop();
             Sync.AccountsChanged -= OnSyncAccountsChanged;
             Sync.RecoveryRequested -= OnSyncRecoveryRequested;
-            Sync.OpenIncomingReviewAsync = null;
+            Sync.OpenIncomingSyncAsync = null;
         }
         MigrationImport.PropertyChanged -= MigrationImportPropertyChanged;
         StorageLocations?.Dispose();
@@ -5356,7 +5356,7 @@ public sealed partial class MobileShellViewModel :
         if (!_disposed && _authorization.State.IsUnlocked) await LoadAccountsAsync();
     }
 
-    private async Task<bool> OpenIncomingSyncReviewAsync()
+    private async Task<bool> OpenIncomingSyncAsync()
     {
         if (_disposed || !_syncForeground || !_authorization.State.IsUnlocked || IsBusy)
             return false;

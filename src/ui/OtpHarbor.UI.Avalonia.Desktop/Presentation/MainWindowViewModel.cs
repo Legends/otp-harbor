@@ -106,7 +106,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
         {
             Sync.AccountsChanged += OnAccountsChanged;
             Sync.RecoveryRequested += OnSyncRecoveryRequested;
-            Sync.OpenIncomingReviewAsync = OpenIncomingSyncReviewAsync;
+            Sync.OpenIncomingSyncAsync = OpenIncomingSyncAsync;
         }
         _startupCoordinator = startupCoordinator ?? throw new ArgumentNullException(nameof(startupCoordinator));
         _authorizationService = authorizationService ?? throw new ArgumentNullException(nameof(authorizationService));
@@ -628,7 +628,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
             Sync.Stop();
             Sync.AccountsChanged -= OnAccountsChanged;
             Sync.RecoveryRequested -= OnSyncRecoveryRequested;
-            Sync.OpenIncomingReviewAsync = null;
+            Sync.OpenIncomingSyncAsync = null;
         }
         SettingsPage.SettingsSaved -= OnSettingsSaved;
         AuthorizationSettings.AppLockChanged -= OnAppLockChanged;
@@ -755,7 +755,7 @@ public sealed partial class MainWindowViewModel : INotifyPropertyChanged, IDispo
             await NativeFilePicker.ReviewSyncRecoveryAsync(path);
     }
 
-    private async Task<bool> OpenIncomingSyncReviewAsync()
+    private async Task<bool> OpenIncomingSyncAsync()
     {
         if (_disposed || _shutdownPrepared || !IsShellVisible || !_authorizationService.State.IsUnlocked)
             return false;
