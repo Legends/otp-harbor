@@ -253,25 +253,34 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         }
         AddRow(body, guide, 10);
         AddRow(body, PairingText(localOnly, 13, secondary, center: true), 10);
+        AddRow(body, PairingButton(UploadImageExtra, OpenImagePicker), 10);
 
-        var cancel = new Button(this)
+        var cancelLayout = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent)
         {
-            Text = Intent?.GetStringExtra(CancelExtra),
-            Gravity = GravityFlags.Center,
-            TextSize = 16
+            LeftMargin = Dp(16),
+            RightMargin = Dp(16),
+            BottomMargin = Dp(12)
         };
-        cancel.SetAllCaps(false);
-        cancel.SetMinHeight(Dp(48));
-        cancel.SetTextColor(accent);
-        var outline = CreateRoundedBackground(surface, 12);
-        outline.SetStroke(Dp(1), accent);
-        cancel.Background = new RippleDrawable(global::Android.Content.Res.ColorStateList.ValueOf(tint), outline, null);
-        cancel.Click += (_, _) => Complete(null, null);
-        root.AddView(cancel, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent)
-        {
-            LeftMargin = Dp(16), RightMargin = Dp(16), BottomMargin = Dp(12)
-        });
+        root.AddView(PairingButton(CancelExtra, () => Complete(null, null)), cancelLayout);
         SetContentView(root);
+
+        Button PairingButton(string textExtra, Action action)
+        {
+            var button = new Button(this)
+            {
+                Text = Intent?.GetStringExtra(textExtra),
+                Gravity = GravityFlags.Center,
+                TextSize = 16
+            };
+            button.SetAllCaps(false);
+            button.SetMinHeight(Dp(48));
+            button.SetTextColor(accent);
+            var outline = CreateRoundedBackground(surface, 12);
+            outline.SetStroke(Dp(1), accent);
+            button.Background = new RippleDrawable(global::Android.Content.Res.ColorStateList.ValueOf(tint), outline, null);
+            button.Click += (_, _) => action();
+            return button;
+        }
     }
 
     private void AddLivePreview(FrameLayout frame, bool embedded)
