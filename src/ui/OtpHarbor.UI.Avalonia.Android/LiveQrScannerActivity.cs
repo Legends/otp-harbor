@@ -12,6 +12,7 @@ using AndroidX.Camera.Core;
 using AndroidX.Camera.Lifecycle;
 using AndroidX.Camera.View;
 using AndroidX.Core.Content;
+using AndroidX.Core.View;
 using Java.Util.Concurrent;
 using ZXing;
 using ZXing.Common;
@@ -48,6 +49,8 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     private QrAnalyzer? _analyzer;
     private int _completed;
     private int _imageDecodeInProgress;
+    private bool _pairing;
+    private bool _pickingImage;
     private bool IsImageOnly => Intent?.GetBooleanExtra(ImageOnlyExtra, false) == true;
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -61,7 +64,10 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         }
         if (Intent?.GetStringArrayExtra(PairingCopyExtra) is
             [var appTitle, var syncTitle, var title, var instruction, var openSync, var sameNetwork, var keepUnlocked, var localOnly])
+        {
+            _pairing = true;
             BuildPairingContent(appTitle, syncTitle, title, instruction, [openSync, sameNetwork, keepUnlocked], localOnly);
+        }
         else
             BuildContent();
 
@@ -101,6 +107,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     {
         base.OnActivityResult(requestCode, resultCode, data);
         if (requestCode != ImagePickerRequestCode) return;
+        _pickingImage = false;
         if (resultCode != AndroidResult.Ok || data?.Data is not { } imageUri)
         {
             if (IsImageOnly) Complete(null, resultCode == AndroidResult.Ok ? FailedStatus : null);
@@ -109,6 +116,16 @@ public sealed class LiveQrScannerActivity : ComponentActivity
 
         if (Interlocked.CompareExchange(ref _imageDecodeInProgress, 1, 0) == 0)
             _ = DecodeSelectedImageAsync(imageUri);
+    }
+
+    protected override void OnStop()
+    {
+        if (_pairing && !_pickingImage && !IsChangingConfigurations && Volatile.Read(ref _completed) == 0)
+        {
+            if (Application is OtpHarborApplication host) host.NotifyEnteredBackground();
+            Complete(null, null);
+        }
+        base.OnStop();
     }
 
     protected override void OnDestroy()
@@ -262,7 +279,17 @@ public sealed class LiveQrScannerActivity : ComponentActivity
             BottomMargin = Dp(12)
         };
         root.AddView(PairingButton(CancelExtra, () => Complete(null, null)), cancelLayout);
+        ViewCompat.SetOnApplyWindowInsetsListener(root, new PairingInsetsListener());
         SetContentView(root);
+        ViewCompat.RequestApplyInsets(root);
+        if (Window is { } window)
+        {
+            var darkSystemIcons = global::Avalonia.Application.Current?.ActualThemeVariant is not { } theme
+                || theme == global::Avalonia.Styling.ThemeVariant.Light;
+            var systemBars = WindowCompat.GetInsetsController(window, root);
+            systemBars.AppearanceLightStatusBars = darkSystemIcons;
+            systemBars.AppearanceLightNavigationBars = darkSystemIcons;
+        }
 
         Button PairingButton(string textExtra, Action action)
         {
@@ -313,6 +340,16 @@ public sealed class LiveQrScannerActivity : ComponentActivity
             : fallback;
     }
 
+    private sealed class PairingInsetsListener : Java.Lang.Object, IOnApplyWindowInsetsListener
+    {
+        public WindowInsetsCompat OnApplyWindowInsets(View view, WindowInsetsCompat insets)
+        {
+            var safeArea = insets.GetInsets(WindowInsetsCompat.Type.SystemBars() | WindowInsetsCompat.Type.DisplayCutout());
+            view.SetPadding(safeArea.Left, safeArea.Top, safeArea.Right, safeArea.Bottom);
+            return insets;
+        }
+    }
+
     private sealed class PairingDevicesView(Context context, Color color) : View(context)
     {
         private readonly Paint _paint = new(PaintFlags.AntiAlias)
@@ -353,10 +390,12 @@ public sealed class LiveQrScannerActivity : ComponentActivity
             using var intent = new Intent(Intent.ActionOpenDocument);
             intent.AddCategory(Intent.CategoryOpenable);
             intent.SetType("image/*");
+            _pickingImage = true;
             StartActivityForResult(intent, ImagePickerRequestCode);
         }
         catch
         {
+            _pickingImage = false;
             ShowImageScanFailure();
         }
     }
