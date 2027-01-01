@@ -36,6 +36,8 @@ public sealed class LiveQrScannerActivity : ComponentActivity
     internal const string ImageScanFailedExtra = "otp-harbor.qr.image-scan-failed";
     internal const string ImageOnlyExtra = "otp-harbor.qr.image-only";
     internal const string PairingCopyExtra = "otp-harbor.qr.pairing-copy";
+    internal const string PairingPaletteExtra = "otp-harbor.qr.pairing-palette";
+    internal const string PairingLightBarsExtra = "otp-harbor.qr.pairing-light-bars";
     internal const string UnavailableStatus = "unavailable";
     internal const string FailedStatus = "failed";
 
@@ -61,8 +63,10 @@ public sealed class LiveQrScannerActivity : ComponentActivity
             return;
         }
         if (Intent?.GetStringArrayExtra(PairingCopyExtra) is
-            [var appTitle, var syncTitle, var title, var instruction, var openSync, var sameNetwork, var keepUnlocked, var localOnly])
-            BuildPairingContent(appTitle, syncTitle, title, instruction, [openSync, sameNetwork, keepUnlocked], localOnly);
+            [var appTitle, var syncTitle, var title, var instruction, var openSync, var sameNetwork, var keepUnlocked, var localOnly]
+            && Intent?.GetIntArrayExtra(PairingPaletteExtra) is [var surface, var tint, var primary, var secondary, var accent])
+            BuildPairingContent(appTitle, syncTitle, title, instruction, [openSync, sameNetwork, keepUnlocked], localOnly,
+                new(surface), new(tint), new(primary), new(secondary), new(accent));
         else
             BuildContent();
 
@@ -190,13 +194,9 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         SetContentView(root);
     }
 
-    private void BuildPairingContent(string appTitle, string syncTitle, string title, string instruction, string[] steps, string localOnly)
+    private void BuildPairingContent(string appTitle, string syncTitle, string title, string instruction, string[] steps,
+        string localOnly, Color surface, Color tint, Color foreground, Color secondary, Color accent)
     {
-        var surface = ThemeColor("BrushSurface", Color.White);
-        var tint = ThemeColor("BrushSurfaceAlternate", Color.Rgb(234, 242, 249));
-        var foreground = ThemeColor("BrushTextPrimary", Color.Rgb(23, 32, 51));
-        var secondary = ThemeColor("BrushTextSecondary", foreground);
-        var accent = ThemeColor("BrushAccentForeground", Color.Rgb(24, 95, 153));
         var root = new LinearLayout(this) { Orientation = Orientation.Vertical };
         root.SetBackgroundColor(surface);
 
@@ -205,8 +205,11 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         header.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
         header.SetBackgroundColor(tint);
         var icon = new ImageView(this) { ImportantForAccessibility = ImportantForAccessibility.No };
-        icon.SetImageResource(Resource.Drawable.app_icon);
-        header.AddView(icon, new LinearLayout.LayoutParams(Dp(34), Dp(34)) { RightMargin = Dp(10) });
+        if (ApplicationInfo is { Icon: > 0 } applicationInfo)
+        {
+            icon.SetImageResource(applicationInfo.Icon);
+            header.AddView(icon, new LinearLayout.LayoutParams(Dp(34), Dp(34)) { RightMargin = Dp(10) });
+        }
         header.AddView(PairingText(appTitle, 20, foreground, bold: true));
         root.AddView(header);
 
@@ -268,8 +271,7 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         ViewCompat.RequestApplyInsets(root);
         if (Window is { } window && WindowCompat.GetInsetsController(window, root) is { } systemBars)
         {
-            var darkSystemIcons = global::Avalonia.Application.Current?.ActualThemeVariant is not { } theme
-                || theme == global::Avalonia.Styling.ThemeVariant.Light;
+            var darkSystemIcons = Intent?.GetBooleanExtra(PairingLightBarsExtra, true) ?? true;
             systemBars.AppearanceLightStatusBars = darkSystemIcons;
             systemBars.AppearanceLightNavigationBars = darkSystemIcons;
         }
@@ -312,15 +314,6 @@ public sealed class LiveQrScannerActivity : ComponentActivity
         if (bold) view.Typeface = Typeface.DefaultBold;
         if (center) view.Gravity = GravityFlags.Center;
         return view;
-    }
-
-    private static Color ThemeColor(string key, Color fallback)
-    {
-        var app = global::Avalonia.Application.Current;
-        return app is not null && app.TryGetResource(key, app.ActualThemeVariant, out var resource) &&
-            resource is global::Avalonia.Media.ISolidColorBrush brush
-            ? Color.Argb(brush.Color.A, brush.Color.R, brush.Color.G, brush.Color.B)
-            : fallback;
     }
 
     private sealed class PairingInsetsListener : Java.Lang.Object, IOnApplyWindowInsetsListener

@@ -163,7 +163,7 @@
         <Style Selector="Button.sync-device-forget">
             <Setter Property="Grid.Row" Value="1" />
         </Style>
-        <ContainerQuery Name="SyncLayout" Query="min-width:320">
+        <ContainerQuery Name="SyncLayout" Query="min-width:380">
             <Style Selector="UniformGrid.sync-metrics">
                 <Setter Property="Columns" Value="5" />
             </Style>
@@ -540,7 +540,7 @@
                     <controls:SymbolIconLabel Classes="sync-label" Kind="QrCode" Text="{Binding StartText}" />
                 </Button>
             </Border>
-            <Grid x:Name="SyncActions" ColumnDefinitions="*,1.45*" ColumnSpacing="8" Margin="0,4,0,0"
+            <Grid x:Name="SyncActions" ColumnDefinitions="*,1.25*" ColumnSpacing="8" Margin="0,4,0,0"
                   IsVisible="{Binding HasPrimarySessionAction}">
                 <Button Classes="wide secondary outline" Command="{Binding Stop}">
                     <TextBlock Text="{Binding StopText}" />

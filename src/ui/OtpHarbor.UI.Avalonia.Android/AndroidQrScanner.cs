@@ -1,4 +1,6 @@
 using Android.Content;
+using Android.Graphics;
+using Avalonia.Styling;
 using Microsoft.Extensions.Logging;
 using TOTP.Avalonia.Mobile.Localization;
 using TOTP.Avalonia.Mobile.Platform;
@@ -53,6 +55,23 @@ internal sealed class AndroidQrScanner(
                     strings.Get(K.SyncScanPairingQr), strings.Get(K.SyncOpenDesktop), strings.Get(K.SyncPairingNetwork),
                     strings.Get(K.SyncPairingUnlock), strings.Get(K.SyncLocalOnly)
                 });
+                var app = global::Avalonia.Application.Current;
+                var theme = app?.ActualThemeVariant;
+                intent.PutExtra(LiveQrScannerActivity.PairingPaletteExtra, new[]
+                {
+                    ReadColor("BrushSurface", Color.White),
+                    ReadColor("BrushSurfaceAlternate", Color.Rgb(234, 242, 249)),
+                    ReadColor("BrushTextPrimary", Color.Rgb(23, 32, 51)),
+                    ReadColor("BrushTextSecondary", Color.Rgb(74, 86, 102)),
+                    ReadColor("BrushAccentForeground", Color.Rgb(24, 95, 153))
+                });
+                intent.PutExtra(LiveQrScannerActivity.PairingLightBarsExtra, theme is null || theme == ThemeVariant.Light);
+
+                int ReadColor(string key, Color fallback) =>
+                    app is not null && app.TryGetResource(key, theme, out var resource) &&
+                    resource is global::Avalonia.Media.ISolidColorBrush brush
+                        ? Color.Argb(brush.Color.A, brush.Color.R, brush.Color.G, brush.Color.B).ToArgb()
+                        : fallback.ToArgb();
             }
             intent.PutExtra(
                 LiveQrScannerActivity.InstructionExtra,
