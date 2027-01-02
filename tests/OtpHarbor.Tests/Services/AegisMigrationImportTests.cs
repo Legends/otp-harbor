@@ -43,7 +43,7 @@ public sealed class AegisMigrationImportTests
         Assert.DoesNotContain("synthetic-note-sentinel", JsonSerializer.Serialize(decoded.Value));
 
         var accounts = new Mock<IAccountManager>(MockBehavior.Strict);
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         var importer = new AccountImportService(accounts.Object, NullLogger<AccountImportService>.Instance);
         AccountImportPreview? reviewed = null;
         var result = await importer.ImportWithConflictResolutionAsync(decoded.Value, (preview, _) =>
@@ -56,7 +56,7 @@ public sealed class AegisMigrationImportTests
         Assert.Equal(17, reviewed.NewCount);
         Assert.Equal(17, reviewed.Entries.Count);
         Assert.Equal(AccountImportStatus.Cancelled, result.Value.Status);
-        accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Once);
+        accounts.Verify(value => value.ReadImportSnapshotAsync(), Times.Once);
         accounts.VerifyNoOtherCalls();
     }
 

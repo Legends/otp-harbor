@@ -226,8 +226,8 @@ public sealed partial class MobileShellViewModelTests
             .Returns((IReadOnlyList<Account> accounts, Func<AccountImportPreview, CancellationToken, Task<AccountImportResolution?>> review, CancellationToken ct) =>
                 import.RestoreBackupWithConflictResolutionAsync(accounts, review, ct));
         context.AccountManager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        context.AccountManager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback((IReadOnlyCollection<Account> accounts) =>
+        context.AccountManager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback((AccountVaultSnapshot _, IReadOnlyCollection<Account> accounts) =>
             {
                 Assert.True(context.State.IsUnlocked);
                 var restored = Assert.Single(accounts);
@@ -294,7 +294,7 @@ public sealed partial class MobileShellViewModelTests
         Assert.Equal(cancelReview, sut.IsSetupVisible);
         context.Authorization.Verify(value => value.ConfigurePasswordAsync(vaultPassword, vaultPassword),
             Times.Exactly(cancelReview ? 0 : 1));
-        context.AccountManager.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+        context.AccountManager.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Exactly(cancelReview ? 0 : 1));
         Assert.False(sut.ConfigureAutomaticBackupCommand.CanExecute(null));
         backup.Verify(value => value.ConfigureAsync(It.IsAny<CancellationToken>()), Times.Never);

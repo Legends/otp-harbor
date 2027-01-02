@@ -31,9 +31,9 @@ public sealed class SettingsCategoryHeaderTests
             window.Show();
             var navigation = Assert.Single(window.GetVisualDescendants().OfType<TabControl>(), control => control.Classes.Contains("settings-tabs"));
             var tabs = navigation.Items.Cast<TabItem>().ToArray();
-            Assert.Equal(7, tabs.Length);
+            Assert.Equal(8, tabs.Length);
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
-            foreach (var selected in new[] { 0, 4 })
+            foreach (var selected in new[] { 0, 4, 7 })
             {
                 window.RequestedThemeVariant = theme;
                 navigation.SelectedIndex = selected;

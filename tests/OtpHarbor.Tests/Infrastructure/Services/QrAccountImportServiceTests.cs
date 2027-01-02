@@ -131,8 +131,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([existing]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -151,7 +151,7 @@ public sealed class QrAccountImportServiceTests
         Assert.True(updated.IsFavorite);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Once);
         accounts.Verify(
             value => value.UpdateAsync(It.IsAny<Account>(), It.IsAny<Account>()),
@@ -190,8 +190,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([existing]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -227,7 +227,7 @@ public sealed class QrAccountImportServiceTests
         }
 
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             decision == QrAccountConflictDecision.Cancel ? Times.Never : Times.Once);
         accounts.Verify(
             value => value.UpdateAsync(It.IsAny<Account>(), It.IsAny<Account>()),
@@ -247,7 +247,7 @@ public sealed class QrAccountImportServiceTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
-        accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Never);
+        accounts.Verify(value => value.ReadImportSnapshotAsync(), Times.Never);
     }
 
     [Fact]
@@ -262,7 +262,7 @@ public sealed class QrAccountImportServiceTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
-        accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Never);
+        accounts.Verify(value => value.ReadImportSnapshotAsync(), Times.Never);
     }
 
     [Fact]
@@ -271,8 +271,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -320,7 +320,7 @@ public sealed class QrAccountImportServiceTests
             });
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Once);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(
@@ -341,8 +341,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([unchanged, changed]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -401,7 +401,7 @@ public sealed class QrAccountImportServiceTests
             && account.IsFavorite);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Once);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(
@@ -429,7 +429,7 @@ public sealed class QrAccountImportServiceTests
         Assert.Equal(QrAccountImportStatus.Cancelled, result.Value.Status);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Never);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(
@@ -474,7 +474,7 @@ public sealed class QrAccountImportServiceTests
         Assert.Equal(1, result.Value.SkippedCount);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Never);
     }
 
@@ -491,8 +491,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([existing]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -517,7 +517,7 @@ public sealed class QrAccountImportServiceTests
             Assert.Equal(expectedAccountCount, committed!.Count);
             accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
             accounts.Verify(
-                value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+                value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
                 Times.Once);
         }
     }
@@ -561,7 +561,7 @@ public sealed class QrAccountImportServiceTests
             error => error.Message == "The QR import conflict resolution is invalid.");
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Never);
     }
 
@@ -581,8 +581,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([unchanged, skip, update, keepBoth]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -630,7 +630,7 @@ public sealed class QrAccountImportServiceTests
         Assert.Equal(2, committed.Count(account => account.Issuer == "Keep"));
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Once);
     }
 
@@ -659,7 +659,7 @@ public sealed class QrAccountImportServiceTests
         Assert.Equal(0, result.Value.ImportedCount);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Never);
     }
 
@@ -669,8 +669,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -718,7 +718,7 @@ public sealed class QrAccountImportServiceTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
-        accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Never);
+        accounts.Verify(value => value.ReadImportSnapshotAsync(), Times.Never);
     }
 
     [Fact]
@@ -733,7 +733,7 @@ public sealed class QrAccountImportServiceTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
-        accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Never);
+        accounts.Verify(value => value.ReadImportSnapshotAsync(), Times.Never);
     }
 
     [Fact]
@@ -756,7 +756,7 @@ public sealed class QrAccountImportServiceTests
 
         Assert.True(result.IsFailed);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Never);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(
@@ -769,7 +769,7 @@ public sealed class QrAccountImportServiceTests
     {
         var accounts = Manager([]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Fail("commit failed"));
         var sut = new QrAccountImportService(accounts.Object);
         var payload = MigrationPayload(
@@ -785,7 +785,7 @@ public sealed class QrAccountImportServiceTests
 
         Assert.True(result.IsFailed);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Once);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(
@@ -805,8 +805,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([existing]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -830,7 +830,7 @@ public sealed class QrAccountImportServiceTests
         Assert.Equal("JBSWY3DPEHPK3PXP", updated.Secret);
         Assert.True(updated.IsFavorite);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Once);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(
@@ -843,7 +843,7 @@ public sealed class QrAccountImportServiceTests
     {
         var accounts = Manager([]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new QrAccountImportService(accounts.Object);
         var payload = MigrationPayload(
@@ -871,8 +871,8 @@ public sealed class QrAccountImportServiceTests
         var accounts = Manager([]);
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? committed = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .ReturnsAsync((IReadOnlyCollection<Account> snapshot) =>
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .ReturnsAsync((AccountVaultSnapshot _, IReadOnlyCollection<Account> snapshot) =>
             {
                 committed = snapshot;
                 return Result.Ok();
@@ -891,7 +891,7 @@ public sealed class QrAccountImportServiceTests
         Assert.Equal(10, committed!.Count);
         Assert.Contains(committed, account => account.Issuer == "München UTF8 Test");
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Once);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
     }
@@ -923,7 +923,7 @@ public sealed class QrAccountImportServiceTests
         Assert.Equal(QrAccountImportStatus.Cancelled, result.Value.Status);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Never);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(value => value.UpdateAsync(It.IsAny<Account>(), It.IsAny<Account>()), Times.Never);
@@ -947,7 +947,7 @@ public sealed class QrAccountImportServiceTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
-        accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Never);
+        accounts.Verify(value => value.ReadImportSnapshotAsync(), Times.Never);
     }
 
     [Fact]
@@ -973,7 +973,7 @@ public sealed class QrAccountImportServiceTests
         Assert.Equal(1, result.Value.DuplicateCount);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
         accounts.Verify(
-            value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()),
+            value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()),
             Times.Never);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(value => value.UpdateAsync(It.IsAny<Account>(), It.IsAny<Account>()), Times.Never);
@@ -1002,15 +1002,15 @@ public sealed class QrAccountImportServiceTests
         Assert.True(result.IsSuccess);
         Assert.Equal(QrAccountImportStatus.Cancelled, result.Value.Status);
         Assert.Equal(1, acknowledgements);
-        accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Once);
+        accounts.Verify(value => value.ReadImportSnapshotAsync(), Times.Once);
         accounts.VerifyNoOtherCalls();
     }
 
     private static Mock<IAccountManager> Manager(IReadOnlyList<Account> existing)
     {
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok(existing));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot(existing, "reviewed")));
         return accounts;
     }
 

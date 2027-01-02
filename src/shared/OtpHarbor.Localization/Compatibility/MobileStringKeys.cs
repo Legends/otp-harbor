@@ -487,8 +487,12 @@ public static class MobileStringKeys
     public const string BiometricRetriesExhausted = nameof(BiometricRetriesExhausted);
     public const string BiometricDisabledByPolicy = nameof(BiometricDisabledByPolicy);
 
+    public const string SyncTitle = global::TOTP.Localization.CommonStringKeys.SyncTitle;
+    public const string SyncDescription = global::TOTP.Localization.CommonStringKeys.SyncDescription;
     public static IReadOnlyList<string> All { get; } =
     [
+        SyncTitle,
+        SyncDescription,
         FaqImportIconPacksIntro,
         FaqImportIconPacksStepsTitle,
         FaqImportIconPacksDownloadTitle,

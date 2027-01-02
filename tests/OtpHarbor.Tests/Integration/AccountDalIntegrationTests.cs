@@ -7,6 +7,7 @@ using System.Text.Json;
 using TOTP.Core.Common;
 using TOTP.Core.Models;
 using TOTP.Core.Security.Interfaces;
+using TOTP.Core.Services.Interfaces;
 using TOTP.DAL.Services;
 using TOTP.DAL.Storage;
 using TOTP.Infrastructure.Security;
@@ -17,6 +18,318 @@ namespace TOTP.Tests.Integration;
 [Collection(NonParallelCollectionDefinition.NonParallel)]
 public sealed class AccountDalIntegrationTests
 {
+    [Fact]
+    public async Task SyncWitness_RecoversInterruptedWritesButRejectsRestoredGenerations()
+    {
+        using var temp = new TempDir();
+        using var security = new SecurityContext();
+        security.SetDek(new byte[32]);
+        var path = Path.Combine(temp.Path, "master.vault");
+        var vault = new VaultService(security);
+        var identity = new Mock<ISyncIdentity>();
+        SyncWitness? saved = null;
+        identity.Setup(x => x.ReadWitnessAsync(It.IsAny<Guid>())).ReturnsAsync(() => saved);
+        identity.Setup(x => x.WriteWitnessAsync(It.IsAny<Guid>(), It.IsAny<SyncWitness>()))
+            .Callback<Guid, SyncWitness>((_, witness) => saved = witness).Returns(Task.CompletedTask);
+        using var sut = new AccountDAL(NullLogger<AccountDAL>.Instance, vault, path, NoOpPlatformFileSecurity.Instance,
+            identity: identity.Object);
+        var token = TestContext.Current.CancellationToken;
+        var account = new Account(Guid.NewGuid(), "Example", "AAAA");
+        Assert.True((await sut.AddNewAsync(account)).IsSuccess);
+        var original = (await sut.ReadSnapshotAsync()).Value;
+        var history = VaultSyncHistory.Enroll(Guid.NewGuid(), new string('A', 64), true, original.Accounts);
+        Assert.True((await sut.CommitSyncAsync(original, original.Accounts, history, token)).Value);
+        var older = await File.ReadAllBytesAsync(path, token);
+        var previous = saved!.Current;
+        saved = new(previous, Guid.NewGuid());
+        Assert.False((await sut.ReadSnapshotAsync()).Value.RequiresReview);
+        Assert.Equal(new SyncWitness(previous, null), saved);
+
+        Assert.True((await sut.DeleteAsync(account)).IsSuccess);
+        var current = saved!.Current;
+        Assert.NotEqual(previous, current);
+        saved = new(previous, current);
+        Assert.False((await sut.ReadSnapshotAsync()).Value.RequiresReview);
+        Assert.Equal(new SyncWitness(current, null), saved);
+
+        await File.WriteAllBytesAsync(path, older, token);
+        var restored = (await sut.ReadSnapshotAsync()).Value;
+        Assert.True(restored.RequiresReview);
+        Assert.Single(restored.Accounts);
+        Assert.True((await sut.CommitSyncAsync(restored, restored.Accounts, restored.History!, token)).IsFailed);
+        Assert.True((await sut.UpdateAsync(account.WithFavorite(true))).IsSuccess);
+        var edited = (await sut.ReadSnapshotAsync()).Value;
+        Assert.True(edited.RequiresReview);
+        Assert.Equal(current, saved!.Current);
+        Assert.True((await sut.CommitSyncAsync(edited, edited.Accounts, edited.History! with { Revoked = true }, token)).Value);
+        Assert.False((await sut.ReadSnapshotAsync()).Value.RequiresReview);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SyncHistory_TracksEveryLocalMutationAndRejectsStalePreview(bool desktop)
+    {
+        using var temp = new TempDir();
+        using var security = new SecurityContext();
+        security.SetDek(new byte[32]);
+        var path = Path.Combine(temp.Path, "master.vault");
+        var vault = new VaultService(security);
+        using var sut = CreateSut(path, vault);
+        var original = new Account(Guid.NewGuid(), "Original", "AAAA");
+        Assert.True((await sut.AddNewAsync(original)).IsSuccess);
+        var before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        var initial = (await sut.ReadSnapshotAsync()).Value;
+        var history = VaultSyncHistory.Enroll(Guid.NewGuid(), new string('A', 64), desktop, initial.Accounts);
+        Assert.True((await sut.CommitSyncAsync(initial, initial.Accounts, history, TestContext.Current.CancellationToken)).Value);
+        Assert.Equal(before, await File.ReadAllBytesAsync(path + ".bak1", TestContext.Current.CancellationToken));
+        var stored = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        Assert.StartsWith("TVL3", Encoding.ASCII.GetString(stored, 0, 4));
+        Assert.DoesNotContain(history.PeerPin, Encoding.UTF8.GetString(stored));
+        stored[3] = (byte)'2';
+        Assert.Throws<CryptographicException>(() => vault.ReadVault(stored));
+
+        var reviewed = (await sut.ReadSnapshotAsync()).Value;
+        var second = new Account(Guid.NewGuid(), "Second", "AAAA");
+        Assert.True((await sut.AddNewAsync(second)).IsSuccess);
+        Assert.False((await sut.CommitSyncAsync(reviewed, reviewed.Accounts, history, TestContext.Current.CancellationToken)).Value);
+        Assert.True((await sut.UpdateAsync(new Account(original.ID, "Edited", "AAAA"))).IsSuccess);
+        Assert.True((await sut.SaveFavoritesAsync([original.ID])).IsSuccess);
+        var group = new AccountGroup(Guid.NewGuid(), "Group", "#4C956C");
+        Assert.True((await sut.SaveGroupAsync(group, [original.ID])).IsSuccess);
+        Assert.True((await sut.DeleteGroupAsync(group.Id)).IsSuccess);
+        Assert.True((await sut.DeleteAsync(second)).IsSuccess);
+        Assert.True((await sut.ReEncryptStorageAsync()).IsSuccess);
+        using var reopened = CreateSut(path, vault);
+        var updated = (await reopened.ReadSnapshotAsync()).Value;
+        var records = updated.History!.Records.ToDictionary(record => record.Id);
+        Assert.Equal(desktop ? new SyncRevision(5, 0) : new SyncRevision(0, 5), records[original.ID].Revision);
+        Assert.Equal(desktop ? new SyncRevision(2, 0) : new SyncRevision(0, 2), records[second.ID].Revision);
+        Assert.True(records[second.ID].Deleted);
+        Assert.Equal("Edited", Assert.Single(updated.Accounts).Issuer);
+        Assert.True((await reopened.CommitImportAsync([original, second])).IsFailed);
+        Assert.Equal(updated.Revision, (await reopened.ReadSnapshotAsync()).Value.Revision);
+        Assert.True((await reopened.CommitImportAsync([original])).IsSuccess);
+        var restored = (await reopened.ReadSnapshotAsync()).Value;
+        Assert.Equal(records[original.ID].Revision.Advance(desktop), restored.History!.Records.Single(r => r.Id == original.ID).Revision);
+        Assert.True((await reopened.CommitSyncAsync(restored, restored.Accounts, restored.History with { Revoked = true }, TestContext.Current.CancellationToken)).Value);
+        var revoked = (await reopened.ReadSnapshotAsync()).Value;
+        Assert.True((await reopened.CommitSyncAsync(revoked, revoked.Accounts, restored.History, TestContext.Current.CancellationToken)).IsFailed);
+        Assert.True((await reopened.CommitImportAsync([original.WithFavorite(true)])).IsSuccess);
+        Assert.True((await reopened.ReadSnapshotAsync()).Value.History!.Revoked);
+    }
+
+    [Fact]
+    public async Task SyncCommit_CancelledAfterStagingPreservesOriginalVault()
+    {
+        using var temp = new TempDir();
+        using var security = new SecurityContext();
+        security.SetDek(new byte[32]);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var path = Path.Combine(temp.Path, "vault");
+        var cancelStaging = false;
+        using var sut = new AccountDAL(NullLogger<AccountDAL>.Instance, new VaultService(security), path,
+            new DelegatingPlatformFileSecurity
+            {
+                RestrictFile = file =>
+                {
+                    if (cancelStaging && file.EndsWith(".tmp", StringComparison.Ordinal)) cancellation.Cancel();
+                }
+            });
+        var account = new Account(Guid.NewGuid(), "Original", "AAAA");
+        Assert.True((await sut.AddNewAsync(account)).IsSuccess);
+        var initial = (await sut.ReadSnapshotAsync()).Value;
+        var history = VaultSyncHistory.Enroll(Guid.NewGuid(), new string('A', 64), true, initial.Accounts);
+        Assert.True((await sut.CommitSyncAsync(initial, initial.Accounts, history, cancellation.Token)).Value);
+        var reviewed = (await sut.ReadSnapshotAsync()).Value;
+        var merged = history with { Records = [new SyncRecord(account.ID, new SyncRevision(1, 1), true)] };
+        cancelStaging = true;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            sut.CommitSyncAsync(reviewed, [], merged, cancellation.Token));
+        var stored = (await sut.ReadSnapshotAsync()).Value;
+        Assert.Equal(reviewed.Revision, stored.Revision);
+        Assert.Equal(history.Records, stored.History!.Records);
+        Assert.Single(stored.Accounts);
+        Assert.Empty(Directory.GetFiles(temp.Path, "*.tmp"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SyncCommit_InterruptedWritePreservesAccountAndHistory(bool failStaging)
+    {
+        using var temp = new TempDir();
+        using var security = new SecurityContext();
+        security.SetDek(new byte[32]);
+        var path = Path.Combine(temp.Path, "master.vault");
+        var interrupt = false;
+        var staged = false;
+        using var sut = new AccountDAL(NullLogger<AccountDAL>.Instance, new VaultService(security), path,
+            new DelegatingPlatformFileSecurity
+            {
+                RestrictFile = file =>
+                {
+                    if (interrupt && file.EndsWith(".tmp", StringComparison.Ordinal)) staged = true;
+                    if (interrupt && staged && (failStaging || file == path))
+                        throw new IOException("Synthetic interruption.");
+                }
+            });
+        var original = new Account(Guid.NewGuid(), "Original", "AAAA");
+        Assert.True((await sut.AddNewAsync(original)).IsSuccess);
+        var initial = (await sut.ReadSnapshotAsync()).Value;
+        var history = VaultSyncHistory.Enroll(Guid.NewGuid(), new string('A', 64), true, initial.Accounts);
+        Assert.True((await sut.CommitSyncAsync(initial, initial.Accounts, history, TestContext.Current.CancellationToken)).Value);
+        var reviewed = (await sut.ReadSnapshotAsync()).Value;
+        var merged = history with { Records = [new SyncRecord(original.ID, new SyncRevision(1, 1), true)] };
+        interrupt = true;
+        Assert.True((await sut.CommitSyncAsync(reviewed, [], merged, TestContext.Current.CancellationToken)).IsFailed);
+        interrupt = false;
+        var current = (await sut.ReadSnapshotAsync()).Value;
+        Assert.Equal(reviewed.Revision, current.Revision);
+        Assert.Equal(history.Records, current.History!.Records);
+        Assert.Equal("Original", Assert.Single(current.Accounts).Issuer);
+        Assert.Empty(Directory.GetFiles(temp.Path, "*.tmp"));
+        Assert.True((await sut.CommitSyncAsync(reviewed, [], merged, TestContext.Current.CancellationToken)).Value);
+        Assert.Empty((await sut.GetAllAsync()).Value);
+        Assert.True(Assert.Single((await sut.ReadSnapshotAsync()).Value.History!.Records).Deleted);
+    }
+
+    [Fact]
+    public async Task ReplaceIfUnchangedAsync_OnlyOneCompetingReplacementCommits()
+    {
+        using var temp = new TempDir();
+        using var security = new SecurityContext();
+        security.SetDek(new byte[32]);
+        using var sut = CreateSut(Path.Combine(temp.Path, "master.vault"), new VaultService(security));
+        var empty = (await sut.ReadSnapshotAsync()).Value;
+        Assert.Null(empty.Revision);
+        Assert.Empty(empty.Accounts);
+
+        var accountId = Guid.NewGuid();
+        var original = new Account(accountId, "Original", "AAAA");
+        Assert.True((await sut.ReplaceIfUnchangedAsync(empty, [original])).Value);
+        Assert.False((await sut.ReplaceIfUnchangedAsync(empty, [])).Value);
+
+        var reviewed = (await sut.ReadSnapshotAsync()).Value;
+        Assert.NotNull(reviewed.Revision);
+        Assert.Equal("Original", Assert.Single(reviewed.Accounts).Issuer);
+        var first = new Account(accountId, "First edit", "AAAA");
+        var second = new Account(accountId, "Second edit", "AAAA");
+
+        var outcomes = await Task.WhenAll(
+            sut.ReplaceIfUnchangedAsync(reviewed, [first]),
+            sut.ReplaceIfUnchangedAsync(reviewed, [second]));
+
+        Assert.All(outcomes, outcome => Assert.True(outcome.IsSuccess));
+        Assert.Single(outcomes, outcome => outcome.Value);
+        var stored = (await sut.ReadSnapshotAsync()).Value;
+        Assert.NotEqual(reviewed.Revision, stored.Revision);
+        Assert.Equal(outcomes[0].Value ? first.Issuer : second.Issuer, Assert.Single(stored.Accounts).Issuer);
+    }
+
+    [Fact]
+    public async Task ReplaceIfUnchangedAsync_NewerLocalMutationSurvivesOlderPreview()
+    {
+        using var temp = new TempDir();
+        using var security = new SecurityContext();
+        security.SetDek(new byte[32]);
+        using var sut = CreateSut(Path.Combine(temp.Path, "master.vault"), new VaultService(security));
+        var original = new Account(Guid.NewGuid(), "Original", "AAAA");
+        Assert.True((await sut.AddNewAsync(original)).IsSuccess);
+        var reviewed = (await sut.ReadSnapshotAsync()).Value;
+
+        Assert.True((await sut.SaveFavoritesAsync([original.ID])).IsSuccess);
+        var replacement = await sut.ReplaceIfUnchangedAsync(reviewed, []);
+
+        Assert.True(replacement.IsSuccess);
+        Assert.False(replacement.Value);
+        Assert.True(Assert.Single((await sut.GetAllAsync()).Value).IsFavorite);
+    }
+
+    [Fact]
+    public async Task ReplaceIfUnchangedAsync_ReviewedSnapshotCannotWriteAfterVaultLock()
+    {
+        using var temp = new TempDir();
+        using var security = new SecurityContext();
+        security.SetDek(new byte[32]);
+        var path = Path.Combine(temp.Path, "master.vault");
+        using var sut = CreateSut(path, new VaultService(security));
+        Assert.True((await sut.AddNewAsync(new Account(Guid.NewGuid(), "Original", "AAAA"))).IsSuccess);
+        var reviewed = (await sut.ReadSnapshotAsync()).Value;
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var before = await File.ReadAllBytesAsync(path, cancellationToken);
+
+        security.Lock();
+
+        Assert.True((await sut.ReadSnapshotAsync()).IsFailed);
+        Assert.True((await sut.ReplaceIfUnchangedAsync(reviewed, [])).IsFailed);
+        Assert.Equal(before, await File.ReadAllBytesAsync(path, cancellationToken));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReplaceIfUnchangedAsync_FailedFinalHardeningPreservesPreviousEncryptedVault(bool denyRollback)
+    {
+        using var temp = new TempDir();
+        using var security = new SecurityContext();
+        security.SetDek(new byte[32]);
+        var path = Path.Combine(temp.Path, "master.vault");
+        var denyFinalFile = false;
+        var staged = false;
+        using var sut = new AccountDAL(NullLogger<AccountDAL>.Instance, new VaultService(security), path,
+            new DelegatingPlatformFileSecurity
+            {
+                RestrictFile = file =>
+                {
+                    if (denyFinalFile && file.EndsWith(".tmp", StringComparison.Ordinal)) staged = true;
+                    if (staged && denyFinalFile && (file == path
+                        || (denyRollback && file.EndsWith(".rollback", StringComparison.Ordinal))))
+                        throw new UnauthorizedAccessException("Synthetic vault hardening failure.");
+                }
+            });
+        var original = new Account(Guid.NewGuid(), "Original", "AAAA");
+        Assert.True((await sut.AddNewAsync(original)).IsSuccess);
+        var reviewed = (await sut.ReadSnapshotAsync()).Value;
+        var before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+
+        denyFinalFile = true;
+        Assert.True((await sut.ReplaceIfUnchangedAsync(reviewed, [])).IsFailed);
+        denyFinalFile = false;
+
+        Assert.Empty(Directory.GetFiles(temp.Path, "*.tmp"));
+        if (denyRollback)
+        {
+            var recoveryCopy = Assert.Single(Directory.GetFiles(temp.Path, "*.rollback"));
+            Assert.Equal(before, await File.ReadAllBytesAsync(recoveryCopy, TestContext.Current.CancellationToken));
+            return;
+        }
+
+        Assert.Empty(Directory.GetFiles(temp.Path, "*.rollback"));
+        Assert.Equal(before, await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+        Assert.True((await sut.ReplaceIfUnchangedAsync(reviewed, [])).Value);
+        Assert.Empty((await sut.GetAllAsync()).Value);
+    }
+
+    [Fact]
+    public async Task ReadSnapshotAsync_ReturnsTheRevisionOfTheMigratedVault()
+    {
+        using var temp = new TempDir();
+        var path = Path.Combine(temp.Path, "master.vault");
+        var envelopePath = Path.Combine(temp.Path, "authorization-envelope.bin");
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await File.WriteAllBytesAsync(path, "TVLT-synthetic-legacy-data"u8.ToArray(), cancellationToken);
+        await File.WriteAllTextAsync(envelopePath, "synthetic-envelope", cancellationToken);
+        using var sut = new AccountDAL(NullLogger<AccountDAL>.Instance, new LegacyMigrationTestVaultService(),
+            path, NoOpPlatformFileSecurity.Instance, envelopePath);
+
+        var snapshot = (await sut.ReadSnapshotAsync()).Value;
+
+        Assert.Single(snapshot.Accounts);
+        Assert.Equal(Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path, cancellationToken))), snapshot.Revision);
+        Assert.True((await sut.ReplaceIfUnchangedAsync(snapshot, [])).Value);
+    }
+
     [Fact]
     public async Task GetAllAsync_WithWrongKeyForLegacyVault_LeavesOriginalBytesAndNoSnapshot()
     {
@@ -420,7 +733,7 @@ public sealed class AccountDalIntegrationTests
         Assert.True(exportResult.IsSuccess);
         Assert.True(File.Exists(exportPath));
         var exportedBlob = await File.ReadAllBytesAsync(exportPath, cancellationToken);
-        var exportedItems = vault.DecryptVault(exportedBlob);
+        var exportedItems = vault.ReadVault(exportedBlob).Accounts;
         var exported = Assert.Single(exportedItems);
         Assert.Equal(entry.ID, exported.ID);
         Assert.Equal("CCCC", exported.Secret);
@@ -883,7 +1196,7 @@ public sealed class AccountDalIntegrationTests
 
         var vault = new EchoVaultService();
         foreach (var backupPath in Directory.GetFiles(temp.Path, "master.totp.bak*"))
-            Assert.NotNull(vault.DecryptVault(await File.ReadAllBytesAsync(backupPath, cancellationToken)));
+            Assert.NotNull(vault.ReadVault(await File.ReadAllBytesAsync(backupPath, cancellationToken)).Accounts);
     }
 
     private static AccountDAL CreateSut(string storagePath, IVaultService vault) =>
@@ -891,10 +1204,10 @@ public sealed class AccountDalIntegrationTests
 
     private sealed class EchoVaultService : IVaultService
     {
-        public List<Account> DecryptVault(byte[] encryptedBlob) =>
-            System.Text.Json.JsonSerializer.Deserialize<List<Account>>(encryptedBlob) ?? [];
+        public (List<Account> Accounts, VaultSyncHistory? History) ReadVault(byte[] encryptedBlob) =>
+            (System.Text.Json.JsonSerializer.Deserialize<List<Account>>(encryptedBlob) ?? [], null);
 
-        public byte[] EncryptVault(List<Account> entries) =>
+        public byte[] EncryptVault(List<Account> entries, VaultSyncHistory? history = null) =>
             System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(entries);
     }
 
@@ -902,10 +1215,10 @@ public sealed class AccountDalIntegrationTests
     {
         public int EncryptionCount { get; private set; }
 
-        public List<Account> DecryptVault(byte[] encryptedBlob) =>
-            [new Account(Guid.NewGuid(), "Synthetic", "AAAA")];
+        public (List<Account> Accounts, VaultSyncHistory? History) ReadVault(byte[] encryptedBlob) =>
+            ([new Account(Guid.NewGuid(), "Synthetic", "AAAA")], null);
 
-        public byte[] EncryptVault(List<Account> entries)
+        public byte[] EncryptVault(List<Account> entries, VaultSyncHistory? history = null)
         {
             EncryptionCount++;
             return "TVL2-current-encrypted-data"u8.ToArray();
@@ -914,18 +1227,18 @@ public sealed class AccountDalIntegrationTests
 
     private sealed class ThrowingVaultService(Exception exception) : IVaultService
     {
-        public List<Account> DecryptVault(byte[] encryptedBlob) => throw exception;
-        public byte[] EncryptVault(List<Account> entries) => throw exception;
+        public (List<Account> Accounts, VaultSyncHistory? History) ReadVault(byte[] encryptedBlob) => throw exception;
+        public byte[] EncryptVault(List<Account> entries, VaultSyncHistory? history = null) => throw exception;
     }
 
     private sealed class CountingVaultService : IVaultService
     {
         public int EncryptionCount { get; private set; }
 
-        public List<Account> DecryptVault(byte[] encryptedBlob) =>
-            System.Text.Json.JsonSerializer.Deserialize<List<Account>>(encryptedBlob) ?? [];
+        public (List<Account> Accounts, VaultSyncHistory? History) ReadVault(byte[] encryptedBlob) =>
+            (System.Text.Json.JsonSerializer.Deserialize<List<Account>>(encryptedBlob) ?? [], null);
 
-        public byte[] EncryptVault(List<Account> entries)
+        public byte[] EncryptVault(List<Account> entries, VaultSyncHistory? history = null)
         {
             EncryptionCount++;
             return System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(entries);
@@ -936,9 +1249,9 @@ public sealed class AccountDalIntegrationTests
     {
         public byte[]? LastEncryptedBlob { get; private set; }
 
-        public List<Account> DecryptVault(byte[] encryptedBlob) => [];
+        public (List<Account> Accounts, VaultSyncHistory? History) ReadVault(byte[] encryptedBlob) => ([], null);
 
-        public byte[] EncryptVault(List<Account> entries)
+        public byte[] EncryptVault(List<Account> entries, VaultSyncHistory? history = null)
         {
             LastEncryptedBlob = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(entries);
             return LastEncryptedBlob;

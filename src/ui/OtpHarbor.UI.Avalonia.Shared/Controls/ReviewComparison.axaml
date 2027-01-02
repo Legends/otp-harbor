@@ -1,0 +1,114 @@
+<UserControl x:Class="TOTP.Avalonia.Shared.Controls.ReviewComparison"
+    xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:review="using:TOTP.Avalonia.Shared.Import"
+    xmlns:controls="using:TOTP.Avalonia.Shared.Controls"
+    x:Name="ComparisonRoot">
+    <UserControl.Styles>
+        <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+        <Style Selector="TextBlock.secondary"><Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" /></Style>
+        <Style Selector="Border.review-comparison-side">
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+        </Style>
+        <Style Selector="Border.review-comparison-side.incoming">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        </Style>
+        <Style Selector="TextBlock.review-comparison-title.incoming">
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentForeground}" />
+        </Style>
+        <Style Selector="Grid.review-comparison > ContentControl.right">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.Row" Value="0" />
+        </Style>
+        <Style Selector="Border.review-value.changed">
+            <Setter Property="Background" Value="{DynamicResource BrushImportExistingChange}" />
+        </Style>
+        <Style Selector="Border.review-value.changed.incoming">
+            <Setter Property="Background" Value="{DynamicResource BrushImportIncomingChange}" />
+        </Style>
+        <Style Selector="Border.review-value.changed > TextBlock">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushDanger}" />
+        </Style>
+        <Style Selector="Border.review-value.changed.incoming > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BrushSuccess}" />
+        </Style>
+        <Style Selector="Border.review-comparison-side.incoming.neutral">
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+        </Style>
+        <Style Selector="TextBlock.review-comparison-title.incoming.neutral">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        </Style>
+        <Style Selector="controls|SymbolIcon.comparison-left">
+            <Setter Property="Kind" Value="Vault" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        </Style>
+        <Style Selector="controls|SymbolIcon.comparison-right">
+            <Setter Property="Kind" Value="Import" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentForeground}" />
+        </Style>
+        <Style Selector="Border.neutral controls|SymbolIcon.comparison-left">
+            <Setter Property="Kind" Value="Monitor" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        </Style>
+        <Style Selector="Border.neutral controls|SymbolIcon.comparison-right">
+            <Setter Property="Kind" Value="Phone" />
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+        </Style>
+        <Style Selector="Border.review-value.changed.neutral">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlternate}" />
+        </Style>
+        <Style Selector="Border.review-value.changed.neutral > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+        </Style>
+        <ContainerQuery Name="ImportComparison" Query="max-width: 279">
+            <Style Selector="Grid.review-comparison > ContentControl">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Grid.review-comparison > ContentControl.right">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.Row" Value="1" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="{x:Type review:ImportReviewViewModel+ComparisonSide}" x:DataType="review:ImportReviewViewModel+ComparisonSide">
+            <Border Classes="review-comparison-side" Classes.incoming="{Binding IsIncoming}"
+                    Classes.neutral="{Binding $parent[controls:ReviewComparison].Neutral}"
+                    BorderThickness="1" CornerRadius="7" Padding="8" Margin="3">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                        <controls:SymbolIcon Classes="comparison-left" IsVisible="{Binding !IsIncoming}" IconSize="14"
+                                             VerticalAlignment="Top" Margin="0,2,0,0" />
+                        <controls:SymbolIcon Classes="comparison-right" IsVisible="{Binding IsIncoming}" IconSize="14"
+                                             VerticalAlignment="Top" Margin="0,2,0,0" />
+                        <TextBlock Grid.Column="1" Classes="review-comparison-title" Classes.incoming="{Binding IsIncoming}"
+                                   Classes.neutral="{Binding $parent[controls:ReviewComparison].Neutral}"
+                                   FontSize="13" FontWeight="SemiBold" Text="{Binding Title}" />
+                    </Grid>
+                    <TextBlock FontSize="12" Classes="secondary" Text="{Binding Identity}" IsVisible="{Binding HasIdentity}" />
+                    <ItemsControl ItemsSource="{Binding Fields}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="review:ImportReviewViewModel+ComparisonField">
+                                <Grid ColumnDefinitions="1.25*,*" ColumnSpacing="3" Margin="0,1">
+                                    <TextBlock FontSize="12" Classes="secondary" Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" Classes="review-value" Classes.changed="{Binding Changed}" Classes.incoming="{Binding IsIncoming}"
+                                            Classes.neutral="{Binding $parent[controls:ReviewComparison].Neutral}"
+                                            CornerRadius="4" Padding="3,2">
+                                        <TextBlock FontSize="12" Text="{Binding Value}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <Panel Container.Name="ImportComparison" Container.Sizing="Width">
+        <Grid Classes="review-comparison" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="-3,0">
+            <ContentControl HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding #ComparisonRoot.Left}" />
+            <ContentControl Classes="right" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding #ComparisonRoot.Right}" />
+        </Grid>
+    </Panel>
+</UserControl>

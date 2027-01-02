@@ -25,7 +25,7 @@ public sealed class BitwardenAuthenticatorCsvImportTests
     {
         var entries = Enumerable.Range(0, 17).Select(index =>
         {
-            var issuer = index == 0 ? "München, \"Lab\"" : "Synthetic " + index;
+            var issuer = index == 0 ? "MÃ¼nchen, \"Lab\"" : "Synthetic " + index;
             var username = index == 1 ? "" : "user-" + index + "@example.invalid";
             var period = index == 0 ? 60 : index == 1 ? 15 : index == 13 ? 10 : 30;
             var algorithm = index == 0 ? "SHA512" : index == 1 ? "SHA256" : "SHA1";
@@ -65,7 +65,7 @@ public sealed class BitwardenAuthenticatorCsvImportTests
         Assert.Equal(0, summary.InvalidCount + summary.UnsupportedCount + summary.NonOtpCount);
 
         var manager = new Mock<IAccountManager>(MockBehavior.Strict);
-        manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         var importer = new AccountImportService(manager.Object, NullLogger<AccountImportService>.Instance);
         var outcome = await importer.ImportWithConflictResolutionAsync(decoded.Value, (preview, _) =>
         {
@@ -74,7 +74,7 @@ public sealed class BitwardenAuthenticatorCsvImportTests
         }, TestContext.Current.CancellationToken);
         Assert.True(outcome.IsSuccess);
         Assert.Equal(AccountImportStatus.Cancelled, outcome.Value.Status);
-        manager.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Once);
+        manager.Verify(value => value.ReadImportSnapshotAsync(), Times.Once);
         manager.VerifyNoOtherCalls();
     }
 

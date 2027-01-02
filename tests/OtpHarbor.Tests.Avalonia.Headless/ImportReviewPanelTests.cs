@@ -405,9 +405,20 @@ public sealed class ImportReviewPanelTests
             Assert.Contains(texts, text => text.Text == row.ExistingComparison!.Identity);
             Assert.Contains(texts, text => text.Text == row.ReplaceHelp);
             Assert.Contains(texts, text => text.Text == row.SkipHelp);
-            var comparison = Assert.Single(card.GetVisualDescendants().OfType<UniformGrid>(),
+            var comparison = Assert.Single(card.GetVisualDescendants().OfType<Grid>(),
                 grid => grid.Classes.Contains("review-comparison"));
-            Assert.Equal(columns, comparison.Columns);
+            var sides = comparison.Children.OfType<ContentControl>().ToArray();
+            Assert.Equal(2, sides.Length);
+            if (columns == 1)
+            {
+                Assert.Equal(sides[0].Bounds.X, sides[1].Bounds.X);
+                Assert.True(sides[1].Bounds.Y >= sides[0].Bounds.Bottom);
+            }
+            else
+            {
+                Assert.Equal(sides[0].Bounds.Y, sides[1].Bounds.Y);
+                Assert.True(sides[1].Bounds.X >= sides[0].Bounds.Right);
+            }
             var values = comparison.GetVisualDescendants().OfType<Border>()
                 .Where(border => border.Classes.Contains("review-value")).ToArray();
             Assert.Equal(6, values.Length);

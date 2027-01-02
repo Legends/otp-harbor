@@ -408,6 +408,10 @@ sealed class MemoryAccounts(IReadOnlyList<Account> initial) : IAccountManager
     public int Writes { get; private set; }
     public int Backups { get; private set; }
     public Task<Result<IReadOnlyList<Account>>> GetAllOtpEntriesSortedAsync() => Task.FromResult(Result.Ok<IReadOnlyList<Account>>(Data.ToArray()));
+    public Task<Result<AccountVaultSnapshot>> ReadImportSnapshotAsync() =>
+        Task.FromResult(Result.Ok(new AccountVaultSnapshot(Data.ToArray(), Writes.ToString())));
+    public Task<Result> CommitReviewedImportAsync(AccountVaultSnapshot reviewed, IReadOnlyCollection<Account> accounts) =>
+        reviewed.Revision == Writes.ToString() ? CommitImportAsync(accounts) : Task.FromResult(Result.Fail("Stale import."));
     public Task<Result> BackupOtpEntriesStorageFileAsync() { Backups++; return Task.FromResult(Result.Ok()); }
     public Task<Result> CommitImportAsync(IReadOnlyCollection<Account> accounts) { Data = [.. accounts]; Writes++; return Task.FromResult(Result.Ok()); }
     public Task<Result> AddNewAsync(Account account) { Data.Add(account); Writes++; return Task.FromResult(Result.Ok()); }

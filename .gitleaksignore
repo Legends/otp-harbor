@@ -107,3 +107,22 @@ c72ba6270d919ddca700570348e56fb59d075101:scripts/testing/fixtures/release-twofas
 # Synthetic key reference used to test rejecting a tampered wrapper before prompting.
 8352dc03b80a1a5cb36eff782c89e9347d953bfc:OtpHarbor.Tests/Platform/Linux/Security/LinuxPamQuickUnlockTests.cs:generic-api-key:61
 03014bbb9de45e960618ff00633630000e6f7acb:OtpHarbor.Tests/Platform/Linux/Security/LinuxPamQuickUnlockTests.cs:generic-api-key:61
+
+# PR #160. Public device-sync fixture labels verified against each account ID.
+# Evidence and exact scope: build/scripts/validation/test_gitleaks_policy.py
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/android-additions.json:generic-api-key:6
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/android-additions.json:generic-api-key:15
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/desktop-additions.json:generic-api-key:6
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/desktop-additions.json:generic-api-key:15
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:6
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:15
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:24
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:33
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:42
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:51
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:60
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:69
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:78
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:87
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:109
+0fcc7f7bb95c6616d7b275700374acce4530ae6f:testing/fixtures/device-sync/shared-baseline.json:generic-api-key:118

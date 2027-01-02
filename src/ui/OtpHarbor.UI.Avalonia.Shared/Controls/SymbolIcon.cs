@@ -44,6 +44,7 @@ public sealed class SymbolIcon : TemplatedControl
 
     private static string GeometryFor(SymbolIconKind kind) => kind switch
     {
+        SymbolIconKind.Phone => "M6,0H18Q21,0 21,3V21Q21,24 18,24H6Q3,24 3,21V3Q3,0 6,0Z M6,2Q5,2 5,3V21Q5,22 6,22H18Q19,22 19,21V3Q19,2 18,2Z M10,19H14V20.5H10Z",
         SymbolIconKind.Bookmark => "M6,2 H18 Q20,2 20,4 V21 Q20,23 18.3,22 L12,18 L5.7,22 Q4,23 4,21 V4 Q4,2 6,2 Z M6.4,4.4 V19 L12,15.4 L17.6,19 V4.4 Z",
         SymbolIconKind.BranchArrows => "M11,22 V16 C11,11 7,7 3.8,7 L6.8,10 L5.3,11.5 L0,6 L5.3,0.5 L6.8,2 L3.8,5 C7.2,5 10,7.3 12,10.3 C14,7.3 16.8,5 20.2,5 L17.2,2 L18.7,0.5 L24,6 L18.7,11.5 L17.2,10 L20.2,7 C17,7 13,11 13,16 V22 Z",
         SymbolIconKind.Password => "M1,4 H23 V20 H1 Z M3,6 V18 H21 V6 Z M7,10 A2,2 0 1 1 7,14 A2,2 0 1 1 7,10 Z M12,10 A2,2 0 1 1 12,14 A2,2 0 1 1 12,10 Z M17,10 A2,2 0 1 1 17,14 A2,2 0 1 1 17,10 Z",

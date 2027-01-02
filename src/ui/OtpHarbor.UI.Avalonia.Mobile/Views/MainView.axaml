@@ -204,7 +204,7 @@
                 <Setter Property="IsVisible" Value="False" />
             </Style>
         </ContainerQuery>
-        <Style Selector="Grid#MobileMainContent">
+        <Style Selector="Grid#MobileMainContent, Grid.sync-settings">
             <Setter Property="Margin" Value="20" />
         </Style>
         <Style Selector="ScrollViewer.account-list Grid#MobileMainContent">
@@ -229,7 +229,7 @@
             <Style Selector="Border#MobileAppHeader">
                 <Setter Property="Padding" Value="12,10" />
             </Style>
-            <Style Selector="Grid#MobileMainContent">
+            <Style Selector="Grid#MobileMainContent, Grid.sync-settings">
                 <Setter Property="Margin" Value="12" />
             </Style>
             <Style Selector="ScrollViewer.account-list Grid#MobileMainContent">
@@ -495,6 +495,7 @@
                     <Binding Path="!IsExternalImportReviewVisible" />
                     <Binding Path="!IsSetupVisible" />
                     <Binding Path="!IsUnlockVisible" />
+                    <Binding Path="!IsSyncSettingsVisible" />
                 </MultiBinding>
             </ScrollViewer.IsVisible>
             <ScrollViewer.Styles>
@@ -1244,6 +1245,18 @@
                                 </Grid>
                             </Button>
 
+                            <Button
+                                Classes="wide secondary settings-category"
+                                Click="ScrollMainViewToTop"
+                                Command="{Binding ShowSyncSettingsCommand}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <controls:SymbolIcon VerticalAlignment="Center" IconSize="24" Kind="Network" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding SyncTitle}" TextWrapping="Wrap" />
+                                        <TextBlock Foreground="{DynamicResource BrushTextSecondary}" Text="{Binding SyncDescription}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
                             <Button
                                 Classes="wide secondary settings-category"
                                 Click="ScrollMainViewToTop"
@@ -2555,6 +2568,24 @@
                 </Grid>
             </Grid>
         </ScrollViewer>
+
+        <controls:DeferredContent Grid.Row="1" x:Name="DeferredSyncSettings"
+                                  IsRequested="{Binding IsSyncSettingsVisible}" IsVisible="{Binding IsSyncSettingsVisible}">
+            <DataTemplate x:DataType="vm:MobileShellViewModel">
+                <Grid Classes="sync-settings" MaxWidth="720" RowDefinitions="Auto,*" RowSpacing="10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <Button Classes="icon-action" Command="{Binding ShowSettingsCategoriesCommand}"
+                                automation:AutomationProperties.Name="{Binding BackToSettingsText}"
+                                ToolTip.Tip="{Binding BackToSettingsText}">
+                            <controls:SymbolIcon IconSize="22" Kind="ArrowLeft" />
+                        </Button>
+                        <TextBlock Grid.Column="1" x:Name="SyncSettingsHeading" FontSize="26" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding SyncTitle}" />
+                    </Grid>
+                    <controls:SyncPanel Grid.Row="1" DataContext="{Binding Sync}" />
+                </Grid>
+            </DataTemplate>
+        </controls:DeferredContent>
 
         <Border
             x:Name="MobileGroupEditorHeader"

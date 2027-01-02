@@ -396,7 +396,8 @@ public sealed partial class NativeStartupSplashTests : IDisposable
         Mock<IAccountImportService>? imports = null, IMobileQrScanner? qrScanner = null,
         IQrPayloadValidator? qrValidator = null, IQrAccountImportService? qrImport = null,
         IMobileAccountLayoutPreference? accountLayoutPreference = null, IAppearanceSettingsService? appearance = null,
-        IPasswordValidationService? passwordValidation = null, ISessionLogReader? sessionLogReader = null)
+        IPasswordValidationService? passwordValidation = null, ISessionLogReader? sessionLogReader = null,
+        TOTP.Avalonia.Shared.Sync.SyncPanelViewModel? sync = null)
     {
         var state = new AuthorizationState();
         state.SetConfiguration(configured, method);
@@ -419,7 +420,7 @@ public sealed partial class NativeStartupSplashTests : IDisposable
             documents?.Object ?? Mock.Of<IMobileDocumentService>(), exports?.Object ?? Mock.Of<IExportService>(), imports?.Object ?? Mock.Of<IAccountImportService>(),
             settings.Object, Mock.Of<IPlatformApplicationPaths>(), new MobileStringCatalog(CultureInfo.GetCultureInfo(culture)),
             TimeProvider.System, accountListSnapshots: snapshots.Object, accountLayoutPreference: accountLayoutPreference,
-            appearanceSettingsService: appearance, sessionLogReader: sessionLogReader);
+            appearanceSettingsService: appearance, sessionLogReader: sessionLogReader, sync: sync);
         model.DeferAutomaticBiometricUnlockUntilStartupSurfaceReady();
         _models.Add(model);
         return new Context(model, state, authorization, settings, preferences, snapshots);

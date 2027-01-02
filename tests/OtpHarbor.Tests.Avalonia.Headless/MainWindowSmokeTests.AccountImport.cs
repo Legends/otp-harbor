@@ -33,9 +33,10 @@ public sealed partial class MainWindowSmokeTests
         var manager = new Mock<IAccountManager>();
         IReadOnlyList<Account> persisted = [];
         manager.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(() => Result.Ok(persisted));
+        manager.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(() => Result.Ok(new AccountVaultSnapshot(persisted, "reviewed")));
         manager.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        manager.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(accounts => persisted = accounts.ToArray()).ReturnsAsync(Result.Ok());
+        manager.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, accounts) => persisted = accounts.ToArray()).ReturnsAsync(Result.Ok());
         var file = new Mock<INativeStorageFile>();
         file.SetupGet(value => value.Name).Returns("synthetic.2fas");
         file.Setup(value => value.OpenReadAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => new MemoryStream(

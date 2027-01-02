@@ -17,11 +17,11 @@ public sealed class AccountImportServiceTests
         var first = new Account(Guid.NewGuid(), "Original", "KRSXG5DSNFXGOIDB", "alice");
         var second = new Account(Guid.NewGuid(), "Original (imported)", "GEZDGNBVGY3TQOJQ", "alice");
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? written = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(value => written = value).ReturnsAsync(Result.Ok());
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, value) => written = value).ReturnsAsync(Result.Ok());
         var result = await new AccountImportService(accounts.Object).ImportWithConflictResolutionAsync([first, second],
             (preview, _) =>
             {
@@ -45,11 +45,11 @@ public sealed class AccountImportServiceTests
         var first = new Account(Guid.NewGuid(), "Old", "KRSXG5DSNFXGOIDB", "alice");
         var second = new Account(Guid.NewGuid(), "Old", "GEZDGNBVGY3TQOJQ", "alice");
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? written = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(value => written = value).ReturnsAsync(Result.Ok());
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, value) => written = value).ReturnsAsync(Result.Ok());
         var result = await new AccountImportService(accounts.Object).ImportWithConflictResolutionAsync([first, second],
             (preview, _) =>
             {
@@ -72,11 +72,11 @@ public sealed class AccountImportServiceTests
         var first = new Account(Guid.NewGuid(), "First", existing.Secret, "alice");
         var second = new Account(Guid.NewGuid(), "First", "KRSXG5DSNFXGOIDB", "alice");
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? written = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(value => written = value).ReturnsAsync(Result.Ok());
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, value) => written = value).ReturnsAsync(Result.Ok());
         var result = await new AccountImportService(accounts.Object).ImportWithConflictResolutionAsync([first, second],
             (preview, _) =>
             {
@@ -102,11 +102,11 @@ public sealed class AccountImportServiceTests
         var current = new Account(Guid.NewGuid(), "Google", "JBSWY3DPEHPK3PXP", "jack@outlook.com");
         var incoming = new Account(sameId ? current.ID : Guid.NewGuid(), issuer, current.Secret, accountName, 60, algorithm: "SHA512", digits: 8);
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([current]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([current], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? written = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(value => written = value).ReturnsAsync(Result.Ok());
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, value) => written = value).ReturnsAsync(Result.Ok());
         var result = await new AccountImportService(accounts.Object).ImportWithConflictResolutionAsync([incoming], (preview, _) =>
         {
             Assert.Null(written);
@@ -137,7 +137,7 @@ public sealed class AccountImportServiceTests
         var first = new Account(Guid.NewGuid(), "Demo", "JBSWY3DPEHPK3PXP", "alice");
         var second = new Account(Guid.NewGuid(), "Demo", "KRSXG5DSNFXGOIDB", "alice");
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         var result = await new AccountImportService(accounts.Object).ImportWithConflictResolutionAsync([first, second], (preview, _) =>
         {
             Assert.Equal(1, preview.NewCount);
@@ -148,7 +148,7 @@ public sealed class AccountImportServiceTests
         }, TestContext.Current.CancellationToken);
         Assert.Equal(AccountImportStatus.Cancelled, result.Value.Status);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
     }
 
     [Fact]
@@ -195,8 +195,8 @@ public sealed class AccountImportServiceTests
     public async Task ImportAsync_DuplicatesWithinTheFileAreVisibleBeforeAnyWrite()
     {
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         var service = new AccountImportService(accounts.Object);
         var reviewed = false;
         var result = await service.ImportAsync(
@@ -215,7 +215,7 @@ public sealed class AccountImportServiceTests
             }, TestContext.Current.CancellationToken);
         Assert.True(reviewed);
         Assert.Equal(AccountImportStatus.Cancelled, result.Value.Status);
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
     }
 
@@ -245,7 +245,7 @@ public sealed class AccountImportServiceTests
         var existing = new Account(Guid.NewGuid(), "Synthetic", "JBSWY3DPEHPK3PXP", "sample");
         var incoming = new Account(existing.ID, existing.Issuer, existing.Secret, existing.AccountName, 60);
         var accounts = new Mock<IAccountManager>(MockBehavior.Strict);
-        accounts.Setup(service => service.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(service => service.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         var service = new AccountImportService(accounts.Object);
         var token = TestContext.Current.CancellationToken;
 
@@ -289,10 +289,10 @@ public sealed class AccountImportServiceTests
             "user",
             group: group);
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -303,7 +303,7 @@ public sealed class AccountImportServiceTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(AccountImportStatus.Completed, result.Value.Status);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Count == 1 && batch.Single().Group == group)), Times.Once);
     }
@@ -319,10 +319,10 @@ public sealed class AccountImportServiceTests
                 $"account-{index}"))
             .ToArray();
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -335,7 +335,7 @@ public sealed class AccountImportServiceTests
         Assert.True(result.IsSuccess);
         Assert.Equal(600, result.Value.Added);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch => batch.Count == 600)), Times.Once);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(value => value.UpdateAsync(It.IsAny<Account>(), It.IsAny<Account>()), Times.Never);
@@ -351,10 +351,10 @@ public sealed class AccountImportServiceTests
             "account");
         var imported = Enumerable.Repeat(repeated, 10_000).ToArray();
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -368,7 +368,7 @@ public sealed class AccountImportServiceTests
         Assert.Equal(AccountImportStatus.Completed, result.Value.Status);
         Assert.Equal(1, result.Value.Added);
         Assert.Equal(9_999, result.Value.Skipped);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch => batch.Count == 1)), Times.Once);
     }
 
@@ -399,10 +399,10 @@ public sealed class AccountImportServiceTests
     {
         var incoming = new Account(Guid.NewGuid(), "Issuer", "JBSWY3DPEHPK3PXP", "user");
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Fail("commit failed"));
         var sut = new AccountImportService(accounts.Object);
 
@@ -413,7 +413,7 @@ public sealed class AccountImportServiceTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Once);
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Once);
     }
 
     [Fact]
@@ -426,10 +426,10 @@ public sealed class AccountImportServiceTests
             "user");
         var incoming = existing.WithFavorite(true);
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -452,7 +452,7 @@ public sealed class AccountImportServiceTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(1, result.Value.Replaced);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Count == 1 && batch.Single().IsFavorite)), Times.Once);
     }
@@ -472,10 +472,10 @@ public sealed class AccountImportServiceTests
             "KRSXG5DSNFXGOIDB",
             existing.AccountName);
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -487,7 +487,7 @@ public sealed class AccountImportServiceTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(1, result.Value.Replaced);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Count == 1 && batch.Single().IsFavorite)), Times.Once);
     }
@@ -512,10 +512,10 @@ public sealed class AccountImportServiceTests
             "KRSXG5DSNFXGOIDB",
             existing.AccountName);
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -526,7 +526,7 @@ public sealed class AccountImportServiceTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Single().Groups.SequenceEqual(groups))), Times.Once);
     }
@@ -547,10 +547,10 @@ public sealed class AccountImportServiceTests
             existing.Secret,
             existing.AccountName);
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -570,7 +570,7 @@ public sealed class AccountImportServiceTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(1, result.Value.Replaced);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Count == 1 && batch.Single().Groups.Count == 0)), Times.Once);
     }
@@ -604,10 +604,10 @@ public sealed class AccountImportServiceTests
         var existing = new Account(Guid.NewGuid(), "Issuer", "JBSWY3DPEHPK3PXP", "user");
         var incoming = new Account(existing.ID, "Issuer", "KRSXG5DSNFXGOIDB", "user");
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -620,7 +620,7 @@ public sealed class AccountImportServiceTests
         Assert.True(result.IsSuccess);
         Assert.Equal(AccountImportStatus.Completed, result.Value.Status);
         Assert.Equal(1, result.Value.Added);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Count == 2
                 && batch.Any(account =>
@@ -634,8 +634,8 @@ public sealed class AccountImportServiceTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         var sut = new AccountImportService(accounts.Object);
 
         var result = await sut.ImportAsync(
@@ -660,8 +660,8 @@ public sealed class AccountImportServiceTests
                 $"user-{index}"))
             .ToList();
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(existing));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot(existing, "reviewed")));
         var confirmationCount = 0;
         var sut = new AccountImportService(accounts.Object);
 
@@ -698,11 +698,11 @@ public sealed class AccountImportServiceTests
         var deletedAccount = new Account(
             Guid.NewGuid(), "Cloudflare", "KRSXG5DSNFXGOIDB", "admin@example.invalid");
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(
-                [unchangedOne, currentRenamed, unchangedTwo]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot(
+                [unchangedOne, currentRenamed, unchangedTwo], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -736,7 +736,7 @@ public sealed class AccountImportServiceTests
         Assert.Equal(2, result.Value.Skipped);
         Assert.Equal(2, result.Value.Unchanged);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Count == 4
                 && batch.Any(replacement =>
@@ -758,10 +758,10 @@ public sealed class AccountImportServiceTests
         Assert.NotEqual(currentCollision.ID, olderCollision.ID);
 
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(currentFixture));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot(currentFixture, "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var sut = new AccountImportService(accounts.Object);
 
@@ -792,7 +792,7 @@ public sealed class AccountImportServiceTests
         Assert.Equal(1, result.Value.Replaced);
         Assert.Equal(1, result.Value.Skipped);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(batch =>
                 batch.Count == 4
                 && batch.Any(account => account.ID == unchanged.ID
@@ -811,8 +811,8 @@ public sealed class AccountImportServiceTests
         var existing = new Account(Guid.NewGuid(), "Issuer", "JBSWY3DPEHPK3PXP", "current");
         var incoming = new Account(existing.ID, "Issuer", "KRSXG5DSNFXGOIDB", "current");
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         var sut = new AccountImportService(accounts.Object);
 
         var result = await sut.ImportWithConflictResolutionAsync(
@@ -834,8 +834,8 @@ public sealed class AccountImportServiceTests
         var existing = new Account(id, "Current issuer", "JBSWY3DPEHPK3PXP", "current", 30);
         var incoming = new Account(id, "Backup issuer", "KRSXG5DSNFXGOIDB", "backup", 60);
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         var sut = new AccountImportService(accounts.Object);
 
         var result = await sut.RestoreBackupWithConflictResolutionAsync(

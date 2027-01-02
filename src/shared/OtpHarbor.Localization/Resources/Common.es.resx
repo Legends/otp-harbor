@@ -481,4 +481,440 @@ Conserva una copia de recuperación adicional en otro lugar seguro y comprueba q
   <data name="SessionLogTitle" xml:space="preserve"><value>Registro de la sesión actual</value></data>
   <data name="SessionLogDescription" xml:space="preserve"><value>Consulta las últimas entradas del registro de esta sesión de la aplicación.</value></data>
   <data name="SessionLogTruncated" xml:space="preserve"><value>Solo se muestra la parte más reciente del archivo de registro actual.</value></data>
+  <data name="SyncPocTitle" xml:space="preserve">
+    <value>Prototipo de sincronización de OTP Harbor</value>
+  </data>
+  <data name="SyncPocAddress" xml:space="preserve">
+    <value>Dirección IPv4 del ordenador</value>
+  </data>
+  <data name="SyncPocEmulator" xml:space="preserve">
+    <value>Usar la dirección del host del emulador Android</value>
+  </data>
+  <data name="SyncPocStartPairing" xml:space="preserve">
+    <value>Iniciar el emparejamiento</value>
+  </data>
+  <data name="SyncPocStartSync" xml:space="preserve">
+    <value>Sincronizar ahora</value>
+  </data>
+  <data name="SyncPocApprove" xml:space="preserve">
+    <value>Confirmar el código coincidente</value>
+  </data>
+  <data name="SyncPocStop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="SyncPocPairingQr" xml:space="preserve">
+    <value>Código QR de emparejamiento</value>
+  </data>
+  <data name="SyncPocDesktopInitial" xml:space="preserve">
+    <value>Empareja un dispositivo de prueba para intercambiar datos ficticios.</value>
+  </data>
+  <data name="SyncPocDesktopSaved" xml:space="preserve">
+    <value>Android está emparejado. Prepara la sincronización y toca « Sincronizar ahora » en Android.</value>
+  </data>
+  <data name="SyncPocListenerFailed" xml:space="preserve">
+    <value>No se pudo iniciar el servicio de prueba. Comprueba la dirección seleccionada.</value>
+  </data>
+  <data name="SyncPocInvalidListenAddress" xml:space="preserve">
+    <value>Introduce una dirección de bucle local o una IPv4 privada de este ordenador.</value>
+  </data>
+  <data name="SyncPocCompareDesktop" xml:space="preserve">
+    <value>Compara este código en ambos dispositivos: {0}</value>
+  </data>
+  <data name="SyncPocShowOffer" xml:space="preserve">
+    <value>Escanea el código QR con la aplicación de prueba de Android. Caduca en dos minutos.
+{0}</value>
+  </data>
+  <data name="SyncPocReconnectReady" xml:space="preserve">
+    <value>Listo para sincronizar. Si falla la detección, introduce esta dirección en Android:
+{0}</value>
+  </data>
+  <data name="SyncPocApprovalDone" xml:space="preserve">
+    <value>Dispositivo confirmado. Selecciona « Intercambiar » en Android.</value>
+  </data>
+  <data name="SyncPocTransfer" xml:space="preserve">
+    <value>Recibido: {0}. Enviado: {1}.</value>
+  </data>
+  <data name="SyncPocStopped" xml:space="preserve">
+    <value>Servicio de prueba detenido.</value>
+  </data>
+  <data name="SyncPocExpired" xml:space="preserve">
+    <value>La sesión ha caducado. Servicio detenido.</value>
+  </data>
+  <data name="SyncPocStopFailed" xml:space="preserve">
+    <value>No se pudo confirmar la detención del servicio.</value>
+  </data>
+  <data name="SyncPocForget" xml:space="preserve">
+    <value>Olvidar dispositivo</value>
+  </data>
+  <data name="SyncPocForgotten" xml:space="preserve">
+    <value>Emparejamiento eliminado de este dispositivo.</value>
+  </data>
+  <data name="SyncPocStorageFailed" xml:space="preserve">
+    <value>No se pudo acceder al emparejamiento guardado.</value>
+  </data>
+  <data name="SyncPocScan" xml:space="preserve">
+    <value>Escanear código QR de emparejamiento</value>
+  </data>
+  <data name="SyncPocOpenImage" xml:space="preserve">
+    <value>Abrir imagen del código QR</value>
+  </data>
+  <data name="SyncPocRequestPairing" xml:space="preserve">
+    <value>Solicitar emparejamiento</value>
+  </data>
+  <data name="SyncPocExchange" xml:space="preserve">
+    <value>Intercambiar datos ficticios</value>
+  </data>
+  <data name="SyncPocSyncNow" xml:space="preserve">
+    <value>Sincronizar ahora</value>
+  </data>
+  <data name="SyncPocManualAddress" xml:space="preserve">
+    <value>Dirección y puerto del ordenador (opcional)</value>
+  </data>
+  <data name="SyncPocScanPrompt" xml:space="preserve">
+    <value>Escanea el código QR de la aplicación de prueba en el ordenador.</value>
+  </data>
+  <data name="SyncPocScanFailed" xml:space="preserve">
+    <value>No se encontró un código QR de emparejamiento válido.</value>
+  </data>
+  <data name="SyncPocScannerFailed" xml:space="preserve">
+    <value>No se pudo abrir el lector de códigos QR.</value>
+  </data>
+  <data name="SyncPocOfferScanned" xml:space="preserve">
+    <value>Código QR escaneado. Toca « Solicitar emparejamiento ».</value>
+  </data>
+  <data name="SyncPocComparePhone" xml:space="preserve">
+    <value>Compara el código en ambos dispositivos: {0}. Confírmalo en el ordenador antes del intercambio.</value>
+  </data>
+  <data name="SyncPocPairRejected" xml:space="preserve">
+    <value>Emparejamiento rechazado. Inicia un nuevo emparejamiento en el ordenador.</value>
+  </data>
+  <data name="SyncPocExchangeDenied" xml:space="preserve">
+    <value>Intercambio rechazado. Comprueba la confirmación en el ordenador o el emparejamiento guardado.</value>
+  </data>
+  <data name="SyncPocInterrupted" xml:space="preserve">
+    <value>Se interrumpió el intercambio de prueba.</value>
+  </data>
+  <data name="SyncPocContactFailed" xml:space="preserve">
+    <value>No se pudo contactar con el servicio del ordenador o verificarlo.</value>
+  </data>
+  <data name="SyncPocInvalidManualAddress" xml:space="preserve">
+    <value>Introduce la dirección IPv4 privada y el puerto del ordenador.</value>
+  </data>
+  <data name="SyncPocSearching" xml:space="preserve">
+    <value>Buscando el ordenador emparejado…</value>
+  </data>
+  <data name="SyncPocUseManual" xml:space="preserve">
+    <value>No se encontró el ordenador emparejado. Introduce la dirección que aparece en el ordenador.</value>
+  </data>
+  <data name="SyncPocPhoneSaved" xml:space="preserve">
+    <value>Ordenador emparejado. Prepara la sincronización en el ordenador y toca « Sincronizar ahora ».</value>
+  </data>
+  <data name="SyncTitle" xml:space="preserve">
+    <value>Sincronización</value>
+  </data>
+  <data name="SyncDescription" xml:space="preserve">
+    <value>Sincroniza las cuentas con un dispositivo de la red local.</value>
+  </data>
+  <data name="SyncPairDesktop" xml:space="preserve">
+    <value>En Android, abre Ajustes → Sincronización y escanea el código QR de emparejamiento.</value>
+  </data>
+  <data name="SyncPairAndroid" xml:space="preserve">
+    <value>Inicia el emparejamiento en el ordenador y escanea su código QR.</value>
+  </data>
+  <data name="SyncReady" xml:space="preserve">
+    <value>Mantén ambas apps abiertas y desbloqueadas en la misma red local. Inicia y confirma la sincronización en cualquiera de los dos dispositivos.</value>
+  </data>
+  <data name="SyncCode" xml:space="preserve">
+    <value>Confirma solo si ambos dispositivos muestran el mismo código. Una vez emparejados, cualquiera puede aplicar cambios mientras ambos almacenes estén desbloqueados.</value>
+  </data>
+  <data name="SyncWaiting" xml:space="preserve">
+    <value>Esperando a Android. Si la búsqueda falla, introduce esta dirección en Android.</value>
+  </data>
+  <data name="SyncConnecting" xml:space="preserve">
+    <value>Verificando el otro dispositivo…</value>
+  </data>
+  <data name="SyncProgressName" xml:space="preserve">
+    <value>Progreso de sincronización</value>
+  </data>
+  <data name="SyncExchanging" xml:space="preserve">
+    <value>Intercambiando cuentas…</value>
+  </data>
+  <data name="SyncFinishing" xml:space="preserve">
+    <value>Finalizando la sincronización…</value>
+  </data>
+  <data name="SyncReview" xml:space="preserve">
+    <value>Elige una versión para cada conflicto. Tus decisiones se aplican a ambos almacenes.</value>
+  </data>
+  <data name="SyncDesktop" xml:space="preserve">
+    <value>Ordenador</value>
+  </data>
+  <data name="SyncAndroid" xml:space="preserve">
+    <value>Android</value>
+  </data>
+  <data name="SyncDeleted" xml:space="preserve">
+    <value>Cuenta eliminada</value>
+  </data>
+  <data name="SyncUseDesktop" xml:space="preserve">
+    <value>Usar la versión del ordenador</value>
+  </data>
+  <data name="SyncUseAndroid" xml:space="preserve">
+    <value>Usar la versión de Android</value>
+  </data>
+  <data name="SyncApply" xml:space="preserve">
+    <value>Confirmar las opciones</value>
+  </data>
+  <data name="SyncComplete" xml:space="preserve">
+    <value>Ambos dispositivos confirmaron esta sincronización.</value>
+  </data>
+  <data name="SyncCancelled" xml:space="preserve">
+    <value>La sincronización se detuvo antes de guardar cambios. Vuelve a iniciarla cuando ambos dispositivos estén listos.</value>
+  </data>
+  <data name="SyncStale" xml:space="preserve">
+    <value>El almacén cambió durante la revisión. Vuelve a iniciar la sincronización.</value>
+  </data>
+  <data name="SyncInvalidData" xml:space="preserve">
+    <value>El código de emparejamiento o los datos de la cuenta no son válidos.</value>
+  </data>
+  <data name="SyncDenied" xml:space="preserve">
+    <value>Desbloquea ambos almacenes y comprueba el emparejamiento.</value>
+  </data>
+  <data name="SyncFailed" xml:space="preserve">
+    <value>La conexión se interrumpió. Vuelve a sincronizar para comprobar ambos dispositivos.</value>
+  </data>
+  <data name="SyncForgetConfirm" xml:space="preserve">
+    <value>¿Eliminar este emparejamiento? Tendrás que volver a emparejar ambos dispositivos.</value>
+  </data>
+  <data name="SyncChooseAddress" xml:space="preserve">
+    <value>Elige la dirección IPv4 local del ordenador.</value>
+  </data>
+  <data name="SyncNoNetwork" xml:space="preserve">
+    <value>Conéctate a una red local y vuelve a abrir Sincronización.</value>
+  </data>
+  <data name="SyncDeleteDesktop" xml:space="preserve">
+    <value>Mantener la eliminación del ordenador</value>
+  </data>
+  <data name="SyncDeleteAndroid" xml:space="preserve">
+    <value>Mantener la eliminación de Android</value>
+  </data>
+  <data name="SyncSecretDiffers" xml:space="preserve">
+    <value>Las claves secretas son distintas.</value>
+  </data>
+  <data name="SyncFavorite" xml:space="preserve">
+    <value>Favorito</value>
+  </data>
+  <data name="SyncGroup" xml:space="preserve">
+    <value>Grupos</value>
+  </data>
+  <data name="SyncYes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="SyncNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="SyncNone" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="SyncExpired" xml:space="preserve">
+    <value>La sesión ha caducado. Vuelve a empezar.</value>
+  </data>
+  <data name="SyncPassword" xml:space="preserve">
+    <value>Contraseña maestra</value>
+  </data>
+  <data name="SyncContinue" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="SyncAuthorize" xml:space="preserve">
+    <value>Introduce tu contraseña maestra para olvidar este dispositivo.</value>
+  </data>
+  <data name="SyncRecoveryHelp" xml:space="preserve">
+    <value>Introduce tu contraseña maestra para comprobar que la copia de recuperación se puede restaurar en otro dispositivo.</value>
+  </data>
+  <data name="SyncRecoveryFailed" xml:space="preserve">
+    <value>No se pudo verificar la copia de recuperación. Comprueba la contraseña y el espacio disponible y vuelve a intentarlo.</value>
+  </data>
+  <data name="SyncPeerMismatch" xml:space="preserve">
+    <value>La identidad del dispositivo no coincide. Comprueba el emparejamiento en ambos dispositivos.</value>
+  </data>
+  <data name="SyncInterrupted" xml:space="preserve">
+    <value>Es posible que un dispositivo haya guardado cambios. Vuelve a sincronizar para comprobar ambos almacenes.</value>
+  </data>
+  <data name="SyncWaitingForInitiator" xml:space="preserve">
+    <value>Esperando la confirmación en el dispositivo que inició la sincronización. Puedes detenerla aquí.</value>
+  </data>
+  <data name="SyncAuthorizationCancelled" xml:space="preserve">
+    <value>Se canceló la autenticación. Vuelve a intentarlo cuando quieras.</value>
+  </data>
+  <data name="SyncAuthorizationFailed" xml:space="preserve">
+    <value>No se pudo verificar tu identidad con el método elegido. Revisa los ajustes de seguridad y vuelve a intentarlo.</value>
+  </data>
+  <data name="SyncHistoryFull" xml:space="preserve">
+    <value>El historial de sincronización está lleno. Revisa el emparejamiento antes de volver a sincronizar.</value>
+  </data>
+  <data name="SyncReviewRequired" xml:space="preserve">
+    <value>El almacén difiere del último estado guardado. Revisa el emparejamiento antes de sincronizar de nuevo.</value>
+  </data>
+  <data name="SyncUnavailable" xml:space="preserve">
+    <value>La sincronización no está disponible en esta instalación. Puedes usar tus cuentas localmente.</value>
+  </data>
+  <data name="SyncAwaitingApproval" xml:space="preserve">
+    <value>Esperando la aprobación del otro dispositivo. Ambos almacenes siguen sin cambios.</value>
+  </data>
+  <data name="SyncReviewChanges" xml:space="preserve">
+    <value>Revisa los cambios y confirma una sola vez para aplicarlos en ambos dispositivos.</value>
+  </data>
+  <data name="SyncConfirmChanges" xml:space="preserve">
+    <value>Confirmar cambios</value>
+  </data>
+  <data name="SyncAdd" xml:space="preserve">
+    <value>Añadir</value>
+  </data>
+  <data name="SyncUpdate" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="SyncDelete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="SyncGroupDeleted" xml:space="preserve">
+    <value>Grupo eliminado</value>
+  </data>
+  <data name="SyncGroupHelp" xml:space="preserve">
+    <value>La elección se aplica a todos los miembros del grupo. Al eliminar el grupo se conservan las cuentas.</value>
+  </data>
+  <data name="SyncCleanupPending" xml:space="preserve">
+    <value>La vinculación se ha revocado. No se pudo eliminar la clave. Pulsa Olvidar dispositivo para reintentar.</value>
+  </data>
+  <data name="SyncIncompatible" xml:space="preserve">
+    <value>Las versiones usan protocolos distintos. Actualiza ambos dispositivos y vuelve a intentarlo.</value>
+  </data>
+  <data name="SyncPasswordRejected" xml:space="preserve">
+    <value>No se pudo verificar la contraseña. Desbloquea el almacén y vuelve a intentarlo.</value>
+  </data>
+  <data name="SyncChangeCount" xml:space="preserve">
+    <value>Cambios por revisar: {0} · Conflictos: {1}</value>
+  </data>
+  <data name="SyncChangeLabel" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="SyncRecoveryNotice" xml:space="preserve">
+    <value>Este almacén difiere del último estado guardado. Puedes usar tus cuentas aquí. Olvida la vinculación en ambos dispositivos antes de volver a vincularlos.</value>
+  </data>
+  <data name="SyncRetire" xml:space="preserve">
+    <value>El historial está lleno. Puedes seguir usando tus cuentas localmente. Olvida la vinculación para detener la sincronización.</value>
+  </data>
+  <data name="SyncLostDevice" xml:space="preserve">
+    <value>Las cuentas ya compartidas permanecen en el dispositivo olvidado.</value>
+  </data>
+  <data name="SyncScanFailed" xml:space="preserve">
+    <value>No se leyó ningún código de vinculación. Vuelve a escanear el código QR del ordenador.</value>
+  </data>
+  <data name="SyncGroupColor" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="SyncReviewBackup" xml:space="preserve">
+    <value>Revisar la copia previa a la vinculación</value>
+  </data>
+  <data name="SyncConnectAndroid" xml:space="preserve">
+    <value>Conecta tu dispositivo Android</value>
+  </data>
+  <data name="SyncConnectDesktop" xml:space="preserve">
+    <value>Conecta con tu ordenador</value>
+  </data>
+  <data name="SyncPairedAndroid" xml:space="preserve">
+    <value>Dispositivo Android emparejado</value>
+  </data>
+  <data name="SyncPairedDesktop" xml:space="preserve">
+    <value>Ordenador emparejado</value>
+  </data>
+  <data name="SyncPairingNetwork" xml:space="preserve">
+    <value>Conecta ambos dispositivos a la misma red local.</value>
+  </data>
+  <data name="SyncPairingUnlock" xml:space="preserve">
+    <value>Mantén ambos almacenes desbloqueados durante el emparejamiento.</value>
+  </data>
+  <data name="SyncLocalOnly" xml:space="preserve">
+    <value>Solo en la red local. No necesitas una cuenta en la nube.</value>
+  </data>
+  <data name="SyncLastSession" xml:space="preserve">
+    <value>Última sincronización correcta de esta sesión · {0:g}</value>
+  </data>
+  <data name="SyncNoSessionSync" xml:space="preserve">
+    <value>Aún no se ha completado una sincronización en esta sesión.</value>
+  </data>
+  <data name="SyncStageConnect" xml:space="preserve">
+    <value>Conectando con el dispositivo</value>
+  </data>
+  <data name="SyncStageExchange" xml:space="preserve">
+    <value>Intercambiando cuentas</value>
+  </data>
+  <data name="SyncStageAwaitReview" xml:space="preserve">
+    <value>Esperando la revisión</value>
+  </data>
+  <data name="SyncStageReview" xml:space="preserve">
+    <value>Revisar cambios</value>
+  </data>
+  <data name="SyncStageSave" xml:space="preserve">
+    <value>Guardando cambios</value>
+  </data>
+  <data name="SyncStageVerify" xml:space="preserve">
+    <value>Verificando que el otro dispositivo guardó los cambios</value>
+  </data>
+  <data name="SyncStageComplete" xml:space="preserve">
+    <value>Sincronización completada</value>
+  </data>
+  <data name="SyncVerifyCodeTitle" xml:space="preserve">
+    <value>Verifica la conexión</value>
+  </data>
+  <data name="SyncVerifyRecoveryTitle" xml:space="preserve">
+    <value>Verifica la copia de recuperación</value>
+  </data>
+  <data name="SyncDeletionHelp" xml:space="preserve">
+    <value>Confirmar la eliminación de una cuenta la quita de ambos almacenes.</value>
+  </data>
+  <data name="SyncSearchChanges" xml:space="preserve">
+    <value>Buscar cambios propuestos</value>
+  </data>
+  <data name="SyncNoMatchingChanges" xml:space="preserve">
+    <value>Ningún cambio propuesto coincide con tu búsqueda.</value>
+  </data>
+  <data name="SyncShowPassword" xml:space="preserve">
+    <value>Mostrar u ocultar contraseña</value>
+  </data>
+  <data name="SyncShowPasswordHelp" xml:space="preserve">
+    <value>Vuelve a seleccionar para ocultar la contraseña.</value>
+  </data>
+  <data name="SyncBackupHelp" xml:space="preserve">
+    <value>Esta copia cifrada contiene las cuentas guardadas antes de la vinculación. Usa la contraseña maestra de entonces para revisarlas.</value>
+  </data>
+  <data name="SyncPairingSteps" xml:space="preserve"><value>Pasos de vinculación</value></data>
+  <data name="SyncPairingKind" xml:space="preserve"><value>Conexión con dispositivo vinculado</value></data>
+  <data name="SyncPairingKindHelp" xml:space="preserve"><value>Añade tu equipo como dispositivo de confianza.</value></data>
+  <data name="SyncLocalTitle" xml:space="preserve"><value>Conexión local</value></data>
+  <data name="SyncPairedHeading" xml:space="preserve"><value>Dispositivo vinculado</value></data>
+  <data name="SyncPairedVerified" xml:space="preserve"><value>Vinculado y verificado</value></data>
+  <data name="SyncPairingFinished" xml:space="preserve"><value>Tus dispositivos están vinculados.</value></data>
+  <data name="SyncUpToDate" xml:space="preserve"><value>Ambos dispositivos están al día.</value></data>
+  <data name="SyncOpenAndroid" xml:space="preserve"><value>Abre OTP Harbor en Android y ve a Ajustes → Sincronización.</value></data>
+  <data name="SyncOpenDesktop" xml:space="preserve"><value>Abre OTP Harbor en tu equipo y ve a Ajustes → Sincronización.</value></data>
+  <data name="SyncShowPairingQr" xml:space="preserve"><value>Inicia la vinculación y escanea el código QR de la siguiente pantalla.</value></data>
+  <data name="SyncScanPairingQr" xml:space="preserve"><value>Escanea el código QR de vinculación que aparece en tu equipo.</value></data>
+  <data name="SyncScanPairingTitle" xml:space="preserve"><value>Escanear el código QR de vinculación</value></data>
+  <data name="SyncCodesMatch" xml:space="preserve"><value>Los códigos coinciden</value></data>
+  <data name="SyncCompareCodes" xml:space="preserve"><value>Comprueba que ambos dispositivos muestren el mismo código de seguridad.</value></data>
+  <data name="SyncCompareWarning" xml:space="preserve"><value>Continúa solo si los códigos son idénticos. Así verificas que estás vinculando el dispositivo correcto.</value></data>
+  <data name="SyncThisDevice" xml:space="preserve"><value>Este dispositivo</value></data>
+  <data name="SyncStepConnect" xml:space="preserve"><value>Conexión</value></data>
+  <data name="SyncStepVerify" xml:space="preserve"><value>Verificación</value></data>
+  <data name="SyncStepRecovery" xml:space="preserve"><value>Confirmar recuperación</value></data>
+  <data name="SyncStepExchange" xml:space="preserve"><value>Datos</value></data>
+  <data name="SyncStepReview" xml:space="preserve"><value>Revisión</value></data>
+  <data name="SyncStepSave" xml:space="preserve"><value>Guardado</value></data>
+  <data name="SyncStepFinish" xml:space="preserve"><value>Fin</value></data>
+  <data name="SyncAllChanges" xml:space="preserve"><value>Todos</value></data>
+  <data name="SyncAdded" xml:space="preserve"><value>Añadidos</value></data>
+  <data name="SyncUpdated" xml:space="preserve"><value>Editados</value></data>
+  <data name="SyncRemoved" xml:space="preserve"><value>Eliminados</value></data>
+  <data name="SyncConflicts" xml:space="preserve"><value>Conflictos</value></data>
+  <data name="SyncConflictCount" xml:space="preserve"><value>Conflictos ({0})</value></data>
+  <data name="SyncMetricName" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SyncPasswordRequired" xml:space="preserve"><value>Introduce tu contraseña maestra.</value></data>
 </root>

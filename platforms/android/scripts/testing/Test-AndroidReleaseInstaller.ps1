@@ -11,6 +11,15 @@ Set-StrictMode -Version Latest
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type -AssemblyName System.IO.Compression
 . (Join-Path $PSScriptRoot '../../../../testing/scripts/common/Testing.Common.ps1')
+foreach ($manifest in 'AndroidReleaseTestManifest.xml', 'native-aot/AndroidNativeAotTestManifest.xml') {
+    [xml]$manifestDocument = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot $manifest)
+    $declared = @($manifestDocument.manifest.'uses-permission' | ForEach-Object {
+        $_.GetAttribute('name', 'http://schemas.android.com/apk/res/android')
+    })
+    foreach ($permission in 'android.permission.INTERNET', 'android.permission.CHANGE_WIFI_MULTICAST_STATE') {
+        if ($declared -notcontains $permission) { throw "$manifest is missing $permission." }
+    }
+}
 $installerTestRoot = Join-Path (Get-OtpHarborRepositoryRoot) ('artifacts/android/testing/release-installer-tests/' + [guid]::NewGuid().ToString('N'))
 $installerTools = Join-Path $installerTestRoot 'tools with spaces'
 $null = New-Item -ItemType Directory -Path (Join-Path $installerTools 'lib') -Force
@@ -22,6 +31,8 @@ $fixture.Calls.Add('inspect-apk')
 $global:LASTEXITCODE = 0
 $package = if ($fixture.Scenario -eq 'wrong-identity') { 'io.github.legends.otpharbor' } else { 'io.github.legends.otpharbor.releasetest' }
 "package: name='$package' versionCode='3' versionName='0.1.0-release-test'"
+if ($fixture.Scenario -ne 'missing-internet-permission') { "uses-permission: name='android.permission.INTERNET'" }
+if ($fixture.Scenario -ne 'missing-multicast-permission') { "uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'" }
 "launchable-activity: name='crc6461813aeb5a554e26.MainActivity' label='OTP Harbor Release Test' icon='res/icon.png'"
 if ($fixture.Scenario -eq 'debuggable') { 'application-debuggable' }
 if ($fixture.Scenario -eq 'wrong-abi') { "native-code: 'x86_64'" } else { "native-code: 'arm64-v8a'" }
@@ -65,6 +76,7 @@ switch -Regex ($command) {
         break
     }
     '^shell cmd package resolve-activity ' { 'io.github.legends.otpharbor.releasetest/crc6461813aeb5a554e26.MainActivity'; break }
+    '^shell am force-stop io\.github\.legends\.otpharbor\.releasetest$' { break }
     '^shell am start ' { 'Status: ok'; break }
     '^shell pidof ' { '12345'; break }
     '^shell dumpsys activity activities' { 'mResumedActivity: ActivityRecord{42 u0 io.github.legends.otpharbor.releasetest/crc6461813aeb5a554e26.MainActivity t1}'; break }
@@ -118,6 +130,8 @@ $installerCases = @(
     @{ Name = 'build-failed'; Options = @{}; Installs = 0; Launches = 0; Cold = 0; Error = 'Build failed; previous build reuse metadata was invalidated' },
     @{ Name = 'wrong-identity'; Options = @{}; Installs = 0; Launches = 0; Cold = 0; Error = 'identity/version mismatch' },
     @{ Name = 'debuggable'; Options = @{}; Installs = 0; Launches = 0; Cold = 0; Error = 'APK is debuggable' },
+    @{ Name = 'missing-internet-permission'; Options = @{}; Installs = 0; Launches = 0; Cold = 0; Error = 'missing the device sync permission android.permission.INTERNET' },
+    @{ Name = 'missing-multicast-permission'; Options = @{}; Installs = 0; Launches = 0; Cold = 0; Error = 'missing the device sync permission android.permission.CHANGE_WIFI_MULTICAST_STATE' },
     @{ Name = 'wrong-abi'; Options = @{}; Installs = 0; Launches = 0; Cold = 0; Error = 'ABI mismatch' },
     @{ Name = 'missing-aot'; Options = @{}; Installs = 0; Launches = 0; Cold = 0; Error = 'AOT library missing' },
     @{ Name = 'bad-signature'; Options = @{}; Installs = 0; Launches = 0; Cold = 0; Error = 'signature verification failed' },
@@ -141,7 +155,7 @@ try {
         if (@($calls | Where-Object { $_ -eq 'build-current-source' }).Count -ne $expectedBuilds -or
             @($calls | Where-Object { $_ -like 'install -r *' }).Count -ne $case.Installs -or
             @($calls | Where-Object { $_ -like 'shell am start *' }).Count -ne $case.Launches -or
-            @($calls | Where-Object { $_ -like 'shell am start * -S *' }).Count -ne $case.Cold) {
+            @($calls | Where-Object { $_ -eq 'shell am force-stop io.github.legends.otpharbor.releasetest' }).Count -ne $case.Cold) {
             throw "Unexpected build/install/launch counts for $($case.Name): $($calls -join '; ')"
         }
         if ($calls -match 'uninstall|\bclear\b') { throw 'The installer attempted to remove application data.' }

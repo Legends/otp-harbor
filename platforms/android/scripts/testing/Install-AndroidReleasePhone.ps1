@@ -159,6 +159,11 @@ if (-not ($releaseBadging -match "package: name='$([regex]::Escape($releasePacka
     throw 'Release APK identity/version mismatch.'
 }
 if ($releaseBadging -match '^application-debuggable') { throw 'Release APK is debuggable.' }
+foreach ($permission in 'android.permission.INTERNET', 'android.permission.CHANGE_WIFI_MULTICAST_STATE') {
+    if (-not ($releaseBadging -match "^uses-permission:\s+name='$([regex]::Escape($permission))'\s*$")) {
+        throw "Release Test APK is missing the device sync permission $permission."
+    }
+}
 $releaseLauncher = @($releaseBadging | Where-Object { $_ -match "^launchable-activity: name='([^']+)'\s+label='OTP Harbor Release Test'" })
 if ($releaseLauncher.Count -ne 1) { throw 'Release launcher label or intent filter missing.' }
 $releaseActivity = [regex]::Match($releaseLauncher[0], "name='([^']+)'").Groups[1].Value
@@ -173,7 +178,7 @@ try {
 finally { $releaseZip.Dispose() }
 & $JavaPath -jar $releaseSigner verify $releaseApk
 if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
-Write-Output 'PASS: current-source Release identity, launcher, non-debuggable flag, ARM64, AOT and signature.'
+Write-Output 'PASS: current-source Release identity, launcher, device sync permissions, non-debuggable flag, ARM64, AOT and signature.'
 $releaseArtifact = Join-Path $ArtifactDirectory 'OTP-Harbor-Release-Test-0.1.0.apk'
 Copy-Item -LiteralPath $releaseApk -Destination $releaseArtifact -Force
 $releaseHash = (Get-FileHash -LiteralPath $releaseArtifact -Algorithm SHA256).Hash

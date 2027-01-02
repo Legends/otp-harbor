@@ -673,18 +673,21 @@ public sealed class SharedStylesTests
             "Avalonia",
             "DesktopSettingsWindow.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
+        XNamespace shared = "using:TOTP.Avalonia.Shared.Controls";
+        var syncTab = SettingsTab(document, "SyncTitle");
 
-        var categoryScrollViewers = document
-            .Descendants(avalonia + "TabItem")
-            .Select(tab => tab.Descendants(avalonia + "ScrollViewer").First(element => element.Attribute("VerticalScrollBarVisibility") is not null))
-            .ToArray();
+        var tabs = document.Descendants(avalonia + "TabItem").ToArray();
+        Assert.Equal(8, tabs.Length);
+        Assert.All(tabs.Where(tab => tab != syncTab), tab =>
+        {
+            var scrollViewer = tab.Descendants(avalonia + "ScrollViewer")
+                .First(element => element.Attribute("VerticalScrollBarVisibility") is not null);
+            Assert.Equal("Hidden", scrollViewer.Attribute("VerticalScrollBarVisibility")?.Value);
+        });
 
-        Assert.Equal(7, categoryScrollViewers.Length);
-        Assert.All(
-            categoryScrollViewers,
-            scrollViewer => Assert.Equal(
-                "Hidden",
-                scrollViewer.Attribute("VerticalScrollBarVisibility")?.Value));
+        // The shared panel scrolls its body so the sync actions stay visible.
+        Assert.Empty(syncTab.Descendants(avalonia + "ScrollViewer"));
+        Assert.Single(syncTab.Descendants(shared + "SyncPanel"));
     }
 
     [Fact]

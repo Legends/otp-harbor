@@ -18,6 +18,8 @@ public interface IAccountManager
 {
     Task<Result> BackupOtpEntriesStorageFileAsync();
     Task<Result> AddNewAsync(Account newItem);
+    Task<Result<AccountVaultSnapshot>> ReadImportSnapshotAsync();
+    Task<Result> CommitReviewedImportAsync(AccountVaultSnapshot reviewed, IReadOnlyCollection<Account> accounts);
     Task<Result> CommitImportAsync(IReadOnlyCollection<Account> accounts);
     Task<Result<IReadOnlyList<Account>>> GetAllOtpEntriesSortedAsync();
 

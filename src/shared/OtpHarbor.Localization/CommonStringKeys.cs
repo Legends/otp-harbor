@@ -468,8 +468,340 @@ public static class CommonStringKeys
     public const string TotpSha512 = nameof(TotpSha512);
     public const string Unlock = nameof(Unlock);
 
+    public const string SyncPocTitle = nameof(SyncPocTitle);
+    public const string SyncPocAddress = nameof(SyncPocAddress);
+    public const string SyncPocEmulator = nameof(SyncPocEmulator);
+    public const string SyncPocStartPairing = nameof(SyncPocStartPairing);
+    public const string SyncPocStartSync = nameof(SyncPocStartSync);
+    public const string SyncPocApprove = nameof(SyncPocApprove);
+    public const string SyncPocStop = nameof(SyncPocStop);
+    public const string SyncPocPairingQr = nameof(SyncPocPairingQr);
+    public const string SyncPocDesktopInitial = nameof(SyncPocDesktopInitial);
+    public const string SyncPocDesktopSaved = nameof(SyncPocDesktopSaved);
+    public const string SyncPocListenerFailed = nameof(SyncPocListenerFailed);
+    public const string SyncPocInvalidListenAddress = nameof(SyncPocInvalidListenAddress);
+    public const string SyncPocCompareDesktop = nameof(SyncPocCompareDesktop);
+    public const string SyncPocShowOffer = nameof(SyncPocShowOffer);
+    public const string SyncPocReconnectReady = nameof(SyncPocReconnectReady);
+    public const string SyncPocApprovalDone = nameof(SyncPocApprovalDone);
+    public const string SyncPocTransfer = nameof(SyncPocTransfer);
+    public const string SyncPocStopped = nameof(SyncPocStopped);
+    public const string SyncPocExpired = nameof(SyncPocExpired);
+    public const string SyncPocStopFailed = nameof(SyncPocStopFailed);
+    public const string SyncPocForget = nameof(SyncPocForget);
+    public const string SyncPocForgotten = nameof(SyncPocForgotten);
+    public const string SyncPocStorageFailed = nameof(SyncPocStorageFailed);
+    public const string SyncPocScan = nameof(SyncPocScan);
+    public const string SyncPocOpenImage = nameof(SyncPocOpenImage);
+    public const string SyncPocRequestPairing = nameof(SyncPocRequestPairing);
+    public const string SyncPocExchange = nameof(SyncPocExchange);
+    public const string SyncPocSyncNow = nameof(SyncPocSyncNow);
+    public const string SyncPocManualAddress = nameof(SyncPocManualAddress);
+    public const string SyncPocScanPrompt = nameof(SyncPocScanPrompt);
+    public const string SyncPocScanFailed = nameof(SyncPocScanFailed);
+    public const string SyncPocScannerFailed = nameof(SyncPocScannerFailed);
+    public const string SyncPocOfferScanned = nameof(SyncPocOfferScanned);
+    public const string SyncPocComparePhone = nameof(SyncPocComparePhone);
+    public const string SyncPocPairRejected = nameof(SyncPocPairRejected);
+    public const string SyncPocExchangeDenied = nameof(SyncPocExchangeDenied);
+    public const string SyncPocInterrupted = nameof(SyncPocInterrupted);
+    public const string SyncPocContactFailed = nameof(SyncPocContactFailed);
+    public const string SyncPocInvalidManualAddress = nameof(SyncPocInvalidManualAddress);
+    public const string SyncPocSearching = nameof(SyncPocSearching);
+    public const string SyncPocUseManual = nameof(SyncPocUseManual);
+    public const string SyncPocPhoneSaved = nameof(SyncPocPhoneSaved);
+    public const string SyncTitle = nameof(SyncTitle);
+    public const string SyncDescription = nameof(SyncDescription);
+    public const string SyncPairingSteps = nameof(SyncPairingSteps);
+    public const string SyncPairingKind = nameof(SyncPairingKind);
+    public const string SyncPairingKindHelp = nameof(SyncPairingKindHelp);
+    public const string SyncLocalTitle = nameof(SyncLocalTitle);
+    public const string SyncPairedHeading = nameof(SyncPairedHeading);
+    public const string SyncPairedVerified = nameof(SyncPairedVerified);
+    public const string SyncPairingFinished = nameof(SyncPairingFinished);
+    public const string SyncUpToDate = nameof(SyncUpToDate);
+    public const string SyncOpenAndroid = nameof(SyncOpenAndroid);
+    public const string SyncOpenDesktop = nameof(SyncOpenDesktop);
+    public const string SyncShowPairingQr = nameof(SyncShowPairingQr);
+    public const string SyncScanPairingQr = nameof(SyncScanPairingQr);
+    public const string SyncScanPairingTitle = nameof(SyncScanPairingTitle);
+    public const string SyncCodesMatch = nameof(SyncCodesMatch);
+    public const string SyncCompareCodes = nameof(SyncCompareCodes);
+    public const string SyncCompareWarning = nameof(SyncCompareWarning);
+    public const string SyncThisDevice = nameof(SyncThisDevice);
+    public const string SyncStepConnect = nameof(SyncStepConnect);
+    public const string SyncStepVerify = nameof(SyncStepVerify);
+    public const string SyncStepRecovery = nameof(SyncStepRecovery);
+    public const string SyncStepExchange = nameof(SyncStepExchange);
+    public const string SyncStepReview = nameof(SyncStepReview);
+    public const string SyncStepSave = nameof(SyncStepSave);
+    public const string SyncStepFinish = nameof(SyncStepFinish);
+    public const string SyncAllChanges = nameof(SyncAllChanges);
+    public const string SyncAdded = nameof(SyncAdded);
+    public const string SyncUpdated = nameof(SyncUpdated);
+    public const string SyncRemoved = nameof(SyncRemoved);
+    public const string SyncConflicts = nameof(SyncConflicts);
+    public const string SyncConflictCount = nameof(SyncConflictCount);
+    public const string SyncMetricName = nameof(SyncMetricName);
+    public const string SyncPasswordRequired = nameof(SyncPasswordRequired);
+    public const string SyncPairDesktop = nameof(SyncPairDesktop);
+    public const string SyncPairAndroid = nameof(SyncPairAndroid);
+    public const string SyncReady = nameof(SyncReady);
+    public const string SyncCode = nameof(SyncCode);
+    public const string SyncWaiting = nameof(SyncWaiting);
+    public const string SyncConnecting = nameof(SyncConnecting);
+    public const string SyncProgressName = nameof(SyncProgressName);
+    public const string SyncExchanging = nameof(SyncExchanging);
+    public const string SyncFinishing = nameof(SyncFinishing);
+    public const string SyncReview = nameof(SyncReview);
+    public const string SyncDesktop = nameof(SyncDesktop);
+    public const string SyncAndroid = nameof(SyncAndroid);
+    public const string SyncDeleted = nameof(SyncDeleted);
+    public const string SyncUseDesktop = nameof(SyncUseDesktop);
+    public const string SyncUseAndroid = nameof(SyncUseAndroid);
+    public const string SyncApply = nameof(SyncApply);
+    public const string SyncComplete = nameof(SyncComplete);
+    public const string SyncCancelled = nameof(SyncCancelled);
+    public const string SyncStale = nameof(SyncStale);
+    public const string SyncInvalidData = nameof(SyncInvalidData);
+    public const string SyncDenied = nameof(SyncDenied);
+    public const string SyncFailed = nameof(SyncFailed);
+    public const string SyncForgetConfirm = nameof(SyncForgetConfirm);
+    public const string SyncChooseAddress = nameof(SyncChooseAddress);
+    public const string SyncNoNetwork = nameof(SyncNoNetwork);
+    public const string SyncDeleteDesktop = nameof(SyncDeleteDesktop);
+    public const string SyncDeleteAndroid = nameof(SyncDeleteAndroid);
+    public const string SyncSecretDiffers = nameof(SyncSecretDiffers);
+    public const string SyncFavorite = nameof(SyncFavorite);
+    public const string SyncGroup = nameof(SyncGroup);
+    public const string SyncYes = nameof(SyncYes);
+    public const string SyncNo = nameof(SyncNo);
+    public const string SyncNone = nameof(SyncNone);
+    public const string SyncExpired = nameof(SyncExpired);
+    public const string SyncPassword = nameof(SyncPassword);
+    public const string SyncContinue = nameof(SyncContinue);
+    public const string SyncAuthorize = nameof(SyncAuthorize);
+    public const string SyncRecoveryHelp = nameof(SyncRecoveryHelp);
+    public const string SyncRecoveryFailed = nameof(SyncRecoveryFailed);
+    public const string SyncPeerMismatch = nameof(SyncPeerMismatch);
+    public const string SyncInterrupted = nameof(SyncInterrupted);
+    public const string SyncWaitingForInitiator = nameof(SyncWaitingForInitiator);
+    public const string SyncAuthorizationCancelled = nameof(SyncAuthorizationCancelled);
+    public const string SyncAuthorizationFailed = nameof(SyncAuthorizationFailed);
+    public const string SyncHistoryFull = nameof(SyncHistoryFull);
+    public const string SyncReviewRequired = nameof(SyncReviewRequired);
+    public const string SyncUnavailable = nameof(SyncUnavailable);
+    public const string SyncAwaitingApproval = nameof(SyncAwaitingApproval);
+    public const string SyncReviewChanges = nameof(SyncReviewChanges);
+    public const string SyncConfirmChanges = nameof(SyncConfirmChanges);
+    public const string SyncAdd = nameof(SyncAdd);
+    public const string SyncUpdate = nameof(SyncUpdate);
+    public const string SyncDelete = nameof(SyncDelete);
+    public const string SyncGroupDeleted = nameof(SyncGroupDeleted);
+    public const string SyncGroupHelp = nameof(SyncGroupHelp);
+    public const string SyncCleanupPending = nameof(SyncCleanupPending);
+    public const string SyncIncompatible = nameof(SyncIncompatible);
+    public const string SyncPasswordRejected = nameof(SyncPasswordRejected);
+    public const string SyncChangeCount = nameof(SyncChangeCount);
+    public const string SyncChangeLabel = nameof(SyncChangeLabel);
+    public const string SyncRecoveryNotice = nameof(SyncRecoveryNotice);
+    public const string SyncRetire = nameof(SyncRetire);
+    public const string SyncLostDevice = nameof(SyncLostDevice);
+    public const string SyncScanFailed = nameof(SyncScanFailed);
+    public const string SyncGroupColor = nameof(SyncGroupColor);
+    public const string SyncReviewBackup = nameof(SyncReviewBackup);
+    public const string SyncConnectAndroid = nameof(SyncConnectAndroid);
+    public const string SyncConnectDesktop = nameof(SyncConnectDesktop);
+    public const string SyncPairedAndroid = nameof(SyncPairedAndroid);
+    public const string SyncPairedDesktop = nameof(SyncPairedDesktop);
+    public const string SyncPairingNetwork = nameof(SyncPairingNetwork);
+    public const string SyncPairingUnlock = nameof(SyncPairingUnlock);
+    public const string SyncLocalOnly = nameof(SyncLocalOnly);
+    public const string SyncLastSession = nameof(SyncLastSession);
+    public const string SyncNoSessionSync = nameof(SyncNoSessionSync);
+    public const string SyncStageConnect = nameof(SyncStageConnect);
+    public const string SyncStageExchange = nameof(SyncStageExchange);
+    public const string SyncStageReview = nameof(SyncStageReview);
+    public const string SyncStageAwaitReview = nameof(SyncStageAwaitReview);
+    public const string SyncStageSave = nameof(SyncStageSave);
+    public const string SyncStageVerify = nameof(SyncStageVerify);
+    public const string SyncStageComplete = nameof(SyncStageComplete);
+    public const string SyncVerifyCodeTitle = nameof(SyncVerifyCodeTitle);
+    public const string SyncVerifyRecoveryTitle = nameof(SyncVerifyRecoveryTitle);
+    public const string SyncDeletionHelp = nameof(SyncDeletionHelp);
+    public const string SyncSearchChanges = nameof(SyncSearchChanges);
+    public const string SyncNoMatchingChanges = nameof(SyncNoMatchingChanges);
+    public const string SyncShowPassword = nameof(SyncShowPassword);
+    public const string SyncShowPasswordHelp = nameof(SyncShowPasswordHelp);
+    public const string SyncBackupHelp = nameof(SyncBackupHelp);
     public static IReadOnlyList<string> All { get; } =
     [
+        SyncPassword,
+        SyncContinue,
+        SyncAuthorize,
+        SyncRecoveryHelp,
+        SyncRecoveryFailed,
+        SyncPeerMismatch,
+        SyncInterrupted,
+        SyncWaitingForInitiator,
+        SyncAuthorizationCancelled,
+        SyncAuthorizationFailed,
+        SyncHistoryFull,
+        SyncReviewRequired,
+        SyncUnavailable,
+        SyncAwaitingApproval,
+        SyncReviewChanges,
+        SyncConfirmChanges,
+        SyncAdd,
+        SyncUpdate,
+        SyncDelete,
+        SyncGroupDeleted,
+        SyncGroupHelp,
+        SyncCleanupPending,
+        SyncIncompatible,
+        SyncPasswordRejected,
+        SyncChangeCount,
+        SyncChangeLabel,
+        SyncRecoveryNotice,
+        SyncRetire,
+        SyncLostDevice,
+        SyncScanFailed,
+        SyncGroupColor,
+        SyncReviewBackup,
+        SyncConnectAndroid,
+        SyncConnectDesktop,
+        SyncPairedAndroid,
+        SyncPairedDesktop,
+        SyncPairingNetwork,
+        SyncPairingUnlock,
+        SyncLocalOnly,
+        SyncLastSession,
+        SyncNoSessionSync,
+        SyncStageConnect,
+        SyncStageExchange,
+        SyncStageReview,
+        SyncStageAwaitReview,
+        SyncStageSave,
+        SyncStageVerify,
+        SyncStageComplete,
+        SyncVerifyCodeTitle,
+        SyncVerifyRecoveryTitle,
+        SyncDeletionHelp,
+        SyncSearchChanges,
+        SyncNoMatchingChanges,
+        SyncShowPassword,
+        SyncShowPasswordHelp,
+        SyncBackupHelp,
+        SyncTitle,
+        SyncDescription,
+        SyncPairingSteps,
+        SyncPairingKind,
+        SyncPairingKindHelp,
+        SyncLocalTitle,
+        SyncPairedHeading,
+        SyncPairedVerified,
+        SyncPairingFinished,
+        SyncUpToDate,
+        SyncOpenAndroid,
+        SyncOpenDesktop,
+        SyncShowPairingQr,
+        SyncScanPairingQr,
+        SyncScanPairingTitle,
+        SyncCodesMatch,
+        SyncCompareCodes,
+        SyncCompareWarning,
+        SyncThisDevice,
+        SyncStepConnect,
+        SyncStepVerify,
+        SyncStepRecovery,
+        SyncStepExchange,
+        SyncStepReview,
+        SyncStepSave,
+        SyncStepFinish,
+        SyncAllChanges,
+        SyncAdded,
+        SyncUpdated,
+        SyncRemoved,
+        SyncConflicts,
+        SyncConflictCount,
+        SyncMetricName,
+        SyncPasswordRequired,
+        SyncPairDesktop,
+        SyncPairAndroid,
+        SyncReady,
+        SyncCode,
+        SyncWaiting,
+        SyncConnecting,
+        SyncProgressName,
+        SyncExchanging,
+        SyncFinishing,
+        SyncReview,
+        SyncDesktop,
+        SyncAndroid,
+        SyncDeleted,
+        SyncUseDesktop,
+        SyncUseAndroid,
+        SyncApply,
+        SyncComplete,
+        SyncCancelled,
+        SyncStale,
+        SyncInvalidData,
+        SyncDenied,
+        SyncFailed,
+        SyncForgetConfirm,
+        SyncChooseAddress,
+        SyncNoNetwork,
+        SyncDeleteDesktop,
+        SyncDeleteAndroid,
+        SyncSecretDiffers,
+        SyncFavorite,
+        SyncGroup,
+        SyncYes,
+        SyncNo,
+        SyncNone,
+        SyncExpired,
+        SyncPocTitle,
+        SyncPocAddress,
+        SyncPocEmulator,
+        SyncPocStartPairing,
+        SyncPocStartSync,
+        SyncPocApprove,
+        SyncPocStop,
+        SyncPocPairingQr,
+        SyncPocDesktopInitial,
+        SyncPocDesktopSaved,
+        SyncPocListenerFailed,
+        SyncPocInvalidListenAddress,
+        SyncPocCompareDesktop,
+        SyncPocShowOffer,
+        SyncPocReconnectReady,
+        SyncPocApprovalDone,
+        SyncPocTransfer,
+        SyncPocStopped,
+        SyncPocExpired,
+        SyncPocStopFailed,
+        SyncPocForget,
+        SyncPocForgotten,
+        SyncPocStorageFailed,
+        SyncPocScan,
+        SyncPocOpenImage,
+        SyncPocRequestPairing,
+        SyncPocExchange,
+        SyncPocSyncNow,
+        SyncPocManualAddress,
+        SyncPocScanPrompt,
+        SyncPocScanFailed,
+        SyncPocScannerFailed,
+        SyncPocOfferScanned,
+        SyncPocComparePhone,
+        SyncPocPairRejected,
+        SyncPocExchangeDenied,
+        SyncPocInterrupted,
+        SyncPocContactFailed,
+        SyncPocInvalidManualAddress,
+        SyncPocSearching,
+        SyncPocUseManual,
+        SyncPocPhoneSaved,
         VaultSetupHeading,
         UnlockTitle,
         UnlockDescription,

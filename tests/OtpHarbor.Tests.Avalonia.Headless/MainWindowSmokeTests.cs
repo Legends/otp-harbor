@@ -4248,7 +4248,7 @@ public sealed partial class MainWindowSmokeTests
                 window.GetVisualDescendants().OfType<TabControl>(),
                 tabControl => tabControl.Classes.Contains("settings-tabs"));
             var tabs = settingsTabs.GetVisualDescendants().OfType<TabItem>().ToArray();
-            Assert.Equal(7, tabs.Length);
+            Assert.Equal(8, tabs.Length);
             var tabHeaders = tabs
                 .Select(tab => Assert.IsType<Grid>(tab.Header))
                 .ToArray();
@@ -4260,7 +4260,8 @@ public sealed partial class MainWindowSmokeTests
                     Application.Current.Resources[TOTP.Avalonia.Shared.Import.MigrationStringKeys.DataAndBackup],
                     Application.Current.Resources[AvaloniaStringKeys.Miscellaneous],
                     Application.Current.Resources[AvaloniaStringKeys.Faq],
-                    Application.Current.Resources[AvaloniaStringKeys.About]
+                    Application.Current.Resources[AvaloniaStringKeys.About],
+                    Application.Current.Resources[AvaloniaStringKeys.SyncTitle]
                 ],
                 tabHeaders.Select(header => Assert.Single(header.Children.OfType<TextBlock>()).Text));
             Assert.Equal(
@@ -4271,7 +4272,8 @@ public sealed partial class MainWindowSmokeTests
                     SymbolIconKind.BackupRestore,
                     SymbolIconKind.Diagnostics,
                     SymbolIconKind.Help,
-                    SymbolIconKind.Information
+                    SymbolIconKind.Information,
+                    SymbolIconKind.Network
                 ],
                 tabHeaders.Select(header => Assert.Single(header.Children.OfType<SymbolIcon>()).Kind));
             Assert.Equal(Dock.Left, settingsTabs.TabStripPlacement);
@@ -4788,7 +4790,7 @@ public sealed partial class MainWindowSmokeTests
             var settingsTabs = Assert.Single(
                 window.GetVisualDescendants().OfType<TabControl>(),
                 tabControl => tabControl.Classes.Contains("settings-tabs"));
-            Assert.Equal(7, settingsTabs.ItemCount);
+            Assert.Equal(8, settingsTabs.ItemCount);
             NotificationBanner? overlay = null;
             for (var tabIndex = 0; tabIndex < settingsTabs.ItemCount; tabIndex++)
             {

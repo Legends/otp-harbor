@@ -42,26 +42,35 @@ public sealed class AutomaticBackupSnapshotService : IAutomaticBackupSnapshotSer
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public async Task<Result<AutomaticBackupSnapshot>> CreateAsync(
-        CancellationToken cancellationToken = default)
+    public Task<Result<AutomaticBackupSnapshot>> CreateAsync(CancellationToken cancellationToken = default) =>
+        CreateCoreAsync(null, cancellationToken);
+
+    internal Task<Result<AutomaticBackupSnapshot>> CreateRecoveryAsync(
+        IVaultService vaultService, bool emptyVault, CancellationToken token) =>
+        CreateCoreAsync(emptyVault ? vaultService.EncryptVault([]) : null, token);
+
+    private async Task<Result<AutomaticBackupSnapshot>> CreateCoreAsync(
+        byte[]? emptyVault, CancellationToken cancellationToken)
     {
-        byte[]? vault = null;
+        byte[]? vault = emptyVault;
         byte[]? encodedEnvelope = null;
         AuthorizationEnvelopeV2? envelope = null;
         try
         {
-            if (!File.Exists(_vaultPath))
+            if (vault is null && !File.Exists(_vaultPath))
                 return Fail<AutomaticBackupSnapshot>(AutomaticBackupErrorCode.VaultUnavailable, "The encrypted vault is not available yet.");
 
-            var info = new FileInfo(_vaultPath);
-            if (info.Length <= 0 || info.Length > AutomaticBackupPackageV1Codec.MaximumVaultSize)
-                return Fail<AutomaticBackupSnapshot>(AutomaticBackupErrorCode.InvalidVault, "The encrypted vault size is invalid.");
+            if (vault is null)
+            {
+                var info = new FileInfo(_vaultPath);
+                if (info.Length <= 0 || info.Length > AutomaticBackupPackageV1Codec.MaximumVaultSize)
+                    return Fail<AutomaticBackupSnapshot>(AutomaticBackupErrorCode.InvalidVault, "The encrypted vault size is invalid.");
 
-            _fileSecurity.RestrictFileToCurrentUser(_vaultPath);
-            vault = await File.ReadAllBytesAsync(_vaultPath, cancellationToken);
-            if (vault.Length != info.Length)
-                return Fail<AutomaticBackupSnapshot>(AutomaticBackupErrorCode.ReadFailed, "The encrypted vault changed while it was being read.");
-
+                _fileSecurity.RestrictFileToCurrentUser(_vaultPath);
+                vault = await File.ReadAllBytesAsync(_vaultPath, cancellationToken);
+                if (vault.Length != info.Length)
+                    return Fail<AutomaticBackupSnapshot>(AutomaticBackupErrorCode.ReadFailed, "The encrypted vault changed while it was being read.");
+            }
             var loadedEnvelope = await _envelopeStore.LoadAsync(cancellationToken);
             if (loadedEnvelope.IsFailed || loadedEnvelope.Value is null)
                 return Fail<AutomaticBackupSnapshot>(AutomaticBackupErrorCode.EnvelopeUnavailable, "The password recovery wrapper is unavailable.");

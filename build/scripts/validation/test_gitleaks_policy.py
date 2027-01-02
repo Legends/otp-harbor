@@ -1,4 +1,5 @@
 """Exercise the historical exception with the same pinned engine as CI."""
+import base64
 import hashlib
 import importlib.util
 import json
@@ -93,6 +94,31 @@ class GitleaksPolicyTests(unittest.TestCase):
             'OtpHarbor.Platform.Linux/Security/LinuxLibSecret.cs:generic-api-key:8',
             'OtpHarbor.Tests/Platform/Linux/Security/LinuxPamQuickUnlockTests.cs:generic-api-key:61',
         ))
+        # PR #160. The pinned digests are from the reviewed commit. This
+        # also works with shallow checkouts and after a squash merge.
+        sync_commit = '0fcc7f7bb95c6616d7b275700374acce4530ae6f'
+        sync_files = {
+            'android-additions.json': ((22, 24), 'c833d23d4a207ae579d0de4859c7ead22824b07e3105b45a9c1ca3b16d53c0aa'),
+            'desktop-additions.json': ((21, 23), 'abe53b13a7a6c2738a7fcd44a974403f72bb01f36a94886a58a8ad3378fd7389'),
+            'shared-baseline.json': (tuple(range(1, 13)), '282a8cebce9d7570cb3ede402bd9dce75ad11b8d89c389473428e5b19599fd38'),
+        }
+        for name, (numbers, digest) in sync_files.items():
+            path = f'testing/fixtures/device-sync/{name}'
+            data = (ROOT / path).read_bytes().replace(b'\r\n', b'\n')
+            self.assertEqual(digest, hashlib.sha256(data).hexdigest())
+            accounts = json.loads(data)
+            lines = [i for i, line in enumerate(data.splitlines(), 1) if b'"secret":' in line]
+            self.assertEqual(len(numbers), len(accounts))
+            self.assertEqual(len(numbers), len(lines))
+            for account, number, line in zip(accounts, numbers, lines):
+                suffix = f'{number:02d}'
+                self.assertTrue(account['id'].endswith(suffix))
+                self.assertTrue(account['account_name'].endswith('@example.invalid'))
+                encoded = account['secret']
+                self.assertTrue(base64.b32decode(encoded + '=' * (-len(encoded) % 8)) ==
+                                f'OTP Harbor fixture {suffix}'.encode(),
+                                'Only the reviewed synthetic label is eligible.')
+                expected.add(f'{sync_commit}:{path}:generic-api-key:{line}')
         entries = [line.strip() for line in (ROOT / '.gitleaksignore').read_text().splitlines()
                    if line.strip() and not line.lstrip().startswith('#')]
         for entry in entries:

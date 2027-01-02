@@ -481,4 +481,440 @@ Keep an additional recovery copy in a separate safe location, and check that you
   <data name="SessionLogTitle" xml:space="preserve"><value>Current Session Log</value></data>
   <data name="SessionLogDescription" xml:space="preserve"><value>View the latest log entries from this app session.</value></data>
   <data name="SessionLogTruncated" xml:space="preserve"><value>Only the most recent part of the current log file is shown.</value></data>
+  <data name="SyncPocTitle" xml:space="preserve">
+    <value>OTP Harbor Sync POC</value>
+  </data>
+  <data name="SyncPocAddress" xml:space="preserve">
+    <value>Desktop listener IPv4 address</value>
+  </data>
+  <data name="SyncPocEmulator" xml:space="preserve">
+    <value>Advertise the Android emulator host address</value>
+  </data>
+  <data name="SyncPocStartPairing" xml:space="preserve">
+    <value>Start pairing</value>
+  </data>
+  <data name="SyncPocStartSync" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="SyncPocApprove" xml:space="preserve">
+    <value>Approve matching code</value>
+  </data>
+  <data name="SyncPocStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="SyncPocPairingQr" xml:space="preserve">
+    <value>Pairing QR code</value>
+  </data>
+  <data name="SyncPocDesktopInitial" xml:space="preserve">
+    <value>Pair a test device to exchange synthetic records.</value>
+  </data>
+  <data name="SyncPocDesktopSaved" xml:space="preserve">
+    <value>Android is paired. Get ready to sync, then tap Sync now on Android.</value>
+  </data>
+  <data name="SyncPocListenerFailed" xml:space="preserve">
+    <value>Could not start the test listener. Check the selected address.</value>
+  </data>
+  <data name="SyncPocInvalidListenAddress" xml:space="preserve">
+    <value>Enter a loopback or private IPv4 address on this computer.</value>
+  </data>
+  <data name="SyncPocCompareDesktop" xml:space="preserve">
+    <value>Compare this code on both devices: {0}</value>
+  </data>
+  <data name="SyncPocShowOffer" xml:space="preserve">
+    <value>Scan the QR code with the Android test app. Expires in two minutes.
+{0}</value>
+  </data>
+  <data name="SyncPocReconnectReady" xml:space="preserve">
+    <value>Ready to sync. If discovery is unavailable, enter this address on Android:
+{0}</value>
+  </data>
+  <data name="SyncPocApprovalDone" xml:space="preserve">
+    <value>Device approved. Select Exchange on Android.</value>
+  </data>
+  <data name="SyncPocTransfer" xml:space="preserve">
+    <value>Received {0}. Sent {1}.</value>
+  </data>
+  <data name="SyncPocStopped" xml:space="preserve">
+    <value>Test listener stopped.</value>
+  </data>
+  <data name="SyncPocExpired" xml:space="preserve">
+    <value>Session expired. Listener stopped.</value>
+  </data>
+  <data name="SyncPocStopFailed" xml:space="preserve">
+    <value>Could not confirm listener shutdown.</value>
+  </data>
+  <data name="SyncPocForget" xml:space="preserve">
+    <value>Forget device</value>
+  </data>
+  <data name="SyncPocForgotten" xml:space="preserve">
+    <value>Pairing removed from this device.</value>
+  </data>
+  <data name="SyncPocStorageFailed" xml:space="preserve">
+    <value>Could not access the saved pairing.</value>
+  </data>
+  <data name="SyncPocScan" xml:space="preserve">
+    <value>Scan pairing QR code</value>
+  </data>
+  <data name="SyncPocOpenImage" xml:space="preserve">
+    <value>Open pairing QR image</value>
+  </data>
+  <data name="SyncPocRequestPairing" xml:space="preserve">
+    <value>Request pairing</value>
+  </data>
+  <data name="SyncPocExchange" xml:space="preserve">
+    <value>Exchange synthetic records</value>
+  </data>
+  <data name="SyncPocSyncNow" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="SyncPocManualAddress" xml:space="preserve">
+    <value>Desktop address and port (optional)</value>
+  </data>
+  <data name="SyncPocScanPrompt" xml:space="preserve">
+    <value>Scan the desktop test pairing QR code.</value>
+  </data>
+  <data name="SyncPocScanFailed" xml:space="preserve">
+    <value>No valid pairing QR code was found.</value>
+  </data>
+  <data name="SyncPocScannerFailed" xml:space="preserve">
+    <value>Could not open the QR scanner.</value>
+  </data>
+  <data name="SyncPocOfferScanned" xml:space="preserve">
+    <value>QR code scanned. Tap Request pairing to continue.</value>
+  </data>
+  <data name="SyncPocComparePhone" xml:space="preserve">
+    <value>Compare the code on both devices: {0}. Approve on desktop before exchanging records.</value>
+  </data>
+  <data name="SyncPocPairRejected" xml:space="preserve">
+    <value>Pairing rejected. Start a fresh pairing on desktop.</value>
+  </data>
+  <data name="SyncPocExchangeDenied" xml:space="preserve">
+    <value>Exchange denied. Check desktop approval or the saved pairing.</value>
+  </data>
+  <data name="SyncPocInterrupted" xml:space="preserve">
+    <value>The test exchange was interrupted.</value>
+  </data>
+  <data name="SyncPocContactFailed" xml:space="preserve">
+    <value>Could not verify or contact the desktop listener.</value>
+  </data>
+  <data name="SyncPocInvalidManualAddress" xml:space="preserve">
+    <value>Enter a private desktop IPv4 address and port.</value>
+  </data>
+  <data name="SyncPocSearching" xml:space="preserve">
+    <value>Looking for the paired desktop…</value>
+  </data>
+  <data name="SyncPocUseManual" xml:space="preserve">
+    <value>Could not find the paired desktop. Enter the address shown on desktop.</value>
+  </data>
+  <data name="SyncPocPhoneSaved" xml:space="preserve">
+    <value>Desktop paired. Get ready to sync on desktop, then tap Sync now.</value>
+  </data>
+  <data name="SyncTitle" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="SyncDescription" xml:space="preserve">
+    <value>Sync accounts with one device on your local network.</value>
+  </data>
+  <data name="SyncPairDesktop" xml:space="preserve">
+    <value>On Android, open Settings → Sync and scan the pairing QR code.</value>
+  </data>
+  <data name="SyncPairAndroid" xml:space="preserve">
+    <value>Start pairing on the desktop, then scan its QR code.</value>
+  </data>
+  <data name="SyncReady" xml:space="preserve">
+    <value>Keep both apps open and unlocked on the same local network. Start and confirm sync on either device.</value>
+  </data>
+  <data name="SyncCode" xml:space="preserve">
+    <value>Approve only if both devices show the same code. Once paired, either device can apply changes while both vaults are unlocked.</value>
+  </data>
+  <data name="SyncWaiting" xml:space="preserve">
+    <value>Waiting for Android. If discovery fails, enter this address on Android.</value>
+  </data>
+  <data name="SyncConnecting" xml:space="preserve">
+    <value>Verifying the other device…</value>
+  </data>
+  <data name="SyncProgressName" xml:space="preserve">
+    <value>Sync progress</value>
+  </data>
+  <data name="SyncExchanging" xml:space="preserve">
+    <value>Exchanging accounts…</value>
+  </data>
+  <data name="SyncFinishing" xml:space="preserve">
+    <value>Finishing sync…</value>
+  </data>
+  <data name="SyncReview" xml:space="preserve">
+    <value>Choose one version for each conflict. Your choices apply to both vaults.</value>
+  </data>
+  <data name="SyncDesktop" xml:space="preserve">
+    <value>Desktop</value>
+  </data>
+  <data name="SyncAndroid" xml:space="preserve">
+    <value>Android</value>
+  </data>
+  <data name="SyncDeleted" xml:space="preserve">
+    <value>Account deleted</value>
+  </data>
+  <data name="SyncUseDesktop" xml:space="preserve">
+    <value>Use desktop version</value>
+  </data>
+  <data name="SyncUseAndroid" xml:space="preserve">
+    <value>Use Android version</value>
+  </data>
+  <data name="SyncApply" xml:space="preserve">
+    <value>Confirm choices</value>
+  </data>
+  <data name="SyncComplete" xml:space="preserve">
+    <value>Both devices confirmed this sync.</value>
+  </data>
+  <data name="SyncCancelled" xml:space="preserve">
+    <value>Sync stopped before either vault changed. Start again when both devices are ready.</value>
+  </data>
+  <data name="SyncStale" xml:space="preserve">
+    <value>The vault changed during review. Start a new sync.</value>
+  </data>
+  <data name="SyncInvalidData" xml:space="preserve">
+    <value>The pairing code or account data is invalid.</value>
+  </data>
+  <data name="SyncDenied" xml:space="preserve">
+    <value>Unlock both vaults and verify the pairing.</value>
+  </data>
+  <data name="SyncFailed" xml:space="preserve">
+    <value>The connection ended. Sync again to check both devices.</value>
+  </data>
+  <data name="SyncForgetConfirm" xml:space="preserve">
+    <value>Remove this pairing? Both devices will need to pair again.</value>
+  </data>
+  <data name="SyncChooseAddress" xml:space="preserve">
+    <value>Choose the desktop’s local IPv4 address.</value>
+  </data>
+  <data name="SyncNoNetwork" xml:space="preserve">
+    <value>Connect to a local network and reopen Sync.</value>
+  </data>
+  <data name="SyncDeleteDesktop" xml:space="preserve">
+    <value>Keep desktop deletion</value>
+  </data>
+  <data name="SyncDeleteAndroid" xml:space="preserve">
+    <value>Keep Android deletion</value>
+  </data>
+  <data name="SyncSecretDiffers" xml:space="preserve">
+    <value>The secret keys differ.</value>
+  </data>
+  <data name="SyncFavorite" xml:space="preserve">
+    <value>Favorite</value>
+  </data>
+  <data name="SyncGroup" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="SyncYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="SyncNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="SyncNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="SyncExpired" xml:space="preserve">
+    <value>The session expired. Start again.</value>
+  </data>
+  <data name="SyncPassword" xml:space="preserve">
+    <value>Master password</value>
+  </data>
+  <data name="SyncContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="SyncAuthorize" xml:space="preserve">
+    <value>Enter your master password to forget this device.</value>
+  </data>
+  <data name="SyncRecoveryHelp" xml:space="preserve">
+    <value>Enter your master password to verify that the recovery copy can be restored on another device.</value>
+  </data>
+  <data name="SyncRecoveryFailed" xml:space="preserve">
+    <value>The recovery copy could not be verified. Check your password and available storage, then try again.</value>
+  </data>
+  <data name="SyncPeerMismatch" xml:space="preserve">
+    <value>The device identity does not match. Check the pairing on both devices.</value>
+  </data>
+  <data name="SyncInterrupted" xml:space="preserve">
+    <value>One device may have saved changes. Sync again to check both vaults.</value>
+  </data>
+  <data name="SyncWaitingForInitiator" xml:space="preserve">
+    <value>Waiting for approval on the device that started sync. You can stop here.</value>
+  </data>
+  <data name="SyncAuthorizationCancelled" xml:space="preserve">
+    <value>Authentication was cancelled. Try again when you’re ready.</value>
+  </data>
+  <data name="SyncAuthorizationFailed" xml:space="preserve">
+    <value>The selected authentication method could not verify you. Check Security settings and try again.</value>
+  </data>
+  <data name="SyncHistoryFull" xml:space="preserve">
+    <value>Sync history is full. Review the pairing before syncing again.</value>
+  </data>
+  <data name="SyncReviewRequired" xml:space="preserve">
+    <value>The vault differs from the last saved sync state. Review the pairing before syncing again.</value>
+  </data>
+  <data name="SyncUnavailable" xml:space="preserve">
+    <value>Sync is unavailable on this installation. You can still use your accounts locally.</value>
+  </data>
+  <data name="SyncAwaitingApproval" xml:space="preserve">
+    <value>Waiting for the other device to approve. Neither vault has changed yet.</value>
+  </data>
+  <data name="SyncReviewChanges" xml:space="preserve">
+    <value>Review the changes and confirm once to apply them on both devices.</value>
+  </data>
+  <data name="SyncConfirmChanges" xml:space="preserve">
+    <value>Confirm changes</value>
+  </data>
+  <data name="SyncAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="SyncUpdate" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="SyncDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="SyncGroupDeleted" xml:space="preserve">
+    <value>Group deleted</value>
+  </data>
+  <data name="SyncGroupHelp" xml:space="preserve">
+    <value>A group choice applies to every member. Deleting a group keeps its accounts.</value>
+  </data>
+  <data name="SyncCleanupPending" xml:space="preserve">
+    <value>Pairing is revoked. Key removal failed. Tap Forget device to retry.</value>
+  </data>
+  <data name="SyncIncompatible" xml:space="preserve">
+    <value>These app versions use different sync protocols. Update both devices and try again.</value>
+  </data>
+  <data name="SyncPasswordRejected" xml:space="preserve">
+    <value>The password could not be verified. Unlock the vault and try again.</value>
+  </data>
+  <data name="SyncChangeCount" xml:space="preserve">
+    <value>Changes to review: {0} · Conflicts: {1}</value>
+  </data>
+  <data name="SyncChangeLabel" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="SyncRecoveryNotice" xml:space="preserve">
+    <value>This vault differs from the last saved sync state. You can use your accounts here. Forget the pairing on both devices before pairing again.</value>
+  </data>
+  <data name="SyncRetire" xml:space="preserve">
+    <value>Sync history is full. You can still use your accounts locally. Forget this pairing to stop syncing.</value>
+  </data>
+  <data name="SyncLostDevice" xml:space="preserve">
+    <value>Forgetting a device does not erase accounts already shared with it.</value>
+  </data>
+  <data name="SyncScanFailed" xml:space="preserve">
+    <value>No pairing code was read. Try scanning the desktop QR code again.</value>
+  </data>
+  <data name="SyncGroupColor" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="SyncReviewBackup" xml:space="preserve">
+    <value>Review pre-pairing backup</value>
+  </data>
+  <data name="SyncConnectAndroid" xml:space="preserve">
+    <value>Connect your Android device</value>
+  </data>
+  <data name="SyncConnectDesktop" xml:space="preserve">
+    <value>Connect to your desktop</value>
+  </data>
+  <data name="SyncPairedAndroid" xml:space="preserve">
+    <value>Paired Android device</value>
+  </data>
+  <data name="SyncPairedDesktop" xml:space="preserve">
+    <value>Paired desktop</value>
+  </data>
+  <data name="SyncPairingNetwork" xml:space="preserve">
+    <value>Use the same local network on both devices.</value>
+  </data>
+  <data name="SyncPairingUnlock" xml:space="preserve">
+    <value>Keep both vaults unlocked during pairing.</value>
+  </data>
+  <data name="SyncLocalOnly" xml:space="preserve">
+    <value>Local network only. No cloud account needed.</value>
+  </data>
+  <data name="SyncLastSession" xml:space="preserve">
+    <value>Last successful sync this session · {0:g}</value>
+  </data>
+  <data name="SyncNoSessionSync" xml:space="preserve">
+    <value>No successful sync in this session yet.</value>
+  </data>
+  <data name="SyncStageConnect" xml:space="preserve">
+    <value>Connecting to device</value>
+  </data>
+  <data name="SyncStageExchange" xml:space="preserve">
+    <value>Exchanging accounts</value>
+  </data>
+  <data name="SyncStageAwaitReview" xml:space="preserve">
+    <value>Waiting for review</value>
+  </data>
+  <data name="SyncStageReview" xml:space="preserve">
+    <value>Review changes</value>
+  </data>
+  <data name="SyncStageSave" xml:space="preserve">
+    <value>Saving changes</value>
+  </data>
+  <data name="SyncStageVerify" xml:space="preserve">
+    <value>Verifying the other device saved</value>
+  </data>
+  <data name="SyncStageComplete" xml:space="preserve">
+    <value>Sync complete</value>
+  </data>
+  <data name="SyncVerifyCodeTitle" xml:space="preserve">
+    <value>Verify your connection</value>
+  </data>
+  <data name="SyncVerifyRecoveryTitle" xml:space="preserve">
+    <value>Verify the recovery copy</value>
+  </data>
+  <data name="SyncDeletionHelp" xml:space="preserve">
+    <value>Confirming an account deletion removes it from both vaults.</value>
+  </data>
+  <data name="SyncSearchChanges" xml:space="preserve">
+    <value>Search proposed changes</value>
+  </data>
+  <data name="SyncNoMatchingChanges" xml:space="preserve">
+    <value>No proposed changes match your search.</value>
+  </data>
+  <data name="SyncShowPassword" xml:space="preserve">
+    <value>Show or hide password</value>
+  </data>
+  <data name="SyncShowPasswordHelp" xml:space="preserve">
+    <value>Select again to hide the password.</value>
+  </data>
+  <data name="SyncBackupHelp" xml:space="preserve">
+    <value>This encrypted copy contains the accounts saved before pairing. Use the master password from that time to review them.</value>
+  </data>
+  <data name="SyncPairingSteps" xml:space="preserve"><value>Pairing steps</value></data>
+  <data name="SyncPairingKind" xml:space="preserve"><value>Paired-device connection</value></data>
+  <data name="SyncPairingKindHelp" xml:space="preserve"><value>Add your desktop as a trusted device.</value></data>
+  <data name="SyncLocalTitle" xml:space="preserve"><value>Local connection</value></data>
+  <data name="SyncPairedHeading" xml:space="preserve"><value>Paired device</value></data>
+  <data name="SyncPairedVerified" xml:space="preserve"><value>Paired and verified</value></data>
+  <data name="SyncPairingFinished" xml:space="preserve"><value>Your devices are paired.</value></data>
+  <data name="SyncUpToDate" xml:space="preserve"><value>Both devices are up to date.</value></data>
+  <data name="SyncOpenAndroid" xml:space="preserve"><value>Open OTP Harbor on Android, then go to Settings → Sync.</value></data>
+  <data name="SyncOpenDesktop" xml:space="preserve"><value>Open OTP Harbor on your desktop, then go to Settings → Sync.</value></data>
+  <data name="SyncShowPairingQr" xml:space="preserve"><value>Start pairing, then scan the QR code on the next screen.</value></data>
+  <data name="SyncScanPairingQr" xml:space="preserve"><value>Scan the pairing QR code displayed on your desktop.</value></data>
+  <data name="SyncScanPairingTitle" xml:space="preserve"><value>Scan the pairing QR code</value></data>
+  <data name="SyncCodesMatch" xml:space="preserve"><value>Codes match</value></data>
+  <data name="SyncCompareCodes" xml:space="preserve"><value>Check that both devices display the same security code.</value></data>
+  <data name="SyncCompareWarning" xml:space="preserve"><value>Continue only if the codes are identical. This verifies that you’re pairing with the intended device.</value></data>
+  <data name="SyncThisDevice" xml:space="preserve"><value>This device</value></data>
+  <data name="SyncStepConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="SyncStepVerify" xml:space="preserve"><value>Verify</value></data>
+  <data name="SyncStepRecovery" xml:space="preserve"><value>Confirm recovery</value></data>
+  <data name="SyncStepExchange" xml:space="preserve"><value>Exchange</value></data>
+  <data name="SyncStepReview" xml:space="preserve"><value>Review</value></data>
+  <data name="SyncStepSave" xml:space="preserve"><value>Save</value></data>
+  <data name="SyncStepFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="SyncAllChanges" xml:space="preserve"><value>All</value></data>
+  <data name="SyncAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="SyncUpdated" xml:space="preserve"><value>Updated</value></data>
+  <data name="SyncRemoved" xml:space="preserve"><value>Deleted</value></data>
+  <data name="SyncConflicts" xml:space="preserve"><value>Conflicts</value></data>
+  <data name="SyncConflictCount" xml:space="preserve"><value>Conflicts ({0})</value></data>
+  <data name="SyncMetricName" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SyncPasswordRequired" xml:space="preserve"><value>Enter your master password.</value></data>
 </root>

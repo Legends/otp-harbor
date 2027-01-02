@@ -1,0 +1,20 @@
+[
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000021",
+    "issuer": "Sync 21 Desktop only",
+    "account_name": "desktop-only@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBSGE",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  },
+  {
+    "id": "3e92a982-1476-4f20-8850-000000000023",
+    "issuer": "Sync Shared Label",
+    "account_name": "same-display@example.invalid",
+    "secret": "J5KFAICIMFZGE33SEBTGS6DUOVZGKIBSGM",
+    "period": 30,
+    "algorithm": "SHA1",
+    "digits": 6
+  }
+]

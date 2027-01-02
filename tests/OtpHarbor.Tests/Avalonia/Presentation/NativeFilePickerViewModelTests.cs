@@ -56,11 +56,11 @@ public sealed partial class NativeFilePickerViewModelTests
         var picker = new Mock<IAvaloniaFilePicker>();
         picker.Setup(value => value.PickImportFileAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new TestStorageFile("renamed.bin", content: encrypted.ToArray()));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(conflict ? [current, retained] : [retained]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot(conflict ? [current, retained] : [retained], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
         IReadOnlyCollection<Account>? written = null;
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
-            .Callback<IReadOnlyCollection<Account>>(batch => written = batch).ReturnsAsync(Result.Ok());
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
+            .Callback<AccountVaultSnapshot, IReadOnlyCollection<Account>>((_, batch) => written = batch).ReturnsAsync(Result.Ok());
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.PromptForPasswordAsync(It.IsAny<PasswordDialogRequest>(), It.IsAny<CancellationToken>()))
             .Returns(async (PasswordDialogRequest request, CancellationToken token) =>
@@ -90,7 +90,7 @@ public sealed partial class NativeFilePickerViewModelTests
         dialogs.Verify(value => value.PromptForPasswordAsync(It.IsAny<PasswordDialogRequest>(), It.IsAny<CancellationToken>()), Times.Once);
         dialogs.Verify(value => value.ReviewImportAsync(It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()), conflict ? Times.Once() : Times.Never());
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), accept ? Times.Once() : Times.Never());
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), accept ? Times.Once() : Times.Never());
         if (accept)
         {
             Assert.NotNull(written);
@@ -118,7 +118,7 @@ public sealed partial class NativeFilePickerViewModelTests
             .ReturnsAsync(blocked ? Result.Fail<List<Account>>(new AccountImportReadError(summary))
                 : Result.Ok(new List<Account> { new(Guid.NewGuid(), "Demo", "JBSWY3DPEHPK3PXP", "alice") }).WithSuccess(summary));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.ReviewImportAsync(It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()))
             .Callback<ImportReviewViewModel, CancellationToken>((review, _) =>
@@ -136,8 +136,8 @@ public sealed partial class NativeFilePickerViewModelTests
         dialogs.Verify(value => value.ReviewImportAsync(It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.False(sut.MigrationImport.HasSelectedFile);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
-        if (blocked) accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), Times.Never);
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        if (blocked) accounts.Verify(value => value.ReadImportSnapshotAsync(), Times.Never);
     }
 
     [Theory]
@@ -155,7 +155,7 @@ public sealed partial class NativeFilePickerViewModelTests
         export.Setup(value => value.ImportFromStreamAsync(It.IsAny<Stream>(), "renamed.csv", null, It.IsAny<CancellationToken>()))
             .Callback(() => reading.TrySetResult()).Returns(cancelDuringParsing ? parsing.Task : Task.FromResult(decoded));
         var accounts = new Mock<IAccountManager>(MockBehavior.Strict);
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync()).ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync()).ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         var dialogs = new Mock<IAvaloniaDialogService>(MockBehavior.Strict);
         var confirmationShown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         dialogs.Setup(value => value.ConfirmAsync(It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()))
@@ -178,7 +178,7 @@ public sealed partial class NativeFilePickerViewModelTests
         parsing.TrySetResult(decoded);
         await importing;
         Assert.False(model.MigrationImport.HasSelectedFile);
-        accounts.Verify(value => value.GetAllOtpEntriesSortedAsync(), cancelDuringParsing ? Times.Never() : Times.Once());
+        accounts.Verify(value => value.ReadImportSnapshotAsync(), cancelDuringParsing ? Times.Never() : Times.Once());
         dialogs.Verify(value => value.ConfirmAsync(It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()), cancelDuringParsing ? Times.Never() : Times.Once());
         accounts.VerifyNoOtherCalls();
         dialogs.VerifyNoOtherCalls();
@@ -221,11 +221,11 @@ public sealed partial class NativeFilePickerViewModelTests
                 "older-password", It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([olderAccount]));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         PasswordDialogRequest? passwordPrompt = null;
         ConfirmationDialogRequest? confirmation = null;
@@ -259,7 +259,7 @@ public sealed partial class NativeFilePickerViewModelTests
         dialogs.Verify(value => value.ChooseAsync(
             It.IsAny<ChoiceDialogRequest>(), It.IsAny<CancellationToken>()), Times.Never);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(list => list.Count == 1
                 && list.Single().ID == olderAccount.ID)), Times.Once);
     }
@@ -273,8 +273,8 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([account]));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([account]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([account], "reviewed")));
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.PromptForPasswordAsync(
                 It.IsAny<PasswordDialogRequest>(), It.IsAny<CancellationToken>()))
@@ -297,7 +297,7 @@ public sealed partial class NativeFilePickerViewModelTests
         dialogs.Verify(value => value.ConfirmAsync(
             It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()), Times.Never);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
     }
 
@@ -310,8 +310,8 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([older]));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.PromptForPasswordAsync(
                 It.IsAny<PasswordDialogRequest>(), It.IsAny<CancellationToken>()))
@@ -330,7 +330,7 @@ public sealed partial class NativeFilePickerViewModelTests
 
         Assert.Equal(OlderVaultReviewOutcome.Cancelled, changed);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
     }
 
@@ -347,11 +347,11 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([older]));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([current]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([current], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         ChoiceDialogRequest? review = null;
         var dialogs = new Mock<IAvaloniaDialogService>();
@@ -379,7 +379,7 @@ public sealed partial class NativeFilePickerViewModelTests
         Assert.Contains("• Synthetic", review.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(older.Secret, review.Message, StringComparison.Ordinal);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.Is<IReadOnlyCollection<Account>>(list => list.Count == 1
                 && list.Single().ID == current.ID
                 && list.Single().Secret == older.Secret)), Times.Once);
@@ -412,7 +412,7 @@ public sealed partial class NativeFilePickerViewModelTests
         Assert.Equal(OlderVaultReviewOutcome.Failed, changed);
         Assert.Equal(localization.GetString(AvaloniaStringKeys.OlderVaultRecoveryFailed), failure?.Message);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
     }
 
@@ -425,8 +425,8 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([account]));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Fail("synthetic backup failure"));
         MessageDialogRequest? outcome = null;
@@ -453,7 +453,7 @@ public sealed partial class NativeFilePickerViewModelTests
 
         Assert.Equal(OlderVaultReviewOutcome.Failed, changed);
         Assert.Equal(localization.GetString(AvaloniaStringKeys.ImportRecoveryBackupFailed), outcome?.Message);
-        accounts.Verify(value => value.CommitImportAsync(
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(),
             It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
     }
 
@@ -870,11 +870,11 @@ public sealed partial class NativeFilePickerViewModelTests
             .ReturnsAsync(Result.Ok(new List<Account> { imported }));
         var accounts = new Mock<IAccountManager>(MockBehavior.Strict);
         var sequence = new MockSequence();
-        accounts.InSequence(sequence).Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.InSequence(sequence).Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.InSequence(sequence).Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Ok());
-        accounts.InSequence(sequence).Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.InSequence(sequence).Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.PromptForPasswordAsync(
@@ -898,7 +898,7 @@ public sealed partial class NativeFilePickerViewModelTests
 
         await sut.RestoreEncryptedBackupAsync();
 
-        accounts.Verify(value => value.CommitImportAsync(It.Is<IReadOnlyCollection<Account>>(batch =>
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.Is<IReadOnlyCollection<Account>>(batch =>
             batch.Count == 1 && batch.Single().Secret == imported.Secret)), Times.Once);
         Assert.Equal(1, changed);
         dialogs.Verify(value => value.ShowImportResultAsync(
@@ -920,11 +920,11 @@ public sealed partial class NativeFilePickerViewModelTests
             .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([restored]));
         var accounts = new Mock<IAccountManager>(MockBehavior.Strict);
         var sequence = new MockSequence();
-        accounts.InSequence(sequence).Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.InSequence(sequence).Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.InSequence(sequence).Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Ok());
-        accounts.InSequence(sequence).Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.InSequence(sequence).Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.PromptForPasswordAsync(
@@ -951,7 +951,7 @@ public sealed partial class NativeFilePickerViewModelTests
 
         snapshots.Verify(value => value.ReadAccountsAsync(
             It.IsAny<Stream>(), "master-password", It.IsAny<CancellationToken>()), Times.Once);
-        accounts.Verify(value => value.CommitImportAsync(It.Is<IReadOnlyCollection<Account>>(batch =>
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.Is<IReadOnlyCollection<Account>>(batch =>
             batch.Count == 1 && batch.Single().ID == restored.ID)), Times.Once);
     }
 
@@ -999,8 +999,8 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<Stream>(), "backup.totp", "strong-password", It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok(new List<Account> { incoming }));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.PromptForPasswordAsync(
                 It.IsAny<PasswordDialogRequest>(),
@@ -1026,7 +1026,7 @@ public sealed partial class NativeFilePickerViewModelTests
         dialogs.Verify(value => value.ConfirmAsync(
             It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()), Times.Never);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(value => value.UpdateAsync(It.IsAny<Account>(), It.IsAny<Account>()), Times.Never);
     }
@@ -1070,11 +1070,11 @@ public sealed partial class NativeFilePickerViewModelTests
             .ReturnsAsync(Result.Ok(new List<Account> { imported }));
         var accounts = new Mock<IAccountManager>(MockBehavior.Strict);
         var sequence = new MockSequence();
-        accounts.InSequence(sequence).Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.InSequence(sequence).Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.InSequence(sequence).Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Ok());
-        accounts.InSequence(sequence).Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.InSequence(sequence).Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.ConfirmAsync(It.IsAny<ConfirmationDialogRequest>(), It.IsAny<CancellationToken>()))
@@ -1092,7 +1092,7 @@ public sealed partial class NativeFilePickerViewModelTests
         Assert.Equal(1, changed);
         dialogs.Verify(value => value.ConfirmImportFileAsync(It.IsAny<AuthenticatorImportViewModel>(), It.IsAny<AccountImportReadSummary>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         dialogs.Verify(value => value.ReviewImportAsync(It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()), Times.Never);
-        accounts.Verify(value => value.CommitImportAsync(It.Is<IReadOnlyCollection<Account>>(batch =>
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.Is<IReadOnlyCollection<Account>>(batch =>
             batch.Count == 1 && batch.Single().Secret == "JBSWY3DPEHPK3PXP")), Times.Once);
     }
 
@@ -1116,8 +1116,8 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<Stream>(), "backup.json", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok(existing).WithSuccess(new AccountImportReadSummary(existing.Count, nonOtpCount: nonOtpCount)));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(existing));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot(existing, "reviewed")));
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.ReviewImportAsync(
                 It.IsAny<ImportReviewViewModel>(), It.IsAny<CancellationToken>()))
@@ -1136,7 +1136,7 @@ public sealed partial class NativeFilePickerViewModelTests
             It.Is<MessageDialogRequest>(request => request.Message == "Import contains only duplicates. Nothing to import!"),
             It.IsAny<CancellationToken>()), nonOtpCount == 0 ? Times.Once() : Times.Never());
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Never);
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
         if (nonOtpCount == 0)
         {
             dialogs.Verify(value => value.ConfirmImportFileAsync(It.IsAny<AuthenticatorImportViewModel>(), It.IsAny<AccountImportReadSummary>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1170,10 +1170,10 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<Stream>(), "backup.json", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok(existing.Concat(newAccounts).ToList()));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>(existing));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot(existing, "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.ReviewImportAsync(
@@ -1187,7 +1187,7 @@ public sealed partial class NativeFilePickerViewModelTests
             It.Is<ImportReviewViewModel>(review => review.ReadyCount == 12 && review.DuplicateCount == 5),
             It.IsAny<CancellationToken>()), Times.Once);
         accounts.Verify(value => value.BackupOtpEntriesStorageFileAsync(), Times.Once);
-        accounts.Verify(value => value.CommitImportAsync(It.Is<IReadOnlyCollection<Account>>(batch =>
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.Is<IReadOnlyCollection<Account>>(batch =>
             batch.Count == 17
             && batch.Count(account => account.AccountName != null
                 && account.AccountName.StartsWith("new-", StringComparison.Ordinal)) == 12)),
@@ -1212,8 +1212,8 @@ public sealed partial class NativeFilePickerViewModelTests
                 new(Guid.NewGuid(), "GitHub", "JBSWY3DPEHPK3PXP", "user")
             }));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync())
             .ReturnsAsync(Result.Fail("backup unavailable"));
         var dialogs = new Mock<IAvaloniaDialogService>();
@@ -1224,7 +1224,7 @@ public sealed partial class NativeFilePickerViewModelTests
         await sut.ImportAsync();
 
         Assert.Contains("stopped", sut.Message, StringComparison.OrdinalIgnoreCase);
-        accounts.Verify(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()), Times.Never);
         accounts.Verify(value => value.AddNewAsync(It.IsAny<Account>()), Times.Never);
         accounts.Verify(value => value.UpdateAsync(It.IsAny<Account>(), It.IsAny<Account>()), Times.Never);
     }
@@ -1243,10 +1243,10 @@ public sealed partial class NativeFilePickerViewModelTests
                 It.IsAny<Stream>(), "backup.json", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Ok(new List<Account> { incoming }));
         var accounts = new Mock<IAccountManager>();
-        accounts.Setup(value => value.GetAllOtpEntriesSortedAsync())
-            .ReturnsAsync(Result.Ok<IReadOnlyList<Account>>([existing]));
+        accounts.Setup(value => value.ReadImportSnapshotAsync())
+            .ReturnsAsync(Result.Ok(new AccountVaultSnapshot([existing], "reviewed")));
         accounts.Setup(value => value.BackupOtpEntriesStorageFileAsync()).ReturnsAsync(Result.Ok());
-        accounts.Setup(value => value.CommitImportAsync(It.IsAny<IReadOnlyCollection<Account>>()))
+        accounts.Setup(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.IsAny<IReadOnlyCollection<Account>>()))
             .ReturnsAsync(Result.Ok());
         var dialogs = new Mock<IAvaloniaDialogService>();
         dialogs.Setup(value => value.ReviewImportAsync(
@@ -1261,7 +1261,7 @@ public sealed partial class NativeFilePickerViewModelTests
 
         await sut.ImportAsync();
 
-        accounts.Verify(value => value.CommitImportAsync(It.Is<IReadOnlyCollection<Account>>(batch =>
+        accounts.Verify(value => value.CommitReviewedImportAsync(It.IsAny<AccountVaultSnapshot>(), It.Is<IReadOnlyCollection<Account>>(batch =>
             batch.Count == 1
             && batch.Single().ID == id
             && batch.Single().Secret == incoming.Secret)), Times.Once);

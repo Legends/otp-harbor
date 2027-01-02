@@ -116,7 +116,7 @@ public static class DependencyInjection
             sp.GetRequiredService<ILogger<StoredVaultKeyVerifier>>(),
             sp.GetRequiredService<IPlatformFileSecurity>()));
         services.AddSingleton<IExportService, ExportService>();
-        services.AddSingleton<IAutomaticBackupSnapshotService>(sp =>
+        services.AddSingleton<AutomaticBackupSnapshotService>(sp =>
             new AutomaticBackupSnapshotService(
                 resolvedVaultPath,
                 sp.GetRequiredService<IAuthorizationEnvelopeStore>(),
@@ -125,6 +125,11 @@ public static class DependencyInjection
                 sp.GetRequiredService<IPlatformFileSecurity>(),
                 sp.GetRequiredService<TimeProvider>(),
                 sp.GetRequiredService<ILogger<AutomaticBackupSnapshotService>>()));
+        services.AddSingleton<IAutomaticBackupSnapshotService>(sp => sp.GetRequiredService<AutomaticBackupSnapshotService>());
+        services.AddSingleton<Sync.SyncRecovery>(sp => new(
+            resolvedVaultPath, sp.GetRequiredService<AutomaticBackupSnapshotService>(),
+            sp.GetRequiredService<IVaultService>(), sp.GetRequiredService<IPlatformFileSecurity>(),
+            sp.GetRequiredService<ILogger<Sync.SyncRecovery>>()));
         services.AddSingleton<IAutomaticBackupCoordinator, AutomaticBackupCoordinator>();
         services.AddSingleton<IApplicationStorageLocations>(sp => new ApplicationStorageLocations(
             applicationPaths,
@@ -137,7 +142,7 @@ public static class DependencyInjection
             var vault = sp.GetRequiredService<IVaultService>();
             var fileSecurity = sp.GetRequiredService<IPlatformFileSecurity>();
             return new AccountDAL(logger, vault, resolvedVaultPath, fileSecurity,
-                applicationPaths.AuthorizationEnvelopeFilePath);
+                applicationPaths.AuthorizationEnvelopeFilePath, sp.GetService<ISyncIdentity>());
         });
 
         // 3. Authorization Logic (The bridge)
