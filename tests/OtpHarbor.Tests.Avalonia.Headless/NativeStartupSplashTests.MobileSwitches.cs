@@ -126,7 +126,12 @@ public sealed partial class NativeStartupSplashTests
                     pair.Command!.Execute(null);
                     Check();
                     Assert.True(sync.HasCode);
-                    Assert.True(syncPanel.FindControl<ItemsControl>("SyncCodeCells")!.IsEffectivelyVisible);
+                    var code = syncPanel.FindControl<ItemsControl>("SyncCodeCells")!;
+                    Assert.True(code.IsEffectivelyVisible);
+                    var bodyViewport = syncPanel.FindControl<ScrollViewer>("SyncBodyScroll")!;
+                    var codeTop = code.TranslatePoint(default, bodyViewport)!.Value.Y;
+                    Assert.InRange(codeTop, 0, bodyViewport.Viewport.Height);
+                    Assert.InRange(codeTop + code.Bounds.Height, codeTop + 1, bodyViewport.Viewport.Height);
                     Capture("sync-verify");
                     sync.Approve();
                     var prompt = await promptRequested.Task.WaitAsync(TimeSpan.FromSeconds(5), token);

@@ -192,6 +192,9 @@
                 <Setter Property="MaxWidth" Value="144" />
                 <Setter Property="MaxHeight" Value="144" />
             </Style>
+            <Style Selector="ContentControl#SyncVerifyDiagram">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
         </ContainerQuery>
         <ContainerQuery Name="SyncLayout" Query="min-width:380">
             <Style Selector="UniformGrid.sync-metrics">
@@ -402,7 +405,7 @@
                 </Border>
                 <Border x:Name="SyncVerifyCard" Classes="sync-card" Padding="12" IsVisible="{Binding HasCode}">
                     <StackPanel Spacing="8">
-                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DeviceDiagram}" />
+                        <ContentControl x:Name="SyncVerifyDiagram" Content="{Binding}" ContentTemplate="{StaticResource DeviceDiagram}" />
                         <TextBlock Classes="sync-heading" Text="{Binding VerifyCodeTitle}" TextAlignment="Center" />
                         <TextBlock Text="{Binding CompareCodes}" TextAlignment="Center" />
                         <Border Classes="sync-band">

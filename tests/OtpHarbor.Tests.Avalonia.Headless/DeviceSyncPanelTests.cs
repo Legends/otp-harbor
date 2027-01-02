@@ -275,6 +275,10 @@ public sealed partial class MainWindowSmokeTests
             var code = panel.FindControl<ItemsControl>("SyncCodeCells")!;
             Assert.True(code.IsEffectivelyVisible);
             Assert.Equal(6, code.ItemCount);
+            var bodyViewport = panel.FindControl<ScrollViewer>("SyncBodyScroll")!;
+            var codeTop = code.TranslatePoint(default, bodyViewport)!.Value.Y;
+            Assert.InRange(codeTop, 0, bodyViewport.Viewport.Height);
+            Assert.InRange(codeTop + code.Bounds.Height, codeTop + 1, bodyViewport.Viewport.Height);
             sync.Approve();
             var prompt = await passwordPrompt.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
             Capture("pairing-recovery");
